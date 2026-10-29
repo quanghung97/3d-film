@@ -8,12 +8,12 @@ import 'package:astara/common/widgets/app_blur_unlock_viewport.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_typography.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_chart/chart_screen/widgets/chart_birth_time_required.dart';
 import 'package:astara/presentation/nav_chart/widgets/chart_feature_card.dart';
 import 'package:astara/presentation/nav_chart/widgets/chart_rectification_card.dart';
 import 'package:astara/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content.dart';
@@ -26,8 +26,7 @@ import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit
 /// The Chart tab: planetary life cycles and Life Aspects readings, with
 /// entry points into the Life Map, Rectification and Synastry.
 ///
-/// A reader without a birth time has no chart yet, so only the entry cards
-/// show, under a line asking for one.
+/// A reader without verified birth time sees rectification in place of readings.
 class ChartScreen extends StatefulWidget {
   const ChartScreen({
     required this.deepDiveBlocs,
@@ -80,10 +79,11 @@ class _ChartScreenState extends State<ChartScreen>
       );
       return;
     }
+    widget.currentDomainNotifier.value = domain;
+    if (!user.hasVerifiedBirthTime) return;
     widget.deepDiveBlocs[domain]!.add(
       InterpretationDeepDiveEvent.started(user: user, isRetry: isRetry),
     );
-    widget.currentDomainNotifier.value = domain;
   }
 
   @override
@@ -112,8 +112,7 @@ class _ChartScreenState extends State<ChartScreen>
                   previous.user?.birthHour != current.user?.birthHour ||
                   previous.user?.birthMinute != current.user?.birthMinute,
               builder: (context, state) {
-                final hasLifeMap =
-                    (state.user?.accessMode ?? AccessMode.journal).isLifeMap;
+                final hasLifeMap = state.user?.hasVerifiedBirthTime ?? false;
 
                 return SingleChildScrollView(
                   key: ChartKey.screen,
@@ -157,7 +156,7 @@ class _ChartScreenState extends State<ChartScreen>
                         excludeFromSemantics: true,
                       ),
                       //* Life Aspects Section: per-domain reading tabs.
-                      if (hasLifeMap) ...[
+                      ...[
                         Padding(
                           padding: EdgeInsets.symmetric(vertical: 8.h),
                           child: Text(
@@ -184,20 +183,23 @@ class _ChartScreenState extends State<ChartScreen>
                                 ),
                           ),
                         ),
-                        ValueListenableBuilder(
-                          valueListenable: widget.currentDomainNotifier,
-                          builder: (context, domain, _) =>
-                              ChartLifeAspectContent(
-                                horizontalPadding: 28.w,
-                                interpretationDeepDiveBloc:
-                                    widget.deepDiveBlocs[domain]!,
-                                onRetry: () => _onLifeAspectChanged(
-                                  context,
-                                  domain,
-                                  isRetry: true,
+                        if (!hasLifeMap)
+                          const ChartBirthTimeRequired()
+                        else
+                          ValueListenableBuilder(
+                            valueListenable: widget.currentDomainNotifier,
+                            builder: (context, domain, _) =>
+                                ChartLifeAspectContent(
+                                  horizontalPadding: 28.w,
+                                  interpretationDeepDiveBloc:
+                                      widget.deepDiveBlocs[domain]!,
+                                  onRetry: () => _onLifeAspectChanged(
+                                    context,
+                                    domain,
+                                    isRetry: true,
+                                  ),
                                 ),
-                              ),
-                        ),
+                          ),
                       ],
                     ],
                   ),
@@ -253,7 +255,11 @@ class _ChartHeader extends StatelessWidget {
             key: ChartKey.lifeMapAction,
             tooltip: l10n.lifeMap,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            onPressed: () => context.push(Routes.lifeMap),
+            onPressed: () => context.push(
+              context.read<AuthBloc>().state.user?.hasVerifiedBirthTime == true
+                  ? Routes.lifeMap
+                  : Routes.rectification,
+            ),
             icon: Assets.icons.iconLifeMap.svg(width: 32, height: 32),
           ),
         ],

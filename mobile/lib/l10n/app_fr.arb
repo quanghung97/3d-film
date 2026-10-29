@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Oui, je connais mon heure de naissance",
   "onboardingBirthTimeKnownDescription": "Une heure précise aide à calculer votre ascendant et vos nakshatras, et à accéder à toute la carte de vie interactive.",
   "onboardingBirthTimeUnknownTitle": "Non, je ne connais pas mon heure",
-  "onboardingBirthTimeUnknownDescription": "Votre heure de naissance restera inconnue. Nous utiliserons temporairement 00 h 00 uniquement pour calculer votre thème ; certains détails pourront être moins précis. Vous pourrez ensuite affiner cette heure grâce à la rectification.",
+  "onboardingBirthTimeUnknownDescription": "Vous pouvez continuer. Trouvez et appliquez ensuite votre heure de naissance dans Cycles pour débloquer votre Carte de Vie.",
   "onboardingBirthTimePickerTitle": "Quelle est votre heure de naissance ?",
   "onboardingBirthTimePickerEyebrow": "ÉTAPE 1/2 : ÉVALUATION",
   "onboardingBirthTimePickerDescription": "Votre heure de naissance influe sur votre ascendant (Lagna) et les autres calculs du thème. Des données plus exactes permettent des interprétations plus précises.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Continuer sans votre heure de naissance ?",
-  "onboardingUnknownTimeWarningDescription": "Votre heure de naissance restera inconnue. Minuit (00 h 00) ne sera utilisé que provisoirement pour calculer votre thème, sans être enregistré comme votre heure de naissance. Certains détails du thème pourraient être moins précis. Depuis l’accueil, vous pourrez utiliser la rectification dans l’onglet Cycles pour affiner votre heure de naissance.",
+  "onboardingUnknownTimeWarningDescription": "Vous pouvez continuer. Trouvez et appliquez ensuite votre heure de naissance dans Cycles pour débloquer votre Carte de Vie.",
   "onboardingUnknownTimeAgree": "Accepter",
-  "onboardingChooseLanguage": "Choisissez votre langue"
+  "onboardingChooseLanguage": "Choisissez votre langue",
+  "chartFindBirthTimeAction": "Trouver mon heure de naissance"
 }

@@ -7,6 +7,7 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/network/api_exception.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
@@ -616,11 +617,16 @@ void main() {
     await bloc.close();
   });
 
-  test('retains signatures in the normalized final result', () async {
+  test('retains consent signatures when birth time is known', () async {
     const signatures = [
       OnboardingSignature(id: 's1', insight: '## H\n- a', question: 'Q?'),
     ];
-    final user = _completedUser();
+    final user = _completedUser().copyWith(
+      accessMode: AccessMode.lifeMap,
+      birthTimeKnowledge: BirthTimeKnowledge.known,
+      birthHour: 8,
+      birthMinute: 30,
+    );
     final repository = _ScriptedOnboardingRepository(
       onSubmit: (_) async =>
           OnboardingSubmitResult.finalSession(user, signatures: signatures),
@@ -637,6 +643,42 @@ void main() {
       ),
       signatures,
     );
+
+    await bloc.close();
+  });
+
+  test('discards consent signatures when birth time is unknown', () async {
+    const signatures = [
+      OnboardingSignature(
+        id: 'provisional',
+        insight: 'Reading calculated from a temporary time',
+        question: 'Provisional question',
+      ),
+    ];
+    final user = _completedUser().copyWith(
+      accessMode: AccessMode.lifeMap,
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      birthHour: 0,
+      birthMinute: 0,
+    );
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async =>
+          OnboardingSubmitResult.finalSession(user, signatures: signatures),
+    );
+    final bloc = _bloc(repository)
+      ..add(const OnboardingEvent.pageChanged(8))
+      ..add(const OnboardingEvent.consentChanged(true))
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
+    final result = bloc.state.submitResult! as OnboardingSubmitFinalSession;
+    expect(bloc.state.status, AppBlocStatus.success);
+    expect(result.signatures, isEmpty);
+    expect(result.user.accessMode, AccessMode.journal);
+    expect(result.user.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+    expect(result.user.birthHour, isNull);
+    expect(result.user.birthMinute, isNull);
+    expect(bloc.state.currentUser, result.user);
 
     await bloc.close();
   });

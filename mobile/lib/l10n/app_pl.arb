@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Tak, znam godzinę urodzenia",
   "onboardingBirthTimeKnownDescription": "Dokładna godzina urodzenia pozwala obliczyć ascendent i nakszatry oraz odblokować pełną interaktywną Mapę życia.",
   "onboardingBirthTimeUnknownTitle": "Nie, nie znam godziny",
-  "onboardingBirthTimeUnknownDescription": "Użyjemy wschodu słońca jako przybliżenia, aby umożliwić Ci kontynuowanie. Później możesz uściślić godzinę dzięki rektyfikacji.",
+  "onboardingBirthTimeUnknownDescription": "Możesz teraz kontynuować. Później ustal i zastosuj godzinę urodzenia w Cyklach, aby odblokować Mapę Życia.",
   "onboardingBirthTimePickerTitle": "O której godzinie przypadają Twoje narodziny?",
   "onboardingBirthTimePickerEyebrow": "KROK 1/2: WSTĘPNA OCENA",
   "onboardingBirthTimePickerDescription": "Godzina urodzenia wpływa na ascendent (lagnę) i pozostałe obliczenia horoskopu. Dokładniejsze dane oznaczają precyzyjniejsze interpretacje.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Kontynuować bez godziny urodzenia?",
-  "onboardingUnknownTimeWarningDescription": "Domyślnie ustawimy północ: 00:00 (12:00 AM). Dane prognostyczne nie będą dokładne, dopóki nie uzupełnisz godziny urodzenia. Po przejściu na stronę główną możesz skorzystać z rektyfikacji w sekcji Cykle, aby ją ustalić.",
+  "onboardingUnknownTimeWarningDescription": "Możesz teraz kontynuować. Później ustal i zastosuj godzinę urodzenia w Cyklach, aby odblokować Mapę Życia.",
   "onboardingUnknownTimeAgree": "Zgadzam się",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Ustal godzinę urodzenia"
 }

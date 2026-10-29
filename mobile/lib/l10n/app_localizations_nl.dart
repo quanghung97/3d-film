@@ -1835,7 +1835,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'We gebruiken zonsopgang als schatting, zodat je verder kunt. Je kunt je geboortetijd later verfijnen via rectificatie.';
+      'Je kunt nu doorgaan. Zoek en bevestig later je geboortetijd in Cycli om je Levenskaart te ontgrendelen.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Hoe laat ben je geboren?';
@@ -4182,11 +4182,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Je geboortetijd wordt standaard ingesteld op middernacht, 00.00 uur (12:00 AM). De voorspellingsgegevens zijn niet nauwkeurig totdat je je geboortetijd bijwerkt. Zodra je op Start bent, kun je Rectificatie onder Cycli gebruiken om je geboortetijd te vinden.';
+      'Je kunt nu doorgaan. Zoek en bevestig later je geboortetijd in Cycli om je Levenskaart te ontgrendelen.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Akkoord';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Geboortetijd vinden';
 }

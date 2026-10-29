@@ -351,8 +351,8 @@ void main() {
     'birth timezone': _lifeMapUser.copyWith(birthTimezone: 'Asia/Bangkok'),
     'birth latitude': _lifeMapUser.copyWith(birthLatitude: 21.03),
     'birth longitude': _lifeMapUser.copyWith(birthLongitude: 105.85),
-    'birth hour': _lifeMapUser.copyWith(birthHour: 9),
-    'birth minute': _lifeMapUser.copyWith(birthMinute: 30),
+    'birth hour': _lifeMapUser.copyWith(birthHour: 10),
+    'birth minute': _lifeMapUser.copyWith(birthMinute: 45),
     'birth time knowledge': _lifeMapUser.copyWith(
       birthTimeKnowledge: BirthTimeKnowledge.unknown,
     ),
@@ -516,13 +516,15 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(interpretationRepository.requestedAccessModes, [
-        AccessMode.journal,
-      ]);
+      expect(interpretationRepository.requestedAccessModes, isEmpty);
 
       authBloc.add(
         AuthEvent.userUpdated(
-          user: journalUser.copyWith(accessMode: AccessMode.lifeMap),
+          user: journalUser.copyWith(
+            accessMode: AccessMode.lifeMap,
+            birthHour: 9,
+            birthMinute: 30,
+          ),
         ),
       );
       await tester.pump();
@@ -532,7 +534,6 @@ void main() {
       // Only the reload is observable: the Home tab shows the transit orbit
       // instead of the Life Map reading.
       expect(interpretationRepository.requestedAccessModes, [
-        AccessMode.journal,
         AccessMode.lifeMap,
       ]);
       expect(tester.takeException(), isNull);
@@ -1417,6 +1418,8 @@ const _lifeMapUser = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
   accessMode: AccessMode.lifeMap,
+  birthHour: 9,
+  birthMinute: 30,
   mode: AstrologyMode.western,
 );
 

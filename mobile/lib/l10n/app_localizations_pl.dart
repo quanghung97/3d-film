@@ -1847,7 +1847,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Użyjemy wschodu słońca jako przybliżenia, aby umożliwić Ci kontynuowanie. Później możesz uściślić godzinę dzięki rektyfikacji.';
+      'Możesz teraz kontynuować. Później ustal i zastosuj godzinę urodzenia w Cyklach, aby odblokować Mapę Życia.';
 
   @override
   String get onboardingBirthTimePickerTitle =>
@@ -4201,11 +4201,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Domyślnie ustawimy północ: 00:00 (12:00 AM). Dane prognostyczne nie będą dokładne, dopóki nie uzupełnisz godziny urodzenia. Po przejściu na stronę główną możesz skorzystać z rektyfikacji w sekcji Cykle, aby ją ustalić.';
+      'Możesz teraz kontynuować. Później ustal i zastosuj godzinę urodzenia w Cyklach, aby odblokować Mapę Życia.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Zgadzam się';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Ustal godzinę urodzenia';
 }

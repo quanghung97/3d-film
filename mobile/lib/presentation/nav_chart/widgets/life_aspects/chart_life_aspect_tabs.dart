@@ -29,6 +29,7 @@ class ChartLifeAspectTabs extends StatelessWidget {
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         final user = state.user;
+        final hasLifeMap = user?.hasVerifiedBirthTime ?? false;
         final isPro = user?.isPro ?? false;
         final userInterests = user?.interests ?? [];
         final lifeMapTabs = InterpretationDomain.lifeMapTabs(userInterests);
@@ -42,6 +43,7 @@ class ChartLifeAspectTabs extends StatelessWidget {
                 label: interest.displayName(l10n),
                 itemKey: ChartKey.lifeAspectTab(interest.name),
                 needPro:
+                    hasLifeMap &&
                     !isPro &&
                     !userInterests.contains(interest) &&
                     interest != InterpretationDomain.summary,
@@ -51,6 +53,7 @@ class ChartLifeAspectTabs extends StatelessWidget {
           onChanged: (index) async {
             final interest = lifeMapTabs[index];
             final locked =
+                hasLifeMap &&
                 !isPro &&
                 !userInterests.contains(interest) &&
                 interest != InterpretationDomain.summary;

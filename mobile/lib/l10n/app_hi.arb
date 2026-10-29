@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "हाँ, मुझे अपना जन्म समय पता है",
   "onboardingBirthTimeKnownDescription": "सही जन्म समय से आपके लग्न और नक्षत्रों की गणना करने और पूरा इंटरैक्टिव जीवन मानचित्र खोलने में मदद मिलती है।",
   "onboardingBirthTimeUnknownTitle": "नहीं, मुझे अपना जन्म समय नहीं पता",
-  "onboardingBirthTimeUnknownDescription": "हम सूर्योदय को अनुमान मानेंगे ताकि आप आगे बढ़ सकें। बाद में जन्म समय सुधार के ज़रिए समय और सटीक कर सकते हैं।",
+  "onboardingBirthTimeUnknownDescription": "आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।",
   "onboardingBirthTimePickerTitle": "आपका जन्म कितने बजे हुआ था?",
   "onboardingBirthTimePickerEyebrow": "चरण 1/2: शुरुआती जाँच",
   "onboardingBirthTimePickerDescription": "आपका जन्म समय आपके लग्न और कुंडली की अन्य गणनाओं को प्रभावित करता है। अधिक सही जानकारी से अधिक सटीक व्याख्या मिलती है।",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "जन्म समय के बिना जारी रखें?",
-  "onboardingUnknownTimeWarningDescription": "आपका जन्म समय डिफ़ॉल्ट रूप से आधी रात, 00:00 (12:00 AM) रखा जाएगा। जन्म समय अपडेट करने तक भविष्यवाणी का डेटा सटीक नहीं होगा। होम पर पहुँचने के बाद आप चक्र में जन्म समय सुधार से अपना जन्म समय पता कर सकते हैं।",
+  "onboardingUnknownTimeWarningDescription": "आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।",
   "onboardingUnknownTimeAgree": "सहमत हूँ",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "जन्म समय पता करें"
 }

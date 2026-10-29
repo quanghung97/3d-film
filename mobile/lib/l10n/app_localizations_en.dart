@@ -1828,7 +1828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.';
+      'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'What time were you born?';
@@ -4156,11 +4156,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.';
+      'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Agree';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Find birth time';
 }

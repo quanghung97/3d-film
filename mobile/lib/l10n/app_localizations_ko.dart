@@ -1782,7 +1782,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      '출생 시간은 알 수 없는 상태로 유지돼요. 차트 계산에만 임시로 00:00을 사용하므로 일부 정보가 덜 정확할 수 있어요. 나중에 출생 시간 보정으로 다시 살펴볼 수 있어요.';
+      '지금 계속할 수 있습니다. 나중에 주기에서 출생 시간을 찾아 적용하면 라이프 맵이 열립니다.';
 
   @override
   String get onboardingBirthTimePickerTitle => '몇 시에 태어났나요?';
@@ -3994,11 +3994,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      '출생 시간은 알 수 없는 상태로 유지돼요. 00:00(자정)은 차트 계산에만 임시로 사용하며 출생 시간으로 저장하지 않아요. 일부 차트 정보는 정확도가 낮을 수 있어요. 홈에 들어간 뒤 주기의 출생 시간 보정을 이용해 출생 시간을 다시 확인할 수 있어요.';
+      '지금 계속할 수 있습니다. 나중에 주기에서 출생 시간을 찾아 적용하면 라이프 맵이 열립니다.';
 
   @override
   String get onboardingUnknownTimeAgree => '동의';
 
   @override
   String get onboardingChooseLanguage => '언어를 선택하세요';
+
+  @override
+  String get chartFindBirthTimeAction => '출생 시간 찾기';
 }

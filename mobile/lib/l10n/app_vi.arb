@@ -119,7 +119,7 @@
   "onboardingBirthTimeKnownTitle": "Có, tôi biết giờ sinh của mình",
   "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc và các Nakshatra, đồng thời mở khóa đầy đủ Bản đồ cuộc đời tương tác.",
   "onboardingBirthTimeUnknownTitle": "Không, tôi không biết giờ sinh",
-  "onboardingBirthTimeUnknownDescription": "Giờ sinh vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, nên một số chi tiết có thể kém chính xác. Bạn có thể dò lại giờ sinh sau.",
+  "onboardingBirthTimeUnknownDescription": "Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.",
   "onboardingBirthTimePickerTitle": "Bạn sinh lúc mấy giờ?",
   "onboardingBirthTimePickerEyebrow": "BƯỚC 1/2: SÀNG LỌC",
   "onboardingBirthTimePickerDescription": "Giờ sinh ảnh hưởng trực tiếp đến cung Mọc (Lagna) và các phép tính trên lá số. Dữ liệu càng chính xác, luận giải càng sát hơn.",
@@ -2454,7 +2454,8 @@
   "calendarQuoteOmittedIntervals": "{count} khoảng thời gian được lược bớt khỏi trích dẫn.",
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Tiếp tục khi chưa biết giờ sinh?",
-  "onboardingUnknownTimeWarningDescription": "Giờ sinh của bạn vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, không lưu đó là giờ sinh của bạn. Vì vậy, một số chi tiết trên lá số có thể kém chính xác. Sau khi vào Trang chủ, bạn có thể dùng Hiệu chỉnh giờ sinh trong Chu kỳ để dò lại giờ sinh.",
+  "onboardingUnknownTimeWarningDescription": "Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.",
   "onboardingUnknownTimeAgree": "Đồng ý",
-  "onboardingChooseLanguage": "Chọn ngôn ngữ của bạn"
+  "onboardingChooseLanguage": "Chọn ngôn ngữ của bạn",
+  "chartFindBirthTimeAction": "Dò giờ sinh"
 }

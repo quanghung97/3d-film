@@ -38,6 +38,7 @@ describe('Astara Pratyantardasha HTTP contract', () => {
   const originalFetch = global.fetch;
   let birthData;
   let accountLanguage;
+  let accessMode;
   const rows = new Map();
   const em = {
     findOne: jest.fn(),
@@ -113,8 +114,9 @@ describe('Astara Pratyantardasha HTTP contract', () => {
   });
 
   beforeEach(() => {
-    birthData = null;
+    birthData = { birthTime: '10:30:00', timeVerified: true };
     accountLanguage = Language.EN;
+    accessMode = 'life_map';
     rows.clear();
     em.findOne.mockReset().mockImplementation(async (entity, where) => {
       if (entity === BirthData) return birthData;
@@ -123,6 +125,7 @@ describe('Astara Pratyantardasha HTTP contract', () => {
           id: 'user-1',
           deletionState: 'active',
           language: accountLanguage,
+          accessMode,
         };
       const row = rows.get(where.cacheKey);
       return row &&
@@ -141,6 +144,40 @@ describe('Astara Pratyantardasha HTTP contract', () => {
     await app?.close();
     global.fetch = originalFetch;
   });
+
+  it.each([
+    ['journal', 'journal', { timeVerified: true }],
+    ['unverified', 'life_map', { timeVerified: false }],
+    ['missing birth time', 'life_map', { birthTime: undefined }],
+  ])(
+    'blocks a %s account before returning previously cached personalized cycles',
+    async (_label, mode, overrides) => {
+      birthData = {
+        chartId: 'owned-chart',
+        birthTime: '10:30:00',
+        timeVerified: true,
+        chartResultExpiresAt: new Date(Date.now() + 86_400_000),
+      };
+      const compute = () =>
+        request(app.getHttpServer())
+          .post(PATH)
+          .set('Authorization', 'Bearer user-test-token')
+          .send(BODY);
+      await compute().expect(200);
+      expect(rows.size).toBe(1);
+      accessMode = mode;
+      Object.assign(birthData, overrides);
+      em.findOne.mockClear();
+      const response = await compute().expect(401);
+      expect(response.body.error.code).toBe('AUTH-003');
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(
+        em.findOne.mock.calls.every(
+          ([entity]) => entity === User || entity === BirthData,
+        ),
+      ).toBe(true);
+    },
+  );
 
   it('publishes body mode inference without a universal default and body language choices', () => {
     const document = SwaggerModule.createDocument(
@@ -187,6 +224,8 @@ describe('Astara Pratyantardasha HTTP contract', () => {
       pratyantardasas: [{ ...RESULT.pratyantardasas[0], meaning }],
     };
     birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
       chartId: 'owned-chart',
       chartResultExpiresAt: new Date('2026-11-01T00:00:00Z'),
     };
@@ -202,7 +241,14 @@ describe('Astara Pratyantardasha HTTP contract', () => {
     expect(em.findOne).toHaveBeenCalledWith(
       BirthData,
       { ownerUserId: 'user-1' },
-      { fields: ['chartId', 'chartResultExpiresAt'] },
+      {
+        fields: [
+          'chartId',
+          'chartResultExpiresAt',
+          'birthTime',
+          'timeVerified',
+        ],
+      },
     );
     expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
       ...BODY,
@@ -216,12 +262,16 @@ describe('Astara Pratyantardasha HTTP contract', () => {
     expect(em.findOne).toHaveBeenCalledWith(
       User,
       { id: 'user-1' },
-      { fields: ['language'] },
+      { fields: ['language', 'accessMode'] },
     );
   });
 
   it('preserves the legacy request when the birth record has no chart', async () => {
-    birthData = { chartId: undefined };
+    birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
+      chartId: undefined,
+    };
     const { mode, ...legacyBody } = BODY;
 
     await request(app.getHttpServer())
@@ -255,7 +305,11 @@ describe('Astara Pratyantardasha HTTP contract', () => {
   });
 
   it('leaves mode omitted so Core infers it from the authenticated user saved chart', async () => {
-    birthData = { chartId: 'owned-chart' };
+    birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
+      chartId: 'owned-chart',
+    };
     const { mode, ...body } = BODY;
 
     await request(app.getHttpServer())
@@ -271,6 +325,8 @@ describe('Astara Pratyantardasha HTTP contract', () => {
 
   it('returns saved localized periods while fresh and synchronously refreshes after expiry', async () => {
     birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
       chartId: 'owned-chart',
       chartResultExpiresAt: new Date('2026-11-01T00:00:00Z'),
     };
@@ -319,6 +375,8 @@ describe('Astara Pratyantardasha HTTP contract', () => {
 
   it('refetches and replaces the single locale on body language switches and ignores a conflicting header', async () => {
     birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
       chartId: 'owned-chart',
       chartResultExpiresAt: new Date('2026-11-01T00:00:00Z'),
     };
@@ -367,7 +425,11 @@ describe('Astara Pratyantardasha HTTP contract', () => {
   it.each(['vedic', 'western'])(
     'uses the body mode %s while selecting body language',
     async (mode) => {
-      birthData = { chartId: 'owned-chart' };
+      birthData = {
+        birthTime: '10:30:00',
+        timeVerified: true,
+        chartId: 'owned-chart',
+      };
       const meaning = { en: 'Natal meaning', vi: 'Ý nghĩa lá số' };
       global.fetch.mockResolvedValue({
         ok: true,
@@ -396,6 +458,8 @@ describe('Astara Pratyantardasha HTTP contract', () => {
 
   it('invalidates personalized periods when the saved chart snapshot changes', async () => {
     birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
       chartId: 'owned-chart',
       chartResultExpiresAt: new Date('2026-11-01T00:00:00Z'),
     };
@@ -405,6 +469,8 @@ describe('Astara Pratyantardasha HTTP contract', () => {
       .send(BODY)
       .expect(200);
     birthData = {
+      birthTime: '10:30:00',
+      timeVerified: true,
       ...birthData,
       chartResultExpiresAt: new Date('2026-11-02T00:00:00Z'),
     };

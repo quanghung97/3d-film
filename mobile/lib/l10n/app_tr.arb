@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Evet, doğum saatimi biliyorum",
   "onboardingBirthTimeKnownDescription": "Kesin doğum saati, yükseleninizin ve nakshatralarınızın hesaplanmasını sağlar; etkileşimli Yaşam Haritasının tamamını açar.",
   "onboardingBirthTimeUnknownTitle": "Hayır, doğum saatimi bilmiyorum",
-  "onboardingBirthTimeUnknownDescription": "Devam edebilmeniz için gün doğumunu tahmini saat olarak kullanacağız. Daha sonra rektifikasyonla doğum saatinizi netleştirebilirsiniz.",
+  "onboardingBirthTimeUnknownDescription": "Şimdi devam edebilirsiniz. Yaşam Haritanızı açmak için daha sonra Döngüler bölümünde doğum saatinizi bulun ve uygulayın.",
   "onboardingBirthTimePickerTitle": "Saat kaçta doğdunuz?",
   "onboardingBirthTimePickerEyebrow": "ADIM 1/2: ÖN DEĞERLENDİRME",
   "onboardingBirthTimePickerDescription": "Doğum saatiniz, yükseleninizi (Lagna) ve diğer harita hesaplamalarını etkiler. Bilgiler ne kadar doğruysa yorumlar da o kadar isabetli olur.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Doğum saatiniz olmadan devam edilsin mi?",
-  "onboardingUnknownTimeWarningDescription": "Doğum saatiniz varsayılan olarak gece yarısı, 00.00 (ÖÖ 12.00) kabul edilecek. Doğum saatinizi güncelleyene kadar öngörü verileri doğru olmayacaktır. Ana sayfaya ulaştıktan sonra Döngüler bölümündeki Rektifikasyonu kullanarak doğum saatinizi bulabilirsiniz.",
+  "onboardingUnknownTimeWarningDescription": "Şimdi devam edebilirsiniz. Yaşam Haritanızı açmak için daha sonra Döngüler bölümünde doğum saatinizi bulun ve uygulayın.",
   "onboardingUnknownTimeAgree": "Kabul ediyorum",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Doğum saatini bul"
 }

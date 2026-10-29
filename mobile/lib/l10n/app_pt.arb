@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Sim, sei a minha hora de nascimento",
   "onboardingBirthTimeKnownDescription": "Uma hora de nascimento precisa ajuda a calcular o seu ascendente e os Nakshatras, e a desbloquear o Mapa da Vida interativo completo.",
   "onboardingBirthTimeUnknownTitle": "Não, não sei a minha hora",
-  "onboardingBirthTimeUnknownDescription": "Usaremos o nascer do sol como estimativa para que possa continuar. Pode ajustar a sua hora de nascimento mais tarde através da retificação.",
+  "onboardingBirthTimeUnknownDescription": "Você pode continuar agora. Depois, encontre e aplique sua hora de nascimento em Ciclos para desbloquear seu Mapa da Vida.",
   "onboardingBirthTimePickerTitle": "A que horas nasceu?",
   "onboardingBirthTimePickerEyebrow": "PASSO 1/2: TRIAGEM",
   "onboardingBirthTimePickerDescription": "A sua hora de nascimento afeta o ascendente (Lagna) e outros cálculos do mapa. Dados mais exatos permitem leituras mais precisas.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Continuar sem a sua hora de nascimento?",
-  "onboardingUnknownTimeWarningDescription": "A sua hora de nascimento será definida para a meia-noite, 00:00 (12:00 AM). Os dados de previsão não serão precisos até atualizar a sua hora de nascimento. Depois de chegar ao Início, pode usar a Retificação em Ciclos para descobrir a sua hora de nascimento.",
+  "onboardingUnknownTimeWarningDescription": "Você pode continuar agora. Depois, encontre e aplique sua hora de nascimento em Ciclos para desbloquear seu Mapa da Vida.",
   "onboardingUnknownTimeAgree": "Concordar",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Encontrar hora de nascimento"
 }

@@ -1820,7 +1820,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'เราจะใช้เวลาพระอาทิตย์ขึ้นเป็นค่าประมาณเพื่อให้คุณเริ่มใช้งานได้ คุณปรับเวลาเกิดให้แม่นยำขึ้นได้ภายหลัง';
+      'คุณสามารถดำเนินการต่อได้เลย แล้วค่อยหาและยืนยันเวลาเกิดในวัฏจักรเพื่อปลดล็อกแผนที่ชีวิตของคุณ';
 
   @override
   String get onboardingBirthTimePickerTitle => 'คุณเกิดเวลาเท่าไร?';
@@ -4126,11 +4126,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'เวลาเกิดของคุณจะตั้งเป็นเที่ยงคืน 00:00 (12:00 AM) ข้อมูลคำทำนายจะไม่แม่นยำจนกว่าคุณจะอัปเดตเวลาเกิด เมื่อถึงหน้าแรกแล้ว คุณใช้ฟีเจอร์ปรับเวลาเกิดในหน้าวัฏจักรเพื่อค้นหาเวลาเกิดได้';
+      'คุณสามารถดำเนินการต่อได้เลย แล้วค่อยหาและยืนยันเวลาเกิดในวัฏจักรเพื่อปลดล็อกแผนที่ชีวิตของคุณ';
 
   @override
   String get onboardingUnknownTimeAgree => 'ยอมรับ';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'หาเวลาเกิด';
 }

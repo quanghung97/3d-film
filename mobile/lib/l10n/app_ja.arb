@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "はい、わかります",
   "onboardingBirthTimeKnownDescription": "正確な出生時刻があると、アセンダントやナクシャトラを計算でき、ライフマップのすべての機能を利用できます。",
   "onboardingBirthTimeUnknownTitle": "いいえ、わかりません",
-  "onboardingBirthTimeUnknownDescription": "出生時刻は「不明」のままにします。チャートの計算に限り、一時的に00:00を使用するため、一部のチャート情報は精度が下がる場合があります。後から「出生時刻の修正」で見直せます。",
+  "onboardingBirthTimeUnknownDescription": "このまま続行できます。後で「サイクル」で出生時刻を調べて適用すると、ライフマップが利用できます。",
   "onboardingBirthTimePickerTitle": "何時に生まれましたか？",
   "onboardingBirthTimePickerEyebrow": "ステップ1/2：事前確認",
   "onboardingBirthTimePickerDescription": "出生時刻は、アセンダント（ラグナ）などの計算に影響します。情報が正確なほど、リーディングの精度が高まります。",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "出生時刻を入力せずに続けますか？",
-  "onboardingUnknownTimeWarningDescription": "出生時刻は「不明」のまま保持されます。00:00（午前0時）はチャートの計算時にのみ仮に使用し、出生時刻として保存しません。そのため、一部のチャート情報は精度が下がる場合があります。ホームから「周期」の「出生時刻の修正」で出生時刻を見直せます。",
+  "onboardingUnknownTimeWarningDescription": "このまま続行できます。後で「サイクル」で出生時刻を調べて適用すると、ライフマップが利用できます。",
   "onboardingUnknownTimeAgree": "同意する",
-  "onboardingChooseLanguage": "言語を選択してください"
+  "onboardingChooseLanguage": "言語を選択してください",
+  "chartFindBirthTimeAction": "出生時刻を調べる"
 }

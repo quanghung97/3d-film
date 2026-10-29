@@ -46,12 +46,16 @@ class InterpretationDeepDiveBloc
   StreamSubscription<InterpretationStreamEvent>? _streamSubscription;
 
   int _requestVersion = 0;
+  UserEntity? _readingSource;
 
   Future<void> _onStarted(
     InterpretationDeepDiveStarted event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
-    if (!event.isRetry && (state.isBusy || state.hasData)) {
+    if (event.user.hasVerifiedBirthTime &&
+        !event.isRetry &&
+        (state.isBusy || state.hasData) &&
+        _hasSameBirthSource(event.user)) {
       return;
     }
 
@@ -71,10 +75,17 @@ class InterpretationDeepDiveBloc
     bool isRefresh = false,
   }) async {
     final requestVersion = ++_requestVersion;
+    // Update before cancellation so a newer source or eligibility change wins.
+    _readingSource = user.hasVerifiedBirthTime ? user : null;
 
     await _cancelStream();
 
     if (emit.isDone || isClosed || requestVersion != _requestVersion) {
+      return;
+    }
+
+    if (!user.hasVerifiedBirthTime) {
+      emit(const InterpretationDeepDiveState());
       return;
     }
 
@@ -115,6 +126,19 @@ class InterpretationDeepDiveBloc
       },
       cancelOnError: false,
     );
+  }
+
+  bool _hasSameBirthSource(UserEntity user) {
+    final source = _readingSource;
+    return source != null &&
+        source.id == user.id &&
+        source.birthDate == user.birthDate &&
+        source.birthCity == user.birthCity &&
+        source.birthTimezone == user.birthTimezone &&
+        source.birthLatitude == user.birthLatitude &&
+        source.birthLongitude == user.birthLongitude &&
+        source.birthHour == user.birthHour &&
+        source.birthMinute == user.birthMinute;
   }
 
   Future<void> _onStreamEventReceived(

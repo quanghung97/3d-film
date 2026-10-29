@@ -1829,7 +1829,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Devam edebilmeniz için gün doğumunu tahmini saat olarak kullanacağız. Daha sonra rektifikasyonla doğum saatinizi netleştirebilirsiniz.';
+      'Şimdi devam edebilirsiniz. Yaşam Haritanızı açmak için daha sonra Döngüler bölümünde doğum saatinizi bulun ve uygulayın.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Saat kaçta doğdunuz?';
@@ -4163,11 +4163,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Doğum saatiniz varsayılan olarak gece yarısı, 00.00 (ÖÖ 12.00) kabul edilecek. Doğum saatinizi güncelleyene kadar öngörü verileri doğru olmayacaktır. Ana sayfaya ulaştıktan sonra Döngüler bölümündeki Rektifikasyonu kullanarak doğum saatinizi bulabilirsiniz.';
+      'Şimdi devam edebilirsiniz. Yaşam Haritanızı açmak için daha sonra Döngüler bölümünde doğum saatinizi bulun ve uygulayın.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Kabul ediyorum';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Doğum saatini bul';
 }

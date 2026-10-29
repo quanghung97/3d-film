@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "نعم، أعرف وقت ميلادي",
   "onboardingBirthTimeKnownDescription": "يساعد وقت الميلاد الدقيق على حساب طالعك والناكشاترا وإتاحة خريطة الحياة التفاعلية كاملة.",
   "onboardingBirthTimeUnknownTitle": "لا، لا أعرف وقت ميلادي",
-  "onboardingBirthTimeUnknownDescription": "سنستخدم الشروق كتقدير لتتمكن من المتابعة. ويمكنك تحسين وقت ميلادك لاحقًا عبر التصحيح.",
+  "onboardingBirthTimeUnknownDescription": "يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.",
   "onboardingBirthTimePickerTitle": "في أي ساعة وُلدت؟",
   "onboardingBirthTimePickerEyebrow": "الخطوة 1/2: التحقق الأولي",
   "onboardingBirthTimePickerDescription": "يؤثر وقت ميلادك في الطالع «لاغنا» وحسابات الخريطة الأخرى. وكلما دقّت البيانات، دقّت القراءات.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "المتابعة دون وقت ميلادك؟",
-  "onboardingUnknownTimeWarningDescription": "سيُضبط وقت ميلادك افتراضيًا على منتصف الليل، 00:00 (12:00 صباحًا). لن تكون بيانات التوقعات دقيقة حتى تحدّث وقت ميلادك. بعد الوصول إلى الرئيسية، يمكنك استخدام التصحيح ضمن الدورات للعثور على وقت ميلادك.",
+  "onboardingUnknownTimeWarningDescription": "يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.",
   "onboardingUnknownTimeAgree": "أوافق",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "تحديد وقت الميلاد"
 }

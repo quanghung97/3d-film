@@ -27,7 +27,7 @@ import {
   TransitNewsAspectsQueryDto,
   UpcomingTransitsResponseDto,
 } from '../dto';
-import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
+import { InterpretationDomain } from '@/modules/life-map/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
 import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
 import { VEDIC_PERIOD_CACHE_TTL_MS } from '@/modules/vedic/constants';
@@ -57,7 +57,7 @@ export interface HomeTab {
 
 /**
  * F10 home hero (Wave-2). First visit returns the life-map `summary`
- * interpretation for `today` and flips `USER.life_map_home_visited = true`. Every
+ * all-time interpretation and flips `USER.life_map_home_visited = true`. Every
  * later visit returns transit-news instead (no re-flip). The flag is the only
  * persistent state the home module owns — written here, not in a table of its own.
  */
@@ -100,8 +100,6 @@ export class HomeService {
     if (!user.lifeMapHomeVisited) {
       const interpretation = await this.lifeMap.getOrGenerate(userId, {
         domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.DAY,
-        date: new Date(),
       });
       user.lifeMapHomeVisited = true;
       await this.em.flush();
@@ -181,11 +179,24 @@ export class HomeService {
             'chartResult',
             'chartResultExpiresAt',
             'chartResultLanguage',
+            'birthTime',
+            'timeVerified',
           ],
         },
       ),
-      this.em.findOne(User, { id: userId }, { fields: ['language'] }),
+      this.em.findOne(
+        User,
+        { id: userId },
+        { fields: ['language', 'accessMode'] },
+      ),
     ]);
+    if (!user || !birthData) {
+      return { chartResult: null, signatures: [] };
+    }
+    const canReadSignatures =
+      user.accessMode === 'life_map' &&
+      birthData.timeVerified === true &&
+      Boolean(birthData.birthTime);
     let language = requestedLanguage ?? resolvePeriodLanguage(user?.language);
     let chartResult = birthData?.chartResult ?? null;
     if (
@@ -208,6 +219,9 @@ export class HomeService {
       if (requestedMode && chart.result.mode !== requestedMode) {
         throw new AppException('VAL-001', 400);
       }
+      const projection = canReadSignatures
+        ? chart.result
+        : { ...chart.result, signatures: [] };
       chartResult = await this.em.transactional(async (tx) => {
         const current = await tx.findOne(
           BirthData,
@@ -232,10 +246,7 @@ export class HomeService {
           }
           return current.chartResult!;
         }
-        current.chartResult = localizeChartPeriodMeanings(
-          chart.result,
-          language,
-        );
+        current.chartResult = localizeChartPeriodMeanings(projection, language);
         current.chartResultLanguage = language;
         current.chartResultExpiresAt = new Date(
           Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
@@ -243,6 +254,9 @@ export class HomeService {
         await tx.flush();
         return current.chartResult;
       });
+    }
+    if (chartResult && !canReadSignatures) {
+      chartResult = { ...chartResult, signatures: [] };
     }
     return {
       chartResult,

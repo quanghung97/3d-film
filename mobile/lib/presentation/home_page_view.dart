@@ -14,7 +14,6 @@ import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dar
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
@@ -162,9 +161,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         domain: widget.dependencies.createDeepDive(domain),
     };
 
-    _deepDiveBlocs[InterpretationDomain.summary]!.add(
-      InterpretationDeepDiveEvent.started(user: user),
-    );
+    if (user.hasVerifiedBirthTime) {
+      _deepDiveBlocs[InterpretationDomain.summary]!.add(
+        InterpretationDeepDiveEvent.started(user: user),
+      );
+    }
   }
 
   @override
@@ -563,9 +564,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               final currentUser = current.user;
               if (previousUser == null || currentUser == null) return false;
 
-              return (previousUser.accessMode == AccessMode.journal &&
-                      currentUser.accessMode == AccessMode.lifeMap) ||
-                  (currentUser.accessMode == AccessMode.lifeMap &&
+              return previousUser.hasVerifiedBirthTime !=
+                      currentUser.hasVerifiedBirthTime ||
+                  (currentUser.hasVerifiedBirthTime &&
                       _hasBirthInputsChanged(previousUser, currentUser));
             },
             listener: (context, state) {

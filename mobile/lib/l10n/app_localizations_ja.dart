@@ -1778,7 +1778,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      '出生時刻は「不明」のままにします。チャートの計算に限り、一時的に00:00を使用するため、一部のチャート情報は精度が下がる場合があります。後から「出生時刻の修正」で見直せます。';
+      'このまま続行できます。後で「サイクル」で出生時刻を調べて適用すると、ライフマップが利用できます。';
 
   @override
   String get onboardingBirthTimePickerTitle => '何時に生まれましたか？';
@@ -3985,11 +3985,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      '出生時刻は「不明」のまま保持されます。00:00（午前0時）はチャートの計算時にのみ仮に使用し、出生時刻として保存しません。そのため、一部のチャート情報は精度が下がる場合があります。ホームから「周期」の「出生時刻の修正」で出生時刻を見直せます。';
+      'このまま続行できます。後で「サイクル」で出生時刻を調べて適用すると、ライフマップが利用できます。';
 
   @override
   String get onboardingUnknownTimeAgree => '同意する';
 
   @override
   String get onboardingChooseLanguage => '言語を選択してください';
+
+  @override
+  String get chartFindBirthTimeAction => '出生時刻を調べる';
 }

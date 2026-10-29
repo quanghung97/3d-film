@@ -846,12 +846,19 @@ describe('RectificationService', () => {
 
       const result = await service.apply('u1', 's1', { selectedTimeId: 'p1' });
 
-      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
-        birthTime: '21:15:00',
-        gender: 'female',
-        mode: 'western',
-      });
-      expect(invalidateInterpretations).toHaveBeenCalledWith('u1');
+      expect(updateBirthTime).toHaveBeenCalledWith(
+        'u1',
+        {
+          birthTime: '21:15:00',
+          gender: 'female',
+          mode: 'western',
+        },
+        expect.any(Function),
+      );
+      expect(invalidateInterpretations).not.toHaveBeenCalled();
+      const tx = { nativeDelete: jest.fn() };
+      await updateBirthTime.mock.calls[0][2](tx);
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1', tx);
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(session.selectedTimeId).toBe('p1');
       expect(session.firstAppliedAt).toBeInstanceOf(Date);
@@ -926,12 +933,19 @@ describe('RectificationService', () => {
 
       const result = await service.swap('u1', 's1', { selectedTimeId: 'p2' });
 
-      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
-        birthTime: '22:00:00',
-        gender: 'female',
-        mode: 'western',
-      });
-      expect(invalidateInterpretations).toHaveBeenCalledWith('u1');
+      expect(updateBirthTime).toHaveBeenCalledWith(
+        'u1',
+        {
+          birthTime: '22:00:00',
+          gender: 'female',
+          mode: 'western',
+        },
+        expect.any(Function),
+      );
+      expect(invalidateInterpretations).not.toHaveBeenCalled();
+      const tx = { nativeDelete: jest.fn() };
+      await updateBirthTime.mock.calls[0][2](tx);
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1', tx);
       expect(session.selectedTimeId).toBe('p2');
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(checkAndReserve).not.toHaveBeenCalled();

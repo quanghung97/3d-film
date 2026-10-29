@@ -2495,7 +2495,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.'**
+  /// **'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.'**
   String get onboardingBirthTimeUnknownDescription;
 
   /// No description provided for @onboardingBirthTimePickerTitle.
@@ -6431,7 +6431,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingUnknownTimeWarningDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.'**
+  /// **'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.'**
   String get onboardingUnknownTimeWarningDescription;
 
   /// No description provided for @onboardingUnknownTimeAgree.
@@ -6445,6 +6445,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose your language'**
   String get onboardingChooseLanguage;
+
+  /// No description provided for @chartFindBirthTimeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find birth time'**
+  String get chartFindBirthTimeAction;
 }
 
 class _AppLocalizationsDelegate

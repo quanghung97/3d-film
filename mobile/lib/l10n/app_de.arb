@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Ja, ich kenne meine Geburtszeit",
   "onboardingBirthTimeKnownDescription": "Eine genaue Geburtszeit hilft bei der Berechnung deines Aszendenten und deiner Nakshatras und schaltet die vollständige interaktive Lebenskarte frei.",
   "onboardingBirthTimeUnknownTitle": "Nein, ich kenne meine Geburtszeit nicht",
-  "onboardingBirthTimeUnknownDescription": "Wir verwenden den Sonnenaufgang als Schätzung, damit du fortfahren kannst. Später kannst du deine Geburtszeit durch eine Geburtszeitkorrektur präzisieren.",
+  "onboardingBirthTimeUnknownDescription": "Du kannst jetzt fortfahren. Ermittle und bestätige später unter Zyklen deine Geburtszeit, um deine Lebenskarte freizuschalten.",
   "onboardingBirthTimePickerTitle": "Um wie viel Uhr wurdest du geboren?",
   "onboardingBirthTimePickerEyebrow": "SCHRITT 1/2: VORABFRAGEN",
   "onboardingBirthTimePickerDescription": "Deine Geburtszeit beeinflusst deinen Aszendenten (Lagna) und weitere Horoskopberechnungen. Genauere Daten ermöglichen präzisere Deutungen.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Ohne Geburtszeit fortfahren?",
-  "onboardingUnknownTimeWarningDescription": "Deine Geburtszeit wird auf Mitternacht, 00:00 Uhr (12:00 AM), gesetzt. Die Vorhersagedaten sind erst nach einer Aktualisierung deiner Geburtszeit genau. Auf der Startseite angekommen, kannst du unter Zyklen die Geburtszeitkorrektur nutzen, um deine Geburtszeit zu ermitteln.",
+  "onboardingUnknownTimeWarningDescription": "Du kannst jetzt fortfahren. Ermittle und bestätige später unter Zyklen deine Geburtszeit, um deine Lebenskarte freizuschalten.",
   "onboardingUnknownTimeAgree": "Zustimmen",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Geburtszeit ermitteln"
 }

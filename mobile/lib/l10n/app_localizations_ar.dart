@@ -1840,7 +1840,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'سنستخدم الشروق كتقدير لتتمكن من المتابعة. ويمكنك تحسين وقت ميلادك لاحقًا عبر التصحيح.';
+      'يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'في أي ساعة وُلدت؟';
@@ -4135,11 +4135,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'سيُضبط وقت ميلادك افتراضيًا على منتصف الليل، 00:00 (12:00 صباحًا). لن تكون بيانات التوقعات دقيقة حتى تحدّث وقت ميلادك. بعد الوصول إلى الرئيسية، يمكنك استخدام التصحيح ضمن الدورات للعثور على وقت ميلادك.';
+      'يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.';
 
   @override
   String get onboardingUnknownTimeAgree => 'أوافق';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'تحديد وقت الميلاد';
 }

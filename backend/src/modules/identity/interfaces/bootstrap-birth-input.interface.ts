@@ -17,9 +17,8 @@ export interface BootstrapBirthInput {
   /** Explicit chart system; never rely on the partner's Vedic default. */
   mode: 'vedic' | 'western';
   birthDate: string; // YYYY-MM-DD
-  // Bootstrap always creates a chart, so a known time is required at this
-  // layer — onboarding decides whether to call bootstrap at all when the
-  // user's birth time is unknown (PRIN-004), which is out of scope here.
+  // Onboarding may supply midnight for a provisional chart while keeping the
+  // user's actual saved birth time unset and timeVerified false.
   birthTime: string; // HH:MM:SS
   birthCity: string;
   timezone: string;

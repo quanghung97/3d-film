@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Ya, saya tahu waktu lahir saya",
   "onboardingBirthTimeKnownDescription": "Waktu lahir yang tepat membantu menghitung asenden, Nakshatra, dan membuka Peta Kehidupan interaktif secara lengkap.",
   "onboardingBirthTimeUnknownTitle": "Tidak, saya tidak tahu waktu lahir saya",
-  "onboardingBirthTimeUnknownDescription": "Kami akan memakai waktu matahari terbit sebagai perkiraan agar kamu bisa melanjutkan. Kamu dapat menyempurnakan waktu lahirmu nanti melalui rektifikasi.",
+  "onboardingBirthTimeUnknownDescription": "Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.",
   "onboardingBirthTimePickerTitle": "Pukul berapa kamu lahir?",
   "onboardingBirthTimePickerEyebrow": "LANGKAH 1/2: PENYARINGAN",
   "onboardingBirthTimePickerDescription": "Waktu lahirmu memengaruhi asenden (Lagna) dan perhitungan bagan lainnya. Data yang lebih akurat menghasilkan pembacaan yang lebih tepat.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Lanjutkan tanpa waktu lahirmu?",
-  "onboardingUnknownTimeWarningDescription": "Waktu lahirmu akan diatur ke tengah malam, 00.00 (12.00 AM). Data prediksi belum akurat sampai kamu memperbarui waktu lahirmu. Setelah sampai di Beranda, gunakan Rektifikasi di Siklus untuk menemukan waktu lahirmu.",
+  "onboardingUnknownTimeWarningDescription": "Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.",
   "onboardingUnknownTimeAgree": "Setuju",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Cari waktu lahir"
 }

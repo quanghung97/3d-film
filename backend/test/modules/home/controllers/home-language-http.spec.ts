@@ -86,8 +86,13 @@ describe('Home upcoming-transits language HTTP contract', () => {
   });
 
   beforeEach(() => {
-    user = { id: 'u1', language: 'en' };
-    birthData = { customerId: 'cust-1', chartId: 'chart-1' };
+    user = { id: 'u1', language: 'en', accessMode: 'life_map' };
+    birthData = {
+      customerId: 'cust-1',
+      chartId: 'chart-1',
+      birthTime: '10:30:00',
+      timeVerified: true,
+    };
     getChart.mockReset();
     syncChart.mockReset();
     upcomingTransits.mockReset().mockResolvedValue({

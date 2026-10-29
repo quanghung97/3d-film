@@ -307,6 +307,43 @@ describe('UsersService.getMe', () => {
     expect(snapshot.has_journal_pin).toBe(false);
   });
 
+  it('keeps actual birth hour and minute null when a provisional midnight chart exists', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      accessMode: 'journal',
+      onboardingCompleted: true,
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      birthTime: undefined,
+      timeVerified: false,
+      customerId: 'provisional-customer',
+      chartId: 'provisional-chart',
+      chartResult: { mode: 'western', birthInfo: { time: '00:00:00' } },
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) =>
+        entity === User
+          ? user
+          : entity === BirthData
+            ? birthData
+            : entity === UserOnboarding
+              ? { birthTimeKnown: false }
+              : null,
+    });
+    const service = await buildService(em);
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      access_mode: 'journal',
+      birth_time_knowledge: 'unknown',
+      birth_hour: null,
+      birth_minute: null,
+    });
+  });
+
   it('returns empty optional collections and null birth fields before onboarding', async () => {
     const user = {
       id: USER_ID,

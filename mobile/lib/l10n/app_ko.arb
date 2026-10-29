@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "네, 출생 시간을 알아요",
   "onboardingBirthTimeKnownDescription": "정확한 출생 시간은 상승점과 나크샤트라를 계산하고 라이프 맵의 모든 기능을 여는 데 도움이 돼요.",
   "onboardingBirthTimeUnknownTitle": "아니요, 출생 시간을 몰라요",
-  "onboardingBirthTimeUnknownDescription": "출생 시간은 알 수 없는 상태로 유지돼요. 차트 계산에만 임시로 00:00을 사용하므로 일부 정보가 덜 정확할 수 있어요. 나중에 출생 시간 보정으로 다시 살펴볼 수 있어요.",
+  "onboardingBirthTimeUnknownDescription": "지금 계속할 수 있습니다. 나중에 주기에서 출생 시간을 찾아 적용하면 라이프 맵이 열립니다.",
   "onboardingBirthTimePickerTitle": "몇 시에 태어났나요?",
   "onboardingBirthTimePickerEyebrow": "1/2단계: 사전 확인",
   "onboardingBirthTimePickerDescription": "출생 시간은 상승점(라그나)과 다른 차트 계산에 영향을 줘요. 정보가 정확할수록 해석도 더 정밀해져요.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "출생 시간 없이 계속할까요?",
-  "onboardingUnknownTimeWarningDescription": "출생 시간은 알 수 없는 상태로 유지돼요. 00:00(자정)은 차트 계산에만 임시로 사용하며 출생 시간으로 저장하지 않아요. 일부 차트 정보는 정확도가 낮을 수 있어요. 홈에 들어간 뒤 주기의 출생 시간 보정을 이용해 출생 시간을 다시 확인할 수 있어요.",
+  "onboardingUnknownTimeWarningDescription": "지금 계속할 수 있습니다. 나중에 주기에서 출생 시간을 찾아 적용하면 라이프 맵이 열립니다.",
   "onboardingUnknownTimeAgree": "동의",
-  "onboardingChooseLanguage": "언어를 선택하세요"
+  "onboardingChooseLanguage": "언어를 선택하세요",
+  "chartFindBirthTimeAction": "출생 시간 찾기"
 }

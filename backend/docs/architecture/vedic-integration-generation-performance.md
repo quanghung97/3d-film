@@ -10,21 +10,26 @@ related:
   - src/worker/jobs/handlers/synastry-reply.job.ts
   - src/common/outbox/schedules/outbox-relay.task.ts
   - src/modules/life-map/services/life-map.service.ts
+  - src/modules/life-map/controllers/interpretation.controller.ts
+  - src/modules/life-map/dto/interpretation-query.dto.ts
+  - src/modules/home/services/home.service.ts
   - src/modules/life-map/services/life-map-generation-lease.service.ts
+  - src/modules/identity/services/customer-chart-resolver.service.ts
+  - src/modules/rectification/services/rectification.service.ts
   - src/modules/conversation/services/conversation-generation.service.ts
   - src/modules/vedic/services/vedic-grpc-client.service.ts
-last-updated: 2026-10-26
+last-updated: 2026-10-29
 ---
 
 # Vedic integration generation performance and recovery
 
 ## Summary
 
-Lifelight reserves Synastry work before calling Core, generates each unscoped LifeMap topic once per user's birth chart and reuses its stored content, and batches durable Conversation text. Short database transactions and ownership checks keep remote generation outside transaction lifetimes while preserving replay, retry, and publication boundaries.
+Lifelight reserves Synastry work before calling Core, requires verified saved birth time for personalized LifeMap content, reuses each completed topic across modes, preferences, and legacy scopes until rectification changes the user's chart, and batches durable Conversation text. Short database transactions and ownership checks keep remote generation outside transaction lifetimes while preserving replay, retry, and publication boundaries.
 
 ## Entry points and key files
 
-LifeMap line numbers below were checked against the source on 2026-10-26; other anchors retain their 2026-10-18 check. Paths are relative to `backend/`.
+LifeMap, Home, and chart-update line numbers below were checked against the source on 2026-10-29; other anchors retain their 2026-10-18 check. Paths are relative to `backend/`.
 
 | Layer | File and line | Symbol | Role |
 |---|---|---|---|
@@ -35,9 +40,17 @@ LifeMap line numbers below were checked against the source on 2026-10-26; other 
 | Queue execution | [sqs-worker.service.ts:487](../../src/common/sqs/services/sqs-worker.service.ts#L487) | `SqsWorkerService.runHandler` | Create an execution signal and abort it on job timeout. |
 | Busy delivery | [sqs-worker.service.ts:355](../../src/common/sqs/services/sqs-worker.service.ts#L355) | `SqsWorkerService.processOne` | Apply `JobLockBusyError.retryAfterSeconds` to message visibility. |
 | LifeMap HTTP | [interpretation.controller.ts:59](../../src/modules/life-map/controllers/interpretation.controller.ts#L59) | `InterpretationController.streamInterpretation` | Stream the owner generation or replay a shared result. |
+| First Home visit | [home.service.ts:89](../../src/modules/home/services/home.service.ts#L89) | `HomeService.getHero` | Reuse the same all-time summary as LifeMap, then set the visited flag. |
 | LifeMap identity and flight | [life-map.service.ts:125](../../src/modules/life-map/services/life-map.service.ts#L125) | `LifeMapService.getOrGenerate` | Check access/cache, pin the chart, and select shared work. |
 | LifeMap coordination | [life-map-generation-lease.service.ts:16](../../src/modules/life-map/services/life-map-generation-lease.service.ts#L16) | `LifeMapGenerationLeaseService.run` | Claim and renew the database lease; fence publication. |
-| LifeMap publication | [life-map.service.ts:287](../../src/modules/life-map/services/life-map.service.ts#L287) | Publication callback | Lock and recheck the source chart before saving. |
+| LifeMap publication | [life-map.service.ts:298](../../src/modules/life-map/services/life-map.service.ts#L298) | Publication callback | Read-lock and recheck the source chart before saving a completed answer. |
+| Automatic AHA | [life-map.service.ts:437](../../src/modules/life-map/services/life-map.service.ts#L437) | `LifeMapService.generateAhaMoment` | Require verified time and reuse the selected topic before recording the one-shot AHA artifact. |
+| Consent completion | [onboarding.service.ts:569](../../src/modules/onboarding/services/onboarding.service.ts#L569) | `OnboardingService.completeConsent` | Unknown time stores a provisional midnight chart with unverified time, strips signatures and skips AHA. |
+| First Glimpse | [onboarding.service.ts:79](../../src/modules/onboarding/services/onboarding.service.ts#L79) | `OnboardingService.getFirstGlimpse` | Return empty signatures until saved birth time is verified. |
+| Home chart | [home.service.ts:166](../../src/modules/home/services/home.service.ts#L166) | `HomeService.getLifeMapChart` | Return provisional chart facts for Home while suppressing unverified signatures. |
+| Explicit chart sync | [customer-chart-resolver.service.ts:160](../../src/modules/identity/services/customer-chart-resolver.service.ts#L160) | `CustomerChartResolverService.syncChart` | Reject ineligible requests before refreshing Core signatures. |
+| Chart replacement | [customer-chart-resolver.service.ts:246](../../src/modules/identity/services/customer-chart-resolver.service.ts#L246) | `CustomerChartResolverService.updateBirthTime` | Create the remote chart, then atomically replace the local chart and invalidate readings only when its ID changes. |
+| Rectification callers | [rectification.service.ts:644](../../src/modules/rectification/services/rectification.service.ts#L644), [rectification.service.ts:721](../../src/modules/rectification/services/rectification.service.ts#L721) | `RectificationService.apply`, `swap` | Supply the interpretation-invalidation callback to the chart update. |
 | Conversation worker | [conversation-generate-reply.job.ts:38](../../src/worker/jobs/handlers/conversation-generate-reply.job.ts#L38) | `ConversationGenerateReplyJob.handle` | Forward the SQS execution signal to generation. |
 | Conversation generation | [conversation-generation.service.ts:153](../../src/modules/conversation/services/conversation-generation.service.ts#L153) | `ConversationGenerationService.generate` | Claim an assistant message and consume the chat stream. |
 | Conversation context | [conversation-generation.service.ts:468](../../src/modules/conversation/services/conversation-generation.service.ts#L468) | `resolveContext` | Assemble the current question with optional transit and quote context. |
@@ -100,33 +113,68 @@ sequenceDiagram
     participant Lease as LifeMapGenerationLeaseService
     participant DB as PostgreSQL
     participant Core as VedicGrpcClient
-    Caller->>Map: Get or stream interpretation
-    Map->>DB: Access, entitlement, and cache lookup
-    Map->>Identity: Pin customer ID and chart ID on cache miss
-    Map->>Map: Hash cache identity plus pinned chart ID
-    Map->>Lease: Join local promise or request database lease
-    Lease->>DB: Atomic insert or expired-lease takeover
-    Lease->>DB: Recheck cache after claim
-    Lease->>Core: DeepDive with pinned chart and lease signal
-    Note over Lease,Core: No transaction during generation, renew 120-second lease every 40 seconds
-    Core-->>Map: Text and completed answer
-    Lease->>DB: Short transaction: lock lease, check owner and expiry
-    Map->>DB: Read-lock BirthData, recheck chart, persist interpretation
-    Lease->>DB: Delete only own lease
-    Map-->>Caller: Completed interpretation or follower replay
+    Caller->>Map: Get or stream a topic, including Home and AHA reads
+    Map->>DB: Verify saved birth time, access, and topic entitlement
+    Note over Map,DB: Ineligible requests stop before interpretation cache or Core
+    Map->>DB: User/domain cache lookup
+    alt Stored nonblank answer
+        Map-->>Caller: Return original interpretation
+    else No completed answer
+        Map->>DB: Read persisted chart ID
+        Map->>Map: Hash user, domain, and pinned chart ID
+        Map->>Lease: Join local work or request database lease
+        Lease->>DB: Atomic claim and cache recheck
+        Lease->>Map: Generate only as lease owner
+        Map->>Identity: Resolve customer and verify pinned chart
+        Map->>Core: DeepDive with pinned chart and lease signal
+        Note over Lease,Core: No transaction during generation, renew 120-second lease every 40 seconds
+        Core-->>Map: Text deltas and done
+        Map-->>Lease: Completed nonblank answer
+        Lease->>DB: Short transaction: lock lease, check owner and expiry
+        Lease->>Map: Publish through callback
+        Map->>DB: Read-lock BirthData, recheck chart, insert or repair answer
+        Lease->>DB: Delete only own lease
+        Map-->>Caller: Completed interpretation or follower replay
+    end
 ```
 
-Every request passes its own access and entitlement checks before it joins work. A valid cache hit returns immediately. After a miss, `getOrGenerate` pins the chart once and hashes the full cache identity plus `chartId`. A chart change therefore selects a different local flight and database lease. Same-process followers share one promise; an SSE follower receives the completed content through its own callback.
+Every request requires `User.accessMode=life_map`, `BirthData.timeVerified=true`, and a nonempty saved `birthTime`, then checks its own topic entitlement before it joins work. Eligibility follows saved data rather than the original onboarding answer: a rectified user can retain `birthTimeKnown=false`. Ineligible get/list calls reject with `AUTH-003 / 401` before interpretation cache or Core. A valid cache hit returns immediately without contacting Core. After a miss, `getOrGenerate` reads the persisted `BirthData.chartId` and hashes `userId + domain + chartId` for the local promise and database lease. Only the lease owner resolves or heals the remote customer and verifies the pinned chart before generation. A chart change selects different generation work. Same-process followers share one promise; an SSE follower receives the completed content through its own callback.
 
-All six unscoped topics (`summary`, `health`, `career`, `finance`, `love`, and `spiritual`, requested without scope/date) use `userId + domain + all_time` for cache reads and both generation locks. The first request selects the engine mode and content language and snapshots the user's style/effective length. Every new LifeMap deep-dive, including AHA generation, uses the fixed `beginner-friendly` persona. The REST/SSE `personaId` input remains required and validated for client compatibility, but does not select the generation voice. Later Western/Vedic, language, voice, style, or length changes return the stored topic and its original metadata, including valid content generated with an older persona. There is no calendar expiry. Concurrent requests with different settings share the same generation; a later service instance reuses the persisted row. The mobile shell retains every topic's BLoC on a mode/language-only change, including topic switches and Home/Chart navigation. Scoped day/week/month/year requests retain their date and preference-specific identities with `beginner-friendly` as the persona axis.
+Unknown-time consent bootstraps a provisional midnight Core chart and saves its customer/chart references and calculation facts so Home has chart-backed data. Existing `BirthData.timeVerified=false` marks it provisional; actual `birthTime` remains unset and the canonical session keeps actual hour/minute null. Astara strips provisional signatures before saving and returning the snapshot, and never schedules AHA. First Glimpse returns empty signatures. Home chart reads and refreshes retain usable calculation facts while removing nested and top-level signatures; explicit signature sync, LifeMap get/list and own-user Cycles generation still require verified time. The current Core create-chart DTO has no skip-signatures option, so Astara suppresses any native cards returned with calculation rather than inventing a payload flag. Mobile still skips First Glimpse, starts no LifeMap reading, and shows the Cycles rectification link. Applying rectification saves a new chart and sets `timeVerified=true`, enabling personalized readings while the old onboarding answer may remain unknown.
 
-Access checks run before cache access: Journal users remain blocked, and Free users can read only summary and their selected interest. A genuine first Free generation still uses brief length metadata. Previously generated valid content is reused after downgrade if the domain remains accessible. A blank row is not a valid cached result: repair retains its stored mode, language, style, and length metadata, with a request fallback for legacy missing language, and regenerates with `beginner-friendly`; style and length are not SDK request parameters. The repair updates the same row's content while preserving its unique cache key, including any legacy persona metadata, so it cannot collide with another historical voice variant. Newly inserted rows record `beginner-friendly`.
+All six topics (`summary`, `health`, `career`, `finance`, `love`, and `spiritual`) use `userId + domain` for cache reads. Legacy day/week/month/year `scope` and `date` query inputs remain validated but do not select a different reading or regenerate content. Different domains remain independent. New rows use `all_time`, with `scopeDate` recording the UTC generation day rather than an expiry or applicability date. The first generation selects the engine mode and content language and snapshots the user's style/effective length. Every new deep-dive uses the fixed `beginner-friendly` persona. The REST/SSE `personaId` input remains required and validated for client compatibility, but does not select the generation voice. Later Western/Vedic, language, voice, style, length, scope, or date changes reuse the stored topic and its original metadata, including valid content generated with an older persona. There is no calendar expiry; deliberate repeated calls and a later service instance reuse the persisted result. The mobile shell retains topic BLoCs on a mode/language-only change, including topic switches and Home/Chart navigation.
 
-Existing topic variants are selected with deterministic newest-first ordering (`scopeDate`, `generatedAt`, then `id` descending), so no history rewrite or schema migration is needed. Birth-chart updates still invalidate derived readings, and the mobile shell reloads after birth-input changes or a Journal-to-Life-Map access upgrade. This unscoped reuse policy implements the latest product instruction; older SRS statements about immediate preference changes apply differently to these retained topics and are not rewritten here.
+REST, SSE, and internal interpretation calls default an omitted mode to `western`; an explicit `vedic` request can select the first generation's mode but cannot bypass an existing answer. The first Home visit requests `summary` without scope/date, sharing the stored overview and generation lease with LifeMap. Reading Home and LifeMap in either order, or concurrently, generates one overview for a new chart, using Western when no mode is supplied. Existing cached content keeps its original mode. Automatic AHA generation after onboarding or rectification calls `getOrGenerate` for the selected-interest domain, or `summary` when that interest is missing or unrecognized. It reuses or creates that domain's `Interpretation`, then stores the same content in a separate one-shot `AhaMoment` and sends its notification. AHA and an interactive request therefore share generation for the same topic; separate domain topics still produce separate readings. `ahaConsumed` continues to suppress later AHA artifacts.
+
+Access checks run before cache access: Journal users remain blocked, and Free users can read only summary and their selected interest. A genuine first Free generation still uses brief length metadata. Previously generated valid content is reused after downgrade if the domain remains accessible. A blank row is not a valid result: after checking the newest row, the service scans legacy variants in pages of 50 for an existing nonblank answer before generating. If every stored variant is blank, repair retains the selected row's mode, language, style, and length metadata, with a request fallback for legacy missing language, and regenerates with `beginner-friendly`; style and length are not SDK request parameters. The lease owner rechecks the repair candidate after claiming work: if rectification has removed the old blank row, generation uses the new chart's request metadata. Repair updates a remaining blank row in place while preserving its unique cache key, including any legacy persona metadata. Newly inserted rows record `beginner-friendly`.
+
+Existing topic variants are selected with deterministic newest-first ordering (`scopeDate`, `generatedAt`, then `id` descending). Reuse spans existing scoped and all-time rows without a schema change or history migration; legacy scope prefixes and duplicated Markdown heading markers are cleaned on reuse where applicable. Only a changed chart ID permits a fresh topic reading. Rectification apply/swap pass an invalidation callback into `updateBirthTime`: Core chart creation happens first, outside a database transaction; the resolver then write-locks the owned `BirthData` row and commits its new chart together with deletion of the user's interpretations. Returning the same chart ID skips invalidation, and an invalidation failure rolls back the local chart update. A successful apply restarts the mobile UI; swap's refreshed birth inputs reload the selected topic. This retention policy implements the latest product instruction; older SRS statements about immediate preference changes are not rewritten here.
+
+```mermaid
+sequenceDiagram
+    participant Rectify as RectificationService
+    participant Identity as CustomerChartResolverService
+    participant Core as Core REST
+    participant Map as LifeMapService
+    participant DB as PostgreSQL
+    Rectify->>Identity: Update birth time with invalidation callback
+    Identity->>Core: Create chart outside transaction
+    Core-->>Identity: Chart ID and result
+    Identity->>DB: Begin transaction and write-lock owned BirthData
+    Identity->>DB: Update chart and birth-time fields
+    alt Chart ID changed
+        Identity->>Map: Invalidate interpretations using same transaction
+        Map->>DB: Delete user's interpretation rows
+    else Same chart ID
+        Note over Identity,DB: Retain existing interpretations
+    end
+    Identity->>DB: Commit chart and cache changes together
+    Identity-->>Rectify: Current chart reference
+```
 
 The database lease uses an atomic conditional `INSERT ... ON CONFLICT ... RETURNING` to claim a new key or replace an expired owner. A replica that loses the claim polls the interpretation cache every 250 ms and can claim after expiry. The owner rechecks the cache, starts generation outside a transaction, and renews its **120-second lease every 40 seconds**. Renewal failure or ownership loss aborts the provider signal.
 
-Publication uses a short transaction: lock the lease, check owner and expiry, then read-lock the current owned `BirthData` row and compare its chart with the pinned chart. A mismatch rejects with `AI-001`/503 before publication. This serializes publication with chart updates; a reading published before a chart switch is subsequently invalidated. A stale owner cannot delete a successor's lease. Existing interpretation storage and cache identity columns remain unchanged.
+Only a stream that reaches `done` with nonblank accumulated text can be published. Transport errors, an explicit error event, missing completion, blank output, and cancellation leave no completed interpretation and allow a later request to retry. Publication uses a short transaction: lock the lease, check owner and expiry, then read-lock the current owned `BirthData` row and compare its chart with the pinned chart. A mismatch rejects with `AI-001`/503 before publication. The matching read/write locks serialize publication with chart replacement: an answer published before a chart switch is deleted in that switch's transaction, and a late answer for the old chart cannot be saved. A stale owner cannot delete a successor's lease. Existing interpretation storage and cache identity columns remain unchanged.
 
 ## Logic and branches
 
@@ -136,7 +184,7 @@ Publication uses a short transaction: lock the lease, check owner and expiry, th
 flowchart TD
     Start([Authorized request]) --> Cache{Valid cached result?}
     Cache -->|yes| Return[Return cached result]
-    Cache -->|no| Pin[Pin chart and hash cache identity]
+    Cache -->|no| Pin[Pin chart and hash user, domain, and chart]
     Pin --> Local{Local promise exists?}
     Local -->|yes| Join[Await result and replay to follower]
     Local -->|no| Claim{Acquire database lease?}
@@ -145,9 +193,11 @@ flowchart TD
     Claim -->|yes| Recheck{Cache now populated?}
     Recheck -->|yes| Return
     Recheck -->|no| Generate[Generate and renew lease outside transaction]
-    Generate --> Publish{Owner, expiry, and pinned chart still valid?}
+    Generate --> Complete{Done and nonblank text?}
+    Complete -->|no| Reject[Reject without publication, allow retry]
+    Complete -->|yes| Publish{Owner, expiry, and pinned chart still valid?}
     Publish -->|yes| Save[Publish in short transaction]
-    Publish -->|no| Reject[Reject without publication]
+    Publish -->|no| Reject
 ```
 
 ### Conversation batching and durable output
@@ -216,11 +266,21 @@ stateDiagram-v2
 
 Roll out in this order: **migrations → workers/relay → API**. The worker must understand empty compatibility sentinels before the API starts creating them. Old API replicas do not acquire the new request-shape lock; avoid overlapping old and new reservation behavior if deduplication across the rollout is required. Install dependencies from the updated lockfile before starting either API or workers so both use SDK `0.2.7`.
 
+That ordering describes the earlier Synastry reservation rollout. The 2026-10-29 LifeMap retention, atomic chart replacement, and birth-time gates use existing storage; they add no migration or schema change.
+
 Core creation has no upstream idempotency key. If Core accepts `createCompatibility` and the worker crashes before persisting its returned ID, a retry can create another remote compatibility record. Core's returned `partnerBChartId` is reused for the timeline, avoiding a second chart creation. The timeline remains best effort: a crash after compatibility persistence and before timeline persistence leaves a gap, because retry skips preparation once `compatibilityId` is saved. Neither local ownership fencing nor the outbox removes these remote crash windows.
 
 LifeMap's renewable lease and Synastry's fixed lease are different recovery mechanisms. A crashed LifeMap owner becomes replaceable on expiry; a new request triggers recovery. No background sweep generates missing LifeMap results. The outbox can also publish twice after a remote-send/local-commit crash. Consumers must continue using their durable claim and mutation fences.
 
 ## Verification evidence
+
+The provisional-chart correction was verified after the user's Home-data clarification on 2026-10-29: five regressions failed under the earlier skipped-bootstrap/null-Home behavior, then all six targeted cases passed. Seven final service suites passed 374 tests with one established unsupported-Accept-Language case excluded; `npm run build` and whitespace checks passed. Coverage includes provisional references and sanitized snapshots, fresh/refresh Home data, null canonical actual time, and applying a new chart with verified flag and atomic invalidation. Logs: `/tmp/astara-provisional-chart-red.log`, `/tmp/astara-provisional-chart-final-tests.log`, `/tmp/astara-provisional-chart-build.log`. No broad coverage rerun or mobile UI change was needed for this correction; prior no-bootstrap behavior is superseded.
+
+The verified-birth-time gates and unknown-time onboarding behavior were checked on 2026-10-29. Seven affected backend suites passed 313 tests with one established French-language validation case excluded; the unrestricted run still reproduces that case. `npm run build` passed. Final unrestricted coverage passed 2,754 tests and failed the same 13 established language/OpenAPI/performance assertions across eight suites; 109 tests were skipped. Coverage was 90.66% statements, 81.19% branches, 91.35% functions, and 91.37% lines. The command exits 1; full-suite health is not claimed. Logs: `/tmp/astara-birth-time-backend-final-tests.log`, `/tmp/astara-birth-time-backend-build.log`, `/tmp/astara-birth-time-backend-coverage.log`. Mobile state coverage includes each domain's unknown-time start/retry/refresh, rectified users with a stale unknown onboarding answer, and source-aware reuse that ignores mode/language/preferences while replacing old-chart streams and completed topics. See the root onboarding flow and local `.ui-workspace/life-map-birth-time-gate/` report for device/UI evidence. No live Core generation was executed.
+
+The widened topic-retention and atomic chart-update behavior was checked on 2026-10-29. The LifeMap service/controller, generation-lease, Home, and identity suites passed 250 tests across five suites; nine focused rectification apply/swap tests also passed. `npm run build` passed. These checks cover the source state without migration or schema changes, including the race where rectification removes a blank repair candidate before generation claims its lease. Final full coverage exited with failures: 179 suites passed, eight failed, and 11 were skipped; 2,732 tests passed, 13 failed, and 109 were skipped. Coverage was 90.64% statements, 81.11% branches, 91.35% functions, and 91.35% lines. The same eight suites failed on French-language validation/default expectations and the `upcoming-performance-client` / `chart-upcoming-performance-remote` script harnesses. The full suite is not green; its log is `/tmp/astara-no-migration-coverage-final.log`. No real signup or live Core generation was run. CodeGraph was unavailable in this session; current LifeMap, Home, AHA, and chart-update entry points were traced through scoped source inspection.
+
+Earlier Western-default and shared-overview regressions were checked on 2026-10-29. The focused Home service, LifeMap service, and interpretation controller suites passed 150 tests, including Home-first, LifeMap-first, concurrent access, REST/SSE omitted and explicit modes, and automatic AHA mode. The backend build passed. Full coverage reached 90.67% statements, 81.15% branches, 91.32% functions, and 91.38% lines, but the command failed: 13 assertions across eight suites cover language validation/defaults and remote performance harnesses. A test-only `QUOTA_ALIAS_HMAC_SECRET` was supplied for that run after the initial run stopped on the missing variable. Logs: `/tmp/astara-western-overview-green.log`, `/tmp/astara-western-overview-build.log`, and `/tmp/astara-western-overview-coverage-configured.log`.
 
 Conversation memory removal was checked on 2026-10-22: the opted-in first-turn and follow-up regressions failed with journal/life-event content in the outbound message before the change, then passed after automatic memory assembly was removed. The focused Conversation suite passed 144 tests across eight suites, with one test skipped. Generation-service coverage was 92.93% statements, 80.21% branches, 96.77% functions, and 95.78% lines.
 

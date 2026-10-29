@@ -53,7 +53,7 @@ export class InterpretationController {
   @SkipApiEnvelope()
   @ApiOperation({
     summary:
-      'Stream a cached-or-generated interpretation; omit scope/date to reuse the original all-time topic reading until birth-chart invalidation',
+      'Stream a chart-bound topic reading; repeated requests reuse its original content regardless of mode, scope/date or reading preferences',
   })
   @ApiResponse({ status: 200, description: 'text/event-stream' })
   async streamInterpretation(
@@ -104,7 +104,7 @@ export class InterpretationController {
           domain: query.domain ?? InterpretationDomain.SUMMARY,
           scope: query.scope,
           date: query.date ? new Date(query.date) : undefined,
-          mode: query.mode ?? LifeMapMode.VEDIC,
+          mode: query.mode ?? LifeMapMode.WESTERN,
           personaId: query.personaId,
           language: query.language,
         },
@@ -138,7 +138,7 @@ export class InterpretationController {
   @Get()
   @ApiOperation({
     summary:
-      'Get a cached-or-generated life-map interpretation; omit scope/date to reuse the original all-time topic reading until birth-chart invalidation',
+      'Get a chart-bound topic reading; repeated requests reuse its original content regardless of mode, scope/date or reading preferences',
   })
   @ApiResponse({
     status: 200,
@@ -154,7 +154,7 @@ export class InterpretationController {
       domain: query.domain ?? InterpretationDomain.SUMMARY,
       scope: query.scope,
       date: query.date ? new Date(query.date) : undefined,
-      mode: query.mode ?? LifeMapMode.VEDIC,
+      mode: query.mode ?? LifeMapMode.WESTERN,
       personaId: query.personaId,
       language: query.language,
     });

@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "是的，我知道出生时间",
   "onboardingBirthTimeKnownDescription": "准确的出生时间有助于计算上升星座、月宿，并解锁完整的互动人生地图。",
   "onboardingBirthTimeUnknownTitle": "不，我不知道出生时间",
-  "onboardingBirthTimeUnknownDescription": "你的出生时间仍会标记为“未知”。我们只会在计算星盘时暂用 00:00，部分细节可能不够准确。之后可以通过生时校正进一步核对出生时间。",
+  "onboardingBirthTimeUnknownDescription": "你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。",
   "onboardingBirthTimePickerTitle": "你几点出生？",
   "onboardingBirthTimePickerEyebrow": "第 1/2 步：初步了解",
   "onboardingBirthTimePickerDescription": "出生时间会影响上升星座（Lagna）及其他星盘计算。资料越准确，解读就越精准。",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "不填写出生时间，继续吗？",
-  "onboardingUnknownTimeWarningDescription": "你的出生时间仍会保留为“未知”。系统仅在计算星盘时暂用 00:00，不会将其保存为你的出生时间。部分星盘细节可能不够准确。进入首页后，可在“周期”中使用“生时校正”进一步核对出生时间。",
+  "onboardingUnknownTimeWarningDescription": "你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。",
   "onboardingUnknownTimeAgree": "同意",
-  "onboardingChooseLanguage": "选择你的语言"
+  "onboardingChooseLanguage": "选择你的语言",
+  "chartFindBirthTimeAction": "推算出生时间"
 }

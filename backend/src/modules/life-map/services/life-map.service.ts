@@ -44,10 +44,10 @@ import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 /** Arguments for a cached-or-generated interpretation lookup. */
 export interface GetInterpretationArgs {
   domain: InterpretationDomain;
-  /** Omit both axes for all-time; a single supplied axis keeps legacy defaults. */
+  /** Accepted for legacy clients; each domain reuses its original chart reading. */
   scope?: TimeScope;
   date?: Date;
-  /** Astrology-system axis; defaults to VEDIC when omitted (backward compatible). */
+  /** Astrology-system axis for a first generation; defaults to Western. */
   mode?: LifeMapMode;
   /** Accepted for compatibility; generation always uses LIFE_MAP_PERSONA_ID. */
   personaId?: PersonaId;
@@ -119,8 +119,8 @@ export class LifeMapService {
   ) {}
 
   /**
-   * Cached-or-generate. Throws AUTH-003 for journal-mode / out-of-scope Free
-   * requests. Returns the (decrypted) interpretation content.
+   * Cached-or-generate. Throws AUTH-003 without a verified birth time or for
+   * out-of-scope Free requests. Returns the (decrypted) interpretation content.
    */
   async getOrGenerate(
     userId: string,
@@ -132,14 +132,14 @@ export class LifeMapService {
       throw new NotFoundException(`User ${userId} not found`);
     }
 
-    // Gate only — no spend. Used purely to decide Free-tier domain scope below.
-    const tier = await this.resolveTier(userId);
-
-    // REQ-INTP-001 — journal-mode (no verified birth time) cannot read the
-    // life map at all.
-    if (user.accessMode === 'journal') {
+    // Saved verified birth data is authoritative, including after rectification.
+    // Check before reading any previously generated personalized content.
+    if (!(await this.canReadLifeMap(user))) {
       throw new AppException('AUTH-003', 401);
     }
+
+    // Gate only — no spend. Used purely to decide Free-tier domain scope below.
+    const tier = await this.resolveTier(userId);
 
     // REQ-INTP-002 — Free sees only `summary` + exactly one `selected_interest`.
     // selected_interest lives on the UserOnboarding row (loaded once here).
@@ -168,68 +168,71 @@ export class LifeMapService {
       tier === 'free'
         ? InterpretationLength.BRIEF
         : user.preferredInterpretationLength;
-    // Defaults to VEDIC when the client omits `mode` (backward compatible).
-    const mode = args.mode ?? LifeMapMode.VEDIC;
+    // New readings default to Western when the caller omits `mode`.
+    const mode = args.mode ?? LifeMapMode.WESTERN;
     const personaId = LIFE_MAP_PERSONA_ID;
     // New generations use the requested language or the profile default.
     const language = args.language ?? user.language;
-    const scope =
-      args.scope ?? (args.date == null ? TimeScope.ALL_TIME : TimeScope.WEEK);
-    const allTime = scope === TimeScope.ALL_TIME;
-    // Scoped readings retain their local period key. All-time scopeDate is
-    // generation-day metadata only and never participates in the read filter.
-    const scopedDate = allTime
-      ? undefined
-      : this.normalizeToScopeStart(
-          args.date ?? new Date(),
-          scope,
-          user.timezone,
-        );
     const cacheIdentity = {
       userId,
       domain: args.domain,
-      timeScope: scope,
-      ...(scopedDate ? { scopeDate: scopedDate } : {}),
-      // Each unscoped topic keeps its original reading and generation lease
-      // across language, system, and reading-preference changes.
-      ...(!allTime
-        ? {
-            mode,
-            interpretationStyle: style,
-            interpretationLength: length,
-            personaId,
-            language,
-          }
-        : {}),
     };
-    // findOne bounds the latest lookup to one row. The existing
-    // (userId,domain,scopeDate) index supports the equality prefix/date sort.
-    const cacheOptions = allTime
-      ? {
-          orderBy: {
-            scopeDate: 'DESC',
-            generatedAt: 'DESC',
-            id: 'DESC',
-          } as const,
-        }
-      : undefined;
-    const cached = await this.em.findOne(
-      Interpretation,
-      cacheIdentity,
-      cacheOptions,
-    );
+    // Reuse the newest topic across every rendering preference and legacy scope.
+    // The existing (userId, domain, scopeDate) index supports this bounded lookup.
+    const cacheOptions = {
+      orderBy: {
+        scopeDate: 'DESC',
+        generatedAt: 'DESC',
+        id: 'DESC',
+      } as const,
+    };
+    const readCache = async (em: EntityManager) => {
+      const latest = await em.findOne(
+        Interpretation,
+        cacheIdentity,
+        cacheOptions,
+      );
+      if (!latest || latest.content?.trim()) return latest;
+      // Content is encrypted in SQL. Inspect legacy variants in bounded pages
+      // before repairing a blank row, so an existing answer never calls Core.
+      const limit = 50;
+      for (let offset = 0; ; offset += limit) {
+        const page = await em.find(Interpretation, cacheIdentity, {
+          ...cacheOptions,
+          limit,
+          offset,
+        });
+        const complete = page.find((row) => row.content?.trim());
+        if (complete) return complete;
+        if (page.length < limit) return latest;
+      }
+    };
+    const cached = await readCache(this.em);
     const repairEmptyCache = cached != null && !cached.content?.trim();
+    let repairCandidate = repairEmptyCache ? cached : null;
     if (!repairEmptyCache && cached) {
-      if (!allTime) {
-        await this.stripLegacyScopeContext(cached, language, scopedDate!);
+      if (cached.timeScope !== TimeScope.ALL_TIME && cached.scopeDate) {
+        await this.stripLegacyScopeContext(cached, language, cached.scopeDate);
       }
       return cached;
     }
 
-    // Pin the source before joining work so a rectification uses a new flight.
-    const chartRef = await this.resolveChartRef(userId);
+    // Pin the source locally on a cache miss; only the generation owner needs
+    // to resolve/heal the customer through Core. Rectification clears readings
+    // atomically with the chart change.
+    const source = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['chartId'], refresh: true },
+    );
+    if (!source?.chartId) {
+      throw new NotFoundException(
+        `No bootstrapped chart found for user ${userId}`,
+      );
+    }
+    const sourceChartId = source.chartId;
     const key = createHash('sha256')
-      .update(JSON.stringify({ ...cacheIdentity, chartId: chartRef.chartId }))
+      .update(JSON.stringify({ ...cacheIdentity, chartId: sourceChartId }))
       .digest('hex');
     const pending = this.generations.get(key);
     if (pending) {
@@ -243,35 +246,42 @@ export class LifeMapService {
       .run(
         key,
         async (em) => {
-          const current = await em.findOne(
-            Interpretation,
-            cacheIdentity,
-            cacheOptions,
-          );
+          const current = await readCache(em);
           if (!current?.content?.trim()) {
+            // Rectification can remove the initial blank row before chart pinning.
+            // Only repair the row that still exists when this owner rechecks.
+            repairCandidate = current;
             return null;
           }
-          if (!allTime)
+          if (current.timeScope !== TimeScope.ALL_TIME && current.scopeDate)
             await this.stripLegacyScopeContext(
               current,
               language,
-              scopedDate!,
+              current.scopeDate,
               em,
             );
           return current;
         },
-        async (signal) =>
-          normalizeDuplicateAtxHeadingMarkers(
+        async (signal) => {
+          // Only the lease owner contacts Core, after checking durable results.
+          const chartRef = await this.resolveChartRef(userId);
+          if (chartRef.chartId !== sourceChartId) {
+            throw new AppException('AI-001', 503);
+          }
+          return normalizeDuplicateAtxHeadingMarkers(
             await this.generateDeepDive(
               {
-                userId,
                 user,
                 topic: DOMAIN_TOPIC_MAP[args.domain],
-                style: repairEmptyCache ? cached.interpretationStyle : style,
-                length: repairEmptyCache ? cached.interpretationLength : length,
-                mode: repairEmptyCache ? cached.mode : mode,
-                language: repairEmptyCache
-                  ? (cached.language ?? language)
+                style: repairCandidate
+                  ? repairCandidate.interpretationStyle
+                  : style,
+                length: repairCandidate
+                  ? repairCandidate.interpretationLength
+                  : length,
+                mode: repairCandidate ? repairCandidate.mode : mode,
+                language: repairCandidate
+                  ? (repairCandidate.language ?? language)
                   : language,
                 chartRef,
               },
@@ -283,7 +293,8 @@ export class LifeMapService {
                 : undefined,
               signal,
             ),
-          ),
+          );
+        },
         async (em, content) => {
           // Serialize publication with chart updates. A change committed while
           // the provider was running invalidates this answer before any write.
@@ -296,16 +307,16 @@ export class LifeMapService {
               lockMode: LockMode.PESSIMISTIC_READ,
             },
           );
-          if (source?.chartId !== chartRef.chartId) {
+          if (source?.chartId !== sourceChartId) {
             throw new AppException('AI-001', 503);
           }
           const now = new Date();
           // Repair an invalid cached row in place so its unique key cannot keep
           // winning retries with an empty answer. Valid history remains append-only.
-          if (repairEmptyCache && cached) {
+          if (repairCandidate) {
             const current = await em.findOne(
               Interpretation,
-              { id: cached.id },
+              { id: repairCandidate.id },
               { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
             );
             if (current) {
@@ -317,21 +328,15 @@ export class LifeMapService {
               return current;
             }
           }
-          const scopeDate = allTime
-            ? new Date(
-                Date.UTC(
-                  now.getUTCFullYear(),
-                  now.getUTCMonth(),
-                  now.getUTCDate(),
-                ),
-              )
-            : scopedDate!;
+          const scopeDate = new Date(
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+          );
           const interpretation = em.create(
             Interpretation,
             {
               userId,
               domain: args.domain,
-              timeScope: scope,
+              timeScope: TimeScope.ALL_TIME,
               scopeDate,
               mode,
               interpretationStyle: style,
@@ -353,9 +358,7 @@ export class LifeMapService {
         if (error instanceof UniqueConstraintViolationException) {
           // Older replicas may still publish without taking the new lease.
           // A unique conflict aborts its transaction; re-read on a fresh fork.
-          const existing = await this.em
-            .fork()
-            .findOne(Interpretation, cacheIdentity, cacheOptions);
+          const existing = await readCache(this.em.fork());
           if (existing?.content?.trim()) {
             return existing;
           }
@@ -372,9 +375,12 @@ export class LifeMapService {
     }
   }
 
-  /** Drops derived readings after the subject's persisted chart changes. */
-  async invalidateInterpretations(userId: string): Promise<void> {
-    await this.em.nativeDelete(Interpretation, { userId });
+  /** Drops derived readings in the same transaction as a changed source chart. */
+  async invalidateInterpretations(
+    userId: string,
+    em: EntityManager = this.em,
+  ): Promise<void> {
+    await em.nativeDelete(Interpretation, { userId });
   }
 
   /**
@@ -390,14 +396,21 @@ export class LifeMapService {
    * scopeDate)` exactly — `userId`+`domain` equality, `scopeDate` sort. The
    * unfiltered cross-domain case still can't use that index for the sort
    * (`domain` isn't pinned), but per-user row counts here are naturally
-   * bounded (one row per generated domain/scope/date/mode/style/length/
-   * persona/language combination) and results are already paginated, so this
-   * is left as an accepted tradeoff rather than a schema change.
+   * small (one reading per active domain plus legacy variants) and results
+   * are already paginated, so this remains an accepted tradeoff.
    */
   async listInterpretations(
     userId: string,
     query: ListInterpretationsQueryDto,
   ): Promise<PaginatedResponseDto<InterpretationSummaryDto>> {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['id', 'accessMode'] },
+    );
+    if (!user || !(await this.canReadLifeMap(user))) {
+      throw new AppException('AUTH-003', 401);
+    }
     const result = await paginate(
       this.em,
       Interpretation,
@@ -413,10 +426,9 @@ export class LifeMapService {
 
   /**
    * Idempotent AHA_MOMENT generation. Returns early (no-op) when
-   * `users.aha_consumed` is already true, or when the caller is journal-mode
-   * (no chart — `getOrHeal` inside `generateDeepDive` would throw). Otherwise
-   * generates a beginner-friendly brief deep-dive on the user's selected
-   * interest, persists the (encrypted) `AhaMoment`, flags the user, and
+   * `users.aha_consumed` is already true, or without a saved verified birth time.
+   * Otherwise reuses the chart-bound reading for the user's
+   * selected interest, persists the (encrypted) `AhaMoment`, flags the user, and
    * notifies `AHA_MOMENT_READY`.
    *
    * Does NOT swallow its own errors — the fire-and-forget caller (onboarding /
@@ -435,38 +447,28 @@ export class LifeMapService {
       return null;
     }
 
-    // #11 — journal-mode users have no chart yet: `getOrHeal` (called deeper
-    // in generateDeepDive) throws NotFoundException for them, and the
-    // UserOnboarding lookup below is wasted too. Bail out before either.
-    // Both onboarding consent and rectification.apply() (the two callers)
-    // set `accessMode` before triggering this, so it's already current here.
-    if (user.accessMode === 'journal') {
+    // Automatic onboarding/rectification work must not generate a reading from
+    // an unknown-time legacy chart, even when its reference is still saved.
+    if (!(await this.canReadLifeMap(user))) {
       return null;
     }
 
     const onboarding = await this.em.findOne(UserOnboarding, { userId });
     const selectedInterest = onboarding?.selectedInterest;
-    const topic =
-      selectedInterest != null
-        ? (DOMAIN_TOPIC_MAP[selectedInterest as InterpretationDomain] ??
-          DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY])
-        : DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY];
+    const domain =
+      selectedInterest != null &&
+      DOMAIN_TOPIC_MAP[selectedInterest as InterpretationDomain] != null
+        ? (selectedInterest as InterpretationDomain)
+        : InterpretationDomain.SUMMARY;
 
     // Generated BEFORE acquiring the lock/opening the transaction below — a
     // deep-dive engine call is a slow outbound network round trip, and
     // holding a DB row lock across it would replicate the same
     // lock-across-network-call issue onboarding consent avoids.
-    const content = await this.generateDeepDive({
-      userId,
-      user,
-      topic,
-      style: 'beginner_friendly',
-      length: 'brief',
-      mode: LifeMapMode.VEDIC,
-    });
+    const { content } = await this.getOrGenerate(userId, { domain });
 
     // #7 — the pre-check above is check-then-act: two concurrent first calls
-    // can both pass it, each generate content, and each create an AhaMoment +
+    // can both pass it, reuse the shared reading, and each create an AhaMoment +
     // send a duplicate push. Serialize the re-check + write with a
     // transactional advisory lock, same pattern as
     // auth.service.ts's unlink() / rectification.service.ts's apply().
@@ -485,10 +487,9 @@ export class LifeMapService {
 
       const freshUser = await tx.findOne(User, { id: userId });
       if (!freshUser || freshUser.ahaConsumed) {
-        // Lost the race — a concurrent call already committed. No-op: the
-        // wasted `content` generated above is discarded (wasteful but
-        // harmless, same tradeoff `bootstrap()` accepts for its own
-        // concurrent-retry case).
+        // Lost the race — a concurrent call already committed.
+        // The shared interpretation remains available; this caller skips
+        // creating a duplicate AhaMoment or notification.
         return;
       }
 
@@ -518,58 +519,22 @@ export class LifeMapService {
 
   // --- helpers ---------------------------------------------------------------
 
+  /** Uses saved birth data so rectification can upgrade an unknown-time account. */
+  private async canReadLifeMap(
+    user: Pick<User, 'id' | 'accessMode'>,
+  ): Promise<boolean> {
+    if (user.accessMode !== 'life_map') return false;
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: user.id },
+      { fields: ['birthTime', 'timeVerified'] },
+    );
+    return birthData?.timeVerified === true && Boolean(birthData.birthTime);
+  }
+
   /** Resolve the tier through the optional entitlement reader (fails safe to 'free'). */
   private async resolveTier(userId: string): Promise<EntitlementTier> {
     return (await this.entitlement?.getTier(userId)) ?? 'free';
-  }
-
-  /**
-   * HIGH-12 + #19: normalizes a scope date to UTC midnight of the START of
-   * its `scope` PERIOD (not just its calendar day) in the given timezone —
-   * the cache-key axis. Without the HIGH-12 day part, the controller's
-   * implicit "today" default (`new Date()`, millisecond-precision) never
-   * repeats across calls and the cache lookup above never hits; without the
-   * #19 week/month/year part, two calls on different days of the SAME
-   * week/month/year still land on different `scopeDate` values and never
-   * share a cached row even though they're asking for the same period.
-   * DAY mirrors JournalService.dayFor(); WEEK uses the ISO 8601 (Monday-start)
-   * convention — no existing week-start convention was found elsewhere in the
-   * codebase or SRS docs.
-   */
-  private normalizeToScopeStart(
-    date: Date,
-    scope: TimeScope,
-    timezone: string,
-  ): Date {
-    const dayStr = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(date); // en-CA → "YYYY-MM-DD"
-
-    switch (scope) {
-      case TimeScope.WEEK: {
-        // ISO 8601 week starts Monday. `dayStr` already resolved the
-        // calendar date in the user's timezone, so weekday arithmetic on the
-        // UTC-midnight Date it parses to is timezone-agnostic from here.
-        const weekStart = new Date(`${dayStr}T00:00:00.000Z`);
-        const isoWeekday = weekStart.getUTCDay() || 7; // Sun(0) → 7
-        weekStart.setUTCDate(weekStart.getUTCDate() - (isoWeekday - 1));
-        return weekStart;
-      }
-      case TimeScope.MONTH: {
-        const [year, month] = dayStr.split('-');
-        return new Date(`${year}-${month}-01T00:00:00.000Z`);
-      }
-      case TimeScope.YEAR: {
-        const [year] = dayStr.split('-');
-        return new Date(`${year}-01-01T00:00:00.000Z`);
-      }
-      case TimeScope.DAY:
-      default:
-        return new Date(`${dayStr}T00:00:00.000Z`);
-    }
   }
 
   /** Rebuilds the old prefix so it can be removed from cached content. */
@@ -665,7 +630,6 @@ export class LifeMapService {
    */
   private async generateDeepDive(
     params: {
-      userId: string;
       user: User;
       topic: string;
       style: string;
@@ -673,20 +637,18 @@ export class LifeMapService {
       mode: LifeMapMode;
       /** LLM response language; defaults to the user profile language. */
       language?: string;
-      /** Source pinned before selecting a generation flight. AHA resolves on demand. */
-      chartRef?: CustomerChartRef;
+      /** Source verified by the lease owner before generation. */
+      chartRef: CustomerChartRef;
     },
     onTextDelta?: InterpretationTextDeltaHandler,
     signal?: AbortSignal,
   ): Promise<string> {
-    const { userId, user, topic, mode, language } = params;
-
-    const ref = params.chartRef ?? (await this.resolveChartRef(userId));
+    const { user, topic, mode, language, chartRef: ref } = params;
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
     // `preferredInterpretationStyle`/`length` stay Astara-side caching
     // metadata (persisted on Interpretation) and must NOT be forwarded as
-    // `mode`. `mode` is now user-selectable (default VEDIC) per the DTO.
+    // `mode`. Interpretation requests default to Western when it is omitted.
     const engineMode: DeepDiveRequest['mode'] = mode;
 
     const request: DeepDiveRequest = {
@@ -701,8 +663,7 @@ export class LifeMapService {
       currentTimezone: user.timezone,
       // Forward the user's chosen language (or, absent that, the profile
       // language) so the engine replies in-language. The engine resolves the
-      // ISO code to a full name via `resolveLanguageName`. The AHA path omits
-      // it → falls back to the profile language here.
+      // ISO code to a full name via `resolveLanguageName`.
       language: language ?? user.language,
     };
 

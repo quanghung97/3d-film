@@ -12,6 +12,7 @@ import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transi
 import { InterpretationDomain } from '@/modules/life-map/enums';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { User } from '@/modules/users/entities/user.entity';
 import {
   VedicRestClient,
   VedicRestError,
@@ -115,8 +116,6 @@ describe('HomeService.getHero', () => {
     expect(res.hero).toBe('summary');
     expect(lifeMap.getOrGenerate).toHaveBeenCalledWith('u1', {
       domain: InterpretationDomain.SUMMARY,
-      scope: 'day',
-      date: expect.any(Date),
     });
     expect(user.lifeMapHomeVisited).toBe(true);
     expect(em.flush).toHaveBeenCalled();
@@ -255,6 +254,84 @@ describe('HomeService.getLifeMapChart', () => {
     service = moduleRef.get(HomeService);
   });
 
+  function givenSavedChart(birthData, language = 'en') {
+    if (birthData)
+      Object.assign(birthData, { birthTime: '10:30:00', timeVerified: true });
+    em.findOne.mockImplementation(async (entity) =>
+      entity === User ? { language, accessMode: 'life_map' } : birthData,
+    );
+  }
+
+  it.each([
+    ['journal', 'journal', { timeVerified: true }],
+    ['unverified', 'life_map', { timeVerified: false }],
+    ['missing birth time', 'life_map', { birthTime: undefined }],
+  ])(
+    'serves provisional chart facts without signatures for %s users',
+    async (_label, accessMode, birthOverrides) => {
+      const chartResult = {
+        mode: 'western',
+        houses: [{ house: 1, sign: 'Aries' }],
+        signatures: [{ id: 'legacy-signature' }],
+      };
+      em.findOne.mockImplementation(async (entity) =>
+        entity === User
+          ? { language: 'vi', accessMode }
+          : {
+              chartId: 'legacy-midnight-chart',
+              birthTime: '10:30:00',
+              timeVerified: true,
+              chartResult,
+              chartResultLanguage: 'vi',
+              chartResultExpiresAt: new Date(Date.now() + 86_400_000),
+              ...birthOverrides,
+            },
+      );
+      await expect(
+        service.getLifeMapChart('u1', 'vi', 'western'),
+      ).resolves.toEqual({
+        chartResult: { ...chartResult, signatures: [] },
+        signatures: [],
+      });
+      expect(chartResult.signatures).toHaveLength(1);
+      expect(vedic.getChart).not.toHaveBeenCalled();
+      expect(chartResolver.syncChart).not.toHaveBeenCalled();
+      expect(em.transactional).not.toHaveBeenCalled();
+    },
+  );
+
+  it('refreshes provisional chart data while removing Core signatures from the saved and returned projection', async () => {
+    const birthData = {
+      customerId: 'provisional-customer',
+      chartId: 'provisional-chart',
+      timeVerified: false,
+      chartResult: { mode: 'western', signatures: [{ id: 'old-signature' }] },
+      chartResultLanguage: 'en',
+      chartResultExpiresAt: new Date(0),
+    };
+    em.findOne.mockImplementation(async (entity) =>
+      entity === User ? { accessMode: 'journal', language: 'en' } : birthData,
+    );
+    const upstream = {
+      ...periodChart('western', true),
+      signatures: [{ id: 'core-signature' }],
+    };
+    vedic.getChart.mockResolvedValue({
+      id: 'provisional-chart',
+      result: upstream,
+    });
+    await expect(service.getLifeMapChart('u1')).resolves.toEqual({
+      chartResult: { ...upstream, signatures: [] },
+      signatures: [],
+    });
+    expect(vedic.getChart).toHaveBeenCalledWith('provisional-chart');
+    expect(chartResolver.syncChart).not.toHaveBeenCalled();
+    expect(birthData.chartResult).toEqual({ ...upstream, signatures: [] });
+    expect(birthData.timeVerified).toBe(false);
+    expect(birthData.birthTime).toBeUndefined();
+    expect(upstream.signatures).toEqual([{ id: 'core-signature' }]);
+  });
+
   it.each(['vi', 'en'])(
     'returns the persisted sync snapshot in the current user language (%s)',
     async (language) => {
@@ -316,7 +393,7 @@ describe('HomeService.getLifeMapChart', () => {
         },
       ],
     };
-    em.findOne.mockResolvedValue({ chartResult });
+    givenSavedChart({ chartResult });
 
     await expect(service.getLifeMapChart('u1')).resolves.toEqual({
       chartResult,
@@ -325,7 +402,7 @@ describe('HomeService.getLifeMapChart', () => {
   });
 
   it('returns a null chart result when the user has no stored chart', async () => {
-    em.findOne.mockResolvedValue(null);
+    givenSavedChart(null);
 
     await expect(service.getLifeMapChart('u1')).resolves.toEqual({
       chartResult: null,
@@ -380,9 +457,7 @@ describe('HomeService.getLifeMapChart', () => {
         chartResultExpiresAt: new Date(Date.now() + 86_400_000),
         chartResultLanguage: 'en',
       };
-      em.findOne.mockImplementation((entity) =>
-        Promise.resolve(entity === BirthData ? birthData : { language: 'en' }),
-      );
+      givenSavedChart(birthData, 'en');
       vedic.getChart.mockResolvedValue({
         id: 'owned-chart',
         result: periodChart(mode, true, 'both'),
@@ -411,9 +486,7 @@ describe('HomeService.getLifeMapChart', () => {
       chartResult: periodChart('vedic', true),
       chartResultExpiresAt: new Date(Date.now() + 86_400_000),
     };
-    em.findOne.mockImplementation((entity) =>
-      Promise.resolve(entity === BirthData ? birthData : { language: 'vi' }),
-    );
+    givenSavedChart(birthData, 'vi');
     vedic.getChart.mockResolvedValue({
       id: 'owned-chart',
       result: periodChart('vedic', true, 'both'),
@@ -433,9 +506,7 @@ describe('HomeService.getLifeMapChart', () => {
       const chartResult = periodChart(mode);
       const enriched = periodChart(mode, true, 'vi');
       const birthData = { chartId: 'owned-chart', chartResult };
-      em.findOne.mockImplementation((entity) =>
-        Promise.resolve(entity === BirthData ? birthData : { language: 'vi' }),
-      );
+      givenSavedChart(birthData, 'vi');
       vedic.getChart.mockResolvedValue({
         id: 'owned-chart',
         result: periodChart(mode, true, 'both'),
@@ -456,6 +527,8 @@ describe('HomeService.getLifeMapChart', () => {
             'chartResult',
             'chartResultExpiresAt',
             'chartResultLanguage',
+            'birthTime',
+            'timeVerified',
           ],
         },
       );
@@ -480,7 +553,7 @@ describe('HomeService.getLifeMapChart', () => {
     'keeps an enriched %s snapshot without calling Core',
     async (mode) => {
       const chartResult = periodChart(mode, true);
-      em.findOne.mockResolvedValue({
+      givenSavedChart({
         chartId: 'owned-chart',
         chartResult,
         chartResultExpiresAt: new Date(Date.now() + 86_400_000),
@@ -518,7 +591,7 @@ describe('HomeService.getLifeMapChart', () => {
       const period =
         level === 'current' ? current : level === 'major' ? major : minor;
       delete period.meaning;
-      em.findOne.mockResolvedValue({ chartId: 'owned-chart', chartResult });
+      givenSavedChart({ chartId: 'owned-chart', chartResult });
       vedic.getChart.mockResolvedValue({
         id: 'owned-chart',
         result: periodChart(mode, true),
@@ -531,7 +604,7 @@ describe('HomeService.getLifeMapChart', () => {
 
   it('reuses a fresh Core snapshot even when natal evidence cannot produce meaning', async () => {
     const chartResult = periodChart('vedic');
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult,
       chartResultExpiresAt: new Date(Date.now() + 86_400_000),
@@ -545,7 +618,7 @@ describe('HomeService.getLifeMapChart', () => {
 
   it('keeps an old snapshot when no saved chart id is available', async () => {
     const chartResult = periodChart('vedic');
-    em.findOne.mockResolvedValue({ chartResult });
+    givenSavedChart({ chartResult });
 
     await expect(service.getLifeMapChart('u1')).resolves.toEqual({
       chartResult,
@@ -557,7 +630,7 @@ describe('HomeService.getLifeMapChart', () => {
   it('fetches and saves the chart when only the saved chart id exists', async () => {
     const birthData = { chartId: 'owned-chart' };
     const chartResult = periodChart('vedic', true);
-    em.findOne.mockResolvedValue(birthData);
+    givenSavedChart(birthData);
     vedic.getChart.mockResolvedValue({
       id: 'owned-chart',
       result: chartResult,
@@ -584,7 +657,7 @@ describe('HomeService.getLifeMapChart', () => {
         chartResultExpiresAt: expiry,
       };
       const fresh = { ...periodChart('vedic', true), refreshed: true };
-      em.findOne.mockResolvedValue(birthData);
+      givenSavedChart(birthData);
       vedic.getChart.mockResolvedValue({ id: 'owned-chart', result: fresh });
       await expect(service.getLifeMapChart('u1')).resolves.toMatchObject({
         chartResult: fresh,
@@ -609,7 +682,7 @@ describe('HomeService.getLifeMapChart', () => {
         [field]: 'changed',
         chartResult: { newer: true },
       };
-      em.findOne.mockResolvedValue(old);
+      givenSavedChart(old);
       tx.findOne.mockResolvedValue(newer);
       vedic.getChart.mockResolvedValue({
         id: 'owned-chart',
@@ -632,7 +705,7 @@ describe('HomeService.getLifeMapChart', () => {
       chartResultExpiresAt: new Date(Date.now() + 86_400_000),
       chartResultLanguage: 'en',
     };
-    em.findOne.mockResolvedValue(old);
+    givenSavedChart(old);
     tx.findOne.mockResolvedValue(newer);
     vedic.getChart.mockResolvedValue({
       id: 'owned-chart',
@@ -645,7 +718,7 @@ describe('HomeService.getLifeMapChart', () => {
   });
 
   it('rejects a mismatching mode saved by another refresh before returning it', async () => {
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult: periodChart('vedic'),
     });
@@ -672,7 +745,7 @@ describe('HomeService.getLifeMapChart', () => {
       chartResultLanguage: 'en',
       chartResultExpiresAt: new Date(Date.now() + 86_400_000),
     };
-    em.findOne.mockResolvedValue(birthData);
+    givenSavedChart(birthData);
     vedic.getChart.mockResolvedValue({
       id: 'owned-chart',
       result: periodChart('vedic', true),
@@ -685,7 +758,7 @@ describe('HomeService.getLifeMapChart', () => {
   });
 
   it('does not recreate a birth data row deleted during the Core request', async () => {
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult: periodChart('vedic'),
     });
@@ -707,7 +780,7 @@ describe('HomeService.getLifeMapChart', () => {
       chartResult: periodChart('vedic', true),
       chartResultExpiresAt: new Date(0),
     };
-    em.findOne.mockResolvedValue(old);
+    givenSavedChart(old);
     vedic.getChart.mockRejectedValue(
       new VedicRestError('Core unavailable', 503),
     );
@@ -721,7 +794,7 @@ describe('HomeService.getLifeMapChart', () => {
   });
 
   it('uses the existing chart synchronization error when Core cannot enrich a legacy snapshot', async () => {
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult: periodChart('vedic'),
     });
@@ -736,7 +809,7 @@ describe('HomeService.getLifeMapChart', () => {
   });
 
   it('rejects an upstream chart response for a different saved chart', async () => {
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult: periodChart('vedic'),
     });
@@ -753,7 +826,7 @@ describe('HomeService.getLifeMapChart', () => {
 
   it('propagates unexpected chart read errors', async () => {
     const failure = new Error('Unexpected failure');
-    em.findOne.mockResolvedValue({
+    givenSavedChart({
       chartId: 'owned-chart',
       chartResult: periodChart('vedic'),
     });
@@ -781,11 +854,7 @@ describe('HomeService.getLifeMapChart', () => {
         },
       };
       const chartResult = { mode: 'vedic', signatures: [signature] };
-      em.findOne.mockImplementation((entity) =>
-        Promise.resolve(
-          entity.name === 'User' ? { language } : { chartResult },
-        ),
-      );
+      givenSavedChart({ chartResult }, language);
 
       await expect(service.getLifeMapChart('u1')).resolves.toEqual({
         chartResult,

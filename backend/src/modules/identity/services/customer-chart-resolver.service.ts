@@ -166,9 +166,21 @@ export class CustomerChartResolverService {
       BirthData,
       { ownerUserId: userId },
       {
-        fields: ['customerId', 'chartId'],
+        fields: ['customerId', 'chartId', 'birthTime', 'timeVerified'],
       },
     );
+    const owner = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['accessMode'] },
+    );
+    if (
+      owner?.accessMode !== 'life_map' ||
+      birthData?.timeVerified !== true ||
+      !birthData.birthTime
+    ) {
+      throw new AppException('AUTH-003', 401);
+    }
     if (!birthData?.customerId || !birthData.chartId) {
       throw new AppException('RES-001', 404);
     }
@@ -227,14 +239,14 @@ export class CustomerChartResolverService {
    *
    * `customerId` is self-healed here when missing — same fallback shape as
    * `getOrHeal`'s stale-id healing (`findOrCreateCustomer({ name: userId })`).
-   * A user who didn't know their birth time at onboarding (REQ-BIRTH-001)
-   * gets a `BirthData` row with no `customerId`/`chartId` yet (`bootstrap()`
-   * only runs when a real time was known, PRIN-004) — rectification is the
-   * first time such a user's customer/chart may need to be created.
+   * Unknown-time onboarding keeps a provisional midnight chart. Rectification
+   * replaces it with a verified-time chart; legacy rows may still need their
+   * first customer/chart created here.
    */
   async updateBirthTime(
     userId: string,
     newTime: UpdateBirthTimeInput,
+    onChartChanged?: (em: EntityManager) => Promise<void>,
   ): Promise<CustomerChartRef> {
     const birthData = await this.em.findOne(BirthData, {
       ownerUserId: userId,
@@ -260,7 +272,6 @@ export class CustomerChartResolverService {
     let customerId = birthData.customerId;
     if (!customerId) {
       customerId = await this.vedic.findOrCreateCustomer({ name: userId });
-      birthData.customerId = customerId;
     }
 
     const chart = await this.vedic.createChart({
@@ -278,26 +289,43 @@ export class CustomerChartResolverService {
       mode: newTime.mode,
     });
 
-    const user = await this.em.findOne(
-      User,
-      { id: userId },
-      { fields: ['language'], refresh: true },
-    );
-    const language = resolvePeriodLanguage(user?.language);
-    birthData.birthTime = newTime.birthTime;
-    birthData.chartId = chart.id;
-    birthData.chartResult = localizeChartPeriodMeanings(chart.result, language);
-    birthData.chartResultLanguage = language;
-    birthData.chartResultExpiresAt = new Date(
-      Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
-    );
-    birthData.timeVerified = true;
-    await this.em.flush();
+    // Keep Core work outside the lock. The chart write and caller's cache
+    // invalidation share one commit, serialized with interpretation publication.
+    return this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!current) {
+        throw new NotFoundException(
+          `No bootstrapped chart found for user ${userId}`,
+        );
+      }
+      const chartChanged = current.chartId !== chart.id;
+      const user = await tx.findOne(
+        User,
+        { id: userId },
+        { fields: ['language'], refresh: true },
+      );
+      const language = resolvePeriodLanguage(user?.language);
+      current.customerId = customerId;
+      current.birthTime = newTime.birthTime;
+      current.chartId = chart.id;
+      current.chartResult = localizeChartPeriodMeanings(chart.result, language);
+      current.chartResultLanguage = language;
+      current.chartResultExpiresAt = new Date(
+        Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+      );
+      current.timeVerified = true;
+      await tx.flush();
+      if (chartChanged) await onChartChanged?.(tx);
 
-    return {
-      customerId,
-      chartId: chart.id,
-      chartResult: birthData.chartResult,
-    };
+      return {
+        customerId,
+        chartId: chart.id,
+        chartResult: current.chartResult,
+      };
+    });
   }
 }

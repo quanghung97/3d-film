@@ -14,12 +14,24 @@ describe('First Glimpse saved signatures', () => {
     },
   };
   function harness(
-    user = { onboardingCompleted: true, language: 'vi' },
+    user = {
+      onboardingCompleted: true,
+      language: 'vi',
+      accessMode: 'life_map',
+    },
     chartResult = { signatures: [signature] },
+    birthOverrides = {},
   ) {
     const em = {
       findOne: jest.fn(async (entity) =>
-        entity === User ? user : { chartResult },
+        entity === User
+          ? user && { accessMode: 'life_map', ...user }
+          : {
+              birthTime: '10:30:00',
+              timeVerified: true,
+              chartResult,
+              ...birthOverrides,
+            },
       ),
       flush: jest.fn(),
     };
@@ -42,6 +54,7 @@ describe('First Glimpse saved signatures', () => {
       const { service, em, identity, lifeMap } = harness({
         onboardingCompleted: true,
         language,
+        accessMode: 'life_map',
       });
       await expect(service.getFirstGlimpse('owner')).resolves.toEqual({
         signatures: [
@@ -51,12 +64,33 @@ describe('First Glimpse saved signatures', () => {
       expect(em.findOne).toHaveBeenCalledWith(
         BirthData,
         { ownerUserId: 'owner' },
-        { fields: ['id', 'chartResult'] },
+        { fields: ['id', 'birthTime', 'timeVerified', 'chartResult'] },
       );
       expect(em.flush).not.toHaveBeenCalled();
       expect(identity.bootstrap).not.toHaveBeenCalled();
       expect(identity.getOrHeal).not.toHaveBeenCalled();
       expect(lifeMap.generateAhaMoment).not.toHaveBeenCalled();
+    },
+  );
+  it.each([
+    ['journal', 'journal', { timeVerified: true }],
+    ['unverified', 'life_map', { timeVerified: false }],
+    ['missing birth time', 'life_map', { birthTime: undefined }],
+  ])(
+    'hides saved signatures for %s users',
+    async (_label, accessMode, birthOverrides) => {
+      const { service, identity, lifeMap, em } = harness(
+        { onboardingCompleted: true, language: 'vi', accessMode },
+        { signatures: [signature] },
+        birthOverrides,
+      );
+      await expect(service.getFirstGlimpse('owner')).resolves.toEqual({
+        signatures: [],
+      });
+      expect(identity.bootstrap).not.toHaveBeenCalled();
+      expect(identity.getOrHeal).not.toHaveBeenCalled();
+      expect(lifeMap.generateAhaMoment).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
     },
   );
   it.each([undefined, {}, { signatures: [] }])(

@@ -81,21 +81,26 @@ export class OnboardingService {
       User,
       { id: userId },
       {
-        fields: ['id', 'language', 'onboardingCompleted'],
+        fields: ['id', 'language', 'onboardingCompleted', 'accessMode'],
       },
     );
     if (!user) {
       throw new UnauthorizedException('No valid JWT token provided');
     }
-    if (!user.onboardingCompleted) return { signatures: [] };
+    if (!user.onboardingCompleted || user.accessMode !== 'life_map') {
+      return { signatures: [] };
+    }
 
     const birthData = await this.em.findOne(
       BirthData,
       { ownerUserId: userId },
       {
-        fields: ['id', 'chartResult'],
+        fields: ['id', 'birthTime', 'timeVerified', 'chartResult'],
       },
     );
+    if (!birthData?.birthTime || birthData.timeVerified !== true) {
+      return { signatures: [] };
+    }
     return {
       signatures: localizeChartSignatures(
         birthData?.chartResult?.signatures,
@@ -567,6 +572,7 @@ export class OnboardingService {
     snapshot: CanonicalUserSnapshot,
   ): Promise<OnboardingCompletionResult> {
     this.assertConsentPrerequisites(snapshot, dto);
+    const birthTimeKnown = snapshot.birth_time_knowledge === 'known';
 
     // The partner calls may take seconds. Keep them outside the final database
     // lock, then revalidate every persisted prerequisite after acquiring it.
@@ -577,11 +583,10 @@ export class OnboardingService {
       ),
       mode: snapshot.mode,
       birthDate: snapshot.birth_date!,
-      // Temporary calculation time only; unknown birth data stays unset.
-      birthTime:
-        snapshot.birth_time_knowledge === 'known'
-          ? this.formatBirthTime(snapshot.birth_hour, snapshot.birth_minute)
-          : '00:00:00',
+      // Midnight supports provisional Home data; actual unknown time stays unset.
+      birthTime: birthTimeKnown
+        ? this.formatBirthTime(snapshot.birth_hour, snapshot.birth_minute)
+        : '00:00:00',
       birthCity: snapshot.birth_city!,
       timezone: snapshot.birth_timezone!,
       latitude: snapshot.birth_latitude ?? undefined,
@@ -615,8 +620,7 @@ export class OnboardingService {
       }
       if (
         !chartRef ||
-        onboarding.birthTimeKnown !==
-          (snapshot.birth_time_knowledge === 'known') ||
+        onboarding.birthTimeKnown !== birthTimeKnown ||
         !this.matchesBootstrapInput(user, onboarding, birthData, bootstrapInput)
       ) {
         throw new AppException('VAL-001', 400);
@@ -638,11 +642,14 @@ export class OnboardingService {
         birthData.chartResult = chartRef.chartResult
           ? localizeChartPeriodMeanings(chartRef.chartResult, language)
           : undefined;
+        if (!birthTimeKnown && birthData.chartResult) {
+          birthData.chartResult = { ...birthData.chartResult, signatures: [] };
+        }
         birthData.chartResultLanguage = language;
         birthData.chartResultExpiresAt = new Date(
           now.getTime() + VEDIC_PERIOD_CACHE_TTL_MS,
         );
-        birthData.timeVerified = true;
+        birthData.timeVerified = birthTimeKnown;
       } else {
         birthData.timeVerified = false;
       }
@@ -672,23 +679,27 @@ export class OnboardingService {
       await tx.flush();
     });
 
-    // Preserve the pre-existing best-effort Aha generation behavior. It is
-    // intentionally outside the completed transaction and cannot undo consent.
-    void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
-      this.logger.warn(
-        `generateAhaMoment failed for user ${userId} after onboarding: ${
-          err instanceof Error ? err.stack : String(err)
-        }`,
-      );
-    });
+    // Only verified-time onboarding schedules personalized content. The
+    // best-effort generation stays outside the committed consent transaction.
+    if (birthTimeKnown) {
+      void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
+        this.logger.warn(
+          `generateAhaMoment failed for user ${userId} after onboarding: ${
+            err instanceof Error ? err.stack : String(err)
+          }`,
+        );
+      });
+    }
 
     const session = await this.auth.issueSession(userId);
     return {
       ...session,
-      signatures: localizeChartSignatures(
-        chartRef?.chartResult?.signatures,
-        snapshot.language,
-      ),
+      signatures: birthTimeKnown
+        ? localizeChartSignatures(
+            chartRef?.chartResult?.signatures,
+            snapshot.language,
+          )
+        : [],
     };
   }
 

@@ -116,6 +116,13 @@ abstract class UserEntity with _$UserEntity {
 }
 
 extension UserEntityDefaults on UserEntity {
+  /// Rectification can verify a real time while retaining the original unknown
+  /// onboarding answer, so eligibility follows saved time and server access.
+  bool get hasVerifiedBirthTime =>
+      accessMode == AccessMode.lifeMap &&
+      birthHour != null &&
+      birthMinute != null;
+
   bool get isCompleteProfileStep =>
       name?.trim().isNotEmpty == true && gender != null;
 

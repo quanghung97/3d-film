@@ -674,12 +674,15 @@ export class RectificationService {
     }
 
     try {
-      await this.identity.updateBirthTime(userId, {
-        birthTime: proposal.finalTime,
-        gender: mapGender(user.gender),
-        mode: user.conversationMode,
-      });
-      await this.lifeMap.invalidateInterpretations(userId);
+      await this.identity.updateBirthTime(
+        userId,
+        {
+          birthTime: proposal.finalTime,
+          gender: mapGender(user.gender),
+          mode: user.conversationMode,
+        },
+        (em) => this.lifeMap.invalidateInterpretations(userId, em),
+      );
     } catch {
       throw new AppException('SRV-001', 500);
     }
@@ -755,12 +758,15 @@ export class RectificationService {
     }
 
     try {
-      await this.identity.updateBirthTime(userId, {
-        birthTime: proposal.finalTime,
-        gender: mapGender(user.gender),
-        mode: user.conversationMode,
-      });
-      await this.lifeMap.invalidateInterpretations(userId);
+      await this.identity.updateBirthTime(
+        userId,
+        {
+          birthTime: proposal.finalTime,
+          gender: mapGender(user.gender),
+          mode: user.conversationMode,
+        },
+        (em) => this.lifeMap.invalidateInterpretations(userId, em),
+      );
     } catch {
       throw new AppException('SRV-001', 500);
     }

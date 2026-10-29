@@ -47,7 +47,7 @@ export const LLM_LANGUAGE_CODES: string[] = [
   'tr',
 ];
 
-/** REST/SSE query. Omit scope/date to reuse the original all-time topic reading. */
+/** REST/SSE query. Each domain reuses its original reading for the current chart. */
 export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: InterpretationDomain,
@@ -60,7 +60,7 @@ export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: [TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR],
     description:
-      'Scoped horizon (day|week|month|year). Omit scope and date for all-time; date alone defaults scope to week.',
+      'Accepted for legacy clients. Scope/date do not regenerate content; each domain reuses its original chart reading.',
   })
   @IsIn([TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR])
   @IsOptional()
@@ -69,7 +69,7 @@ export class InterpretationQueryDto {
   @ApiPropertyOptional({
     example: '2026-08-22',
     description:
-      'ISO scoped date (local to user tz); scope alone defaults date to today. Omit both axes for all-time.',
+      'ISO date accepted for legacy clients. Scope/date do not regenerate content; each domain reuses its original chart reading.',
   })
   @IsDateString()
   @IsOptional()
@@ -77,8 +77,9 @@ export class InterpretationQueryDto {
 
   @ApiPropertyOptional({
     enum: LifeMapMode,
+    default: LifeMapMode.WESTERN,
     description:
-      'Astrology system for generation (vedic|western). Existing all-time topic content keeps its original system.',
+      'Astrology system for first generation (vedic|western), default western. Every domain keeps its original chart reading across later mode changes.',
   })
   @IsEnum(LifeMapMode)
   @IsOptional()

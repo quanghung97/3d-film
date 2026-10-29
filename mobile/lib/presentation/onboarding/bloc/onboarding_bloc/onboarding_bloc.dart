@@ -339,7 +339,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
               status: AppBlocStatus.success,
               submitResult: OnboardingSubmitResult.finalSession(
                 normalizedUser,
-                signatures: signatures,
+                signatures:
+                    normalizedUser.birthTimeKnowledge ==
+                        BirthTimeKnowledge.unknown
+                    ? const []
+                    : signatures,
               ),
             ),
           );

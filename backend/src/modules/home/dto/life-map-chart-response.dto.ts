@@ -39,7 +39,7 @@ export class LifeMapChartResponseDto {
       },
     },
     description:
-      'Core-owned signatures in the current user language; empty without a chart or for legacy results',
+      'Core-owned signatures in the current user language; empty for provisional or unavailable charts and legacy results',
   })
   signatures!: LocalizedChartSignature[];
 }

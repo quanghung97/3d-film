@@ -1842,7 +1842,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Мы возьмём время восхода за приблизительное, чтобы вы могли продолжить. Позже время рождения можно уточнить с помощью ректификации.';
+      'Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'В какое время вы родились?';
@@ -4192,11 +4192,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'По умолчанию будет указана полночь — 00:00 (12:00 AM). Пока вы не уточните время рождения, прогнозы будут неточными. После перехода на главную страницу воспользуйтесь ректификацией в разделе «Циклы», чтобы определить время рождения.';
+      'Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Согласен';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Определить время рождения';
 }

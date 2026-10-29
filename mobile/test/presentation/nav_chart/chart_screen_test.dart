@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -23,6 +25,7 @@ import 'package:astara/domain/rectification/i_rectification_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/nav_chart/chart_screen.dart';
+import 'package:astara/presentation/nav_chart/chart_screen/widgets/chart_birth_time_required.dart';
 import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -131,8 +134,9 @@ void main() {
       expect(find.byKey(ChartKey.synastryCard), findsOneWidget);
       expect(find.byKey(ChartKey.ornament), findsOneWidget);
       expect(find.byKey(ChartKey.cyclesSection), findsNothing);
-      expect(find.byKey(ChartKey.lifeAspectsTitle), findsNothing);
+      expect(find.byKey(ChartKey.lifeAspectsTitle), findsOneWidget);
       expect(find.byKey(ChartKey.lifeAspectContent), findsNothing);
+      expect(find.byKey(ChartKey.birthTimeRectificationAction), findsOneWidget);
       expect(
         chartRepository.loadCallCount,
         0,
@@ -141,6 +145,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets(
+    'unknown-time topic selection opens rectification without reading or paywall',
+    (tester) async {
+      _setViewport(tester);
+      final router = _rectificationRouter(FakeRectificationRepository());
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routedHarness(router));
+      await tester.pumpAndSettle();
+      await _scrollTo(
+        tester,
+        ChartKey.lifeAspectTab(InterpretationDomain.career.name),
+      );
+      await tester.tap(
+        find.byKey(ChartKey.lifeAspectTab(InterpretationDomain.career.name)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_paywallKey), findsNothing);
+      await _scrollTo(tester, ChartKey.birthTimeRectificationAction);
+      await tester.tap(find.byKey(ChartKey.birthTimeRectificationAction));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_rectificationIntroKey), findsOneWidget);
+      expect(router.state.uri.path, Routes.rectification);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('reloads the cycles when mode or birth inputs change', (
     tester,
@@ -235,6 +265,81 @@ void main() {
     await _scrollTo(tester, ChartKey.lifeAspectContent);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'shows the Vietnamese birth-time action on a narrow Cycles page',
+    (tester) async {
+      _setViewport(tester, size: const Size(320, 640));
+      final chartRepository = FakeLifeMapChartRepository();
+      await tester.pumpWidget(
+        _harness(
+          user: _journalUser,
+          locale: const Locale('vi'),
+          textScaler: const TextScaler.linear(1.5),
+          chartRepository: chartRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _scrollTo(tester, ChartKey.birthTimeRectificationAction);
+      await _captureHeader(tester, 'vi');
+      expect(find.byKey(ChartKey.birthTimeRectificationAction), findsOneWidget);
+      expect(find.byKey(ChartKey.lifeAspectContent), findsNothing);
+      expect(chartRepository.loadCallCount, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final locale in const [Locale('en'), Locale('vi'), Locale('fr')]) {
+    testWidgets(
+      'unknown-time action stays accessible after mounted resize in ${locale.languageCode}',
+      (tester) async {
+        _setViewport(tester);
+        final semantics = tester.ensureSemantics();
+        try {
+          await tester.pumpWidget(
+            _birthTimeActionHarness(
+              locale: locale,
+              textScaler: const TextScaler.linear(1.8),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final localized = await AppLocalizations.delegate.load(locale);
+          final action = find.byKey(ChartKey.birthTimeRectificationAction);
+          final mountedSection = tester.element(
+            find.byKey(ChartKey.birthTimeRequired),
+          );
+
+          for (final size in const [
+            Size(320, 640),
+            Size(390, 844),
+            Size(844, 390),
+            Size(600, 900),
+          ]) {
+            tester.view.physicalSize = size;
+            await tester.pumpAndSettle();
+            expect(action, findsOneWidget);
+            expect(
+              tester.element(find.byKey(ChartKey.birthTimeRequired)),
+              same(mountedSection),
+            );
+            final actionSemantics = tester.getSemantics(action);
+            expect(actionSemantics.label, localized.chartFindBirthTimeAction);
+            expect(
+              actionSemantics.getSemanticsData().hasAction(SemanticsAction.tap),
+              isTrue,
+            );
+            final bounds = tester.getRect(action);
+            expect(bounds.left, greaterThanOrEqualTo(0));
+            expect(bounds.right, lessThanOrEqualTo(size.width));
+            expect(bounds.bottom, lessThanOrEqualTo(size.height));
+            expect(tester.takeException(), isNull);
+          }
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
 
   group('rectification card', () {
     late FakeRectificationRepository rectificationRepository;
@@ -400,6 +505,8 @@ const _lifeMapUser = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
   accessMode: AccessMode.lifeMap,
+  birthHour: 9,
+  birthMinute: 30,
   mode: AstrologyMode.western,
 );
 
@@ -520,6 +627,24 @@ Widget _harness({
         ),
       ),
     ),
+  ),
+);
+
+Widget _birthTimeActionHarness({
+  required Locale locale,
+  required TextScaler textScaler,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (_, _) => MaterialApp(
+    theme: AppTheme.western,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: child!,
+    ),
+    home: const Scaffold(body: ChartBirthTimeRequired()),
   ),
 );
 

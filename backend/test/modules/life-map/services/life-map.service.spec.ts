@@ -15,6 +15,8 @@ import { AhaMoment } from '@/modules/life-map/entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { DOMAIN_TOPIC_MAP } from '@/modules/life-map/constants';
 import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
+import { HomeService } from '@/modules/home/services/home.service';
+import { InterpretationController } from '@/modules/life-map/controllers/interpretation.controller';
 
 /** Build an engine stream; successful fixtures include the required terminal event. */
 function deepDiveStream(events: any[], complete = true): AsyncIterable<any> {
@@ -66,6 +68,8 @@ const defaultBirthData = {
   ownerUserId: 'u1',
   customerId: 'c1',
   chartId: 'chart1',
+  birthTime: '10:30:00',
+  timeVerified: true,
 };
 
 describe('LifeMapService', () => {
@@ -155,6 +159,58 @@ describe('LifeMapService', () => {
     );
   });
 
+  it.each([
+    ['journal', 'journal', { timeVerified: true }],
+    ['unverified', 'life_map', { timeVerified: false }],
+    ['missing birth time', 'life_map', { birthTime: undefined }],
+  ])(
+    'blocks cached topics, listing, and AHA for %s users before Core access',
+    async (_label, accessMode, birthOverrides) => {
+      em.findOne.mockImplementation(async (entity) => {
+        if (entity === User) return user({ accessMode });
+        if (entity === BirthData)
+          return { ...defaultBirthData, ...birthOverrides };
+        if (entity === Interpretation)
+          return { id: 'legacy', content: 'Legacy personalized reading' };
+        return { selectedInterest: 'career', birthTimeKnown: false };
+      });
+      await expect(
+        service.getOrGenerate('u1', { domain: InterpretationDomain.SUMMARY }),
+      ).rejects.toMatchObject({ code: 'AUTH-003', status: 401 });
+      await expect(
+        service.listInterpretations('u1', { page: 1, limit: 20, offset: 0 }),
+      ).rejects.toMatchObject({ code: 'AUTH-003', status: 401 });
+      await expect(service.generateAhaMoment('u1')).resolves.toBeNull();
+      expect(
+        em.findOne.mock.calls.some(([entity]) => entity === Interpretation),
+      ).toBe(false);
+      expect(em.findAndCount).not.toHaveBeenCalled();
+      expect(identity.getOrHeal).not.toHaveBeenCalled();
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+      expect(em.persist).not.toHaveBeenCalled();
+      expect(notifications.sendToUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['10:30:00', '00:00:00'])(
+    'allows a rectified birth time %s whose original onboarding knowledge remains unknown',
+    async (birthTime) => {
+      const cached = { id: 'rectified-reading', content: 'Verified reading' };
+      em.findOne.mockImplementation(async (entity) => {
+        if (entity === User) return user();
+        if (entity === BirthData) return { ...defaultBirthData, birthTime };
+        if (entity === UserOnboarding)
+          return { selectedInterest: 'career', birthTimeKnown: false };
+        if (entity === Interpretation) return cached;
+        return null;
+      });
+      await expect(
+        service.getOrGenerate('u1', { domain: InterpretationDomain.CAREER }),
+      ).resolves.toBe(cached);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+    },
+  );
+
   it('coalesces simultaneous misses and replays the completed reading to each SSE follower', async () => {
     em.findOne.mockImplementation(async (entity) =>
       entity === BirthData ? defaultBirthData : entity === User ? user() : null,
@@ -197,8 +253,7 @@ describe('LifeMapService', () => {
     const rows = [];
     em.findOne.mockImplementation(async (entity) => {
       if (entity === User) return user();
-      if (entity === BirthData)
-        return { ownerUserId: 'u1', customerId: 'c1', chartId };
+      if (entity === BirthData) return { ...defaultBirthData, chartId };
       if (entity === Interpretation) return rows[0] ?? null;
       return null;
     });
@@ -408,7 +463,8 @@ describe('LifeMapService', () => {
       undefined,
       1,
     ]),
-    [InterpretationDomain.SUMMARY, TimeScope.DAY, 2],
+    [InterpretationDomain.SUMMARY, TimeScope.DAY, 1],
+    [InterpretationDomain.HEALTH, TimeScope.DAY, 1],
   ])(
     'shares each all-time topic across concurrent mode/language changes (%s, %s)',
     async (domain, scope, calls) => {
@@ -640,6 +696,7 @@ describe('LifeMapService', () => {
       const cached = {
         domain: InterpretationDomain.SUMMARY,
         timeScope: TimeScope.DAY,
+        scopeDate: new Date('2026-09-22'),
         content:
           'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\nlegacy reading',
       } as Interpretation;
@@ -666,6 +723,7 @@ describe('LifeMapService', () => {
       const cached = {
         domain: InterpretationDomain.SUMMARY,
         timeScope: TimeScope.DAY,
+        scopeDate: new Date('2026-09-22'),
         content:
           'Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.\n\nlegacy reading',
       } as Interpretation;
@@ -692,6 +750,7 @@ describe('LifeMapService', () => {
       const cached = {
         domain: InterpretationDomain.SUMMARY,
         timeScope: TimeScope.DAY,
+        scopeDate: new Date('2026-09-22'),
         content:
           'life-map.scope-context\n\n## ## Sự nghiệp và vị thế xã hội\n\nlegacy reading',
       } as Interpretation;
@@ -770,15 +829,7 @@ describe('LifeMapService', () => {
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
     });
 
-    it('invalidates every cached interpretation for a user after their chart changes', async () => {
-      await service.invalidateInterpretations('u1');
-
-      expect(em.nativeDelete).toHaveBeenCalledWith(Interpretation, {
-        userId: 'u1',
-      });
-    });
-
-    it('uses beginner-friendly for generation, scoped cache identity and storage despite the requested persona', async () => {
+    it('uses beginner-friendly for first generation and storage while excluding persona from cache identity', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
@@ -810,9 +861,7 @@ describe('LifeMapService', () => {
       const interpLookup = capturedWhere.find(
         (c) => c.entity === Interpretation,
       );
-      expect(interpLookup.where).toMatchObject({
-        personaId: 'beginner-friendly',
-      });
+      expect(interpLookup.where).not.toHaveProperty('personaId');
       // The generated row persists the persona.
       expect(em.create).toHaveBeenCalledWith(
         Interpretation,
@@ -822,7 +871,7 @@ describe('LifeMapService', () => {
       expect(res.personaId).toBe('beginner-friendly');
     });
 
-    it('user-selected language: forwarded to the engine, folded into the cache key + persisted row', async () => {
+    it('user-selected language is forwarded on first generation and stored without changing cache identity', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       const capturedWhere: any[] = [];
       em.findOne.mockImplementation((entity: any, where: any) => {
@@ -850,12 +899,11 @@ describe('LifeMapService', () => {
 
       // The engine call carries the user's chosen language (not the profile one).
       expect(vedic.deepDive.mock.calls[0][0].language).toBe('ja');
-      // The cache lookup keyed the row by language so a different language won't
-      // be served a cached interpretation generated under another language.
+      // Later language changes keep the original chart reading.
       const interpLookup = capturedWhere.find(
         (c) => c.entity === Interpretation,
       );
-      expect(interpLookup.where).toMatchObject({ language: 'ja' });
+      expect(interpLookup.where).not.toHaveProperty('language');
       // The generated row persists the language.
       expect(em.create).toHaveBeenCalledWith(
         Interpretation,
@@ -895,10 +943,10 @@ describe('LifeMapService', () => {
       const interpLookup = capturedWhere.find(
         (c) => c.entity === Interpretation,
       );
-      expect(interpLookup.where).toMatchObject({ language: 'vi' });
+      expect(interpLookup.where).not.toHaveProperty('language');
     });
 
-    it('folds scope/date into the prompt context (no SDK date param)', async () => {
+    it('does not forward legacy scope/date into the engine request', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {
         if (entity === BirthData) return Promise.resolve(defaultBirthData);
@@ -992,62 +1040,6 @@ describe('LifeMapService', () => {
       });
 
       expect(res.interpretationLength).toBe('balanced');
-    });
-  });
-
-  describe('getOrGenerate — HIGH-12 "today" cache-key normalization', () => {
-    it('two implicit-today calls (distinct millisecond timestamps) hit the same cache row', async () => {
-      entitlement.getTier.mockResolvedValue('pro');
-      let stored: any = null;
-      em.findOne.mockImplementation((entity: any, where: any) => {
-        if (entity === BirthData) return Promise.resolve(defaultBirthData);
-        if (entity === User)
-          return Promise.resolve(user({ accessMode: 'life_map' }));
-        if (entity === UserOnboarding)
-          return Promise.resolve({
-            selectedInterest: InterpretationDomain.SUMMARY,
-          });
-        if (entity === Interpretation) {
-          // Only a real cache hit if the lookup's scopeDate matches the
-          // stored row's scopeDate exactly (MikroORM equality semantics) —
-          // this is what actually exercises the HIGH-12 normalization.
-          const hit =
-            stored &&
-            where?.scopeDate?.getTime() === stored.scopeDate.getTime();
-          return Promise.resolve(hit ? stored : null);
-        }
-        return Promise.resolve(null);
-      });
-      em.create.mockImplementation((Entity: any, data: any) => {
-        const row = Object.assign(
-          Object.create(Entity?.prototype ?? Object.prototype),
-          { id: 'gen-1', ...data },
-        );
-        stored = row;
-        return row;
-      });
-      vedic.deepDive.mockReturnValue(
-        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
-      );
-
-      // Two "today" requests, each with the controller's implicit `new Date()`
-      // default — a few milliseconds apart, never equal by strict equality.
-      const first = await service.getOrGenerate('u1', {
-        domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.WEEK,
-        date: new Date('2026-08-22T09:14:03.512Z'),
-      });
-      const second = await service.getOrGenerate('u1', {
-        domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.WEEK,
-        date: new Date('2026-08-22T09:14:03.918Z'),
-      });
-
-      expect(vedic.deepDive).toHaveBeenCalledTimes(1); // generated once, served from cache the 2nd time
-      expect(second).toBe(first);
-      // Persisted scopeDate is normalized to the start of the ISO (Monday-start)
-      // week containing 2026-08-22 (a Saturday) — 2026-08-17.
-      expect(first.scopeDate).toEqual(new Date('2026-08-17T00:00:00.000Z'));
     });
   });
 
@@ -1149,66 +1141,11 @@ describe('LifeMapService', () => {
     });
   });
 
-  describe('getOrGenerate — #19 scope-start cache-key normalization (MONTH/YEAR)', () => {
-    it('MONTH scope normalizes the cache key to the first of the month without a prose prefix', async () => {
-      entitlement.getTier.mockResolvedValue('pro');
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === BirthData) return Promise.resolve(defaultBirthData);
-        if (entity === User)
-          return Promise.resolve(user({ accessMode: 'life_map' }));
-        if (entity === UserOnboarding)
-          return Promise.resolve({
-            selectedInterest: InterpretationDomain.SUMMARY,
-          });
-        if (entity === Interpretation) return Promise.resolve(null);
-        return Promise.resolve(null);
-      });
-      vedic.deepDive.mockReturnValue(
-        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
-      );
-
-      const res = await service.getOrGenerate('u1', {
-        domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.MONTH,
-        date: new Date('2026-08-22'), // mid-month
-      });
-
-      expect(res.scopeDate).toEqual(new Date('2026-08-01T00:00:00.000Z'));
-      expect(res.content).toBe('hi');
-    });
-
-    it('YEAR scope normalizes the cache key to the first of the year without a prose prefix', async () => {
-      entitlement.getTier.mockResolvedValue('pro');
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === BirthData) return Promise.resolve(defaultBirthData);
-        if (entity === User)
-          return Promise.resolve(user({ accessMode: 'life_map' }));
-        if (entity === UserOnboarding)
-          return Promise.resolve({
-            selectedInterest: InterpretationDomain.SUMMARY,
-          });
-        if (entity === Interpretation) return Promise.resolve(null);
-        return Promise.resolve(null);
-      });
-      vedic.deepDive.mockReturnValue(
-        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
-      );
-
-      const res = await service.getOrGenerate('u1', {
-        domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.YEAR,
-        date: new Date('2026-08-22'),
-      });
-
-      expect(res.scopeDate).toEqual(new Date('2026-01-01T00:00:00.000Z'));
-      expect(res.content).toBe('hi');
-    });
-  });
-
   describe('getOrGenerate — permanent all-time topic cache', () => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     let rows: any[];
     let profile: User;
+    let chartId: string;
     const args = { domain: InterpretationDomain.SUMMARY };
 
     beforeEach(() => {
@@ -1216,9 +1153,15 @@ describe('LifeMapService', () => {
       jest.setSystemTime(new Date('2026-12-31T23:30:00.000Z'));
       entitlement.getTier.mockResolvedValue('pro');
       rows = [];
+      chartId = 'chart1';
       profile = user({ timezone: 'America/Los_Angeles' });
+      identity.getOrHeal.mockImplementation(async () => ({
+        customerId: 'c1',
+        chartId,
+      }));
       em.findOne.mockImplementation((entity, where, options) => {
-        if (entity === BirthData) return Promise.resolve(defaultBirthData);
+        if (entity === BirthData)
+          return Promise.resolve({ ...defaultBirthData, chartId });
         if (entity === User) return Promise.resolve(profile);
         if (entity === UserOnboarding)
           return Promise.resolve({
@@ -1248,6 +1191,11 @@ describe('LifeMapService', () => {
         return Promise.resolve(matches[0] ?? null);
       });
       em.persist.mockImplementation((row) => rows.push(row));
+      em.nativeDelete.mockImplementation(async (_entity, where) => {
+        const removed = rows.filter((row) => row.userId === where.userId);
+        rows = rows.filter((row) => row.userId !== where.userId);
+        return removed.length;
+      });
       vedic.deepDive.mockImplementation(() =>
         deepDiveStream([
           { kind: 'text_delta', event: { content: 'new reading' } },
@@ -1274,6 +1222,234 @@ describe('LifeMapService', () => {
         ...overrides,
       };
     }
+
+    it('defaults a new overview to western', async () => {
+      const overview = await service.getOrGenerate('u1', args);
+
+      expect(overview.mode).toBe('western');
+      expect(overview.timeScope).toBe(TimeScope.ALL_TIME);
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      expect(vedic.deepDive).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'western' }),
+        expect.anything(),
+      );
+      expect(rows).toHaveLength(1);
+    });
+
+    it.each(Object.values(InterpretationDomain))(
+      'reuses %s after service restart despite mode, scope, date, and preference changes',
+      async (domain) => {
+        const first = await service.getOrGenerate('u1', { domain });
+        profile.language = 'en';
+        profile.preferredInterpretationStyle = 'technical';
+        profile.preferredInterpretationLength = 'deep';
+        const restarted = new LifeMapService(
+          em,
+          vedic,
+          identity,
+          notifications,
+          entitlement,
+          i18n,
+          generationLease,
+        );
+
+        for (const scope of [
+          TimeScope.DAY,
+          TimeScope.WEEK,
+          TimeScope.MONTH,
+          TimeScope.YEAR,
+        ]) {
+          const next = await restarted.getOrGenerate('u1', {
+            domain,
+            mode: 'vedic',
+            language: 'en',
+            personaId: 'classical-jyotishi',
+            scope,
+            date: new Date('2030-01-01'),
+          });
+          expect(next).toBe(first);
+        }
+
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+        expect(identity.getOrHeal).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it.each(Object.values(InterpretationDomain))(
+      'generates a new %s after chart replacement clears the old readings',
+      async (domain) => {
+        const first = await service.getOrGenerate('u1', { domain });
+        chartId = 'chart2';
+        await service.invalidateInterpretations('u1');
+        const second = await service.getOrGenerate('u1', {
+          domain,
+          mode: 'vedic',
+        });
+        expect(second.id).not.toBe(first.id);
+        expect(
+          await service.getOrGenerate('u1', {
+            domain,
+            mode: 'western',
+            language: 'en',
+          }),
+        ).toBe(second);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(2);
+        expect(vedic.deepDive.mock.calls[1][0].chartId).toBe('chart2');
+      },
+    );
+
+    it.each([
+      ['transport timeout', null],
+      ['engine error', [{ kind: 'error', event: { code: 'MODEL_FAILED' } }]],
+      ['empty done', [{ kind: 'done', event: {} }]],
+      [
+        'blank done',
+        [
+          { kind: 'text_delta', event: { content: '  \n' } },
+          { kind: 'done', event: {} },
+        ],
+      ],
+      [
+        'truncated response',
+        [{ kind: 'text_delta', event: { content: 'Partial answer' } }],
+      ],
+      [
+        'partial then error',
+        [
+          { kind: 'text_delta', event: { content: 'Partial answer' } },
+          { kind: 'error', event: { code: 'MODEL_FAILED' } },
+        ],
+      ],
+    ])(
+      'retries a %s and permanently reuses only the completed career reading',
+      async (_failure, events) => {
+        vedic.deepDive.mockImplementationOnce(() =>
+          events == null
+            ? (async function* () {
+                throw new Error('Core timeout');
+              })()
+            : deepDiveStream(events, false),
+        );
+        const request = { domain: InterpretationDomain.CAREER };
+        await expect(
+          service.getOrGenerate('u1', request),
+        ).rejects.toMatchObject({ code: 'AI-001' });
+        expect(rows).toHaveLength(0);
+        expect(em.persist).not.toHaveBeenCalled();
+
+        const completed = await service.getOrGenerate('u1', {
+          ...request,
+          mode: 'vedic',
+          language: 'en',
+        });
+        const reused = await service.getOrGenerate('u1', {
+          ...request,
+          mode: 'western',
+          language: 'vi',
+          scope: TimeScope.YEAR,
+          date: new Date('2030-01-01'),
+        });
+        expect(completed.content).toBe('new reading');
+        expect(completed.mode).toBe('vedic');
+        expect(completed.language).toBe('en');
+        expect(reused).toBe(completed);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(2);
+        expect(identity.getOrHeal).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it.each(
+      Object.values(InterpretationDomain).flatMap((domain) =>
+        ['reading first', 'aha first', 'concurrent'].map((order) => [
+          domain,
+          order,
+        ]),
+      ),
+    )('shares the %s cache with automatic AHA: %s', async (domain, order) => {
+      const findOne = em.findOne.getMockImplementation();
+      em.findOne.mockImplementation((entity, ...params) =>
+        entity === UserOnboarding
+          ? Promise.resolve(
+              domain === InterpretationDomain.SUMMARY
+                ? {}
+                : { selectedInterest: domain },
+            )
+          : findOne(entity, ...params),
+      );
+      let overview;
+      let aha;
+      if (order === 'reading first') {
+        overview = await service.getOrGenerate('u1', { domain });
+        aha = await service.generateAhaMoment('u1');
+      } else if (order === 'aha first') {
+        aha = await service.generateAhaMoment('u1');
+        overview = await service.getOrGenerate('u1', { domain });
+      } else {
+        [overview, aha] = await Promise.all([
+          service.getOrGenerate('u1', { domain }),
+          service.generateAhaMoment('u1'),
+        ]);
+      }
+      expect(aha.content).toBe(overview.content);
+      expect(rows.filter((row) => row instanceof Interpretation)).toHaveLength(
+        1,
+      );
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['home first', 'life map first', 'concurrent'])(
+      'shares one western overview between first Home visit and Life Map: %s',
+      async (order) => {
+        const home = new HomeService(
+          em,
+          service,
+          {},
+          {},
+          identity,
+          {},
+          entitlement,
+        );
+        const controller = new InterpretationController(service);
+        const readLifeMap = () =>
+          controller.getInterpretation('u1', {
+            domain: InterpretationDomain.SUMMARY,
+            personaId: 'beginner-friendly',
+            mode: 'western',
+          });
+        let hero;
+        let overview;
+        if (order === 'home first') {
+          hero = await home.getHero('u1');
+          overview = await readLifeMap();
+        } else if (order === 'life map first') {
+          overview = await readLifeMap();
+          hero = await home.getHero('u1');
+        } else {
+          [hero, overview] = await Promise.all([
+            home.getHero('u1'),
+            readLifeMap(),
+          ]);
+        }
+
+        expect(hero.hero).toBe('summary');
+        expect(hero.content).toBe(rows[0]);
+        expect(overview).toMatchObject({
+          mode: 'western',
+          timeScope: TimeScope.ALL_TIME,
+          content: hero.content.content,
+        });
+        expect(profile.lifeMapHomeVisited).toBe(true);
+        expect(rows).toHaveLength(1);
+        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+        expect(vedic.deepDive).toHaveBeenCalledWith(
+          expect.objectContaining({ mode: 'western' }),
+          expect.anything(),
+        );
+      },
+    );
 
     it.each(Object.values(InterpretationDomain))(
       'keeps a permanent %s topic cache across settings changes and service restarts',
@@ -1358,36 +1534,88 @@ describe('LifeMapService', () => {
       },
     );
 
-    it('repairs a blank overview with beginner-friendly while retaining its stored mode and language', async () => {
+    it('reuses an older complete reading when the newest legacy row is blank', async () => {
       const poisoned = stored({ content: '', generatedAt: new Date() });
       const previous = stored({
         id: 'previous-beginner-row',
         personaId: 'beginner-friendly',
       });
       rows.push(previous, poisoned);
+      em.find.mockResolvedValue([poisoned, previous]);
       const result = await service.getOrGenerate('u1', {
         ...args,
         mode: 'western',
         language: 'en',
         personaId: 'classical-jyotishi',
       });
-      expect(result).toBe(poisoned);
+      expect(result).toBe(previous);
+      expect(poisoned.content).toBe('');
+      expect(result.content).toBe('old reading');
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+      expect(rows).toHaveLength(2);
+      expect(em.create).not.toHaveBeenCalled();
+    });
+
+    it('checks older legacy rows in bounded pages before retrying Core', async () => {
+      const poisoned = stored({ content: '  ', generatedAt: new Date() });
+      const complete = stored({ id: 'complete-reading' });
+      rows.push(poisoned);
+      em.find
+        .mockResolvedValueOnce(Array.from({ length: 50 }, () => poisoned))
+        .mockResolvedValueOnce([complete]);
+
+      expect(await service.getOrGenerate('u1', args)).toBe(complete);
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+      expect(identity.getOrHeal).not.toHaveBeenCalled();
+      expect(em.find).toHaveBeenNthCalledWith(
+        2,
+        Interpretation,
+        { userId: 'u1', domain: InterpretationDomain.SUMMARY },
+        expect.objectContaining({ limit: 50, offset: 50 }),
+      );
+    });
+
+    it('discards the old blank repair candidate when rectification replaces the chart before generation', async () => {
+      const poisoned = stored({ content: '', generatedAt: new Date() });
+      rows.push(poisoned);
+      const findOne = em.findOne.getMockImplementation();
+      em.findOne.mockImplementation((entity, where, options) => {
+        if (entity === BirthData && chartId === 'chart1') {
+          chartId = 'chart2';
+          rows = [];
+        }
+        return findOne(entity, where, options);
+      });
+      generationLease.run.mockImplementation(
+        async (_key, cached, generate, persist) => {
+          const existing = await cached(em);
+          if (existing) return existing;
+          const content = await generate(new AbortController().signal);
+          return em.transactional((tx) => persist(tx, content));
+        },
+      );
+
+      const reading = await service.getOrGenerate('u1', {
+        ...args,
+        mode: 'western',
+        language: 'en',
+      });
+
       expect(vedic.deepDive).toHaveBeenCalledWith(
         expect.objectContaining({
-          mode: result.mode,
-          language: result.language,
-          personaId: 'beginner-friendly',
+          chartId: 'chart2',
+          mode: 'western',
+          language: 'en',
         }),
         expect.anything(),
       );
-      expect(result.mode).toBe('vedic');
-      expect(result.language).toBe('vi');
-      expect(result.content).toBe('new reading');
-      // Preserve the unique cache key when a prior beginner-friendly variant exists.
-      expect(result.personaId).toBe('digital-soulmate');
-      expect(previous.content).toBe('old reading');
-      expect(rows).toHaveLength(2);
-      expect(em.create).not.toHaveBeenCalled();
+      expect(reading).toMatchObject({
+        mode: 'western',
+        language: 'en',
+        content: 'new reading',
+      });
+      expect(reading.id).not.toBe(poisoned.id);
+      expect(rows).toHaveLength(1);
     });
 
     it('repairs a blank scoped row without inserting a duplicate key', async () => {
@@ -1403,6 +1631,7 @@ describe('LifeMapService', () => {
         ...args,
         scope: TimeScope.DAY,
         date: new Date('2026-12-31T12:00:00Z'),
+        mode: 'vedic',
       });
       expect(result.id).toBe(poisoned.id);
       expect(result.content).toBe('new reading');
@@ -1519,7 +1748,6 @@ describe('LifeMapService', () => {
         {
           userId: 'u1',
           domain: InterpretationDomain.SUMMARY,
-          timeScope: 'all_time',
         },
         { orderBy: { scopeDate: 'DESC', generatedAt: 'DESC', id: 'DESC' } },
       );
@@ -1561,14 +1789,13 @@ describe('LifeMapService', () => {
       },
     );
 
-    it('isolates users, domains, and scoped rows', async () => {
+    it('isolates users and domains', async () => {
       rows.push(
         stored({ userId: 'u2', generatedAt: new Date() }),
         stored({
           domain: InterpretationDomain.HEALTH,
           generatedAt: new Date(),
         }),
-        stored({ timeScope: 'day', generatedAt: new Date() }),
       );
       expect((await service.getOrGenerate('u1', args)).id).not.toBe('old-row');
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
@@ -1654,25 +1881,21 @@ describe('LifeMapService', () => {
     );
 
     it.each([
-      [{ scope: TimeScope.DAY }, TimeScope.DAY, '2026-12-31'],
-      [
-        { date: new Date('2026-08-22T12:00:00Z') },
-        TimeScope.WEEK,
-        '2026-08-17',
-      ],
+      { scope: TimeScope.DAY },
+      { date: new Date('2026-08-22T12:00:00Z') },
     ])(
-      'retains legacy missing-axis defaults for %s',
-      async (partial, scope, date) => {
+      'accepts legacy scope/date without changing chart reading metadata: %j',
+      async (partial) => {
         const result = await service.getOrGenerate('u1', {
-          ...args,
+          domain: InterpretationDomain.HEALTH,
           ...partial,
         });
-        expect(result.timeScope).toBe(scope);
-        expect(result.scopeDate).toEqual(new Date(date));
+        expect(result.timeScope).toBe(TimeScope.ALL_TIME);
+        expect(result.scopeDate).toEqual(new Date('2026-12-31'));
       },
     );
 
-    it('scoped daily readings keep their existing cache behavior without annual expiry', async () => {
+    it('reuses a migrated legacy scoped reading without annual expiry', async () => {
       const old = stored({
         personaId: 'beginner-friendly',
         timeScope: TimeScope.DAY,
@@ -1684,6 +1907,7 @@ describe('LifeMapService', () => {
           ...args,
           scope: TimeScope.DAY,
           date: new Date('2025-12-31T12:00:00Z'),
+          mode: 'vedic',
         }),
       ).toBe(old);
       expect(vedic.deepDive).not.toHaveBeenCalled();
@@ -1724,6 +1948,7 @@ describe('LifeMapService', () => {
       expect(res).toBeInstanceOf(AhaMoment);
       expect(res.content).toBe('aha!');
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      expect(vedic.deepDive.mock.calls[0][0].mode).toBe('western');
       expect(vedic.deepDive.mock.calls[0][0].personaId).toBe(
         'beginner-friendly',
       );
@@ -1766,7 +1991,12 @@ describe('LifeMapService', () => {
       const res = await service.generateAhaMoment('u1');
 
       expect(res).toBeNull();
-      expect(em.persist).not.toHaveBeenCalled();
+      expect(
+        em.persist.mock.calls.some(([row]) => row instanceof AhaMoment),
+      ).toBe(false);
+      expect(
+        em.persist.mock.calls.some(([row]) => row instanceof Interpretation),
+      ).toBe(true);
       expect(notifications.sendToUser).not.toHaveBeenCalled();
     });
 
@@ -1792,6 +2022,15 @@ describe('LifeMapService', () => {
   });
 
   describe('listInterpretations — pagination', () => {
+    beforeEach(() => {
+      em.findOne.mockImplementation(async (entity) =>
+        entity === User
+          ? user()
+          : entity === BirthData
+            ? defaultBirthData
+            : null,
+      );
+    });
     it('returns a paginated list mapped to InterpretationSummaryDto (no content)', async () => {
       const interpretations = [
         {

@@ -1842,7 +1842,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Wir verwenden den Sonnenaufgang als Schätzung, damit du fortfahren kannst. Später kannst du deine Geburtszeit durch eine Geburtszeitkorrektur präzisieren.';
+      'Du kannst jetzt fortfahren. Ermittle und bestätige später unter Zyklen deine Geburtszeit, um deine Lebenskarte freizuschalten.';
 
   @override
   String get onboardingBirthTimePickerTitle =>
@@ -4212,11 +4212,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Deine Geburtszeit wird auf Mitternacht, 00:00 Uhr (12:00 AM), gesetzt. Die Vorhersagedaten sind erst nach einer Aktualisierung deiner Geburtszeit genau. Auf der Startseite angekommen, kannst du unter Zyklen die Geburtszeitkorrektur nutzen, um deine Geburtszeit zu ermitteln.';
+      'Du kannst jetzt fortfahren. Ermittle und bestätige später unter Zyklen deine Geburtszeit, um deine Lebenskarte freizuschalten.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Zustimmen';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Geburtszeit ermitteln';
 }

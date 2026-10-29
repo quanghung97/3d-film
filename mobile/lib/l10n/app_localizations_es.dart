@@ -1844,7 +1844,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Tu hora de nacimiento seguirá figurando como desconocida. Solo usaremos las 00:00 de forma provisional para calcular la carta, por lo que algunos detalles pueden ser menos precisos. Más adelante podrás ajustarla mediante la rectificación.';
+      'Puedes continuar ahora. Más adelante, encuentra y aplica tu hora de nacimiento en Ciclos para desbloquear tu Mapa de Vida.';
 
   @override
   String get onboardingBirthTimePickerTitle => '¿A qué hora naciste?';
@@ -4208,11 +4208,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Tu hora de nacimiento seguirá constando como desconocida. Las 00:00 se usarán solo de forma provisional para calcular la carta; no se guardarán como tu hora de nacimiento. Algunos detalles de la carta pueden ser menos precisos. Desde Inicio, podrás usar Rectificación en Ciclos para revisar tu hora de nacimiento.';
+      'Puedes continuar ahora. Más adelante, encuentra y aplica tu hora de nacimiento en Ciclos para desbloquear tu Mapa de Vida.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Aceptar';
 
   @override
   String get onboardingChooseLanguage => 'Elige tu idioma';
+
+  @override
+  String get chartFindBirthTimeAction => 'Encontrar hora de nacimiento';
 }

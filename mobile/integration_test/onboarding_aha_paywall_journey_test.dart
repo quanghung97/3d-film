@@ -1,5 +1,6 @@
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,6 +29,8 @@ import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -38,10 +41,17 @@ import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
 import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
@@ -53,6 +63,7 @@ import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import '../test/support/home_dependencies_fixture.dart';
+import '../test/support/conversation_location_test_doubles.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 
 final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
@@ -71,7 +82,7 @@ final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
 }
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
     await sl.reset();
@@ -80,6 +91,77 @@ void main() {
   });
 
   tearDown(sl.reset);
+
+  testWidgets(
+    'unknown birth time consent goes directly Home without First Glimpse or paywall',
+    (tester) async {
+      final pendingUser = _user.copyWith(
+        hasCompletedOnboarding: false,
+        name: 'Linh',
+        gender: Gender.female,
+        profileSubmittedAt: DateTime.utc(2026, 9, 14),
+        birthDate: DateTime.utc(1996, 7, 17),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        birthHour: null,
+        birthMinute: null,
+        interests: const [InterpretationDomain.health],
+        readingVoice: ReadingVoiceEnum.practicalCoach,
+        readingLength: ReadingDepthEnum.brief,
+        nextRequiredCheckpoint: OnboardingCheckpoint.consent,
+      );
+      final repository = _UnknownConsentRepository(
+        pendingUser.copyWith(
+          hasCompletedOnboarding: true,
+          nextRequiredCheckpoint: null,
+          accessMode: AccessMode.lifeMap,
+          birthHour: 0,
+          birthMinute: 0,
+        ),
+      );
+      sl.registerFactory<OnboardingBloc>(
+        () => OnboardingBloc(repository, const NoopAnalyticsService()),
+      );
+      sl.registerSingleton<ILocationManager>(FakeLocationManager());
+      final authBloc = _TestAuthBloc()
+        ..setState(AuthState.onboardingRequired(pendingUser));
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(_routerHarness(authBloc, router));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.consentCard), findsOneWidget);
+      await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.pumpAndSettle();
+      await _captureUnknownCompletion(binding, tester, 'before-consent');
+      await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.submissions.single.checkpoint,
+        OnboardingCheckpoint.consent,
+      );
+      expect(repository.submissions.single.birthTime, isNull);
+      expect(authBloc.state.isAuthenticated, isTrue);
+      expect(authBloc.state.user?.accessMode, AccessMode.journal);
+      expect(authBloc.state.user?.birthHour, isNull);
+      expect(authBloc.state.user?.birthMinute, isNull);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+      expect(router.routeInformationProvider.value.uri.path, Routes.home);
+      await _captureUnknownCompletion(
+        binding,
+        tester,
+        'after-unknown-consent-home',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'completed account reopens saved First Glimpse without route extras',
@@ -235,7 +317,9 @@ void main() {
       sl.registerFactory<PaywallBloc>(_ProPaywallBloc.new);
       _registerNotificationBadgeCubit();
 
-      final authBloc = _TestAuthBloc();
+      final authBloc = _TestAuthBloc(
+        paymentRepository: _ProPaymentRepository(),
+      );
       final router = buildAppRouter(authBloc);
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
@@ -364,6 +448,10 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  accessMode: AccessMode.lifeMap,
+  birthTimeKnowledge: BirthTimeKnowledge.known,
+  birthHour: 8,
+  birthMinute: 30,
 );
 
 const _proUser = UserEntity(
@@ -372,15 +460,66 @@ const _proUser = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
   plan: PaymentPlan.pro,
+  accessMode: AccessMode.lifeMap,
+  birthTimeKnowledge: BirthTimeKnowledge.known,
+  birthHour: 8,
+  birthMinute: 30,
 );
 
+Future<void> _captureUnknownCompletion(
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String state,
+) async {
+  const directory = String.fromEnvironment('ONBOARDING_EVIDENCE_DIR');
+  if (directory.isEmpty) return;
+  final timestamp = DateTime.now()
+      .toIso8601String()
+      .split('.')
+      .first
+      .replaceAll(RegExp(r'[-:]'), '')
+      .replaceFirst('T', '-');
+  final name = 'onboarding--$state--iphone-18-pro--en--western--$timestamp';
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
+  final bytes = await binding.takeScreenshot(name);
+  final file = File('$directory/$name.png');
+  await file.parent.create(recursive: true);
+  await file.writeAsBytes(bytes);
+}
+
+final class _UnknownConsentRepository implements IOnboardingRepository {
+  _UnknownConsentRepository(this.user);
+
+  final UserEntity user;
+  final submissions = <OnboardingCheckpointSubmission>[];
+
+  @override
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) async {
+    submissions.add(submission);
+    return OnboardingSubmitResult.finalSession(
+      user,
+      signatures: const [
+        OnboardingSignature(
+          id: 'provisional',
+          insight: 'Reading calculated from a temporary time',
+          question: 'Provisional question',
+        ),
+      ],
+    );
+  }
+}
+
 final class _TestAuthBloc extends AuthBloc {
-  _TestAuthBloc()
+  _TestAuthBloc({IPaymentRepository? paymentRepository})
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
-        _UnusedPaymentRepository(),
+        paymentRepository ?? _FreePaymentRepository(),
       );
 
   void setState(AuthState state) => emit(state);
@@ -390,7 +529,7 @@ final class _TestPaywallBloc extends PaywallBloc {
   _TestPaywallBloc()
     : super(
         _TestIapService(),
-        _UnusedPaymentRepository(),
+        _FreePaymentRepository(),
         const NoopAnalyticsService(),
       );
 }
@@ -512,10 +651,12 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnusedPaymentRepository implements IPaymentRepository {
+final class _FreePaymentRepository implements IPaymentRepository {
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() =>
-      throw UnimplementedError();
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+      );
 
   @override
   Future<PaymentStateSnapshotEntity> restore({

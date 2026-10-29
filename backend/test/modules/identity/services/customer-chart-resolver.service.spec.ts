@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 
 import {
@@ -66,6 +67,26 @@ describe('CustomerChartResolverService', () => {
   });
 
   describe('getOrHeal', () => {
+    it('accepts provisional midnight chart references without promoting their birth time', async () => {
+      const birthData = {
+        ownerUserId: 'u1',
+        customerId: 'provisional-customer',
+        chartId: 'provisional-chart',
+        birthTime: undefined,
+        timeVerified: false,
+      };
+      findOne.mockResolvedValue(birthData);
+      customerExists.mockResolvedValue(true);
+      await expect(service.getOrHeal('u1')).resolves.toEqual({
+        customerId: 'provisional-customer',
+        chartId: 'provisional-chart',
+      });
+      expect(birthData.birthTime).toBeUndefined();
+      expect(birthData.timeVerified).toBe(false);
+      expect(createChart).not.toHaveBeenCalled();
+      expect(refreshChartSignatures).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+    });
     it("cache-hit: returns cached customerId/chartId without calling findOrCreateCustomer/createChart when the cached customer is still valid on core-vedic's side", async () => {
       findOne.mockResolvedValue({
         ownerUserId: 'u1',
@@ -394,9 +415,35 @@ describe('CustomerChartResolverService', () => {
         chartResult: { old: true },
         timeVerified: true,
       };
-      findOne.mockResolvedValue(birthData);
+      findOne.mockImplementation(async (entity) =>
+        entity === User ? { id: 'u1', accessMode: 'life_map' } : birthData,
+      );
       refreshChartSignatures.mockResolvedValue({ id: 'chart-1', result });
     });
+
+    it.each([
+      ['journal', 'journal', { timeVerified: true }],
+      ['unverified', 'life_map', { timeVerified: false }],
+      ['missing birth time', 'life_map', { birthTime: undefined }],
+    ])(
+      'rejects signature generation for %s users before Core access',
+      async (_label, accessMode, birthOverrides) => {
+        Object.assign(birthData, birthOverrides);
+        findOne.mockImplementation(async (entity) =>
+          entity === User
+            ? { id: 'u1', language: 'en', accessMode }
+            : birthData,
+        );
+        await expect(service.syncChart('u1')).rejects.toMatchObject({
+          code: 'AUTH-003',
+          status: 401,
+        });
+        expect(refreshChartSignatures).not.toHaveBeenCalled();
+        expect(createChart).not.toHaveBeenCalled();
+        expect(transactional).not.toHaveBeenCalled();
+        expect(flush).not.toHaveBeenCalled();
+      },
+    );
 
     it('stores the complete bilingual Core snapshot atomically and preserves the existing chart id', async () => {
       await expect(service.syncChart('u1')).resolves.toEqual({
@@ -511,14 +558,15 @@ describe('CustomerChartResolverService', () => {
       ).toHaveProperty('en');
     });
 
-    it('uses saved Core chart facts to refresh legacy cards even when local birth fields are incomplete', async () => {
+    it('blocks legacy cards without an actual birth time even when a Core chart is saved', async () => {
       birthData.chartResult = { signatures: [] };
       birthData.latitude = undefined;
       birthData.birthTime = null;
-      await expect(service.syncChart('u1')).resolves.toMatchObject({
-        chartId: 'chart-1',
-        chartResult: result,
+      await expect(service.syncChart('u1')).rejects.toMatchObject({
+        code: 'AUTH-003',
+        status: 401,
       });
+      expect(refreshChartSignatures).not.toHaveBeenCalled();
       expect(createChart).not.toHaveBeenCalled();
       expect(birthData.chartId).toBe('chart-1');
     });
@@ -609,7 +657,14 @@ describe('CustomerChartResolverService', () => {
           ...change,
           chartResult: { rectified: true },
         };
-        findOne.mockResolvedValueOnce(birthData).mockResolvedValueOnce(newer);
+        let birthReads = 0;
+        findOne.mockImplementation(async (entity) =>
+          entity === User
+            ? { id: 'u1', accessMode: 'life_map' }
+            : ++birthReads === 1
+              ? birthData
+              : newer,
+        );
         await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
           AppException,
         );
@@ -619,7 +674,14 @@ describe('CustomerChartResolverService', () => {
     );
 
     it('does not restore a birth record deleted while Core was responding', async () => {
-      findOne.mockResolvedValueOnce(birthData).mockResolvedValueOnce(null);
+      let birthReads = 0;
+      findOne.mockImplementation(async (entity) =>
+        entity === User
+          ? { id: 'u1', accessMode: 'life_map' }
+          : ++birthReads === 1
+            ? birthData
+            : null,
+      );
       await expect(service.syncChart('u1')).rejects.toBeInstanceOf(
         AppException,
       );
@@ -628,6 +690,167 @@ describe('CustomerChartResolverService', () => {
   });
 
   describe('updateBirthTime', () => {
+    const completeBirth = {
+      ownerUserId: 'u1',
+      customerId: 'cust-1',
+      chartId: 'old-chart',
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
+    };
+    const update = { birthTime: '11:30:00', gender: 'female', mode: 'western' };
+
+    it('finishes Core calls before locking and invalidates with the chart write transaction', async () => {
+      const initial = {
+        ...completeBirth,
+        customerId: undefined,
+        chartId: 'new-chart',
+        timeVerified: false,
+      };
+      const locked = {
+        ...completeBirth,
+        customerId: undefined,
+        timeVerified: false,
+      };
+      findOne.mockResolvedValue(initial);
+      findOrCreateCustomer.mockImplementation(async () => {
+        expect(transactional).not.toHaveBeenCalled();
+        expect(initial.customerId).toBeUndefined();
+        return 'cust-new';
+      });
+      createChart.mockImplementation(async () => {
+        expect(transactional).not.toHaveBeenCalled();
+        expect(initial.customerId).toBeUndefined();
+        return { id: 'new-chart', result: { planets: ['Mars'] } };
+      });
+      const tx = {
+        findOne: jest.fn(async (entity) =>
+          entity === BirthData ? locked : { language: 'vi' },
+        ),
+        flush: jest.fn(),
+      };
+      transactional.mockImplementation((callback) => callback(tx));
+      const onChartChanged = jest.fn(async (em) => {
+        expect(em).toBe(tx);
+        expect(tx.flush).toHaveBeenCalledTimes(1);
+        expect(locked).toMatchObject({
+          customerId: 'cust-new',
+          chartId: 'new-chart',
+          birthTime: update.birthTime,
+          timeVerified: true,
+          chartResultLanguage: 'vi',
+          chartResult: { planets: ['Mars'] },
+        });
+      });
+
+      await expect(
+        service.updateBirthTime('u1', update, onChartChanged),
+      ).resolves.toEqual({
+        customerId: 'cust-new',
+        chartId: 'new-chart',
+        chartResult: { planets: ['Mars'] },
+      });
+      expect(tx.findOne).toHaveBeenCalledWith(
+        BirthData,
+        { ownerUserId: 'u1' },
+        {
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+          refresh: true,
+        },
+      );
+      expect(onChartChanged).toHaveBeenCalledTimes(1);
+      expect(flush).not.toHaveBeenCalled();
+      expect(initial.customerId).toBeUndefined();
+    });
+
+    it('skips invalidation when the locked chart already has the returned ID', async () => {
+      const initial = { ...completeBirth };
+      const locked = { ...completeBirth, chartId: 'new-chart' };
+      findOne.mockResolvedValue(initial);
+      createChart.mockResolvedValue({ id: 'new-chart', result: {} });
+      const tx = {
+        findOne: jest.fn(async (entity) =>
+          entity === BirthData ? locked : { language: 'en' },
+        ),
+        flush: jest.fn(),
+      };
+      transactional.mockImplementation((callback) => callback(tx));
+      const onChartChanged = jest.fn();
+
+      await service.updateBirthTime('u1', update, onChartChanged);
+
+      expect(tx.flush).toHaveBeenCalledTimes(1);
+      expect(locked.birthTime).toBe(update.birthTime);
+      expect(onChartChanged).not.toHaveBeenCalled();
+      expect(initial.chartId).toBe('old-chart');
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('propagates invalidation failure from the transaction so the chart write can roll back', async () => {
+      const initial = { ...completeBirth, customerId: undefined };
+      const locked = { ...initial };
+      findOne.mockResolvedValue(initial);
+      findOrCreateCustomer.mockResolvedValue('cust-new');
+      createChart.mockResolvedValue({ id: 'new-chart', result: {} });
+      const tx = {
+        findOne: jest.fn(async (entity) =>
+          entity === BirthData ? locked : { language: 'en' },
+        ),
+        flush: jest.fn(),
+      };
+      transactional.mockImplementation((callback) => callback(tx));
+      const failure = new Error('cache invalidation failed');
+      const onChartChanged = jest.fn().mockRejectedValue(failure);
+
+      await expect(
+        service.updateBirthTime('u1', update, onChartChanged),
+      ).rejects.toBe(failure);
+
+      expect(onChartChanged).toHaveBeenCalledWith(tx);
+      expect(tx.flush).toHaveBeenCalledTimes(1);
+      expect(flush).not.toHaveBeenCalled();
+      expect(initial).toEqual({ ...completeBirth, customerId: undefined });
+    });
+
+    it('does not restore a birth record removed while Core was creating the chart', async () => {
+      findOne.mockResolvedValue({ ...completeBirth });
+      createChart.mockResolvedValue({ id: 'new-chart', result: {} });
+      const tx = {
+        findOne: jest.fn().mockResolvedValue(null),
+        flush: jest.fn(),
+      };
+      transactional.mockImplementation((callback) => callback(tx));
+      const onChartChanged = jest.fn();
+
+      await expect(
+        service.updateBirthTime('u1', update, onChartChanged),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(tx.flush).not.toHaveBeenCalled();
+      expect(onChartChanged).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('leaves the saved birth record untouched when Core creation fails after customer healing', async () => {
+      const initial = { ...completeBirth, customerId: undefined };
+      findOne.mockResolvedValue(initial);
+      findOrCreateCustomer.mockResolvedValue('cust-new');
+      const failure = new Error('Core creation failed');
+      createChart.mockRejectedValue(failure);
+      const onChartChanged = jest.fn();
+
+      await expect(
+        service.updateBirthTime('u1', update, onChartChanged),
+      ).rejects.toBe(failure);
+
+      expect(initial).toEqual({ ...completeBirth, customerId: undefined });
+      expect(transactional).not.toHaveBeenCalled();
+      expect(onChartChanged).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
     it('rejects an incomplete partial BirthData row before creating a chart', async () => {
       findOne.mockResolvedValue({
         ownerUserId: 'u1',

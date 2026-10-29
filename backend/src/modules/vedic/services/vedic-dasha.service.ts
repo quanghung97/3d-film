@@ -26,10 +26,28 @@ export class VedicDashaService {
       this.em.findOne(
         BirthData,
         { ownerUserId: userId },
-        { fields: ['chartId', 'chartResultExpiresAt'] },
+        {
+          fields: [
+            'chartId',
+            'chartResultExpiresAt',
+            'birthTime',
+            'timeVerified',
+          ],
+        },
       ),
-      this.em.findOne(User, { id: userId }, { fields: ['language'] }),
+      this.em.findOne(
+        User,
+        { id: userId },
+        { fields: ['language', 'accessMode'] },
+      ),
     ]);
+    if (
+      user?.accessMode !== 'life_map' ||
+      birthData?.timeVerified !== true ||
+      !birthData.birthTime
+    ) {
+      throw new AppException('AUTH-003', 401);
+    }
     try {
       return await this.periods.computePratyantardasha(
         {

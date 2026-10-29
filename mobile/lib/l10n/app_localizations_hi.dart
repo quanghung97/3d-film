@@ -1832,7 +1832,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'हम सूर्योदय को अनुमान मानेंगे ताकि आप आगे बढ़ सकें। बाद में जन्म समय सुधार के ज़रिए समय और सटीक कर सकते हैं।';
+      'आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।';
 
   @override
   String get onboardingBirthTimePickerTitle => 'आपका जन्म कितने बजे हुआ था?';
@@ -4165,11 +4165,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'आपका जन्म समय डिफ़ॉल्ट रूप से आधी रात, 00:00 (12:00 AM) रखा जाएगा। जन्म समय अपडेट करने तक भविष्यवाणी का डेटा सटीक नहीं होगा। होम पर पहुँचने के बाद आप चक्र में जन्म समय सुधार से अपना जन्म समय पता कर सकते हैं।';
+      'आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।';
 
   @override
   String get onboardingUnknownTimeAgree => 'सहमत हूँ';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'जन्म समय पता करें';
 }

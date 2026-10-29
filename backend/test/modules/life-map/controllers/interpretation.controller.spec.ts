@@ -49,6 +49,7 @@ describe('InterpretationController', () => {
     expect(args.domain).toBe(InterpretationDomain.SUMMARY);
     expect(args.scope).toBeUndefined();
     expect(args.date).toBeUndefined();
+    expect(args.mode).toBe(LifeMapMode.WESTERN);
     expect(service.getOrGenerate).toHaveBeenCalledWith('u1', args);
     // DTO mapped from the entity.
     expect(res).toEqual({
@@ -102,6 +103,21 @@ describe('InterpretationController', () => {
         expect(args.domain).toBe(InterpretationDomain.HEALTH);
         expect(args.scope).toBeUndefined();
         expect(args.date).toBeUndefined();
+        expect(args.mode).toBe(LifeMapMode.WESTERN);
+      },
+    );
+
+    it.each(['', '/stream'])(
+      'preserves an explicitly requested mode over %s HTTP',
+      async (route) => {
+        for (const mode of [LifeMapMode.VEDIC, LifeMapMode.WESTERN]) {
+          await request(app.getHttpServer())
+            .get(
+              `/interpretations${route}?personaId=beginner-friendly&mode=${mode}`,
+            )
+            .expect(200);
+          expect(service.getOrGenerate.mock.calls.at(-1)[1].mode).toBe(mode);
+        }
       },
     );
 

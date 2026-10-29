@@ -1814,7 +1814,7 @@
   "onboardingBirthTimeKnownTitle": "Yes, I know my birth time",
   "onboardingBirthTimeKnownDescription": "A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.",
   "onboardingBirthTimeUnknownTitle": "No, I don't know my time",
-  "onboardingBirthTimeUnknownDescription": "Your birth time will remain unknown. We’ll use 00:00 only temporarily to calculate your chart, so some details may be less accurate. You can refine your birth time later through Rectification.",
+  "onboardingBirthTimeUnknownDescription": "You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.",
   "onboardingBirthTimePickerTitle": "What time were you born?",
   "onboardingBirthTimePickerEyebrow": "STEP 1/2: SCREENING",
   "onboardingBirthTimePickerDescription": "Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.",
@@ -3374,7 +3374,8 @@
   "calendarQuoteOmittedIntervals": "{count} intervals omitted from quote.",
   "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
   "onboardingUnknownTimeWarningTitle": "Continue without your birth time?",
-  "onboardingUnknownTimeWarningDescription": "Your birth time will remain unknown. Midnight (00:00) is used only temporarily to calculate your chart and will not be saved as your birth time. Some chart details may be less accurate. After reaching Home, you can use Rectification in Cycles to refine your birth time.",
+  "onboardingUnknownTimeWarningDescription": "You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.",
   "onboardingUnknownTimeAgree": "Agree",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Find birth time"
 }

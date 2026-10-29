@@ -833,6 +833,17 @@ describe('OnboardingService.update', () => {
       bootstrap: jest.fn().mockResolvedValue({
         customerId: 'midnight-customer',
         chartId: 'midnight-chart',
+        chartResult: {
+          mode: 'western',
+          birthInfo: { time: '00:00:00' },
+          houses: [{ house: 1, sign: 'Aries' }],
+          signatures: [
+            {
+              id: 'must-not-leak',
+              content: { en: { insight: 'Personalized', question: 'Why?' } },
+            },
+          ],
+        },
       }),
     };
     const service = await buildCheckpointService(
@@ -853,12 +864,18 @@ describe('OnboardingService.update', () => {
       USER_ID,
       expect.objectContaining({ birthTime: '00:00:00' }),
     );
+    expect(lifeMapMock.generateAhaMoment).not.toHaveBeenCalled();
     expect(birthData.birthTime).toBeUndefined();
     expect(onboarding.birthTimeKnown).toBe(false);
-    expect(birthData).toMatchObject({
-      customerId: 'midnight-customer',
-      chartId: 'midnight-chart',
+    expect(birthData.customerId).toBe('midnight-customer');
+    expect(birthData.chartId).toBe('midnight-chart');
+    expect(birthData.chartResult).toEqual({
+      mode: 'western',
+      birthInfo: { time: '00:00:00' },
+      houses: [{ house: 1, sign: 'Aries' }],
+      signatures: [],
     });
+    expect(birthData.timeVerified).toBe(false);
     expect(result).toEqual({ ...session, signatures: [] });
     expect(user).toMatchObject({
       onboardingCompleted: true,

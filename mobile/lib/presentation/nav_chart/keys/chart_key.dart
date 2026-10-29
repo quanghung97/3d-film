@@ -2,6 +2,11 @@ import 'package:flutter/widgets.dart';
 
 /// Test keys for the Chart tab.
 abstract final class ChartKey {
+  /// The small action replacing a topic reading until birth time is verified.
+  static const birthTimeRectificationAction = ValueKey<String>(
+    'chart.birthTime.rectificationAction',
+  );
+  static const birthTimeRequired = ValueKey<String>('chart.birthTime.required');
   /// The Chart tab's scrolling body.
   static const screen = ValueKey<String>('chart.screen');
 

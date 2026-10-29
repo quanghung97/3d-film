@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Да, я знаю время рождения",
   "onboardingBirthTimeKnownDescription": "Точное время рождения помогает рассчитать асцендент и накшатры и открыть полную интерактивную Карту жизни.",
   "onboardingBirthTimeUnknownTitle": "Нет, я не знаю время",
-  "onboardingBirthTimeUnknownDescription": "Мы возьмём время восхода за приблизительное, чтобы вы могли продолжить. Позже время рождения можно уточнить с помощью ректификации.",
+  "onboardingBirthTimeUnknownDescription": "Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.",
   "onboardingBirthTimePickerTitle": "В какое время вы родились?",
   "onboardingBirthTimePickerEyebrow": "ШАГ 1/2: УТОЧНЕНИЕ",
   "onboardingBirthTimePickerDescription": "Время рождения влияет на асцендент (лагну) и другие расчёты карты. Чем точнее данные, тем точнее толкование.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Продолжить без времени рождения?",
-  "onboardingUnknownTimeWarningDescription": "По умолчанию будет указана полночь — 00:00 (12:00 AM). Пока вы не уточните время рождения, прогнозы будут неточными. После перехода на главную страницу воспользуйтесь ректификацией в разделе «Циклы», чтобы определить время рождения.",
+  "onboardingUnknownTimeWarningDescription": "Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.",
   "onboardingUnknownTimeAgree": "Согласен",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Определить время рождения"
 }

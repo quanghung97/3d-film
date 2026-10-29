@@ -22,6 +22,7 @@ import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -45,6 +46,7 @@ import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_b
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/onboarding_screen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
 import 'package:astara/domain/paywall/entities/paywall_result.dart';
 import 'package:astara/presentation/paywall/keys/paywall_key.dart';
@@ -1597,6 +1599,74 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
   });
 
+  testWidgets(
+    'unknown birth time completes directly at Home without Aha or paywall',
+    (tester) async {
+      final pendingUser = _initialCanonicalUser.copyWith(
+        name: 'Linh',
+        gender: Gender.female,
+        profileSubmittedAt: DateTime.utc(2026, 9, 14),
+        birthDate: DateTime.utc(1996, 7, 17),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        interests: const [InterpretationDomain.health],
+        readingVoice: ReadingVoiceEnum.practicalCoach,
+        readingLength: ReadingDepthEnum.brief,
+        nextRequiredCheckpoint: OnboardingCheckpoint.consent,
+      );
+      final authBloc = _TestAuthBloc(
+        initialState: AuthState.onboardingRequired(pendingUser),
+      );
+      final repository = _DeferredOnboardingRepository();
+      final onboardingBloc = _newOnboardingBloc(repository);
+      addTearDown(authBloc.close);
+      addTearDown(onboardingBloc.close);
+      await tester.pumpWidget(
+        _harness(authBloc: authBloc, onboardingBloc: onboardingBloc),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.consentCard), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pump();
+      repository.complete(
+        OnboardingSubmitResult.finalSession(
+          pendingUser.copyWith(
+            hasCompletedOnboarding: true,
+            nextRequiredCheckpoint: null,
+            accessMode: AccessMode.lifeMap,
+            birthHour: 0,
+            birthMinute: 0,
+          ),
+          signatures: _signatures,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.submissions.single.checkpoint,
+        OnboardingCheckpoint.consent,
+      );
+      expect(authBloc.state.isAuthenticated, isTrue);
+      expect(authBloc.state.user?.accessMode, AccessMode.journal);
+      expect(authBloc.state.user?.birthHour, isNull);
+      expect(authBloc.state.user?.birthMinute, isNull);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+      expect(
+        GoRouter.of(
+          tester.element(find.byKey(HomeKey.screen)),
+        ).routeInformationProvider.value.uri.path,
+        Routes.home,
+      );
+    },
+  );
+
   testWidgets('locks the page and the continue button while submitting', (
     tester,
   ) async {
@@ -1815,6 +1885,9 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
   testWidgets(
     'submits an unknown birth time and skips the picker immediately',
     (tester) async {
+      const locale = Locale(
+        String.fromEnvironment('UI_EVIDENCE_LOCALE', defaultValue: 'en'),
+      );
       final onboardingRepository = _FakeOnboardingRepository();
       const place = BirthPlaceEntity(
         placeId: 99,
@@ -1828,6 +1901,9 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         _harness(
           repository: _FakeBirthPlaceRepository(place),
           onboardingRepository: onboardingRepository,
+          // Capture runs can override the default with UI_EVIDENCE_LOCALE.
+          // ignore: avoid_redundant_argument_values
+          locale: locale,
         ),
       );
       await tester.pumpAndSettle();
@@ -1850,6 +1926,23 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
       await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => precacheImage(
+          Assets.images.ornamentalDialogBackground.provider(),
+          tester.element(find.byKey(OnboardingKey.unknownTimeDialog)),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          OnboardingKey.captureBoundary,
+          screen: 'onboarding-unknown-birth-time',
+          state: 'after-warning-no-generated-reading',
+          locale: locale.languageCode,
+          theme: 'western',
+        ),
+      );
       await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
       await tester.pumpAndSettle();
 
@@ -2002,6 +2095,10 @@ Widget _harness({
       navigatorKey: rootNavigatorKey,
       initialLocation: Routes.onboarding,
       routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (context, state) => const Scaffold(key: HomeKey.screen),
+        ),
         GoRoute(
           path: Routes.onboarding,
           builder: (context, state) => MultiBlocProvider(

@@ -1845,7 +1845,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Votre heure de naissance restera inconnue. Nous utiliserons temporairement 00 h 00 uniquement pour calculer votre thème ; certains détails pourront être moins précis. Vous pourrez ensuite affiner cette heure grâce à la rectification.';
+      'Vous pouvez continuer. Trouvez et appliquez ensuite votre heure de naissance dans Cycles pour débloquer votre Carte de Vie.';
 
   @override
   String get onboardingBirthTimePickerTitle =>
@@ -4223,11 +4223,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Votre heure de naissance restera inconnue. Minuit (00 h 00) ne sera utilisé que provisoirement pour calculer votre thème, sans être enregistré comme votre heure de naissance. Certains détails du thème pourraient être moins précis. Depuis l’accueil, vous pourrez utiliser la rectification dans l’onglet Cycles pour affiner votre heure de naissance.';
+      'Vous pouvez continuer. Trouvez et appliquez ensuite votre heure de naissance dans Cycles pour débloquer votre Carte de Vie.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Accepter';
 
   @override
   String get onboardingChooseLanguage => 'Choisissez votre langue';
+
+  @override
+  String get chartFindBirthTimeAction => 'Trouver mon heure de naissance';
 }

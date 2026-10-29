@@ -1764,7 +1764,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      '你的出生时间仍会标记为“未知”。我们只会在计算星盘时暂用 00:00，部分细节可能不够准确。之后可以通过生时校正进一步核对出生时间。';
+      '你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。';
 
   @override
   String get onboardingBirthTimePickerTitle => '你几点出生？';
@@ -3864,11 +3864,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      '你的出生时间仍会保留为“未知”。系统仅在计算星盘时暂用 00:00，不会将其保存为你的出生时间。部分星盘细节可能不够准确。进入首页后，可在“周期”中使用“生时校正”进一步核对出生时间。';
+      '你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。';
 
   @override
   String get onboardingUnknownTimeAgree => '同意';
 
   @override
   String get onboardingChooseLanguage => '选择你的语言';
+
+  @override
+  String get chartFindBirthTimeAction => '推算出生时间';
 }

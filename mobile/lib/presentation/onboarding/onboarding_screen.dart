@@ -309,7 +309,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       finalSession: (user, signatures) async {
         final isPro = user.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
-        // screen, so the push below still has a valid delegate.
+        // screen, so the navigation below still has a valid delegate.
         final router = GoRouter.of(context);
         final authBloc = context.read<AuthBloc>();
         final authenticated = authBloc.stream.firstWhere(
@@ -318,6 +318,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         authBloc.add(AuthEvent.onboardingSessionSaved(user));
         await authenticated;
         // Wait for the actual session transition before scheduling navigation.
+        if (user.birthTimeKnowledge == BirthTimeKnowledge.unknown) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => router.go(Routes.home),
+          );
+          return;
+        }
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => router.push(
             Routes.ahaMoment,

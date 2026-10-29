@@ -1803,7 +1803,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Giờ sinh vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, nên một số chi tiết có thể kém chính xác. Bạn có thể dò lại giờ sinh sau.';
+      'Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Bạn sinh lúc mấy giờ?';
@@ -4129,11 +4129,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Giờ sinh của bạn vẫn được ghi nhận là chưa rõ. Hệ thống chỉ tạm dùng 00:00 để tính lá số, không lưu đó là giờ sinh của bạn. Vì vậy, một số chi tiết trên lá số có thể kém chính xác. Sau khi vào Trang chủ, bạn có thể dùng Hiệu chỉnh giờ sinh trong Chu kỳ để dò lại giờ sinh.';
+      'Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Đồng ý';
 
   @override
   String get onboardingChooseLanguage => 'Chọn ngôn ngữ của bạn';
+
+  @override
+  String get chartFindBirthTimeAction => 'Dò giờ sinh';
 }

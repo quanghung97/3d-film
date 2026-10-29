@@ -1831,7 +1831,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'Kami akan memakai waktu matahari terbit sebagai perkiraan agar kamu bisa melanjutkan. Kamu dapat menyempurnakan waktu lahirmu nanti melalui rektifikasi.';
+      'Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'Pukul berapa kamu lahir?';
@@ -4164,11 +4164,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingUnknownTimeWarningDescription =>
-      'Waktu lahirmu akan diatur ke tengah malam, 00.00 (12.00 AM). Data prediksi belum akurat sampai kamu memperbarui waktu lahirmu. Setelah sampai di Beranda, gunakan Rektifikasi di Siklus untuk menemukan waktu lahirmu.';
+      'Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.';
 
   @override
   String get onboardingUnknownTimeAgree => 'Setuju';
 
   @override
   String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Cari waktu lahir';
 }

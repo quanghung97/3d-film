@@ -2214,7 +2214,7 @@
   "onboardingBirthTimeKnownTitle": "Ja, ik weet mijn geboortetijd",
   "onboardingBirthTimeKnownDescription": "Een exacte geboortetijd helpt je ascendant en nakshatra’s te berekenen en geeft toegang tot de volledige interactieve Levenskaart.",
   "onboardingBirthTimeUnknownTitle": "Nee, ik weet mijn geboortetijd niet",
-  "onboardingBirthTimeUnknownDescription": "We gebruiken zonsopgang als schatting, zodat je verder kunt. Je kunt je geboortetijd later verfijnen via rectificatie.",
+  "onboardingBirthTimeUnknownDescription": "Je kunt nu doorgaan. Zoek en bevestig later je geboortetijd in Cycli om je Levenskaart te ontgrendelen.",
   "onboardingBirthTimePickerTitle": "Hoe laat ben je geboren?",
   "onboardingBirthTimePickerEyebrow": "STAP 1/2: VOORONDERZOEK",
   "onboardingBirthTimePickerDescription": "Je geboortetijd beïnvloedt je ascendant (Lagna) en andere horoscoopberekeningen. Nauwkeurigere gegevens zorgen voor preciezere duidingen.",
@@ -3797,7 +3797,8 @@
     }
   },
   "onboardingUnknownTimeWarningTitle": "Doorgaan zonder je geboortetijd?",
-  "onboardingUnknownTimeWarningDescription": "Je geboortetijd wordt standaard ingesteld op middernacht, 00.00 uur (12:00 AM). De voorspellingsgegevens zijn niet nauwkeurig totdat je je geboortetijd bijwerkt. Zodra je op Start bent, kun je Rectificatie onder Cycli gebruiken om je geboortetijd te vinden.",
+  "onboardingUnknownTimeWarningDescription": "Je kunt nu doorgaan. Zoek en bevestig later je geboortetijd in Cycli om je Levenskaart te ontgrendelen.",
   "onboardingUnknownTimeAgree": "Akkoord",
-  "onboardingChooseLanguage": "Choose your language"
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Geboortetijd vinden"
 }
