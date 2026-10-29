@@ -251,6 +251,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     final user = state.user;
     if (user == null) return;
+    // Home and Ask can request the same initial hydration in one frame.
+    // Known-snapshot refreshes remain latest-request-wins.
+    if (state.paymentState == null && state.isRefreshingEntitlement) return;
 
     final requestId = ++_entitlementRequestId;
     final userId = user.id;

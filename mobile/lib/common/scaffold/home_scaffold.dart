@@ -34,30 +34,31 @@ class HomeScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          background ??
-              context.appThemeAssets.backgroundImage.image(
-                key: backgroundKey,
-                fit: BoxFit.cover,
-              ),
-          SafeArea(
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        background ??
+            context.appThemeAssets.backgroundImage.image(
+              key: backgroundKey,
+              fit: BoxFit.cover,
+            ),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          body: SafeArea(
             top: false,
             child: Padding(
               padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
               child: body,
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        selectedIndex: selectedIndex,
-        busyIndex: busyIndex,
-        onTap: onNavigationTap,
-      ),
+          bottomNavigationBar: AppBottomNav(
+            selectedIndex: selectedIndex,
+            busyIndex: busyIndex,
+            onTap: onNavigationTap,
+          ),
+        ),
+      ],
     );
   }
 }

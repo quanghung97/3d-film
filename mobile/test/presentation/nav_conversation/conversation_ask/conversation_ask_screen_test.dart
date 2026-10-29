@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_payment_gate.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 import 'package:flutter/material.dart';
@@ -23,34 +27,164 @@ import 'package:astara/presentation/nav_conversation/conversation_detail/convers
 import '../../../support/conversation_location_test_doubles.dart';
 
 void main() {
-  for (final loading in [false, true]) {
-    testWidgets(
-      'preserves ${loading ? 'loading' : 'Pro exhausted'} Ask behavior',
-      (tester) async {
-        final location = FakeLocationManager()
-          ..checkedPermission = LocationPermissionState.whileInUse;
-        final router = _router(ConversationAskCubit(_Repository(), location));
-        addTearDown(router.dispose);
-        final auth = TestAuthBloc(
-          paymentState: loading
-              ? null
-              : const PaymentStateSnapshotEntity(
-                  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
-                ),
+  testWidgets(
+    'payment gate adapts on the same mount across sizes and large text',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 1;
+      for (final failed in [false, true]) {
+        await tester.pumpWidget(
+          _harness(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: ConversationAskPaymentGate(failed: failed, onRetry: () {}),
+            ),
+          ),
         );
-        await tester.pumpWidget(_routerHarness(router, auth: auth));
-        await tester.pumpAndSettle();
-        expect(find.byKey(ConversationComposeKey.askQuotaAction), findsNothing);
-        await tester.enterText(
-          find.byKey(ConversationComposeKey.askQuestionField),
-          'A question',
-        );
-        await tester.pump();
-        await tester.tap(find.byKey(ConversationComposeKey.askSend));
-        await tester.pumpAndSettle();
-        expect(router.state.uri.path, Routes.conversationDraft);
-      },
-    );
+        for (final size in [
+          const Size(320, 568),
+          const Size(390, 844),
+          const Size(844, 390),
+          const Size(1024, 768),
+        ]) {
+          tester.view.physicalSize = size;
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(
+            find.byKey(
+              failed
+                  ? ConversationComposeKey.askPaymentRetry
+                  : ConversationComposeKey.askPaymentLoading,
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+    },
+  );
+  testWidgets(
+    'initial payment waits in shimmer then shows server 200/200 and immediate draft',
+    (tester) async {
+      final response = Completer<PaymentStateSnapshotEntity>();
+      final payment = _PendingPayment(response.future);
+      final auth = TestAuthBloc(paymentRepository: payment);
+      final location = FakeLocationManager()
+        ..checkedPermission = LocationPermissionState.whileInUse;
+      ConversationDraftArgs? args;
+      final router = _router(
+        ConversationAskCubit(_Repository(), location),
+        onDraft: (value) => args = value,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerHarness(router, auth: auth));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationComposeKey.askQuestionField), findsNothing);
+      expect(payment.calls, 1);
+      response.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsNothing,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        contains('200/200'),
+      );
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        'Fresh question',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.pumpAndSettle();
+      expect(args?.question, 'Fresh question');
+      expect(args?.submitImmediately, isTrue);
+    },
+  );
+
+  testWidgets(
+    'initial payment failure stops shimmer and explicit retry loads quota',
+    (tester) async {
+      final first = Completer<PaymentStateSnapshotEntity>();
+      final payment = _PendingPayment(first.future);
+      final auth = TestAuthBloc(paymentRepository: payment);
+      final location = FakeLocationManager()
+        ..checkedPermission = LocationPermissionState.whileInUse;
+      final router = _router(ConversationAskCubit(_Repository(), location));
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerHarness(router, auth: auth));
+      await tester.pump();
+      first.completeError(const AppFailure(AppFailureReason.unknown));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(ConversationComposeKey.askPaymentError))
+            .data,
+        'Something went wrong, please try again.',
+      );
+      expect(find.byKey(ConversationComposeKey.askQuestionField), findsNothing);
+      expect(payment.calls, 1);
+      payment.response = Future.value(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(ConversationComposeKey.askPaymentRetry));
+      await tester.pumpAndSettle();
+      expect(payment.calls, 2);
+      expect(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationComposeKey.askPaymentError), findsNothing);
+    },
+  );
+
+  {
+    testWidgets('preserves Pro exhausted Ask behavior', (tester) async {
+      final location = FakeLocationManager()
+        ..checkedPermission = LocationPermissionState.whileInUse;
+      final router = _router(ConversationAskCubit(_Repository(), location));
+      addTearDown(router.dispose);
+      final auth = TestAuthBloc(
+        paymentState: const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+        ),
+      );
+      await tester.pumpWidget(_routerHarness(router, auth: auth));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ConversationComposeKey.askQuotaAction), findsNothing);
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        'A question',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Routes.conversationDraft);
+    });
   }
   for (final limit in [0, 3]) {
     testWidgets('exhausted Free quota $limit opens paywall without a draft', (
@@ -447,6 +581,20 @@ final class _RecordingListBloc extends ConversationListBloc {
 }
 
 final class _UnusedCache implements IConversationCache {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _PendingPayment implements IPaymentRepository {
+  _PendingPayment(this.response);
+  Future<PaymentStateSnapshotEntity> response;
+  int calls = 0;
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() {
+    calls++;
+    return response;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

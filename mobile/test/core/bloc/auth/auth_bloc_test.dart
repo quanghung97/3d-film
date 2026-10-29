@@ -328,6 +328,56 @@ void main() {
   }
 
   test(
+    'coalesces initial hydration but permits later explicit refresh',
+    () async {
+      final first = Completer<PaymentStateSnapshotEntity>();
+      final second = Completer<PaymentStateSnapshotEntity>();
+      final payments = _QueuedPaymentRepository([first.future, second.future]);
+      final bloc = _bloc(paymentRepository: payments);
+      addTearDown(bloc.close);
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(payments._nextResponse, 1);
+      first.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.paymentState?.conversationQuota.remaining, 200);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(payments._nextResponse, 2);
+      second.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 199,
+            limit: 200,
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.paymentState?.conversationQuota.remaining, 199);
+    },
+  );
+
+  test(
     'ignores a stale entitlement response after a newer request applies',
     () async {
       final firstResponse = Completer<PaymentStateSnapshotEntity>();
@@ -346,6 +396,14 @@ void main() {
       );
 
       bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        const AuthEvent.entitlementSnapshotApplied(
+          PaymentStateSnapshotEntity(
+            entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+          ),
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
       bloc.add(const AuthEvent.entitlementRefreshRequested());
       bloc.add(const AuthEvent.entitlementRefreshRequested());

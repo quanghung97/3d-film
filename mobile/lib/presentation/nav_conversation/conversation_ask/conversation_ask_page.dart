@@ -62,7 +62,10 @@ class _ConversationAskPageState extends State<ConversationAskPage> {
             ),
             child: ConversationAskHistoryAction(
               hasUnreadReply: widget.hasUnreadReply,
-              onPressed: widget.onHistory,
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                widget.onHistory();
+              },
             ),
           ),
         ),
@@ -98,6 +101,8 @@ class _ConversationAskPageState extends State<ConversationAskPage> {
                                 controller: _controller,
                                 canAsk: widget.canAsk,
                                 onSubmitted: (question) {
+                                  if (question.trim().isEmpty) return;
+                                  FocusScope.of(context).unfocus();
                                   if (widget.onQuestionSubmitted(question)) {
                                     _controller.clear();
                                   }

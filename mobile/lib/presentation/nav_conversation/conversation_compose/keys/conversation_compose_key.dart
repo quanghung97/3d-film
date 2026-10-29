@@ -3,6 +3,15 @@ import 'package:flutter/foundation.dart';
 /// Stable widget keys for the Conversation compose presentation components.
 abstract final class ConversationComposeKey {
   static const askScreen = ValueKey<String>('conversationCompose.askScreen');
+  static const askPaymentLoading = ValueKey<String>(
+    'conversationCompose.askPaymentLoading',
+  );
+  static const askPaymentError = ValueKey<String>(
+    'conversationCompose.askPaymentError',
+  );
+  static const askPaymentRetry = ValueKey<String>(
+    'conversationCompose.askPaymentRetry',
+  );
   static const askTitle = ValueKey<String>('conversationCompose.askTitle');
   static const askDescription = ValueKey<String>(
     'conversationCompose.askDescription',

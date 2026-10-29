@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_payment_gate.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
@@ -76,6 +77,12 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
     final activation = _activation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_isCurrent || activation != _activation) return;
+      final auth = context.read<AuthBloc>();
+      if (auth.state.paymentState == null &&
+          !auth.state.isRefreshingEntitlement &&
+          auth.state.entitlementRefreshError == null) {
+        auth.add(const AuthEvent.entitlementRefreshRequested());
+      }
       unawaited(
         context.read<ConversationAskCubit>().entered(
           canPrompt: () => _isCurrent && activation == _activation,
@@ -120,7 +127,8 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
         .paymentState
         ?.conversationQuota;
     final payment = context.read<AuthBloc>().state.paymentState;
-    if (payment != null && !payment.isPro && quota?.remaining == 0) {
+    if (payment == null) return false;
+    if (!payment.isPro && quota?.remaining == 0) {
       unawaited(_open(Routes.paywall));
       return false;
     }
@@ -150,32 +158,47 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return BlocBuilder<ConversationAskCubit, ConversationAskState>(
-      buildWhen: (previous, current) =>
-          previous.hasUnreadReply != current.hasUnreadReply ||
-          previous.permission != current.permission ||
-          previous.isRequestingLocation != current.isRequestingLocation,
-      builder: (context, state) => ConversationAskPage(
-        hasUnreadReply: state.hasUnreadReply,
-        canAsk:
-            state.permission?.isGranted == true && !state.isRequestingLocation,
-        permissionGate: ConversationLocationPermission(
-          permission: state.permission,
-          isRequesting: state.isRequestingLocation,
-          onPressed: () {
-            if (!_isCurrent) return;
-            final cubit = context.read<ConversationAskCubit>();
-            unawaited(
-              cubit.state.permission?.requiresSettingsRedirect == true
-                  ? cubit.openSettings()
-                  : cubit.requestPermission(retry: true),
-            );
-          },
-        ),
-        onQuestionSubmitted: _submit,
-        onHistory: _openHistory,
-        onSuggestions: () => unawaited(_open(Routes.conversationQuestions)),
-      ),
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, auth) {
+        if (auth.paymentState == null) {
+          return ConversationAskPaymentGate(
+            failed:
+                !auth.isRefreshingEntitlement &&
+                auth.entitlementRefreshError != null,
+            onRetry: () => context.read<AuthBloc>().add(
+              const AuthEvent.entitlementRefreshRequested(),
+            ),
+          );
+        }
+        return BlocBuilder<ConversationAskCubit, ConversationAskState>(
+          buildWhen: (previous, current) =>
+              previous.hasUnreadReply != current.hasUnreadReply ||
+              previous.permission != current.permission ||
+              previous.isRequestingLocation != current.isRequestingLocation,
+          builder: (context, state) => ConversationAskPage(
+            hasUnreadReply: state.hasUnreadReply,
+            canAsk:
+                state.permission?.isGranted == true &&
+                !state.isRequestingLocation,
+            permissionGate: ConversationLocationPermission(
+              permission: state.permission,
+              isRequesting: state.isRequestingLocation,
+              onPressed: () {
+                if (!_isCurrent) return;
+                final cubit = context.read<ConversationAskCubit>();
+                unawaited(
+                  cubit.state.permission?.requiresSettingsRedirect == true
+                      ? cubit.openSettings()
+                      : cubit.requestPermission(retry: true),
+                );
+              },
+            ),
+            onQuestionSubmitted: _submit,
+            onHistory: _openHistory,
+            onSuggestions: () => unawaited(_open(Routes.conversationQuestions)),
+          ),
+        );
+      },
     );
   }
 }

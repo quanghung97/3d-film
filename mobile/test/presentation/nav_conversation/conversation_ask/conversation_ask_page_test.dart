@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
 import 'package:astara/domain/conversation/entities/send_message_input.dart';
@@ -311,6 +312,114 @@ void main() {
     );
   });
 
+  testWidgets(
+    'shell background remains viewport stationary as keyboard opens',
+    (tester) async {
+      _viewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          RepaintBoundary(
+            key: ConversationComposeKey.askEvidence,
+            child: HomeScaffold(
+              selectedIndex: 2,
+              onNavigationTap: (_) {},
+              background: Assets.images.conversationBackground.image(
+                key: HomeKey.background,
+                fit: BoxFit.cover,
+              ),
+              body: _page(),
+            ),
+          ),
+          scaffold: false,
+        ),
+      );
+      await tester.runAsync(() async {
+        final context = tester.element(
+          find.byKey(ConversationComposeKey.askScreen),
+        );
+        await precacheImage(
+          Assets.images.conversationBackground.provider(),
+          context,
+        );
+        await precacheImage(
+          Assets.images.conversationHistoryClock.provider(),
+          context,
+        );
+      });
+      await tester.pump();
+      final background = find.byKey(HomeKey.background);
+      final before = tester.getRect(background);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          ConversationComposeKey.askEvidence,
+          screen: 'ask-background',
+          state: 'after-keyboard-closed',
+          locale: 'en',
+          theme: 'vedic',
+        ),
+      );
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      await tester.pump();
+      expect(tester.getRect(background), before);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          ConversationComposeKey.askEvidence,
+          screen: 'ask-background',
+          state: 'after-keyboard-inset-open',
+          locale: 'en',
+          theme: 'vedic',
+        ),
+      );
+    },
+  );
+
+  testWidgets('accepted send and History dismiss field focus', (tester) async {
+    _viewport(tester);
+    var historyOpened = false;
+    late FocusNode inputFocus;
+    await tester.pumpWidget(
+      _harness(
+        ConversationAskPage(
+          hasUnreadReply: false,
+          canAsk: true,
+          permissionGate: const SizedBox.shrink(),
+          onQuestionSubmitted: (_) {
+            return true;
+          },
+          onHistory: () {
+            historyOpened = true;
+          },
+          onSuggestions: () {},
+        ),
+      ),
+    );
+    final field = find.byKey(ConversationComposeKey.askQuestionField);
+    await tester.enterText(field, 'A question');
+    await tester.pump();
+    inputFocus = FocusManager.instance.primaryFocus!;
+    expect(inputFocus.hasFocus, isTrue);
+    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    tester
+        .widget<IconButton>(find.byKey(ConversationComposeKey.askSend))
+        .onPressed!();
+    await tester.pump();
+    expect(inputFocus.hasFocus, isFalse);
+    await tester.enterText(field, 'Retain this draft');
+    inputFocus = FocusManager.instance.primaryFocus!;
+    tester
+        .widget<IconButton>(find.byKey(ConversationComposeKey.askHistory))
+        .onPressed!();
+    await tester.pump();
+    expect(inputFocus.hasFocus, isFalse);
+    expect(historyOpened, isTrue);
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'Retain this draft',
+    );
+  });
+
   testWidgets('keyboard insets keep the question and send reachable', (
     tester,
   ) async {
@@ -383,6 +492,7 @@ Widget _harness(
   Locale locale = const Locale('en'),
   double textScale = 1,
   AuthBloc? auth,
+  bool scaffold = true,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   minTextAdapt: true,
@@ -401,11 +511,11 @@ Widget _harness(
     home: auth == null
         ? BlocProvider<AuthBloc>(
             create: (_) => TestAuthBloc.withQuota(remaining: 2, limit: 3),
-            child: Scaffold(body: page),
+            child: scaffold ? Scaffold(body: page) : page,
           )
         : BlocProvider<AuthBloc>.value(
             value: auth,
-            child: Scaffold(body: page),
+            child: scaffold ? Scaffold(body: page) : page,
           ),
   ),
 );

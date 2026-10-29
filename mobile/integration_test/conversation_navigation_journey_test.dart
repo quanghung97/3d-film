@@ -33,6 +33,8 @@ import 'package:astara/domain/conversation/i_conversation_repository.dart';
 import 'package:astara/domain/location/entities/location_permission_state.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/home_page_view.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
@@ -59,6 +61,113 @@ void main() {
   setUp(() async {
     await binding.convertFlutterSurfaceToImage();
   });
+
+  testWidgets(
+    'Home prefetch shares pending quota with Ask then submits fresh 200/200',
+    (tester) async {
+      final payment = _PendingJourneyPayment();
+      final fixture = _JourneyFixture(initialPayment: payment);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await fixture.dispose();
+      });
+      await tester.pumpWidget(fixture.app);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        payment.calls,
+        1,
+        reason: 'Home prefetches before Ask is selected',
+      );
+      await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsOneWidget,
+      );
+      expect(find.byKey(ConversationComposeKey.askQuestionField), findsNothing);
+      expect(payment.calls, 1);
+      await _capture(binding, 'ask-payment', 'initial-loading');
+      payment.pending.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        contains('200/200'),
+      );
+      await _capture(binding, 'ask-payment', 'loaded-200-of-200');
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        'My fresh question',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.askSend));
+      await tester.pumpAndSettle();
+      await _waitForSubmission(tester, fixture);
+      expect(
+        fixture.repository.createdInputs.single.message,
+        'My fresh question',
+      );
+    },
+  );
+
+  testWidgets(
+    'Home payment failure gives Ask explicit retry without an endless shimmer',
+    (tester) async {
+      final payment = _PendingJourneyPayment();
+      final fixture = _JourneyFixture(initialPayment: payment);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await fixture.dispose();
+      });
+      await tester.pumpWidget(fixture.app);
+      await tester.pump();
+      payment.pending.completeError(const AppFailure(AppFailureReason.unknown));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentError),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsNothing,
+      );
+      expect(payment.calls, 1);
+      await _capture(binding, 'ask-payment', 'failed-retry');
+      payment.pending = Completer<PaymentStateSnapshotEntity>();
+      await tester.tap(find.byKey(ConversationComposeKey.askPaymentRetry));
+      await tester.pump();
+      expect(payment.calls, 2);
+      expect(
+        find.byKey(ConversationComposeKey.askPaymentLoading),
+        findsOneWidget,
+      );
+      payment.pending.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('Ask checks unread on entry and history reuses read flow', (
     tester,
@@ -393,12 +502,14 @@ void main() {
     );
     await tester.ensureVisible(send);
     await _capture(binding, 'ask', 'typed-keyboard');
+    final questionFocus = FocusManager.instance.primaryFocus!;
     await tester.tap(send);
     await tester.tap(send);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(ConversationComposeKey.questionsScreen), findsNothing);
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(questionFocus.hasFocus, isFalse);
     await _waitForSubmission(tester, fixture);
     expect(
       tester
@@ -429,6 +540,33 @@ void main() {
       '2/3 questions remaining today',
     );
     await _capture(binding, 'ask', 'submitted-return-cleared');
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.askQuestionField),
+      'Keep this draft for later',
+    );
+    await tester.pumpAndSettle();
+    expect(fixture.router.state.uri.path, Routes.home);
+    await _capture(binding, 'ask', 'keyboard-before-history');
+    final historyFocus = FocusManager.instance.primaryFocus!;
+    // The deterministic stream fixture can show a three-second error toast
+    // over the clock after returning from chat; let that transient overlay expire.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConversationComposeKey.askHistory));
+    await tester.pumpAndSettle();
+    expect(historyFocus.hasFocus, isFalse);
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    fixture.router.pop();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(ConversationComposeKey.askQuestionField),
+          )
+          .controller!
+          .text,
+      'Keep this draft for later',
+    );
     await tester.enterText(
       find.byKey(ConversationComposeKey.askQuestionField),
       'What should I focus on tomorrow?',
@@ -539,13 +677,14 @@ void _expectCenteredCategorySeparators(WidgetTester tester) {
 final class _JourneyFixture {
   _JourneyFixture({
     LocationPermissionState permission = LocationPermissionState.whileInUse,
+    IPaymentRepository? initialPayment,
   }) {
     location = FakeLocationManager(testCoordinate(), permission)
       ..checkedPermission = permission;
     final payment = _JourneyPayment(repository);
     auth = TestAuthBloc(
-      paymentState: payment.snapshot,
-      paymentRepository: payment,
+      paymentState: initialPayment == null ? payment.snapshot : null,
+      paymentRepository: initialPayment ?? payment,
     );
     list = ConversationListBloc(repository, cache, 'test-user')
       ..add(const ConversationListEvent.started());
@@ -813,6 +952,19 @@ final class _JourneyCache implements IConversationCache {
     required ConversationAcceptedSeed seed,
     required DateTime updatedAt,
   }) async {}
+}
+
+final class _PendingJourneyPayment implements IPaymentRepository {
+  var pending = Completer<PaymentStateSnapshotEntity>();
+  int calls = 0;
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() {
+    calls++;
+    return pending.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _JourneyPayment implements IPaymentRepository {

@@ -171,6 +171,12 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void initState() {
     super.initState();
     _initialBlocsData();
+    final auth = context.read<AuthBloc>();
+    if (auth.state.paymentState == null &&
+        !auth.state.isRefreshingEntitlement &&
+        auth.state.entitlementRefreshError == null) {
+      auth.add(const AuthEvent.entitlementRefreshRequested());
+    }
     WidgetsBinding.instance.addObserver(this);
     _currentDomainNotifier = ValueNotifier(InterpretationDomain.summary);
     _pageController = PageController(
