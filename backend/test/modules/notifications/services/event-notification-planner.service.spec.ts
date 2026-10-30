@@ -92,6 +92,7 @@ function setup(
       notifications,
       i18n,
       logger,
+      { planUser: jest.fn().mockResolvedValue(true) },
     ),
   };
 }
@@ -344,12 +345,16 @@ describe('EventNotificationPlannerService', () => {
     expect(scheduled[0].payload.data.action.transitSnapshot).toEqual(snapshot);
   });
 
-  it('cancels both groups after chart removal', async () => {
+  it('cancels all scheduled groups after chart removal', async () => {
     const ctx = setup();
     await ctx.service.planUser(ctx.user, null, now);
     expect(ctx.notifications.reconcileScheduled).toHaveBeenCalledWith(
       'u1',
-      [NotificationType.DASHA_UPCOMING, NotificationType.UPCOMING_EVENT],
+      [
+        NotificationType.DASHA_UPCOMING,
+        NotificationType.UPCOMING_EVENT,
+        NotificationType.DAILY_CALENDAR,
+      ],
       [],
       {
         chartId: null,

@@ -22,6 +22,7 @@ import {
   localCalendarInstant,
 } from '../helpers/scheduled-time.helper';
 import { periodBoundary } from '../helpers/period-normalization.helper';
+import { DailyCalendarPlannerService } from './daily-calendar-planner.service';
 
 @Injectable()
 export class EventNotificationPlannerService {
@@ -32,6 +33,7 @@ export class EventNotificationPlannerService {
     private readonly i18n: I18nService,
     @InjectPinoLogger(EventNotificationPlannerService.name)
     private readonly logger: PinoLogger,
+    private readonly dailyCalendar: DailyCalendarPlannerService,
   ) {}
 
   async planUser(
@@ -44,7 +46,11 @@ export class EventNotificationPlannerService {
     if (!birth?.chartId) {
       return this.notifications.reconcileScheduled(
         user.id,
-        [NotificationType.DASHA_UPCOMING, NotificationType.UPCOMING_EVENT],
+        [
+          NotificationType.DASHA_UPCOMING,
+          NotificationType.UPCOMING_EVENT,
+          NotificationType.DAILY_CALENDAR,
+        ],
         [],
         expectedContext,
         lease,
@@ -120,6 +126,16 @@ export class EventNotificationPlannerService {
       this.logger.warn(
         { err: error, userId: user.id },
         'upcoming notification planning deferred',
+      );
+    }
+    try {
+      if (!(await this.dailyCalendar.planUser(user, birth, now, lease)))
+        complete = false;
+    } catch (error) {
+      complete = false;
+      this.logger.warn(
+        { err: error, userId: user.id },
+        'daily calendar planning deferred',
       );
     }
     return complete;

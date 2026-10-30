@@ -11,6 +11,9 @@ import {
 import { VedicRestClient } from './services/vedic-rest-client.service';
 import { VedicDashaService } from './services/vedic-dasha.service';
 import { VedicPeriodCacheService } from './services/vedic-period-cache.service';
+import { CalendarMonthCacheService } from './services/calendar-month-cache.service';
+import { calendarMonthCacheSchema } from './entities/calendar-month-cache.entity';
+import { birthDataSchema } from '../identity/entities/birth-data.entity';
 import { notificationPeriodCacheSchema } from '../notifications/entities/notification-period-cache.entity';
 import { userSchema } from '../users/entities/user.entity';
 import { VedicController } from './controllers/vedic.controller';
@@ -31,7 +34,12 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
   imports: [
     GlobalConfigModule,
     IdentityModule,
-    MikroOrmModule.forFeature([notificationPeriodCacheSchema, userSchema]),
+    MikroOrmModule.forFeature([
+      notificationPeriodCacheSchema,
+      userSchema,
+      birthDataSchema,
+      calendarMonthCacheSchema,
+    ]),
   ],
   providers: [
     {
@@ -49,8 +57,14 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
     VedicBasicInfoService,
     VedicDashaService,
     VedicPeriodCacheService,
+    CalendarMonthCacheService,
   ],
-  exports: [VedicGrpcClient, VedicRestClient, VedicPeriodCacheService],
+  exports: [
+    VedicGrpcClient,
+    VedicRestClient,
+    VedicPeriodCacheService,
+    CalendarMonthCacheService,
+  ],
   controllers: [
     VedicController,
     VedicDashaController,

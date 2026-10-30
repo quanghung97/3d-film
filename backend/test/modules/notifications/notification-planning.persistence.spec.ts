@@ -129,6 +129,7 @@ describeDatabase('Notification planning on PostgreSQL', () => {
       { dispatch: jest.fn() },
       { translate: (key) => key },
       logger,
+      { planUser: jest.fn().mockResolvedValue(true) },
     );
   const context = (user, chartId = 'chart-1') => ({
     chartId,

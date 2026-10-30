@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "내일 {eventTitle} 예정이에요",
     "body": "이 트랜짓이 나에게 어떤 의미일지 살펴보세요. 눌러서 자세히 읽어보세요."
+  },
+  "daily-calendar": {
+    "title": "오늘을 위한 작은 제안",
+    "body": "나만의 속도로 하루를 계획할 수 있도록 캘린더에 몇 가지 제안을 담았어요.",
+    "body-both": "오늘 유리한 시간은 {supportiveWindows}이며, {cautionWindows}에는 주의가 필요해요. 자세한 내용은 캘린더에서 확인해 보세요.",
+    "body-supportive": "오늘 유리한 시간은 {supportiveWindows}입니다. 자세한 내용은 캘린더에서 확인해 보세요.",
+    "body-caution": "오늘 {cautionWindows}에는 주의가 필요해요. 자세한 내용은 캘린더에서 확인해 보세요."
   }
 }

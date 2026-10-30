@@ -108,4 +108,14 @@ describe('DATA_DISPOSITION_REGISTRY completeness', () => {
       phase: PurgePhase.PROFILE_SETTINGS,
     });
   });
+
+  it('erases owned calendar snapshots and pending preparation before deleting the account', () => {
+    expect(
+      DATA_DISPOSITION_BY_TABLE.get('calendar_month_caches'),
+    ).toMatchObject({
+      disposition: DataDisposition.DELETE,
+      locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+      phase: PurgePhase.PROFILE_SETTINGS,
+    });
+  });
 });

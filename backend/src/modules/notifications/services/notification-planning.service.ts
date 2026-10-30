@@ -100,7 +100,15 @@ export class NotificationPlanningService {
       const birth = await em.findOne(
         BirthData,
         { ownerUserId: user.id },
-        { fields: ['id', 'chartId', 'customerId', 'chartResult'] },
+        {
+          fields: [
+            'id',
+            'chartId',
+            'customerId',
+            'chartResult',
+            'chartResultExpiresAt',
+          ],
+        },
       );
       hasChart = !!birth?.chartId;
       complete = await this.planner.planUser(

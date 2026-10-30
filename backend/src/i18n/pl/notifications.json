@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "Już jutro: {eventTitle}",
     "body": "Odkryj, co ten tranzyt może dla Ciebie oznaczać. Dotknij, aby przeczytać więcej."
+  },
+  "daily-calendar": {
+    "title": "Mała wskazówka na dziś",
+    "body": "W kalendarzu znajdziesz kilka podpowiedzi, jak zaplanować dzień we własnym tempie.",
+    "body-both": "Godziny {supportiveWindows} są dziś korzystne; w godzinach {cautionWindows} zachowaj ostrożność. Otwórz kalendarz, by zobaczyć szczegóły.",
+    "body-supportive": "Godziny {supportiveWindows} są dziś korzystne. Otwórz kalendarz, by zobaczyć szczegóły.",
+    "body-caution": "Dziś w godzinach {cautionWindows} zachowaj ostrożność. Otwórz kalendarz, by zobaczyć szczegóły."
   }
 }

@@ -310,6 +310,20 @@ describe('PurgeExecutorService.purge', () => {
     );
   });
 
+  it('deletes owned calendar snapshots before removing the account', async () => {
+    const { em, executed, deletedTables } = buildEm();
+    const service = await buildService(em);
+    await service.purge(REQUEST_ID);
+    const calendarDelete = executed.find((entry) =>
+      /delete\s+from\s+"calendar_month_caches"/i.test(entry.sql),
+    );
+    expect(calendarDelete?.sql).toMatch(/WHERE "user_id" = \?/);
+    expect(calendarDelete?.params).toEqual([USER_ID]);
+    expect(deletedTables.indexOf('calendar_month_caches')).toBeLessThan(
+      deletedTables.indexOf('users'),
+    );
+  });
+
   it('never touches a RETAIN table', async () => {
     const { em, deletedTables } = buildEm();
     const service = await buildService(em);

@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} diễn ra vào ngày mai",
     "body": "Khám phá xem chuyển động này có thể mang ý nghĩa gì với bạn. Chạm để đọc thêm."
+  },
+  "daily-calendar": {
+    "body": "Lịch hôm nay có vài gợi ý để bạn chủ động sắp xếp ngày theo nhịp của mình.",
+    "title": "Gợi ý cho ngày của bạn",
+    "body-both": "Hôm nay thuận lợi vào {supportiveWindows}; cần thận trọng vào {cautionWindows}. Mở lịch để xem chi tiết.",
+    "body-supportive": "Hôm nay thuận lợi vào {supportiveWindows}. Mở lịch để xem chi tiết.",
+    "body-caution": "Hôm nay cần thận trọng vào {cautionWindows}. Mở lịch để xem chi tiết."
   }
 }

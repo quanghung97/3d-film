@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} arrive demain",
     "body": "Découvrez ce que ce transit pourrait signifier pour vous. Appuyez pour en savoir plus."
+  },
+  "daily-calendar": {
+    "title": "Quelques repères pour aujourd’hui",
+    "body": "Votre calendrier vous propose quelques pistes pour organiser votre journée à votre rythme.",
+    "body-both": "Les créneaux {supportiveWindows} sont favorables aujourd’hui ; la prudence est de mise pendant {cautionWindows}. Ouvrez votre calendrier pour les détails.",
+    "body-supportive": "Les créneaux {supportiveWindows} sont favorables aujourd’hui. Ouvrez votre calendrier pour les détails.",
+    "body-caution": "Aujourd’hui, la prudence est de mise pendant {cautionWindows}. Ouvrez votre calendrier pour les détails."
   }
 }

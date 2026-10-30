@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} acontece amanhã",
     "body": "Explore o que este trânsito pode significar para si. Toque para saber mais."
+  },
+  "daily-calendar": {
+    "title": "Uma sugestão para o seu dia",
+    "body": "O seu calendário tem algumas sugestões para ajudar a planear o dia ao seu ritmo.",
+    "body-both": "Hoje, os horários {supportiveWindows} são favoráveis; tenha cautela durante {cautionWindows}. Abra o calendário para ver os detalhes.",
+    "body-supportive": "Hoje, os horários {supportiveWindows} são favoráveis. Abra o calendário para ver os detalhes.",
+    "body-caution": "Hoje, tenha cautela durante {cautionWindows}. Abra o calendário para ver os detalhes."
   }
 }

@@ -21,4 +21,5 @@ export enum NotificationType {
   CAREER_UPDATE = 'career-update',
   DASHA_UPCOMING = 'dasha-upcoming',
   UPCOMING_EVENT = 'upcoming-event',
+  DAILY_CALENDAR = 'daily-calendar',
 }

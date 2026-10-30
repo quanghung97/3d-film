@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} is morgen",
     "body": "Ontdek wat deze transit voor jou kan betekenen. Tik om verder te lezen."
+  },
+  "daily-calendar": {
+    "title": "Een beetje houvast voor vandaag",
+    "body": "Je kalender geeft je een paar suggesties om je dag in je eigen tempo te plannen.",
+    "body-both": "Vandaag zijn {supportiveWindows} gunstige uren; wees voorzichtig tijdens {cautionWindows}. Open je kalender voor meer details.",
+    "body-supportive": "Vandaag zijn {supportiveWindows} gunstige uren. Open je kalender voor meer details.",
+    "body-caution": "Wees vandaag voorzichtig tijdens {cautionWindows}. Open je kalender voor meer details."
   }
 }

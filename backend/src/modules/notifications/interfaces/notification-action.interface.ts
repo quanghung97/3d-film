@@ -7,7 +7,8 @@ export interface NotificationAction {
     | 'paywall'
     | 'home'
     | 'ask_prefill'
-    | 'transit_detail';
+    | 'transit_detail'
+    | 'calendar';
   conversationId?: string;
   turnId?: string;
   question?: string;

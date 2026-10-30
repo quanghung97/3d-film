@@ -19,6 +19,7 @@ import { CurrentUserId } from '@common/decorators';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 
 import { VedicGrpcClient } from '../services/vedic-grpc-client.service';
+import { CalendarMonthCacheService } from '../services/calendar-month-cache.service';
 import {
   CheckCuspDto,
   CheckCuspResponseDto,
@@ -44,6 +45,7 @@ export class VedicController {
   constructor(
     private readonly vedic: VedicGrpcClient,
     private readonly identity: CustomerChartResolverService,
+    private readonly calendar: CalendarMonthCacheService,
   ) {}
 
   @Get('personas')
@@ -96,16 +98,7 @@ export class VedicController {
     @CurrentUserId() userId: string,
     @Body() dto: PersonalizedCalendarDto,
   ): Promise<PersonalizedCalendarResponseDto> {
-    const { customerId, chartId } = await this.identity.getOrHeal(userId);
-    const response = await this.vedic.personalizedCalendar({
-      customerId,
-      chartId,
-      from: dto.from,
-      to: dto.to,
-      mode: dto.mode ?? 'vedic',
-      language: dto.language ?? 'vi',
-      currentTimezone: dto.currentTimezone,
-    });
+    const response = await this.calendar.getRange(userId, dto);
     return PersonalizedCalendarResponseDto.fromSdk(response);
   }
 

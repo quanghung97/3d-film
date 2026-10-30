@@ -17,6 +17,7 @@ import { reminderSendSchema } from '@/modules/notifications/entities/reminder-se
 import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
 import { NotificationDispatchTask } from './modules/notifications/schedules/notification-dispatch.task';
 import { ScheduledNotificationPlannerTask } from './modules/notifications/schedules/scheduled-notification-planner.task';
+import { CalendarCacheRefreshTask } from './modules/notifications/schedules/calendar-cache-refresh.task';
 import { TransitNewsService } from './modules/home/services/transit-news.service';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
@@ -117,6 +118,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     EngagementPushTask,
     NotificationDispatchTask,
     ScheduledNotificationPlannerTask,
+    CalendarCacheRefreshTask,
     // EngagementPushTask's collaborator for the career/finance audience check.
     // HomeModule does not export it and the scheduler has no use for the rest
     // of HomeModule, so provide it directly (same shape as

@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} is coming tomorrow",
     "body": "Explore what this transit may mean for you. Tap to read more."
+  },
+  "daily-calendar": {
+    "body": "Your calendar has a few suggestions to help you plan your day at your own pace.",
+    "title": "A little guidance for today",
+    "body-both": "Today is favorable at {supportiveWindows}; use caution at {cautionWindows}. Open your calendar for details.",
+    "body-supportive": "Today is favorable at {supportiveWindows}. Open your calendar for details.",
+    "body-caution": "Use caution at {cautionWindows} today. Open your calendar for details."
   }
 }

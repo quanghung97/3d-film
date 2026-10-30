@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "明日は{eventTitle}です",
     "body": "このトランジットがあなたに示すことを見てみましょう。タップして詳しく読めます。"
+  },
+  "daily-calendar": {
+    "title": "今日を過ごす小さなヒント",
+    "body": "自分のペースで一日を組み立てるためのヒントを、カレンダーにまとめました。",
+    "body-both": "今日は{supportiveWindows}が好調な時間帯で、{cautionWindows}は注意が必要です。詳しくはカレンダーをご覧ください。",
+    "body-supportive": "今日は{supportiveWindows}が好調な時間帯です。詳しくはカレンダーをご覧ください。",
+    "body-caution": "今日は{cautionWindows}に注意しましょう。詳しくはカレンダーをご覧ください。"
   }
 }

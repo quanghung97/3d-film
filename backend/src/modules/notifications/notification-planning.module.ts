@@ -12,6 +12,7 @@ import { notificationUpcomingCacheSchema } from './entities/notification-upcomin
 import { NotificationUpcomingCacheService } from './services/notification-upcoming-cache.service';
 import { NotificationPlanningService } from './services/notification-planning.service';
 import { EventNotificationPlannerService } from './services/event-notification-planner.service';
+import { DailyCalendarPlannerService } from './services/daily-calendar-planner.service';
 
 /** Core planning collaborators are instantiated by scheduler/worker processes. */
 @Module({
@@ -29,6 +30,7 @@ import { EventNotificationPlannerService } from './services/event-notification-p
   providers: [
     NotificationPlanningService,
     EventNotificationPlannerService,
+    DailyCalendarPlannerService,
     NotificationUpcomingCacheService,
     UpcomingTransitsService,
     UpcomingTransitCacheService,

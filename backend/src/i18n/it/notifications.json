@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} è in arrivo domani",
     "body": "Esplora cosa può significare per te questo transito. Tocca per saperne di più."
+  },
+  "daily-calendar": {
+    "title": "Un piccolo spunto per oggi",
+    "body": "Il tuo calendario ti offre qualche suggerimento per organizzare la giornata al tuo ritmo.",
+    "body-both": "Oggi sono favorevoli le fasce {supportiveWindows}; usa cautela durante {cautionWindows}. Apri il calendario per i dettagli.",
+    "body-supportive": "Le fasce {supportiveWindows} sono favorevoli oggi. Apri il calendario per i dettagli.",
+    "body-caution": "Oggi usa cautela durante {cautionWindows}. Apri il calendario per i dettagli."
   }
 }

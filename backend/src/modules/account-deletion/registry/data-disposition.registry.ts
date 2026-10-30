@@ -321,6 +321,14 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
       'Owned Home event snapshots; delete before certifying account erasure.',
   },
   {
+    table: 'calendar_month_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Owned personalized calendar snapshots and pending preparation requests.',
+  },
+  {
     table: 'notification_upcoming_caches',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },

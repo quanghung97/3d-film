@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle}将于明天发生",
     "body": "探索这次行运可能对你有何意义，点击了解更多。"
+  },
+  "daily-calendar": {
+    "title": "今天的一点小建议",
+    "body": "你的日历里有一些小建议，帮你按自己的节奏安排一天。",
+    "body-both": "今天{supportiveWindows}为有利时段，{cautionWindows}需谨慎。打开日历查看详情。",
+    "body-supportive": "今天{supportiveWindows}为有利时段。打开日历查看详情。",
+    "body-caution": "今天{cautionWindows}需谨慎。打开日历查看详情。"
   }
 }

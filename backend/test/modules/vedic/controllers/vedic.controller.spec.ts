@@ -7,6 +7,7 @@ import { CheckCuspDto, MuhurtaDto } from '@/modules/vedic/dto';
 
 import { VedicController } from '@/modules/vedic/controllers/vedic.controller';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { CalendarMonthCacheService } from '@/modules/vedic/services/calendar-month-cache.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { personalizedCalendarFixture } from '../fixtures/personalized-calendar.fixture';
@@ -25,6 +26,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
     getOrHeal: jest.fn(),
     resolveCurrentLocation: jest.fn(),
   };
+  const calendar = { getRange: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -33,6 +35,7 @@ describe('VedicController — personalized calendar / muhurta', () => {
       providers: [
         { provide: VedicGrpcClient, useValue: vedic },
         { provide: CustomerChartResolverService, useValue: identity },
+        { provide: CalendarMonthCacheService, useValue: calendar },
       ],
     })
       .overrideGuard(JwtAuthGuard)
@@ -101,27 +104,35 @@ describe('VedicController — personalized calendar / muhurta', () => {
   });
 
   describe('POST vedic/personalized-calendar', () => {
-    it('resolves customerId from the user then delegates to the grpc client', async () => {
+    it('uses the durable calendar cache instead of calling Core directly', async () => {
+      const raw = personalizedCalendarFixture();
+      const calendar = { getRange: jest.fn().mockResolvedValue(raw) };
+      const cachedController = new VedicController(vedic, identity, calendar);
       identity.getOrHeal.mockResolvedValue({
         customerId: 'cust-1',
         chartId: 'ch-1',
       });
-      const raw = personalizedCalendarFixture();
       vedic.personalizedCalendar.mockResolvedValue(raw);
+      const dto = { from: '2026-08-01', to: '2026-08-31' };
+
+      await expect(
+        cachedController.personalizedCalendar(USER_ID, dto),
+      ).resolves.toEqual(raw);
+
+      expect(calendar.getRange).toHaveBeenCalledWith(USER_ID, dto);
+      expect(vedic.personalizedCalendar).not.toHaveBeenCalled();
+    });
+
+    it('preserves canonical month facts from the cache', async () => {
+      const raw = personalizedCalendarFixture();
+      calendar.getRange.mockResolvedValue(raw);
 
       const dto = { from: '2026-08-01', to: '2026-08-31' };
       const out = await controller.personalizedCalendar(USER_ID, dto);
 
-      expect(identity.getOrHeal).toHaveBeenCalledWith(USER_ID);
-      expect(vedic.personalizedCalendar).toHaveBeenCalledWith({
-        customerId: 'cust-1',
-        chartId: 'ch-1',
-        from: '2026-08-01',
-        to: '2026-08-31',
-        mode: 'vedic',
-        language: 'vi',
-        currentTimezone: undefined,
-      });
+      expect(calendar.getRange).toHaveBeenCalledWith(USER_ID, dto);
+      expect(identity.getOrHeal).not.toHaveBeenCalled();
+      expect(vedic.personalizedCalendar).not.toHaveBeenCalled();
       expect(JSON.parse(JSON.stringify(out))).toEqual(raw);
       expect(out.days[0].dayTags).toEqual(raw.days[0].dayTags);
       expect(out.days[0].personalPeriods).toEqual(raw.days[0].personalPeriods);
@@ -130,12 +141,8 @@ describe('VedicController — personalized calendar / muhurta', () => {
     });
 
     it('forwards explicit mode/language/timezone and every Western personal factor', async () => {
-      identity.getOrHeal.mockResolvedValue({
-        customerId: 'cust-1',
-        chartId: 'ch-1',
-      });
       const raw = personalizedCalendarFixture('western');
-      vedic.personalizedCalendar.mockResolvedValue(raw);
+      calendar.getRange.mockResolvedValue(raw);
       const out = await controller.personalizedCalendar(USER_ID, {
         from: '2026-08-01',
         to: '2026-08-02',
@@ -143,7 +150,8 @@ describe('VedicController — personalized calendar / muhurta', () => {
         language: 'en',
         currentTimezone: 'Asia/Tokyo',
       });
-      expect(vedic.personalizedCalendar).toHaveBeenCalledWith(
+      expect(calendar.getRange).toHaveBeenCalledWith(
+        USER_ID,
         expect.objectContaining({
           mode: 'western',
           language: 'en',

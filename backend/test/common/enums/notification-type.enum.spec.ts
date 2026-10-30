@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { NotificationType } from '@common/enums/notification-type.enum';
+import { Language } from '@common/enums/language.enum';
 
 describe('NotificationType (Wave-2 additions)', () => {
   it('AHA_MOMENT_READY resolves to aha-moment-ready', () => {
@@ -34,7 +35,7 @@ describe('NotificationType (Wave-2 additions)', () => {
     // A type with no copy silently ships its raw key to the user — exactly the
     // bug aha-moment-ready had (absent from BOTH locale files). Assert the
     // locale files against the enum so the next added type cannot repeat it.
-    const LOCALES = ['en', 'vi'];
+    const LOCALES = Object.values(Language);
 
     const load = (lang: string) =>
       JSON.parse(
@@ -56,10 +57,13 @@ describe('NotificationType (Wave-2 additions)', () => {
       }
     });
 
-    it('keeps en and vi on the identical key set', () => {
-      expect(Object.keys(load('vi')).sort()).toEqual(
-        Object.keys(load('en')).sort(),
-      );
-    });
+    it.each(LOCALES)(
+      '%s keeps the same categories as the fallback locale',
+      (lang) => {
+        expect(Object.keys(load(lang)).sort()).toEqual(
+          Object.keys(load('en')).sort(),
+        );
+      },
+    );
   });
 });

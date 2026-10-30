@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} akan terjadi besok",
     "body": "Jelajahi kemungkinan makna transit ini bagimu. Ketuk untuk membaca lebih lanjut."
+  },
+  "daily-calendar": {
+    "title": "Sedikit panduan untuk hari ini",
+    "body": "Kalendermu punya beberapa saran untuk membantu merencanakan hari sesuai ritmemu sendiri.",
+    "body-both": "Waktu yang baik hari ini adalah {supportiveWindows}; berhati-hatilah pada {cautionWindows}. Buka kalender untuk detailnya.",
+    "body-supportive": "{supportiveWindows} adalah waktu yang baik hari ini. Buka kalender untuk detailnya.",
+    "body-caution": "Berhati-hatilah pada {cautionWindows} hari ini. Buka kalender untuk detailnya."
   }
 }

@@ -39,5 +39,12 @@
   "upcoming-event": {
     "title": "{eventTitle} steht morgen an",
     "body": "Erkunde, was dieser Transit für dich bedeuten könnte. Tippe, um mehr zu lesen."
+  },
+  "daily-calendar": {
+    "title": "Ein kleiner Impuls für deinen Tag",
+    "body": "Dein Kalender gibt dir ein paar Anregungen, um deinen Tag in deinem eigenen Tempo zu planen.",
+    "body-both": "Die Zeitfenster {supportiveWindows} sind heute günstig; für {cautionWindows} ist Vorsicht ratsam. Öffne deinen Kalender für Details.",
+    "body-supportive": "Die Zeitfenster {supportiveWindows} sind heute günstig. Öffne deinen Kalender für Details.",
+    "body-caution": "Für {cautionWindows} ist heute Vorsicht ratsam. Öffne deinen Kalender für Details."
   }
 }
