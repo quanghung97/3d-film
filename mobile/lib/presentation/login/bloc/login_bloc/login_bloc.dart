@@ -73,7 +73,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       _reportSignIn(user, event.provider);
       emit(state.copyWith(status: AppBlocStatus.success, user: user));
     } on SocialSignInCancelledException catch (exception) {
-      appTalker.info('LoginBloc: social login cancelled by user', exception);
+      appTalker.info(
+        'LoginBloc: social login cancelled by user',
+        exception.toString(),
+      );
 
       // The user dismissed the provider sheet: nothing failed, so return to
       // idle without an error for the screen to announce.

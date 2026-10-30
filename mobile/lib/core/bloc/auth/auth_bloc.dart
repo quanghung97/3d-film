@@ -408,6 +408,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (user case final currentUser?) {
       await _clearOwnerCachesIfAccountChanged(previousOwnerId, currentUser.id);
       if (!startupCurrent()) return;
+      _acknowledgedLanguage = AppLanguageChoice.fromCode(currentUser.language);
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       add(const AuthEvent.timezoneRefreshRequested());

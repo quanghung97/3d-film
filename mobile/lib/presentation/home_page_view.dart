@@ -43,6 +43,7 @@ import 'package:astara/presentation/nav_profile/profile_screen.dart';
 import 'package:astara/presentation/home_dependencies.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:astara/presentation/synastry/synastry_screen.dart';
+import 'package:astara/presentation/splash/splash_screen.dart';
 
 /// Post-auth landing screen.
 class HomePageView extends StatelessWidget {
@@ -698,6 +699,7 @@ class _UpcomingTransitsLocaleLoaderState
     with WidgetsBindingObserver {
   late final HomeUpcomingTransitsCubit _cubit;
   String? _languageCode;
+  bool _initialDataReady = false;
 
   @override
   void initState() {
@@ -777,6 +779,14 @@ class _UpcomingTransitsLocaleLoaderState
     listener: (context, state) {
       if (state.user case final user?) _load(user);
     },
-    child: widget.child,
+    child: BlocBuilder<HomeUpcomingTransitsCubit, HomeUpcomingTransitsState>(
+      builder: (context, state) {
+        if (state is! HomeUpcomingTransitsInitial &&
+            state is! HomeUpcomingTransitsLoading) {
+          _initialDataReady = true;
+        }
+        return _initialDataReady ? widget.child : const SplashScreen();
+      },
+    ),
   );
 }

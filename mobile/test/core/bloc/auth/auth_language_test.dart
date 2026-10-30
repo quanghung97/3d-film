@@ -161,13 +161,11 @@ void main() {
       expect(h.repository.calls, [AppLanguageChoice.fr, AppLanguageChoice.fr]);
       expect(h.bloc.state.acknowledgedLanguage, AppLanguageChoice.fr);
       final revision = h.bloc.state.languageAcknowledgementRevision;
+      expect(revision, 0, reason: 'Restored language must not restart Home');
       h.bloc.add(const AuthEvent.languageRefreshRequested());
       await flush();
       expect(h.repository.calls, hasLength(3));
-      expect(
-        h.bloc.state.languageAcknowledgementRevision,
-        revision,
-      );
+      expect(h.bloc.state.languageAcknowledgementRevision, revision);
       await h.bloc.close();
     },
   );

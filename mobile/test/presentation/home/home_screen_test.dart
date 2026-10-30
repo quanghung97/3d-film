@@ -106,6 +106,20 @@ void main() {
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
 
+  testWidgets('keeps Home hidden until the initial transit data is ready', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final pending = Completer<void>();
+    transitRepository.pendingUpcoming = pending.future;
+    await tester.pumpWidget(_harness(transitRepository: transitRepository));
+    await tester.pump();
+    expect(find.byKey(HomeKey.screen), findsNothing);
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+  });
+
   testWidgets('renders the background, five tabs, and the home page', (
     tester,
   ) async {
