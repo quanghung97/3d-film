@@ -12,7 +12,7 @@
   },
   "Font Normal": {
     "$type": "string",
-    "$value": "IBM Plex Mono",
+    "$value": "Manjari",
     "$extensions": {
       "com.figma.variableId": "VariableID:273:1126",
       "com.figma.scopes": [

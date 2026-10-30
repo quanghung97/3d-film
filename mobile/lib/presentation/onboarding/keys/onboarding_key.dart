@@ -85,6 +85,9 @@ abstract final class OnboardingKey {
     'onboarding.interestsCatalog',
   );
 
+  static ValueKey<String> interestLabel(String value) =>
+      ValueKey<String>('onboarding.interestLabel.$value');
+
   static ValueKey<String> interestOption(String value) =>
       ValueKey<String>('onboarding.interestOption.$value');
 

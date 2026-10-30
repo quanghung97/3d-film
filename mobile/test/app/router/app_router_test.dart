@@ -393,6 +393,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 4));
+      router.routeInformationProvider.routerReportsNewRouteInformation(
+        router.routeInformationParser.restoreRouteInformation(
+          router.routerDelegate.currentConfiguration,
+        )!,
+      );
+      authBloc.setState(
+        AuthState.authenticated(_user.copyWith(language: 'vi')),
+      );
+      await tester.pumpAndSettle();
+      final aha =
+          router.routerDelegate.currentConfiguration.last
+              as ImperativeRouteMatch;
+      expect(aha.matches.extra, isA<AhaMomentRouteArgs>());
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
 
@@ -407,6 +420,45 @@ void main() {
       expect(find.byKey(AhaMomentKey.screen), findsNothing);
       expect(find.byKey(HomeKey.screen), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
+    },
+  );
+
+  testWidgets(
+    'first same-phase auth emission preserves an initialized Aha route',
+    (tester) async {
+      await sl.reset();
+      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      _registerNotificationBadgeCubit();
+      addTearDown(sl.reset);
+      final authBloc = _QuietAuthBloc();
+      authBloc.setState(const AuthState.authenticated(_user));
+      await tester.pump();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerHarness(router, authBloc));
+      await tester.pumpAndSettle();
+      router.push(
+        Routes.ahaMoment,
+        extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
+      );
+      await tester.pumpAndSettle();
+      router.routeInformationProvider.routerReportsNewRouteInformation(
+        router.routeInformationParser.restoreRouteInformation(
+          router.routerDelegate.currentConfiguration,
+        )!,
+      );
+      authBloc.setState(
+        AuthState.authenticated(_user.copyWith(language: 'vi')),
+      );
+      await tester.pumpAndSettle();
+      final aha =
+          router.routerDelegate.currentConfiguration.last
+              as ImperativeRouteMatch;
+      expect(aha.matches.extra, isA<AhaMomentRouteArgs>());
+      await tester.tap(find.byKey(AhaMomentKey.continueButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
     },
   );
 
@@ -844,10 +896,13 @@ void main() {
     await sl.reset();
     _registerNotificationBadgeCubit();
     _registerConversationListBloc();
+    (sl<ILocationManager>() as FakeLocationManager).checkedPermission =
+        LocationPermissionState.whileInUse;
     final repository = _EmptyConversationRepository(acceptCreates: true);
     _registerConversationDetailBloc(
       repository: repository,
-      location: FakeLocationManager(testCoordinate()),
+      location: FakeLocationManager(testCoordinate())
+        ..checkedPermission = LocationPermissionState.whileInUse,
     );
     addTearDown(sl.reset);
     final auth = _TestAuthBloc(
@@ -2416,6 +2471,21 @@ final class _LogoutProvider implements ISocialAuthService {
   @override
   Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
+}
+
+final class _QuietAuthBloc extends AuthBloc {
+  _QuietAuthBloc()
+    : super(
+        _UnusedAuthRepository(),
+        LocalAuthSessionStore(_InMemorySecureStore()),
+        _UnusedUserRepository(),
+        _UnusedPaymentRepository(),
+      );
+
+  @override
+  void add(AuthEvent event) {}
+
+  void setState(AuthState state) => emit(state);
 }
 
 final class _TestAuthBloc extends AuthBloc {

@@ -4,8 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
-import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/onboarding/language/widgets/onboarding_language_title.dart';
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -44,7 +43,7 @@ class _OnboardingLanguageState extends State<OnboardingLanguage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = lookupAppLocalizations(Locale(_selected.code));
     ScreenUtilPlus.of(context);
     return BlocListener<AppLanguageBloc, AppLanguageState>(
       listener: (context, state) {
@@ -69,23 +68,11 @@ class _OnboardingLanguageState extends State<OnboardingLanguage> {
                 Expanded(
                   child: SingleChildScrollView(
                     key: OnboardingKey.languageScroll,
-                    padding: EdgeInsets.fromLTRB(
-                      16.w,
-                      144.h,
-                      16.w,
-                      24.h,
-                    ),
+                    padding: EdgeInsets.fromLTRB(16.w, 144.h, 16.w, 24.h),
                     child: Column(
                       children: [
                         //* Title Section: Introduces the supported language choice.
-                        Text(
-                          l10n.onboardingChooseLanguage,
-                          key: OnboardingKey.languageTitle,
-                          textAlign: TextAlign.center,
-                          style: context.textTheme.body.text1Intrinsic.copyWith(
-                            color: context.appColors.text.base.white,
-                          ),
-                        ),
+                        OnboardingLanguageTitle(selected: _selected),
                         SizedBox(height: 24.h),
                         //* Language Card Section: Selects one of the seven account languages.
                         OnboardingLanguageCard(

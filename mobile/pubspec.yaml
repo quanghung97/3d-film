@@ -206,7 +206,7 @@ flutter:
     - assets/images/transit_orbit/
     - assets/images/life_cycles/
 
-  # Lora is the primary serif face; IBM Plex Mono is the normal face.
+  # Lora is the primary serif face; Manjari is the normal face.
   # Bundled fonts work offline; licenses ship alongside assets/fonts/.
   #
   # Lora is a variable font (wght axis 400–700), so one asset covers the
@@ -231,13 +231,7 @@ flutter:
       fonts:
         - asset: assets/fonts/CormorantGaramond-Variable.ttf
           weight: 400
-    - family: IBM Plex Mono
+    - family: Manjari
       fonts:
-        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+        - asset: assets/fonts/Manjari-Regular.ttf
           weight: 400
-        - asset: assets/fonts/IBMPlexMono-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/IBMPlexMono-Bold.ttf
-          weight: 700

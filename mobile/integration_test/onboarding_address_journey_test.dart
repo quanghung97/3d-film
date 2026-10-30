@@ -13,6 +13,7 @@ import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
@@ -517,6 +518,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.byKey(OnboardingKey.carousel), findsNothing);
+      expect(find.byKey(OnboardingKey.languageScreen), findsOneWidget);
+      await tester.tap(find.byKey(OnboardingKey.languageOption('en')));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
       expect(find.byKey(OnboardingKey.nameField), findsNothing);
       await tester.tap(find.byKey(OnboardingKey.locationSkip));
@@ -731,6 +737,12 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
       expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.ahaMoment,
+      );
       await tester.drag(
         find.byKey(AhaMomentKey.carousel),
         const Offset(-400, 0),
@@ -776,8 +788,15 @@ Widget _harness({
 Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (context, _) => BlocProvider<AuthBloc>.value(
-        value: authBloc,
+      builder: (context, _) => MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<AppLanguageBloc>(
+            create: (_) =>
+                AppLanguageBloc(_NoopSecureStore())
+                  ..add(const AppLanguageEvent.initialRequested()),
+          ),
+        ],
         child: MaterialApp.router(
           theme: AppTheme.western,
           locale: const Locale('en'),

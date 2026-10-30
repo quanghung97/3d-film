@@ -160,6 +160,107 @@ void main() {
   );
 
   testWidgets(
+    'onboarding Aha navigation during a content refresh is not replaced by Home',
+    (tester) async {
+      final cache = _AcknowledgementCache();
+      addTearDown(() {
+        if (!cache.releaseOld.isCompleted) cache.releaseOld.complete();
+      });
+      final harness = await _RestartHarness.create(
+        upcomingCache: cache,
+        homeBuilder: (_) {
+          unawaited(
+            cache.write(
+              ownerUserId: 'test-user',
+              mode: AstrologyMode.western,
+              languageCode: 'en',
+              transits: [],
+              fetchedAt: DateTime.now(),
+              contextKey: 'old-server-language',
+            ),
+          );
+          return const SizedBox(key: HomeKey.screen);
+        },
+      );
+      await tester.pumpWidget(harness.app);
+      await tester.pumpAndSettle();
+      harness.authBloc.acknowledge(AppLanguageChoice.en);
+      await tester.pumpAndSettle();
+      final onboardingArgs = Object();
+      harness.router.push(Routes.ahaMoment, extra: onboardingArgs);
+      await tester.pump();
+      cache.releaseOld.complete();
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.ahaMoment,
+      );
+      expect(
+        (harness.router.routerDelegate.currentConfiguration.last
+                as ImperativeRouteMatch)
+            .matches
+            .extra,
+        onboardingArgs,
+        reason: 'Onboarding Continue must retain its paywall contract',
+      );
+      await tester.pump(const Duration(seconds: 4));
+      expect(
+        harness.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.ahaMoment,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('same-frame acknowledgement preserves onboarding Aha extras', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    final onboardingArgs = Object();
+    harness.authBloc.acknowledge(AppLanguageChoice.en);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      harness.router.push(Routes.ahaMoment, extra: onboardingArgs);
+    });
+    await tester.pumpAndSettle();
+    final top = harness.router.routerDelegate.currentConfiguration.last;
+    expect(top, isA<ImperativeRouteMatch>());
+    expect((top as ImperativeRouteMatch).matches.extra, same(onboardingArgs));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('acknowledgement does not remount an already pushed Aha route', (
+    tester,
+  ) async {
+    final harness = await _RestartHarness.create();
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    harness.router.push(Routes.ahaMoment);
+    await tester.pumpAndSettle();
+    final controllerCount = harness.closedControllers.length;
+    harness.authBloc.acknowledge(AppLanguageChoice.en);
+    await tester.pumpAndSettle();
+    expect(
+      harness.closedControllers.length,
+      controllerCount,
+      reason: 'Aha state and viewed analytics must not be recreated',
+    );
+    expect(
+      harness.router.routerDelegate.currentConfiguration.last.matchedLocation,
+      Routes.ahaMoment,
+    );
+    harness.router.pop();
+    await tester.pumpAndSettle();
+    expect(
+      harness.closedControllers.length,
+      greaterThan(controllerCount),
+      reason: 'The deferred refresh must run once Continue returns to Home',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
     'acknowledgement preserves a pushed route until Home can refresh',
     (tester) async {
       final harness = await _RestartHarness.create(
@@ -773,6 +874,10 @@ final class _RestartHarness {
               path: Routes.onboarding,
               builder: (_, _) =>
                   _ReloadHome(key: HomeKey.screen, onLoad: () => 'draft'),
+            ),
+            GoRoute(
+              path: Routes.ahaMoment,
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
             ),
             GoRoute(
               path: Routes.notifications,

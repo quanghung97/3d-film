@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -311,8 +316,16 @@ Widget _harness(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: BlocProvider.value(
-        value: bloc,
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider<AddressSearchBloc>.value(value: bloc),
+          BlocProvider<OnboardingBloc>(
+            create: (_) => OnboardingBloc(
+              _UnusedOnboardingRepository(),
+              const NoopAnalyticsService(),
+            ),
+          ),
+        ],
         child: OnboardingAddress(
           step: 3,
           totalSteps: 8,
@@ -322,6 +335,13 @@ Widget _harness(
     ),
   ),
 );
+
+final class _UnusedOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) => throw UnimplementedError();
+}
 
 final class _CompletingRepository implements IBirthPlaceRepository {
   final responses = <String, List<BirthPlaceEntity>>{};

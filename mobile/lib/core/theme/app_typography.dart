@@ -18,7 +18,7 @@ final class AppTypography {
   final AppTitleTypography title;
   final AppBodyTypography body;
 
-  /// Body scale rendered with the design system's normal face (IBM Plex Mono).
+  /// Body scale rendered with the design system's normal face (Manjari).
   /// Resolve only when requested, reusing this instance's inherited theme.
   late final AppBodyTypography normal = AppBodyTypography(
     body._text.apply(fontFamily: AppTokenFontFamilies.normal),

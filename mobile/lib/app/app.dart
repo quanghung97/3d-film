@@ -81,6 +81,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   bool _restartScheduled = false;
   VoidCallback? _onUiRestarted;
   Future<bool> Function()? _beforeUiRestart;
+  bool _restartAtHome = false;
   int _lastLanguageAcknowledgement = 0;
   bool _confirmedLanguageRefreshPending = false;
 
@@ -172,21 +173,26 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
     if (!mounted ||
         !_confirmedLanguageRefreshPending ||
         _authBloc.state is! AuthAuthenticated ||
-        _router.routeInformationProvider.value.uri.path != Routes.home) {
+        _router.routerDelegate.currentConfiguration.isEmpty ||
+        _router.routerDelegate.currentConfiguration.last.matchedLocation !=
+            Routes.home) {
       return;
     }
     _confirmedLanguageRefreshPending = false;
     final owner = _authBloc.state.user!.id;
     _restartUi(
       beforeRestart: () => _authBloc.clearLocalizedContentCaches(userId: owner),
+      restartAtHome: false,
     );
   }
 
   void _restartUi({
     VoidCallback? onRestarted,
     Future<bool> Function()? beforeRestart,
+    bool restartAtHome = true,
   }) {
     AppLoadingDialog.dismiss();
+    _restartAtHome = _restartAtHome || restartAtHome;
     _onUiRestarted = onRestarted ?? _onUiRestarted;
     _beforeUiRestart = beforeRestart ?? _beforeUiRestart;
     setState(() => _restartingUi = true);
@@ -205,7 +211,11 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
         mayNavigate = await barrier();
       }
       if (!mounted) return;
-      if (mayNavigate && _authBloc.state is AuthAuthenticated) {
+      // A cache refresh may overlap the post-onboarding Aha push. Only an
+      // explicit UI reset owns the destination; content refresh preserves it.
+      if (mayNavigate &&
+          _restartAtHome &&
+          _authBloc.state is AuthAuthenticated) {
         _router.go(Routes.home);
       }
       final onRestarted = _onUiRestarted;
@@ -213,6 +223,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       setState(() {
         _restartingUi = false;
         _restartScheduled = false;
+        _restartAtHome = false;
       });
       if (onRestarted != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

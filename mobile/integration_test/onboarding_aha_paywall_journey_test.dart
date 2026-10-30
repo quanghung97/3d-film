@@ -1,6 +1,8 @@
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 import 'dart:io';
+import 'package:astara/app/app.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -194,6 +196,59 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(HomeKey.screen), findsOneWidget);
       expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'real app content refresh cannot replace onboarding Aha before Continue',
+    (tester) async {
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      final languageBloc = AppLanguageBloc(_InMemorySecureStore());
+      final ready = languageBloc.stream.firstWhere(
+        (s) => s is AppLanguageReady,
+      );
+      languageBloc.add(const AppLanguageEvent.initialRequested());
+      await ready;
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+      addTearDown(languageBloc.close);
+      await tester.pumpWidget(
+        AstaraApp(
+          authBloc: authBloc,
+          appLanguageBloc: languageBloc,
+          appLanguageManager: sl<AppLanguageManager>(),
+          routerConfig: router,
+        ),
+      );
+      authBloc.setState(const AuthState.authenticated(_user));
+      await tester.pumpAndSettle();
+      authBloc.setState(
+        const AuthState.authenticated(
+          _user,
+          acknowledgedLanguage: AppLanguageChoice.en,
+          languageAcknowledgementRevision: 1,
+        ),
+      );
+      // The onboarding listener schedules its push after authentication.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        router.push(
+          Routes.ahaMoment,
+          extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
+        );
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+      await tester.tap(find.byKey(AhaMomentKey.continueButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
+      await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 
@@ -515,21 +570,43 @@ final class _UnknownConsentRepository implements IOnboardingRepository {
 
 final class _TestAuthBloc extends AuthBloc {
   _TestAuthBloc({IPaymentRepository? paymentRepository})
+    : this._(paymentRepository ?? _TestPaymentRepository());
+
+  _TestAuthBloc._(this.paymentRepository)
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
-        paymentRepository ?? _FreePaymentRepository(),
+        paymentRepository,
       );
 
-  void setState(AuthState state) => emit(state);
+  final IPaymentRepository paymentRepository;
+
+  @override
+  void add(AuthEvent event) {
+    // This harness injects sessions explicitly; secure-store startup must not
+    // race those sessions and replace them with an unauthenticated result.
+    if (event is AuthStartupRequested) return;
+    super.add(event);
+  }
+
+  void setState(AuthState state) {
+    if (paymentRepository case final _TestPaymentRepository repository) {
+      repository.snapshot = PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(
+          plan: state.user?.plan ?? PaymentPlan.free,
+        ),
+      );
+    }
+    emit(state);
+  }
 }
 
 final class _TestPaywallBloc extends PaywallBloc {
   _TestPaywallBloc()
     : super(
         _TestIapService(),
-        _FreePaymentRepository(),
+        _TestPaymentRepository(),
         const NoopAnalyticsService(),
       );
 }
@@ -651,12 +728,13 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _FreePaymentRepository implements IPaymentRepository {
+final class _TestPaymentRepository implements IPaymentRepository {
+  PaymentStateSnapshotEntity snapshot = const PaymentStateSnapshotEntity(
+    entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+  );
+
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
-      const PaymentStateSnapshotEntity(
-        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
-      );
+  Future<PaymentStateSnapshotEntity> getEntitlement() async => snapshot;
 
   @override
   Future<PaymentStateSnapshotEntity> restore({

@@ -156,7 +156,19 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.splash,
-    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    // Redirects depend on session phase, not profile/language/entitlement
+    // updates. Reparsing a platform report for those updates discards transient
+    // route extras (including onboarding's Continue-to-paywall contract).
+    refreshListenable: GoRouterRefreshStream(
+      Stream<AuthState>.multi((controller) {
+        controller.add(authBloc.state);
+        final subscription = authBloc.stream.listen(controller.add);
+        controller.onCancel = subscription.cancel;
+      }).distinct(
+        (previous, current) =>
+            _redirectPhase(previous) == _redirectPhase(current),
+      ),
+    ),
     redirect: (context, state) => _resolveRedirect(authBloc, state.uri.path),
     routes: <RouteBase>[
       GoRoute(
@@ -807,6 +819,13 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   journalRepository: sl<IJournalRepository>(),
   forceLocalizedRefresh: sl<AppLanguageManager>().contentRevision > 0,
 );
+
+int _redirectPhase(AuthState state) => switch (state) {
+  AuthInitial() || AuthLoading() => 0,
+  AuthAuthenticated() => 1,
+  AuthUnauthenticated() => 2,
+  AuthOnboardingRequired() => 3,
+};
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

@@ -12,9 +12,9 @@ abstract final class FontFamily {
   /// Font family: Cormorant Garamond
   static const String cormorantGaramond = 'Cormorant Garamond';
 
-  /// Font family: IBM Plex Mono
-  static const String iBMPlexMono = 'IBM Plex Mono';
-
   /// Font family: Lora
   static const String lora = 'Lora';
+
+  /// Font family: Manjari
+  static const String manjari = 'Manjari';
 }

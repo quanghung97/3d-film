@@ -6,7 +6,7 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/core/theme/app_typography.dart';
 
 void main() {
-  testWidgets('normal face is IBM Plex Mono at every supported weight', (
+  testWidgets('normal face is Manjari at every supported weight', (
     tester,
   ) async {
     late AppTypography typography;
@@ -27,7 +27,7 @@ void main() {
       normal.semibold,
       normal.bold,
     ]) {
-      expect(style.fontFamily, 'IBM Plex Mono');
+      expect(style.fontFamily, 'Manjari');
       expect(style.fontSize, typography.body.text4.fontSize);
     }
     expect(typography.body.text4.fontFamily, 'Lora');
