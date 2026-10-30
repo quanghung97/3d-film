@@ -677,6 +677,21 @@ void main() {
       expect(find.byKey(OnboardingKey.readingLengthList), findsNothing);
       await _continue(tester);
       expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      final readingViewport = tester.getRect(
+        find.byKey(OnboardingKey.readingLengthList),
+      );
+      final briefCard = tester.getRect(
+        find.byKey(OnboardingKey.readingLengthOption('brief')),
+      );
+      final deepCard = tester.getRect(
+        find.byKey(OnboardingKey.readingLengthOption('deep')),
+      );
+      if (deepCard.bottom - briefCard.top <= readingViewport.height) {
+        expect(
+          (briefCard.top + deepCard.bottom) / 2,
+          closeTo(readingViewport.center.dy, 1),
+        );
+      }
       await tester.ensureVisible(
         find.byKey(OnboardingKey.readingLengthDescription('deep')),
       );

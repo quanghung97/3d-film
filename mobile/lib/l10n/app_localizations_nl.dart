@@ -2055,10 +2055,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.';
 
   @override
-  String get proAskPriestDaily => 'Stel de Priester elke dag 3 vragen';
+  String get proAskPriestDaily => 'Stel de Priester elke dag 5 vragen';
 
   @override
-  String get proExplorePersonalProfiles => 'Verken 5 persoonlijke profielen';
+  String get proExplorePersonalProfiles =>
+      'Bewaar in totaal 4 synastrieprofielen (1 gratis + 3 extra met Pro)';
 
   @override
   String get proDiscoverSynastry => 'Ontdek relatiedynamieken met Synastrie';

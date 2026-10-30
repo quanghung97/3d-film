@@ -2064,10 +2064,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте подробные метафизические расчёты и ежедневные гороскопы.';
 
   @override
-  String get proAskPriestDaily => 'Задавайте Наставнику 3 вопроса в день';
+  String get proAskPriestDaily => 'Задавайте Наставнику 5 вопроса в день';
 
   @override
-  String get proExplorePersonalProfiles => 'Изучайте 5 личных профилей';
+  String get proExplorePersonalProfiles =>
+      'Сохраните всего 4 профиля синастрии (1 бесплатно + 3 дополнительных с Pro)';
 
   @override
   String get proDiscoverSynastry =>

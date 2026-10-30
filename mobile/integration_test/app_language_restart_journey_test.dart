@@ -134,10 +134,12 @@ void registerLanguageRestartJourney({
       addTearDown(languageBloc.close);
       addTearDown(authBloc.close);
 
+      var startupReady = 0;
       await tester.pumpWidget(
         RepaintBoundary(
           key: AppLanguageKey.evidenceBoundary,
           child: AstaraApp(
+            onStartupReady: () => startupReady++,
             authBloc: authBloc,
             appLanguageBloc: languageBloc,
             appLanguageManager: manager,
@@ -152,6 +154,7 @@ void registerLanguageRestartJourney({
       final userId = authBloc.state.user!.id;
       expect(transits.upcomingLanguages, ['en']);
       verifyLocalizedHome(tester, 'en');
+      expect(startupReady, 1);
       await capture?.call(tester, 'home', 'en');
       await verifyLocalizedTabs(tester, 'en', capture: capture);
       expect(chartRepository.languages, ['en']);
@@ -233,6 +236,7 @@ void registerLanguageRestartJourney({
       await _pumpJourney(tester);
       expect(transits.upcomingLanguages, ['en', 'vi', 'en']);
       verifyLocalizedHome(tester, 'en');
+      expect(startupReady, 1);
       await capture?.call(tester, 'home', 'en');
       await verifyLocalizedTabs(tester, 'en', capture: capture);
       expect(chartRepository.languages, ['en', 'vi', 'en']);

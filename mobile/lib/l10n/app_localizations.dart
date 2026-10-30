@@ -2897,13 +2897,13 @@ abstract class AppLocalizations {
   /// No description provided for @proAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 3× every day'**
+  /// **'Ask the Priest 5× every day'**
   String get proAskPriestDaily;
 
   /// No description provided for @proExplorePersonalProfiles.
   ///
   /// In en, this message translates to:
-  /// **'Explore 5 personal profiles'**
+  /// **'Save 4 Synastry profiles total (1 free + 3 with Pro)'**
   String get proExplorePersonalProfiles;
 
   /// No description provided for @proDiscoverSynastry.

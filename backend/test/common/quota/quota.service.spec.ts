@@ -90,6 +90,55 @@ describe('QuotaService', () => {
     });
   });
 
+  describe.each([
+    ['free', 3],
+    ['pro', 5],
+  ])('conversation daily policy (%s)', (tier, cap) => {
+    it('enforces the explicit allowance and resets at local midnight', async () => {
+      const { service, store } =
+        tier === 'free' ? makeFreeService() : makePremiumService();
+      const user = tier === 'free' ? freeUser : premiumUser;
+      const now = new Date('2026-06-16T16:59:59Z');
+      for (let i = 0; i < cap; i++) {
+        await service.checkAndReserve(
+          user,
+          'conversation-daily',
+          now,
+          'Asia/Bangkok',
+        );
+      }
+      await expect(
+        service.remaining(user, 'conversation-daily', now, 'Asia/Bangkok'),
+      ).resolves.toEqual({ remaining: 0, limit: cap });
+      await expect(
+        service.checkAndReserve(
+          user,
+          'conversation-daily',
+          now,
+          'Asia/Bangkok',
+        ),
+      ).rejects.toMatchObject({ code: 'QUOTA-001', status: 402 });
+      expect(
+        store.counters.get(
+          service.periodKey(
+            user.userId,
+            'conversation-daily',
+            now,
+            'Asia/Bangkok',
+          ),
+        ),
+      ).toBe(cap);
+      await expect(
+        service.remaining(
+          user,
+          'conversation-daily',
+          new Date('2026-06-16T17:00:00Z'),
+          'Asia/Bangkok',
+        ),
+      ).resolves.toEqual({ remaining: cap, limit: cap });
+    });
+  });
+
   describe('checkAndReserve', () => {
     it('throws PRAC-002 (429) for a Free user on affirmation_regen (limit 0) and leaves the counter net-unchanged', async () => {
       const { service, store } = makeFreeService();
@@ -190,7 +239,7 @@ describe('QuotaService', () => {
       ).not.toBe(service.periodKey('u1', 'rectification-monthly', july, 'UTC'));
     });
 
-    it('throws QUOTA-001 (429) for a Free user (limit 0) and leaves the counter net-unchanged', async () => {
+    it('throws QUOTA-001 (402) for a Free user (limit 0) and leaves the counter net-unchanged', async () => {
       const { service, store } = makeFreeService();
       const now = new Date('2026-06-16T10:00:00.000Z');
 
@@ -200,7 +249,7 @@ describe('QuotaService', () => {
       } catch (err) {
         expect(err).toBeInstanceOf(AppException);
         expect((err as AppException).code).toBe('QUOTA-001');
-        expect((err as AppException).getStatus()).toBe(429);
+        expect((err as AppException).getStatus()).toBe(402);
       }
 
       const key = service.periodKey('u1', 'rectification-monthly', now, 'UTC');
@@ -258,16 +307,16 @@ describe('QuotaService', () => {
       ).toBe('2026-07-01T00:00:00.000Z');
     });
 
-    it('cuts rectification-monthly to a 5-minute period outside production, so a re-rectification is testable in one sitting', () => {
+    it('keeps local calendar-month reset outside production', () => {
       const { service } = makeServiceWithEnv('development');
       const now = new Date('2026-06-16T10:02:30.000Z');
 
       expect(
         service.resetsAt('rectification-monthly', now, 'UTC').toISOString(),
-      ).toBe('2026-06-16T10:05:00.000Z');
+      ).toBe('2026-07-01T00:00:00.000Z');
     });
 
-    it('frees a spent allowance once the dev period rolls over, and not before', async () => {
+    it('frees a spent allowance only once the local calendar month rolls over', async () => {
       const { service } = makeServiceWithEnv('development');
       const spentAt = new Date('2026-06-16T10:00:00.000Z');
 
@@ -287,7 +336,7 @@ describe('QuotaService', () => {
         service.checkAndReserve(
           premiumUser,
           'rectification-monthly',
-          new Date('2026-06-16T10:05:01.000Z'),
+          new Date('2026-07-01T00:00:00.000Z'),
         ),
       ).resolves.toBeUndefined();
     });

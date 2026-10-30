@@ -320,13 +320,32 @@ void main() {
         tester.widget<Text>(find.byKey(PaywallKey.annualSavings)).data,
         r'Save $15.89',
       );
+      expect(
+        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
+        'Save 4 Synastry profiles total (1 free + 3 with Pro)',
+      );
       if (const bool.fromEnvironment('CAPTURE_PAYWALL_SAVINGS_UI')) {
         final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
           RegExp(r'[^0-9]'),
           '',
         );
+        await tester.ensureVisible(find.byKey(PaywallKey.savedProfilesFeature));
+        await tester.pumpAndSettle();
         await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-          'paywall--annual-savings--iphone-14-pro-max--en--western--$timestamp',
+          'paywall--saved-profile-quota--iphone-14-pro-max--en--western--$timestamp',
+        );
+        await tester.pumpWidget(
+          _routerHarness(authBloc, router, locale: const Locale('vi')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
+          'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)',
+        );
+        await tester.ensureVisible(find.byKey(PaywallKey.savedProfilesFeature));
+        await tester.pumpAndSettle();
+        await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+          'paywall--saved-profile-quota--iphone-14-pro-max--vi--western--$timestamp',
         );
       }
       await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
@@ -423,13 +442,17 @@ void main() {
   });
 }
 
-Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
+Widget _routerHarness(
+  AuthBloc authBloc,
+  GoRouter router, {
+  Locale locale = const Locale('en'),
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => BlocProvider<AuthBloc>.value(
     value: authBloc,
     child: MaterialApp.router(
       theme: AppTheme.western,
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,

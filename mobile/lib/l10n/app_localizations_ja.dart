@@ -1986,10 +1986,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => 'より詳しい占星術の計算と、毎日の運勢を利用できます。';
 
   @override
-  String get proAskPriestDaily => 'プリーストに毎日3回質問';
+  String get proAskPriestDaily => 'プリーストに毎日5回質問';
 
   @override
-  String get proExplorePersonalProfiles => '5人分のプロフィールを確認';
+  String get proExplorePersonalProfiles =>
+      'シナストリーのプロフィールを合計4人分保存（無料1人分＋Proで3人分追加）';
 
   @override
   String get proDiscoverSynastry => 'シナストリーで二人の関係を理解';

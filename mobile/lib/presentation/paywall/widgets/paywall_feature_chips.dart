@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:astara/common/widgets/feature_chip.dart';
+import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 
 class PaywallFeatureChips extends StatelessWidget {
@@ -22,8 +23,11 @@ class PaywallFeatureChips extends StatelessWidget {
         children: [
           Row(
             children: [
-              for (final feature in features.take(2)) ...[
-                FeatureChip(label: feature),
+              for (final (index, feature) in features.take(2).indexed) ...[
+                FeatureChip(
+                  label: feature,
+                  labelKey: index == 1 ? PaywallKey.savedProfilesFeature : null,
+                ),
                 SizedBox(width: AppSpacing.sm),
               ],
             ],

@@ -134,13 +134,13 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
     );
     if (!mounted || save == null) return;
     if (save) {
-      _validateBodyAndTitleAndSave();
+      _validateBodyAndSave();
       return;
     }
     Navigator.of(context).pop();
   }
 
-  void _validateBodyAndTitleAndSave() {
+  void _validateBodyAndSave() {
     // Localizations come from `context`, not the context-free global `l10n`:
     // that one resolves through `rootNavigatorKey.currentCtx!`, which is null
     // whenever this screen is mounted outside the running app — i.e. in every
@@ -150,10 +150,6 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
     final state = bloc.state;
     if (state.body.trim().isEmpty) {
       AppToast.show(message: l10n.journalBodyCannotBeEmpty);
-      return;
-    }
-    if (state.title.trim().isEmpty) {
-      AppToast.show(message: l10n.journalTitleCannotBeEmpty);
       return;
     }
     bloc.add(const JournalComposeEvent.saveRequested());
@@ -230,7 +226,7 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
                               saveLabel: l10n.journalComposeSave,
                               isSaveEnabled: state.body.trim().isNotEmpty,
                               onBackPressed: _handleBack,
-                              onSavePressed: _validateBodyAndTitleAndSave,
+                              onSavePressed: _validateBodyAndSave,
                             ),
                           ),
                     ),

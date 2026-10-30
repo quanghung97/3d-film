@@ -2053,10 +2053,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।';
 
   @override
-  String get proAskPriestDaily => 'हर दिन ज्योतिषी से 3 बार पूछें';
+  String get proAskPriestDaily => 'हर दिन ज्योतिषी से 5 बार पूछें';
 
   @override
-  String get proExplorePersonalProfiles => '5 निजी प्रोफ़ाइल देखें';
+  String get proExplorePersonalProfiles =>
+      'कुल 4 सिनैस्ट्री प्रोफ़ाइल सहेजें (1 मुफ़्त + Pro के साथ 3 अतिरिक्त)';
 
   @override
   String get proDiscoverSynastry => 'कुंडली मिलान से रिश्तों का तालमेल जानें';

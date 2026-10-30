@@ -58,6 +58,8 @@ describe('RectificationService', () => {
   let rectifyBirthTime: jest.Mock;
   let updateBirthTime: jest.Mock;
   let invalidateInterpretations: jest.Mock;
+  let reserve: jest.Mock;
+  let refund: jest.Mock;
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
   let remaining: jest.Mock;
@@ -69,12 +71,27 @@ describe('RectificationService', () => {
     findOne = jest.fn();
     find = jest.fn();
     count = jest.fn();
-    create = jest.fn((_entity, data) => ({ ...data }));
+    create = jest.fn((entity, data) => {
+      const row = { id: 'created-session', ...data };
+      if (entity === RectificationSession) {
+        const previous = findOne.getMockImplementation();
+        findOne.mockImplementation((type, where) =>
+          type === RectificationSession && where.id === row.id
+            ? Promise.resolve(row)
+            : previous?.(type, where),
+        );
+      }
+      return row;
+    });
     persist = jest.fn();
     flush = jest.fn().mockResolvedValue(undefined);
     rectifyBirthTime = jest.fn();
     updateBirthTime = jest.fn();
     invalidateInterpretations = jest.fn().mockResolvedValue(undefined);
+    reserve = jest
+      .fn()
+      .mockResolvedValue('quota:lineage-original:rectification-monthly:202606');
+    refund = jest.fn().mockResolvedValue(undefined);
     checkAndReserve = jest.fn().mockResolvedValue(undefined);
     rollback = jest.fn().mockResolvedValue(undefined);
     // Only getRecommended reads these two; a pro-with-headroom default keeps
@@ -90,6 +107,7 @@ describe('RectificationService', () => {
     // unchanged whether the call went through `em` or `tx`.
     transactional = jest.fn((cb: (tx: unknown) => unknown) =>
       cb({
+        findOne,
         count,
         create,
         persist,
@@ -123,7 +141,14 @@ describe('RectificationService', () => {
         },
         {
           provide: QuotaService,
-          useValue: { checkAndReserve, rollback, remaining, resetsAt },
+          useValue: {
+            reserve,
+            refund,
+            checkAndReserve,
+            rollback,
+            remaining,
+            resetsAt,
+          },
         },
         {
           provide: LifeMapService,
@@ -169,20 +194,34 @@ describe('RectificationService', () => {
       expect(persist).toHaveBeenCalled();
     });
 
-    it('allows a 2nd+ session without reserving rectification quota while access is temporarily open', async () => {
+    it('reserves repeat quota atomically and persists the exact key', async () => {
       mockFindOne();
       count.mockResolvedValue(1);
-      rectifyBirthTime.mockReturnValue((async function* () {})());
-      checkAndReserve.mockRejectedValue(new AppException('QUOTA-001', 402));
-
       const result = await service.startOrContinueTurn('u1', {
         knownTime: '21:30',
       });
+      expect(reserve).toHaveBeenCalledWith(
+        { userId: 'u1' },
+        'rectification-monthly',
+        expect.anything(),
+        expect.any(Date),
+        'Asia/Ho_Chi_Minh',
+      );
+      expect(result.session).toMatchObject({
+        isFirst: false,
+        reRectQuotaUsed: 1,
+        quotaKey: 'quota:lineage-original:rectification-monthly:202606',
+      });
+    });
 
-      expect(checkAndReserve).not.toHaveBeenCalled();
-      expect(result.session.isFirst).toBe(false);
-      expect(result.session.reRectQuotaUsed).toBe(0);
-      expect(persist).toHaveBeenCalled();
+    it('rejects exhausted repeat quota before inserting a session', async () => {
+      mockFindOne();
+      count.mockResolvedValue(1);
+      reserve.mockRejectedValue(new AppException('QUOTA-001', 402));
+      await expect(
+        service.startOrContinueTurn('u1', { knownTime: '21:30' }),
+      ).rejects.toMatchObject({ code: 'QUOTA-001', status: 402 });
+      expect(persist).not.toHaveBeenCalled();
     });
 
     it('rejects when neither knownTime nor estimatedWindow is provided', async () => {
@@ -829,6 +868,57 @@ describe('RectificationService', () => {
     });
   });
 
+  describe('failure quota refunds', () => {
+    it('refunds the persisted owner/month key once, even after the period and entitlement change', async () => {
+      const session = {
+        id: 'repeat',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        isFirst: false,
+        reRectQuotaUsed: 1,
+        quotaKey: 'quota:old-owner:rectification-monthly:202605',
+      };
+      mockFindOne({ sessionResult: session });
+      await service['refundFailedSession'](session, true);
+      await service['refundFailedSession'](session, true);
+      expect(refund).toHaveBeenCalledTimes(1);
+      expect(refund).toHaveBeenCalledWith(
+        'quota:old-owner:rectification-monthly:202605',
+        expect.anything(),
+      );
+      expect(session.reRectQuotaUsed).toBe(0);
+      expect(session.status).toBe(RectificationStatus.ABANDONED);
+    });
+
+    it('never derives a refund key for a legacy session without a stored key', async () => {
+      const session = {
+        id: 'legacy',
+        userId: 'u1',
+        isFirst: false,
+        reRectQuotaUsed: 1,
+      };
+      mockFindOne({ sessionResult: session });
+      await service['refundFailedSession'](session, true);
+      expect(refund).not.toHaveBeenCalled();
+    });
+
+    it('restores first-free eligibility on terminal engine failure', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          throw new Error('engine failed');
+        })(),
+      );
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+      expect(session.isFirst).toBe(false);
+      expect(refund).not.toHaveBeenCalled();
+    });
+  });
+
   describe('apply', () => {
     it('unlocks the life map on apply (apply-unlocks-life-map)', async () => {
       const user = makeUser();
@@ -1164,7 +1254,7 @@ describe('RectificationService', () => {
       expect(result.proposedTimes).toEqual([]);
     });
 
-    it('reports unlimited re-rectification access without reading quota while access is temporarily open', async () => {
+    it('reports the canonical Free repeat paywall allowance', async () => {
       mockRecommended();
       count.mockResolvedValue(1);
       getTier.mockResolvedValue('free');
@@ -1173,10 +1263,15 @@ describe('RectificationService', () => {
       const result = await service.getRecommended('u1');
 
       expect(result.tier).toBe('free');
-      expect(result.quotaRemaining).toBe(Number.MAX_SAFE_INTEGER);
-      expect(result.quotaLimit).toBe(Number.MAX_SAFE_INTEGER);
+      expect(result.quotaRemaining).toBe(0);
+      expect(result.quotaLimit).toBe(0);
       expect(result.proResetIn).toBeNull();
-      expect(remaining).not.toHaveBeenCalled();
+      expect(remaining).toHaveBeenCalledWith(
+        { userId: 'u1' },
+        'rectification-monthly',
+        expect.any(Date),
+        'Asia/Ho_Chi_Minh',
+      );
       expect(resetsAt).not.toHaveBeenCalled();
     });
 
@@ -1203,7 +1298,14 @@ describe('RectificationService', () => {
           },
           {
             provide: QuotaService,
-            useValue: { checkAndReserve, rollback, remaining, resetsAt },
+            useValue: {
+              reserve,
+              refund,
+              checkAndReserve,
+              rollback,
+              remaining,
+              resetsAt,
+            },
           },
           {
             provide: LifeMapService,

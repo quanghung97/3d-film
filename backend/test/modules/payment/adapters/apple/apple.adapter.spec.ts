@@ -31,6 +31,12 @@ const verifyAndDecodeNotification =
 const verifyAndDecodeRenewalInfo =
   jest.fn<(jws: string) => Promise<Record<string, unknown>>>();
 const signedDataVerifierConstructor = jest.fn();
+class MockVerificationException extends Error {
+  constructor(readonly status: number) {
+    super('verification rejected');
+  }
+}
+const environmentMismatch = () => new MockVerificationException(4);
 
 // Mock Apple's library so no real certificate chain / crypto runs.
 jest.unstable_mockModule('@apple/app-store-server-library', () => ({
@@ -44,6 +50,8 @@ jest.unstable_mockModule('@apple/app-store-server-library', () => ({
     verifyAndDecodeRenewalInfo = verifyAndDecodeRenewalInfo;
   },
   Environment: { SANDBOX: 'Sandbox', PRODUCTION: 'Production' },
+  VerificationException: MockVerificationException,
+  VerificationStatus: { INVALID_ENVIRONMENT: 4 },
   Status: {
     ACTIVE: 1,
     EXPIRED: 2,
@@ -281,6 +289,147 @@ describe('AppleAdapter', () => {
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
     });
+  });
+
+  describe('production Sandbox opt-in', () => {
+    function productionAdapter() {
+      const a = new AppleAdapter(pinoLoggerStub(), {
+        ...config,
+        apple: { ...config.apple, appAppleId: 123, allowSandboxInProd: true },
+        payment: {
+          ...config.payment,
+          environment: PaymentEnvironment.PRODUCTION,
+        },
+      });
+      jest.spyOn(a as any, 'loadRootCertificates').mockReturnValue([]);
+      return a;
+    }
+
+    it.each([1, 3, 6])(
+      'does not fall back on signature, bundle or certificate failure (%s)',
+      async (status) => {
+        const a = productionAdapter();
+        verifyAndDecodeTransaction.mockRejectedValue(
+          new MockVerificationException(status),
+        );
+        await expect(a.verifyStorePurchase(input)).rejects.toMatchObject({
+          code: 'PAY-001',
+        });
+        expect(verifyAndDecodeTransaction).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('rejects an invalid Sandbox proof after the environment-only fallback', async () => {
+      const a = productionAdapter();
+      verifyAndDecodeTransaction.mockRejectedValueOnce(environmentMismatch());
+      verifyAndDecodeTransaction.mockRejectedValue(
+        new MockVerificationException(1),
+      );
+      await expect(a.verifyStorePurchase(input)).rejects.toMatchObject({
+        code: 'PAY-001',
+      });
+      expect(verifyAndDecodeTransaction).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps production proofs on the production verifier and caches each environment', async () => {
+      const a = productionAdapter();
+      const tx = {
+        originalTransactionId: 'original',
+        transactionId: 'transaction',
+        productId: 'com.geniport.astara.monthly',
+        purchaseDate: Date.now(),
+        signedDate: Date.now(),
+        expiresDate: Date.now() + 60000,
+      };
+      verifyAndDecodeTransaction.mockResolvedValue(tx);
+      await a.verifyStorePurchase(input);
+      expect(signedDataVerifierConstructor).toHaveBeenCalledTimes(1);
+      verifyAndDecodeTransaction.mockRejectedValueOnce(environmentMismatch());
+      await a.verifyStorePurchase(input);
+      verifyAndDecodeTransaction.mockRejectedValueOnce(environmentMismatch());
+      await a.verifyStorePurchase(input);
+      expect(
+        signedDataVerifierConstructor.mock.calls.map((args) => args[2]),
+      ).toEqual(['Production', 'Sandbox']);
+    });
+
+    it('still rejects a verified Sandbox transaction with an unapproved SKU', async () => {
+      const a = productionAdapter();
+      verifyAndDecodeTransaction.mockRejectedValueOnce(environmentMismatch());
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'original',
+        productId: 'other.sku',
+      });
+      await expect(a.verifyStorePurchase(input)).rejects.toMatchObject({
+        code: 'PAY-001',
+      });
+    });
+
+    it('uses the verified Sandbox notification environment for its nested signed data', async () => {
+      const a = productionAdapter();
+      verifyAndDecodeNotification.mockRejectedValueOnce(environmentMismatch());
+      verifyAndDecodeNotification.mockResolvedValue({
+        notificationType: 'DID_RENEW',
+        notificationUUID: 'notification',
+        data: { environment: 'Sandbox', signedTransactionInfo: 'nested.jws' },
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'original',
+      });
+      await expect(
+        a.parseWebhook({
+          body: JSON.stringify({ signedPayload: 'outer.jws' }),
+        } as any),
+      ).resolves.toMatchObject({ eventId: 'notification' });
+      expect(
+        signedDataVerifierConstructor.mock.calls.map((args) => args[2]),
+      ).toEqual(['Production', 'Sandbox']);
+      expect(verifyAndDecodeTransaction).toHaveBeenCalledWith('nested.jws');
+    });
+
+    const input = {
+      receiptData: 'sandbox.jws',
+      productRef: 'com.geniport.astara.monthly',
+    };
+
+    it.each([false, true])(
+      'accepts Sandbox only with opt-in=%s',
+      async (allowSandboxInProd) => {
+        const a = new AppleAdapter(pinoLoggerStub(), {
+          ...config,
+          apple: { ...config.apple, appAppleId: 123, allowSandboxInProd },
+          payment: {
+            ...config.payment,
+            environment: PaymentEnvironment.PRODUCTION,
+          },
+        });
+        jest.spyOn(a as any, 'loadRootCertificates').mockReturnValue([]);
+        const invalidEnvironment = environmentMismatch();
+        Object.assign(invalidEnvironment, { status: 4 });
+        verifyAndDecodeTransaction.mockRejectedValueOnce(invalidEnvironment);
+        verifyAndDecodeTransaction.mockResolvedValue({
+          originalTransactionId: 'original',
+          transactionId: 'transaction',
+          productId: input.productRef,
+          purchaseDate: Date.now(),
+          signedDate: Date.now(),
+          expiresDate: Date.now() + 60000,
+        });
+        if (allowSandboxInProd) {
+          await expect(a.verifyStorePurchase(input)).resolves.toMatchObject({
+            currentProductId: input.productRef,
+          });
+          expect(
+            signedDataVerifierConstructor.mock.calls.map((args) => args[2]),
+          ).toEqual(['Production', 'Sandbox']);
+        } else {
+          await expect(a.verifyStorePurchase(input)).rejects.toMatchObject({
+            code: 'PAY-001',
+          });
+          expect(signedDataVerifierConstructor).toHaveBeenCalledTimes(1);
+        }
+      },
+    );
   });
 
   describe('verifyPurchase', () => {

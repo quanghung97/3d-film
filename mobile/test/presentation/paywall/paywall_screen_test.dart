@@ -211,6 +211,16 @@ void main() {
         r'$79.99',
       );
       expect(
+        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
+        'Save 4 Synastry profiles total (1 free + 3 with Pro)',
+      );
+      expect(
+        AppLocalizations.of(
+          tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
+        )!.proAskPriestDaily,
+        'Ask the Priest 5× every day',
+      );
+      expect(
         tester
             .widget<SingleChildScrollView>(
               find.byKey(PaywallKey.featureChipsScroll),
@@ -220,6 +230,28 @@ void main() {
       );
     },
   );
+
+  for (final (locale, expected) in [
+    ('vi', 'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)'),
+    ('ar', 'احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)'),
+  ]) {
+    testWidgets('renders saved-profile allowance in $locale', (tester) async {
+      final iap = _FakeIapService();
+      final paywallBloc = PaywallBloc(
+        iap,
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
+      addTearDown(paywallBloc.close);
+      addTearDown(iap.dispose);
+      await _pumpPaywall(tester, paywallBloc, locale: Locale(locale));
+      expect(
+        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
+        expected,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets(
     'keeps both plan cards the same height when one price text is much longer',

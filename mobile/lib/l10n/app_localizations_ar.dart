@@ -2052,10 +2052,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.';
 
   @override
-  String get proAskPriestDaily => 'اسأل المرشد 3 مرات يوميًا';
+  String get proAskPriestDaily => 'اسأل المرشد 5 مرات يوميًا';
 
   @override
-  String get proExplorePersonalProfiles => 'استكشف 5 ملفات شخصية';
+  String get proExplorePersonalProfiles =>
+      'احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)';
 
   @override
   String get proDiscoverSynastry => 'اكتشف ديناميكيات العلاقات بالتوافق الفلكي';

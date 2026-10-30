@@ -36,9 +36,20 @@ Future<void> main() async {
   // Push notifications are best-effort: the service swallows its own errors,
   // so this never blocks startup.
   final pushService = sl<PushNotificationService>();
-  unawaited(pushService.init());
+  // Permission UI must be presented over a rendered destination, not the
+  // unpainted Flutter surface underneath the native launch screen.
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => pushService.init(),
+    ),
+  );
+  // Keep the platform launch screen until the restored locale and initial
+  // router destination have produced a ready frame (including login images).
+  final binding = WidgetsBinding.instance;
+  binding.deferFirstFrame();
   runApp(
     AstaraApp(
+      onStartupReady: binding.allowFirstFrame,
       // The transport publishes events; the app decides the toast and route.
       pushNotificationService: pushService,
       notificationNavigationService: sl<NotificationNavigationService>(),

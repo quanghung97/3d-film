@@ -6,7 +6,9 @@ import 'package:astara/core/theme/app_typography.dart';
 class FeatureChip extends StatelessWidget {
   final String label;
 
-  const FeatureChip({required this.label, super.key});
+  final Key? labelKey;
+
+  const FeatureChip({required this.label, this.labelKey, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +21,7 @@ class FeatureChip extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         label,
+        key: labelKey,
         style: context.textTheme.body.compact.copyWith(
           color: context.appColors.text.base.white,
         ),

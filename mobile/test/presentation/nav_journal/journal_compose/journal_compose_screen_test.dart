@@ -126,8 +126,6 @@ void main() {
     final repo = _FakeJournalRepository(createResult: _entry());
     await _pumpCompose(tester, repository: repo);
 
-    // Both fields: the screen refuses to save with an empty title
-    // (`journalTitleCannotBeEmpty`), not just an empty body.
     await tester.enterText(
       find.byKey(NavJournalKey.composeTitleField),
       'A good day',
@@ -142,6 +140,72 @@ void main() {
 
     expect(repo.createCalls, 1);
     expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+  });
+
+  for (final title in ['', '   ']) {
+    testWidgets('saves a meaningful body with optional title "$title"', (
+      tester,
+    ) async {
+      final repo = _FakeJournalRepository();
+      await _pumpCompose(tester, repository: repo);
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeTitleField),
+        title,
+      );
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeBodyField),
+        'A meaningful journal entry.',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(NavJournalKey.composeSaveButton));
+      await tester.pumpAndSettle();
+
+      expect(repo.createCalls, 1);
+      expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+    });
+  }
+
+  testWidgets('edit can clear its title and save through back confirmation', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository();
+    await _pumpCompose(tester, repository: repo, entry: _entry());
+    await tester.enterText(find.byKey(NavJournalKey.composeTitleField), '');
+    await tester.tap(find.byKey(NavJournalKey.composeBackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavJournalKey.saveConfirmSaveCta));
+    await tester.pumpAndSettle();
+
+    expect(repo.updateCalls, 1);
+    expect(repo.updatedTitle, isNull);
+    expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+  });
+
+  testWidgets('editing the body preserves an existing title', (tester) async {
+    final repo = _FakeJournalRepository();
+    await _pumpCompose(tester, repository: repo, entry: _entry());
+    await tester.enterText(
+      find.byKey(NavJournalKey.composeBodyField),
+      'Updated meaningful body.',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(NavJournalKey.composeSaveButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.updateCalls, 1);
+    expect(repo.updatedTitle, 'My day');
+  });
+
+  testWidgets('does not save a whitespace-only body', (tester) async {
+    final repo = _FakeJournalRepository();
+    await _pumpCompose(tester, repository: repo);
+    await tester.enterText(find.byKey(NavJournalKey.composeBodyField), '   ');
+    await tester.pump();
+    await tester.tap(find.byKey(NavJournalKey.composeSaveButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.createCalls, 0);
+    expect(find.byKey(NavJournalKey.composeScreen), findsOneWidget);
   });
 
   testWidgets(
@@ -329,6 +393,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   int createCalls = 0;
   int updateCalls = 0;
+  String? updatedTitle;
 
   @override
   Future<JournalEntry> createEntry({
@@ -347,6 +412,7 @@ final class _FakeJournalRepository implements IJournalRepository {
     String? title,
   }) async {
     updateCalls++;
+    updatedTitle = title;
     return _entry(body: body, title: title ?? '');
   }
 

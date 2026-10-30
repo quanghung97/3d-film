@@ -2035,10 +2035,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน';
 
   @override
-  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 3 ครั้ง';
+  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 5 ครั้ง';
 
   @override
-  String get proExplorePersonalProfiles => 'สำรวจโปรไฟล์ส่วนตัวได้ 5 โปรไฟล์';
+  String get proExplorePersonalProfiles =>
+      'บันทึกโปรไฟล์เทียบดวงได้รวม 4 โปรไฟล์ (ฟรี 1 + เพิ่มอีก 3 ด้วย Pro)';
 
   @override
   String get proDiscoverSynastry => 'ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์';

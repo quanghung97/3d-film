@@ -2050,10 +2050,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.';
 
   @override
-  String get proAskPriestDaily => 'Rehbere her gün 3 soru sorun';
+  String get proAskPriestDaily => 'Rehbere her gün 5 soru sorun';
 
   @override
-  String get proExplorePersonalProfiles => '5 kişisel profili keşfedin';
+  String get proExplorePersonalProfiles =>
+      'Toplam 4 Sinastri profili kaydedin (1 ücretsiz + Pro ile 3 ek profil)';
 
   @override
   String get proDiscoverSynastry => 'Sinastriyle ilişki dinamiklerini keşfedin';

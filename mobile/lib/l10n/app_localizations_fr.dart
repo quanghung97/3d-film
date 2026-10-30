@@ -2069,10 +2069,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Accédez à des calculs métaphysiques approfondis et aux horoscopes quotidiens.';
 
   @override
-  String get proAskPriestDaily => 'Consultez le Prêtre 3 fois par jour';
+  String get proAskPriestDaily => 'Consultez le Prêtre 5 fois par jour';
 
   @override
-  String get proExplorePersonalProfiles => 'Explorez 5 profils personnels';
+  String get proExplorePersonalProfiles =>
+      'Enregistrez 4 profils de synastrie au total (1 gratuit + 3 de plus avec Pro)';
 
   @override
   String get proDiscoverSynastry =>

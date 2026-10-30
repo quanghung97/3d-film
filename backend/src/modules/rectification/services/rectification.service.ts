@@ -6,6 +6,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
+import { QuotaService } from '@common/quota';
 import { randomUUID } from 'node:crypto';
 import { JyotishModelError } from 'public-vedic-sdk';
 import type {
@@ -44,7 +46,6 @@ import {
   MAX_QUESTIONS,
   SYNTHETIC_INTERNAL_ERROR_EVENT,
   SYNTHETIC_MODEL_UNAVAILABLE_EVENT,
-  TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
 } from '../constants';
 import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
 import { RectificationSessionDto } from '../dto';
@@ -167,6 +168,7 @@ export class RectificationService {
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
+    private readonly quota: QuotaService,
   ) {}
 
   /** Dispatches to `startTurn`/`continueTurn` by presence of `dto.sessionId`. */
@@ -183,8 +185,8 @@ export class RectificationService {
   /**
    * First turn: resolves `date`/`place`/`timezone`/`gender`/`customerId` from
    * `identity`/`users` (never asks the client), then persists the session row
-   * before opening the gRPC stream. Re-rectification is temporarily
-   * unrestricted, so every session skips `rectification-monthly` reservation.
+   * before opening the gRPC stream. The first session is free; repeat
+   * sessions reserve monthly quota in the same transaction as the insert.
    */
   private async startTurn(
     userId: string,
@@ -235,14 +237,25 @@ export class RectificationService {
           tx.getTransactionContext(),
         );
 
-      const isFirst = (await tx.count(RectificationSession, { userId })) === 0;
+      const isFirst =
+        (await tx.count(RectificationSession, { userId, isFirst: true })) === 0;
+      const quotaKey = isFirst
+        ? undefined
+        : await this.quota.reserve(
+            { userId },
+            'rectification-monthly',
+            tx,
+            new Date(),
+            user.timezone,
+          );
       const created = tx.create(
         RectificationSession,
         {
           userId,
           status: RectificationStatus.COLLECTING,
           isFirst,
-          reRectQuotaUsed: 0,
+          reRectQuotaUsed: quotaKey ? 1 : 0,
+          quotaKey,
           timeRangeLimit,
           questionCount: 0,
           proposedTimes: [],
@@ -309,6 +322,34 @@ export class RectificationService {
     }
 
     const user = await this.em.findOne(User, { id: userId });
+    await this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        RectificationSession,
+        { id: session.id },
+        {
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+          refresh: true,
+        },
+      );
+      if (
+        current &&
+        !current.isFirst &&
+        current.quotaKey &&
+        current.reRectQuotaUsed === 0
+      ) {
+        current.quotaKey = await this.quota.reserve(
+          { userId },
+          'rectification-monthly',
+          tx,
+          new Date(),
+          user?.timezone ?? 'UTC',
+        );
+        current.reRectQuotaUsed = 1;
+        await tx.flush();
+        session.quotaKey = current.quotaKey;
+        session.reRectQuotaUsed = 1;
+      }
+    });
     const eventDate = dateInTz(new Date(), user?.timezone ?? 'UTC');
 
     this.em.persist(
@@ -436,12 +477,11 @@ export class RectificationService {
             proposedTimeId: proposal.id,
           };
         } else {
+          if (event.kind === 'error') {
+            turnFailed = true;
+            await this.refundFailedSession(session, true);
+          }
           yield event;
-        }
-        if (event.kind === 'error') {
-          turnFailed = true;
-          session.status = RectificationStatus.ABANDONED;
-          await this.em.flush();
         }
       }
     } catch (err) {
@@ -451,11 +491,11 @@ export class RectificationService {
       // Collecting so the client can resend the same turn, unlike every
       // other failure which abandons the session (grpc-error-thrown above).
       if (err instanceof JyotishModelError) {
+        await this.refundFailedSession(session, false);
         yield SYNTHETIC_MODEL_UNAVAILABLE_EVENT;
         return;
       }
-      session.status = RectificationStatus.ABANDONED;
-      await this.em.flush();
+      await this.refundFailedSession(session, true);
       yield SYNTHETIC_INTERNAL_ERROR_EVENT;
     } finally {
       // Discard-on-engine-error rule: persist the accumulated assistant
@@ -482,6 +522,37 @@ export class RectificationService {
         }
       }
     }
+  }
+
+  /** Lock the session so repeated failure delivery cannot refund twice. */
+  private async refundFailedSession(
+    session: RectificationSession,
+    abandon: boolean,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        RectificationSession,
+        { id: session.id },
+        {
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+          refresh: true,
+        },
+      );
+      if (!current) return;
+      if (current.reRectQuotaUsed > 0 && current.quotaKey) {
+        await this.quota.refund(current.quotaKey, tx);
+        current.reRectQuotaUsed = 0;
+      }
+      if (abandon) {
+        current.status = RectificationStatus.ABANDONED;
+        // A failed first session must not consume the lifetime free attempt.
+        current.isFirst = false;
+      }
+      await tx.flush();
+      session.status = current.status;
+      session.isFirst = current.isFirst;
+      session.reRectQuotaUsed = current.reRectQuotaUsed;
+    });
   }
 
   /** `session_started` caches the engine session id; `result` persists the
@@ -535,8 +606,8 @@ export class RectificationService {
    * "rectify my birth time" tap should land, so the client never walks a
    * user several screens into the flow only for `startTurn` to refuse them.
    *
-   * Reports facts, not a destination: entitlement, unrestricted temporary
-   * re-rectification access, whether an applied session is still inside its
+   * Reports facts, not a destination: entitlement, remaining monthly quota,
+   * whether an applied session is still inside its
    * free-swap window, the applied proposals, and the current birth date. The
    * client orders those into a decision; Q&A history belongs only to the
    * sessions-history endpoint and is not returned here.
@@ -554,7 +625,7 @@ export class RectificationService {
       this.resolveTier(userId),
       // Same count `startTurn` uses for `isFirst`, so the response accurately
       // reports whether the caller has ever started a session.
-      this.em.count(RectificationSession, { userId }),
+      this.em.count(RectificationSession, { userId, isFirst: true }),
       this.em.findOne(
         BirthData,
         { ownerUserId: userId },
@@ -570,13 +641,24 @@ export class RectificationService {
     ]);
 
     const freeSwapUntil = applied?.freeSwapUntil ?? null;
+    const allowance = await this.quota.remaining(
+      { userId },
+      'rectification-monthly',
+      now,
+      user.timezone,
+    );
 
     return {
       tier,
-      quotaRemaining: TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
-      quotaLimit: TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
+      quotaRemaining: allowance.remaining,
+      quotaLimit: allowance.limit,
       hasAnySession: sessionCount > 0,
-      proResetIn: null,
+      proResetIn:
+        tier === 'pro'
+          ? this.quota
+              .resetsAt('rectification-monthly', now, user.timezone)
+              .toISOString()
+          : null,
       appliedSessionId: applied?.id ?? null,
       freeSwapUntil,
       birthDate: birthData?.birthDate ?? null,

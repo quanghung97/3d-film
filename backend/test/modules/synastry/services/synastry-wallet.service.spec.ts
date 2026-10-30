@@ -381,6 +381,23 @@ describe('SynastryWalletService', () => {
   });
 
   describe('reserveProfileSlot (HIGH-17 — atomic cap check + increment)', () => {
+    it.each([
+      [FREE_READER, 1],
+      [PAID_READER, 4],
+    ])('enforces the explicit saved-profile allowance', async (reader, cap) => {
+      const wallet = makeWallet({ profilesUsed: cap - 1 });
+      em.findOne.mockImplementation((entity) =>
+        Promise.resolve(entity === SynastryWallet ? wallet : null),
+      );
+      const svc = new SynastryWalletService(em, reader as any);
+      await expect(svc.reserveProfileSlot('u1')).resolves.toBeUndefined();
+      expect(wallet.profilesUsed).toBe(cap);
+      await expect(svc.reserveProfileSlot('u1')).rejects.toMatchObject({
+        code: 'QUOTA-001',
+        status: 402,
+      });
+      expect(wallet.profilesUsed).toBe(cap);
+    });
     it('QUOTA-001 when the saved-profile cap is reached (free = 5)', async () => {
       const wallet = makeWallet({ profilesUsed: SYNASTRY_FREE_PROFILE_CAP });
       em.findOne.mockImplementation((e: any) =>

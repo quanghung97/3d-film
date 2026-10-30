@@ -1990,10 +1990,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => '심층 형이상학 계산과 매일의 운세를 만나보세요.';
 
   @override
-  String get proAskPriestDaily => '매일 프리스트에게 3회 질문';
+  String get proAskPriestDaily => '매일 프리스트에게 5회 질문';
 
   @override
-  String get proExplorePersonalProfiles => '개인 프로필 5개 살펴보기';
+  String get proExplorePersonalProfiles =>
+      '시너스트리 프로필 총 4개 저장 (무료 1개 + Pro로 3개 추가)';
 
   @override
   String get proDiscoverSynastry => '시너스트리로 관계의 흐름 알아보기';
