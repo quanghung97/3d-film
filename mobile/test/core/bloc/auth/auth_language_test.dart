@@ -166,7 +166,7 @@ void main() {
       expect(h.repository.calls, hasLength(3));
       expect(
         h.bloc.state.languageAcknowledgementRevision,
-        greaterThan(revision),
+        revision,
       );
       await h.bloc.close();
     },

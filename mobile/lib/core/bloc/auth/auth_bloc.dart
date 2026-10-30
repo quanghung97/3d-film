@@ -194,8 +194,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             // profile cannot be written; the independent local choice survives.
           }
           if (!current() || emit.isDone) continue;
-          _acknowledgedLanguage = language;
-          _languageAcknowledgementRevision = ++_languageAckSequence;
+          if (_acknowledgedLanguage != language) {
+            _acknowledgedLanguage = language;
+            _languageAcknowledgementRevision = ++_languageAckSequence;
+          }
           switch (state) {
             case final AuthAuthenticated latest:
               emit(
