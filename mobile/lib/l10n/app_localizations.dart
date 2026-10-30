@@ -130,6 +130,12 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic wisdom, personally yours'**
+  String get splashTagline;
+
   /// Application title shown by the platform
   ///
   /// In en, this message translates to:

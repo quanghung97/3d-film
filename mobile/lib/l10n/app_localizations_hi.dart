@@ -9,6 +9,9 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get splashTagline => 'Vedic wisdom, personally yours';
+
+  @override
   String get appTitle => 'Astara';
 
   @override

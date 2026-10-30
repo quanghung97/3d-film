@@ -25,8 +25,10 @@ import 'package:astara/presentation/nav_conversation/conversation_compose/keys/c
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 
 import '../../../support/conversation_location_test_doubles.dart';
+import '../../../visual/ui_evidence_capture.dart';
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   testWidgets(
     'payment gate adapts on the same mount across sizes and large text',
     (tester) async {
@@ -301,6 +303,56 @@ void main() {
         'Keep this draft',
       );
       expect(repository.requests, 2);
+    },
+  );
+
+  testWidgets(
+    'Ask reads granted OS permission after a covering draft returns',
+    (tester) async {
+      final location = FakeLocationManager()
+        ..checkedPermission = LocationPermissionState.whileInUse;
+      final cubit = ConversationAskCubit(_Repository(), location);
+      final router = GoRouter(
+        initialLocation: '/covered',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: ConversationAskScreen(
+                createCubit: () => cubit,
+                isActive: true,
+              ),
+            ),
+            routes: [
+              GoRoute(path: 'covered', builder: (_, _) => const Scaffold()),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      const evidenceKey = ValueKey('ask-location-evidence');
+      await tester.pumpWidget(
+        RepaintBoundary(key: evidenceKey, child: _routerHarness(router)),
+      );
+      await tester.pumpAndSettle();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ConversationComposeKey.askQuestionField),
+        findsOneWidget,
+      );
+      expect(cubit.state.permission, LocationPermissionState.whileInUse);
+      expect(location.ensurePermissionCalls, 0);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          evidenceKey,
+          screen: 'ask',
+          state: 'after-covered-draft-granted',
+          locale: 'en',
+          theme: 'vedic',
+        ),
+      );
     },
   );
 

@@ -50,6 +50,7 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   bool get wantKeepAlive => true;
 
   int _activation = 0;
+  bool _wasCurrent = false;
 
   bool get _isCurrent =>
       mounted &&
@@ -61,7 +62,14 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.isActive) _scheduleEntry();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    if (current && !_wasCurrent && widget.isActive) _scheduleEntry();
+    _wasCurrent = current;
   }
 
   @override
@@ -106,7 +114,6 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
   Future<void> _open(String location, {Object? extra}) async {
     if (!_isCurrent) return;
     await context.push<void>(location, extra: extra);
-    if (_isCurrent) _refresh();
   }
 
   Future<void> _openHistory() =>

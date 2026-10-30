@@ -9,6 +9,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get splashTagline => 'Vedic wisdom, personally yours';
+
+  @override
   String get appTitle => 'Astara';
 
   @override

@@ -98,6 +98,14 @@ final class AppTitleTypography {
     letterSpacing: 0,
   );
 
+  /// Splash wordmark (Figma `2582:23368`), Lora regular 40/51.2.
+  TextStyle get splashWordmark => _text.displayLarge!.copyWith(
+    fontSize: 40.sp,
+    height: 51.2 / 40,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get large => _text.headlineLarge!;
   TextStyle get medium => _text.headlineMedium!;
   TextStyle get small => _text.titleMedium!;

@@ -10,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
@@ -463,6 +464,34 @@ void main() {
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
   });
 
+  testWidgets('direct immediate draft returns to an authorized Ask landing', (
+    tester,
+  ) async {
+    final fixture = _JourneyFixture();
+    fixture.repository.keepCreatedPending = true;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await fixture.dispose();
+    });
+    await tester.pumpWidget(fixture.app);
+    await tester.pumpAndSettle();
+    fixture.router.go(
+      Routes.conversationDraft,
+      extra: const ConversationDraftArgs(
+        question: 'What should I focus on today?',
+        submitImmediately: true,
+      ),
+    );
+    await _waitForSubmission(tester, fixture);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fixture.repository.createdInputs, hasLength(1));
+    fixture.router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationComposeKey.askQuestionField), findsOneWidget);
+    expect(fixture.repository.createdInputs, hasLength(1));
+    await _capture(binding, 'ask', 'direct-draft-return-granted');
+  });
+
   testWidgets('typed Ask opens the existing draft with one initial send', (
     tester,
   ) async {
@@ -741,7 +770,14 @@ final class _JourneyFixture {
             ),
             GoRoute(
               path: Routes.conversationList,
-              builder: (_, _) => const SizedBox.shrink(),
+              builder: (_, _) => HomePageView(
+                initialIndex: AppBottomNavDestination.ask.index,
+                dependencies: homeDependenciesFixture(
+                  journalRepository: journal,
+                  conversationRepository: repository,
+                  locationManager: location,
+                ),
+              ),
               routes: [
                 GoRoute(
                   path: ':conversationId',

@@ -1,5 +1,6 @@
 flutter_native_splash:
   background_image: "assets/splash.png"
+  background_image_ios: "assets/splash_ios.png"
   ios_content_mode: scaleAspectFill
   fullscreen: true
 
