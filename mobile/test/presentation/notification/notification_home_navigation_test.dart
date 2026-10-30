@@ -31,6 +31,8 @@ import 'package:astara/domain/notification/entities/notification_action.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:astara/domain/notification/entities/notification_page_entity.dart';
 import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -54,6 +56,7 @@ import 'package:astara/presentation/notification/keys/notification_key.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 
 import '../../support/home_dependencies_fixture.dart';
+import '../../support/fake_transit_repository.dart';
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/notification_action_journey_harness.dart';
 import '../../support/notification_repository_test_stubs.dart';
@@ -64,6 +67,97 @@ void main() => notificationHomeNavigationJourneyTests();
 
 void notificationHomeNavigationJourneyTests() {
   notificationSynastryNavigationJourneyTests();
+  for (final source in ['push', 'legacy']) {
+    testWidgets(
+      'daily calendar from $source waits while initial transit data is pending',
+      (tester) async {
+        final notice = _calendarNotice();
+        final ready = Completer<void>();
+        final transits = FakeTransitRepository()
+          ..pendingUpcoming = ready.future;
+        final harness = await _pump(
+          tester,
+          notices: [notice],
+          transitRepository: transits,
+          beforeInitialDataCompletes: (navigation) async {
+            await navigation.followPushData(rootNavigatorKey.currentContext!, {
+              'type': 'daily-calendar',
+              if (source == 'push') 'notificationId': notice.id,
+            });
+            ready.complete();
+          },
+        );
+
+        _expectRetainedHome(tester, harness, AppBottomNavDestination.calendar);
+        expect(harness.calendar.state.tab, CalendarTab.personalized);
+        expect(find.byKey(CalendarKey.personalizedScroll), findsOneWidget);
+        expect(find.byKey(CalendarKey.journalView), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+  for (final source in ['feed', 'push', 'legacy']) {
+    testWidgets(
+      'daily calendar selects retained personalized tab from $source',
+      (tester) async {
+        final notice = _calendarNotice();
+        final harness = await _pump(tester, notices: [notice]);
+        harness.calendar.tabSelected(CalendarTab.journal);
+        harness.calendar.monthChanged(2);
+        final month = harness.calendar.state.month;
+        harness.router.push<void>(Routes.notifications);
+        await _frames(tester);
+
+        if (source == 'feed') {
+          await tester.tap(find.byKey(NotificationKey.turnItem(notice.id)));
+        } else {
+          unawaited(
+            harness.navigation
+                .followPushData(rootNavigatorKey.currentContext!, {
+                  'type': 'daily-calendar',
+                  if (source == 'push') 'notificationId': notice.id,
+                }),
+          );
+        }
+        await _frames(tester);
+
+        _expectRetainedHome(tester, harness, AppBottomNavDestination.calendar);
+        expect(harness.calendar.state.tab, CalendarTab.personalized);
+        expect(harness.calendar.state.month, month);
+        expect(find.byKey(CalendarKey.personalizedScroll), findsOneWidget);
+        expect(find.byKey(CalendarKey.journalView), findsNothing);
+        expect(tester.takeException(), isNull);
+        if (source == 'push') {
+          await _captureCalendarNavigation(tester, 'retained-home-push');
+        }
+      },
+    );
+  }
+
+  testWidgets('daily calendar without retained Home opens personalized route', (
+    tester,
+  ) async {
+    final notice = _calendarNotice();
+    final harness = await _pump(tester, notices: [notice]);
+    harness.router.go(Routes.notifications);
+    await _frames(tester);
+    expect(find.byKey(HomeKey.screen, skipOffstage: false), findsNothing);
+
+    unawaited(
+      harness.navigation.followPushData(rootNavigatorKey.currentContext!, {
+        'type': 'daily-calendar',
+        'notificationId': notice.id,
+      }),
+    );
+    await _frames(tester);
+
+    expect(harness.router.state.uri.path, '/calendar');
+    expect(find.byKey(CalendarKey.personalizedScroll), findsOneWidget);
+    expect(find.byKey(CalendarKey.journalView), findsNothing);
+    expect(tester.takeException(), isNull);
+    await _captureCalendarNavigation(tester, 'direct-push');
+  });
+
   for (final ownedPush in [false, true]) {
     testWidgets('Home action stays put (owned push: $ownedPush)', (
       tester,
@@ -609,6 +703,33 @@ void notificationSynastryNavigationJourneyTests() {
   );
 }
 
+Future<void> _captureCalendarNavigation(
+  WidgetTester tester,
+  String state,
+) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  final context = tester.element(
+    find.byKey(NotificationKey.navigationEvidence),
+  );
+  await tester.runAsync(
+    () => Future.wait([
+      for (final asset in Assets.images.calendar.values)
+        if (asset is AssetGenImage) precacheImage(asset.provider(), context),
+    ]),
+  );
+  await tester.pumpAndSettle();
+  await tester.runAsync(
+    () => captureUiEvidence(
+      tester,
+      NotificationKey.navigationEvidence,
+      screen: 'daily-calendar',
+      state: state,
+      locale: 'en',
+      theme: 'western',
+    ),
+  );
+}
+
 Future<void> _captureSynastryNavigation(
   WidgetTester tester,
   String state,
@@ -636,6 +757,17 @@ Future<void> _captureSynastryNavigation(
     ),
   );
 }
+
+NotificationEntity _calendarNotice() => NotificationResponse.fromJson({
+  'id': 'calendar-notice',
+  'type': 'daily-calendar',
+  'title': 'Your day at a glance',
+  'body': 'Check your supportive and caution periods.',
+  'created_at': DateTime.now().toUtc().toIso8601String(),
+  'data': {
+    'action': {'version': 1, 'type': 'calendar', 'mode': 'western'},
+  },
+}).toEntity();
 
 NotificationEntity _synastryNotice(
   SynastryTurnStatus status, {
@@ -687,6 +819,9 @@ Future<_Harness> _pump(
   WidgetTester tester, {
   List<NotificationEntity>? notices,
   JourneySynastry? synastry,
+  FakeTransitRepository? transitRepository,
+  Future<void> Function(NotificationNavigationService)?
+  beforeInitialDataCompletes,
 }) async {
   await sl.reset();
   tester.view
@@ -725,6 +860,7 @@ Future<_Harness> _pump(
   final dependencies = homeDependenciesFixture(
     journalRepository: journal,
     notificationRepository: notifications,
+    transitRepository: transitRepository,
   );
   sl.registerSingleton<INotificationRepository>(notifications);
   sl.registerSingleton<NotificationNavigationService>(navigation);
@@ -788,6 +924,11 @@ Future<_Harness> _pump(
     ),
   );
   await _frames(tester);
+  if (beforeInitialDataCompletes != null) {
+    expect(find.byKey(HomeKey.content), findsNothing);
+    await beforeInitialDataCompletes(navigation);
+    await _frames(tester);
+  }
   final content = find.byKey(HomeKey.content);
   return _Harness(
     router,

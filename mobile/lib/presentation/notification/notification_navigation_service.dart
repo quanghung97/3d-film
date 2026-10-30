@@ -175,6 +175,7 @@ class NotificationNavigationService {
         case NotificationActionType.synastryLetters:
         case NotificationActionType.paywall:
         case NotificationActionType.home:
+        case NotificationActionType.calendar:
         case NotificationActionType.unknown:
           break;
       }
@@ -192,6 +193,7 @@ class NotificationNavigationService {
     final sessionVersion = _sessionVersion;
     final homeNavigation = _homeNavigation;
     if ((location == Routes.conversationList ||
+            location == Routes.calendarTab ||
             location == Routes.journalTab) &&
         homeNavigation != null &&
         await homeNavigation(
@@ -220,6 +222,7 @@ class NotificationNavigationService {
     }
     if (router.state.uri.path == Routes.notifications &&
         (location == Routes.journalTab ||
+            location == Routes.calendarTab ||
             Routes.isConversationDetailPath(location))) {
       // Notifications is outside the shell; push would add a second ShellRoute
       // page with the same key.

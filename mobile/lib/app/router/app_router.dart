@@ -115,6 +115,7 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.calendarTab,
   Routes.lifeMap,
   Routes.lifeMapHouseDetail,
   Routes.lifeMapPlanetDetail,
@@ -334,6 +335,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   ),
                 );
               },
+            ),
+          ),
+          GoRoute(
+            path: Routes.calendarTab,
+            name: Routes.calendarTab,
+            builder: (context, state) => _homeRoute(
+              authBloc: authBloc,
+              initialIndex: AppBottomNavDestination.calendar.index,
+              user: authBloc.state.user,
             ),
           ),
           GoRoute(

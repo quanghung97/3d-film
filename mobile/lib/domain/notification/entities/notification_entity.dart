@@ -28,6 +28,8 @@ enum NotificationType {
   dashaUpcoming,
   @JsonValue('upcoming-event')
   upcomingEvent,
+  @JsonValue('daily-calendar')
+  dailyCalendar,
   unknown;
 
   /// Decodes a wire `type` value, falling back to [unknown] for anything the
@@ -54,6 +56,7 @@ enum NotificationType {
     NotificationType.careerUpdate => 'career-update',
     NotificationType.dashaUpcoming => 'dasha-upcoming',
     NotificationType.upcomingEvent => 'upcoming-event',
+    NotificationType.dailyCalendar => 'daily-calendar',
     NotificationType.unknown => null,
   };
 }

@@ -126,7 +126,7 @@ class _HomeScreenView extends StatefulWidget {
 
 class _HomeScreenViewState extends State<_HomeScreenView>
     with WidgetsBindingObserver {
-  late final PageController _pageController;
+  PageController? _pageController;
 
   bool _backgrounded = false;
   bool _pinOpen = false;
@@ -181,9 +181,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     }
     WidgetsBinding.instance.addObserver(this);
     _currentDomainNotifier = ValueNotifier(InterpretationDomain.summary);
-    _pageController = PageController(
-      initialPage: context.read<HomePageControllerCubit>().state.page,
-    );
     _setJournalReadAccess(authorized: false);
 
     if (_onJournal) {
@@ -245,6 +242,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         );
         unawaited(router.push<void>(Routes.conversationHistory));
       } else {
+        if (location == Routes.calendarTab) {
+          _calendarView.tabSelected(CalendarTab.personalized);
+          _onNavigationTap(AppBottomNavDestination.calendar.index);
+          return true;
+        }
         _onNavigationTap(AppBottomNavDestination.calendar.index);
         // Finish the page change before the sub-tab listener enters Journal.
         await WidgetsBinding.instance.endOfFrame;
@@ -264,7 +266,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     _unbindNotificationNavigation?.call();
     WidgetsBinding.instance.removeObserver(this);
     _journalKeepalive?.cancel();
-    _pageController.dispose();
+    _pageController?.dispose();
 
     _currentDomainNotifier.dispose();
 
@@ -580,11 +582,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   previous.busyIndex != current.busyIndex,
               listenWhen: (previous, current) => previous.page != current.page,
               listener: (context, state) {
-                if (!_pageController.hasClients ||
-                    _pageController.page?.round() == state.page) {
+                final controller = _pageController;
+                if (controller == null ||
+                    !controller.hasClients ||
+                    controller.page?.round() == state.page) {
                   return;
                 }
-                _pageController.jumpToPage(state.page);
+                controller.jumpToPage(state.page);
               },
               builder: (context, pageState) {
                 final tabBodies = [
@@ -648,7 +652,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   body: PageView(
                     physics: const NeverScrollableScrollPhysics(),
                     key: HomeKey.content,
-                    controller: _pageController,
+                    controller: _pageController ??= PageController(
+                      initialPage: pageState.page,
+                    ),
                     onPageChanged: _onPageChanged,
                     // Home's planet backdrop reaches past its page, up behind the
                     // status bar; pages still fill the screen width, so nothing

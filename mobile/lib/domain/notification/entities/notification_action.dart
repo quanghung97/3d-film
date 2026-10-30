@@ -16,6 +16,8 @@ enum NotificationActionType {
   askPrefill,
   @JsonValue('transit_detail')
   transitDetail,
+  @JsonValue('calendar')
+  calendar,
   unknown,
 }
 

@@ -49,6 +49,7 @@ const _$NotificationActionTypeEnumMap = {
   NotificationActionType.home: 'home',
   NotificationActionType.askPrefill: 'ask_prefill',
   NotificationActionType.transitDetail: 'transit_detail',
+  NotificationActionType.calendar: 'calendar',
   NotificationActionType.unknown: 'unknown',
 };
 

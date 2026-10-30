@@ -3,8 +3,38 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:astara/domain/notification/entities/notification_action.dart';
 import 'package:astara/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
 
 void main() {
+  test('daily calendar feed and push open personalized calendar', () {
+    final notification = NotificationResponse.fromJson({
+      'id': 'calendar-1',
+      'type': 'daily-calendar',
+      'title': 'Your day at a glance',
+      'body': 'Check your calendar.',
+      'created_at': '2026-10-30T02:00:00Z',
+      'data': {
+        'action': {'version': 1, 'type': 'calendar', 'mode': 'western'},
+      },
+    }).toEntity();
+    expect(NotificationRouteMapper.locationFor(notification), '/calendar');
+    expect(
+      NotificationRouteMapper.locationForPushData({'type': 'daily-calendar'}),
+      '/calendar',
+    );
+    expect(
+      NotificationRouteMapper.locationFor(
+        notification.copyWith(
+          action: NotificationAction(
+            version: 2,
+            type: notification.action!.type,
+          ),
+        ),
+      ),
+      isNull,
+    );
+  });
+
   test(
     'routes an answered ask to Letters without opening its conversation',
     () {

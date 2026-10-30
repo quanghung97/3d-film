@@ -44,6 +44,7 @@ class NotificationRouteMapper {
       NotificationActionType.paywall => Routes.paywall,
       NotificationActionType.home => null,
       NotificationActionType.askPrefill => Routes.conversationDraft,
+      NotificationActionType.calendar => Routes.calendarTab,
       NotificationActionType.transitDetail ||
       NotificationActionType.unknown => null,
     };
@@ -90,6 +91,8 @@ class NotificationRouteMapper {
           return Routes.ahaMoment;
         case NotificationType.proUpsell:
           return Routes.paywall;
+        case NotificationType.dailyCalendar:
+          return Routes.calendarTab;
         case NotificationType.vedicTip:
           return null;
         case NotificationType.synastryAnswered:

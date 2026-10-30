@@ -1,8 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/data/notification/models/responses/notification_response.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 void main() {
+  test('decodes the daily calendar type and persisted calendar action', () {
+    final entity = NotificationResponse.fromJson({
+      'id': 'calendar-1',
+      'type': 'daily-calendar',
+      'title': 'Your day at a glance',
+      'body': 'Check today’s supportive and caution periods.',
+      'created_at': '2026-10-30T02:00:00Z',
+      'data': {
+        'date': '2026-10-30',
+        'action': {'version': 1, 'type': 'calendar', 'mode': 'vedic'},
+      },
+    }).toEntity();
+
+    expect(entity.type.wireValue, 'daily-calendar');
+    expect(entity.action?.type.name, 'calendar');
+    expect(entity.action?.mode, AstrologyMode.vedic);
+    expect(entity.data?['date'], '2026-10-30');
+    expect(
+      NotificationType.fromWireValue('daily-calendar').wireValue,
+      'daily-calendar',
+    );
+  });
+
   test('maps the notification wire contract to its domain entity', () {
     final response = NotificationResponse.fromJson({
       'id': 'notif-1',
