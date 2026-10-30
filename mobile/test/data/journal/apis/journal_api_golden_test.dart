@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/apis/journal_api.dart';
-import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
-import 'package:lifelight/data/journal/models/requests/journal_lease_request.dart';
+import 'package:astara/data/journal/apis/journal_api.dart';
+import 'package:astara/data/journal/models/requests/create_journal_entry_request.dart';
+import 'package:astara/data/journal/models/requests/journal_lease_request.dart';
 
 import '../../../support/journal_wire_golden.dart';
 import '../../../support/journal_wire_golden_fixtures.dart';

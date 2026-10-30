@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$RectificationMutationResponse {
 
 /// Mutated session id under `sessionId`.
- String get sessionId;/// Post-mutation status under `status`.
+ String get sessionId;/// Post-mutation state under `status`; unknown state-machine values fail.
  RectificationStatus get status;
 /// Create a copy of RectificationMutationResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -223,7 +223,7 @@ class _RectificationMutationResponse implements RectificationMutationResponse {
 
 /// Mutated session id under `sessionId`.
 @override final  String sessionId;
-/// Post-mutation status under `status`.
+/// Post-mutation state under `status`; unknown state-machine values fail.
 @override final  RectificationStatus status;
 
 /// Create a copy of RectificationMutationResponse

@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 class SettingsCard extends StatelessWidget {
-  const SettingsCard({required this.children, this.group, super.key});
+  const SettingsCard({
+    required this.children,
+    this.group,
+    this.groupKey,
+    super.key,
+  });
 
   final String? group;
+
+  /// Key for the group title, supplied by the owning feature for tests.
+  final Key? groupKey;
   final List<Widget> children;
 
   @override
@@ -20,33 +27,17 @@ class SettingsCard extends StatelessWidget {
         if (hasGroup) ...[
           Text(
             group!,
-            style: context.textTheme.body.text5.bold.copyWith(
-              color: context.appColors.text.base.whiteSecondary,
+            key: groupKey,
+            style: context.textTheme.body.text5Intrinsic128.semibold.copyWith(
+              color: context.appColors.text.base.white,
             ),
           ),
           10.verticalSpace,
         ],
 
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(1.r),
-          decoration: BoxDecoration(
-            gradient: AppGradients.subtleCardBorder,
-            borderRadius: BorderRadius.circular(2.r),
-          ),
-          child: Container(
-            // Figma:
-            // outer frame padding = 12
-            // gradient border = 1
-            // inner padding = 11
-            padding: EdgeInsets.all(11.r),
-            decoration: BoxDecoration(
-              gradient: context.appColors.bg.gradient,
-              borderRadius: BorderRadius.circular(1.r),
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: children),
-          ),
-        ),
+        // Figma `1799:12701` (Variant2): rows sit directly on the page, with
+        // no card frame, fill or row dividers.
+        ...children,
       ],
     );
   }

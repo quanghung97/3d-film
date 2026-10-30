@@ -1,7 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/data/location/location_adapter.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:astara/data/location/location_adapter.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
 
 /// Production adapter translating geolocator values into domain coordinates.
 @LazySingleton(as: LocationPlatformAdapter)

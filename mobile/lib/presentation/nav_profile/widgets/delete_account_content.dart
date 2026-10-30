@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 
 class DeleteAccountContent extends StatelessWidget {
   const DeleteAccountContent({required this.onDeleteConfirmed, super.key});
@@ -13,48 +14,88 @@ class DeleteAccountContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final defaultColor = context.appColors.text.base.white;
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Column(
-        mainAxisAlignment: .center,
-        children: [
-          100.verticalSpace,
-          Text(
-            l10n.deleteAccountConfirmTitle,
-            style: context.textTheme.body.text1.semibold.copyWith(
-              color: defaultColor,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final artworkScale = constraints.maxWidth / 712;
+        return Column(
+          key: NavProfileKey.deleteAccountDialog,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The title stays above the artwork divider; only the body scrolls.
+            SizedBox(
+              height: 252 * artworkScale,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(32, 104 * artworkScale, 32, 12),
+                child: Center(
+                  child: SizedBox(
+                    key: NavProfileKey.deleteAccountTitleViewport,
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: constraints.maxWidth - 64,
+                        child: Text(
+                          l10n.deleteAccountConfirmTitle,
+                          key: NavProfileKey.deleteAccountDialogTitle,
+                          style: context.textTheme.body.text2.semibold.copyWith(
+                            color: defaultColor,
+                          ),
+                          textAlign: .center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            textAlign: .center,
-          ),
-          12.verticalSpace,
-          Text(
-            l10n.deleteAccountConfirmDescription,
-            style: context.textTheme.body.text4.copyWith(color: defaultColor),
-            textAlign: .center,
-          ),
-          12.verticalSpace,
-          _CheckListItem.journalData(),
-          8.verticalSpace,
-          _CheckListItem.askHistory(),
-          8.verticalSpace,
-          _CheckListItem.subscriptions(),
-          24.verticalSpace,
-          AppButton(
-            label: l10n.deleteAccountPermanently,
-            onPressed: onDeleteConfirmed,
-          ),
-          8.verticalSpace,
-          AppButton(
-            label: l10n.commonCancel,
-            variant: AppButtonVariant.link,
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 20, 32, 60),
+                child: SingleChildScrollView(
+                  key: NavProfileKey.deleteAccountBodyScroll,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.deleteAccountConfirmDescription,
+                        key: NavProfileKey.deleteAccountDescription,
+                        style: context.textTheme.body.text4Intrinsic.copyWith(
+                          color: defaultColor,
+                        ),
+                        textAlign: .center,
+                      ),
+                      const SizedBox(height: 12),
+                      _CheckListItem.journalData(l10n),
+                      const SizedBox(height: 8),
+                      _CheckListItem.askHistory(l10n),
+                      const SizedBox(height: 8),
+                      _CheckListItem.subscriptions(l10n),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        buttonKey: NavProfileKey.deleteAccountConfirm,
+                        label: l10n.deleteAccountPermanently,
+                        wrapLabel: true,
+                        onPressed: onDeleteConfirmed,
+                      ),
+                      const SizedBox(height: 4),
+                      AppButton(
+                        buttonKey: NavProfileKey.deleteAccountCancel,
+                        label: l10n.commonCancel,
+                        wrapLabel: true,
+                        variant: AppButtonVariant.link,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -64,17 +105,16 @@ class _CheckListItem extends StatelessWidget {
 
   final String text;
 
-  factory _CheckListItem.journalData() {
-    return _CheckListItem(text: l10n.deleteAccountJournalData);
-  }
+  // The copy is passed in by the caller, which has a BuildContext, rather
+  // than read from a context-free global.
+  factory _CheckListItem.journalData(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountJournalData);
 
-  factory _CheckListItem.askHistory() {
-    return _CheckListItem(text: l10n.deleteAccountAskHistory);
-  }
+  factory _CheckListItem.askHistory(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountAskHistory);
 
-  factory _CheckListItem.subscriptions() {
-    return _CheckListItem(text: l10n.deleteAccountSubscriptionData);
-  }
+  factory _CheckListItem.subscriptions(AppLocalizations l10n) =>
+      _CheckListItem(text: l10n.deleteAccountSubscriptionData);
 
   @override
   Widget build(BuildContext context) {
@@ -84,10 +124,12 @@ class _CheckListItem extends StatelessWidget {
         children: [
           Assets.icons.iconCheck.svg(height: 10.r, width: 10.r),
           8.horizontalSpace,
-          Text(
-            text,
-            style: context.textTheme.body.text5.copyWith(
-              color: context.appColors.text.base.white,
+          Expanded(
+            child: Text(
+              text,
+              style: context.textTheme.body.text5.copyWith(
+                color: context.appColors.text.base.white,
+              ),
             ),
           ),
         ],

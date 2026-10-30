@@ -9,4 +9,6 @@ import type { PartnerGender } from '../../vedic/interfaces';
 export interface UpdateBirthTimeInput {
   birthTime: string; // HH:MM:SS — the newly rectified time
   gender: PartnerGender;
+  /** Preserve the user's selected chart system during re-generation. */
+  mode: 'vedic' | 'western';
 }

@@ -1,5 +1,5 @@
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/shared/utils/date_time_formatters.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/shared/utils/date_time_formatters.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AppUtils {
@@ -45,5 +45,26 @@ class AppUtils {
     }
 
     return duration.toHHMMSS;
+  }
+
+  static ({String visible, String? blurred}) splitFromStrongBlockOfMarkdown(
+    String markdown, {
+    required int occurrence,
+  }) {
+    // Match một paragraph chỉ chứa **bold text**.
+    final regex = RegExp(r'^[ \t]*\*\*[^\r\n]+\*\*[ \t]*$', multiLine: true);
+
+    final matches = regex.allMatches(markdown).toList();
+
+    if (matches.length < occurrence) {
+      return (visible: markdown, blurred: null);
+    }
+
+    final splitIndex = matches[occurrence - 1].end;
+
+    return (
+      visible: markdown.substring(0, splitIndex).trimRight(),
+      blurred: markdown.substring(splitIndex).trimLeft(),
+    );
   }
 }

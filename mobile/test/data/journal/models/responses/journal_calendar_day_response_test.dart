@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/models/responses/journal_calendar_day_response.dart';
+import 'package:astara/data/journal/models/responses/journal_calendar_day_response.dart';
 
 import '../../../../support/journal_wire_golden.dart';
 

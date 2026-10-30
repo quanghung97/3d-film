@@ -5,20 +5,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
+import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
+
+import 'support/synastry_auth_bloc.dart';
 
 /// The reason F-06 and F-07 share one bloc: the envelope opens the reading and
 /// starts its narrative stream, then *replaces* itself with F-07. A per-route
@@ -32,7 +37,9 @@ void main() {
 
       // F-06: open the envelope.
       await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
-      await tester.pumpAndSettle();
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
 
       // F-07 replaced it, and the envelope is gone rather than stacked behind.
       expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
@@ -66,7 +73,9 @@ void main() {
     await _pumpFlow(tester, repository);
 
     await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
-    await tester.pumpAndSettle();
+    for (var frame = 0; frame < 12; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(repository.streamCancelled, isFalse);
 
     // Back out of the reading flow: the shell goes with it, and so must the
@@ -100,8 +109,13 @@ Future<void> _pumpFlow(
         builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
       ),
       ShellRoute(
-        builder: (_, _, child) => BlocProvider<SynastryReadingFlowBloc>(
-          create: (_) => SynastryReadingFlowBloc(repository),
+        builder: (_, _, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
+            BlocProvider<SynastryReadingFlowBloc>(
+              create: (_) => SynastryReadingFlowBloc(repository),
+            ),
+          ],
           child: child,
         ),
         routes: [
@@ -117,8 +131,11 @@ Future<void> _pumpFlow(
           ),
           GoRoute(
             path: Routes.synastryReading,
-            builder: (context, state) => SynastryReadingScreen(
-              turn: (state.extra! as SynastryReadingArgs).turn,
+            builder: (context, state) => BlocProvider(
+              create: (_) => SynastryReadingTabCubit(),
+              child: SynastryReadingScreen(
+                turn: (state.extra! as SynastryReadingArgs).turn,
+              ),
             ),
           ),
         ],
@@ -138,6 +155,20 @@ Future<void> _pumpFlow(
         routerConfig: router,
       ),
     ),
+  );
+  await tester.pumpAndSettle();
+  final context = tester.element(find.byKey(SynastryKey.sealedScreen));
+  await tester.runAsync(
+    () => Future.wait([
+      precacheImage(
+        Assets.images.ornamentalDialogBackground.provider(),
+        context,
+      ),
+      precacheImage(
+        Assets.images.synastry.imageSynastryEnvelopeFlap.provider(),
+        context,
+      ),
+    ]),
   );
   await tester.pumpAndSettle();
 }

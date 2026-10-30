@@ -5,6 +5,7 @@ import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { UsersService } from '@/modules/users/services/users.service';
+import { appConfigFactory } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
@@ -44,12 +45,14 @@ function buildEm(
 function buildService(
   em: unknown,
   entitlement = { isPremium: jest.fn().mockResolvedValue(false) },
+  config = appConfigFactory({ get: () => undefined }),
 ) {
   return Test.createTestingModule({
     providers: [
       UsersService,
       { provide: EntityManager, useValue: em },
       { provide: ENTITLEMENT_READER, useValue: entitlement },
+      { provide: 'APP_CONFIG', useValue: config },
       ...mockPinoLoggers('UsersService'),
     ],
   })
@@ -93,6 +96,21 @@ describe('UsersService.getAppConfig', () => {
       feature_flags: {},
     });
   });
+
+  it('advertises configured bootstrap values in the existing public response shape', async () => {
+    const { em } = buildEm();
+    const values = { DEFAULT_LANGUAGE: 'vi', MIN_APP_VERSION: '2.3.0' };
+    const config = appConfigFactory({ get: (key) => values[key] });
+    const service = await buildService(em, undefined, config);
+
+    expect(service.getAppConfig()).toEqual({
+      default_language: 'vi',
+      min_app_version: '2.3.0',
+      feature_flags: {},
+    });
+    expect(em.findOne).not.toHaveBeenCalled();
+    expect(em.find).not.toHaveBeenCalled();
+  });
 });
 
 describe('UsersService.getMe', () => {
@@ -100,16 +118,19 @@ describe('UsersService.getMe', () => {
     const user = {
       id: USER_ID,
       language: 'vi',
+      timezone: 'America/New_York',
       email: 'linh@example.com',
       name: 'Nguyen Van A',
       nameSource: 'onboarding',
       avatarUrl: null,
+      conversationMode: 'western',
       accessMode: 'journal',
       gender: 'male',
       sexualOrientation: 'heterosexuality',
       onboardingCompleted: true,
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
+      journalPinHash: 'hashed-pin',
     };
     const birthData = {
       ownerUserId: USER_ID,
@@ -157,13 +178,14 @@ describe('UsersService.getMe', () => {
       is_new_user: false,
       has_completed_onboarding: true,
       language: 'vi',
+      timezone: 'America/New_York',
       email: 'linh@example.com',
       name: 'Nguyen Van A',
       name_source: 'onboarding',
       avatar_url: null,
+      mode: 'western',
       access_mode: 'journal',
       gender: 'male',
-      sexual_orientation: 'heterosexuality',
       birth_date: '1990-01-01',
       birth_city: 'Hanoi',
       birth_timezone: 'Asia/Ho_Chi_Minh',
@@ -180,6 +202,7 @@ describe('UsersService.getMe', () => {
       last_submitted_checkpoint: 'readingLength',
       next_required_checkpoint: null,
       is_pro: true,
+      has_journal_pin: true,
     });
 
     expect(entitlement.isPremium).toHaveBeenCalledWith(USER_ID);
@@ -231,20 +254,22 @@ describe('UsersService.getMe', () => {
       fields: [
         'id',
         'language',
+        'timezone',
         'email',
         'name',
         'nameSource',
         'avatarUrl',
+        'conversationMode',
         'accessMode',
         'gender',
-        'sexualOrientation',
         'onboardingCompleted',
         'preferredInterpretationStyle',
         'preferredInterpretationLength',
         // REQ-JOUR-003 consent flag, not a secret: the Profile toggle needs it
-        // to render its own state after a reinstall. The PIN hash below stays
-        // excluded — that is what this spec actually guards.
+        // to render its own state after a reinstall. The hash is read only to
+        // project the safe has_journal_pin boolean below.
         'journalAiOptin',
+        'journalPinHash',
       ],
     });
     expect(birthDataOptions).toEqual({
@@ -257,7 +282,7 @@ describe('UsersService.getMe', () => {
         'longitude',
       ],
     });
-    expect(userOptions.fields).not.toContain('journalPinHash');
+    expect(userOptions.fields).toContain('journalPinHash');
     expect(birthDataOptions.fields).not.toContain('chartResult');
   });
 
@@ -267,6 +292,7 @@ describe('UsersService.getMe', () => {
     const user = {
       id: USER_ID,
       language: 'en',
+      conversationMode: 'western',
       onboardingCompleted: true,
       journalAiOptin: true,
     };
@@ -278,6 +304,44 @@ describe('UsersService.getMe', () => {
     const snapshot = await service.getCanonicalSnapshot(USER_ID);
 
     expect(snapshot.journal_ai_optin).toBe(true);
+    expect(snapshot.has_journal_pin).toBe(false);
+  });
+
+  it('keeps actual birth hour and minute null when a provisional midnight chart exists', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      accessMode: 'journal',
+      onboardingCompleted: true,
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      birthTime: undefined,
+      timeVerified: false,
+      customerId: 'provisional-customer',
+      chartId: 'provisional-chart',
+      chartResult: { mode: 'western', birthInfo: { time: '00:00:00' } },
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) =>
+        entity === User
+          ? user
+          : entity === BirthData
+            ? birthData
+            : entity === UserOnboarding
+              ? { birthTimeKnown: false }
+              : null,
+    });
+    const service = await buildService(em);
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      access_mode: 'journal',
+      birth_time_knowledge: 'unknown',
+      birth_hour: null,
+      birth_minute: null,
+    });
   });
 
   it('returns empty optional collections and null birth fields before onboarding', async () => {
@@ -356,7 +420,7 @@ describe('UsersService.getMe', () => {
       id: USER_ID,
       language: 'en',
       name: 'Alice',
-      gender: 'female',
+      gender: null,
       sexualOrientation: null,
       onboardingCompleted: false,
     };
@@ -560,7 +624,7 @@ describe('UsersService.getMe', () => {
         language: 'en',
         onboardingCompleted: false,
         gender: 'female',
-        sexualOrientation: 'heterosexual',
+        sexualOrientation: null,
         preferredInterpretationStyle: 'beginner_friendly',
         preferredInterpretationLength: 'brief',
       };
@@ -583,11 +647,12 @@ describe('UsersService.getMe', () => {
     },
   );
 
-  it('returns null next checkpoint after completion', async () => {
+  it('returns null next checkpoint after completion with null orientation', async () => {
     const user = {
       id: USER_ID,
       language: 'en',
       onboardingCompleted: true,
+      sexualOrientation: null,
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
     };
@@ -710,6 +775,159 @@ describe('UsersService.getMe', () => {
   });
 });
 
+describe('UsersService.updateTimezone', () => {
+  function fixture(timezone = 'UTC', deletionState = 'active') {
+    const persisted = {
+      id: USER_ID,
+      language: 'en',
+      timezone,
+      deletionState,
+      name: 'Original profile',
+      onboardingCompleted: false,
+      journalPinHash: 'secret-pin',
+    };
+    // nativeUpdate deliberately leaves the managed copy stale, as MikroORM does.
+    const managed = { ...persisted };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Tokyo',
+    };
+    const settings = { time: '07:00', enabled: true };
+    const { em } = buildEm();
+    em.findOne.mockImplementation(async (entity, where, options) => {
+      if (entity === BirthData) return birthData;
+      if (entity !== User || where.id !== USER_ID) return null;
+      if (
+        where.deletionState &&
+        where.deletionState !== persisted.deletionState
+      ) {
+        return null;
+      }
+      if (options?.refresh) Object.assign(managed, persisted);
+      return managed;
+    });
+    em.nativeUpdate = jest.fn(async (_entity, where, data) => {
+      if (
+        where.id !== USER_ID ||
+        where.deletionState !== persisted.deletionState
+      ) {
+        return 0;
+      }
+      // Simulate a concurrent profile write before the timezone-only UPDATE.
+      persisted.name = 'Concurrent profile';
+      Object.assign(persisted, data);
+      return 1;
+    });
+    return { em, persisted, managed, birthData, settings };
+  }
+
+  it('writes only the authenticated active user timezone and reads a fresh safe snapshot', async () => {
+    const { em, persisted, managed, birthData, settings } = fixture();
+    const originalBirth = { ...birthData };
+    const originalSettings = { ...settings };
+    const service = await buildService(em);
+
+    const result = await service.updateTimezone(USER_ID, {
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
+
+    expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(em.nativeUpdate).toHaveBeenCalledWith(
+      User,
+      { id: USER_ID, deletionState: 'active' },
+      {
+        timezone: 'Asia/Ho_Chi_Minh',
+        updatedAt: expect.any(Date),
+        notificationNextPlanAt: expect.any(Date),
+        notificationPlanVersion: expect.objectContaining({
+          sql: 'notification_plan_version + 1',
+        }),
+        notificationPlanLeaseToken: null,
+        notificationPlanLeaseUntil: null,
+        notificationPlanStartedAt: null,
+      },
+    );
+    expect(persisted.timezone).toBe('Asia/Ho_Chi_Minh');
+    expect(result).toMatchObject({
+      user_id: USER_ID,
+      timezone: 'Asia/Ho_Chi_Minh',
+      birth_timezone: 'Asia/Tokyo',
+      name: 'Concurrent profile',
+      next_required_checkpoint: 'profile',
+    });
+    expect(managed.timezone).toBe(result.timezone);
+    expect(result).not.toHaveProperty('journalPinHash');
+    expect(result).not.toHaveProperty('journal_pin_hash');
+    expect(birthData).toEqual(originalBirth);
+    expect(settings).toEqual(originalSettings);
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('skips writes when the persisted timezone already matches', async () => {
+    const { em } = fixture('Asia/Ho_Chi_Minh');
+    const service = await buildService(em);
+
+    await expect(
+      service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+    ).resolves.toMatchObject({ timezone: 'Asia/Ho_Chi_Minh' });
+
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('keeps GET read-only while separating device and birth timezones', async () => {
+    const { em } = fixture('America/New_York');
+    const service = await buildService(em);
+
+    await expect(service.getMe(USER_ID)).resolves.toMatchObject({
+      timezone: 'America/New_York',
+      birth_timezone: 'Asia/Tokyo',
+    });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it.each(['deletion_pending', 'purging'])(
+    'rejects a %s account without writing',
+    async (state) => {
+      const { em } = fixture('UTC', state);
+      const service = await buildService(em);
+
+      await expect(
+        service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+      ).rejects.toMatchObject({ status: 401 });
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a missing user without writing', async () => {
+    const { em } = fixture();
+    const service = await buildService(em);
+
+    await expect(
+      service.updateTimezone('missing-user', { timezone: 'UTC' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects an account that becomes inactive before the scoped update', async () => {
+    const { em, persisted } = fixture();
+    em.nativeUpdate.mockImplementation(async () => {
+      persisted.deletionState = 'deletion_pending';
+      return 0;
+    });
+    const service = await buildService(em);
+
+    await expect(
+      service.updateTimezone(USER_ID, { timezone: 'Asia/Ho_Chi_Minh' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(persisted.timezone).toBe('UTC');
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+});
+
 describe('UsersService.updateInterpretationPreferences', () => {
   it('updates reading_voice and reading_depth in place', async () => {
     const user: Record<string, unknown> = {
@@ -736,6 +954,54 @@ describe('UsersService.updateInterpretationPreferences', () => {
     expect(result.reading_voice).toBe('poetic_storyteller');
     expect(result.reading_length).toBe('deep');
     expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('updates the astrology mode and returns it in the user snapshot', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      conversationMode: 'western',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(true),
+    });
+
+    const result = await service.updateInterpretationPreferences(USER_ID, {
+      mode: 'vedic',
+    });
+
+    expect(user.conversationMode).toBe('vedic');
+    expect(result.mode).toBe('vedic');
+    expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('rejects Vedic mode for a Free user', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      conversationMode: 'western',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(false),
+    });
+
+    await expect(
+      service.updateInterpretationPreferences(USER_ID, { mode: 'vedic' }),
+    ).rejects.toMatchObject({ code: 'PREMIUM_REQUIRED', status: 403 });
+    expect(user.conversationMode).toBe('western');
+    expect(em.flush).not.toHaveBeenCalled();
   });
 
   it('leaves a field untouched when omitted from the request', async () => {
@@ -793,5 +1059,158 @@ describe('UsersService.updateInterpretationPreferences', () => {
         reading_voice: 'warm_friend',
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+});
+
+describe('UsersService.updateLanguage', () => {
+  function fixture(language = 'en', deletionState = 'active') {
+    const persisted = {
+      id: USER_ID,
+      language,
+      timezone: 'UTC',
+      deletionState,
+      name: 'Original profile',
+      onboardingCompleted: false,
+      journalPinHash: 'secret-pin',
+    };
+    // nativeUpdate deliberately leaves the managed copy stale, as MikroORM does.
+    const managed = { ...persisted };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Tokyo',
+    };
+    const settings = { time: '07:00', enabled: true };
+    const { em } = buildEm();
+    em.findOne.mockImplementation(async (entity, where, options) => {
+      if (entity === BirthData) return birthData;
+      if (entity !== User || where.id !== USER_ID) return null;
+      if (
+        where.deletionState &&
+        where.deletionState !== persisted.deletionState
+      ) {
+        return null;
+      }
+      if (options?.refresh) Object.assign(managed, persisted);
+      return managed;
+    });
+    em.nativeUpdate = jest.fn(async (_entity, where, data) => {
+      if (
+        where.id !== USER_ID ||
+        where.deletionState !== persisted.deletionState
+      ) {
+        return 0;
+      }
+      // Simulate a concurrent profile write before the language-only UPDATE.
+      persisted.name = 'Concurrent profile';
+      Object.assign(persisted, data);
+      return 1;
+    });
+    return { em, persisted, managed, birthData, settings };
+  }
+
+  it('writes only the authenticated active user language and reads a fresh safe snapshot', async () => {
+    const { em, persisted, managed, birthData, settings } = fixture();
+    const originalBirth = { ...birthData };
+    const originalSettings = { ...settings };
+    const service = await buildService(em);
+
+    const result = await service.updateLanguage(USER_ID, {
+      language: 'fr',
+    });
+
+    expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(em.nativeUpdate).toHaveBeenCalledWith(
+      User,
+      { id: USER_ID, deletionState: 'active' },
+      {
+        language: 'fr',
+        updatedAt: expect.any(Date),
+        notificationNextPlanAt: expect.any(Date),
+        notificationPlanVersion: expect.objectContaining({
+          sql: 'notification_plan_version + 1',
+        }),
+        notificationPlanLeaseToken: null,
+        notificationPlanLeaseUntil: null,
+        notificationPlanStartedAt: null,
+      },
+    );
+    expect(persisted.language).toBe('fr');
+    expect(result).toMatchObject({
+      user_id: USER_ID,
+      language: 'fr',
+      birth_timezone: 'Asia/Tokyo',
+      name: 'Concurrent profile',
+      next_required_checkpoint: 'profile',
+    });
+    expect(managed.language).toBe(result.language);
+    expect(result).not.toHaveProperty('journalPinHash');
+    expect(result).not.toHaveProperty('journal_pin_hash');
+    expect(birthData).toEqual(originalBirth);
+    expect(settings).toEqual(originalSettings);
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('skips writes when the persisted language already matches', async () => {
+    const { em } = fixture('fr');
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage(USER_ID, { language: 'fr' }),
+    ).resolves.toMatchObject({ language: 'fr' });
+
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it('keeps GET read-only while preserving the birth timezone', async () => {
+    const { em } = fixture('es');
+    const service = await buildService(em);
+
+    await expect(service.getMe(USER_ID)).resolves.toMatchObject({
+      language: 'es',
+      birth_timezone: 'Asia/Tokyo',
+    });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(em.flush).not.toHaveBeenCalled();
+  });
+
+  it.each(['deletion_pending', 'purging'])(
+    'rejects a %s account without writing',
+    async (state) => {
+      const { em } = fixture('en', state);
+      const service = await buildService(em);
+
+      await expect(
+        service.updateLanguage(USER_ID, { language: 'fr' }),
+      ).rejects.toMatchObject({ status: 401 });
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+      expect(em.flush).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a missing user without writing', async () => {
+    const { em } = fixture();
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage('missing-user', { language: 'en' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(em.nativeUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects an account that becomes inactive before the scoped update', async () => {
+    const { em, persisted } = fixture();
+    em.nativeUpdate.mockImplementation(async () => {
+      persisted.deletionState = 'deletion_pending';
+      return 0;
+    });
+    const service = await buildService(em);
+
+    await expect(
+      service.updateLanguage(USER_ID, { language: 'fr' }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(persisted.language).toBe('en');
+    expect(em.flush).not.toHaveBeenCalled();
   });
 });

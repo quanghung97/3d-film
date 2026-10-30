@@ -4,14 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/current_subscription/current_subscription_screen.dart';
-import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/current_subscription/current_subscription_screen.dart';
+import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 void main() {
   late Size originalSize;
@@ -204,7 +205,11 @@ Future<void> _pumpScreen(
   bool waitForProducts = true,
 }) async {
   final iap = _FakeIapService(productsFuture: productsFuture);
-  final bloc = PaywallBloc(iap, _StubPaymentRepository(snapshot));
+  final bloc = PaywallBloc(
+    iap,
+    _StubPaymentRepository(snapshot),
+    const NoopAnalyticsService(),
+  );
   addTearDown(bloc.close);
   addTearDown(iap.dispose);
 

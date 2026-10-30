@@ -21,10 +21,8 @@ import {
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators/current-user.decorator';
-import {
-  AccountDeletionService,
-  type DeletionAcceptedResponse,
-} from '@/modules/account-deletion/services/account-deletion.service';
+import { AccountDeletionService } from '@/modules/account-deletion/services/account-deletion.service';
+import type { DeletionAcceptedResponse } from '@/modules/account-deletion/interfaces';
 import { UsersService } from '../services/users.service';
 import { UpdateInterpretationPreferencesDto } from '../dto';
 import type { CanonicalUserSnapshot } from '../interfaces';
@@ -51,13 +49,22 @@ export class UsersController {
   @Delete('me')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Permanently delete the signed-in account',
+    summary:
+      'Delete the signed-in account using the configured recovery policy',
     description:
-      'Irreversible. When this returns the account is already unusable: every ' +
-      'session is revoked, the account cannot be restored by signing in again, ' +
-      'and application data (journal, conversations, birth data, synastry) is ' +
-      'permanently erased in the same transaction before success is returned. ' +
-      'A failed purge rolls back deletion; signing in after success creates a new account.\n\n' +
+      'Every accepted deletion revokes all sessions. By default, application data ' +
+      'is retained for 30 days, until scheduledDeletionAt. Other positive grace-period ' +
+      'values use that many seconds, except exactly 15: this value performs permanent ' +
+      'erasure in the request transaction without a recovery window, scheduler or queue. ' +
+      'Immediate deletion returns 200 only after erasure and residue certification; ' +
+      'it omits scheduledDeletionAt. Retrying a pending deferred request in this mode ' +
+      'erases it immediately instead of replaying its old deadline. Unfinished non-pending ' +
+      'requests return 503 rather than reporting completed erasure. ' +
+      'If ACCOUNT_PURGE_ENABLED is false it returns 503 ' +
+      'without deactivating the account. Any erasure failure rolls back the transaction. ' +
+      'For deferred deletion, signing in before the deadline requires explicit ' +
+      'reactivation consent; confirmation cancels deletion. Otherwise the account ' +
+      'remains inactive until the scheduler and worker permanently erase its data.\n\n' +
       'Deleting does NOT cancel an active App Store / Google Play subscription ' +
       '— the store owns that billing relationship and the user must cancel it ' +
       'there. Quota consumption survives within its current window, so ' +
@@ -82,6 +89,11 @@ export class UsersController {
     description: 'Idempotency-Key supplied but shorter than 22 characters',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 503,
+    description:
+      'Immediate deletion requested while ACCOUNT_PURGE_ENABLED is false',
+  })
   deleteAccount(
     @CurrentUserId() userId: string,
     @Headers('idempotency-key') idempotencyKey?: string,
@@ -116,8 +128,7 @@ export class UsersController {
   @Patch('me/interpretation-preferences')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Update reading_voice/reading_depth (partial — omitted fields are untouched)',
+    summary: 'Update astrology mode and reading preferences (partial)',
   })
   @ApiResponse({ status: 200, description: 'updated user profile' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })

@@ -351,7 +351,7 @@ as String,
 /// @nodoc
 mixin _$NotificationListState {
 
- AppBlocStatus get status; List<NotificationEntity> get notifications; int get page; bool get hasNextPage; bool get isLoadingMore; ApiException? get error;
+ AppBlocStatus get status; List<NotificationEntity> get notifications; int get page; bool get hasNextPage; bool get isLoadingMore; AppFailure? get error;
 /// Create a copy of NotificationListState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -387,7 +387,7 @@ abstract mixin class $NotificationListStateCopyWith<$Res>  {
   factory $NotificationListStateCopyWith(NotificationListState value, $Res Function(NotificationListState) _then) = _$NotificationListStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<NotificationEntity> notifications, int page, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<NotificationEntity> notifications, int page, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -412,7 +412,7 @@ as List<NotificationEntity>,page: null == page ? _self.page : page // ignore: ca
 as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -497,7 +497,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationListState() when $default != null:
 return $default(_that.status,_that.notifications,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -518,7 +518,7 @@ return $default(_that.status,_that.notifications,_that.page,_that.hasNextPage,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationListState():
 return $default(_that.status,_that.notifications,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -538,7 +538,7 @@ return $default(_that.status,_that.notifications,_that.page,_that.hasNextPage,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<NotificationEntity> notifications,  int page,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationListState() when $default != null:
 return $default(_that.status,_that.notifications,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -567,7 +567,7 @@ class _NotificationListState implements NotificationListState {
 @override@JsonKey() final  int page;
 @override@JsonKey() final  bool hasNextPage;
 @override@JsonKey() final  bool isLoadingMore;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of NotificationListState
 /// with the given fields replaced by the non-null parameter values.
@@ -601,7 +601,7 @@ abstract mixin class _$NotificationListStateCopyWith<$Res> implements $Notificat
   factory _$NotificationListStateCopyWith(_NotificationListState value, $Res Function(_NotificationListState) _then) = __$NotificationListStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<NotificationEntity> notifications, int page, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<NotificationEntity> notifications, int page, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -626,7 +626,7 @@ as List<NotificationEntity>,page: null == page ? _self.page : page // ignore: ca
 as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

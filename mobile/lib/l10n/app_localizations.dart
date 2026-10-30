@@ -5,8 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_tr.dart';
 import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,14 +110,36 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
     Locale('vi'),
+    Locale('zh'),
   ];
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic wisdom, personally yours'**
+  String get splashTagline;
 
   /// Application title shown by the platform
   ///
   /// In en, this message translates to:
-  /// **'Lifelight'**
+  /// **'Astara'**
   String get appTitle;
 
   /// Home screen title
@@ -128,11 +166,197 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
+  /// Home transit message when the feed contains no event or aspect rows
+  ///
+  /// In en, this message translates to:
+  /// **'No transits to show right now. Try loading again later.'**
+  String get homeTransitEmpty;
+
+  /// Home transit message when the feed request fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load the transit overview. Please try again.'**
+  String get homeTransitLoadFailed;
+
+  /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
+  ///
+  /// In en, this message translates to:
+  /// **'No major transits in the next 3 months.'**
+  String get homeUpcomingTransitsEmpty;
+
+  /// Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your upcoming transits. Please try again.'**
+  String get homeUpcomingTransitsLoadFailed;
+
   /// Ribbon heading above the Home transit list
   ///
   /// In en, this message translates to:
   /// **'Transit overview'**
   String get homeTransitOverviewTitle;
+
+  /// Accessibility label for the Home transit orbit; swiping up or down moves between transits
+  ///
+  /// In en, this message translates to:
+  /// **'Transit timeline'**
+  String get homeTransitOrbitLabel;
+
+  /// Date label shown for an ongoing transit in the Home orbit
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeTransitOrbitToday;
+
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get homeTransitOrbitTimingPast;
+
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get homeTransitOrbitTimingOngoing;
+
+  /// Badge beside the date or upper-item title on the transit orbit when its entity timing is future
+  ///
+  /// In en, this message translates to:
+  /// **'Future'**
+  String get homeTransitOrbitTimingFuture;
+
+  /// Underlined link under the focused transit on the Home orbit that opens its detail
+  ///
+  /// In en, this message translates to:
+  /// **'View detail'**
+  String get homeTransitOrbitViewDetail;
+
+  /// Underlined link under the focused transit on the Home orbit that starts a question about it
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this transit'**
+  String get homeTransitOrbitAsk;
+
+  /// Home transit detail house label
+  ///
+  /// In en, this message translates to:
+  /// **'House {house}'**
+  String homeTransitHouseLabel(int house);
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'ENTRY'**
+  String get homeTransitMilestoneEntry;
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'EXACT'**
+  String get homeTransitMilestoneExact;
+
+  /// Home transit detail milestone label
+  ///
+  /// In en, this message translates to:
+  /// **'EXIT'**
+  String get homeTransitMilestoneExit;
+
+  /// Home transit detail structured chart connection: Header
+  ///
+  /// In en, this message translates to:
+  /// **'Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Astrology chart}}'**
+  String homeTransitChartHeader(String mode);
+
+  /// Home transit detail structured chart connection: Fact
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} in {sign}, linked to house {house} through {source, select, aspect {an aspect} ingress {an event} event {an event} other {{source}}}.'**
+  String homeTransitChartFact(
+    String planet,
+    String sign,
+    int house,
+    String source,
+  );
+
+  /// Home transit detail structured chart connection: Tier
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Period}}} other {{tier, select, maha {Period} antar {Sub-period} praty {Minor period} other {Period}}}}'**
+  String homeTransitChartTier(String mode, String tier);
+
+  /// Home transit detail structured chart connection: Period
+  ///
+  /// In en, this message translates to:
+  /// **'{tier}: {lord}'**
+  String homeTransitChartPeriod(String tier, String lord);
+
+  /// Home transit detail structured chart connection: GovernedHouses
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {governs house {houses}} other {governs houses {houses}}}'**
+  String homeTransitChartGovernedHouses(int count, String houses);
+
+  /// Home transit detail structured chart connection: NatalHouse
+  ///
+  /// In en, this message translates to:
+  /// **'natal placement: house {house}'**
+  String homeTransitChartNatalHouse(int house);
+
+  /// Home transit detail structured chart connection: Match
+  ///
+  /// In en, this message translates to:
+  /// **'{relation, select, direct {Direct} indirect {Indirect} other {Chart}} link through {lord} ({tier}) as {planet} moves through {sign}, house {house}.'**
+  String homeTransitChartMatch(
+    String relation,
+    String lord,
+    String tier,
+    String planet,
+    String sign,
+    int house,
+  );
+
+  /// Home transit detail structured chart connection: HouseTheme
+  ///
+  /// In en, this message translates to:
+  /// **'House {house}: {theme}'**
+  String homeTransitChartHouseTheme(int house, String theme);
+
+  /// Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get homeTransitOrbitDetailPeriod;
+
+  /// Heading above the astrological note below the description in a Home transit's detail screen
+  ///
+  /// In en, this message translates to:
+  /// **'Why this matters to you'**
+  String get homeTransitOrbitDetailAstroNoteTitle;
+
+  /// Copies the selected text to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 day} other{In {count} days}}'**
+  String homeTransitOrbitActiveIn(int count);
+
+  /// Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)
+  ///
+  /// In en, this message translates to:
+  /// **'Active at {time}'**
+  String homeTransitOrbitActiveAt(String time);
+
+  /// Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest'**
+  String get homeTransitOrbitDetailAskPriest;
 
   /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
   ///
@@ -772,61 +996,61 @@ abstract class AppLocalizations {
   /// **'Just ended'**
   String get homeTransitTimingEnded;
 
-  /// Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} conjunct {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (conjunction-style)'**
   String homeTransitAspectWesternConjunction(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 60-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} sextile {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (sextile-style)'**
   String homeTransitAspectWesternSextile(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 90-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} square {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (square-style)'**
   String homeTransitAspectWesternSquare(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 120-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} trine {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (trine-style)'**
   String homeTransitAspectWesternTrine(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for a 180-degree equivalent
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} opposite {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (opposition-style)'**
   String homeTransitAspectWesternOpposition(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one
+  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} quincunx {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link (quincunx-style)'**
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected);
 
-  /// Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row
+  /// Neutral headline for a Parashara Drishti link without a known display type. Preserve Drishti provenance and casting-to-receiving direction; do not imply a measured Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} aspects {aspected}'**
+  /// **'{aspecting} → {aspected}: Drishti link'**
   String homeTransitAspectWesternUnknown(String aspecting, String aspected);
 
-  /// Western-mode second line of a Home aspect card: the two signs involved
+  /// Casting-to-receiving sign positions for a Parashara Drishti link. Preserve the directional arrow; this is not a measured longitude-based Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'{aspectingSign} ↔ {aspectedSign}'**
+  /// **'{aspectingSign} → {aspectedSign}'**
   String homeTransitAspectWesternSubtitle(
     String aspectingSign,
     String aspectedSign,
   );
 
-  /// Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect
+  /// Peak time of the Parashara Drishti link supplied by the engine, not the exact time of a measured longitude-based Western aspect.
   ///
   /// In en, this message translates to:
-  /// **'Peak at {time}'**
+  /// **'Drishti peak: {time}'**
   String homeTransitAspectWesternPeak(String time);
 
   /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
@@ -933,6 +1157,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A body'**
   String get astrologyPlanetUnknown;
+
+  /// Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Mesha'**
+  String get vedicZodiacSignMesha;
+
+  /// Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Vrishabha'**
+  String get vedicZodiacSignVrishabha;
+
+  /// Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Mithuna'**
+  String get vedicZodiacSignMithuna;
+
+  /// Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Karka'**
+  String get vedicZodiacSignKarka;
+
+  /// Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Simha'**
+  String get vedicZodiacSignSimha;
+
+  /// Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Kanya'**
+  String get vedicZodiacSignKanya;
+
+  /// Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Tula'**
+  String get vedicZodiacSignTula;
+
+  /// Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Vrishchika'**
+  String get vedicZodiacSignVrishchika;
+
+  /// Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Dhanu'**
+  String get vedicZodiacSignDhanu;
+
+  /// Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Makara'**
+  String get vedicZodiacSignMakara;
+
+  /// Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbha'**
+  String get vedicZodiacSignKumbha;
+
+  /// Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Meena'**
+  String get vedicZodiacSignMeena;
+
+  /// Stand-in for a Vedic Rashi name this build does not recognise
+  ///
+  /// In en, this message translates to:
+  /// **'their Rashi'**
+  String get vedicZodiacSignUnknown;
+
+  /// Vedic/Jyotish name of the Purva Bhadrapada Nakshatra
+  ///
+  /// In en, this message translates to:
+  /// **'Purva Bhadrapada'**
+  String get purvaBhadrapadaNakshatra;
 
   /// Name of the zodiac sign Aries
   ///
@@ -1114,167 +1422,385 @@ abstract class AppLocalizations {
   /// **'Life Map'**
   String get lifeMap;
 
-  /// Curved ribbon title on the Home Life Map house glossary
-  ///
-  /// In en, this message translates to:
-  /// **'Chart detail'**
-  String get lifeMapTableTitle;
-
   /// Ordinal label for each of the twelve houses in the chart glossary
   ///
   /// In en, this message translates to:
   /// **'House {number}'**
   String lifeMapHouseNumber(int number);
 
-  /// No description provided for @lifeMapHouseName1.
+  /// No description provided for @chartLifeCyclesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ascendant (Lagna)'**
-  String get lifeMapHouseName1;
+  /// **'Life cycles'**
+  String get chartLifeCyclesTitle;
 
-  /// No description provided for @lifeMapHouseThemes1.
+  /// Cycle vocabulary follows the chart calculation mode, not the app language.
   ///
   /// In en, this message translates to:
-  /// **'Identity • Appearance • Life Path'**
-  String get lifeMapHouseThemes1;
+  /// **'{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}'**
+  String chartCycleLevel(String mode, String tier);
 
-  /// No description provided for @lifeMapHouseName2.
+  /// No description provided for @chartCyclesUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Wealth House'**
-  String get lifeMapHouseName2;
+  /// **'No life cycle data is available yet.'**
+  String get chartCyclesUnavailable;
 
-  /// No description provided for @lifeMapHouseThemes2.
+  /// No description provided for @chartCycleLevelUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Money • Family • Speech'**
-  String get lifeMapHouseThemes2;
+  /// **'No data is available for this cycle level.'**
+  String get chartCycleLevelUnavailable;
 
-  /// No description provided for @lifeMapHouseName3.
+  /// No description provided for @chartCycleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Communication House'**
-  String get lifeMapHouseName3;
+  /// **'{planet} {level}'**
+  String chartCycleTitle(String planet, String level);
 
-  /// No description provided for @lifeMapHouseThemes3.
+  /// Calendar duration for the selected cycle; omit zero units.
   ///
   /// In en, this message translates to:
-  /// **'Siblings • Skills • Communication'**
-  String get lifeMapHouseThemes3;
+  /// **'{duration} remaining'**
+  String chartCycleRemainingDuration(String duration);
 
-  /// No description provided for @lifeMapHouseName4.
+  /// Calendar duration for the selected cycle; omit zero units.
   ///
   /// In en, this message translates to:
-  /// **'Home House'**
-  String get lifeMapHouseName4;
+  /// **'Starts in {duration}'**
+  String chartCycleStartsInDuration(String duration);
 
-  /// No description provided for @lifeMapHouseThemes4.
+  /// No description provided for @chartCycleYears.
   ///
   /// In en, this message translates to:
-  /// **'Home • Mother • Inner Peace'**
-  String get lifeMapHouseThemes4;
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String chartCycleYears(int count);
 
-  /// No description provided for @lifeMapHouseName5.
+  /// No description provided for @chartCycleMonths.
   ///
   /// In en, this message translates to:
-  /// **'Creativity House'**
-  String get lifeMapHouseName5;
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String chartCycleMonths(int count);
 
-  /// No description provided for @lifeMapHouseThemes5.
+  /// No description provided for @chartCycleDays.
   ///
   /// In en, this message translates to:
-  /// **'Love • Children • Creativity'**
-  String get lifeMapHouseThemes5;
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String chartCycleDays(int count);
 
-  /// No description provided for @lifeMapHouseName6.
+  /// Life-cycle card action and editable chat draft copy.
   ///
   /// In en, this message translates to:
-  /// **'Service House'**
-  String get lifeMapHouseName6;
+  /// **'Ask The Priest'**
+  String get chartCycleAskPriest;
 
-  /// No description provided for @lifeMapHouseThemes6.
+  /// Life-cycle card action and editable chat draft copy.
   ///
   /// In en, this message translates to:
-  /// **'Health • Work • Daily Routine'**
-  String get lifeMapHouseThemes6;
+  /// **'Ask about this life cycle and receive guidance from The Priest.'**
+  String get chartCycleAskPriestDescription;
 
-  /// No description provided for @lifeMapHouseName7.
+  /// Astrology-mode vocabulary used in the question sent from the life-cycle card.
   ///
   /// In en, this message translates to:
-  /// **'Partnership House'**
-  String get lifeMapHouseName7;
+  /// **'{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}'**
+  String chartCycleQuestionLevel(String mode, String tier);
 
-  /// No description provided for @lifeMapHouseThemes7.
+  /// Localized planet and life-cycle level phrase used in an automatically sent question.
   ///
   /// In en, this message translates to:
-  /// **'Marriage • Business • Partnerships'**
-  String get lifeMapHouseThemes7;
+  /// **'{mode, select, vedic {{planet} {level}} other {{planet} {level}}}'**
+  String chartCycleQuestionPeriodName(String mode, String planet, String level);
 
-  /// No description provided for @lifeMapHouseName8.
+  /// Question automatically sent when asking The Priest about a major life-cycle period.
   ///
   /// In en, this message translates to:
-  /// **'Transformation House'**
-  String get lifeMapHouseName8;
+  /// **'How does {period} from {dateRange} affect me?'**
+  String chartCycleQuestionMajor(String period, String dateRange);
 
-  /// No description provided for @lifeMapHouseThemes8.
+  /// Question automatically sent when asking The Priest about a sub-period within its major period.
   ///
   /// In en, this message translates to:
-  /// **'Secrets • Rebirth • Shared Wealth'**
-  String get lifeMapHouseThemes8;
+  /// **'How does {period} from {dateRange} in {majorPeriod} affect me?'**
+  String chartCycleQuestionSub(
+    String period,
+    String dateRange,
+    String majorPeriod,
+  );
 
-  /// No description provided for @lifeMapHouseName9.
+  /// Question automatically sent when asking The Priest about a minor period within its sub-period and major period.
   ///
   /// In en, this message translates to:
-  /// **'Fortune House'**
-  String get lifeMapHouseName9;
+  /// **'How does {period} from {dateRange} in {subPeriod}, in {majorPeriod} affect me?'**
+  String chartCycleQuestionMinor(
+    String period,
+    String dateRange,
+    String subPeriod,
+    String majorPeriod,
+  );
 
-  /// No description provided for @lifeMapHouseThemes9.
+  /// No description provided for @chartCycleRemainingDays.
   ///
   /// In en, this message translates to:
-  /// **'Dharma • Travel • Spirituality'**
-  String get lifeMapHouseThemes9;
+  /// **'{count, plural, =1{1 day remaining} other{{count} days remaining}}'**
+  String chartCycleRemainingDays(int count);
 
-  /// No description provided for @lifeMapHouseName10.
+  /// No description provided for @chartCycleStartsInDays.
   ///
   /// In en, this message translates to:
-  /// **'Career House'**
-  String get lifeMapHouseName10;
+  /// **'{count, plural, =1{Starts in 1 day} other{Starts in {count} days}}'**
+  String chartCycleStartsInDays(int count);
 
-  /// No description provided for @lifeMapHouseThemes10.
+  /// No description provided for @chartCycleEnded.
   ///
   /// In en, this message translates to:
-  /// **'Career • Status • Reputation'**
-  String get lifeMapHouseThemes10;
+  /// **'Ended'**
+  String get chartCycleEnded;
 
-  /// No description provided for @lifeMapHouseName11.
+  /// No description provided for @chartCycleElapsedPercent.
   ///
   /// In en, this message translates to:
-  /// **'Gains House'**
-  String get lifeMapHouseName11;
+  /// **'Elapsed {percent}%'**
+  String chartCycleElapsedPercent(int percent);
 
-  /// No description provided for @lifeMapHouseThemes11.
+  /// No description provided for @chartCycleRemainingPercent.
   ///
   /// In en, this message translates to:
-  /// **'Friends • Goals • Success'**
-  String get lifeMapHouseThemes11;
+  /// **'Remaining {percent}%'**
+  String chartCycleRemainingPercent(int percent);
 
-  /// No description provided for @lifeMapHouseName12.
+  /// No description provided for @chartLifeMapHousesTab.
   ///
   /// In en, this message translates to:
-  /// **'Liberation House'**
-  String get lifeMapHouseName12;
+  /// **'12 houses'**
+  String get chartLifeMapHousesTab;
 
-  /// No description provided for @lifeMapHouseThemes12.
+  /// No description provided for @chartLifeMapPlanetsTab.
   ///
   /// In en, this message translates to:
-  /// **'Solitude • Spiritual Growth • Letting Go'**
-  String get lifeMapHouseThemes12;
+  /// **'9 planets'**
+  String get chartLifeMapPlanetsTab;
 
-  /// Accessibility label of the chart-house bottom sheet close control
+  /// No description provided for @chartLifeMapPlanetPosition.
   ///
   /// In en, this message translates to:
-  /// **'Close'**
-  String get lifeMapTableClose;
+  /// **'{sign}  {degree} · {house}'**
+  String chartLifeMapPlanetPosition(String sign, String degree, String house);
+
+  /// No description provided for @chartLifeMapNakshatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Nakshatra: {name} (Pada {pada})'**
+  String chartLifeMapNakshatra(String name, String pada);
+
+  /// No description provided for @chartLifeMapLunarMansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar mansion: {name} (Quarter {quarter})'**
+  String chartLifeMapLunarMansion(String name, String quarter);
+
+  /// No description provided for @chartLifeMapPlanetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No planetary placements are available yet.'**
+  String get chartLifeMapPlanetsEmpty;
+
+  /// No description provided for @lifeMapChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chart details are available yet.'**
+  String get lifeMapChartEmpty;
+
+  /// No description provided for @lifeMapChartFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your chart details.'**
+  String get lifeMapChartFailure;
+
+  /// Fallback shown when a chart house has no title or meaning.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get lifeMapChartValueUnavailable;
+
+  /// Basic-info catalog load error; natal chart facts remain available.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this explanation. Please try again.'**
+  String get lifeMapBasicInfoFailure;
+
+  /// Uppercase introduction for the selected house
+  ///
+  /// In en, this message translates to:
+  /// **'{house, select, 1 {YOUR FIRST HOUSE} 2 {YOUR SECOND HOUSE} 3 {YOUR THIRD HOUSE} 4 {YOUR FOURTH HOUSE} 5 {YOUR FIFTH HOUSE} 6 {YOUR SIXTH HOUSE} 7 {YOUR SEVENTH HOUSE} 8 {YOUR EIGHTH HOUSE} 9 {YOUR NINTH HOUSE} 10 {YOUR TENTH HOUSE} 11 {YOUR ELEVENTH HOUSE} 12 {YOUR TWELFTH HOUSE} other {YOUR HOUSE}}'**
+  String houseDetailEyebrow(String house);
+
+  /// No description provided for @houseDetailZodiacLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiac sign'**
+  String get houseDetailZodiacLabel;
+
+  /// No description provided for @houseDetailPlanets.
+  ///
+  /// In en, this message translates to:
+  /// **'Planets in this house'**
+  String get houseDetailPlanets;
+
+  /// Consultation card for the selected house; house is its localized title, including the unknown-house fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about {house} in your chart and receive guidance from the Priest'**
+  String houseDetailAskPriestDescription(String house);
+
+  /// Localized overview themes for each selected house, not a chart calculation or personalized interpretation.
+  ///
+  /// In en, this message translates to:
+  /// **'{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}'**
+  String houseDetailKeywords(String house);
+
+  /// Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {house} in {sign}, {occupancy, select, populated {with the planets {planets}} empty {with no resident planets} other {with planetary data unavailable}}, highlighting in my birth chart?'**
+  String houseDetailAskPriestQuestion(
+    String house,
+    String sign,
+    String occupancy,
+    String planets,
+  );
+
+  /// No description provided for @houseDetailPlanetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no planets in this house.'**
+  String get houseDetailPlanetsEmpty;
+
+  /// No description provided for @houseDetailPlanetsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Planet data for this house is not available yet.'**
+  String get houseDetailPlanetsUnavailable;
+
+  /// No description provided for @houseDetailUnknownHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'House details'**
+  String get houseDetailUnknownHouse;
+
+  /// No description provided for @houseDetailDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get houseDetailDirect;
+
+  /// No description provided for @houseDetailRetrograde.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrograde'**
+  String get houseDetailRetrograde;
+
+  /// Mock house theme until house-detail narrative API is available
+  ///
+  /// In en, this message translates to:
+  /// **'{house, select, 1 {Identity and how\nyou meet the world} 2 {Values and the resources you build} 3 {Communication and everyday connections} 4 {Roots and your inner home} 5 {Creativity and what brings you joy} 6 {Daily rhythms and caring for yourself} 7 {Partnerships and meaningful connection} 8 {Transformation and what lies beneath} 9 {Beliefs and expanding your horizons} 10 {Direction and your place in the world} 11 {Community and hopes for the future} 12 {Inner life and letting go} other {A closer look at your birth chart}}'**
+  String houseDetailSubtitle(String house);
+
+  /// Mock overview, not a server-provided interpretation
+  ///
+  /// In en, this message translates to:
+  /// **'{house, select, 1 {The first house explores identity, presence and the way you begin. It invites you to notice how you express yourself and approach new experiences.} 2 {The second house concerns personal resources, values and a sense of security. It offers a way to reflect on what you build, keep and consider worthwhile.} 3 {The third house relates to learning, communication and nearby connections. It draws attention to how you exchange ideas and find your voice in daily life.} 4 {The fourth house concerns home, roots and emotional foundations. It invites reflection on belonging and the private space in which you feel supported.} 5 {The fifth house explores creativity, affection and enjoyment. It offers a lens on how you express yourself, play and connect with what feels meaningful.} 6 {The sixth house concerns daily routines, work and care. It invites you to notice how small habits support your wellbeing and responsibilities.} 7 {The seventh house explores close partnerships and cooperation. It draws attention to how you meet others, make agreements and balance different needs.} 8 {The eighth house concerns deep change, shared resources and what is hidden. It offers a space to reflect on trust, intimacy and the ways you grow through transition.} 9 {The ninth house explores beliefs, higher learning and broader horizons. It invites you to consider how experience shapes your outlook and sense of meaning.} 10 {The tenth house concerns direction, responsibility and public life. It offers a lens on what you contribute and the path you choose to develop over time.} 11 {The eleventh house explores friendships, community and shared aspirations. It invites reflection on the people and hopes that connect you to a wider world.} 12 {The twelfth house concerns solitude, inner life and letting go. It offers a quiet space to reflect on rest, unfinished feelings and patterns beneath awareness.} other {—}}'**
+  String houseDetailMockMeaning(String house);
+
+  /// Mock sign overview using actual chart sign, pending narrative API
+  ///
+  /// In en, this message translates to:
+  /// **'{sign, select, aries {This sign brings themes of initiative, courage and direct expression. In this house, it invites reflection on how you begin and act on what matters.} taurus {This sign brings themes of steadiness, patience and tangible values. In this house, it invites reflection on what helps you feel grounded.} gemini {This sign brings themes of curiosity, exchange and adaptability. In this house, it invites reflection on the ideas and conversations you explore.} cancer {This sign brings themes of care, belonging and emotional memory. In this house, it invites reflection on how you create safety and connection.} leo {This sign brings themes of creativity, warmth and self-expression. In this house, it invites reflection on what you share with confidence and heart.} virgo {This sign brings themes of discernment, practical care and improvement. In this house, it invites reflection on the details and habits that support you.} libra {This sign brings themes of balance, cooperation and fairness. In this house, it invites reflection on how you make room for different perspectives.} scorpio {This sign brings themes of depth, trust and transformation. In this house, it invites reflection on what you are ready to understand more honestly.} sagittarius {This sign brings themes of exploration, belief and a wider perspective. In this house, it invites reflection on what helps you grow beyond familiar limits.} capricorn {This sign brings themes of responsibility, structure and patient growth. In this house, it invites reflection on how you build lasting foundations without losing touch with your needs.} aquarius {This sign brings themes of independence, community and fresh perspectives. In this house, it invites reflection on how your individuality connects with a larger whole.} pisces {This sign brings themes of imagination, sensitivity and compassion. In this house, it invites reflection on how you listen to subtle feelings while keeping healthy boundaries.} other {—}}'**
+  String houseDetailMockZodiacMeaning(String sign);
+
+  /// General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet, select, sun {Vitality • Identity • Purpose} moon {Emotions • Instinct • Nurture} mercury {Mind • Communication • Learning} venus {Harmony • Love • Values} mars {Drive • Courage • Action} jupiter {Growth • Wisdom • Abundance} saturn {Discipline • Structure • Responsibility} rahu {Desire • Ambition • New paths} ketu {Release • Insight • Past lessons} uranus {Change • Originality • Awakening} neptune {Imagination • Intuition • Dreams} pluto {Transformation • Power • Rebirth} other {Your personal birth chart}}'**
+  String planetDetailKeywords(String planet);
+
+  /// Heading of the card holding the basic-info API description of the selected planet.
+  ///
+  /// In en, this message translates to:
+  /// **'About {planet}'**
+  String planetDetailAbout(String planet);
+
+  /// Heading of the card listing the selected planet's chart facts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your placement'**
+  String get planetDetailPlacements;
+
+  /// No description provided for @planetDetailSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Zodiac sign'**
+  String get planetDetailSign;
+
+  /// No description provided for @planetDetailDegree.
+  ///
+  /// In en, this message translates to:
+  /// **'Degree'**
+  String get planetDetailDegree;
+
+  /// No description provided for @planetDetailHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get planetDetailHouse;
+
+  /// No description provided for @planetDetailNakshatra.
+  ///
+  /// In en, this message translates to:
+  /// **'Nakshatra'**
+  String get planetDetailNakshatra;
+
+  /// No description provided for @planetDetailPada.
+  ///
+  /// In en, this message translates to:
+  /// **'Pada'**
+  String get planetDetailPada;
+
+  /// No description provided for @planetDetailLunarMansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar mansion'**
+  String get planetDetailLunarMansion;
+
+  /// No description provided for @planetDetailQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get planetDetailQuarter;
+
+  /// Label for the provider-authored planet status shown verbatim in Life Map planet detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get planetDetailStatus;
+
+  /// Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.
+  ///
+  /// In en, this message translates to:
+  /// **'How is {planet} in {sign} in {house}, at {mansion}, {quarter}, influencing my birth chart?'**
+  String planetDetailAskPriestQuestion(
+    String planet,
+    String sign,
+    String house,
+    String mansion,
+    String quarter,
+  );
+
+  /// Consultation card for the selected Life Map planet; planet is its localized name.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore how {planet}’s placement influences your chart and receive guidance from the Priest'**
+  String planetDetailAskPriestDescription(String planet);
 
   /// Overview tab of the Life Map
   ///
@@ -1294,17 +1820,263 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get bottomNavAsk;
 
-  /// Bottom navigation Journal label
+  /// Bottom navigation Calendar label
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get bottomNavCalendar;
+
+  /// Calendar tab top-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// Calendar tab top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic counsel inbox'**
+  String get calendarSubtitle;
+
+  /// Calendar sub-tab with the reader's lucky and unlucky hours
+  ///
+  /// In en, this message translates to:
+  /// **'Personalized Calendar'**
+  String get calendarTabPersonalized;
+
+  /// Calendar sub-tab holding the PIN-locked journal
   ///
   /// In en, this message translates to:
   /// **'Journal'**
-  String get bottomNavJournal;
+  String get calendarTabJournal;
 
-  /// Bottom navigation Synastry label
+  /// Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge
+  ///
+  /// In en, this message translates to:
+  /// **'Very lucky hour'**
+  String get calendarWindowVeryLucky;
+
+  /// Accessible label and Ask Priest quote for the Suitable Muhurta badge
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky hour'**
+  String get calendarWindowLucky;
+
+  /// Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral hour'**
+  String get calendarWindowNeutral;
+
+  /// Accessible label and Ask Priest quote for the Caution Muhurta badge
+  ///
+  /// In en, this message translates to:
+  /// **'Caution hour'**
+  String get calendarWindowCaution;
+
+  /// Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote
+  ///
+  /// In en, this message translates to:
+  /// **'Less suitable hour'**
+  String get calendarWindowBadLuck;
+
+  /// Button under the Personalized Calendar that asks The Priest about the shown day
+  ///
+  /// In en, this message translates to:
+  /// **'Ask The Priest'**
+  String get calendarAskPriest;
+
+  /// Helper text below the Personalized Calendar's ornate Priest action
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your Personalized Calendar and receive guidance from the Priest'**
+  String get calendarAskPriestCaption;
+
+  /// No description provided for @calendarStatusSupportive.
+  ///
+  /// In en, this message translates to:
+  /// **'Supportive'**
+  String get calendarStatusSupportive;
+
+  /// No description provided for @calendarStatusNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get calendarStatusNeutral;
+
+  /// No description provided for @calendarStatusCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get calendarStatusCaution;
+
+  /// Inline monthly overview error; purpose-specific hours remain independently available
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this month\'s daily guidance. Please try again.'**
+  String get calendarMonthLoadFailed;
+
+  /// Muhurta purpose chip on the Personalized Calendar: hours for signing a contract
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get calendarPurposeContract;
+
+  /// Muhurta purpose chip: hours for starting construction
+  ///
+  /// In en, this message translates to:
+  /// **'Construction'**
+  String get calendarPurposeConstruction;
+
+  /// Muhurta purpose chip: hours for business dealings
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get calendarPurposeBusiness;
+
+  /// Muhurta purpose chip: hours for property matters
+  ///
+  /// In en, this message translates to:
+  /// **'Property'**
+  String get calendarPurposeProperty;
+
+  /// Muhurta purpose chip: hours for weddings
+  ///
+  /// In en, this message translates to:
+  /// **'Weddings'**
+  String get calendarPurposeWeddings;
+
+  /// Muhurta purpose chip: hours for a grand opening
+  ///
+  /// In en, this message translates to:
+  /// **'Grand opening'**
+  String get calendarPurposeGrandOpening;
+
+  /// Muhurta purpose chip: hours for a long journey
+  ///
+  /// In en, this message translates to:
+  /// **'Long travel'**
+  String get calendarPurposeLongTravel;
+
+  /// Muhurta purpose chip: hours for legal proceedings
+  ///
+  /// In en, this message translates to:
+  /// **'Litigation'**
+  String get calendarPurposeLitigation;
+
+  /// Muhurta purpose chip: hours for medical treatment
+  ///
+  /// In en, this message translates to:
+  /// **'Medical treatment'**
+  String get calendarPurposeMedicalTreatment;
+
+  /// Muhurta purpose chip: hours for study
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get calendarPurposeStudy;
+
+  /// Muhurta purpose chip: hours for financial matters
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get calendarPurposeFinance;
+
+  /// Muhurta purpose chip: hours for other activities
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get calendarPurposeOther;
+
+  /// Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your hours for this day. Please try again.'**
+  String get calendarMuhurtaLoadFailed;
+
+  /// Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location so we can work out your hours where you are.'**
+  String get calendarMuhurtaNoLocation;
+
+  /// Shown when the Personalized Calendar has no hours for the chosen day and purpose
+  ///
+  /// In en, this message translates to:
+  /// **'No hours to show for this day.'**
+  String get calendarMuhurtaEmpty;
+
+  /// Button under the journal entries that opens a new entry
+  ///
+  /// In en, this message translates to:
+  /// **'Write your journal'**
+  String get journalWriteCta;
+
+  /// Bottom navigation Cycles label
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles'**
+  String get bottomNavChart;
+
+  /// Cycles page title
+  ///
+  /// In en, this message translates to:
+  /// **'Life Cycles'**
+  String get chartTitle;
+
+  /// Chart tab top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Your Life Chart'**
+  String get chartSubtitle;
+
+  /// Line above the Rectification card for a reader who already has a Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'For more accurate insights, update your birth time!'**
+  String get chartRectificationHint;
+
+  /// Line above the Rectification card for a reader without a Life Map yet
+  ///
+  /// In en, this message translates to:
+  /// **'Update your birth time to see Life Map and Life Aspects'**
+  String get chartRectificationRequiredHint;
+
+  /// Title of the Chart tab card that opens Synastry
   ///
   /// In en, this message translates to:
   /// **'Synastry'**
-  String get bottomNavSynastry;
+  String get chartSynastryTitle;
+
+  /// Subtitle of the Chart tab card that opens Synastry
+  ///
+  /// In en, this message translates to:
+  /// **'Couple chart'**
+  String get chartSynastrySubtitle;
+
+  /// Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Exploring themes of energy and well-being in your chart} career {Exploring your strengths and career direction} finance {Exploring how you relate to money and resources} love {Exploring emotional themes and relationships in your chart} spiritual {Exploring themes of meaning and inner growth} other {Exploring the overall picture in your birth chart}}'**
+  String chartReadingWaitingFocus(String domain);
+
+  /// Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Connecting chart patterns with your everyday balance} career {Connecting chart patterns with opportunities to grow at work} finance {Connecting chart patterns with your financial priorities} love {Connecting chart patterns with how you build relationships} spiritual {Connecting chart patterns with your path of self-discovery} other {Bringing together the main themes in your chart}}'**
+  String chartReadingWaitingConnections(String domain);
+
+  /// Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain, select, health {Gathering perspectives on caring for your well-being} career {Gathering perspectives for your career journey} finance {Gathering perspectives on managing your resources} love {Gathering perspectives on connection and understanding} spiritual {Gathering perspectives for your inner journey} other {Gathering perspectives for your personal reading}}'**
+  String chartReadingWaitingPreparing(String domain);
+
+  /// Heading above the Chart tab's per-domain readings
+  ///
+  /// In en, this message translates to:
+  /// **'Life Aspects'**
+  String get chartLifeAspectsTitle;
 
   /// Bottom navigation Profile label
   ///
@@ -1408,7 +2180,7 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get onboardingNext;
 
-  /// Final slide's CTA, continues to Login
+  /// Final carousel slide CTA, continues to the onboarding profile
   ///
   /// In en, this message translates to:
   /// **'Get Started'**
@@ -1423,7 +2195,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.'**
+  /// **'The Priest delivers ancient insights in an approachable voice. You don\'t need to know about astrology or Vedic to fully understand the messages.'**
   String get onboardingSlide1Description;
 
   /// Onboarding carousel slide 2 title
@@ -1435,20 +2207,56 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 2 description
   ///
   /// In en, this message translates to:
-  /// **'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.'**
+  /// **'Be aware of cosmic movement and strategize your life, career and love life'**
   String get onboardingSlide2Description;
 
   /// Onboarding carousel slide 3 title
   ///
   /// In en, this message translates to:
-  /// **'Personalized Letters'**
+  /// **'Sacred Letters'**
   String get onboardingSlide3Title;
 
   /// Onboarding carousel slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Receive personalized readings from The Priest about love, career, and life purpose.'**
+  /// **'Answers tailored to your questions and your favorite tone.'**
   String get onboardingSlide3Description;
+
+  /// Onboarding carousel birth-time discovery slide title
+  ///
+  /// In en, this message translates to:
+  /// **'Find Your True Birth Time'**
+  String get onboardingSlide4Title;
+
+  /// Onboarding carousel birth-time discovery slide description
+  ///
+  /// In en, this message translates to:
+  /// **'\"Why doesn\'t astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.'**
+  String get onboardingSlide4Description;
+
+  /// Onboarding carousel relationship compatibility slide title
+  ///
+  /// In en, this message translates to:
+  /// **'See How Your Fate Aligns'**
+  String get onboardingSlide5Title;
+
+  /// Onboarding carousel relationship compatibility slide description
+  ///
+  /// In en, this message translates to:
+  /// **'Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.'**
+  String get onboardingSlide5Description;
+
+  /// Onboarding carousel favorable daily timing slide title
+  ///
+  /// In en, this message translates to:
+  /// **'Time It With the Stars'**
+  String get onboardingSlide6Title;
+
+  /// Onboarding carousel favorable daily timing slide description
+  ///
+  /// In en, this message translates to:
+  /// **'Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.'**
+  String get onboardingSlide6Description;
 
   /// No description provided for @onboardingAstrologyAlignment.
   ///
@@ -1510,59 +2318,17 @@ abstract class AppLocalizations {
   /// **'Prefer not to say'**
   String get onboardingGenderPreferNotToSay;
 
-  /// No description provided for @onboardingSexualOrientation.
-  ///
-  /// In en, this message translates to:
-  /// **'Sexual Orientation *'**
-  String get onboardingSexualOrientation;
-
-  /// No description provided for @onboardingOrientationHeterosexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Heterosexuality'**
-  String get onboardingOrientationHeterosexuality;
-
-  /// No description provided for @onboardingOrientationHomosexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Homosexuality'**
-  String get onboardingOrientationHomosexuality;
-
-  /// No description provided for @onboardingOrientationBisexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Bisexuality'**
-  String get onboardingOrientationBisexuality;
-
-  /// No description provided for @onboardingOrientationQueer.
-  ///
-  /// In en, this message translates to:
-  /// **'Queer'**
-  String get onboardingOrientationQueer;
-
-  /// No description provided for @onboardingOrientationOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get onboardingOrientationOther;
-
-  /// No description provided for @onboardingOrientationAsexuality.
-  ///
-  /// In en, this message translates to:
-  /// **'Asexuality'**
-  String get onboardingOrientationAsexuality;
-
-  /// No description provided for @onboardingOrientationPreferNotToSay.
-  ///
-  /// In en, this message translates to:
-  /// **'Prefer not to say'**
-  String get onboardingOrientationPreferNotToSay;
-
   /// No description provided for @onboardingContinue.
   ///
   /// In en, this message translates to:
   /// **'Continue'**
   String get onboardingContinue;
+
+  /// Primary action on the final onboarding carousel slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your birth chart'**
+  String get onboardingCreateBirthChart;
 
   /// No description provided for @onboardingCompleteFailed.
   ///
@@ -1585,7 +2351,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
+  /// **'Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
   String get onboardingConsentDescription;
 
   /// No description provided for @onboardingConsentAcknowledgement.
@@ -1629,6 +2395,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your First Glimpse'**
   String get ahaMomentTitle;
+
+  /// No description provided for @ahaMomentQuestionPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Q:'**
+  String get ahaMomentQuestionPrefix;
+
+  /// Shown when onboarding returns no chart signatures, including unknown birth time.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first insights aren’t available yet. You can continue and explore Astara.'**
+  String get ahaMomentEmpty;
 
   /// No description provided for @ahaMomentCardTitle.
   ///
@@ -1723,7 +2501,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.'**
+  /// **'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.'**
   String get onboardingBirthTimeUnknownDescription;
 
   /// No description provided for @onboardingBirthTimePickerTitle.
@@ -1927,13 +2705,13 @@ abstract class AppLocalizations {
   /// Paid practical coach reading-length option title
   ///
   /// In en, this message translates to:
-  /// **'Practical Coach'**
+  /// **'In-Depth Reading'**
   String get onboardingReadingLengthPracticalCoachTitle;
 
   /// Paid practical coach reading-length option description
   ///
   /// In en, this message translates to:
-  /// **'Action-oriented & direct'**
+  /// **'More detail and nuance'**
   String get onboardingReadingLengthPracticalCoachDescription;
 
   /// No description provided for @onboardingTimePickerHour.
@@ -2278,6 +3056,12 @@ abstract class AppLocalizations {
   /// **'Subscribe'**
   String get paywallCta;
 
+  /// Annual plan savings compared with twelve monthly renewals, using current Store prices.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String paywallAnnualSavings(String amount);
+
   /// Restore purchases button
   ///
   /// In en, this message translates to:
@@ -2428,11 +3212,11 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get apiErrorAuthSessionExpired;
 
-  /// Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)
+  /// No description provided for @apiErrorAuthSessionUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This account is no longer available. Please sign in again.'**
-  String get apiErrorAuthAccountUnavailable;
+  /// **'Your session is no longer available. Please sign in again.'**
+  String get apiErrorAuthSessionUnavailable;
 
   /// No description provided for @apiErrorAuthProviderAlreadyLinked.
   ///
@@ -2854,30 +3638,6 @@ abstract class AppLocalizations {
   /// **'That sign-in took too long to confirm. Sign in again to reset your PIN.'**
   String get journalReauthExpiredError;
 
-  /// G-10 top-bar title
-  ///
-  /// In en, this message translates to:
-  /// **'Journal'**
-  String get journalListTitle;
-
-  /// G-10 top-bar subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Your private reflections'**
-  String get journalListSubtitle;
-
-  /// G-10/G-13 segmented tab label for the entry list view
-  ///
-  /// In en, this message translates to:
-  /// **'Chronicle List'**
-  String get journalTabChronicleList;
-
-  /// G-10/G-13 segmented tab label for the calendar view
-  ///
-  /// In en, this message translates to:
-  /// **'Time Wheel'**
-  String get journalTabTimeWheel;
-
   /// G-11/G-12 empty-state title
   ///
   /// In en, this message translates to:
@@ -3112,6 +3872,78 @@ abstract class AppLocalizations {
   /// **'Delete Journal'**
   String get deleteJournalLabel;
 
+  /// No description provided for @conversationAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest'**
+  String get conversationAskTitle;
+
+  /// No description provided for @conversationAskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  String get conversationAskDescription;
+
+  /// No description provided for @conversationAskPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your question...'**
+  String get conversationAskPlaceholder;
+
+  /// No description provided for @conversationAskQuotaExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used all your questions for today. Please come back tomorrow.'**
+  String get conversationAskQuotaExhausted;
+
+  /// No description provided for @conversationAskQuotaFreeExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve used all your questions for The Priest today'**
+  String get conversationAskQuotaFreeExhausted;
+
+  /// No description provided for @conversationAskQuotaUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.'**
+  String get conversationAskQuotaUpgrade;
+
+  /// Authoritative remaining and total daily Ask allowance below the question field
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining}/{total} questions remaining today'**
+  String conversationAskQuota(int remaining, int total);
+
+  /// No description provided for @conversationAskSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t know what to ask?'**
+  String get conversationAskSuggestions;
+
+  /// No description provided for @conversationAskSendSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Send question'**
+  String get conversationAskSendSemantics;
+
+  /// No description provided for @conversationAskHistoryUnreadSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'History, unread reply'**
+  String get conversationAskHistoryUnreadSemantics;
+
+  /// No description provided for @conversationHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get conversationHistoryTitle;
+
+  /// No description provided for @conversationQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get conversationQuestionsTitle;
+
   /// Ask letter inbox title
   ///
   /// In en, this message translates to:
@@ -3166,6 +3998,636 @@ abstract class AppLocalizations {
   /// **'Start Asking'**
   String get conversationListStartAsking;
 
+  /// No description provided for @conversationSuggestionTopicGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get conversationSuggestionTopicGeneral;
+
+  /// No description provided for @conversationSuggestionTopicSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get conversationSuggestionTopicSelf;
+
+  /// No description provided for @conversationSuggestionTopicLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get conversationSuggestionTopicLove;
+
+  /// No description provided for @conversationSuggestionTopicSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get conversationSuggestionTopicSocial;
+
+  /// No description provided for @conversationSuggestionTopicWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get conversationSuggestionTopicWork;
+
+  /// No description provided for @conversationSuggestionGeneralUnexpectedTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'What unexpected turns might show up in my week, and how can I prepare for them?'**
+  String get conversationSuggestionGeneralUnexpectedTurns;
+
+  /// No description provided for @conversationSuggestionGeneralImportantDay.
+  ///
+  /// In en, this message translates to:
+  /// **'I have something important on my plate today. What energy is on my side?'**
+  String get conversationSuggestionGeneralImportantDay;
+
+  /// No description provided for @conversationSuggestionGeneralPlanWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'How should I plan my week to make the most of my best days?'**
+  String get conversationSuggestionGeneralPlanWeek;
+
+  /// No description provided for @conversationSuggestionGeneralTomorrowFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'What one thing should I focus on to make tomorrow go well?'**
+  String get conversationSuggestionGeneralTomorrowFocus;
+
+  /// No description provided for @conversationSuggestionGeneralWeeklyTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'What theme is running through my week, and where should my attention go?'**
+  String get conversationSuggestionGeneralWeeklyTheme;
+
+  /// No description provided for @conversationSuggestionGeneralTurningPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the rest of this year, where are my turning points?'**
+  String get conversationSuggestionGeneralTurningPoints;
+
+  /// No description provided for @conversationSuggestionGeneralMajorChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m weighing a major life choice. When will I have the clearest head for it?'**
+  String get conversationSuggestionGeneralMajorChoice;
+
+  /// No description provided for @conversationSuggestionGeneralGetaway.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m craving a getaway. Which part of the year is best for a trip?'**
+  String get conversationSuggestionGeneralGetaway;
+
+  /// No description provided for @conversationSuggestionGeneralNewCity.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m thinking about starting fresh in a new city. Is my timing right?'**
+  String get conversationSuggestionGeneralNewCity;
+
+  /// No description provided for @conversationSuggestionGeneralOwnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I consider before putting down roots in a home of my own?'**
+  String get conversationSuggestionGeneralOwnHome;
+
+  /// No description provided for @conversationSuggestionGeneralBigPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been eyeing a big purchase. Should I go ahead or hold off for now?'**
+  String get conversationSuggestionGeneralBigPurchase;
+
+  /// No description provided for @conversationSuggestionGeneralRefreshLook.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to refresh my look. Is this a good moment for a change?'**
+  String get conversationSuggestionGeneralRefreshLook;
+
+  /// No description provided for @conversationSuggestionGeneralGrowthChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Which chapter of my life holds the most growth and reward?'**
+  String get conversationSuggestionGeneralGrowthChapter;
+
+  /// No description provided for @conversationSuggestionGeneralRepeatingPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'I keep running into the same situation. What pattern am I meant to break?'**
+  String get conversationSuggestionGeneralRepeatingPattern;
+
+  /// No description provided for @conversationSuggestionGeneralRoughPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been in a rough patch. What will help me turn the corner?'**
+  String get conversationSuggestionGeneralRoughPatch;
+
+  /// No description provided for @conversationSuggestionGeneralAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'So much in my life is shifting right now. What can anchor me?'**
+  String get conversationSuggestionGeneralAnchor;
+
+  /// No description provided for @conversationSuggestionGeneralGoodSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Things are going well for me. How do I protect this good season?'**
+  String get conversationSuggestionGeneralGoodSeason;
+
+  /// No description provided for @conversationSuggestionGeneralDream.
+  ///
+  /// In en, this message translates to:
+  /// **'A dream from last night is still on my mind. What message could it hold?'**
+  String get conversationSuggestionGeneralDream;
+
+  /// No description provided for @conversationSuggestionGeneralRituals.
+  ///
+  /// In en, this message translates to:
+  /// **'What small rituals or lucky symbols could lift my energy this week?'**
+  String get conversationSuggestionGeneralRituals;
+
+  /// No description provided for @conversationSuggestionGeneralYearLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this year asking me to learn?'**
+  String get conversationSuggestionGeneralYearLesson;
+
+  /// No description provided for @conversationSuggestionSelfTrueSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Who am I at my core, beneath the roles I play every day?'**
+  String get conversationSuggestionSelfTrueSelf;
+
+  /// No description provided for @conversationSuggestionSelfNaturalGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of my natural gifts am I underusing, and what habits hold me back?'**
+  String get conversationSuggestionSelfNaturalGifts;
+
+  /// No description provided for @conversationSuggestionSelfSelfTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'What would help me trust myself more and stand firm in who I am?'**
+  String get conversationSuggestionSelfSelfTrust;
+
+  /// No description provided for @conversationSuggestionSelfSelfAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'There are parts of me I struggle to like. How can I make peace with them?'**
+  String get conversationSuggestionSelfSelfAcceptance;
+
+  /// No description provided for @conversationSuggestionSelfNextGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Which area of my life is ready for me to grow next?'**
+  String get conversationSuggestionSelfNextGrowth;
+
+  /// No description provided for @conversationSuggestionSelfJoy.
+  ///
+  /// In en, this message translates to:
+  /// **'What truly brings me joy, and how can I make more room for it?'**
+  String get conversationSuggestionSelfJoy;
+
+  /// No description provided for @conversationSuggestionSelfOverthinking.
+  ///
+  /// In en, this message translates to:
+  /// **'I tend to overthink my choices. How can I decide with more ease?'**
+  String get conversationSuggestionSelfOverthinking;
+
+  /// No description provided for @conversationSuggestionSelfIntuition.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I tell the difference between my intuition and my fears?'**
+  String get conversationSuggestionSelfIntuition;
+
+  /// No description provided for @conversationSuggestionSelfQuietPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of quiet practice would calm my mind the most?'**
+  String get conversationSuggestionSelfQuietPractice;
+
+  /// No description provided for @conversationSuggestionSelfCenteredTime.
+  ///
+  /// In en, this message translates to:
+  /// **'When during the day do I naturally feel most centered?'**
+  String get conversationSuggestionSelfCenteredTime;
+
+  /// No description provided for @conversationSuggestionSelfSteadyMood.
+  ///
+  /// In en, this message translates to:
+  /// **'My mood swings from high to low. What can keep me steady day to day?'**
+  String get conversationSuggestionSelfSteadyMood;
+
+  /// No description provided for @conversationSuggestionSelfMotivation.
+  ///
+  /// In en, this message translates to:
+  /// **'My energy for getting things done has dipped. What can reignite my drive?'**
+  String get conversationSuggestionSelfMotivation;
+
+  /// No description provided for @conversationSuggestionSelfLighterLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'I feel weighed down by everything I have to handle. How can I lighten the load?'**
+  String get conversationSuggestionSelfLighterLoad;
+
+  /// No description provided for @conversationSuggestionSelfDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve lost my sense of direction lately. What small step could help me find it again?'**
+  String get conversationSuggestionSelfDirection;
+
+  /// No description provided for @conversationSuggestionSelfUnwind.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the healthiest way for me to unwind after a tense day?'**
+  String get conversationSuggestionSelfUnwind;
+
+  /// No description provided for @conversationSuggestionSelfDailyRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'What daily routine would help me feel my best?'**
+  String get conversationSuggestionSelfDailyRoutine;
+
+  /// No description provided for @conversationSuggestionSelfMoneyRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'What is my relationship with money really about, deep down?'**
+  String get conversationSuggestionSelfMoneyRelationship;
+
+  /// No description provided for @conversationSuggestionSelfEmotionalNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'What does my birth chart say about my emotional needs?'**
+  String get conversationSuggestionSelfEmotionalNeeds;
+
+  /// No description provided for @conversationSuggestionSelfSelfKindness.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I be kinder to myself when I make mistakes?'**
+  String get conversationSuggestionSelfSelfKindness;
+
+  /// No description provided for @conversationSuggestionSelfSelfCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Which self-care habits match my chart best?'**
+  String get conversationSuggestionSelfSelfCare;
+
+  /// No description provided for @conversationSuggestionLoveDeepLove.
+  ///
+  /// In en, this message translates to:
+  /// **'What season of my life is most open to finding deep love?'**
+  String get conversationSuggestionLoveDeepLove;
+
+  /// No description provided for @conversationSuggestionLoveComingLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Is love on its way to me in the coming months?'**
+  String get conversationSuggestionLoveComingLove;
+
+  /// No description provided for @conversationSuggestionLoveYearAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s in store for my heart over the next twelve months?'**
+  String get conversationSuggestionLoveYearAhead;
+
+  /// No description provided for @conversationSuggestionLoveRightPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'What might be keeping me from finding the right person?'**
+  String get conversationSuggestionLoveRightPerson;
+
+  /// No description provided for @conversationSuggestionLoveUnnoticedFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could someone around me have feelings I haven\'t noticed?'**
+  String get conversationSuggestionLoveUnnoticedFeelings;
+
+  /// No description provided for @conversationSuggestionLoveNewConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'I just met someone who caught my attention. Is this worth exploring?'**
+  String get conversationSuggestionLoveNewConnection;
+
+  /// No description provided for @conversationSuggestionLoveFuturePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my future partner already be part of my circle?'**
+  String get conversationSuggestionLoveFuturePartner;
+
+  /// No description provided for @conversationSuggestionLoveOpenUp.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been holding back my feelings for someone. How should I open up?'**
+  String get conversationSuggestionLoveOpenUp;
+
+  /// No description provided for @conversationSuggestionLoveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of date would help me make a real connection?'**
+  String get conversationSuggestionLoveDate;
+
+  /// No description provided for @conversationSuggestionLovePartnerQualities.
+  ///
+  /// In en, this message translates to:
+  /// **'What qualities should I look for in a life partner?'**
+  String get conversationSuggestionLovePartnerQualities;
+
+  /// No description provided for @conversationSuggestionLoveCompatibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do my partner and I naturally click, and where do we clash?'**
+  String get conversationSuggestionLoveCompatibility;
+
+  /// No description provided for @conversationSuggestionLoveGrowCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we grow closer and build something deeper together?'**
+  String get conversationSuggestionLoveGrowCloser;
+
+  /// No description provided for @conversationSuggestionLoveHarmfulHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'What habits could quietly hurt my relationship?'**
+  String get conversationSuggestionLoveHarmfulHabits;
+
+  /// No description provided for @conversationSuggestionLoveSharedFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Do my partner and I share the kind of future we both want?'**
+  String get conversationSuggestionLoveSharedFuture;
+
+  /// No description provided for @conversationSuggestionLoveReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Things feel different between us lately. How can I reconnect with my partner?'**
+  String get conversationSuggestionLoveReconnect;
+
+  /// No description provided for @conversationSuggestionLovePushPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Our closeness seems to come and go. What\'s behind this push and pull?'**
+  String get conversationSuggestionLovePushPull;
+
+  /// No description provided for @conversationSuggestionLoveSharedHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Are we ready to share a home together?'**
+  String get conversationSuggestionLoveSharedHome;
+
+  /// No description provided for @conversationSuggestionLoveMarriage.
+  ///
+  /// In en, this message translates to:
+  /// **'When might marriage become part of my path?'**
+  String get conversationSuggestionLoveMarriage;
+
+  /// No description provided for @conversationSuggestionLovePastRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'What can my last relationship teach me about what I need in love?'**
+  String get conversationSuggestionLovePastRelationship;
+
+  /// No description provided for @conversationSuggestionLoveBreakupHealing.
+  ///
+  /// In en, this message translates to:
+  /// **'My heart is still hurting from a breakup. What will help me heal?'**
+  String get conversationSuggestionLoveBreakupHealing;
+
+  /// No description provided for @conversationSuggestionSocialSupportiveRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Which relationships in my life lift me up, and which ones wear me down?'**
+  String get conversationSuggestionSocialSupportiveRelationships;
+
+  /// No description provided for @conversationSuggestionSocialExpectations.
+  ///
+  /// In en, this message translates to:
+  /// **'I often feel let down by others. Are my expectations realistic?'**
+  String get conversationSuggestionSocialExpectations;
+
+  /// No description provided for @conversationSuggestionSocialFirstImpression.
+  ///
+  /// In en, this message translates to:
+  /// **'How do others see me when they first meet me?'**
+  String get conversationSuggestionSocialFirstImpression;
+
+  /// No description provided for @conversationSuggestionSocialGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been invited to a gathering. Will it be worth showing up?'**
+  String get conversationSuggestionSocialGathering;
+
+  /// No description provided for @conversationSuggestionSocialFriendMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I handle money matters with friends without hurting the friendship?'**
+  String get conversationSuggestionSocialFriendMoney;
+
+  /// No description provided for @conversationSuggestionSocialAskSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'I need support but find it hard to ask. How should I reach out?'**
+  String get conversationSuggestionSocialAskSupport;
+
+  /// No description provided for @conversationSuggestionSocialFamilyExpectations.
+  ///
+  /// In en, this message translates to:
+  /// **'My family has plans for me that don\'t fit who I am. How can I share my own path with them?'**
+  String get conversationSuggestionSocialFamilyExpectations;
+
+  /// No description provided for @conversationSuggestionSocialNewFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I make new friends more easily?'**
+  String get conversationSuggestionSocialNewFriends;
+
+  /// No description provided for @conversationSuggestionSocialCompatibleFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of people am I most compatible with as friends?'**
+  String get conversationSuggestionSocialCompatibleFriends;
+
+  /// No description provided for @conversationSuggestionSocialBetterFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I be a better friend to the people I care about?'**
+  String get conversationSuggestionSocialBetterFriend;
+
+  /// No description provided for @conversationSuggestionSocialMakeAmends.
+  ///
+  /// In en, this message translates to:
+  /// **'A close friend and I had a falling out. How can we make things right?'**
+  String get conversationSuggestionSocialMakeAmends;
+
+  /// No description provided for @conversationSuggestionSocialFamilyRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I improve my relationship with my family?'**
+  String get conversationSuggestionSocialFamilyRelationship;
+
+  /// No description provided for @conversationSuggestionSocialRelatives.
+  ///
+  /// In en, this message translates to:
+  /// **'How should I handle tension with relatives or in-laws?'**
+  String get conversationSuggestionSocialRelatives;
+
+  /// No description provided for @conversationSuggestionSocialBoundaries.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I set boundaries without hurting the people I love?'**
+  String get conversationSuggestionSocialBoundaries;
+
+  /// No description provided for @conversationSuggestionSocialLoneliness.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do I sometimes feel lonely even when I\'m surrounded by people?'**
+  String get conversationSuggestionSocialLoneliness;
+
+  /// No description provided for @conversationSuggestionSocialExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I express my thoughts and feelings more clearly to others?'**
+  String get conversationSuggestionSocialExpression;
+
+  /// No description provided for @conversationSuggestionSocialGentleRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone keeps showing interest in me, but I don\'t feel the same. How can I let them down gently?'**
+  String get conversationSuggestionSocialGentleRejection;
+
+  /// No description provided for @conversationSuggestionSocialCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Is now a good time to join a new community, club, or group?'**
+  String get conversationSuggestionSocialCommunity;
+
+  /// No description provided for @conversationSuggestionSocialReunion.
+  ///
+  /// In en, this message translates to:
+  /// **'When is a good time to plan a family gathering or reunion with old friends?'**
+  String get conversationSuggestionSocialReunion;
+
+  /// No description provided for @conversationSuggestionSocialGiveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I give back to the people and community around me?'**
+  String get conversationSuggestionSocialGiveBack;
+
+  /// No description provided for @conversationSuggestionWorkCareerGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I do this year to move up in my career?'**
+  String get conversationSuggestionWorkCareerGrowth;
+
+  /// No description provided for @conversationSuggestionWorkRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this a good time to ask for a raise?'**
+  String get conversationSuggestionWorkRaise;
+
+  /// No description provided for @conversationSuggestionWorkMeaningfulWork.
+  ///
+  /// In en, this message translates to:
+  /// **'My current role doesn\'t excite me anymore. What kind of work would feel meaningful?'**
+  String get conversationSuggestionWorkMeaningfulWork;
+
+  /// No description provided for @conversationSuggestionWorkStayOrLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m torn between staying and leaving my job. What should I weigh?'**
+  String get conversationSuggestionWorkStayOrLeave;
+
+  /// No description provided for @conversationSuggestionWorkJobSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I make my next job search go smoothly?'**
+  String get conversationSuggestionWorkJobSearch;
+
+  /// No description provided for @conversationSuggestionWorkBossRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I build a better working relationship with my boss?'**
+  String get conversationSuggestionWorkBossRelationship;
+
+  /// No description provided for @conversationSuggestionWorkBiggerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve been offered a bigger role but worry about how my team will react. How should I approach it?'**
+  String get conversationSuggestionWorkBiggerRole;
+
+  /// No description provided for @conversationSuggestionWorkLeadership.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of leader am I naturally, and how can I bring out the best in my team?'**
+  String get conversationSuggestionWorkLeadership;
+
+  /// No description provided for @conversationSuggestionWorkHeardIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I get my ideas heard at work?'**
+  String get conversationSuggestionWorkHeardIdeas;
+
+  /// No description provided for @conversationSuggestionWorkCareerDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the overall direction of my career this year?'**
+  String get conversationSuggestionWorkCareerDirection;
+
+  /// No description provided for @conversationSuggestionWorkNaturalTalents.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of work fits my natural talents?'**
+  String get conversationSuggestionWorkNaturalTalents;
+
+  /// No description provided for @conversationSuggestionWorkOwnBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have what it takes to be my own boss?'**
+  String get conversationSuggestionWorkOwnBoss;
+
+  /// No description provided for @conversationSuggestionWorkBusinessLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a business idea. Is the timing right to launch it?'**
+  String get conversationSuggestionWorkBusinessLaunch;
+
+  /// No description provided for @conversationSuggestionWorkBusinessPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I think through before going into business with someone I know?'**
+  String get conversationSuggestionWorkBusinessPartner;
+
+  /// No description provided for @conversationSuggestionWorkBusinessRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'My business is going through a slow period. What can help it bounce back?'**
+  String get conversationSuggestionWorkBusinessRecovery;
+
+  /// No description provided for @conversationSuggestionWorkBackToSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Would going back to school give my career the boost I\'m looking for?'**
+  String get conversationSuggestionWorkBackToSchool;
+
+  /// No description provided for @conversationSuggestionWorkStudyStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I study in a way that suits how my mind works?'**
+  String get conversationSuggestionWorkStudyStyle;
+
+  /// No description provided for @conversationSuggestionWorkExam.
+  ///
+  /// In en, this message translates to:
+  /// **'A big test is coming up. How can I stay calm and do my best?'**
+  String get conversationSuggestionWorkExam;
+
+  /// No description provided for @conversationSuggestionWorkFinancialSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'What steps would help me feel more secure with money?'**
+  String get conversationSuggestionWorkFinancialSecurity;
+
+  /// No description provided for @conversationSuggestionWorkGrowSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve put some money aside. How should I approach growing it?'**
+  String get conversationSuggestionWorkGrowSavings;
+
   /// Supporting copy shown in the empty conversation composer
   ///
   /// In en, this message translates to:
@@ -3177,6 +4639,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your question...'**
   String get conversationComposePlaceholder;
+
+  /// Header above the question field when the question will quote a passage selected in a Home transit's reading
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the Priest'**
+  String get conversationComposeQuoteLabel;
+
+  /// Accessibility label of the × that drops the quoted passage above the question field
+  ///
+  /// In en, this message translates to:
+  /// **'Remove quote'**
+  String get conversationComposeQuoteDismiss;
+
+  /// Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted: {quote}'**
+  String conversationDetailQuoteSemantics(String quote);
 
   /// Title shown when the conversation list cannot load and has no cached data
   ///
@@ -3217,7 +4697,7 @@ abstract class AppLocalizations {
   /// Sender label for an assistant Conversation message that is still queued or generating
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading...'**
+  /// **'The Priest is reading'**
   String get conversationDetailPriestReadingLabel;
 
   /// Status label shown beside the animated dots before an assistant answer has produced any text
@@ -3225,6 +4705,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviewing your chart for context and guidance'**
   String get conversationDetailChartGuidanceLabel;
+
+  /// General conversation waiting copy; rotated locally, not a server progress report.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking a closer look at what you\'ve shared'**
+  String get conversationWaitingReviewingShared;
+
+  /// No description provided for @conversationWaitingUnderstandingInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring what matters to you'**
+  String get conversationWaitingUnderstandingInterest;
+
+  /// No description provided for @conversationWaitingConnectingInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the information you\'ve provided'**
+  String get conversationWaitingConnectingInformation;
+
+  /// No description provided for @conversationWaitingConsideringPerspectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering different perspectives on your question'**
+  String get conversationWaitingConsideringPerspectives;
+
+  /// No description provided for @conversationWaitingGatheringHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing together the key points'**
+  String get conversationWaitingGatheringHighlights;
+
+  /// No description provided for @conversationWaitingPreparingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing a response for you'**
+  String get conversationWaitingPreparingAnswer;
+
+  /// Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your birth chart'**
+  String get conversationWaitingReadingChart;
+
+  /// No description provided for @conversationWaitingQuestionInChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at your question in the context of your chart'**
+  String get conversationWaitingQuestionInChart;
+
+  /// No description provided for @conversationWaitingConnectingChartElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the elements in your birth chart'**
+  String get conversationWaitingConnectingChartElements;
+
+  /// No description provided for @conversationWaitingFindingChartConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding relevant connections in your chart'**
+  String get conversationWaitingFindingChartConnections;
+
+  /// No description provided for @conversationWaitingExploringChartThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring the prominent themes in your birth chart'**
+  String get conversationWaitingExploringChartThemes;
+
+  /// No description provided for @conversationWaitingChartAndInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting your chart with what matters to you'**
+  String get conversationWaitingChartAndInterest;
+
+  /// No description provided for @conversationWaitingChartPerspectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding more perspectives in your birth chart'**
+  String get conversationWaitingChartPerspectives;
+
+  /// No description provided for @conversationWaitingChartConsiderations.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring your chart for things you might consider'**
+  String get conversationWaitingChartConsiderations;
+
+  /// Answer-oriented waiting copy; does not promise a completion time.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing out what may be useful to you'**
+  String get conversationWaitingDistillingUseful;
+
+  /// No description provided for @conversationWaitingConnectingContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting perspectives with your situation'**
+  String get conversationWaitingConnectingContext;
+
+  /// No description provided for @conversationWaitingClearExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding a clear and approachable way to explain'**
+  String get conversationWaitingClearExplanation;
+
+  /// No description provided for @conversationWaitingSummarizingGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing together perspectives and suggestions for you'**
+  String get conversationWaitingSummarizingGuidance;
+
+  /// No description provided for @conversationWaitingConsideringSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering suggestions that fit what you\'ve shared'**
+  String get conversationWaitingConsideringSuggestions;
+
+  /// No description provided for @conversationWaitingOrganizingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizing the key points for your answer'**
+  String get conversationWaitingOrganizingAnswer;
 
   /// Footer shown below an assistant response that ended before completion
   ///
@@ -3244,12 +4844,6 @@ abstract class AppLocalizations {
   /// **'Ask again'**
   String get conversationDetailRetryGeneration;
 
-  /// Non-blocking status while the Conversation SSE connection opens
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting...'**
-  String get conversationDetailConnecting;
-
   /// Non-blocking status while a Conversation SSE connection is retried
   ///
   /// In en, this message translates to:
@@ -3261,12 +4855,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re viewing saved messages. Reconnect to load the latest response.'**
   String get conversationDetailOffline;
-
-  /// Non-blocking status while cached Conversation content is revalidated
-  ///
-  /// In en, this message translates to:
-  /// **'Showing saved messages while we refresh.'**
-  String get conversationDetailStale;
 
   /// Accessibility label for the older Conversation page loader
   ///
@@ -3323,6 +4911,72 @@ abstract class AppLocalizations {
     String content,
   );
 
+  /// Title for the astrology system selection section in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology System'**
+  String get settingsAstrologySystemTitle;
+
+  /// Title for the notification permission setting in profile preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotificationsTitle;
+
+  /// No description provided for @settingsNotificationsStatusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get settingsNotificationsStatusChecking;
+
+  /// No description provided for @settingsNotificationsStatusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get settingsNotificationsStatusEnabled;
+
+  /// No description provided for @settingsNotificationsStatusProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get settingsNotificationsStatusProvisional;
+
+  /// No description provided for @settingsNotificationsStatusNotDetermined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsNotificationsStatusNotDetermined;
+
+  /// No description provided for @settingsNotificationsStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsNotificationsStatusDisabled;
+
+  /// No description provided for @settingsNotificationsStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get settingsNotificationsStatusUnavailable;
+
+  /// No description provided for @westernDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions'**
+  String get westernDescription;
+
+  /// No description provided for @westernSystemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidereal Astrology'**
+  String get westernSystemName;
+
+  /// No description provided for @vedicDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes'**
+  String get vedicDescription;
+
   /// No description provided for @settingsReadingVoiceTitle.
   ///
   /// In en, this message translates to:
@@ -3364,6 +5018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Journal Security PIN'**
   String get settingsJournalSecurityPinTitle;
+
+  /// No description provided for @settingsJournalSecurityPinCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create PIN'**
+  String get settingsJournalSecurityPinCreate;
 
   /// No description provided for @settingsJournalSecurityPinChange.
   ///
@@ -3488,7 +5148,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirmDescription.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. You will lose permanent access to:'**
+  /// **'Your account will be deactivated now and permanently deleted after 30 days. Sign in before then and confirm reactivation to cancel deletion. After 30 days, you will lose:'**
   String get deleteAccountConfirmDescription;
 
   /// No description provided for @deleteAccountJournalData.
@@ -3512,8 +5172,32 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountPermanently.
   ///
   /// In en, this message translates to:
-  /// **'Permanently Delete Account'**
+  /// **'Delete Account in 30 Days'**
   String get deleteAccountPermanently;
+
+  /// No description provided for @reactivateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate your account?'**
+  String get reactivateAccountTitle;
+
+  /// No description provided for @reactivateAccountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is scheduled for deletion. Continuing will reactivate it, cancel the deletion request, and stop the 30-day countdown. Your journal and readings will remain available.'**
+  String get reactivateAccountDescription;
+
+  /// No description provided for @reactivateAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate and sign in'**
+  String get reactivateAccountConfirm;
+
+  /// No description provided for @reactivateAccountCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep deletion scheduled'**
+  String get reactivateAccountCancel;
 
   /// No description provided for @commonCancel.
   ///
@@ -3524,7 +5208,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Your account has been successfully deleted.'**
+  /// **'Your account is deactivated and scheduled for deletion in 30 days.'**
   String get deleteAccountSuccess;
 
   /// No description provided for @logoutSuccess.
@@ -3532,6 +5216,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have been successfully logged out.'**
   String get logoutSuccess;
+
+  /// No description provided for @conversationLocationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to ask the Priest'**
+  String get conversationLocationPermissionTitle;
+
+  /// No description provided for @conversationLocationPermissionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
+  String get conversationLocationPermissionDescription;
+
+  /// No description provided for @conversationLocationPermissionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get conversationLocationPermissionAction;
+
+  /// No description provided for @conversationLocationSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.'**
+  String get conversationLocationSettingsDescription;
+
+  /// No description provided for @onboardingLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get onboardingLocationTitle;
+
+  /// No description provided for @onboardingLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.'**
+  String get onboardingLocationDescription;
+
+  /// No description provided for @onboardingLocationAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get onboardingLocationAllow;
+
+  /// No description provided for @onboardingLocationSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingLocationSkip;
 
   /// No description provided for @locationPermissionSettingsTitle.
   ///
@@ -3542,7 +5274,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.'**
+  /// **'Location is off for Astara. Turn it on in Settings so your readings reflect where you are.'**
   String get locationPermissionSettingsDescription;
 
   /// No description provided for @locationPermissionSettingsOpenAction.
@@ -3556,6 +5288,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get locationPermissionSettingsDismiss;
+
+  /// No description provided for @notificationPermissionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get notificationPermissionSettingsTitle;
+
+  /// No description provided for @notificationPermissionSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Astara. Turn them on in Settings to stay up to date.'**
+  String get notificationPermissionSettingsDescription;
+
+  /// No description provided for @notificationPermissionSettingsOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get notificationPermissionSettingsOpenAction;
 
   /// Top-bar title on every Flow E screen (Figma copy)
   ///
@@ -3605,23 +5355,29 @@ abstract class AppLocalizations {
   /// **'This information helps AI determine the right analysis direction.'**
   String get rectificationScreeningSubtitle;
 
-  /// Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 "Biết chính xác" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime
+  /// Screening section label above the From/To birth-time range fields
   ///
   /// In en, this message translates to:
-  /// **'Only know approximate time'**
-  String get rectificationScreeningOptionKnownExactly;
+  /// **'Only know a time range'**
+  String get rectificationScreeningRangeTitle;
 
-  /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
+  /// Label of the range-start time field
   ///
   /// In en, this message translates to:
-  /// **'Only know approximate time'**
-  String get rectificationScreeningOptionApproximateWindow;
+  /// **'From'**
+  String get rectificationScreeningRangeFromLabel;
 
-  /// Screening radio option 3 (SRS 0.1 "Không biết"; Figma copy)
+  /// Label of the range-end time field
   ///
   /// In en, this message translates to:
-  /// **'Don\'t know'**
-  String get rectificationScreeningOptionUnknown;
+  /// **'To'**
+  String get rectificationScreeningRangeToLabel;
+
+  /// Inline error under the range fields when the window is empty or exceeds 4 hours
+  ///
+  /// In en, this message translates to:
+  /// **'The range must be longer than 0 and at most 4 hours.'**
+  String get rectificationScreeningRangeError;
 
   /// Expandable free-text note trigger, collapsed state (Figma copy)
   ///
@@ -3638,50 +5394,8 @@ abstract class AppLocalizations {
   /// Placeholder text for the screening note textarea (Figma copy)
   ///
   /// In en, this message translates to:
-  /// **'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.'**
+  /// **'E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.'**
   String get rectificationScreeningNotePlaceholder;
-
-  /// Birth-period chip section heading
-  ///
-  /// In en, this message translates to:
-  /// **'What time of day were you born?'**
-  String get rectificationScreeningTimeEstimateTitle;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Dawn'**
-  String get rectificationPeriodDawn;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Morning'**
-  String get rectificationPeriodMorning;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Noon'**
-  String get rectificationPeriodNoon;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Afternoon'**
-  String get rectificationPeriodAfternoon;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Evening'**
-  String get rectificationPeriodEvening;
-
-  /// Birth-period chip (SRS 0.2; Figma copy)
-  ///
-  /// In en, this message translates to:
-  /// **'Late night'**
-  String get rectificationPeriodLateNight;
 
   /// E2/E3 screening screen primary CTA (Figma copy)
   ///
@@ -3695,22 +5409,14 @@ abstract class AppLocalizations {
   /// **'STEP 2/2: INFORMATION'**
   String get rectificationQaStepLabel;
 
-  /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
+  /// First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM
   ///
   /// In en, this message translates to:
-  /// **'{caseLabel} · {time}'**
-  String rectificationQaScreeningSummaryKnownTime(
+  /// **'{caseLabel} · {start} – {end}'**
+  String rectificationQaScreeningSummaryRange(
     String caseLabel,
-    String time,
-  );
-
-  /// First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip
-  ///
-  /// In en, this message translates to:
-  /// **'{caseLabel} · {periodLabel}'**
-  String rectificationQaScreeningSummaryPeriod(
-    String caseLabel,
-    String periodLabel,
+    String start,
+    String end,
   );
 
   /// Q&A assistant persona name (Figma copy)
@@ -3926,7 +5632,7 @@ abstract class AppLocalizations {
   /// Closing note inside the subscription card (Figma 601:10140)
   ///
   /// In en, this message translates to:
-  /// **'Your Pro access is fully active. Thanks for being part of Lifelight.'**
+  /// **'Your Pro access is fully active. Thanks for being part of Astara.'**
   String get currentSubscriptionThanks;
 
   /// Section heading above the Pro feature list (Figma 601:10144)
@@ -4175,22 +5881,28 @@ abstract class AppLocalizations {
   /// **'Partners you\'ve checked'**
   String get synastryHistoryTitle;
 
-  /// Free-tier saved-partner cap; tapping this opens the paywall
+  /// Informational Free-tier saved-profile cap from the wallet response
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached the {count}-profile limit on the Free plan. Upgrade to add more.'**
+  /// **'You\'ve reached the {count}-profile limit (Free).'**
   String synastryProfileCapFree(int count);
+
+  /// Inline action after the Free saved-profile limit notice; opens the subscription paywall
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get synastryProfileCapUpgrade;
 
   /// Pro-tier saved-partner cap; informational only, must not imply a purchasable slot
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached the {count}-profile limit on the Pro plan.'**
+  /// **'You\'ve reached the {count}-profile limit (Pro).'**
   String synastryProfileCapPro(int count);
 
   /// No description provided for @synastryReadingPendingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Analyzing'**
+  /// **'Loading'**
   String get synastryReadingPendingLabel;
 
   /// No description provided for @synastryBirthDateHint.
@@ -4250,26 +5962,92 @@ abstract class AppLocalizations {
   /// No description provided for @synastryPendingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.'**
+  /// **'The Priest is reading and connecting the details to prepare a personal reading for you. This may take a few minutes!'**
   String get synastryPendingSubtitle;
+
+  /// No description provided for @synastryPendingPreparationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering the details'**
+  String get synastryPendingPreparationTitle;
+
+  /// No description provided for @synastryPendingPreparationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing your compatibility data'**
+  String get synastryPendingPreparationDescription;
+
+  /// No description provided for @synastryPendingPreparationDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizing both of your details'**
+  String get synastryPendingPreparationDescription2;
+
+  /// No description provided for @synastryPendingPreparationDescription3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bringing both charts together'**
+  String get synastryPendingPreparationDescription3;
+
+  /// No description provided for @synastryPendingPreparationDescription4.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the data for your reading'**
+  String get synastryPendingPreparationDescription4;
+
+  /// No description provided for @synastryPendingNarrativeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your compatibility'**
+  String get synastryPendingNarrativeTitle;
+
+  /// No description provided for @synastryPendingNarrativeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting the elements of your reading'**
+  String get synastryPendingNarrativeDescription;
+
+  /// No description provided for @synastryPendingNarrativeDescription2.
+  ///
+  /// In en, this message translates to:
+  /// **'Exploring where you connect'**
+  String get synastryPendingNarrativeDescription2;
+
+  /// No description provided for @synastryPendingNarrativeDescription3.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at similarities and differences'**
+  String get synastryPendingNarrativeDescription3;
+
+  /// No description provided for @synastryPendingNarrativeDescription4.
+  ///
+  /// In en, this message translates to:
+  /// **'Considering how you relate'**
+  String get synastryPendingNarrativeDescription4;
+
+  /// No description provided for @synastryPendingFinalizationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing up'**
+  String get synastryPendingFinalizationTitle;
+
+  /// No description provided for @synastryPendingFinalizationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result will be saved in Notifications'**
+  String get synastryPendingFinalizationDescription;
+
+  /// No description provided for @synastryPendingLeaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this page and come back later.'**
+  String get synastryPendingLeaveHint;
 
   /// Message shown to the user when they successfully purchase a Pro plan.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Lifelight Pro'**
+  /// **'Welcome to Astara Pro'**
   String get welcomeToPro;
-
-  /// No description provided for @synastryLockedLeadIn.
-  ///
-  /// In en, this message translates to:
-  /// **'The rest of this letter is still sealed'**
-  String get synastryLockedLeadIn;
-
-  /// Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur.
-  ///
-  /// In en, this message translates to:
-  /// **'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.'**
-  String get synastryLockedMockFiller;
 
   /// No description provided for @synastryViewLabel.
   ///
@@ -4277,17 +6055,17 @@ abstract class AppLocalizations {
   /// **'View synastry'**
   String get synastryViewLabel;
 
+  /// Upgrade action at the top of the blurred Free Life Aspect reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full reading'**
+  String get lifeAspectUnlockReadingButton;
+
   /// No description provided for @synastryLockedUnlockButton.
   ///
   /// In en, this message translates to:
   /// **'Unlock the full letter'**
   String get synastryLockedUnlockButton;
-
-  /// No description provided for @synastryLockedProSupportingLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Pro to read the whole compatibility reading'**
-  String get synastryLockedProSupportingLine;
 
   /// No description provided for @synastryLettersScreenTitle.
   ///
@@ -4340,7 +6118,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryLetterStateLocked.
   ///
   /// In en, this message translates to:
-  /// **'Your plan has expired. Upgrade again to unlock this letter.'**
+  /// **'Your access has expired. Renew or reactivate an eligible plan to unlock this letter.'**
   String get synastryLetterStateLocked;
 
   /// No description provided for @synastryResultScreenTitle.
@@ -4370,7 +6148,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryReadingScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Compatibility Letter'**
+  /// **'Sealed Compatibility Letter'**
   String get synastryReadingScreenTitle;
 
   /// No description provided for @synastryReadingTabOverview.
@@ -4406,7 +6184,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryReadingLockedDescription.
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Pro to read this compatibility letter again.'**
+  /// **'To read this compatibility letter again, renew or reactivate an eligible subscription.'**
   String get synastryReadingLockedDescription;
 
   /// No description provided for @synastryReadingTightConjunctionsHeading.
@@ -4424,7 +6202,7 @@ abstract class AppLocalizations {
   /// F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name
   ///
   /// In en, this message translates to:
-  /// **'Your Ascendant is in {signA}; {partnerName}\'s Ascendant is in {signB}'**
+  /// **'Your Ascendant is in {signA}\n{partnerName}\'s Ascendant is in {signB}'**
   String synastryReadingOverviewHeadline(
     String signA,
     String partnerName,
@@ -4494,6 +6272,36 @@ abstract class AppLocalizations {
   /// **'Caution'**
   String get synastryDashaTagCaution;
 
+  /// F-08 title for a selected lunar-mansion year or period detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your relationship journey this year'**
+  String get synastryDashaJourneyThisYear;
+
+  /// F-08 label for the maha dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get synastryDashaLevelMajor;
+
+  /// F-08 label for the antar dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Sub'**
+  String get synastryDashaLevelSub;
+
+  /// F-08 label for the pratyantar dasha level
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-sub'**
+  String get synastryDashaLevelSubSub;
+
+  /// F-08 category count for lunar-mansion periods
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 event} other {{count} events}}'**
+  String synastryDashaEventsCount(int count);
+
   /// F-07a strength phrase for a tight conjunction under 1 degree of orb
   ///
   /// In en, this message translates to:
@@ -4517,6 +6325,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile created successfully'**
   String get synastrySubmissionSuccess;
+
+  /// Western-facing display name for the Varna Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Social Archetype'**
+  String get synastryKootaSocialArchetype;
+
+  /// Western-facing display name for the Vashya Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual Attraction Type'**
+  String get synastryKootaMutualAttractionType;
+
+  /// Western-facing display name for the Tara Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Fortune Cycle'**
+  String get synastryKootaLunarFortuneCycle;
+
+  /// Western-facing display name for the Yoni Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Instinctive Compatibility Type'**
+  String get synastryKootaInstinctiveCompatibilityType;
+
+  /// Western-facing display name for the Graha Maitri Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Mental Rapport'**
+  String get synastryKootaMentalRapport;
+
+  /// Western-facing display name for the Gana Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Temperament Group'**
+  String get synastryKootaTemperamentGroup;
+
+  /// Western-facing display name for the Bhakoot Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Moon-Sign Harmony'**
+  String get synastryKootaMoonSignHarmony;
+
+  /// Western-facing display name for the Nadi Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Elemental Channel'**
+  String get synastryKootaElementalChannel;
+
+  /// Fallback label for an unrecognized Ashta Koota compatibility factor
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility Factor'**
+  String get synastryKootaUnknown;
+
+  /// No description provided for @contentReadingLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your reading'**
+  String get contentReadingLoadFailedTitle;
+
+  /// No description provided for @contentReadingLoadFailedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get contentReadingLoadFailedDescription;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @calendarPersonalPhases.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal phases'**
+  String get calendarPersonalPhases;
+
+  /// No description provided for @calendarPersonalIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'Original personal intervals'**
+  String get calendarPersonalIntervals;
+
+  /// No description provided for @calendarMuhurtaWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose-specific hours'**
+  String get calendarMuhurtaWindows;
+
+  /// No description provided for @calendarQuoteOmittedHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} time windows omitted from quote.'**
+  String calendarQuoteOmittedHours(int count);
+
+  /// No description provided for @calendarQuoteOmittedIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} intervals omitted from quote.'**
+  String calendarQuoteOmittedIntervals(int count);
+
+  /// No description provided for @onboardingUnknownTimeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without your birth time?'**
+  String get onboardingUnknownTimeWarningTitle;
+
+  /// No description provided for @onboardingUnknownTimeWarningDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.'**
+  String get onboardingUnknownTimeWarningDescription;
+
+  /// No description provided for @onboardingUnknownTimeAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get onboardingUnknownTimeAgree;
+
+  /// No description provided for @onboardingChooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboardingChooseLanguage;
+
+  /// No description provided for @chartFindBirthTimeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find birth time'**
+  String get chartFindBirthTimeAction;
 }
 
 class _AppLocalizationsDelegate
@@ -4529,8 +6469,26 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -4539,10 +6497,42 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'tr':
+      return AppLocalizationsTr();
     case 'vi':
       return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

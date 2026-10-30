@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
 
 part 'synastry_letters_bloc.freezed.dart';
 part 'synastry_letters_event.dart';
@@ -74,7 +74,9 @@ class SynastryLettersBloc
       while (true) {
         final result = await _repository.getTurns(page: page);
         if (emit.isDone || requestVersion != _requestVersion) return;
-        turns.addAll(result.turns.where((t) => _listedStatuses.contains(t.status)));
+        turns.addAll(
+          result.turns.where((t) => _listedStatuses.contains(t.status)),
+        );
         hasNextPage = result.hasNextPage;
         found = found || turns.any((t) => t.id == requestedTurnId);
         if (found || !hasNextPage || page >= _maxFocusSearchPages) break;
@@ -95,7 +97,7 @@ class SynastryLettersBloc
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
@@ -138,7 +140,7 @@ class SynastryLettersBloc
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(

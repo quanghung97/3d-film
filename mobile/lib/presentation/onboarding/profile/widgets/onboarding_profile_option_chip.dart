@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 class OnboardingProfileOptionChip extends StatelessWidget {
   const OnboardingProfileOptionChip({
@@ -9,6 +9,8 @@ class OnboardingProfileOptionChip extends StatelessWidget {
     required this.width,
     required this.selected,
     required this.onTap,
+    this.wrapLabel = false,
+    this.labelKey,
     this.optionKey,
     this.semanticsKey,
     super.key,
@@ -18,6 +20,8 @@ class OnboardingProfileOptionChip extends StatelessWidget {
   final double width;
   final bool selected;
   final VoidCallback onTap;
+  final bool wrapLabel;
+  final Key? labelKey;
   final Key? optionKey;
   final Key? semanticsKey;
 
@@ -34,8 +38,8 @@ class OnboardingProfileOptionChip extends StatelessWidget {
       label: label,
       onTap: onTap,
       child: SizedBox(
-        width: width.w,
-        height: 32.h,
+        width: wrapLabel ? null : width.w,
+        height: wrapLabel ? null : 32.h,
         child: Material(
           color: Colors.transparent,
           borderRadius: borderRadius,
@@ -54,17 +58,28 @@ class OnboardingProfileOptionChip extends StatelessWidget {
                 borderRadius: borderRadius,
               ),
               child: Center(
-                child: Text(
-                  label,
-                  style: AppTypography.of(context).body.compact.semibold
-                      .copyWith(
-                        color: selected
-                            ? colors.chip.selectedText
-                            : colors.text.onPrimary,
-                        fontSize: 14.sp,
-                      ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                widthFactor: wrapLabel ? 1 : null,
+                heightFactor: wrapLabel ? 1 : null,
+                child: Padding(
+                  padding: wrapLabel
+                      ? EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h)
+                      : EdgeInsets.zero,
+                  child: Text(
+                    label,
+                    key: labelKey,
+                    style: AppTypography.of(context).body.compact.semibold
+                        .copyWith(
+                          color: selected
+                              ? colors.chip.selectedText
+                              : colors.text.onPrimary,
+                          fontSize: 14.sp,
+                        ),
+                    textAlign: wrapLabel ? TextAlign.center : null,
+                    maxLines: wrapLabel ? null : 1,
+                    overflow: wrapLabel
+                        ? TextOverflow.visible
+                        : TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),

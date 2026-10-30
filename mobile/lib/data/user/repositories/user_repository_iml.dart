@@ -1,14 +1,18 @@
+import 'package:astara/data/user/models/update_user_language_request.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/user/apis/user_api.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:astara/core/network/token_interceptor.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/user/apis/user_api.dart';
+import 'package:astara/data/user/models/update_user_timezone_request.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
 
 @LazySingleton(as: IUserRepository)
 class UserRepositoryImpl implements IUserRepository {
@@ -26,25 +30,45 @@ class UserRepositoryImpl implements IUserRepository {
   static const _deletionKeyStorageKey = 'app.deleteAccount.idempotencyKey';
 
   @override
-  Future<UserEntity> fetchMe() async {
-    try {
-      return (await _api.fetchMe()).requireData().toEntity();
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
-  }
+  Future<UserEntity> fetchMe() async => guardFailure(() async {
+    return (await _api.fetchMe()).requireData().toEntity();
+  });
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) async => guardFailure(() async {
+    return (await _api.updateTimezone(
+      UpdateUserTimezoneRequest(timezone: timezone),
+      extras: isSessionCurrent == null
+          ? null
+          : {TokenInterceptor.requestCurrentKey: isSessionCurrent},
+    )).requireData().toEntity();
+  });
+
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) => guardFailure(() async {
+    return (await _api.updateLanguage(
+      UpdateUserLanguageRequest(language: language),
+      extras: isSessionCurrent == null
+          ? null
+          : {TokenInterceptor.requestCurrentKey: isSessionCurrent},
+    )).requireData().toEntity();
+  });
 
   @override
   Future<void> deleteAccount() async {
     final key = await _resolveIdempotencyKey();
-    try {
+    await guardFailure(() async {
       await _api.deleteAccount(key);
       // Only on success: a failed attempt must keep the key so the retry
       // resolves the SAME deletion rather than opening a new one.
       await _secureStore.delete(_deletionKeyStorageKey);
-    } catch (e, st) {
-      throw ApiException.error(e, st);
-    }
+    });
   }
 
   /// Reuse a stored key when a previous attempt is still unresolved, otherwise

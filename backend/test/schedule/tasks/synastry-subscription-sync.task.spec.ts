@@ -54,7 +54,6 @@ describe('SynastrySubscriptionSyncTask', () => {
       debug: jest.fn(),
     };
     wallet = {
-      ensureWallet: jest.fn().mockResolvedValue({ lastTopupAt: null }),
       applyRepurchaseUnlock: jest.fn().mockResolvedValue(undefined),
       applyYearlyTopup: jest.fn().mockResolvedValue(undefined),
       applyDropLock: jest.fn().mockResolvedValue(undefined),
@@ -88,14 +87,17 @@ describe('SynastrySubscriptionSyncTask', () => {
       userId: 'u1',
       planId: 'pl1',
       status: SubscriptionStatus.ACTIVE,
+      lineageId: 'lineage-1',
     };
     const { task } = build([sub], [plan]);
 
     await task.handleSync();
 
-    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u1');
-    expect(wallet.ensureWallet).toHaveBeenCalledWith('u1');
-    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1');
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
+      'u1',
+      'lineage-1',
+    );
+    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
     expect(wallet.applyDropLock).not.toHaveBeenCalled();
   });
 
@@ -106,12 +108,16 @@ describe('SynastrySubscriptionSyncTask', () => {
       userId: 'u1',
       planId: 'pl1',
       status: SubscriptionStatus.ACTIVE,
+      lineageId: 'lineage-1',
     };
     const { task } = build([sub], [plan]);
 
     await task.handleSync();
 
-    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u1');
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
+      'u1',
+      'lineage-1',
+    );
     expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
   });
 
@@ -127,6 +133,7 @@ describe('SynastrySubscriptionSyncTask', () => {
       userId: 'u1',
       planId: 'pl1',
       status: SubscriptionStatus.ACTIVE,
+      lineageId: 'lineage-1',
     };
     const { task } = build([sub], [plan]);
 
@@ -141,6 +148,7 @@ describe('SynastrySubscriptionSyncTask', () => {
       userId: 'u1',
       planId: 'pl1',
       status: SubscriptionStatus.EXPIRED,
+      lineageId: 'lineage-1',
     };
     const { task } = build([sub], [{ id: 'pl1', slug: 'yearly' }]);
 
@@ -151,21 +159,43 @@ describe('SynastrySubscriptionSyncTask', () => {
     expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
   });
 
-  it('does not top up if the yearly anniversary has not yet passed', async () => {
+  it('delegates the yearly anniversary gate to the wallet service (C2 — per-lineage, not pre-checked here)', async () => {
     const plan = { id: 'pl1', slug: 'yearly' };
     const sub = {
       id: 's1',
       userId: 'u1',
       planId: 'pl1',
       status: SubscriptionStatus.ACTIVE,
+      lineageId: 'lineage-1',
     };
-    wallet.ensureWallet.mockResolvedValue({ lastTopupAt: new Date() }); // recent
     const { task } = build([sub], [plan]);
 
     await task.handleSync();
 
-    expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
-    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u1');
+    // The task no longer pre-checks a wallet timestamp — it always calls
+    // applyYearlyTopup for an active yearly sub; the per-lineage gate lives
+    // in SynastryWalletService.applyYearlyTopup (see its own spec).
+    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
+      'u1',
+      'lineage-1',
+    );
+  });
+
+  it('resolves an unset lineageId to undefined rather than throwing', async () => {
+    const plan = { id: 'pl1', slug: 'yearly' };
+    const sub = {
+      id: 's1',
+      userId: 'u1',
+      planId: 'pl1',
+      status: SubscriptionStatus.ACTIVE,
+      // No lineageId set — Free/legacy row; must not crash the task.
+    };
+    const { task } = build([sub], [plan]);
+
+    await task.handleSync();
+
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u1', undefined);
   });
 
   it('HIGH-21: pages through multiple batches, preloading Plan once per batch (no N+1)', async () => {
@@ -177,12 +207,14 @@ describe('SynastrySubscriptionSyncTask', () => {
         userId: 'u1',
         planId: 'plA',
         status: SubscriptionStatus.ACTIVE,
+        lineageId: 'lineage-1',
       },
       {
         id: 's2',
         userId: 'u2',
         planId: 'plB',
         status: SubscriptionStatus.ACTIVE,
+        lineageId: 'lineage-2',
       },
     ];
     const batch2 = [
@@ -191,6 +223,7 @@ describe('SynastrySubscriptionSyncTask', () => {
         userId: 'u3',
         planId: 'plA',
         status: SubscriptionStatus.EXPIRED,
+        lineageId: 'lineage-3',
       },
     ];
     const tx = makeTx([batch1, batch2, []], [planA, planB]);
@@ -200,11 +233,17 @@ describe('SynastrySubscriptionSyncTask', () => {
     await task.handleSync();
 
     // Every subscription across both pages was processed.
-    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u1');
-    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith('u2');
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
+      'u1',
+      'lineage-1',
+    );
+    expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
+      'u2',
+      'lineage-2',
+    );
     expect(wallet.applyDropLock).toHaveBeenCalledWith('u3');
-    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1');
-    expect(wallet.applyYearlyTopup).not.toHaveBeenCalledWith('u2');
+    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
+    expect(wallet.applyYearlyTopup).not.toHaveBeenCalledWith('u2', 'lineage-2');
 
     // Subscription pages were fetched 3 times (batch1, batch2, empty terminator);
     // Plan lookups happened once per non-empty batch (2), never once per row.

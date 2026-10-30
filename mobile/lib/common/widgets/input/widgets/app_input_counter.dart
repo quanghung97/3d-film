@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/keys/app_input_key.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/keys/app_input_key.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// The live character count rendered below a multi-line [AppInput].
 class AppInputCounter extends StatelessWidget {
@@ -11,6 +11,7 @@ class AppInputCounter extends StatelessWidget {
     required this.controller,
     required this.maxLength,
     this.textKey,
+    this.color,
     super.key,
   });
 
@@ -20,6 +21,10 @@ class AppInputCounter extends StatelessWidget {
   /// Optional key for the rendered [Text], overriding the shared
   /// [AppInputKey.counter] when a screen mounts more than one textarea.
   final Key? textKey;
+
+  /// Overrides the default muted colour when the counter sits on a dark
+  /// surface (see [AppInputTone]).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class AppInputCounter extends StatelessWidget {
         textAlign: TextAlign.right,
         style: typography.label.small.copyWith(
           fontFamily: AppTokenFontFamilies.normal,
-          color: colors.text.muted,
+          color: color ?? colors.text.muted,
         ),
       ),
     );

@@ -3,30 +3,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 import '../../../core/analytics/fake_analytics_service.dart';
 
-final _pinRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
+const _pinRequiredError = AppFailure(AppFailureReason.journalPinRequired);
 
 JournalEntry _entry({String title = 'My day', String body = 'It was good.'}) =>
     JournalEntry(
@@ -67,6 +63,42 @@ void main() {
       find.byKey(NavJournalKey.composeTitleField),
     );
     expect(titleField.controller!.text, isEmpty);
+  });
+
+  testWidgets('writes straight on the night sky in the Figma styles', (
+    tester,
+  ) async {
+    // Figma `2174:26289`: no paper sheet and no timestamp; the title and body
+    // sit on the page, their placeholders in tx-base-white secondary.
+    await _pumpCompose(tester, repository: _FakeJournalRepository());
+    final colors = AppTheme.western.extension<AppColors>()!;
+
+    expect(find.byKey(NavJournalKey.composeTimestamp), findsNothing);
+    final title = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeTitleField),
+    );
+    expect(title.style!.color, colors.text.base.white);
+    expect(title.decoration!.hintStyle!.color, colors.text.base.whiteSecondary);
+    final body = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeBodyField),
+    );
+    expect(body.style!.color, colors.text.base.white);
+    expect(body.decoration!.hintStyle!.color, colors.text.base.whiteSecondary);
+  });
+
+  testWidgets('Save is dimmed until the entry has a body', (tester) async {
+    await _pumpCompose(tester, repository: _FakeJournalRepository());
+    final save = find.byKey(NavJournalKey.composeSaveOpacity);
+
+    expect(tester.widget<Opacity>(save).opacity, 0.5);
+
+    await tester.enterText(
+      find.byKey(NavJournalKey.composeBodyField),
+      'Moonrise over the river.',
+    );
+    await tester.pump();
+
+    expect(tester.widget<Opacity>(save).opacity, 1);
   });
 
   testWidgets('edit mode hydrates the fields from the given entry', (
@@ -293,7 +325,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> lock() async {}
 
   final JournalEntry? createResult;
-  final ApiException? createError;
+  final AppFailure? createError;
 
   int createCalls = 0;
   int updateCalls = 0;
@@ -373,7 +405,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) {
     throw UnimplementedError();

@@ -960,7 +960,7 @@ mixin _$SynastryWorkflowState implements DiagnosticableTreeMixin {
  AppBlocStatus get createProfileStatus; List<SynastryProfile> get profiles; SynastryWallet? get wallet; String? get selectedProfileId; SynastryRelationshipIntent? get relationshipIntent; AstrologyMode get astrologyMode; SynastryWindowPreset get windowPreset;/// Newest reading per partner id, paired client-side for the F-03 list.
  Map<String, SynastryTurn> get latestTurns;/// Id of the partner the last creation saved, so the sheet closes only
 /// after the API confirmed it.
- String? get profileCreatedId; SynastryTurn? get pendingTurn; ApiException? get error;
+ String? get profileCreatedId; SynastryTurn? get pendingTurn; AppFailure? get error;
 /// Create a copy of SynastryWorkflowState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1003,7 +1003,7 @@ abstract mixin class $SynastryWorkflowStateCopyWith<$Res>  {
   factory $SynastryWorkflowStateCopyWith(SynastryWorkflowState value, $Res Function(SynastryWorkflowState) _then) = _$SynastryWorkflowStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, ApiException? error
+ AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, AppFailure? error
 });
 
 
@@ -1035,7 +1035,7 @@ as SynastryWindowPreset,latestTurns: null == latestTurns ? _self.latestTurns : l
 as Map<String, SynastryTurn>,profileCreatedId: freezed == profileCreatedId ? _self.profileCreatedId : profileCreatedId // ignore: cast_nullable_to_non_nullable
 as String?,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
 as SynastryTurn?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -1120,7 +1120,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState() when $default != null:
 return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
@@ -1141,7 +1141,7 @@ return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState():
 return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
@@ -1161,7 +1161,7 @@ return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState() when $default != null:
 return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
@@ -1211,7 +1211,7 @@ class _SynastryWorkflowState with DiagnosticableTreeMixin implements SynastryWor
 /// after the API confirmed it.
 @override final  String? profileCreatedId;
 @override final  SynastryTurn? pendingTurn;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of SynastryWorkflowState
 /// with the given fields replaced by the non-null parameter values.
@@ -1251,7 +1251,7 @@ abstract mixin class _$SynastryWorkflowStateCopyWith<$Res> implements $SynastryW
   factory _$SynastryWorkflowStateCopyWith(_SynastryWorkflowState value, $Res Function(_SynastryWorkflowState) _then) = __$SynastryWorkflowStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, ApiException? error
+ AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, AppFailure? error
 });
 
 
@@ -1283,7 +1283,7 @@ as SynastryWindowPreset,latestTurns: null == latestTurns ? _self._latestTurns : 
 as Map<String, SynastryTurn>,profileCreatedId: freezed == profileCreatedId ? _self.profileCreatedId : profileCreatedId // ignore: cast_nullable_to_non_nullable
 as String?,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
 as SynastryTurn?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

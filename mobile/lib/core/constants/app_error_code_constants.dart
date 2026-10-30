@@ -1,7 +1,4 @@
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-
-/// Backend business error codes returned by the LifeLight API.
+/// Backend business error codes returned by the Astara API.
 ///
 /// Runtime error envelope:
 ///
@@ -76,6 +73,9 @@ abstract final class AppErrorCodeConstants {
   /// wait for the purge to finish, after which the identity can create a
   /// brand-new account.
   static const String accountDeletionInProgress = 'AUTH-011';
+
+  /// Recoverable deactivation needs explicit confirmation before social sign-in.
+  static const String accountReactivationRequired = 'AUTH-015';
 
   /// The quota identity being linked already belongs to another active
   /// account.
@@ -392,43 +392,7 @@ abstract final class AppErrorCodeConstants {
 
   /// The app reset an unfinished onboarding session on cold start.
   ///
-  /// Client-side only and deliberately absent from [displayMessage]'s switch:
+  /// Client-side only and deliberately absent from `signOutMessage`'s switch:
   /// the user did not ask to sign out, so nothing is announced.
   static const String onboardingResetReason = 'ONBOARDING-001';
-}
-
-extension AppErrorCodeConstantsHelpers on String {
-  /// The toast copy for an unauthenticated state carrying this reason, or an
-  /// empty string when the sign-out should pass silently.
-  ///
-  /// Only a sign-out the user actually asked for may confirm success; every
-  /// other teardown keeps the backend's own meaning.
-  String get displayMessage {
-    switch (this) {
-      case AppErrorCodeConstants.deleteAccountReason:
-        return l10n.deleteAccountSuccess;
-      case AppErrorCodeConstants.logoutReason:
-        return l10n.logoutSuccess;
-
-      case AppErrorCodeConstants.invalidSession:
-        return l10n.apiErrorAuthAccountUnavailable;
-      case AppErrorCodeConstants.invalidRefreshToken:
-      case AppErrorCodeConstants.sessionExpiredReason:
-        return l10n.apiErrorAuthSessionExpired;
-      case AppErrorCodeConstants.sessionRevoked:
-      case AppErrorCodeConstants.refreshTokenReuse:
-        return l10n.apiErrorAuthSessionRevoked;
-
-      default:
-        return '';
-    }
-  }
-
-  /// The toast styling for this reason: only a user-initiated sign-out or a
-  /// completed account deletion is a success, everything else is a failure.
-  AppToastType get displayToastType =>
-      this == AppErrorCodeConstants.logoutReason ||
-          this == AppErrorCodeConstants.deleteAccountReason
-      ? AppToastType.success
-      : AppToastType.error;
 }

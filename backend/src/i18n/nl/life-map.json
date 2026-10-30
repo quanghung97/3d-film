@@ -1,0 +1,17 @@
+{
+  "scope-context": "Richt deze duiding voor {scope} binnen het levensgebied {domain} op de periode vanaf {date}.",
+  "scopes": {
+    "day": "dag",
+    "week": "week",
+    "month": "maand",
+    "year": "jaar"
+  },
+  "domains": {
+    "health": "gezondheid",
+    "career": "loopbaan",
+    "finance": "financiën",
+    "love": "liefde",
+    "spiritual": "spiritualiteit",
+    "summary": "samenvatting"
+  }
+}

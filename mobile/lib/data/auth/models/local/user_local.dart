@@ -1,10 +1,11 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 part 'user_local.g.dart';
 
@@ -18,13 +19,14 @@ class UserLocal {
     @JsonKey(defaultValue: false) this.isNewUser = false,
     @JsonKey(defaultValue: false) this.hasCompletedOnboarding = false,
     @JsonKey(defaultValue: 'en') this.language = 'en',
+    this.mode,
+    this.timezone,
     this.accessMode,
     this.email,
     this.name,
     this.nameSource,
     this.avatarUrl,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.birthTimezone,
@@ -37,6 +39,7 @@ class UserLocal {
     this.readingVoice,
     this.readingLength,
     @JsonKey(defaultValue: false) this.isPro = false,
+    this.hasJournalPin,
     @JsonKey(defaultValue: false) this.consentAccepted = false,
     this.profileSubmittedAt,
     this.lastSubmittedCheckpoint,
@@ -51,13 +54,14 @@ class UserLocal {
     isNewUser: entity.isNewUser,
     hasCompletedOnboarding: entity.hasCompletedOnboarding,
     language: entity.language,
+    mode: entity.mode,
+    timezone: entity.timezone,
     accessMode: entity.accessMode,
     email: entity.email,
     name: entity.name,
     nameSource: entity.nameSource,
     avatarUrl: entity.avatarUrl,
     gender: entity.gender,
-    sexualOrientation: entity.sexualOrientation,
     birthDate: entity.birthDate,
     birthCity: entity.birthCity,
     birthTimezone: entity.birthTimezone,
@@ -70,6 +74,7 @@ class UserLocal {
     readingVoice: entity.readingVoice,
     readingLength: entity.readingLength,
     isPro: entity.plan == PaymentPlan.pro,
+    hasJournalPin: entity.hasJournalPin,
     consentAccepted: entity.consentAccepted,
     profileSubmittedAt: entity.profileSubmittedAt,
     lastSubmittedCheckpoint: entity.lastSubmittedCheckpoint,
@@ -81,6 +86,14 @@ class UserLocal {
   final bool hasCompletedOnboarding;
   final String language;
 
+  /// Saved chart calculation system; absent legacy snapshots retain the
+  /// domain's Western fallback rather than inventing a persisted preference.
+  final AstrologyMode? mode;
+
+  /// Cached account notification IANA zone; absent legacy values remain null
+  /// rather than borrowing the birthplace zone or fabricating UTC.
+  final String? timezone;
+
   /// Cached entry mode using the same `journal`/`life_map` wire values as the API.
   final AccessMode? accessMode;
   final String? email;
@@ -88,7 +101,6 @@ class UserLocal {
   final UserNameSource? nameSource;
   final String? avatarUrl;
   final Gender? gender;
-  final SexualOrientation? sexualOrientation;
   final DateTime? birthDate;
   final String? birthCity;
   final String? birthTimezone;
@@ -101,6 +113,7 @@ class UserLocal {
   final ReadingVoiceEnum? readingVoice;
   final ReadingDepthEnum? readingLength;
   final bool isPro;
+  final bool? hasJournalPin;
   final bool consentAccepted;
   final DateTime? profileSubmittedAt;
   final OnboardingCheckpoint? lastSubmittedCheckpoint;
@@ -113,13 +126,14 @@ class UserLocal {
     isNewUser: isNewUser,
     hasCompletedOnboarding: hasCompletedOnboarding,
     language: language,
+    mode: mode,
+    timezone: timezone,
     accessMode: accessMode,
     email: email,
     name: name,
     nameSource: nameSource,
     avatarUrl: avatarUrl,
     gender: gender,
-    sexualOrientation: sexualOrientation,
     birthDate: birthDate,
     birthCity: birthCity,
     birthTimezone: birthTimezone,
@@ -132,6 +146,7 @@ class UserLocal {
     readingVoice: readingVoice,
     readingLength: readingLength,
     plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+    hasJournalPin: hasJournalPin,
     consentAccepted: consentAccepted,
     profileSubmittedAt: profileSubmittedAt,
     lastSubmittedCheckpoint: lastSubmittedCheckpoint,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/payment/models/responses/payment_state_snapshot_model.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/data/payment/models/responses/payment_state_snapshot_model.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test(
@@ -10,13 +10,13 @@ void main() {
         'entitlement': {'plan': 'pro'},
         'subscription': {
           'provider': 'google',
-          'currentProductId': 'com.geniport.lifelight.annual',
+          'currentProductId': 'com.geniport.astara.annual',
           'billingPeriod': 'yearly',
           'status': 'active',
           'currentPeriodStart': '2026-09-12T00:00:00.000Z',
           'currentPeriodEnd': '2027-09-12T00:00:00.000Z',
           'autoRenewing': false,
-          'pendingProductId': 'com.geniport.lifelight.monthly',
+          'pendingProductId': 'com.geniport.astara.monthly',
           'pendingEffectiveAt': '2027-09-12T00:00:00.000Z',
         },
       });
@@ -41,6 +41,50 @@ void main() {
 
     expect(snapshot.entitlement.plan, PaymentPlan.free);
     expect(snapshot.subscription, isNull);
+  });
+
+  test('fails closed for every unknown entitlement/subscription enum', () {
+    Map<String, dynamic> json() => {
+      'entitlement': {'plan': 'free'},
+      'subscription': {
+        'provider': 'google',
+        'currentProductId': 'com.geniport.astara.annual',
+        'billingPeriod': 'yearly',
+        'status': 'active',
+        'currentPeriodStart': '2026-09-12T00:00:00.000Z',
+        'currentPeriodEnd': '2027-09-12T00:00:00.000Z',
+        'autoRenewing': false,
+      },
+    };
+
+    for (final path in const [
+      ('subscription', 'provider'),
+      ('subscription', 'currentProductId'),
+      ('subscription', 'billingPeriod'),
+      ('subscription', 'status'),
+    ]) {
+      final body = json();
+      (body[path.$1] as Map<String, dynamic>)[path.$2] = 'future-value';
+      expect(
+        () => PaymentStateSnapshotModel.fromJson(body),
+        throwsA(isA<ArgumentError>()),
+        reason: '${path.$1}.${path.$2} cannot grant or invent payment state',
+      );
+    }
+  });
+
+  test('maps additive unknown entitlement plans to non-entitling Free', () {
+    final snapshot = PaymentStateSnapshotModel.fromJson({
+      'entitlement': {'plan': 'future-paid-tier'},
+      'subscription': null,
+      'conversationQuota': {'remaining': 0, 'limit': 0},
+    });
+
+    expect(snapshot.entitlement.plan, PaymentPlan.free);
+    expect(
+      paymentStateSnapshotToEntity(snapshot).entitlement.plan,
+      PaymentPlan.free,
+    );
   });
 
   group('conversationQuota', () {

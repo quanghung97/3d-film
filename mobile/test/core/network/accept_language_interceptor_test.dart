@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/network/accept_language_interceptor.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/accept_language_interceptor.dart';
 
 void main() {
   test('uses the latest runtime language on each request', () async {

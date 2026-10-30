@@ -1,0 +1,17 @@
+{
+  "scope-context": "{date} tarihinde başlayan dönem için bu {scope} yorumunu {domain} alanına odaklayın.",
+  "scopes": {
+    "day": "gün",
+    "week": "hafta",
+    "month": "ay",
+    "year": "yıl"
+  },
+  "domains": {
+    "health": "sağlık",
+    "career": "kariyer",
+    "finance": "finans",
+    "love": "aşk",
+    "spiritual": "maneviyat",
+    "summary": "özet"
+  }
+}

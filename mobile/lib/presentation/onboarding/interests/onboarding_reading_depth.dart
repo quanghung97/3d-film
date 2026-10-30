@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
 /// Composes the reading-length choice that follows the reading-voice page.
 class OnboardingReadingDepth extends StatelessWidget {
@@ -47,6 +47,12 @@ class OnboardingReadingDepth extends StatelessWidget {
               return OnboardingReadingDepthCard(
                 cardKey: OnboardingKey.readingLengthOption(length.name),
                 lockKey: OnboardingKey.readingLengthLock(length.name),
+                titleKey: OnboardingKey.readingLengthTitle(length.name),
+                descriptionKey: OnboardingKey.readingLengthDescription(
+                  length.name,
+                ),
+                selectionIndicatorKey:
+                    OnboardingKey.readingLengthSelectionIndicator(length.name),
                 title: length.title(l10n),
                 description: length.description(l10n),
                 selected: length == selected,

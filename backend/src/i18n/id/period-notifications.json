@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Periode",
+      "antar": "Subperiode",
+      "pratyantar": "Periode kecil"
+    }
+  },
+  "planets": {
+    "Sun": "Matahari",
+    "Moon": "Bulan",
+    "Mars": "Mars",
+    "Mercury": "Merkurius",
+    "Jupiter": "Jupiter",
+    "Venus": "Venus",
+    "Saturn": "Saturnus",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Simpul Utara",
+    "SouthNode": "Simpul Selatan"
+  },
+  "within": "dalam {tier} {planet}",
+  "question": "Bagaimana {tier} {planet} ({startDate} – {endDate}) {ancestors} akan memengaruhi saya?"
+}

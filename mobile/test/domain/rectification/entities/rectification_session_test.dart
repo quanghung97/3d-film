@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
 
 void main() {
   group('RectificationFreeSwapCountdownX.freeSwapRemaining', () {

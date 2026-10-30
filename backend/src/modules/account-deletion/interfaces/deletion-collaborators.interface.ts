@@ -49,10 +49,9 @@ export interface OutboxWriter {
 
 export interface LineageDetacher {
   /**
-   * Null the application owner on any subscription lineage this user owns, at
-   * deletion-accept time rather than at final purge, so store webhooks arriving
-   * during the purge do not treat a deleting account as the current owner. The
-   * entitlement survives and remains re-claimable.
+   * Null the application owner at final purge, after the recovery window.
+   * Ownership stays attached while deactivated so reactivation preserves the
+   * existing entitlement; the lineage survives final account erasure.
    */
   detachOwner(tx: EntityManager, userId: string): Promise<void>;
 }

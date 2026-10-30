@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
   setUp(() {

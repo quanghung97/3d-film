@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
 
 /// Shared visual frame for the authenticated Home tab shell.
 class HomeScaffold extends StatelessWidget {
@@ -9,6 +9,7 @@ class HomeScaffold extends StatelessWidget {
     required this.selectedIndex,
     required this.onNavigationTap,
     this.backgroundKey,
+    this.background,
     this.busyIndex,
     super.key,
   });
@@ -25,34 +26,39 @@ class HomeScaffold extends StatelessWidget {
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
 
+  /// Optional destination-owned sky; other destinations retain the shared sky.
+  final Widget? background;
+
   /// Tab still resolving whether it can be opened — see [AppBottomNav.busyIndex].
   final int? busyIndex;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          context.appThemeAssets.backgroundImage.image(
-            key: backgroundKey,
-            fit: BoxFit.cover,
-          ),
-          SafeArea(
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        background ??
+            context.appThemeAssets.backgroundImage.image(
+              key: backgroundKey,
+              fit: BoxFit.cover,
+            ),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          body: SafeArea(
             top: false,
             child: Padding(
               padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
               child: body,
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        selectedIndex: selectedIndex,
-        busyIndex: busyIndex,
-        onTap: onNavigationTap,
-      ),
+          bottomNavigationBar: AppBottomNav(
+            selectedIndex: selectedIndex,
+            busyIndex: busyIndex,
+            onTap: onNavigationTap,
+          ),
+        ),
+      ],
     );
   }
 }

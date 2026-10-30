@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 
 /// Groups Conversations by their device-local calendar date.
 class ConversationGroupMapper {

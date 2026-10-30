@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// The small platform boundary needed to keep Store behavior testable.
 abstract interface class IapStoreClient {
@@ -77,6 +77,9 @@ final class IapStoreException implements Exception {
 
 /// Real Store-backed implementation of [IIapService].
 final class InAppPurchaseService implements IIapService {
+  static const _googleSubscriptionId =
+      'com.geniport.astara.pro.subscription';
+
   InAppPurchaseService({IapStoreClient? client, TargetPlatform? platform})
     : _client = client ?? InAppPurchaseStoreClient(InAppPurchase.instance),
       _platform = platform ?? defaultTargetPlatform {
@@ -104,7 +107,9 @@ final class InAppPurchaseService implements IIapService {
     }
 
     final response = await _client.queryProductDetails(
-      StoreProductId.values.map((product) => product.wireValue).toSet(),
+      _platform == TargetPlatform.android
+          ? {_googleSubscriptionId}
+          : StoreProductId.values.map((product) => product.wireValue).toSet(),
     );
     if (response.error != null || response.notFoundIDs.isNotEmpty) {
       throw const IapStoreException('store_catalog_unavailable');
@@ -112,7 +117,9 @@ final class InAppPurchaseService implements IIapService {
 
     final detailsByProduct = <StoreProductId, ProductDetails>{};
     for (final details in response.productDetails) {
-      final product = StoreProductId.fromWireValue(details.id);
+      final product = _platform == TargetPlatform.android
+          ? _androidBasePlan(details)
+          : StoreProductId.fromWireValue(details.id);
       if (product != null) detailsByProduct[product] = details;
     }
     if (detailsByProduct.length != StoreProductId.values.length) {
@@ -128,6 +135,8 @@ final class InAppPurchaseService implements IIapService {
             productId: product,
             title: detailsByProduct[product]!.title,
             priceDisplay: detailsByProduct[product]!.price,
+            rawPrice: detailsByProduct[product]!.rawPrice,
+            currencyCode: detailsByProduct[product]!.currencyCode,
           ),
         )
         .toList(growable: false);
@@ -139,7 +148,11 @@ final class InAppPurchaseService implements IIapService {
     if (details == null) {
       throw const IapStoreException('store_product_not_loaded');
     }
-    await _startPurchase(PurchaseParam(productDetails: details));
+    await _startPurchase(
+      _platform == TargetPlatform.android
+          ? GooglePlayPurchaseParam(productDetails: details)
+          : PurchaseParam(productDetails: details),
+    );
   }
 
   @override
@@ -163,13 +176,15 @@ final class InAppPurchaseService implements IIapService {
     final current = response.pastPurchases
         .where(
           (purchase) =>
-              StoreProductId.fromWireValue(purchase.productID) != null &&
+              (_platform == TargetPlatform.android
+                  ? purchase.productID == _googleSubscriptionId
+                  : StoreProductId.fromWireValue(purchase.productID) != null) &&
               (purchase.status == PurchaseStatus.purchased ||
                   purchase.status == PurchaseStatus.restored),
         )
         .firstOrNull;
     if (current == null) {
-      await _startPurchase(PurchaseParam(productDetails: details));
+      await _startPurchase(GooglePlayPurchaseParam(productDetails: details));
       return;
     }
 
@@ -197,7 +212,10 @@ final class InAppPurchaseService implements IIapService {
       return response.pastPurchases
           .where(
             (purchase) =>
-                StoreProductId.fromWireValue(purchase.productID) != null &&
+                (_platform == TargetPlatform.android
+                    ? purchase.productID == _googleSubscriptionId
+                    : StoreProductId.fromWireValue(purchase.productID) !=
+                          null) &&
                 (purchase.status == PurchaseStatus.purchased ||
                     purchase.status == PurchaseStatus.restored),
           )
@@ -251,7 +269,9 @@ final class InAppPurchaseService implements IIapService {
   }
 
   IapPurchase _mapPurchase(PurchaseDetails details) {
-    final productId = StoreProductId.fromWireValue(details.productID);
+    final productId = _platform == TargetPlatform.android
+        ? null
+        : StoreProductId.fromWireValue(details.productID);
     final key = [
       details.status.name,
       details.purchaseID ?? '',
@@ -273,6 +293,24 @@ final class InAppPurchaseService implements IIapService {
     _mappedPurchases[key] = purchase;
     _purchaseDetails[purchase] = details;
     return purchase;
+  }
+
+  StoreProductId? _androidBasePlan(ProductDetails details) {
+    if (details is! GooglePlayProductDetails ||
+        details.id != _googleSubscriptionId) {
+      return null;
+    }
+    final index = details.subscriptionIndex;
+    final offers = details.productDetails.subscriptionOfferDetails;
+    if (index == null || offers == null || index >= offers.length) return null;
+    final basePlanId = offers[index].basePlanId;
+    for (final product in StoreProductId.values) {
+      if (product.googleBasePlanId == basePlanId &&
+          offers[index].offerId == null) {
+        return product;
+      }
+    }
+    return null;
   }
 
   IapPurchaseStatus _status(PurchaseStatus status) => switch (status) {

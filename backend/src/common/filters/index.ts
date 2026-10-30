@@ -12,6 +12,7 @@ import { I18nContext, I18nService } from 'nestjs-i18n';
 import type { ApiErrorResponse } from '@common/dto';
 import { Language } from '@common/enums';
 import { AppException } from '../exceptions';
+import { routeFromRequest } from '../../config/logger.config';
 
 const FALLBACK_CODE = 'SRV-001';
 
@@ -27,14 +28,30 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const res = http.getResponse<Response>();
-    const req = http.getRequest<Request & { user?: { language?: string } }>();
+    const req = http.getRequest<
+      Request & { id?: string; user?: { language?: string; userId?: string } }
+    >();
     const shouldSkip = this.isRawProtocolRequest(req);
     const { status, body } = this.resolve(exception, req?.user?.language);
 
-    if (status >= Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
-      this.logger.error(
-        exception instanceof Error ? exception.stack : String(exception),
-      );
+    if (status >= Number(HttpStatus.BAD_REQUEST)) {
+      const details = {
+        ...(req.id ? { request_id: req.id } : {}),
+        ...(req.user?.userId ? { user_id: req.user.userId } : {}),
+        method: req.method,
+        route: routeFromRequest({ raw: req, url: req.url }),
+        status_code: status,
+        error_code: body.error.code,
+      };
+      // Explicit fields also cover failures in guards, before interceptors run.
+      if (status >= Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
+        this.logger.error(
+          { ...details, err: exception },
+          'HTTP request failed',
+        );
+      } else {
+        this.logger.warn(details, 'HTTP request failed');
+      }
     }
 
     if (shouldSkip) {
@@ -104,22 +121,22 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   private catalogCodeForHttpStatus(status: number): string {
     switch (status) {
-      case HttpStatus.BAD_REQUEST:
+      case Number(HttpStatus.BAD_REQUEST):
         return 'VAL-001';
-      case HttpStatus.UNAUTHORIZED:
+      case Number(HttpStatus.UNAUTHORIZED):
         return 'AUTH-001';
       // AUTH-014, not AUTH-009: AUTH-009 now means "session revoked / account
       // being deleted" (401) and tells the user to sign in again. Reusing it
       // for a generic 403 would tell someone who merely lacks permission that
       // their session ended — wrong, and it would send a signed-in user to the
       // login screen for an authorization failure.
-      case HttpStatus.FORBIDDEN:
+      case Number(HttpStatus.FORBIDDEN):
         return 'AUTH-014';
-      case HttpStatus.NOT_FOUND:
+      case Number(HttpStatus.NOT_FOUND):
         return 'RES-001';
-      case HttpStatus.CONFLICT:
+      case Number(HttpStatus.CONFLICT):
         return 'RES-002';
-      case HttpStatus.TOO_MANY_REQUESTS:
+      case Number(HttpStatus.TOO_MANY_REQUESTS):
         return 'QUOTA-001';
       default:
         return FALLBACK_CODE;

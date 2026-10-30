@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'recommended_rectification_response.freezed.dart';
 part 'recommended_rectification_response.g.dart';
@@ -14,8 +14,8 @@ abstract class RecommendedRectificationResponse
     with _$RecommendedRectificationResponse {
   const factory RecommendedRectificationResponse({
     /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-    /// backend emits.
-    required PaymentPlan tier,
+    /// backend emits. An additive value maps to non-entitling `free`.
+    @JsonKey(unknownEnumValue: PaymentPlan.free) required PaymentPlan tier,
 
     /// Re-rectification slots left this period, under `quotaRemaining`.
     /// Always `0` on a plan whose limit is `0`.
@@ -48,6 +48,10 @@ abstract class RecommendedRectificationResponse
     /// instant for the swap screen countdown.
     String? freeSwapUntil,
 
+    /// The caller's current birth date under `birthDate`, as `YYYY-MM-DD`,
+    /// or `null` when no birth date has been saved.
+    String? birthDate,
+
     /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
     /// no session has been applied.
     @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
@@ -71,6 +75,7 @@ extension RecommendedRectificationResponseMapping
         : DateTime.parse(proResetIn!).toLocal(),
     appliedSessionId: appliedSessionId,
     freeSwapUntil: freeSwapUntil?.toEndOfLocalDayFromYMD(),
+    birthDate: birthDate == null ? null : DateTime.parse(birthDate!),
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),

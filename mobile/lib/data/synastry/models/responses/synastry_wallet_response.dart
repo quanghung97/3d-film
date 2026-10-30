@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 part 'synastry_wallet_response.freezed.dart';
 part 'synastry_wallet_response.g.dart';
@@ -19,7 +19,8 @@ abstract class SynastryWalletResponse with _$SynastryWalletResponse {
     /// Tier-derived partner profile cap (Free 1, Pro 4).
     required int profileCap,
 
-    /// Only `free` and `pro` are valid Synastry tiers.
+    /// Only `free` and `pro` are valid Synastry tiers; unknown values fail
+    /// closed instead of granting an allowance.
     required SynastryTier tier,
 
     /// Whether the backend will accept another partner profile.

@@ -1,8 +1,8 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 part 'interpretation.freezed.dart';
 

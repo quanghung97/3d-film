@@ -1,31 +1,396 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_screen.dart';
 
 import 'support/synastry_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
+import 'package:astara/presentation/synastry/synastry_pending/widgets/synastry_pending_content.dart';
 
 /// F-05: the full-screen "pending" view pushed once a reading is accepted.
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+  testWidgets(
+    'descriptions stay selected across progress, rebuild and locale',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final progress = ValueNotifier(0);
+      final locale = ValueNotifier(const Locale('vi'));
+      addTearDown(progress.dispose);
+      addTearDown(locale.dispose);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => ValueListenableBuilder<Locale>(
+            valueListenable: locale,
+            builder: (_, value, _) => MaterialApp(
+              theme: AppTheme.western,
+              locale: value,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: RepaintBoundary(
+                key: SynastryKey.captureBoundary,
+                child: AppScaffold(
+                  title: '',
+                  paddingAll: EdgeInsets.zero,
+                  body: ValueListenableBuilder<int>(
+                    valueListenable: progress,
+                    builder: (_, value, _) =>
+                        SynastryPendingContent(progressPercent: value),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      List<String> descriptions() => [
+        for (var phase = 0; phase < 3; phase++)
+          tester
+              .widget<Text>(
+                find.byKey(SynastryKey.pendingPhaseDescription(phase)),
+              )
+              .data!,
+      ];
+      final vi = await AppLocalizations.delegate.load(const Locale('vi'));
+      final en = await AppLocalizations.delegate.load(const Locale('en'));
+      List<List<String>> variants(AppLocalizations l10n) => [
+        [
+          l10n.synastryPendingPreparationDescription,
+          l10n.synastryPendingPreparationDescription2,
+          l10n.synastryPendingPreparationDescription3,
+          l10n.synastryPendingPreparationDescription4,
+        ],
+        [
+          l10n.synastryPendingNarrativeDescription,
+          l10n.synastryPendingNarrativeDescription2,
+          l10n.synastryPendingNarrativeDescription3,
+          l10n.synastryPendingNarrativeDescription4,
+        ],
+      ];
+      final captureContext = tester.element(
+        find.byKey(SynastryKey.pendingScroll),
+      );
+      await tester.runAsync(() async {
+        for (final image in [
+          Assets.images.transitOrbit.backgroundMoon.provider(),
+          Assets.images.synastry.imageSynastryHandsReaching1.provider(),
+          Assets.images.synastry.imageSynastryHandsReaching2.provider(),
+          const AssetImage('assets/images/synastry/pending_envelope.webp'),
+          const AssetImage('assets/images/synastry/pending_magnifier.webp'),
+        ]) {
+          await precacheImage(image, captureContext);
+        }
+      });
+      await tester.pump();
+      final initial = descriptions();
+      final selected = [
+        for (var phase = 0; phase < 2; phase++)
+          variants(vi)[phase].indexOf(initial[phase]),
+      ];
+      expect(selected, everyElement(inInclusiveRange(0, 3)));
+      expect(initial[2], vi.synastryPendingFinalizationDescription);
+      for (final value in [45, 90, 90, 0]) {
+        progress.value = value;
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(descriptions(), initial);
+      }
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          SynastryKey.captureBoundary,
+          screen: 'synastry-pending',
+          state: 'selected-${selected.join('-')}',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      locale.value = const Locale('en');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(descriptions(), [
+        for (var phase = 0; phase < 2; phase++)
+          variants(en)[phase][selected[phase]],
+        en.synastryPendingFinalizationDescription,
+      ]);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          SynastryKey.captureBoundary,
+          screen: 'synastry-pending',
+          state: 'selected-${selected.join('-')}',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+      locale.value = const Locale('vi');
+      await tester.pump();
+      await tester.pump();
+      expect(descriptions(), initial);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets('mounted milestones fade without changing row geometry', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final progress = ValueNotifier(0);
+    addTearDown(progress.dispose);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RepaintBoundary(
+            key: SynastryKey.captureBoundary,
+            child: AppScaffold(
+              title: '',
+              paddingAll: EdgeInsets.zero,
+              body: ValueListenableBuilder<int>(
+                valueListenable: progress,
+                builder: (_, value, _) =>
+                    SynastryPendingContent(progressPercent: value),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    List<Rect> geometry() => [
+      for (var phase = 0; phase < 3; phase++)
+        tester.getRect(find.byKey(SynastryKey.pendingPhase(phase))),
+    ];
+    final initial = geometry();
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        SynastryKey.captureBoundary,
+        screen: 'synastry-pending',
+        state: 'transition-initial-0',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
+    // The spinner must not consume the original 217.w text column.
+    List<Size> textSizes() {
+      final sizes = <Size>[];
+      void visit(RenderObject object) {
+        if (object is RenderParagraph) {
+          sizes.add(Size(object.constraints.maxWidth, object.size.height));
+        }
+        object.visitChildren(visit);
+      }
+
+      for (var phase = 0; phase < 3; phase++) {
+        visit(tester.renderObject(find.byKey(SynastryKey.pendingPhase(phase))));
+      }
+      return sizes;
+    }
+
+    final initialText = textSizes();
+    expect(
+      initialText.every((size) => (size.width - 217.w).abs() < 0.01),
+      isTrue,
+    );
+    Offset titlePosition(int phase) {
+      RenderParagraph? title;
+      void visit(RenderObject object) {
+        if (object is RenderParagraph) title ??= object;
+        object.visitChildren(visit);
+      }
+
+      visit(tester.renderObject(find.byKey(SynastryKey.pendingPhase(phase))));
+      return title!.localToGlobal(Offset.zero);
+    }
+
+    for (final milestone in [45, 90]) {
+      progress.value = milestone;
+      await tester.pump();
+      final active = milestone == 45 ? 1 : 2;
+      expect(
+        tester.widget(find.byKey(SynastryKey.pendingPhase(active))),
+        isA<AnimatedOpacity>(),
+      );
+      final row = tester.renderObject<RenderAnimatedOpacity>(
+        find.byKey(SynastryKey.pendingPhase(active)),
+      );
+      expect(row.opacity.value, 0.5);
+      final startTitle = titlePosition(active);
+      Offset? middleTitle;
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        if (frame == 2) {
+          expect(row.opacity.value, allOf(greaterThan(0.5), lessThan(1)));
+          middleTitle = titlePosition(active);
+          expect(middleTitle.dy, greaterThan(startTitle.dy));
+        }
+        expect(geometry(), initial);
+        expect(textSizes(), initialText);
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            SynastryKey.captureBoundary,
+            screen: 'synastry-pending',
+            state: 'transition-to-$milestone-frame-$frame',
+            locale: 'vi',
+            theme: 'western',
+          ),
+        );
+      }
+      expect(row.opacity.value, 1);
+      expect(titlePosition(active).dy, greaterThan(middleTitle!.dy));
+      expect(titlePosition(active).dx, startTitle.dx);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+      for (var phase = 0; phase < 3; phase++) {
+        expect(
+          find.byKey(SynastryKey.pendingIndicator(phase)),
+          phase == active ? findsOneWidget : findsNothing,
+        );
+      }
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  for (final progress in [0, 45, 90]) {
+    testWidgets('phase $progress renders and survives mounted resizing', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 44, bottom: 34);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: RepaintBoundary(
+              key: SynastryKey.captureBoundary,
+              child: AppScaffold(
+                title: '',
+                paddingAppBar: EdgeInsets.symmetric(horizontal: 24.w),
+                paddingAll: EdgeInsets.zero,
+                body: SynastryPendingContent(progressPercent: progress),
+              ),
+            ),
+          ),
+        ),
+      );
+      final captureContext = tester.element(
+        find.byKey(SynastryKey.pendingScroll),
+      );
+      await tester.runAsync(() async {
+        await precacheImage(
+          Assets.images.transitOrbit.backgroundMoon.provider(),
+          captureContext,
+        );
+        await precacheImage(
+          Assets.images.synastry.imageSynastryHandsReaching1.provider(),
+          captureContext,
+        );
+        await precacheImage(
+          Assets.images.synastry.imageSynastryHandsReaching2.provider(),
+          captureContext,
+        );
+        await precacheImage(
+          const AssetImage('assets/images/synastry/pending_envelope.webp'),
+          captureContext,
+        );
+        await precacheImage(
+          const AssetImage('assets/images/synastry/pending_magnifier.webp'),
+          captureContext,
+        );
+      });
+      await tester.pump();
+      final active = progress >= 90 ? 2 : (progress >= 45 ? 1 : 0);
+      for (var phase = 0; phase < 3; phase++) {
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.byKey(SynastryKey.pendingPhase(phase)),
+              )
+              .opacity,
+          phase <= active ? 1 : 0.5,
+        );
+      }
+      expect(find.byKey(SynastryKey.pendingIndicator(active)), findsOneWidget);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          SynastryKey.captureBoundary,
+          screen: 'synastry-pending',
+          state: 'milestone-$progress',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      if (const bool.fromEnvironment('CAPTURE_UI_ANIMATION')) {
+        for (var frame = 0; frame < 24; frame++) {
+          await tester.pump(const Duration(milliseconds: 100));
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              SynastryKey.captureBoundary,
+              screen: 'synastry-pending',
+              state:
+                  'milestone-$progress-spinner-frame-${frame.toString().padLeft(3, '0')}',
+              locale: 'vi',
+              theme: 'western',
+            ),
+          );
+        }
+      }
+      for (final size in [
+        const Size(320, 568),
+        const Size(844, 390),
+        const Size(768, 1024),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(SynastryKey.pendingIndicator(active)),
+          findsOneWidget,
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
   testWidgets('an accepted submission opens the pending screen', (
     tester,
   ) async {
@@ -33,6 +398,16 @@ void main() {
 
     expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
     expect(find.byKey(SynastryKey.pendingTitle), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingPhase(0)), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingPhase(1)), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingPhase(2)), findsOneWidget);
+    expect(
+      tester
+          .widget<AnimatedOpacity>(find.byKey(SynastryKey.pendingPhase(1)))
+          .opacity,
+      0.5,
+    );
+    expect(find.byKey(SynastryKey.pendingIndicator(0)), findsOneWidget);
 
     harness.stopPolling();
   });

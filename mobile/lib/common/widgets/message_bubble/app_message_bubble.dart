@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_message_bubble_key.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/keys/app_message_bubble_key.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
-/// A chat bubble for the rectification Q&A conversation (Figma `303:1435`
-/// assistant / `303:1439` user), with an optional caption outside the bubble.
+/// A chat bubble for the rectification Q&A conversation (Figma `2174:25039`
+/// `bubble-ai` / `2174:25276` `bubble-user`), with an optional caption outside
+/// the bubble.
 ///
-/// [child] is opaque content — e.g. `AppStreamingMarkdown` for an assistant
+/// [child] is opaque content — e.g. `AppStreamingMarkdownV2` for an assistant
 /// turn, or a plain `Text` for a user turn — so this widget never renders
 /// text itself.
 ///
@@ -31,9 +32,9 @@ class AppMessageBubble extends StatelessWidget {
   /// Optional caption shown outside the bubble, aligned to the same edge.
   final String? timestamp;
 
-  /// Figma-specified cap on the assistant bubble's width (`303:1435`, fixed
-  /// 290 inside a 310-wide row). The user bubble hugs its content instead.
-  static const _assistantMaxWidth = 290.0;
+  /// Figma caps the assistant bubble at 310 inside a 342-wide row
+  /// (`2174:25039`). The user bubble hugs its content instead.
+  static const _assistantMaxWidth = 310.0;
 
   final MesageBubbleMode bubbleMode;
 
@@ -55,23 +56,26 @@ class AppMessageBubble extends StatelessWidget {
             bottomLeft: Radius.circular(AppRadius.lg),
           );
 
-    final fill = isAssistant
-        ? Colors.white.withValues(alpha: 0.5)
-        : colors.chip.selectedBackground;
-
     final bubble = DecoratedBox(
       key: AppMessageBubbleKey.bubble,
       decoration: BoxDecoration(
-        color: fill,
+        // The assistant bubble sits on the dark app background and is the
+        // only one Figma gives a stroke (`bt-primary` at 30%); the user
+        // bubble is the opaque cream `bg-card2` with no border.
+        color: isAssistant
+            ? AppColors.rectificationBubbleFill
+            : colors.surface.frame,
         borderRadius: borderRadius,
-        border: Border.all(color: colors.border.strong),
+        border: isAssistant
+            ? Border.all(
+                color: colors.action.primary.withValues(alpha: 0.3),
+              )
+            : null,
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.md,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
         ),
         child: child,
       ),
@@ -94,8 +98,8 @@ class AppMessageBubble extends StatelessWidget {
           Text(
             timestamp!,
             key: AppMessageBubbleKey.timestamp,
-            style: context.textTheme.body.text6
-                .copyWith(color: colors.text.muted)
+            style: context.textTheme.body.text6Normal140
+                .copyWith(color: colors.text.base.whiteSecondary)
                 .fontNormal,
           ),
         ],

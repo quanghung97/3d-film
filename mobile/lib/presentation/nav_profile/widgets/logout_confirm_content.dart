@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 class LogoutConfirmContent extends StatelessWidget {
   const LogoutConfirmContent({required this.onLogoutConfirmed, super.key});
@@ -12,6 +13,7 @@ class LogoutConfirmContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final defaultColor = context.appColors.text.base.white;
 
     return Container(
@@ -35,6 +37,7 @@ class LogoutConfirmContent extends StatelessWidget {
           ),
           24.verticalSpace,
           AppButton(
+            key: NavProfileKey.logoutConfirm,
             label: l10n.settingsLogoutTitle,
             onPressed: onLogoutConfirmed,
           ),

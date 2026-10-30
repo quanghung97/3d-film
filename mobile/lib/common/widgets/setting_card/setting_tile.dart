@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/button/switch/app_switch.dart';
+import 'package:astara/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     required this.title,
     this.subtitle,
     this.onTap,
-    this.showDivider = false,
+    this.verticalPadding = 12,
     this.showPro = false,
     this.destructive = false,
     this.showChevron = true,
     this.switchValue,
     this.onSwitchChanged,
     this.switchKey,
+    this.titleKey,
+    this.subtitleKey,
     super.key,
   });
 
@@ -23,7 +27,10 @@ class SettingsTile extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
 
-  final bool showDivider;
+  /// Space above and below the row's content. Figma `2174:30466` draws most
+  /// rows at 12 and the Astrology System and Notifications rows at 16.
+  final double verticalPadding;
+
   final bool showPro;
   final bool destructive;
   final bool showChevron;
@@ -41,29 +48,24 @@ class SettingsTile extends StatelessWidget {
   /// Key for the switch itself, supplied by the owning feature for tests.
   final Key? switchKey;
 
+  /// Key for the title, supplied by the owning feature for tests.
+  final Key? titleKey;
+
+  /// Key for the subtitle, supplied by the owning feature for tests.
+  final Key? subtitleKey;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
     final titleColor = destructive
-        ? const Color(0xFFEF4444)
+        ? colors.status.error
         : colors.text.base.white;
 
     return InkWell(
       onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: 48.h),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
-        decoration: BoxDecoration(
-          border: showDivider
-              ? Border(
-                  bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    width: 1.r,
-                  ),
-                )
-              : null,
-        ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: verticalPadding.h),
         child: Row(
           children: [
             Expanded(
@@ -71,6 +73,8 @@ class SettingsTile extends StatelessWidget {
                 title: title,
                 subtitle: subtitle,
                 titleColor: titleColor,
+                titleKey: titleKey,
+                subtitleKey: subtitleKey,
               ),
             ),
 
@@ -81,17 +85,29 @@ class SettingsTile extends StatelessWidget {
 
             if (switchValue != null) ...[
               8.horizontalSpace,
-              Switch.adaptive(
+              AppSwitch(
                 key: switchKey,
                 value: switchValue!,
                 onChanged: onSwitchChanged,
               ),
             ] else if (showChevron) ...[
               8.horizontalSpace,
-              Icon(
-                Icons.chevron_right,
-                size: 16.r,
-                color: colors.text.base.white,
+              SizedBox.square(
+                dimension: 16.r,
+                child: Center(
+                  // The left chevron's 4x8 stroke-2 glyph, turned to point right.
+                  child: RotatedBox(
+                    quarterTurns: 2,
+                    child: Assets.icons.chevronLeft.svg(
+                      width: 7.r,
+                      height: 10.r,
+                      colorFilter: ColorFilter.mode(
+                        colors.icon.white,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ],
@@ -106,11 +122,15 @@ class _SettingsTileContent extends StatelessWidget {
     required this.title,
     required this.titleColor,
     this.subtitle,
+    this.titleKey,
+    this.subtitleKey,
   });
 
   final String title;
   final String? subtitle;
   final Color titleColor;
+  final Key? titleKey;
+  final Key? subtitleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -122,20 +142,20 @@ class _SettingsTileContent extends StatelessWidget {
       children: [
         Text(
           title,
+          key: titleKey,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: context.textTheme.body.text4.medium.copyWith(
-            color: titleColor,
-          ),
+          style: context.textTheme.body.text4Medium.copyWith(color: titleColor),
         ),
 
         if (hasSubtitle) ...[
-          4.verticalSpace,
+          2.verticalSpace,
           Text(
             subtitle!,
+            key: subtitleKey,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.textTheme.body.text5.regular.copyWith(
+            style: context.textTheme.body.text5Intrinsic128.copyWith(
               color: context.appColors.text.base.whiteSecondary,
             ),
           ),

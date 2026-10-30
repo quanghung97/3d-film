@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/transit/apis/transit_api.dart';
-import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/transit/apis/transit_api.dart';
+import 'package:astara/data/transit/models/responses/transit_news_response.dart';
+import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
 
 /// Scripted stand-in for [TransitApi], faking the wire **as JSON** rather than
 /// as already-built entities.
@@ -11,22 +11,30 @@ import 'package:lifelight/data/transit/models/responses/transit_news_response.da
 /// `westernEquivalentAspectType` and blanked the whole section. Feeding real
 /// maps through the production mapping keeps that path covered.
 class FakeTransitApi implements TransitApi {
-  FakeTransitApi({Map<String, dynamic>? payload, this.error})
-    : payload = payload ?? latestPayload();
+  FakeTransitApi({
+    Map<String, dynamic>? payload,
+    Map<String, dynamic>? upcomingPayload,
+    this.error,
+  }) : payload = payload ?? latestPayload(),
+       upcomingPayload = upcomingPayload ?? upcomingTransitsPayload();
 
-  /// The `data` object the envelope carries.
+  /// The `data` object the latest read's envelope carries.
   Map<String, dynamic> payload;
 
-  /// Thrown instead of returning [payload] when set, for the failure path.
+  /// The `data` object the upcoming-transits read's envelope carries.
+  Map<String, dynamic> upcomingPayload;
+
+  /// Thrown instead of answering either read when set, for the failure path.
   Object? error;
 
   int callCount = 0;
-  AstrologyMode? lastRequestedMode;
+  String? lastRequestedMode;
+  final upcomingLanguages = <String>[];
 
   @override
   Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
     callCount++;
-    lastRequestedMode = AstrologyMode.values.byName(mode);
+    lastRequestedMode = mode;
     final error = this.error;
     if (error != null) throw error;
     return ApiResponse<TransitNewsResponse>(
@@ -35,6 +43,72 @@ class FakeTransitApi implements TransitApi {
       data: TransitNewsResponse.fromJson(payload),
     );
   }
+
+  @override
+  Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits(
+    String languageCode,
+  ) async {
+    upcomingLanguages.add(languageCode);
+    final error = this.error;
+    if (error != null) throw error;
+    return ApiResponse<UpcomingTransitsResponse>(
+      success: true,
+      message: 'OK',
+      data: UpcomingTransitsResponse.fromJson(upcomingPayload),
+    );
+  }
+
+  /// `GET /home/upcoming-transits` data, shaped as the backend serialises it.
+  static Map<String, dynamic> upcomingTransitsPayload({
+    List<Map<String, dynamic>>? cards,
+  }) {
+    final resolved = cards ?? <Map<String, dynamic>>[upcomingCardJson()];
+    return <String, dynamic>{
+      'cards': resolved,
+      'asOf': '2026-10-04T02:00:00.000Z',
+      'empty': resolved.isEmpty,
+    };
+  }
+
+  /// One `UpcomingTransitCardDto`, every field present as the contract lists
+  /// it.
+  static Map<String, dynamic> upcomingCardJson({
+    String id = 'card-saturn',
+    String kind = 'event',
+    String eventType = 'Sign_Change',
+    String planet = 'Saturn',
+    String sign = 'Pisces',
+    String title = 'Steady work, lasting results',
+    String narrative = 'Saturn settles into your 12th house.',
+    String astroNote =
+        'Saturn transits your 12th house in Pisces during your Moon–Saturn '
+        'period.',
+    List<String> chatQuestions = const ['What should I let go of this season?'],
+    String sortAtUtc = '2026-11-27T07:00:00.000Z',
+    String? entryAtUtc = '2026-11-20T00:00:00.000Z',
+    String? exactAtUtc = '2026-11-27T07:00:00.000Z',
+    String? exitAtUtc = '2027-01-10T12:30:00.000Z',
+  }) => <String, dynamic>{
+    'id': id,
+    'kind': kind,
+    'eventType': eventType,
+    'planet': planet,
+    'sign': sign,
+    'house': 12,
+    'title': title,
+    'narrative': narrative,
+    'astroNote': astroNote,
+    'chatQuestions': chatQuestions,
+    'highlighted': false,
+    'resonance': 'indirect',
+    'sortAtUtc': sortAtUtc,
+    'milestones': <String, dynamic>{
+      'entryAtUtc': entryAtUtc,
+      'exactAtUtc': exactAtUtc,
+      'exitAtUtc': exitAtUtc,
+      'earlierMilestoneMissing': false,
+    },
+  };
 
   /// One event and one aspect, shaped exactly as the backend serialises them.
   static Map<String, dynamic> latestPayload({

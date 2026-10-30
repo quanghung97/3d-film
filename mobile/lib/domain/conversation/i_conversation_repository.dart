@@ -16,6 +16,9 @@ abstract interface class IConversationRepository {
     int limit = defaultPageSize,
   });
 
+  /// Whether the authenticated user has any unread latest completed reply.
+  Future<bool> hasUnreadReplies();
+
   /// Creates a conversation and queues its first user message.
   Future<SendMessageResult> createConversation(CreateConversationInput input);
 
@@ -47,8 +50,13 @@ abstract interface class IConversationRepository {
     required int after,
   });
 
-  /// Marks a visible Conversation as read on a best-effort basis.
-  Future<void> markConversationRead(String conversationId);
+  /// Acknowledges that the completed [assistantMessageId] was rendered in the
+  /// visible Conversation. The server advances the read marker to that result
+  /// only, so a late acknowledgement cannot read a newer one.
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  );
 
   /// Reports one completed or failed assistant message.
   Future<void> reportMessage(String assistantMessageId, String reason);

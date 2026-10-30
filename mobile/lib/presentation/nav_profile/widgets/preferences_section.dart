@@ -1,13 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/setting_card/setting_card.dart';
-import 'package:lifelight/common/widgets/setting_card/setting_tile.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
-import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/setting_card/setting_card.dart';
+import 'package:astara/common/widgets/setting_card/setting_tile.dart';
+import 'package:astara/common/wrapper/auth_user_wrapper.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/common/display/astrology_mode_display.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/presentation/nav_profile/widgets/notification_permission_content.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 class PreferencesSection extends StatelessWidget {
   const PreferencesSection({
@@ -15,6 +24,7 @@ class PreferencesSection extends StatelessWidget {
     required this.onReadingDepthPressed,
     required this.onJournalPinPressed,
     required this.onLanguagePressed,
+    required this.onAstrologySystemPressed,
     super.key,
   });
 
@@ -23,52 +33,106 @@ class PreferencesSection extends StatelessWidget {
   final VoidCallback onJournalPinPressed;
 
   final VoidCallback onLanguagePressed;
+  final VoidCallback onAstrologySystemPressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocBuilder<UserProfileBloc, UserProfileState>(
-      buildWhen: (previous, current) => previous != current,
-      builder: (context, state) {
-        final user = state.user;
-
+    return AuthUserWrapper(
+      builder: (context, user) {
         return AppLanguageBlocWrapper(
           builder: (context, selectedLanguage) {
             return SettingsCard(
               children: [
                 SettingsTile(
                   title: l10n.settingsReadingVoiceTitle,
-                  subtitle: user?.readingVoice?.title(l10n) ?? '...',
-                  showDivider: true,
+                  subtitle: user.readingVoice?.title(l10n) ?? '...',
                   onTap: onReadingVoicePressed,
                 ),
                 SettingsTile(
                   title: l10n.settingsReadingDepthTitle,
-                  subtitle: user?.readingLength?.title(l10n) ?? '...',
-                  showDivider: true,
+                  subtitle: user.readingLength?.title(l10n) ?? '...',
                   onTap: onReadingDepthPressed,
                 ),
                 SettingsTile(
+                  key: NavProfileKey.journalPinTile,
                   title: l10n.settingsJournalSecurityPinTitle,
-                  subtitle: l10n.settingsJournalSecurityPinChange,
-                  showDivider: true,
+                  titleKey: NavProfileKey.journalPinTitle,
+                  subtitle: user.hasJournalPin == false
+                      ? l10n.settingsJournalSecurityPinCreate
+                      : l10n.settingsJournalSecurityPinChange,
+                  subtitleKey: NavProfileKey.journalPinDescription,
                   onTap: onJournalPinPressed,
                 ),
                 // SettingsTile(
                 //   title: l10n.journalAiOptinTitle,
                 //   subtitle: l10n.journalAiOptinSubtitle,
                 //   switchKey: NavProfileKey.aiOptinSwitch,
-                //   switchValue: user?.journalAiOptin ?? false,
+                //   switchValue: user.journalAiOptin ?? false,
                 //   onSwitchChanged: onAiOptinChanged,
                 // ),
 
                 SettingsTile(
+                  key: NavProfileKey.languagePreferenceTile,
                   title: l10n.settingsLanguageTitle,
                   subtitle: AppLanguageManager.mapLanguageCodeToName(
                     selectedLanguage,
                   ),
                   onTap: onLanguagePressed,
+                ),
+                SettingsTile(
+                  key: NavProfileKey.astrologySystemTile,
+                  title: l10n.settingsAstrologySystemTitle,
+                  verticalPadding: 16,
+                  subtitle: user.astrologyMode.displayName(l10n),
+                  subtitleKey: NavProfileKey.astrologySystemSubtitle,
+                  onTap: onAstrologySystemPressed,
+                ),
+                BlocListener<NotificationStatusCubit, NotificationStatusState>(
+                  listenWhen: (previous, current) =>
+                      !previous.showSettingsPrompt &&
+                      current.showSettingsPrompt,
+                  listener: (context, _) {
+                    unawaited(
+                      AppDialogWrapper.showOrnamentalDialog<void>(
+                        context: context,
+                        content: (_) => NotificationPermissionContent(
+                          onOpenSettings: () {
+                            unawaited(
+                              context
+                                  .read<NotificationStatusCubit>()
+                                  .openSettings(),
+                            );
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  child:
+                      BlocBuilder<
+                        NotificationStatusCubit,
+                        NotificationStatusState
+                      >(
+                        builder: (context, state) => SettingsTile(
+                          key: NavProfileKey.notificationOption,
+                          title: l10n.settingsNotificationsTitle,
+                          verticalPadding: 16,
+                          // "Checking" only until the first read; after
+                          // that the tile keeps its value and changes only
+                          // when the status does.
+                          subtitle: state.hasLoaded
+                              ? _notificationStatusLabel(l10n, state)
+                              : l10n.settingsNotificationsStatusChecking,
+                          subtitleKey: NavProfileKey.notificationStatus,
+                          switchKey: NavProfileKey.notificationSwitch,
+                          switchValue: state.isEnabled,
+                          onSwitchChanged: state.isLoading
+                              ? null
+                              : context.read<NotificationStatusCubit>().toggle,
+                        ),
+                      ),
                 ),
               ],
             );
@@ -77,4 +141,27 @@ class PreferencesSection extends StatelessWidget {
       },
     );
   }
+}
+
+String _notificationStatusLabel(
+  AppLocalizations l10n,
+  NotificationStatusState state,
+) {
+  if (!state.appEnabled) {
+    return l10n.settingsNotificationsStatusDisabled;
+  }
+
+  return switch (state.status) {
+    NotificationPermissionState.authorized =>
+      l10n.settingsNotificationsStatusEnabled,
+    NotificationPermissionState.provisional =>
+      l10n.settingsNotificationsStatusProvisional,
+    NotificationPermissionState.notDetermined =>
+      l10n.settingsNotificationsStatusNotDetermined,
+    NotificationPermissionState.denied ||
+    NotificationPermissionState.deniedPermanently =>
+      l10n.settingsNotificationsStatusDisabled,
+    NotificationPermissionState.unableToDetermine =>
+      l10n.settingsNotificationsStatusUnavailable,
+  };
 }

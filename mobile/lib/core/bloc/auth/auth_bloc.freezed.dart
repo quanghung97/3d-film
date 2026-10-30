@@ -56,14 +56,16 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthSessionAdopted value)?  sessionAdopted,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthUserUpdated value)?  userUpdated,TResult Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,TResult Function( AuthSessionExpired value)?  sessionExpired,TResult Function( AuthDeleteAccount value)?  deleteAccount,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthUserUpdated value)?  userUpdated,TResult Function( AuthTimezoneRefreshRequested value)?  timezoneRefreshRequested,TResult Function( AuthLanguageSyncRequested value)?  languageSyncRequested,TResult Function( AuthLanguageRefreshRequested value)?  languageRefreshRequested,TResult Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,TResult Function( AuthSessionExpired value)?  sessionExpired,TResult Function( AuthDeleteAccount value)?  deleteAccount,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested(_that);case AuthSessionAdopted() when sessionAdopted != null:
-return sessionAdopted(_that);case AuthLoginSucceeded() when loginSucceeded != null:
+return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
 return loginSucceeded(_that);case AuthUserUpdated() when userUpdated != null:
-return userUpdated(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return userUpdated(_that);case AuthTimezoneRefreshRequested() when timezoneRefreshRequested != null:
+return timezoneRefreshRequested(_that);case AuthLanguageSyncRequested() when languageSyncRequested != null:
+return languageSyncRequested(_that);case AuthLanguageRefreshRequested() when languageRefreshRequested != null:
+return languageRefreshRequested(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
 return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
 return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
@@ -89,14 +91,16 @@ return deleteAccount(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthSessionAdopted value)  sessionAdopted,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthUserUpdated value)  userUpdated,required TResult Function( AuthEntitlementRefreshRequested value)  entitlementRefreshRequested,required TResult Function( AuthEntitlementSnapshotReceived value)  entitlementSnapshotReceived,required TResult Function( AuthEntitlementSnapshotApplied value)  entitlementSnapshotApplied,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,required TResult Function( AuthSessionExpired value)  sessionExpired,required TResult Function( AuthDeleteAccount value)  deleteAccount,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthUserUpdated value)  userUpdated,required TResult Function( AuthTimezoneRefreshRequested value)  timezoneRefreshRequested,required TResult Function( AuthLanguageSyncRequested value)  languageSyncRequested,required TResult Function( AuthLanguageRefreshRequested value)  languageRefreshRequested,required TResult Function( AuthEntitlementRefreshRequested value)  entitlementRefreshRequested,required TResult Function( AuthEntitlementSnapshotReceived value)  entitlementSnapshotReceived,required TResult Function( AuthEntitlementSnapshotApplied value)  entitlementSnapshotApplied,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,required TResult Function( AuthSessionExpired value)  sessionExpired,required TResult Function( AuthDeleteAccount value)  deleteAccount,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested():
-return startupRequested(_that);case AuthSessionAdopted():
-return sessionAdopted(_that);case AuthLoginSucceeded():
+return startupRequested(_that);case AuthLoginSucceeded():
 return loginSucceeded(_that);case AuthUserUpdated():
-return userUpdated(_that);case AuthEntitlementRefreshRequested():
+return userUpdated(_that);case AuthTimezoneRefreshRequested():
+return timezoneRefreshRequested(_that);case AuthLanguageSyncRequested():
+return languageSyncRequested(_that);case AuthLanguageRefreshRequested():
+return languageRefreshRequested(_that);case AuthEntitlementRefreshRequested():
 return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived():
 return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied():
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated():
@@ -118,14 +122,16 @@ return deleteAccount(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthSessionAdopted value)?  sessionAdopted,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthUserUpdated value)?  userUpdated,TResult? Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult? Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult? Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,TResult? Function( AuthSessionExpired value)?  sessionExpired,TResult? Function( AuthDeleteAccount value)?  deleteAccount,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthUserUpdated value)?  userUpdated,TResult? Function( AuthTimezoneRefreshRequested value)?  timezoneRefreshRequested,TResult? Function( AuthLanguageSyncRequested value)?  languageSyncRequested,TResult? Function( AuthLanguageRefreshRequested value)?  languageRefreshRequested,TResult? Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult? Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult? Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,TResult? Function( AuthSessionExpired value)?  sessionExpired,TResult? Function( AuthDeleteAccount value)?  deleteAccount,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested(_that);case AuthSessionAdopted() when sessionAdopted != null:
-return sessionAdopted(_that);case AuthLoginSucceeded() when loginSucceeded != null:
+return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
 return loginSucceeded(_that);case AuthUserUpdated() when userUpdated != null:
-return userUpdated(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return userUpdated(_that);case AuthTimezoneRefreshRequested() when timezoneRefreshRequested != null:
+return timezoneRefreshRequested(_that);case AuthLanguageSyncRequested() when languageSyncRequested != null:
+return languageSyncRequested(_that);case AuthLanguageRefreshRequested() when languageRefreshRequested != null:
+return languageRefreshRequested(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
 return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
 return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
@@ -150,18 +156,20 @@ return deleteAccount(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( AuthSessionEntity session)?  sessionAdopted,TResult Function( UserEntity user)?  loginSucceeded,TResult Function( UserEntity? user)?  userUpdated,TResult Function()?  entitlementRefreshRequested,TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function( String reason)?  loggedOut,TResult Function( String? code)?  sessionExpired,TResult Function()?  deleteAccount,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function( UserEntity? user)?  userUpdated,TResult Function()?  timezoneRefreshRequested,TResult Function( AppLanguageChoice language)?  languageSyncRequested,TResult Function()?  languageRefreshRequested,TResult Function()?  entitlementRefreshRequested,TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( UserEntity user)?  onboardingSessionSaved,TResult Function( String reason)?  loggedOut,TResult Function( String? code)?  sessionExpired,TResult Function()?  deleteAccount,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
-return sessionAdopted(_that.session);case AuthLoginSucceeded() when loginSucceeded != null:
+return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
 return loginSucceeded(_that.user);case AuthUserUpdated() when userUpdated != null:
-return userUpdated(_that.user);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return userUpdated(_that.user);case AuthTimezoneRefreshRequested() when timezoneRefreshRequested != null:
+return timezoneRefreshRequested();case AuthLanguageSyncRequested() when languageSyncRequested != null:
+return languageSyncRequested(_that.language);case AuthLanguageRefreshRequested() when languageRefreshRequested != null:
+return languageRefreshRequested();case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
 return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
 return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
-return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
+return onboardingSessionSaved(_that.user);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that.reason);case AuthSessionExpired() when sessionExpired != null:
 return sessionExpired(_that.code);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount();case _:
@@ -182,18 +190,20 @@ return deleteAccount();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( AuthSessionEntity session)  sessionAdopted,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function( UserEntity? user)  userUpdated,required TResult Function()  entitlementRefreshRequested,required TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)  entitlementSnapshotReceived,required TResult Function( PaymentStateSnapshotEntity snapshot)  entitlementSnapshotApplied,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function( String reason)  loggedOut,required TResult Function( String? code)  sessionExpired,required TResult Function()  deleteAccount,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function( UserEntity? user)  userUpdated,required TResult Function()  timezoneRefreshRequested,required TResult Function( AppLanguageChoice language)  languageSyncRequested,required TResult Function()  languageRefreshRequested,required TResult Function()  entitlementRefreshRequested,required TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)  entitlementSnapshotReceived,required TResult Function( PaymentStateSnapshotEntity snapshot)  entitlementSnapshotApplied,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( UserEntity user)  onboardingSessionSaved,required TResult Function( String reason)  loggedOut,required TResult Function( String? code)  sessionExpired,required TResult Function()  deleteAccount,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested():
-return startupRequested();case AuthSessionAdopted():
-return sessionAdopted(_that.session);case AuthLoginSucceeded():
+return startupRequested();case AuthLoginSucceeded():
 return loginSucceeded(_that.user);case AuthUserUpdated():
-return userUpdated(_that.user);case AuthEntitlementRefreshRequested():
+return userUpdated(_that.user);case AuthTimezoneRefreshRequested():
+return timezoneRefreshRequested();case AuthLanguageSyncRequested():
+return languageSyncRequested(_that.language);case AuthLanguageRefreshRequested():
+return languageRefreshRequested();case AuthEntitlementRefreshRequested():
 return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived():
 return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied():
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated():
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved():
-return onboardingSessionSaved(_that.session);case AuthLoggedOut():
+return onboardingSessionSaved(_that.user);case AuthLoggedOut():
 return loggedOut(_that.reason);case AuthSessionExpired():
 return sessionExpired(_that.code);case AuthDeleteAccount():
 return deleteAccount();}
@@ -210,18 +220,20 @@ return deleteAccount();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( AuthSessionEntity session)?  sessionAdopted,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function( UserEntity? user)?  userUpdated,TResult? Function()?  entitlementRefreshRequested,TResult? Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult? Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function( String reason)?  loggedOut,TResult? Function( String? code)?  sessionExpired,TResult? Function()?  deleteAccount,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function( UserEntity? user)?  userUpdated,TResult? Function()?  timezoneRefreshRequested,TResult? Function( AppLanguageChoice language)?  languageSyncRequested,TResult? Function()?  languageRefreshRequested,TResult? Function()?  entitlementRefreshRequested,TResult? Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult? Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( UserEntity user)?  onboardingSessionSaved,TResult? Function( String reason)?  loggedOut,TResult? Function( String? code)?  sessionExpired,TResult? Function()?  deleteAccount,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
-return sessionAdopted(_that.session);case AuthLoginSucceeded() when loginSucceeded != null:
+return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
 return loginSucceeded(_that.user);case AuthUserUpdated() when userUpdated != null:
-return userUpdated(_that.user);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return userUpdated(_that.user);case AuthTimezoneRefreshRequested() when timezoneRefreshRequested != null:
+return timezoneRefreshRequested();case AuthLanguageSyncRequested() when languageSyncRequested != null:
+return languageSyncRequested(_that.language);case AuthLanguageRefreshRequested() when languageRefreshRequested != null:
+return languageRefreshRequested();case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
 return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
 return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
-return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
+return onboardingSessionSaved(_that.user);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that.reason);case AuthSessionExpired() when sessionExpired != null:
 return sessionExpired(_that.code);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount();case _:
@@ -263,83 +275,6 @@ String toString() {
 
 
 
-
-/// @nodoc
-
-
-class AuthSessionAdopted implements AuthEvent {
-  const AuthSessionAdopted(this.session);
-  
-
- final  AuthSessionEntity session;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$AuthSessionAdoptedCopyWith<AuthSessionAdopted> get copyWith => _$AuthSessionAdoptedCopyWithImpl<AuthSessionAdopted>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionAdopted&&(identical(other.session, session) || other.session == session));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,session);
-}
-
-@override
-String toString() {
-    return 'AuthEvent.sessionAdopted(session: $session)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $AuthSessionAdoptedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
-  factory $AuthSessionAdoptedCopyWith(AuthSessionAdopted value, $Res Function(AuthSessionAdopted) _then) = _$AuthSessionAdoptedCopyWithImpl;
-@useResult
-$Res call({
- AuthSessionEntity session
-});
-
-
-$AuthSessionEntityCopyWith<$Res> get session;
-
-}
-/// @nodoc
-class _$AuthSessionAdoptedCopyWithImpl<$Res>
-    implements $AuthSessionAdoptedCopyWith<$Res> {
-  _$AuthSessionAdoptedCopyWithImpl(this._self, this._then);
-
-  final AuthSessionAdopted _self;
-  final $Res Function(AuthSessionAdopted) _then;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? session = null,}) {
-  return _then(AuthSessionAdopted(
-null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity,
-  ));
-}
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res> get session {
-  
-  return $AuthSessionEntityCopyWith<$Res>(_self.session, (value) {
-    return _then(_self.copyWith(session: value));
-  });
-}
-}
 
 /// @nodoc
 
@@ -497,6 +432,138 @@ $UserEntityCopyWith<$Res>? get user {
   });
 }
 }
+
+/// @nodoc
+
+
+class AuthTimezoneRefreshRequested implements AuthEvent {
+  const AuthTimezoneRefreshRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthTimezoneRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AuthEvent.timezoneRefreshRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AuthLanguageSyncRequested implements AuthEvent {
+  const AuthLanguageSyncRequested(this.language);
+
+
+ final  AppLanguageChoice language;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthLanguageSyncRequestedCopyWith<AuthLanguageSyncRequested> get copyWith => _$AuthLanguageSyncRequestedCopyWithImpl<AuthLanguageSyncRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLanguageSyncRequested&&(identical(other.language, language) || other.language == language));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,language);
+}
+
+@override
+String toString() {
+    return 'AuthEvent.languageSyncRequested(language: $language)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthLanguageSyncRequestedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthLanguageSyncRequestedCopyWith(AuthLanguageSyncRequested value, $Res Function(AuthLanguageSyncRequested) _then) = _$AuthLanguageSyncRequestedCopyWithImpl;
+@useResult
+$Res call({
+ AppLanguageChoice language
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthLanguageSyncRequestedCopyWithImpl<$Res>
+    implements $AuthLanguageSyncRequestedCopyWith<$Res> {
+  _$AuthLanguageSyncRequestedCopyWithImpl(this._self, this._then);
+
+  final AuthLanguageSyncRequested _self;
+  final $Res Function(AuthLanguageSyncRequested) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? language = null,}) {
+  return _then(AuthLanguageSyncRequested(
+null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as AppLanguageChoice,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthLanguageRefreshRequested implements AuthEvent {
+  const AuthLanguageRefreshRequested();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLanguageRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AuthEvent.languageRefreshRequested()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 
@@ -769,10 +836,10 @@ $UserEntityCopyWith<$Res> get user {
 
 
 class AuthOnboardingSessionSaved implements AuthEvent {
-  const AuthOnboardingSessionSaved(this.session);
+  const AuthOnboardingSessionSaved(this.user);
   
 
- final  AuthSessionEntity session;
+ final  UserEntity user;
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -784,18 +851,18 @@ $AuthOnboardingSessionSavedCopyWith<AuthOnboardingSessionSaved> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSessionSaved&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSessionSaved&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,session);
+    return Object.hash(runtimeType,user);
 }
 
 @override
 String toString() {
-    return 'AuthEvent.onboardingSessionSaved(session: $session)';
+    return 'AuthEvent.onboardingSessionSaved(user: $user)';
 }
 
 
@@ -806,11 +873,11 @@ abstract mixin class $AuthOnboardingSessionSavedCopyWith<$Res> implements $AuthE
   factory $AuthOnboardingSessionSavedCopyWith(AuthOnboardingSessionSaved value, $Res Function(AuthOnboardingSessionSaved) _then) = _$AuthOnboardingSessionSavedCopyWithImpl;
 @useResult
 $Res call({
- AuthSessionEntity session
+ UserEntity user
 });
 
 
-$AuthSessionEntityCopyWith<$Res> get session;
+$UserEntityCopyWith<$Res> get user;
 
 }
 /// @nodoc
@@ -823,10 +890,10 @@ class _$AuthOnboardingSessionSavedCopyWithImpl<$Res>
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? session = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
   return _then(AuthOnboardingSessionSaved(
-null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity,
+null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
   ));
 }
 
@@ -834,10 +901,10 @@ as AuthSessionEntity,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res> get session {
+$UserEntityCopyWith<$Res> get user {
   
-  return $AuthSessionEntityCopyWith<$Res>(_self.session, (value) {
-    return _then(_self.copyWith(session: value));
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
   });
 }
 }
@@ -1127,13 +1194,13 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  ApiException? logoutError,  AppBlocStatus deleteAccountStatus,  ApiException? deleteAccountError)?  authenticated,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult Function( String? reason)?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  AppFailure? logoutError,  AppBlocStatus deleteAccountStatus,  AppFailure? deleteAccountError)?  authenticated,TResult Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult Function( String? reason)?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated(_that.reason);case _:
   return orElse();
 
@@ -1152,13 +1219,13 @@ return unauthenticated(_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  ApiException? logoutError,  AppBlocStatus deleteAccountStatus,  ApiException? deleteAccountError)  authenticated,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)  onboardingRequired,required TResult Function( String? reason)  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  AppFailure? logoutError,  AppBlocStatus deleteAccountStatus,  AppFailure? deleteAccountError)  authenticated,required TResult Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)  onboardingRequired,required TResult Function( String? reason)  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial();case AuthLoading():
 return loading();case AuthAuthenticated():
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired():
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated():
+return authenticated(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired():
+return onboardingRequired(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated():
 return unauthenticated(_that.reason);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -1173,13 +1240,13 @@ return unauthenticated(_that.reason);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  ApiException? logoutError,  AppBlocStatus deleteAccountStatus,  ApiException? deleteAccountError)?  authenticated,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult? Function( String? reason)?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  AppBlocStatus logoutStatus,  AppFailure? logoutError,  AppBlocStatus deleteAccountStatus,  AppFailure? deleteAccountError)?  authenticated,TResult? Function( UserEntity user,  int languageAcknowledgementRevision,  AppLanguageChoice? acknowledgedLanguage,  PaymentStateSnapshotEntity? paymentState,  AppFailure? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult? Function( String? reason)?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.logoutStatus,_that.logoutError,_that.deleteAccountStatus,_that.deleteAccountError);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.languageAcknowledgementRevision,_that.acknowledgedLanguage,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated(_that.reason);case _:
   return null;
 
@@ -1256,18 +1323,23 @@ String toString() {
 
 
 class AuthAuthenticated implements AuthState {
-  const AuthAuthenticated(this.user, {this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false, this.logoutStatus = AppBlocStatus.initial, this.logoutError = null, this.deleteAccountStatus = AppBlocStatus.initial, this.deleteAccountError = null});
+  const AuthAuthenticated(this.user, {this.languageAcknowledgementRevision = 0, this.acknowledgedLanguage, this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false, this.logoutStatus = AppBlocStatus.initial, this.logoutError = null, this.deleteAccountStatus = AppBlocStatus.initial, this.deleteAccountError = null});
   
 
  final  UserEntity user;
+/// Successful current-session account language confirmation, independent
+/// of cached user.language equality; zero means not yet acknowledged.
+@JsonKey() final  int languageAcknowledgementRevision;
+/// The canonical active choice confirmed by that acknowledgement.
+ final  AppLanguageChoice? acknowledgedLanguage;
  final  PaymentStateSnapshotEntity? paymentState;
- final  ApiException? entitlementRefreshError;
+ final  AppFailure? entitlementRefreshError;
 /// True while a payment-state refresh is in flight for this session.
 @JsonKey() final  bool isRefreshingEntitlement;
 @JsonKey() final  AppBlocStatus logoutStatus;
-@JsonKey() final  ApiException? logoutError;
+@JsonKey() final  AppFailure? logoutError;
 @JsonKey() final  AppBlocStatus deleteAccountStatus;
-@JsonKey() final  ApiException? deleteAccountError;
+@JsonKey() final  AppFailure? deleteAccountError;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -1279,18 +1351,18 @@ $AuthAuthenticatedCopyWith<AuthAuthenticated> get copyWith => _$AuthAuthenticate
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.logoutStatus, logoutStatus) || other.logoutStatus == logoutStatus)&&(identical(other.logoutError, logoutError) || other.logoutError == logoutError)&&(identical(other.deleteAccountStatus, deleteAccountStatus) || other.deleteAccountStatus == deleteAccountStatus)&&(identical(other.deleteAccountError, deleteAccountError) || other.deleteAccountError == deleteAccountError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.languageAcknowledgementRevision, languageAcknowledgementRevision) || other.languageAcknowledgementRevision == languageAcknowledgementRevision)&&(identical(other.acknowledgedLanguage, acknowledgedLanguage) || other.acknowledgedLanguage == acknowledgedLanguage)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.logoutStatus, logoutStatus) || other.logoutStatus == logoutStatus)&&(identical(other.logoutError, logoutError) || other.logoutError == logoutError)&&(identical(other.deleteAccountStatus, deleteAccountStatus) || other.deleteAccountStatus == deleteAccountStatus)&&(identical(other.deleteAccountError, deleteAccountError) || other.deleteAccountError == deleteAccountError));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,logoutStatus,logoutError,deleteAccountStatus,deleteAccountError);
+    return Object.hash(runtimeType,user,languageAcknowledgementRevision,acknowledgedLanguage,paymentState,entitlementRefreshError,isRefreshingEntitlement,logoutStatus,logoutError,deleteAccountStatus,deleteAccountError);
 }
 
 @override
 String toString() {
-    return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, logoutStatus: $logoutStatus, logoutError: $logoutError, deleteAccountStatus: $deleteAccountStatus, deleteAccountError: $deleteAccountError)';
+    return 'AuthState.authenticated(user: $user, languageAcknowledgementRevision: $languageAcknowledgementRevision, acknowledgedLanguage: $acknowledgedLanguage, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, logoutStatus: $logoutStatus, logoutError: $logoutError, deleteAccountStatus: $deleteAccountStatus, deleteAccountError: $deleteAccountError)';
 }
 
 
@@ -1301,7 +1373,7 @@ abstract mixin class $AuthAuthenticatedCopyWith<$Res> implements $AuthStateCopyW
   factory $AuthAuthenticatedCopyWith(AuthAuthenticated value, $Res Function(AuthAuthenticated) _then) = _$AuthAuthenticatedCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isRefreshingEntitlement, AppBlocStatus logoutStatus, ApiException? logoutError, AppBlocStatus deleteAccountStatus, ApiException? deleteAccountError
+ UserEntity user, int languageAcknowledgementRevision, AppLanguageChoice? acknowledgedLanguage, PaymentStateSnapshotEntity? paymentState, AppFailure? entitlementRefreshError, bool isRefreshingEntitlement, AppBlocStatus logoutStatus, AppFailure? logoutError, AppBlocStatus deleteAccountStatus, AppFailure? deleteAccountError
 });
 
 
@@ -1318,17 +1390,19 @@ class _$AuthAuthenticatedCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,Object? logoutStatus = null,Object? logoutError = freezed,Object? deleteAccountStatus = null,Object? deleteAccountError = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? languageAcknowledgementRevision = null,Object? acknowledgedLanguage = freezed,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,Object? logoutStatus = null,Object? logoutError = freezed,Object? deleteAccountStatus = null,Object? deleteAccountError = freezed,}) {
   return _then(AuthAuthenticated(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as UserEntity,languageAcknowledgementRevision: null == languageAcknowledgementRevision ? _self.languageAcknowledgementRevision : languageAcknowledgementRevision // ignore: cast_nullable_to_non_nullable
+as int,acknowledgedLanguage: freezed == acknowledgedLanguage ? _self.acknowledgedLanguage : acknowledgedLanguage // ignore: cast_nullable_to_non_nullable
+as AppLanguageChoice?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
-as ApiException?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
+as AppFailure?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
 as bool,logoutStatus: null == logoutStatus ? _self.logoutStatus : logoutStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,logoutError: freezed == logoutError ? _self.logoutError : logoutError // ignore: cast_nullable_to_non_nullable
-as ApiException?,deleteAccountStatus: null == deleteAccountStatus ? _self.deleteAccountStatus : deleteAccountStatus // ignore: cast_nullable_to_non_nullable
+as AppFailure?,deleteAccountStatus: null == deleteAccountStatus ? _self.deleteAccountStatus : deleteAccountStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,deleteAccountError: freezed == deleteAccountError ? _self.deleteAccountError : deleteAccountError // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -1360,12 +1434,17 @@ $PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
 
 
 class AuthOnboardingRequired implements AuthState {
-  const AuthOnboardingRequired(this.user, {this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false, this.isColdStartSession = false});
+  const AuthOnboardingRequired(this.user, {this.languageAcknowledgementRevision = 0, this.acknowledgedLanguage, this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false, this.isColdStartSession = false});
   
 
  final  UserEntity user;
+/// Successful current-session account language confirmation, independent
+/// of cached user.language equality; zero means not yet acknowledged.
+@JsonKey() final  int languageAcknowledgementRevision;
+/// The canonical active choice confirmed by that acknowledgement.
+ final  AppLanguageChoice? acknowledgedLanguage;
  final  PaymentStateSnapshotEntity? paymentState;
- final  ApiException? entitlementRefreshError;
+ final  AppFailure? entitlementRefreshError;
 /// True while a payment-state refresh is in flight for this session.
 @JsonKey() final  bool isRefreshingEntitlement;
 /// True only when this onboarding state came from startup restoration.
@@ -1381,18 +1460,18 @@ $AuthOnboardingRequiredCopyWith<AuthOnboardingRequired> get copyWith => _$AuthOn
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.languageAcknowledgementRevision, languageAcknowledgementRevision) || other.languageAcknowledgementRevision == languageAcknowledgementRevision)&&(identical(other.acknowledgedLanguage, acknowledgedLanguage) || other.acknowledgedLanguage == acknowledgedLanguage)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,isColdStartSession);
+    return Object.hash(runtimeType,user,languageAcknowledgementRevision,acknowledgedLanguage,paymentState,entitlementRefreshError,isRefreshingEntitlement,isColdStartSession);
 }
 
 @override
 String toString() {
-    return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, isColdStartSession: $isColdStartSession)';
+    return 'AuthState.onboardingRequired(user: $user, languageAcknowledgementRevision: $languageAcknowledgementRevision, acknowledgedLanguage: $acknowledgedLanguage, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, isColdStartSession: $isColdStartSession)';
 }
 
 
@@ -1403,7 +1482,7 @@ abstract mixin class $AuthOnboardingRequiredCopyWith<$Res> implements $AuthState
   factory $AuthOnboardingRequiredCopyWith(AuthOnboardingRequired value, $Res Function(AuthOnboardingRequired) _then) = _$AuthOnboardingRequiredCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isRefreshingEntitlement, bool isColdStartSession
+ UserEntity user, int languageAcknowledgementRevision, AppLanguageChoice? acknowledgedLanguage, PaymentStateSnapshotEntity? paymentState, AppFailure? entitlementRefreshError, bool isRefreshingEntitlement, bool isColdStartSession
 });
 
 
@@ -1420,12 +1499,14 @@ class _$AuthOnboardingRequiredCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,Object? isColdStartSession = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? languageAcknowledgementRevision = null,Object? acknowledgedLanguage = freezed,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,Object? isColdStartSession = null,}) {
   return _then(AuthOnboardingRequired(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as UserEntity,languageAcknowledgementRevision: null == languageAcknowledgementRevision ? _self.languageAcknowledgementRevision : languageAcknowledgementRevision // ignore: cast_nullable_to_non_nullable
+as int,acknowledgedLanguage: freezed == acknowledgedLanguage ? _self.acknowledgedLanguage : acknowledgedLanguage // ignore: cast_nullable_to_non_nullable
+as AppLanguageChoice?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
-as ApiException?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
+as AppFailure?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
 as bool,isColdStartSession: null == isColdStartSession ? _self.isColdStartSession : isColdStartSession // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

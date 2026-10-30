@@ -1,38 +1,50 @@
 {
-  "inspirational": {
-    "title": "Cảm hứng mỗi ngày",
-    "body": "Hãy dành một chút thời gian suy ngẫm hôm nay."
-  },
-  "practice_reminder": {
-    "title": "Nhắc nhở luyện tập",
-    "body": "Đã đến giờ luyện tập hằng ngày của bạn."
-  },
   "ask-answered": {
-    "title": "Câu trả lời từ Vedas",
-    "body": "Người tư vấn đã trả lời câu hỏi của bạn."
+    "title": "Lời nhắn từ The Priest",
+    "body": "Câu trả lời của bạn đã sẵn sàng trong Lịch sử câu hỏi. Chạm để xem các cuộc trò chuyện của bạn."
   },
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",
-    "body": "Lần này chúng tôi chưa tạo được câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
+    "body": "Lần này chúng tôi chưa thể tạo câu trả lời cho \"{{preview}}\". Chúng tôi đã hủy việc trừ 1 lượt hỏi cho câu hỏi này."
   },
   "synastry-answered": {
-    "title": "Bài xem bói Cung hoàng đạo",
-    "body": "Bài xem tương hợp của bạn đã sẵn sàng. Mở lá thư để xem nội dung."
+    "title": "Lá thư Synastry của bạn đã sẵn sàng",
+    "body": "Một lá thư tương hợp mới đang chờ bạn trong Synastry."
   },
   "synastry-failed": {
-    "title": "Không thể tạo bài xem bói Cung hoàng đạo",
-    "body": "Lần này chúng tôi chưa tạo được bài xem tương hợp. Lượt xem Synastry của bạn đã được hoàn lại."
+    "title": "Không thể tạo luận giải Synastry của bạn",
+    "body": "Lần này chúng tôi chưa thể tạo luận giải tương hợp cho bạn. Lượt tạo luận giải Synastry của bạn đã được hoàn lại.",
+    "body-no-refund": "Lần này chúng tôi chưa thể tạo bài luận giải tương hợp cho bạn."
   },
   "aha-moment-ready": {
-    "title": "Góc nhìn đầu tiên đã sẵn sàng",
-    "body": "Luận giải riêng cho bạn đã sẵn sàng. Khám phá ngay."
+    "title": "Góc nhìn đầu tiên của bạn đã sẵn sàng",
+    "body": "Luận giải được viết riêng cho bạn đã sẵn sàng. Mở ngay."
   },
   "pro-upsell": {
-    "title": "Mở khóa toàn bộ luận giải",
-    "body": "Đi sâu hơn vào bản đồ sao của bạn với Pro. Xem những gì bạn nhận được."
+    "title": "Khám phá thêm cùng Astara Pro",
+    "body": "Khám phá toàn bộ luận giải với Pro. Chạm để xem các quyền lợi đi kèm."
   },
   "career-update": {
-    "title": "Sự nghiệp & Tài chính của bạn",
-    "body": "Có chuyển động mới đáng đọc trong bản đồ sự nghiệp và tài chính của bạn."
+    "title": "Triển vọng sự nghiệp & tài chính của bạn",
+    "body": "Có chuyển động mới đáng chú ý trong lá số sự nghiệp và tài chính của bạn."
+  },
+  "vedic-tip": {
+    "title": "🔭 Bạn có biết?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Một {tier} mới sắp bắt đầu",
+    "body": "Giai đoạn {planet} của bạn bắt đầu sau 3 ngày. Chạm để khám phá chương mới này."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} diễn ra vào ngày mai",
+    "body": "Khám phá xem chuyển động này có thể mang ý nghĩa gì với bạn. Chạm để đọc thêm."
+  },
+  "daily-calendar": {
+    "body": "Lịch hôm nay có vài gợi ý để bạn chủ động sắp xếp ngày theo nhịp của mình.",
+    "title": "Gợi ý cho ngày của bạn",
+    "body-both": "Hôm nay thuận lợi vào {supportiveWindows}; cần thận trọng vào {cautionWindows}. Mở lịch để xem chi tiết.",
+    "body-supportive": "Hôm nay thuận lợi vào {supportiveWindows}. Mở lịch để xem chi tiết.",
+    "body-caution": "Hôm nay cần thận trọng vào {cautionWindows}. Mở lịch để xem chi tiết."
   }
 }

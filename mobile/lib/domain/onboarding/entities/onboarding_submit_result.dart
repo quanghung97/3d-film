@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 
 part 'onboarding_submit_result.freezed.dart';
 
@@ -11,7 +11,10 @@ sealed class OnboardingSubmitResult with _$OnboardingSubmitResult {
   const factory OnboardingSubmitResult.intermediate(UserEntity user) =
       OnboardingSubmitIntermediate;
 
-  /// The final consent checkpoint returns a newly issued full auth session.
-  const factory OnboardingSubmitResult.finalSession(AuthSessionEntity session) =
-      OnboardingSubmitFinalSession;
+  /// The final consent checkpoint returns the persisted authenticated user and
+  /// the transient signatures, which are not part of the stored session.
+  const factory OnboardingSubmitResult.finalSession(
+    UserEntity user, {
+    @Default(<OnboardingSignature>[]) List<OnboardingSignature> signatures,
+  }) = OnboardingSubmitFinalSession;
 }

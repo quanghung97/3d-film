@@ -2,27 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/shared/utils/date_time_formatters.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/shared/utils/date_time_formatters.dart';
 
 /// G-05 — journal locked after too many wrong PIN attempts, with a live
 /// countdown driven by [JournalGateBloc]'s local timer (never a re-fetch).
 class JournalPinLockedView extends StatelessWidget {
-  const JournalPinLockedView({required this.state, this.inTab = false, super.key});
+  const JournalPinLockedView({
+    required this.state,
+    this.inTab = false,
+    super.key,
+  });
 
   final JournalGateLocked state;
   final bool inTab;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final body = context.textTheme.body;
     final textColors = context.appColors.text;
     final remaining = state.remaining;
@@ -115,9 +120,8 @@ class JournalPinLockedView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => inTab
-                ? Navigator.of(context).pop(false)
-                : context.pop(false),
+            onBack: () =>
+                inTab ? Navigator.of(context).pop(false) : context.pop(false),
             title: l10n.journalLockedAppBarTitle,
           ),
         ),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/keys/app_card_bg_key.dart';
-import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_card_bg_key.dart';
+import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The decorative notched dialog frame from Figma's `DialogBg` component set.
 ///
@@ -16,16 +15,28 @@ class AppDialogBg extends StatelessWidget {
   const AppDialogBg({
     this.isSynastry = false,
     this.isLighter = false,
+    this.isDark = false,
+    this.isDarkSynastry = false,
     super.key,
   });
 
   /// Whether to render the lighter variant instead of the normal variant.
   final bool isLighter;
   final bool isSynastry;
+  final bool isDark;
+
+  /// Whether to render the dark Synastry variant (Figma `2174:29917`): the
+  /// `#363636 -> #161616` fill inside the same `#D2BFA1` notched border the
+  /// light [isSynastry] frame uses.
+  final bool isDarkSynastry;
 
   @override
   Widget build(BuildContext context) {
-    final asset = isSynastry
+    final asset = isDarkSynastry
+        ? Assets.images.dialogBgDarkSynastry
+        : isDark
+        ? Assets.images.dialogBgDark
+        : isSynastry
         ? Assets.images.dialogBgSynastry
         : isLighter
         ? Assets.images.imageDialogBgLighter
@@ -34,7 +45,11 @@ class AppDialogBg extends StatelessWidget {
       key: AppDialogBgKey.surface,
       child: _ResizableSvgFrame(
         asset: asset,
-        sourceHeight: isLighter ? 307 : 392,
+        sourceHeight: isLighter
+            ? 307
+            : isDarkSynastry
+            ? 332
+            : 392,
       ),
     );
   }
@@ -151,8 +166,10 @@ class _ResizableSvgFrame extends StatelessWidget {
 /// bounded space its parent gives it.
 class AppCardBg extends StatelessWidget {
   const AppCardBg({
-    required this.isActive,
+    this.isActive = true,
+    this.isDark = false,
     this.frameKey,
+    this.frameAsset,
     this.shimmer = false,
     super.key,
   });
@@ -163,25 +180,32 @@ class AppCardBg extends StatelessWidget {
   /// Optional key for the rendered frame when multiple cards are visible.
   final Key? frameKey;
 
+  /// A resolved design variant with a different native frame geometry.
+  final SvgGenImage? frameAsset;
+
   /// Whether to apply shimmer to the card background.
   ///
   /// Requires an [AppShimmer] ancestor.
   final bool shimmer;
 
+  final bool isDark;
+
+  factory AppCardBg.dark({Key? key, bool isActive = true}) {
+    return AppCardBg(key: key, isActive: isActive, isDark: true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final asset = isActive
-        ? Assets.images.cardBgActive
-        : Assets.images.imageCardDeactive;
+    final asset =
+        frameAsset ??
+        (isDark
+            ? Assets.images.chart.imageChartCardBg
+            : isActive
+            ? Assets.images.cardBgActive
+            : Assets.images.imageCardDeactive);
 
     final frame = SizedBox.expand(
-      child: asset.svg(
-        key: frameKey ?? AppCardBgKey.frame,
-        fit: BoxFit.fill,
-        colorFilter: isActive
-            ? null
-            : const ColorFilter.mode(AppColors.colorC4C4C4, BlendMode.srcIn),
-      ),
+      child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),
     );
 
     if (!shimmer) {

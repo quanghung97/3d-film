@@ -1,29 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
+import 'package:astara/common/widgets/curved_ribbon_caption.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
 
 /// Parchment bottom sheet showing one notification's full text.
 ///
 /// Figma `537:13418`. The sheet is 770 of the design's 844 tall, i.e. the
 /// requested 0.9 height factor.
 class NotificationDetailSheet extends StatelessWidget {
-  const NotificationDetailSheet({
-    required this.notification,
-    required this.onClose,
-    super.key,
-  });
+  const NotificationDetailSheet({required this.notification, super.key});
 
   /// Fraction of the available height the sheet occupies.
   static const heightFactor = 0.9;
 
   final NotificationEntity notification;
-  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -46,34 +41,49 @@ class NotificationDetailSheet extends StatelessWidget {
           ),
           SafeArea(
             top: false,
-            child: SingleChildScrollView(
-              key: NotificationKey.detailScrollable,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 32.h),
+            child: SizedBox.expand(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
-                  Center(
-                    child: _RibbonBanner(
-                      label: l10n.notificationDetailBannerLabel,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(29.w, 57.h, 29.w, 0),
+                    child: Center(
+                      child: _RibbonBanner(
+                        label: l10n.notificationDetailBannerLabel,
+                      ),
                     ),
                   ),
                   SizedBox(height: 20.h),
-                  Text(
-                    notification.title,
-                    key: NotificationKey.detailTitle,
-                    style: body.text3Intrinsic.semibold.copyWith(
-                      color: textColors.darkBlue.primary,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  //* Notice Body Section: the notification's full localized text.
-                  Text(
-                    notification.body,
-                    key: NotificationKey.detailBody,
-                    style: body.text4Intrinsic.copyWith(
-                      color: textColors.darkBlue.primary,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: NotificationKey.detailScrollable,
+                      physics: const ClampingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(29.w, 0, 29.w, 32.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: Text(
+                              notification.title,
+                              key: NotificationKey.detailTitle,
+                              style: body.text3Intrinsic.semibold.copyWith(
+                                color: textColors.darkBlue.primary,
+                              ),
+                              textAlign: .center,
+                            ),
+                          ),
+                          SizedBox(height: 24.h),
+                          //* Notice Body Section: the notification's full localized text.
+                          Text(
+                            notification.body,
+                            key: NotificationKey.detailBody,
+                            style: body.text4Intrinsic.copyWith(
+                              color: textColors.darkBlue.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -89,7 +99,7 @@ class NotificationDetailSheet extends StatelessWidget {
               label: l10n.notificationDetailClose,
               child: GestureDetector(
                 key: NotificationKey.detailCloseButton,
-                onTap: onClose,
+                onTap: () => Navigator.of(context).pop(),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: EdgeInsets.all(6.r),

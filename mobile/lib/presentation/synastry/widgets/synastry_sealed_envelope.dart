@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
 
 /// The F-06 sealed envelope artwork (Figma `424:8023`, `368x456`): envelope
 /// art, a wax-sealed dialog band, and the two-line "tap to open" copy.

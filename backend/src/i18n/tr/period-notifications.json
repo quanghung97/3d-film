@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Dönem",
+      "antar": "Alt dönem",
+      "pratyantar": "Küçük dönem"
+    }
+  },
+  "planets": {
+    "Sun": "Güneş",
+    "Moon": "Ay",
+    "Mars": "Mars",
+    "Mercury": "Merkür",
+    "Jupiter": "Jüpiter",
+    "Venus": "Venüs",
+    "Saturn": "Satürn",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Kuzey Ay Düğümü",
+    "SouthNode": "Güney Ay Düğümü"
+  },
+  "within": "{planet} {tier} içinde",
+  "question": "{planet} {tier} ({startDate} – {endDate}) {ancestors} beni nasıl etkileyecek?"
+}

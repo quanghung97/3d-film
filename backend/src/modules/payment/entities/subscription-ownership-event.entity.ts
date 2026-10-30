@@ -3,14 +3,16 @@ import { SubscriptionLineage } from './subscription-lineage.entity';
 
 export type SubscriptionOwnershipEventType =
   | 'initial_claim'
-  | 'ownership_transfer';
+  | 'ownership_transfer'
+  | 'manual_release';
 
 /** Immutable canonical audit of a Store lineage ownership change. */
 export class SubscriptionOwnershipEvent {
   id!: string;
   lineageId!: SubscriptionLineage | string;
   fromUserId?: string;
-  toUserId!: string;
+  /** Null for a `manual_release` — the lineage is detached, not re-owned. */
+  toUserId?: string;
   eventType!: SubscriptionOwnershipEventType;
   storeSnapshotId!: string;
   storeSnapshotHash!: string;
@@ -24,7 +26,7 @@ export const subscriptionOwnershipEventSchema =
     checks: [
       {
         name: 'subscription_ownership_events_type_users_check',
-        expression: `"event_type" = 'initial_claim' and "from_user_id" is null or "event_type" = 'ownership_transfer' and "from_user_id" is not null and "from_user_id" <> "to_user_id"`,
+        expression: `"event_type" = 'initial_claim' and "from_user_id" is null or "event_type" = 'ownership_transfer' and "from_user_id" is not null and "from_user_id" <> "to_user_id" or "event_type" = 'manual_release' and "from_user_id" is not null and "to_user_id" is null`,
       },
     ],
     indexes: [
@@ -52,7 +54,11 @@ export const subscriptionOwnershipEventSchema =
         fieldName: 'from_user_id',
         nullable: true,
       },
-      toUserId: { type: 'uuid', fieldName: 'to_user_id' },
+      toUserId: {
+        type: 'uuid',
+        fieldName: 'to_user_id',
+        nullable: true,
+      },
       eventType: { type: 'text', fieldName: 'event_type' },
       storeSnapshotId: { type: 'text', fieldName: 'store_snapshot_id' },
       storeSnapshotHash: {

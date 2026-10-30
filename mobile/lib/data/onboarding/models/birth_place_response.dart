@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
 
 part 'birth_place_response.freezed.dart';
 part 'birth_place_response.g.dart';
 
-/// Backend response for one geocoded birthplace candidate.
+/// Normalized result for one geocoded birthplace candidate.
 @freezed
 abstract class BirthPlaceResponse with _$BirthPlaceResponse {
   const factory BirthPlaceResponse({
@@ -20,7 +20,7 @@ abstract class BirthPlaceResponse with _$BirthPlaceResponse {
     /// Longitude in decimal degrees used for chart calculation.
     required double longitude,
 
-    /// IANA timezone derived from coordinates; omitted by older backends.
+    /// IANA timezone derived locally from the candidate's coordinates.
     String? timezone,
 
     /// Normalized city/town/village name when available.
@@ -35,7 +35,7 @@ abstract class BirthPlaceResponse with _$BirthPlaceResponse {
 }
 
 extension BirthPlaceResponseMapping on BirthPlaceResponse {
-  /// Converts the backend transport model into the onboarding domain value.
+  /// Converts the normalized transport model into the onboarding domain value.
   BirthPlaceEntity toEntity() => BirthPlaceEntity(
     placeId: placeId,
     displayName: displayName,

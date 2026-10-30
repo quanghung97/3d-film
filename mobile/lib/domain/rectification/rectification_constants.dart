@@ -17,6 +17,10 @@ abstract final class RectificationConstants {
   /// (`KNOWN_TIME_PADDING_HOURS`).
   static const int knownTimePaddingHours = 2;
 
+  /// The longest birth-time window the user may declare on the screening
+  /// screen, in hours.
+  static const int maxEstimatedWindowHours = 4;
+
   /// Free-swap window length after apply, in the user's device timezone
   /// (`FREE_SWAP_WINDOW_DAYS`).
   static const int freeSwapWindowDays = 2;

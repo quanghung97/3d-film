@@ -1,18 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/rectification/rectification_constants.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 import '../../../support/fake_rectification_repository.dart';
 
@@ -60,7 +61,10 @@ void main() {
 
     test('started hydrates the opening turn from the session', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(RectificationQaEvent.started(sessionId));
@@ -76,7 +80,10 @@ void main() {
     });
 
     test('started surfaces a failure for an unknown session id', () async {
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationQaEvent.started('missing-session'));
@@ -89,7 +96,10 @@ void main() {
     test('answerSubmitted appends the user turn then the assistant reply, '
         'incrementing answeredCount', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -110,7 +120,10 @@ void main() {
 
     test('a blank answer is a no-op', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -125,7 +138,10 @@ void main() {
     test('the fourth answer surfaces the terminal proposed times and stops '
         'accepting further answers', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -156,7 +172,10 @@ void main() {
         'first is still in flight', () async {
       final sessionId = await startFakeSession();
       final countingRepository = _CountingRectificationRepository(repository);
-      final bloc = RectificationQaBloc(countingRepository);
+      final bloc = RectificationQaBloc(
+        countingRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -173,7 +192,10 @@ void main() {
     test(
       'answerSubmitted surfaces a repository failure via sendStatus',
       () async {
-        final bloc = RectificationQaBloc(_FailingRectificationRepository());
+        final bloc = RectificationQaBloc(
+          _FailingRectificationRepository(),
+          const NoopAnalyticsService(),
+        );
         addTearDown(bloc.close);
 
         bloc.add(const RectificationQaEvent.started('session-1'));
@@ -190,7 +212,10 @@ void main() {
     test('applyRequested applies the selected proposal and sets applyStatus '
         'to success (REQ-RECT-02)', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -217,7 +242,10 @@ void main() {
     test('applyRequested surfaces a repository failure via applyStatus '
         '(session not yet Proposed)', () async {
       final sessionId = await startFakeSession();
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -235,7 +263,10 @@ void main() {
         'of stacking, so a real streaming backend only ever shows one '
         'assistant message per turn', () async {
       final streamingRepository = _StreamingRectificationRepository();
-      final bloc = RectificationQaBloc(streamingRepository);
+      final bloc = RectificationQaBloc(
+        streamingRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(const RectificationQaEvent.started('session-stream'));
       await pumpEventQueue();
@@ -269,7 +300,10 @@ void main() {
         repository,
         gate.future,
       );
-      final bloc = RectificationQaBloc(gatedRepository);
+      final bloc = RectificationQaBloc(
+        gatedRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(RectificationQaEvent.started(sessionId));
       await pumpEventQueue();
@@ -319,6 +353,7 @@ void main() {
           _StreamingRectificationRepository(),
           gate.future,
         ),
+        const NoopAnalyticsService(),
       );
       addTearDown(bloc.close);
 
@@ -341,7 +376,10 @@ void main() {
     });
 
     test('appends only the notes the user actually filled in', () async {
-      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      final bloc = RectificationQaBloc(
+        _StreamingRectificationRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(
@@ -365,7 +403,10 @@ void main() {
 
     test('adopts the session id and folds the opening assistant turn into '
         'the same history', () async {
-      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      final bloc = RectificationQaBloc(
+        _StreamingRectificationRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationQaEvent.sessionRequested(args));
@@ -381,7 +422,10 @@ void main() {
 
     test('does not count the screening recap as an answered question '
         '(REQ-RECT-05)', () async {
-      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      final bloc = RectificationQaBloc(
+        _StreamingRectificationRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationQaEvent.sessionRequested(args));
@@ -391,7 +435,10 @@ void main() {
     });
 
     test('surfaces a start failure as the first-load failure phase', () async {
-      final bloc = RectificationQaBloc(_FailingRectificationRepository());
+      final bloc = RectificationQaBloc(
+        _FailingRectificationRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationQaEvent.sessionRequested(args));
@@ -405,7 +452,7 @@ void main() {
       final counting = _CountingRectificationRepository(
         _StreamingRectificationRepository(),
       );
-      final bloc = RectificationQaBloc(counting);
+      final bloc = RectificationQaBloc(counting, const NoopAnalyticsService());
       addTearDown(bloc.close);
 
       bloc

@@ -128,10 +128,10 @@ case "$ENVIRONMENT" in
     BASE_URL='https://negotiate-destitute-suffice.ngrok-free.dev/api/v1'
     ;;
   dev)
-    BASE_URL='https://api-lifelight-dev.geniport.com/api/v1'
+    BASE_URL='https://api-astara-dev.geniport.com/api/v1'
     ;;
   prod)
-    BASE_URL='https://api-otia-dev.geniport.com/api/v1'
+    BASE_URL='https://api-astara-dev.geniport.com/api/v1'
     ;;
   *)
     die "ENVIRONMENT must be one of: local, dev, prod (got '$ENVIRONMENT')."

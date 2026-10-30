@@ -1,23 +1,27 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/core/services/device_timezone_service.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/astrology/i_life_map_chart_cache.dart';
+import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
 
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -40,20 +44,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._userRepository,
     this._paymentRepository, {
     IConversationCache? conversationCache,
+    IUpcomingTransitCache? upcomingTransitCache,
+    ILifeMapChartCache? lifeMapChartCache,
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
+    DeviceTimezoneService? deviceTimezoneService,
   })
     // Keep the public parameter name for Injectable while keeping the field
     // private to the auth coordinator.
     // ignore: prefer_initializing_formals
     : _conversationCache = conversationCache,
        // ignore: prefer_initializing_formals
+       _upcomingTransitCache = upcomingTransitCache,
+       // ignore: prefer_initializing_formals
+       _lifeMapChartCache = lifeMapChartCache,
+       // ignore: prefer_initializing_formals
        _socialAuthService = socialAuthService,
        // ignore: prefer_initializing_formals
        _pushNotificationService = pushNotificationService,
+       // ignore: prefer_initializing_formals
+       _deviceTimezoneService = deviceTimezoneService,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
-    on<AuthSessionAdopted>(_onSessionAdopted);
+    on<AuthLanguageSyncRequested>(_onLanguageSyncRequested);
+    on<AuthLanguageRefreshRequested>(_onLanguageRefreshRequested);
+    on<AuthTimezoneRefreshRequested>(_onTimezoneRefreshRequested);
     on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
     on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
     on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
@@ -71,8 +86,267 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IUserRepository _userRepository;
   final IPaymentRepository _paymentRepository;
   final IConversationCache? _conversationCache;
+  final IUpcomingTransitCache? _upcomingTransitCache;
+  final ILifeMapChartCache? _lifeMapChartCache;
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
+  final DeviceTimezoneService? _deviceTimezoneService;
+
+  /// Identifies work that may still write account caches during this login.
+  int get cacheSessionRevision => _cacheSessionRevision;
+  int _cacheSessionRevision = 0;
+  bool get isEndingSession =>
+      _sessionTeardownInProgress || _accountDeletionInProgress;
+
+  AppLanguageChoice? _effectiveLanguage;
+  int _languageSessionId = 0;
+  int _languageIntent = 0;
+  bool _languageSyncRunning = false;
+  bool _languageSyncPending = false;
+  int? _runningLanguageSessionId;
+  bool _languageAdoptingSession = false;
+  int _languageAckSequence = 0;
+  int _languageAcknowledgementRevision = 0;
+  AppLanguageChoice? _acknowledgedLanguage;
+
+  void _invalidateLanguageSync() {
+    ++_languageSessionId;
+    _languageSyncPending = false;
+    _languageAcknowledgementRevision = 0;
+    _acknowledgedLanguage = null;
+  }
+
+  Future<void> _onLanguageSyncRequested(
+    AuthLanguageSyncRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final changed = _effectiveLanguage != event.language;
+    _effectiveLanguage = event.language;
+    if (changed) ++_languageIntent;
+    if (_languageSyncRunning &&
+        !changed &&
+        _runningLanguageSessionId == _languageSessionId) {
+      return;
+    }
+    _languageSyncPending = true;
+    await _drainLanguageSync(emit);
+  }
+
+  Future<void> _onLanguageRefreshRequested(
+    AuthLanguageRefreshRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (_effectiveLanguage == null ||
+        (_languageSyncRunning &&
+            _runningLanguageSessionId == _languageSessionId)) {
+      return;
+    }
+    _languageSyncPending = true;
+    await _drainLanguageSync(emit);
+  }
+
+  Future<void> _drainLanguageSync(Emitter<AuthState> emit) async {
+    if (_languageSyncRunning) return;
+    _languageSyncRunning = true;
+    try {
+      while (_languageSyncPending && !emit.isDone && !isClosed) {
+        _languageSyncPending = false;
+        final language = _effectiveLanguage;
+        final owner = state.user?.id;
+        final sessionId = _languageSessionId;
+        _runningLanguageSessionId = sessionId;
+        final revision = _localAuthSession.sessionRevision;
+        final intent = _languageIntent;
+        bool current() =>
+            !isClosed &&
+            !isEndingSession &&
+            !_languageAdoptingSession &&
+            owner != null &&
+            state.user?.id == owner &&
+            sessionId == _languageSessionId &&
+            revision == _localAuthSession.sessionRevision &&
+            intent == _languageIntent &&
+            _effectiveLanguage == language;
+        if (language == null || owner == null || !current()) continue;
+        try {
+          final hasSession = await _localAuthSession.hasSession();
+          if (!hasSession || !current() || emit.isDone) continue;
+          final snapshot = await _userRepository.updateLanguage(
+            language,
+            isSessionCurrent: current,
+          );
+          if (!current() ||
+              emit.isDone ||
+              snapshot.id != owner ||
+              snapshot.language != language.code) {
+            continue;
+          }
+          try {
+            final saved = await _localAuthSession.updateCachedLanguage(
+              userId: owner,
+              expectedRevision: revision,
+              language: language,
+              isCurrent: current,
+            );
+            if (!saved) continue;
+          } on Object {
+            // Account acknowledgement is still real when the optional cached
+            // profile cannot be written; the independent local choice survives.
+          }
+          if (!current() || emit.isDone) continue;
+          if (_acknowledgedLanguage != language) {
+            _acknowledgedLanguage = language;
+            _languageAcknowledgementRevision = ++_languageAckSequence;
+          }
+          switch (state) {
+            case final AuthAuthenticated latest:
+              emit(
+                latest.copyWith(
+                  user: latest.user.copyWith(language: language.code),
+                  acknowledgedLanguage: language,
+                  languageAcknowledgementRevision:
+                      _languageAcknowledgementRevision,
+                ),
+              );
+            case final AuthOnboardingRequired latest:
+              emit(
+                latest.copyWith(
+                  user: latest.user.copyWith(language: language.code),
+                  acknowledgedLanguage: language,
+                  languageAcknowledgementRevision:
+                      _languageAcknowledgementRevision,
+                ),
+              );
+            default:
+              break;
+          }
+        } on AppFailure catch (failure) {
+          if (current() && failure.requiresSignOut) {
+            add(AuthEvent.sessionExpired(_reasonFor(failure)));
+          }
+          // Ordinary failure keeps the choice/session and waits for a trigger.
+        }
+      }
+    } finally {
+      _languageSyncRunning = false;
+    }
+  }
+
+  /// Called after the root's empty frame has disposed old Home controllers.
+  /// Owner fences drain writes already in progress before the refreshed Home
+  /// can read again. Conversation/paid data and credential revisions stay intact.
+  Future<bool> clearLocalizedContentCaches({required String userId}) async {
+    final revision = _localAuthSession.sessionRevision;
+    bool current() =>
+        !isClosed &&
+        !isEndingSession &&
+        state.user?.id == userId &&
+        revision == _localAuthSession.sessionRevision;
+    if (!current()) return false;
+    try {
+      await _upcomingTransitCache?.clearOwner(ownerUserId: userId);
+    } on Object {
+      /* Read-cache cleanup is best effort. */
+    }
+    if (!current()) return false;
+    try {
+      await _lifeMapChartCache?.clearOwner(ownerUserId: userId);
+    } on Object {
+      /* Independent of the other read cache. */
+    }
+    return current();
+  }
+
+  int _timezoneSessionId = 0;
+  String? _confirmedTimezone;
+  bool _timezoneRefreshRunning = false;
+  bool _timezoneRefreshPending = false;
+
+  void _invalidateTimezoneSync() {
+    ++_timezoneSessionId;
+    _confirmedTimezone = null;
+    _timezoneRefreshPending = false;
+  }
+
+  bool _ownsTimezoneSync(int sessionId, String? userId) =>
+      !isClosed &&
+      !_accountDeletionInProgress &&
+      !_sessionTeardownInProgress &&
+      sessionId == _timezoneSessionId &&
+      state.user?.id == userId;
+
+  Future<void> _onTimezoneRefreshRequested(
+    AuthTimezoneRefreshRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final detector = _deviceTimezoneService;
+    if (detector == null ||
+        _accountDeletionInProgress ||
+        _sessionTeardownInProgress) {
+      return;
+    }
+    _timezoneRefreshPending = true;
+    if (_timezoneRefreshRunning) return;
+    _timezoneRefreshRunning = true;
+    try {
+      while (_timezoneRefreshPending && !emit.isDone && !isClosed) {
+        _timezoneRefreshPending = false;
+        final sessionId = _timezoneSessionId;
+        final sessionRevision = _localAuthSession.sessionRevision;
+        final userId = state.user?.id;
+        bool isSessionCurrent() =>
+            _ownsTimezoneSync(sessionId, userId) &&
+            sessionRevision == _localAuthSession.sessionRevision;
+        final timezone = await detector.getCurrentTimezone();
+        if (emit.isDone || !isSessionCurrent()) continue;
+        if (userId == null ||
+            timezone == null ||
+            timezone == _confirmedTimezone) {
+          continue;
+        }
+        final hasSession = await _localAuthSession.hasSession();
+        if (!hasSession || emit.isDone || !isSessionCurrent()) {
+          continue;
+        }
+        try {
+          final snapshot = await _userRepository.updateTimezone(
+            timezone,
+            isSessionCurrent: isSessionCurrent,
+          );
+          if (emit.isDone || !isSessionCurrent()) continue;
+          final savedTimezone = snapshot.timezone;
+          if (snapshot.id != userId || savedTimezone == null) continue;
+          _confirmedTimezone = savedTimezone;
+          // A late response must not replace newer profile or entitlement data.
+          switch (state) {
+            case final AuthAuthenticated current:
+              emit(
+                current.copyWith(
+                  user: current.user.copyWith(timezone: savedTimezone),
+                ),
+              );
+            case final AuthOnboardingRequired current:
+              emit(
+                current.copyWith(
+                  user: current.user.copyWith(timezone: savedTimezone),
+                ),
+              );
+            default:
+              break;
+          }
+        } on AppFailure catch (failure) {
+          if (!isSessionCurrent()) continue;
+          if (failure.requiresSignOut) {
+            add(AuthEvent.sessionExpired(_reasonFor(failure)));
+          }
+          // Keep the previous acknowledgement; a future foreground trigger retries.
+        }
+      }
+    } finally {
+      _timezoneRefreshRunning = false;
+    }
+  }
+
   int _entitlementRequestId = 0;
 
   /// The user whose device token is already registered, so a re-emission of
@@ -84,68 +358,69 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// concurrent 401 must not start a second teardown.
   bool _accountDeletionInProgress = false;
 
+  /// Prevents user-initiated logout and forced session expiry from tearing
+  /// down the same session concurrently and emitting two auth transitions.
+  bool _sessionTeardownInProgress = false;
+
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
     Emitter<AuthState> emit,
   ) async {
     if (_accountDeletionInProgress) return;
 
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
+    final startupSession = _languageSessionId;
+    final startupRevision = _localAuthSession.sessionRevision;
+    bool startupCurrent() =>
+        !emit.isDone &&
+        !isEndingSession &&
+        startupSession == _languageSessionId &&
+        startupRevision == _localAuthSession.sessionRevision;
     final previousOwnerId = state.user?.id;
     emit(const AuthState.loading());
 
     UserEntity? user;
     final session = await _localAuthSession.read();
-    if (_accountDeletionInProgress) return;
+    if (!startupCurrent()) return;
 
     try {
       if (!(session?.accessToken ?? '').isNullOrEmpty) {
         user = await _userRepository.fetchMe();
+        if (!startupCurrent()) return;
+        _confirmedTimezone = user.timezone;
       } else {
         user = session?.cachedUser;
       }
-    } on ApiException catch (e) {
-      if (e.isUnauthorized) {
-        await _clearConversationCache(previousOwnerId);
+    } on AppFailure catch (e) {
+      if (!startupCurrent()) return;
+      if (e.requiresSignOut) {
+        await _clearOwnerCaches(previousOwnerId ?? session?.cachedUser.id);
+        if (!startupCurrent()) return;
         emit(_unauthenticatedFor(e));
         return;
       }
       user = session?.cachedUser;
     }
 
-    if (_accountDeletionInProgress) return;
+    if (!startupCurrent()) return;
 
     if (user case final currentUser?) {
-      await _clearConversationCacheIfAccountChanged(
-        previousOwnerId,
-        currentUser.id,
-      );
+      await _clearOwnerCachesIfAccountChanged(previousOwnerId, currentUser.id);
+      if (!startupCurrent()) return;
+      _acknowledgedLanguage = AppLanguageChoice.fromCode(currentUser.language);
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
+      add(const AuthEvent.timezoneRefreshRequested());
+      add(const AuthEvent.languageRefreshRequested());
       return;
     }
 
-    await _clearConversationCache(previousOwnerId);
+    await _clearOwnerCaches(previousOwnerId);
+    if (!startupCurrent()) return;
     emit(const AuthState.unauthenticated());
-  }
-
-  Future<void> _onSessionAdopted(
-    AuthSessionAdopted event,
-    Emitter<AuthState> emit,
-  ) async {
-    _accountDeletionInProgress = false;
-
-    // Auth responses use the same backend entitlement resolver as payments.
-    final user = event.session.user.copyWith(
-      plan: event.session.entitlement.plan,
-    );
-    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
-    ++_entitlementRequestId;
-    try {
-      await _localAuthSession.updateCachedUser(user);
-    } catch (_) {
-      // The server-resolved session remains authoritative in memory.
-    }
-    _emitUserState(emit, user, isColdStartSession: false);
+    add(const AuthEvent.timezoneRefreshRequested());
+    add(const AuthEvent.languageRefreshRequested());
   }
 
   Future<void> _onEntitlementRefreshRequested(
@@ -154,6 +429,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     final user = state.user;
     if (user == null) return;
+    // Home and Ask can request the same initial hydration in one frame.
+    // Known-snapshot refreshes remain latest-request-wins.
+    if (state.paymentState == null && state.isRefreshingEntitlement) return;
 
     final requestId = ++_entitlementRequestId;
     final userId = user.id;
@@ -167,13 +445,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           snapshot: snapshot,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (requestId != _entitlementRequestId || state.user?.id != userId) {
         return;
       }
-      if (error.isUnauthorized) {
+      if (error.requiresSignOut) {
         await _localAuthSession.clear();
-        await _clearConversationCache(userId);
+        await _clearOwnerCaches(userId);
         emit(_unauthenticatedFor(error));
         return;
       }
@@ -228,10 +506,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
     bool? isColdStartSession,
     bool isRefreshingEntitlement = false,
   }) {
+    if (_acknowledgedLanguage != null && state.user?.id == user.id) {
+      user = user.copyWith(language: _acknowledgedLanguage!.code);
+    }
     final shouldUseColdStartProfileCheck =
         isColdStartSession ??
         switch (state) {
@@ -248,6 +529,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(
         AuthState.onboardingRequired(
           user,
+          languageAcknowledgementRevision: _languageAcknowledgementRevision,
+          acknowledgedLanguage: _acknowledgedLanguage,
           paymentState: resolvedPaymentState,
           entitlementRefreshError: entitlementRefreshError,
           isColdStartSession: shouldUseColdStartProfileCheck,
@@ -265,6 +548,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(
       AuthState.authenticated(
         user,
+        languageAcknowledgementRevision: _languageAcknowledgementRevision,
+        acknowledgedLanguage: _acknowledgedLanguage,
         paymentState: resolvedPaymentState,
         entitlementRefreshError: entitlementRefreshError,
         isRefreshingEntitlement: isRefreshingEntitlement,
@@ -277,12 +562,29 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     _accountDeletionInProgress = false;
+    _sessionTeardownInProgress = false;
+    _languageAdoptingSession = true;
 
-    await _clearConversationCacheIfAccountChanged(
-      state.user?.id,
-      event.user.id,
-    );
+    ++_entitlementRequestId;
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
+    _confirmedTimezone = event.user.timezone;
+    final adoptionSession = _languageSessionId;
+    final adoptionRevision = _localAuthSession.sessionRevision;
+    await _clearOwnerCachesIfAccountChanged(state.user?.id, event.user.id);
+    if (emit.isDone ||
+        isEndingSession ||
+        adoptionSession != _languageSessionId ||
+        adoptionRevision != _localAuthSession.sessionRevision) {
+      if (adoptionSession == _languageSessionId) {
+        _languageAdoptingSession = false;
+      }
+      return;
+    }
     _emitUserState(emit, event.user, isColdStartSession: false);
+    _languageAdoptingSession = false;
+    add(const AuthEvent.timezoneRefreshRequested());
+    add(const AuthEvent.languageRefreshRequested());
   }
 
   Future<void> _onUserUpdated(
@@ -291,13 +593,48 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (state case final AuthAuthenticated current) {
       if (event.user != null) {
-        emit(current.copyWith(user: event.user!));
+        if (event.user!.id != current.user.id) return;
+        final revision = _localAuthSession.sessionRevision;
+        await _localAuthSession.updateCachedUser(event.user!);
+        if (emit.isDone ||
+            isEndingSession ||
+            revision != _localAuthSession.sessionRevision) {
+          return;
+        }
+        if (state case final AuthAuthenticated latest
+            when latest.user.id == current.user.id) {
+          emit(
+            latest.copyWith(
+              user: event.user!.copyWith(
+                language: _acknowledgedLanguage?.code ?? event.user!.language,
+              ),
+            ),
+          );
+        }
       }
     }
 
     if (event.user == null && state.isAuthenticated) {
+      final revision = _localAuthSession.sessionRevision;
       final user = await _userRepository.fetchMe();
-      emit((state as AuthAuthenticated).copyWith(user: user));
+      if (emit.isDone ||
+          isEndingSession ||
+          revision != _localAuthSession.sessionRevision) {
+        return;
+      }
+      await _localAuthSession.updateCachedUser(user);
+      if (emit.isDone ||
+          isEndingSession ||
+          revision != _localAuthSession.sessionRevision) {
+        return;
+      }
+      emit(
+        (state as AuthAuthenticated).copyWith(
+          user: user.copyWith(
+            language: _acknowledgedLanguage?.code ?? user.language,
+          ),
+        ),
+      );
     }
   }
 
@@ -305,7 +642,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthOnboardingSnapshotUpdated event,
     Emitter<AuthState> emit,
   ) {
-    emit(AuthState.onboardingRequired(event.user));
+    emit(
+      AuthState.onboardingRequired(
+        event.user.copyWith(
+          language: _acknowledgedLanguage?.code ?? event.user.language,
+        ),
+        languageAcknowledgementRevision: _languageAcknowledgementRevision,
+        acknowledgedLanguage: _acknowledgedLanguage,
+        paymentState: state.paymentState,
+        isRefreshingEntitlement: state.isRefreshingEntitlement,
+        isColdStartSession:
+            state is AuthOnboardingRequired &&
+            (state as AuthOnboardingRequired).isColdStartSession,
+      ),
+    );
   }
 
   Future<void> _onOnboardingSessionSaved(
@@ -313,18 +663,41 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     _accountDeletionInProgress = false;
+    _sessionTeardownInProgress = false;
 
-    final user = event.session.user.copyWith(
-      plan: event.session.entitlement.plan,
-    );
-    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
+    _languageAdoptingSession = true;
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
+    final user = event.user;
+    _confirmedTimezone = user.timezone;
+    final adoptionSession = _languageSessionId;
+    final adoptionRevision = _localAuthSession.sessionRevision;
+    await _clearOwnerCachesIfAccountChanged(state.user?.id, user.id);
+    if (emit.isDone ||
+        isEndingSession ||
+        adoptionSession != _languageSessionId ||
+        adoptionRevision != _localAuthSession.sessionRevision) {
+      if (adoptionSession == _languageSessionId) {
+        _languageAdoptingSession = false;
+      }
+      return;
+    }
     _emitUserState(emit, user, isColdStartSession: false);
+    _languageAdoptingSession = false;
+    add(const AuthEvent.timezoneRefreshRequested());
+    add(const AuthEvent.languageRefreshRequested());
   }
 
   Future<void> _onLoggedOut(
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
+    if (_sessionTeardownInProgress || state is AuthUnauthenticated) return;
+    _sessionTeardownInProgress = true;
+    ++_cacheSessionRevision;
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
+
     if (state is AuthAuthenticated) {
       emit(
         (state as AuthAuthenticated).copyWith(
@@ -342,10 +715,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // A malformed cached profile must not prevent remote logout.
         }
       }
+      // The backend revokes the bearer on logout, so unregister first.
+      await _unregisterPushToken();
       if (await _localAuthSession.hasSession()) {
         await _authRepository.logout();
       }
-    } on ApiException {
+    } on AppFailure {
       // A network/server failure must not keep the user signed in locally.
     } finally {
       await _clearAllDataAndLogout(ownerId, emit, reason: event.reason);
@@ -362,7 +737,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthSessionExpired event,
     Emitter<AuthState> emit,
   ) async {
-    if (_accountDeletionInProgress) return;
+    if (_accountDeletionInProgress ||
+        _sessionTeardownInProgress ||
+        state is AuthUnauthenticated) {
+      return;
+    }
+    _sessionTeardownInProgress = true;
+    ++_cacheSessionRevision;
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
 
     var ownerId = state.user?.id;
     if (ownerId == null) {
@@ -373,6 +756,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     }
 
+    await _unregisterPushToken();
     await _clearAllDataAndLogout(
       ownerId,
       emit,
@@ -386,6 +770,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (_accountDeletionInProgress) return;
     _accountDeletionInProgress = true;
+    _invalidateTimezoneSync();
+    _invalidateLanguageSync();
 
     if (state is AuthAuthenticated) {
       emit(
@@ -406,14 +792,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
 
       await _userRepository.deleteAccount();
+      ++_cacheSessionRevision;
+      try {
+        await _pushNotificationService?.deleteCurrentToken();
+      } catch (_) {
+        // A native token failure must not strand a deleted account locally.
+      }
 
       await _clearAllDataAndLogout(
         ownerId,
         emit,
         reason: AppErrorCodeConstants.deleteAccountReason,
-        unregisterPushToken: false,
       );
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       _accountDeletionInProgress = false;
       if (state is AuthAuthenticated) {
         emit(
@@ -425,8 +816,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (_) {
       _accountDeletionInProgress = false;
-      // Backstop for a non-ApiException failure (socket drop, timeout, TLS
-      // error, ...). The cause is not a typed ApiException, so deleteAccountError
+      // Backstop for a failure that never reached the repository boundary. The
+      // cause is not a typed AppFailure, so deleteAccountError
       // is deliberately NOT set — the UI falls back to a generic message rather
       // than a fabricated or stale one. It cannot go stale: the `loading` emit
       // at the top of this handler already resets it each attempt (Freezed's
@@ -449,18 +840,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     String? ownerId,
     Emitter<AuthState> emit, {
     required String reason,
-    bool unregisterPushToken = true,
   }) async {
-    if (unregisterPushToken) {
-      // BEFORE the session is cleared: the unregister call authenticates with
-      // the very tokens the next line drops, so the order is load-bearing.
-      await _unregisterPushToken();
-    }
     _pushRegisteredForUserId = null;
-    await _localAuthSession.clear();
-    await _clearProviderSession();
-    await _clearConversationCache(ownerId);
-    await _emitUnauthenticated(emit, reason: reason);
+    try {
+      await _localAuthSession.clear();
+    } catch (_) {
+      // A storage failure must not skip account cache cleanup or sign-out.
+    } finally {
+      await _clearProviderSession();
+      await _clearOwnerCaches(ownerId);
+      await _emitUnauthenticated(emit, reason: reason);
+    }
   }
 
   /// Registers this device for push against [userId], once per signed-in user.
@@ -505,21 +895,33 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _clearConversationCacheIfAccountChanged(
+  Future<void> _clearOwnerCachesIfAccountChanged(
     String? previousOwnerId,
     String nextOwnerId,
   ) async {
     if (previousOwnerId != null && previousOwnerId != nextOwnerId) {
-      await _clearConversationCache(previousOwnerId);
+      ++_cacheSessionRevision;
+      await _clearOwnerCaches(previousOwnerId);
     }
   }
 
-  Future<void> _clearConversationCache(String? ownerId) async {
+  /// Removes the owner's cached conversations, transits and chart periods.
+  Future<void> _clearOwnerCaches(String? ownerId) async {
     if (ownerId == null || ownerId.isEmpty) return;
     try {
       await _conversationCache?.clearOwner(ownerUserId: ownerId);
     } catch (_) {
       // Cache cleanup is best effort and must not block auth state changes.
+    }
+    try {
+      await _upcomingTransitCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // Same as above, and independent of it.
+    }
+    try {
+      await _lifeMapChartCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // A different cache's failure must not prevent period-cache cleanup.
     }
   }
 
@@ -535,8 +937,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Carries the same reason the token interceptor reports for the same dead
   /// session, so the two teardown paths produce one equal state — which the
   /// bloc collapses into a single emission, and therefore a single redirect.
-  AuthState _unauthenticatedFor(ApiException error) =>
-      AuthState.unauthenticated(
-        reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
-      );
+  AuthState _unauthenticatedFor(AppFailure failure) =>
+      AuthState.unauthenticated(reason: _reasonFor(failure));
+
+  /// The sign-out reason sentinel for [failure].
+  ///
+  /// The interceptor reports this channel as the backend's own code, so the two
+  /// teardown paths must agree on the same string for the same dead session —
+  /// otherwise the bloc emits two unequal states and the user gets two
+  /// redirects. A failure with no session-specific reason falls back to the
+  /// generic expired sentinel, exactly as a null code did.
+  static String _reasonFor(AppFailure failure) => switch (failure.reason) {
+    AppFailureReason.invalidSession => AppErrorCodeConstants.invalidSession,
+    AppFailureReason.expiredSession =>
+      AppErrorCodeConstants.invalidRefreshToken,
+    AppFailureReason.revokedSession => AppErrorCodeConstants.sessionRevoked,
+    _ => AppErrorCodeConstants.sessionExpiredReason,
+  };
 }

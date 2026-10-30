@@ -7,6 +7,7 @@ import {
   VedicGrpcTimeoutError,
   JYOTISH_CLIENT,
 } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { personalizedCalendarFixture } from '../fixtures/personalized-calendar.fixture';
 
 // HIGH-25 (report2.md §5.11): kept small so a deliberately-hung mock call
 // (see the timeout specs below) fails fast instead of hitting Jest's own
@@ -33,6 +34,7 @@ describe('VedicGrpcClient', () => {
     deepDive: jest.Mock;
     compatibilityNarrative: jest.Mock;
     personalizedCalendar: jest.Mock;
+    upcomingTransits: jest.Mock;
     muhurta: jest.Mock;
   };
 
@@ -43,6 +45,7 @@ describe('VedicGrpcClient', () => {
       deepDive: jest.fn(),
       compatibilityNarrative: jest.fn(),
       personalizedCalendar: jest.fn(),
+      upcomingTransits: jest.fn(),
       muhurta: jest.fn(),
     };
 
@@ -59,7 +62,7 @@ describe('VedicGrpcClient', () => {
   it('chat() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
     async function* fakeStream() {
       yield { kind: 'session_started', event: { sessionId: 's1' } };
-      throw new JyotishError(14, 'transport failure');
+      throw new JyotishError(14, 'transport failure', 'MODEL_UNAVAILABLE');
     }
     mockClient.chat.mockImplementation(fakeStream);
 
@@ -81,10 +84,14 @@ describe('VedicGrpcClient', () => {
 
     expect(caught).toBeInstanceOf(JyotishError);
     expect((caught as Error).message).toBe('transport failure');
-    expect(mockClient.chat).toHaveBeenCalledWith({
-      customerId: 'cust-1',
-      message: 'hi',
-    });
+    expect((caught as JyotishError).details).toBe('MODEL_UNAVAILABLE');
+    expect(mockClient.chat).toHaveBeenCalledWith(
+      {
+        customerId: 'cust-1',
+        message: 'hi',
+      },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('rectifyBirthTime() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
@@ -135,7 +142,10 @@ describe('VedicGrpcClient', () => {
       { kind: 'text_delta', event: { content: 'hello' } },
       { kind: 'done', event: { sessionId: 's2' } },
     ]);
-    expect(mockClient.deepDive).toHaveBeenCalledWith(req);
+    expect(mockClient.deepDive).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('compatibilityNarrative() returns the client compatibilityNarrative result unchanged', async () => {
@@ -145,7 +155,11 @@ describe('VedicGrpcClient', () => {
     }
     mockClient.compatibilityNarrative.mockImplementation(fakeStream);
 
-    const req = { compatibilityId: 'compat-1', windowPreset: '1y' as const };
+    const req = {
+      compatibilityId: 'compat-1',
+      windowPreset: '1y' as const,
+      language: 'vi',
+    };
     const events: unknown[] = [];
     for await (const ev of service.compatibilityNarrative(req)) {
       events.push(ev);
@@ -155,27 +169,19 @@ describe('VedicGrpcClient', () => {
       { kind: 'session_started', event: { sessionId: 's3' } },
       { kind: 'done', event: { sessionId: 's3' } },
     ]);
-    expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(req);
+    expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('personalizedCalendar() returns the client result unchanged', async () => {
-    const result = {
-      days: [
-        {
-          date: '2026-08-01',
-          panchanga: {} as never,
-          personal: {} as never,
-          transits: [],
-          natalActivations: [],
-          transitAspects: [],
-          dasha: {} as never,
-        },
-      ],
-    };
+    const result = personalizedCalendarFixture();
     mockClient.personalizedCalendar.mockResolvedValue(result);
 
     const req = {
       customerId: 'cust-4',
+      chartId: 'chart-4',
       from: '2026-08-01',
       to: '2026-08-31',
       mode: 'vedic' as const,
@@ -184,7 +190,60 @@ describe('VedicGrpcClient', () => {
     const out = await service.personalizedCalendar(req);
 
     expect(out).toEqual(result);
-    expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(req);
+    expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
+  it('upcomingTransits() forwards the request and returns the client page unchanged', async () => {
+    const page = {
+      cards: [{ id: 'card-1', kind: 'event' }],
+      nextCursor: 'cursor-2',
+      asOfUtc: '2026-10-04T00:00:00.000Z',
+    };
+    mockClient.upcomingTransits.mockResolvedValue(page);
+
+    const req = {
+      customerId: 'cust-6',
+      chartId: 'chart-6',
+      horizonDays: 90 as const,
+      mode: 'western' as const,
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      language: 'vi',
+      cursor: 'cursor-1',
+    };
+    const out = await service.upcomingTransits(req);
+
+    expect(out).toEqual(page);
+    expect(mockClient.upcomingTransits).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
+  it('upcomingTransits() preserves the SDK error and stale cursor details', async () => {
+    const error = new JyotishError(
+      3,
+      '3 INVALID_ARGUMENT: UPCOMING_CURSOR_STALE',
+      'UPCOMING_CURSOR_STALE',
+    );
+    mockClient.upcomingTransits.mockRejectedValue(error);
+
+    const result = service.upcomingTransits({
+      customerId: 'cust-6',
+      chartId: 'chart-6',
+      horizonDays: 90,
+      cursor: 'stale-cursor',
+    });
+
+    await expect(result).rejects.toBe(error);
+    await expect(result).rejects.toMatchObject({
+      code: 3,
+      message: '3 INVALID_ARGUMENT: UPCOMING_CURSOR_STALE',
+      details: 'UPCOMING_CURSOR_STALE',
+    });
+    expect(mockClient.upcomingTransits).toHaveBeenCalledTimes(1);
   });
 
   it('muhurta() returns the client result unchanged', async () => {
@@ -198,6 +257,7 @@ describe('VedicGrpcClient', () => {
 
     const req = {
       customerId: 'cust-5',
+      chartId: 'chart-5',
       date: '2026-08-15',
       purpose: 'marriage',
       mode: 'vedic' as const,
@@ -208,7 +268,10 @@ describe('VedicGrpcClient', () => {
     const out = await service.muhurta(req);
 
     expect(out).toEqual(result);
-    expect(mockClient.muhurta).toHaveBeenCalledWith(req);
+    expect(mockClient.muhurta).toHaveBeenCalledWith(
+      req,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('deepDive() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
@@ -245,10 +308,24 @@ describe('VedicGrpcClient', () => {
     await expect(
       service.personalizedCalendar({
         customerId: 'cust-4',
+        chartId: 'chart-4',
         from: '2026-08-01',
         to: '2026-08-31',
         mode: 'vedic' as const,
         language: 'vi',
+      }),
+    ).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
+  });
+
+  it('upcomingTransits() rejects with VedicGrpcTimeoutError when the call never settles', async () => {
+    mockClient.upcomingTransits.mockReturnValue(new Promise(() => {})); // hangs forever
+
+    await expect(
+      service.upcomingTransits({
+        customerId: 'cust-6',
+        chartId: 'chart-6',
+        horizonDays: 90 as const,
+        mode: 'vedic' as const,
       }),
     ).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
   });

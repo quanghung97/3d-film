@@ -17,4 +17,9 @@ enum InterpretationTimeScope {
   /// The year containing the requested date.
   @JsonValue('year')
   year,
+
+  /// Date-independent reading that reuses the user's original stored
+  /// topic content.
+  @JsonValue('all_time')
+  allTime,
 }

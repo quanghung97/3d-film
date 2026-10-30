@@ -3,6 +3,8 @@ export const OUTBOX_CONSTANTS = {
   RELAY_CRON: '*/30 * * * * *',
   /** Max PENDING rows published per sweep — bounds the query and one tick's work. */
   RELAY_BATCH_SIZE: 100,
+  /** Expired publishing claims are recoverable after a relay crash. */
+  RELAY_LEASE_MS: 120_000,
   /**
    * Publish attempts before a row is parked as FAILED. A poison row (e.g. a
    * `type` with no configured queue) throws on every sweep; without this cap it

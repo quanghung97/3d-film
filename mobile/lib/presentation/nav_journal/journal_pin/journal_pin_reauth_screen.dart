@@ -4,19 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/login/widgets/social_login_button.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Login presentation backed by the PIN flow, without mutating the auth session.
 class JournalPinReauthScreen extends StatelessWidget {
@@ -38,11 +39,8 @@ class JournalPinReauthScreen extends StatelessWidget {
         } else {
           AppLoading.dismiss(context);
           if (state.hasError) {
-            final error = state.error!;
             AppToast.show(
-              message: error.meta['reason'] == 'account_mismatch'
-                  ? l10n.journalReauthAccountMismatchError
-                  : error.displayError(l10n),
+              message: state.error.displayMessageOrGeneric(l10n),
               type: AppToastType.error,
             );
           }
@@ -51,9 +49,9 @@ class JournalPinReauthScreen extends StatelessWidget {
       builder: (context, state) {
         final busy = state.isSubmitting;
         final error = state.error;
-        void signIn(String provider) => context.read<JournalGateBloc>().add(
-          JournalGateEvent.reauthRequested(provider),
-        );
+        void signIn(SocialAuthProvider provider) => context
+            .read<JournalGateBloc>()
+            .add(JournalGateEvent.reauthRequested(provider));
         return PopScope(
           canPop: !busy,
           child: Scaffold(
@@ -121,9 +119,7 @@ class JournalPinReauthScreen extends StatelessWidget {
                             if (error != null) ...[
                               16.verticalSpace,
                               Text(
-                                error.meta['reason'] == 'account_mismatch'
-                                    ? l10n.journalReauthAccountMismatchError
-                                    : error.displayError(l10n),
+                                error.displayMessage(l10n),
                                 key: NavJournalKey.reauthError,
                                 textAlign: TextAlign.center,
                                 style: context.textTheme.body.text4Intrinsic

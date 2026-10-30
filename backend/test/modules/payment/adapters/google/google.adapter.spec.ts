@@ -177,6 +177,128 @@ describe('GoogleAdapter', () => {
   });
 
   describe('verifyStorePurchase', () => {
+    it('maps the shared Android product and annual base plan to the canonical annual SKU', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-annual' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+      });
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.astara.annual',
+        billingPeriod: 'yearly',
+      });
+    });
+
+    it('rejects a mismatched or unknown Android base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'unknown-plan' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+          productRef: 'com.geniport.astara.annual',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('does not trust a claimed monthly plan over a verified annual base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-annual' },
+              expiryTime: '2027-09-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+        productRef: 'com.geniport.astara.monthly',
+      });
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.astara.annual',
+        billingPeriod: 'yearly',
+      });
+    });
+
+    it('refetches a monthly base plan and drops an ambiguous shared-product deferred change', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.pro.subscription',
+              offerDetails: { basePlanId: 'astara-pro-monthly' },
+              deferredItemReplacement: {
+                productId: 'com.geniport.astara.pro.subscription',
+              },
+              expiryTime: '2026-10-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      const result = await adapter.refetchStoreSubscription('rtdn-token');
+      expect(result).toMatchObject({
+        currentProductId: 'com.geniport.astara.monthly',
+        billingPeriod: 'monthly',
+        pendingProductId: null,
+        pendingEffectiveAt: null,
+      });
+    });
+
+    it('rejects a shared Android purchase with no verified base plan', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.pro.subscription',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
     it('throws PAY-001/503 when the configured Google package is missing', async () => {
       const noPackage = {
         ...config,
@@ -187,7 +309,7 @@ describe('GoogleAdapter', () => {
       await expect(
         a.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
     });
@@ -200,7 +322,7 @@ describe('GoogleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
         }),
       ).rejects.toMatchObject({ code: 'PAY-003', status: 409 });
     });
@@ -214,7 +336,7 @@ describe('GoogleAdapter', () => {
           linkedPurchaseToken: 'older-verified-token',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.annual',
+              productId: 'com.geniport.astara.annual',
               expiryTime: '2027-09-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
               autoRenewingPlan: { autoRenewEnabled: true },
@@ -225,7 +347,7 @@ describe('GoogleAdapter', () => {
 
       const result = await adapter.verifyStorePurchase({
         receiptData: 'current-verified-token',
-        productRef: 'com.geniport.lifelight.annual',
+        productRef: 'com.geniport.astara.annual',
       });
 
       expect(subscriptionsV2Get).toHaveBeenCalledWith({
@@ -242,7 +364,7 @@ describe('GoogleAdapter', () => {
         provider: 'google',
         providerSubscriptionId: 'GPA.1234-5678',
         providerLineageKey: expectedProviderLineageKey,
-        currentProductId: 'com.geniport.lifelight.annual',
+        currentProductId: 'com.geniport.astara.annual',
         billingPeriod: 'yearly',
         status: 'active',
         isEntitling: true,
@@ -262,6 +384,31 @@ describe('GoogleAdapter', () => {
       expect(result).not.toHaveProperty('rawReceipt');
     });
 
+    it('records a null ownership type — Google has no Family Sharing equivalent (C5)', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.astara.monthly',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+              autoRenewingPlan: { autoRenewEnabled: true },
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+        productRef: 'com.geniport.astara.monthly',
+      });
+
+      expect(result.inAppOwnershipType).toBeNull();
+    });
+
     it('rejects mismatched and unapproved Store product IDs', async () => {
       subscriptionsV2Get.mockResolvedValue({
         data: {
@@ -270,7 +417,7 @@ describe('GoogleAdapter', () => {
           latestOrderId: 'GPA.1234-5678',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.monthly',
+              productId: 'com.geniport.astara.monthly',
               expiryTime: '2026-10-01T00:00:00.000Z',
             },
           ],
@@ -280,7 +427,7 @@ describe('GoogleAdapter', () => {
       await expect(
         adapter.verifyStorePurchase({
           receiptData: 'current-verified-token',
-          productRef: 'com.geniport.lifelight.annual',
+          productRef: 'com.geniport.astara.annual',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
@@ -294,7 +441,7 @@ describe('GoogleAdapter', () => {
           linkedPurchaseToken: 'older-verified-token',
           lineItems: [
             {
-              productId: 'com.geniport.lifelight.monthly',
+              productId: 'com.geniport.astara.monthly',
               expiryTime: '2026-10-01T00:00:00.000Z',
               latestSuccessfulOrderId: 'GPA.1234-5678',
               autoRenewingPlan: { autoRenewEnabled: true },
@@ -311,7 +458,7 @@ describe('GoogleAdapter', () => {
       });
       expect(result).toMatchObject({
         provider: 'google',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         googleTokenAliases: expect.arrayContaining([
           { purchaseToken: 'rtdn-token', isCurrent: true },
           { purchaseToken: 'older-verified-token', isCurrent: false },
@@ -365,7 +512,7 @@ describe('GoogleAdapter', () => {
             subscriptionNotification: {
               notificationType: 2,
               purchaseToken: 'tok-1',
-              subscriptionId: 'com.geniport.lifelight.monthly',
+              subscriptionId: 'com.geniport.astara.monthly',
             },
           }),
           headers: { authorization: 'Bearer signed.oidc.jwt' },
@@ -457,7 +604,7 @@ describe('GoogleAdapter', () => {
           body: rtdnBody({
             subscriptionNotification: {
               notificationType: 2,
-              subscriptionId: 'com.geniport.lifelight.monthly',
+              subscriptionId: 'com.geniport.astara.monthly',
             },
           }),
           headers: { authorization: 'Bearer signed.oidc.jwt' },

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { NotificationType } from '@common/enums/notification-type.enum';
+import { Language } from '@common/enums/language.enum';
 
 describe('NotificationType (Wave-2 additions)', () => {
   it('AHA_MOMENT_READY resolves to aha-moment-ready', () => {
@@ -25,16 +26,16 @@ describe('NotificationType (Wave-2 additions)', () => {
     expect(NotificationType.CAREER_UPDATE).toBe('career-update');
   });
 
+  it('adds scheduled period and transit event wire types', () => {
+    expect(NotificationType.DASHA_UPCOMING).toBe('dasha-upcoming');
+    expect(NotificationType.UPCOMING_EVENT).toBe('upcoming-event');
+  });
+
   describe('i18n copy parity', () => {
     // A type with no copy silently ships its raw key to the user — exactly the
     // bug aha-moment-ready had (absent from BOTH locale files). Assert the
     // locale files against the enum so the next added type cannot repeat it.
-    const LOCALES = ['en', 'vi'];
-
-    // Ships deliberately without copy: the "bạn có biết" tip list does not
-    // exist in the repo yet (SRS 10-notifications §7b). The sweep sends
-    // nothing for this type until content lands — see EngagementPushTask.
-    const AWAITING_CONTENT = new Set([NotificationType.VEDIC_TIP]);
+    const LOCALES = Object.values(Language);
 
     const load = (lang: string) =>
       JSON.parse(
@@ -46,18 +47,23 @@ describe('NotificationType (Wave-2 additions)', () => {
 
     it.each(LOCALES)('%s has a title and body for every type', (lang) => {
       const copy = load(lang);
+      expect(Object.keys(copy).sort()).toEqual(
+        Object.values(NotificationType).sort(),
+      );
 
       for (const type of Object.values(NotificationType)) {
-        if (AWAITING_CONTENT.has(type)) continue;
         expect(copy[type]?.title).toEqual(expect.any(String));
         expect(copy[type]?.body).toEqual(expect.any(String));
       }
     });
 
-    it('keeps en and vi on the identical key set', () => {
-      expect(Object.keys(load('vi')).sort()).toEqual(
-        Object.keys(load('en')).sort(),
-      );
-    });
+    it.each(LOCALES)(
+      '%s keeps the same categories as the fallback locale',
+      (lang) => {
+        expect(Object.keys(load(lang)).sort()).toEqual(
+          Object.keys(load('en')).sort(),
+        );
+      },
+    );
   });
 });

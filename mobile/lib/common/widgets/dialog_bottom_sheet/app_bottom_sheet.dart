@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
 
 class AppBottomSheet {
   const AppBottomSheet._();
@@ -8,6 +8,7 @@ class AppBottomSheet {
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
+    BoxConstraints? constraints,
     bool isDismissible = true,
     bool enableDrag = true,
     bool useSafeArea = true,
@@ -19,6 +20,7 @@ class AppBottomSheet {
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
+      constraints: constraints,
       backgroundColor: Colors.transparent,
       builder: builder,
     );

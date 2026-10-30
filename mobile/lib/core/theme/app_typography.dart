@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/gen/fonts.gen.dart';
 
 import 'app_colors.dart';
 
@@ -12,19 +13,17 @@ final class AppTypography {
         Theme.of(context).textTheme,
         Theme.of(context).colorScheme.onSurfaceVariant,
       ),
-      normal = AppBodyTypography(
-        Theme.of(
-          context,
-        ).textTheme.apply(fontFamily: AppTokenFontFamilies.normal),
-        Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
       label = AppLabelTypography(Theme.of(context).textTheme);
 
   final AppTitleTypography title;
   final AppBodyTypography body;
 
   /// Body scale rendered with the design system's normal face (Manjari).
-  final AppBodyTypography normal;
+  /// Resolve only when requested, reusing this instance's inherited theme.
+  late final AppBodyTypography normal = AppBodyTypography(
+    body._text.apply(fontFamily: AppTokenFontFamilies.normal),
+    body._secondary,
+  );
   final AppLabelTypography label;
 
   /// Build only after ScreenUtilPlusInit has initialized the existing canvas.
@@ -91,6 +90,22 @@ final class AppTitleTypography {
   const AppTitleTypography(this._text);
   final TextTheme _text;
   TextStyle get display => _text.displayLarge!;
+
+  /// Regular-weight display heading used on welcome and introductory screens.
+  TextStyle get displayRegular => _text.displayLarge!.copyWith(
+    height: 40.96 / 32,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// Splash wordmark (Figma `2582:23368`), Lora regular 40/51.2.
+  TextStyle get splashWordmark => _text.displayLarge!.copyWith(
+    fontSize: 40.sp,
+    height: 51.2 / 40,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get large => _text.headlineLarge!;
   TextStyle get medium => _text.headlineMedium!;
   TextStyle get small => _text.titleMedium!;
@@ -144,19 +159,35 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
+  /// 16px/150% life-cycle body copy, regular serif with a 24px line height.
+  /// Separate from [text3Intrinsic] (128%) and [text3Normal140] (140%).
+  TextStyle get text3Comfortable150 => _text.bodyLarge!.copyWith(
+    height: 24 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   // `height: 1` like every other base style — the design line-height lives on
   // [text4Intrinsic]. This briefly read `1.1.h`, but `height` is a unitless
   // multiplier rather than a dimension, so `.h` scaled it by screen height and
   // produced 0.78 on a 390x844 surface: tighter than the 1 it replaced, and
   // device-dependent. Use [text4Intrinsic] when you want the taller line.
   TextStyle get text4 => _text.bodyMedium!.copyWith(
-    height: 1,
+    height: 1.2.h,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
 
   TextStyle get text4Intrinsic => _text.bodyMedium!.copyWith(
     height: 17.92 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px onboarding introduction copy in the display serif face.
+  TextStyle get text4OnboardingIntro => _text.bodyMedium!.copyWith(
+    fontFamily: FontFamily.cormorantGaramond,
+    height: 16.954 / 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
@@ -228,11 +259,40 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
+  /// 16px/140%, one size up from [text4Normal140] — used for the Home
+  /// transit orbit's focused title (Figma `2174:27986`, Lora 600/16, line
+  /// height 22.4). [text3] and [text3Intrinsic] are 100% and 128%.
+  TextStyle get text3Normal140 => _text.bodyLarge!.copyWith(
+    height: 22.4 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   /// 12px/140%, the Manjari metric one size down from [text4Normal140] — used
   /// through `.fontNormal` for the entry timestamp (Figma `339:10064`,
   /// Manjari 400/12, line height 16.8).
   TextStyle get text5Normal140 => _text.bodySmall!.copyWith(
     height: 16.8 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px/171.43% — the rectification assistant bubble's body copy (Figma
+  /// `2174:25039`, Lora 400/14, line height 24). The bubble sets a much
+  /// looser line than [text4Intrinsic] (128%) or [text4Normal140] (140%).
+  TextStyle get text4Bubble171 => _text.bodyMedium!.copyWith(
+    height: 24 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 10px/140%, the Manjari metric one size down from [text5Normal140] — used
+  /// through `.fontNormal` for the rectification message timestamps (Figma
+  /// `2174:25040` / `2174:25277`, Manjari 400/10, line height 14). [text6] is
+  /// the same size at 127.43% and already has consumers elsewhere.
+  TextStyle get text6Normal140 => _text.bodySmall!.copyWith(
+    fontSize: 10.sp,
+    height: 1.4,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
@@ -247,6 +307,9 @@ final class AppLabelTypography {
 }
 
 extension TextStyleX on TextStyle {
+  /// Returns this token's metrics in the italic face.
+  TextStyle get italic => copyWith(fontStyle: FontStyle.italic);
+
   /// Returns a copy of this text style with the font weight set to bold.
   TextStyle get bold => copyWith(fontWeight: FontWeight.bold);
 

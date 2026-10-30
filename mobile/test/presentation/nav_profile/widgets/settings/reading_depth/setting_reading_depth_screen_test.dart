@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 
 import '../../../../../support/test_auth_bloc.dart';
 
@@ -28,18 +29,11 @@ void main() {
     });
   });
 
-  tearDown(() async {
-    await sl.reset();
-  });
-
   testWidgets(
     'seeds the initial selection from the user readingLength and syncs '
     'AuthBloc after a successful submit',
     (tester) async {
       final repository = _FakeInterpretationPreferencesRepository();
-      sl.registerFactory<InterpretationPreferencesBloc>(
-        () => InterpretationPreferencesBloc(repository),
-      );
 
       const user = UserEntity(
         id: 'user-1',
@@ -61,7 +55,12 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: BlocProvider<AuthBloc>.value(
               value: authBloc,
-              child: const SettingReadingDepthScreen(),
+              child: SettingReadingDepthScreen(
+                createPreferences: () => InterpretationPreferencesBloc(
+                  repository,
+                  const NoopAnalyticsService(),
+                ),
+              ),
             ),
           ),
         ),
@@ -105,9 +104,6 @@ void main() {
     tester,
   ) async {
     final repository = _FakeInterpretationPreferencesRepository();
-    sl.registerFactory<InterpretationPreferencesBloc>(
-      () => InterpretationPreferencesBloc(repository),
-    );
 
     const user = UserEntity(
       id: 'user-1',
@@ -130,7 +126,12 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<AuthBloc>.value(
             value: authBloc,
-            child: const SettingReadingDepthScreen(),
+            child: SettingReadingDepthScreen(
+              createPreferences: () => InterpretationPreferencesBloc(
+                repository,
+                const NoopAnalyticsService(),
+              ),
+            ),
           ),
         ),
       ),
@@ -152,6 +153,10 @@ final class _FakeInterpretationPreferencesRepository
     implements IInterpretationPreferencesRepository {
   int updateReadingDepthCallCount = 0;
   ReadingDepthEnum? lastReadingDepth;
+
+  @override
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) =>
+      throw UnimplementedError();
 
   @override
   Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) =>

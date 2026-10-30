@@ -1,26 +1,24 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 
 void main() {
   test('maps only server checkpoints to physical onboarding pages', () {
@@ -61,21 +59,41 @@ void main() {
     expect(OnboardingCheckpointPage.pageIndexFor(null), isNull);
   });
 
-  test('requires name, gender, and orientation before Continue', () {
+  test('requires only name and gender before Continue', () {
     const state = OnboardingState(name: 'Linh');
 
     expect(state.gender, isNull);
-    expect(state.sexualOrientation, isNull);
     expect(state.canContinue, isFalse);
-    expect(state.copyWith(gender: Gender.female).canContinue, isFalse);
+    for (final gender in Gender.values) {
+      expect(state.copyWith(gender: gender).canContinue, isTrue);
+      expect(state.copyWith(name: '   ', gender: gender).canContinue, isFalse);
+    }
+  });
+
+  test('resumes a submitted name and gender without orientation', () {
+    final user = UserEntity(
+      id: 'resumed-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'en',
+      name: 'Linh',
+      gender: Gender.preferNotToSay,
+      profileSubmittedAt: DateTime.utc(2026, 10, 8),
+    );
+
+    expect(user.isCompleteProfileStep, isTrue);
+    expect(user.computedNextRequiredCheckpoint, OnboardingCheckpoint.birthDate);
     expect(
-      state
-          .copyWith(
-            gender: Gender.female,
-            sexualOrientation: SexualOrientation.queer,
-          )
-          .canContinue,
-      isTrue,
+      user.copyWith(gender: null).computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
+    expect(
+      user.copyWith(name: ' ').computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
+    expect(
+      user.copyWith(profileSubmittedAt: null).computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
     );
   });
 
@@ -131,7 +149,7 @@ void main() {
     );
     expect(
       consent.copyWith(gender: null).computedNextRequiredCheckpoint,
-      OnboardingCheckpoint.profile,
+      OnboardingCheckpoint.consent,
     );
   });
 
@@ -199,6 +217,98 @@ void main() {
     );
   });
 
+  test('allows journal onboarding without birth-place coordinates', () {
+    const user = UserEntity(
+      id: 'journal-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'vi',
+      name: 'Linh',
+      gender: Gender.female,
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      interests: [InterpretationDomain.health],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.brief,
+    );
+
+    expect(user.isCompleteBirthPlaceStep, isTrue);
+    expect(user.isCompleteBirthTimeStep, isTrue);
+  });
+
+  test(
+    'continues without submitting when the profile matches the current user',
+    () async {
+      final user = _user(next: OnboardingCheckpoint.birthDate);
+      final repository = _ScriptedOnboardingRepository();
+      final bloc = _bloc(repository);
+
+      bloc
+        ..add(OnboardingEvent.initialized(user: user))
+        ..add(const OnboardingEvent.pageChanged(0))
+        ..add(const OnboardingEvent.nameChanged('Linh'))
+        ..add(const OnboardingEvent.genderChanged(Gender.male))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      expect(bloc.state.currentPage, 1);
+
+      await bloc.close();
+    },
+  );
+
+  test(
+    'submits a matching profile when the server still requires that checkpoint',
+    () async {
+      final user = _user(
+        next: OnboardingCheckpoint.profile,
+        name: 'Linh',
+        gender: Gender.male,
+      );
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(next: OnboardingCheckpoint.birthDate),
+        ),
+      );
+      final bloc = _bloc(repository);
+
+      bloc
+        ..add(OnboardingEvent.initialized(user: user))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, hasLength(1));
+      expect(
+        repository.submissions.single.checkpoint,
+        OnboardingCheckpoint.profile,
+      );
+
+      await bloc.close();
+    },
+  );
+
+  test('never submits a profile with missing gender or blank name', () async {
+    final repository = _ScriptedOnboardingRepository();
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    bloc.add(const OnboardingEvent.nameChanged('Linh'));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(repository.submissions, isEmpty);
+    expect(bloc.state.error?.reason, AppFailureReason.validationFailed);
+    bloc
+      ..add(const OnboardingEvent.genderChanged(Gender.other))
+      ..add(const OnboardingEvent.nameChanged('   '));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(repository.submissions, isEmpty);
+    expect(bloc.state.error?.reason, AppFailureReason.validationFailed);
+  });
+
   test('submits only the active profile checkpoint', () async {
     final repository = _ScriptedOnboardingRepository(
       onSubmit: (_) async => OnboardingSubmitResult.intermediate(
@@ -211,8 +321,6 @@ void main() {
     await _settleBloc();
     bloc.add(const OnboardingEvent.genderChanged(Gender.female));
     await _settleBloc();
-    bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
-    await _settleBloc();
     bloc.add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
@@ -220,7 +328,6 @@ void main() {
     expect(submission.checkpoint, OnboardingCheckpoint.profile);
     expect(submission.name, 'Linh');
     expect(submission.gender, Gender.female);
-    expect(submission.sexualOrientation, SexualOrientation.queer);
     expect(submission.birthDate, isNull);
     expect(bloc.state.currentPage, 1);
 
@@ -306,35 +413,41 @@ void main() {
     },
   );
 
-  test('submits the birth-time knowledge checkpoint', () async {
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-        _user(
-          next: OnboardingCheckpoint.preferences,
-          birthTimeKnowledge: BirthTimeKnowledge.unknown,
+  test(
+    'submits and advances immediately when the birth time is unknown',
+    () async {
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(
+            next: OnboardingCheckpoint.preferences,
+            birthTimeKnowledge: BirthTimeKnowledge.unknown,
+          ),
         ),
-      ),
-    );
-    final bloc = _bloc(repository);
+      );
+      final bloc = _bloc(repository);
 
-    bloc
-      ..add(const OnboardingEvent.pageChanged(3))
-      ..add(
-        const OnboardingEvent.birthTimeKnowledgeChanged(
-          BirthTimeKnowledge.unknown,
-        ),
-      )
-      ..add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      bloc
+        ..add(const OnboardingEvent.pageChanged(3))
+        ..add(
+          const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 7)),
+        )
+        ..add(
+          const OnboardingEvent.birthTimeKnowledgeChanged(
+            BirthTimeKnowledge.unknown,
+          ),
+        );
+      await _settleBloc();
 
-    final submission = repository.submissions.single;
-    expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
-    expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-    expect(submission.birthTime, isNull);
-    expect(bloc.state.currentPage, 5);
+      final submission = repository.submissions.single;
+      expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
+      expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+      expect(submission.birthTime, isNull);
+      expect(bloc.state.currentPage, 5);
+      expect(bloc.state.birthTime, isNull);
 
-    await bloc.close();
-  });
+      await bloc.close();
+    },
+  );
 
   test('submits a known birth time in canonical HH:mm:ss form', () async {
     final repository = _ScriptedOnboardingRepository(
@@ -481,12 +594,11 @@ void main() {
   });
 
   test('saves the final session only for consent', () async {
-    final store = _TrackingLocalAuthSessionStore();
-    final session = _session();
+    final user = _completedUser();
     final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.finalSession(session),
+      onSubmit: (_) async => OnboardingSubmitResult.finalSession(user),
     );
-    final bloc = _bloc(repository, store: store);
+    final bloc = _bloc(repository);
 
     bloc
       ..add(const OnboardingEvent.pageChanged(8))
@@ -498,57 +610,164 @@ void main() {
     expect(submission.checkpoint, OnboardingCheckpoint.consent);
     expect(submission.tosAccepted, isTrue);
     expect(submission.financeDisclaimerShown, isTrue);
-    expect(store.savedSessions, [session]);
-    expect(
-      bloc.state.submitResult,
-      OnboardingSubmitResult.finalSession(session),
-    );
+    expect(bloc.state.submitResult, OnboardingSubmitResult.finalSession(user));
+    expect(bloc.state.toString(), isNot(contains('access-token-secret')));
+    expect(bloc.state.toString(), isNot(contains('refresh-token-secret')));
 
     await bloc.close();
   });
 
-  test('does not replay consent when final-session cache save fails', () async {
-    final session = _session();
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.finalSession(session),
+  test('retains consent signatures when birth time is known', () async {
+    const signatures = [
+      OnboardingSignature(id: 's1', insight: '## H\n- a', question: 'Q?'),
+    ];
+    final user = _completedUser().copyWith(
+      accessMode: AccessMode.lifeMap,
+      birthTimeKnowledge: BirthTimeKnowledge.known,
+      birthHour: 8,
+      birthMinute: 30,
     );
-    final store = _TrackingLocalAuthSessionStore(failSaves: true);
-    final bloc = _bloc(repository, store: store);
-
-    bloc
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async =>
+          OnboardingSubmitResult.finalSession(user, signatures: signatures),
+    );
+    final bloc = _bloc(repository)
       ..add(const OnboardingEvent.pageChanged(8))
       ..add(const OnboardingEvent.consentChanged(true))
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
-    expect(repository.submissions, hasLength(1));
-    expect(store.savedSessions, [session]);
     expect(
-      bloc.state.submitResult,
-      OnboardingSubmitResult.finalSession(session),
+      bloc.state.submitResult?.whenOrNull(
+        finalSession: (_, signatures) => signatures,
+      ),
+      signatures,
     );
-    expect(bloc.state.canContinue, isFalse);
-
-    // The remote mutation already succeeded, so the session is authoritative:
-    // a local cache write failure must not strand the user on the consent
-    // page with onboarding complete on the server.
-    expect(bloc.state.status, AppBlocStatus.success);
-
-    bloc.add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
-
-    expect(repository.submissions, hasLength(1));
 
     await bloc.close();
   });
+
+  test('discards consent signatures when birth time is unknown', () async {
+    const signatures = [
+      OnboardingSignature(
+        id: 'provisional',
+        insight: 'Reading calculated from a temporary time',
+        question: 'Provisional question',
+      ),
+    ];
+    final user = _completedUser().copyWith(
+      accessMode: AccessMode.lifeMap,
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      birthHour: 0,
+      birthMinute: 0,
+    );
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async =>
+          OnboardingSubmitResult.finalSession(user, signatures: signatures),
+    );
+    final bloc = _bloc(repository)
+      ..add(const OnboardingEvent.pageChanged(8))
+      ..add(const OnboardingEvent.consentChanged(true))
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
+    final result = bloc.state.submitResult! as OnboardingSubmitFinalSession;
+    expect(bloc.state.status, AppBlocStatus.success);
+    expect(result.signatures, isEmpty);
+    expect(result.user.accessMode, AccessMode.journal);
+    expect(result.user.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+    expect(result.user.birthHour, isNull);
+    expect(result.user.birthMinute, isNull);
+    expect(bloc.state.currentUser, result.user);
+
+    await bloc.close();
+  });
+
+  test('submits the known user snapshot with consent', () async {
+    final user = _user(
+      next: OnboardingCheckpoint.consent,
+      name: 'Linh',
+      birthDate: DateTime.utc(1996, 7, 17),
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthLatitude: 21.0285,
+      birthLongitude: 105.8542,
+      birthTimeKnowledge: BirthTimeKnowledge.known,
+      birthHour: 9,
+      birthMinute: 7,
+      interests: const [InterpretationDomain.finance],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.balanced,
+    );
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async => OnboardingSubmitResult.finalSession(
+        user.copyWith(hasCompletedOnboarding: true),
+      ),
+    );
+    final bloc = _bloc(repository)
+      ..add(OnboardingEvent.initialized(user: user))
+      ..add(const OnboardingEvent.consentChanged(true))
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
+    final submission = repository.submissions.single;
+    expect(submission.name, 'Linh');
+    expect(submission.birthDate, DateTime.utc(1996, 7, 17));
+    expect(submission.birthCity, 'Hanoi');
+    expect(submission.timezone, 'Asia/Ho_Chi_Minh');
+    expect(submission.birthLatitude, 21.0285);
+    expect(submission.birthLongitude, 105.8542);
+    expect(submission.birthTimeKnowledge, BirthTimeKnowledge.known);
+    expect(submission.birthTime, '09:07:00');
+    expect(submission.selectedInterest, InterpretationDomain.finance);
+    expect(submission.readingVoice, ReadingVoiceEnum.practicalCoach);
+    expect(submission.readingLength, ReadingDepthEnum.balanced);
+
+    await bloc.close();
+  });
+
+  test(
+    'does not replay consent after the repository persists the session',
+    () async {
+      final user = _completedUser();
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.finalSession(user),
+      );
+      final bloc = _bloc(repository);
+
+      bloc
+        ..add(const OnboardingEvent.pageChanged(8))
+        ..add(const OnboardingEvent.consentChanged(true))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, hasLength(1));
+      expect(
+        bloc.state.submitResult,
+        OnboardingSubmitResult.finalSession(user),
+      );
+      expect(bloc.state.canContinue, isFalse);
+
+      // The remote mutation already succeeded, so the session is authoritative:
+      // a local cache write failure must not strand the user on the consent
+      // page with onboarding complete on the server.
+      expect(bloc.state.status, AppBlocStatus.success);
+
+      bloc.add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, hasLength(1));
+
+      await bloc.close();
+    },
+  );
 
   test('blocks a duplicate Continue while the request is pending', () async {
     final response = Completer<OnboardingSubmitResult>();
     final repository = _ScriptedOnboardingRepository(
       onSubmit: (_) => response.future,
     );
-    final store = _TrackingLocalAuthSessionStore();
-    final bloc = _bloc(repository, store: store);
+    final bloc = _bloc(repository);
 
     await _completeProfileInputs(bloc);
     bloc
@@ -579,8 +798,6 @@ void main() {
     expect(bloc.state.birthCity, 'Hanoi');
     expect(bloc.state.birthPlace, isNull);
     expect(bloc.state.interests, [InterpretationDomain.career]);
-    expect(store.updatedUsers, [canonical]);
-
     await bloc.close();
   });
 
@@ -642,34 +859,7 @@ void main() {
   );
 
   test(
-    'keeps a returned canonical snapshot in memory when cache update fails',
-    () async {
-      final canonical = _user(
-        next: OnboardingCheckpoint.birthDate,
-        name: 'Linh',
-      );
-      final repository = _ScriptedOnboardingRepository(
-        onSubmit: (_) async => OnboardingSubmitResult.intermediate(canonical),
-      );
-      final store = _TrackingLocalAuthSessionStore(failUpdates: true);
-      final bloc = _bloc(repository, store: store);
-
-      await _completeProfileInputs(bloc);
-      bloc.add(const OnboardingEvent.continueRequested());
-      await _settleBloc();
-
-      expect(repository.submissions, hasLength(1));
-      expect(store.updatedUsers, isEmpty);
-      expect(bloc.state.name, 'Linh');
-      expect(bloc.state.currentPage, 1);
-      expect(bloc.state.status, AppBlocStatus.success);
-
-      await bloc.close();
-    },
-  );
-
-  test(
-    'skips the picker after the canonical unknown-time preferences target',
+    'advances to the canonical unknown-time preferences target immediately',
     () async {
       final repository = _ScriptedOnboardingRepository(
         onSubmit: (_) async => OnboardingSubmitResult.intermediate(
@@ -688,8 +878,7 @@ void main() {
           const OnboardingEvent.birthTimeKnowledgeChanged(
             BirthTimeKnowledge.unknown,
           ),
-        )
-        ..add(const OnboardingEvent.continueRequested());
+        );
       await _settleBloc();
 
       expect(bloc.state.currentPage, 5);
@@ -715,7 +904,6 @@ void main() {
 
     expect(bloc.state.currentPage, 4);
     expect(bloc.state.birthTime, AppConstants.onboardingDefaultBirthTime);
-    expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.pm);
 
     await bloc.close();
   });
@@ -832,10 +1020,8 @@ void main() {
   );
 }
 
-OnboardingBloc _bloc(
-  IOnboardingRepository repository, {
-  _TrackingLocalAuthSessionStore? store,
-}) => OnboardingBloc(repository, store ?? _TrackingLocalAuthSessionStore());
+OnboardingBloc _bloc(IOnboardingRepository repository) =>
+    OnboardingBloc(repository, const NoopAnalyticsService());
 
 Future<void> _settleBloc() async {
   await Future<void>.delayed(Duration.zero);
@@ -847,8 +1033,6 @@ Future<void> _completeProfileInputs(OnboardingBloc bloc) async {
   await _settleBloc();
   bloc.add(const OnboardingEvent.genderChanged(Gender.female));
   await _settleBloc();
-  bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
-  await _settleBloc();
 }
 
 UserEntity _user({
@@ -856,7 +1040,6 @@ UserEntity _user({
   String? name,
   String? email,
   Gender? gender,
-  SexualOrientation? sexualOrientation,
   DateTime? birthDate,
   String? birthCity,
   String? birthTimezone,
@@ -902,9 +1085,6 @@ UserEntity _user({
     name: name ?? (profileCompleted ? 'Linh' : null),
     email: email,
     gender: gender ?? (profileCompleted ? Gender.male : null),
-    sexualOrientation:
-        sexualOrientation ??
-        (profileCompleted ? SexualOrientation.heterosexual : null),
     profileSubmittedAt: profileCompleted ? DateTime.utc(2026, 9, 11) : null,
     birthDate: birthDate ?? (birthDateCompleted ? DateTime.utc(1990) : null),
     birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),
@@ -932,25 +1112,9 @@ UserEntity _user({
   );
 }
 
-AuthSessionEntity _session() {
-  final user = _user(
-    name: 'Linh',
-  ).copyWith(hasCompletedOnboarding: true, nextRequiredCheckpoint: null);
-  return AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: user,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'vi',
-    entitlement: const EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
-  );
-}
+UserEntity _completedUser() => _user(
+  name: 'Linh',
+).copyWith(hasCompletedOnboarding: true, nextRequiredCheckpoint: null);
 
 final class _ScriptedOnboardingRepository implements IOnboardingRepository {
   _ScriptedOnboardingRepository({this.onSubmit});
@@ -969,39 +1133,4 @@ final class _ScriptedOnboardingRepository implements IOnboardingRepository {
     return onSubmit?.call(submission) ??
         Future<OnboardingSubmitResult>.error(StateError('Unexpected request'));
   }
-}
-
-final class _TrackingLocalAuthSessionStore extends LocalAuthSessionStore {
-  _TrackingLocalAuthSessionStore({
-    this.failUpdates = false,
-    this.failSaves = false,
-  }) : super(_NoopSecureStore());
-
-  final bool failUpdates;
-  final bool failSaves;
-  final updatedUsers = <UserEntity>[];
-  final savedSessions = <AuthSessionEntity>[];
-
-  @override
-  Future<void> updateCachedUser(UserEntity user) async {
-    if (failUpdates) throw StateError('Secure storage unavailable');
-    updatedUsers.add(user);
-  }
-
-  @override
-  Future<void> save(AuthSessionEntity session) async {
-    savedSessions.add(session);
-    if (failSaves) throw StateError('Secure storage unavailable');
-  }
-}
-
-final class _NoopSecureStore implements SecureStore {
-  @override
-  Future<void> delete(String key) async {}
-
-  @override
-  Future<String?> read(String key) async => null;
-
-  @override
-  Future<void> write(String key, String value) async {}
 }

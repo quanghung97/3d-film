@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 /// Stable selectors for the Synastry tab, profile form and letters.
 abstract final class SynastryKey {
   static const screen = ValueKey<String>('synastry.screen');
+  static const captureBoundary = ValueKey<String>('synastry.captureBoundary');
+
+  /// Closes Synastry back to the Chart tab it was opened from.
+  static const backButton = ValueKey<String>('synastry.backButton');
   static const loading = ValueKey<String>('synastry.loading');
   static const emptyProfiles = ValueKey<String>('synastry.emptyProfiles');
   static const addProfile = ValueKey<String>('synastry.addProfile');
@@ -14,6 +18,7 @@ abstract final class SynastryKey {
   static const profileName = ValueKey<String>('synastry.profileName');
   static const profileBirthDate = ValueKey<String>('synastry.profileBirthDate');
   static const profileBirthTime = ValueKey<String>('synastry.profileBirthTime');
+  static const profileTimeSave = ValueKey<String>('synastry.profileTimeSave');
   static const profileBirthCity = ValueKey<String>('synastry.profileBirthCity');
   static const profileRange = ValueKey<String>('synastry.profileRange');
 
@@ -23,6 +28,9 @@ abstract final class SynastryKey {
       ValueKey<String>('synastry.profileIntent.$intent');
   static const saveProfile = ValueKey<String>('synastry.saveProfile');
   static const addressResults = ValueKey<String>('synastry.addressResults');
+  static const addressResultList = ValueKey<String>(
+    'synastry.addressResultList',
+  );
   static const lettersButton = ValueKey<String>('synastry.lettersButton');
   static const letters = ValueKey<String>('synastry.letters');
   static const lettersList = ValueKey<String>('synastry.lettersList');
@@ -69,6 +77,14 @@ abstract final class SynastryKey {
   // F-05 pending.
   static const pendingScreen = ValueKey<String>('synastry.pendingScreen');
   static const pendingTitle = ValueKey<String>('synastry.pendingTitle');
+  static const pendingScroll = ValueKey<String>('synastry.pendingScroll');
+  static const pendingProgress = ValueKey<String>('synastry.pendingProgress');
+  static ValueKey<String> pendingPhase(int phase) =>
+      ValueKey<String>('synastry.pendingPhase.$phase');
+  static ValueKey<String> pendingPhaseDescription(int phase) =>
+      ValueKey<String>('synastry.pendingPhaseDescription.$phase');
+  static ValueKey<String> pendingIndicator(int phase) =>
+      ValueKey<String>('synastry.pendingIndicator.$phase');
 
   // F-06 sealed envelope.
   static const sealedScreen = ValueKey<String>('synastry.sealedScreen');
@@ -79,23 +95,21 @@ abstract final class SynastryKey {
     'synastry.sealedRetryButton',
   );
 
-  // F-06/F-07 locked remainder mock block (Free-tier sell widget).
-  static const lockedRemainder = ValueKey<String>('synastry.lockedRemainder');
-  static const lockedLeadIn = ValueKey<String>('synastry.lockedLeadIn');
-  static const lockedMockPassage = ValueKey<String>(
-    'synastry.lockedMockPassage',
-  );
-  static const lockedMockText = ValueKey<String>('synastry.lockedMockText');
-  static const lockedUnlockButton = ValueKey<String>(
-    'synastry.lockedUnlockButton',
-  );
-  static const lockedSupportingLine = ValueKey<String>(
-    'synastry.lockedSupportingLine',
-  );
-
   // F-07 opened reading.
   static const readingScroll = ValueKey<String>('synastry.readingScroll');
+  static const readingShimmer = ValueKey<String>('synastry.readingShimmer');
+  static const readingSkeleton = ValueKey<String>('synastry.readingSkeleton');
   static const readingNarrative = ValueKey<String>('synastry.readingNarrative');
+  static const readingBlurredContent = ValueKey<String>(
+    'synastry.readingBlurredContent',
+  );
+  static const readingBlurredNarrative = ValueKey<String>(
+    'synastry.readingBlurredNarrative',
+  );
+  static const readingUnlockButton = ValueKey<String>(
+    'synastry.readingUnlockButton',
+  );
+  static const readingViewport = ValueKey<String>('synastry.readingViewport');
   static const readingScreen = ValueKey<String>('synastry.readingScreen');
   static const readingScore = ValueKey<String>('synastry.readingScore');
   static const readingOwnName = ValueKey<String>('synastry.readingOwnName');
@@ -183,6 +197,49 @@ abstract final class SynastryKey {
   static const readingDashaTimelineLegend = ValueKey<String>(
     'synastry.readingDashaTimelineLegend',
   );
+  static const readingDashaDetailSheet = ValueKey<String>(
+    'synastry.readingDashaDetailSheet',
+  );
+  static const readingDashaSheetTitle = ValueKey<String>(
+    'synastry.readingDashaSheetTitle',
+  );
+  static const readingDashaSheetYearRibbon = ValueKey<String>(
+    'synastry.readingDashaSheetYearRibbon',
+  );
+
+  static ValueKey<String> readingDashaSheetPoint(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaSheetPoint.$representativeDate');
+
+  static ValueKey<String> readingDashaSheetLords(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaSheetLords.$representativeDate');
+
+  static ValueKey<String> readingDashaSheetMeaning(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaSheetMeaning.$representativeDate');
+
+  static ValueKey<String> readingDashaSheetMeaningMarkdown(
+    String representativeDate,
+  ) => ValueKey<String>(
+    'synastry.readingDashaSheetMeaningMarkdown.$representativeDate',
+  );
+
+  static ValueKey<String> readingDashaSheetEvent(
+    String representativeDate,
+    String occursAtUtc, {
+    required String kind,
+    required String planet,
+  }) => ValueKey<String>(
+    'synastry.readingDashaSheetEvent.$representativeDate.$occursAtUtc.$kind.$planet',
+  );
+
+  static const readingDashaSheetEvidence = ValueKey<String>(
+    'synastry.readingDashaSheetEvidence',
+  );
+
+  static ValueKey<String> readingDashaSheetCategory(String tag) =>
+      ValueKey<String>('synastry.readingDashaSheetCategory.$tag');
+
+  static ValueKey<String> readingDashaSheetConnector(String tag) =>
+      ValueKey<String>('synastry.readingDashaSheetConnector.$tag');
 
   /// One Ashta Koota score card, keyed by the backend-provided factor name
   /// (stable, never localized — see [SynastryKootaScore.factor]).
@@ -216,7 +273,7 @@ abstract final class SynastryKey {
   static ValueKey<String> readingTightConjunctionStrength(String pairId) =>
       ValueKey<String>('synastry.readingTightConjunctionStrength.$pairId');
 
-  /// One plotted dasha period marker, keyed by its representative date.
+  /// One plotted dasha year/tag marker, keyed by its first representative date.
   static ValueKey<String> readingDashaMarker(String representativeDate) =>
       ValueKey<String>('synastry.readingDashaMarker.$representativeDate');
 
@@ -243,6 +300,10 @@ abstract final class SynastryKey {
       ValueKey<String>('synastry.intent.$id');
   static ValueKey<String> addressResult(int id) =>
       ValueKey<String>('synastry.addressResult.$id');
+  static ValueKey<String> addressResultLabel(int id) =>
+      ValueKey<String>('synastry.addressResultLabel.$id');
+  static ValueKey<String> addressResultSelect(int id) =>
+      ValueKey<String>('synastry.addressResultSelect.$id');
   static ValueKey<String> letter(String id) =>
       ValueKey<String>('synastry.letter.$id');
 

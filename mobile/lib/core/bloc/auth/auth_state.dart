@@ -12,23 +12,37 @@ sealed class AuthState with _$AuthState {
   /// A valid session exists with the latest server-authoritative payment state.
   const factory AuthState.authenticated(
     UserEntity user, {
+
+    /// Successful current-session account language confirmation, independent
+    /// of cached user.language equality; zero means not yet acknowledged.
+    @Default(0) int languageAcknowledgementRevision,
+
+    /// The canonical active choice confirmed by that acknowledgement.
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
     @Default(AppBlocStatus.initial) AppBlocStatus logoutStatus,
-    @Default(null) ApiException? logoutError,
+    @Default(null) AppFailure? logoutError,
 
     @Default(AppBlocStatus.initial) AppBlocStatus deleteAccountStatus,
-    @Default(null) ApiException? deleteAccountError,
+    @Default(null) AppFailure? deleteAccountError,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
   const factory AuthState.onboardingRequired(
     UserEntity user, {
+
+    /// Successful current-session account language confirmation, independent
+    /// of cached user.language equality; zero means not yet acknowledged.
+    @Default(0) int languageAcknowledgementRevision,
+
+    /// The canonical active choice confirmed by that acknowledgement.
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
@@ -43,6 +57,18 @@ sealed class AuthState with _$AuthState {
 }
 
 extension AuthStateX on AuthState {
+  int get languageAcknowledgementRevision => switch (this) {
+    AuthAuthenticated(:final languageAcknowledgementRevision) ||
+    AuthOnboardingRequired(
+      :final languageAcknowledgementRevision,
+    ) => languageAcknowledgementRevision,
+    _ => 0,
+  };
+  AppLanguageChoice? get acknowledgedLanguage => switch (this) {
+    AuthAuthenticated(:final acknowledgedLanguage) ||
+    AuthOnboardingRequired(:final acknowledgedLanguage) => acknowledgedLanguage,
+    _ => null,
+  };
   bool get isAuthenticated => this is AuthAuthenticated;
   bool get isUnauthenticated => this is AuthUnauthenticated;
 
@@ -56,7 +82,7 @@ extension AuthStateX on AuthState {
       ? (this as AuthAuthenticated).logoutStatus
       : AppBlocStatus.initial;
 
-  ApiException? get logoutError => this is AuthAuthenticated
+  AppFailure? get logoutError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).logoutError
       : null;
 
@@ -64,7 +90,7 @@ extension AuthStateX on AuthState {
       ? (this as AuthAuthenticated).deleteAccountStatus
       : AppBlocStatus.initial;
 
-  ApiException? get deleteAccountError => this is AuthAuthenticated
+  AppFailure? get deleteAccountError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).deleteAccountError
       : null;
 
@@ -86,7 +112,7 @@ extension AuthStateX on AuthState {
     _ => false,
   };
 
-  ApiException? get entitlementRefreshError => this is AuthAuthenticated
+  AppFailure? get entitlementRefreshError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).entitlementRefreshError
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).entitlementRefreshError
@@ -96,16 +122,22 @@ extension AuthStateX on AuthState {
 extension AuthAuthenticatedX on AuthAuthenticated {
   AuthAuthenticated copyWith({
     UserEntity? user,
+    int? languageAcknowledgementRevision,
+    AppLanguageChoice? acknowledgedLanguage,
     PaymentStateSnapshotEntity? paymentState,
-    ApiException? entitlementRefreshError,
+    AppFailure? entitlementRefreshError,
     bool? isRefreshingEntitlement,
     AppBlocStatus? logoutStatus,
-    ApiException? logoutError,
+    AppFailure? logoutError,
     AppBlocStatus? deleteAccountStatus,
-    ApiException? deleteAccountError,
+    AppFailure? deleteAccountError,
   }) {
     return AuthAuthenticated(
       user ?? this.user,
+      languageAcknowledgementRevision:
+          languageAcknowledgementRevision ??
+          this.languageAcknowledgementRevision,
+      acknowledgedLanguage: acknowledgedLanguage ?? this.acknowledgedLanguage,
       paymentState: paymentState ?? this.paymentState,
       entitlementRefreshError:
           entitlementRefreshError ?? this.entitlementRefreshError,

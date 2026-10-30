@@ -11,7 +11,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { SynastryProfileGender, SynastryProfileOrientation } from '../enums';
+import { SynastryAstrologyMode, SynastryProfileGender } from '../enums';
 
 /**
  * Create a saved partner profile (SYNASTRY_PROFILE). Birth fields are strings in
@@ -57,10 +57,10 @@ export class CreateProfileDto {
   gender!: SynastryProfileGender;
 
   @ApiPropertyOptional({
-    enum: SynastryProfileOrientation,
-    example: SynastryProfileOrientation.OTHER,
+    enum: SynastryAstrologyMode,
+    default: SynastryAstrologyMode.WESTERN,
   })
   @IsOptional()
-  @IsEnum(SynastryProfileOrientation)
-  sexualOrientation?: SynastryProfileOrientation;
+  @IsEnum(SynastryAstrologyMode)
+  astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
 }

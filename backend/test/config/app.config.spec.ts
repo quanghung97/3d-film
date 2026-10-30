@@ -13,10 +13,13 @@ describe('appConfigFactory', () => {
     expect(config.port).toBe(3000);
     expect(config.host).toBe('0.0.0.0');
     expect(config.apiPrefix).toBe('/api/v1');
-    expect(config.appName).toBe('life-light');
+    expect(config.appName).toBe('astara');
     expect(config.appVersion).toBe('1.5.0');
+    expect(config.defaultLanguage).toBe('en');
+    expect(config.minAppVersion).toBe('1.0.0');
     expect(config.database.host).toBe('localhost');
     expect(config.database.port).toBe(5432);
+    expect(config.database.name).toBe('astara');
     expect(config.jwt.expiresIn).toBe(3600);
     expect(config.jwt.refreshTokenTtl).toBe('30d');
     expect(config.jwt.refreshExpiresIn).toBeUndefined(); // removed — dead config (Task 2)
@@ -35,11 +38,30 @@ describe('appConfigFactory', () => {
     expect(config.stripe.cancelUrl).toBe('https://example.com/cancel');
   });
 
+  it('defaults the account deletion grace period to 30 days in seconds', () => {
+    const config = appConfigFactory(makeConfig({}));
+
+    expect(config.accountDeletion.gracePeriodInSeconds).toBe(2592000);
+  });
+
+  it.each([15, 1296000])(
+    'uses the configured account deletion grace period of %i seconds',
+    (seconds) => {
+      const config = appConfigFactory(
+        makeConfig({ ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds }),
+      );
+
+      expect(config.accountDeletion.gracePeriodInSeconds).toBe(seconds);
+    },
+  );
+
   it('returns env values when set', () => {
     const config = appConfigFactory(
       makeConfig({
         NODE_ENV: 'production',
         APP_PORT: 4000,
+        DEFAULT_LANGUAGE: 'vi',
+        MIN_APP_VERSION: '2.3.0',
         DATABASE_HOST: 'db.example.com',
         JWT_SECRET: 'my-secret',
         AWS_REGION: 'ap-southeast-1',
@@ -50,6 +72,8 @@ describe('appConfigFactory', () => {
 
     expect(config.nodeEnv).toBe('production');
     expect(config.port).toBe(4000);
+    expect(config.defaultLanguage).toBe('vi');
+    expect(config.minAppVersion).toBe('2.3.0');
     expect(config.database.host).toBe('db.example.com');
     expect(config.aws.region).toBe('ap-southeast-1');
     expect(config.payment.environment).toBe('production');

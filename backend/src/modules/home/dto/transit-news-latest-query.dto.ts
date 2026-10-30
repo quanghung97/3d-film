@@ -7,7 +7,8 @@ import { ConversationMode } from '@/modules/conversation/enums';
 export class TransitNewsLatestQueryDto {
   @ApiPropertyOptional({
     enum: ConversationMode,
-    description: 'Astrology vocabulary; defaults to western when omitted',
+    description:
+      "Astrology vocabulary. Western latest uses today's date in the user's timezone; Vedic latest keeps the existing 14-day window. Defaults to the saved mode, or western when omitted.",
   })
   @IsOptional()
   @IsEnum(ConversationMode)

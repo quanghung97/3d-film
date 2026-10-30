@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// One tab in an [AppSegmentedTabs] row.
 class AppSegmentedTabItem {
@@ -11,6 +11,7 @@ class AppSegmentedTabItem {
     required this.label,
     this.itemKey,
     this.needPro = false,
+    this.isExpanded = false,
   });
 
   /// Localized tab label.
@@ -22,6 +23,8 @@ class AppSegmentedTabItem {
 
   /// Whether this tab requires a Pro subscription.
   final bool needPro;
+
+  final bool isExpanded;
 }
 
 /// A 2-tab ornate segmented control (N-1, Figma `view-selector` `332:9813`).
@@ -34,6 +37,7 @@ class AppSegmentedTabs extends StatelessWidget {
     required this.onChanged,
     this.scrollable = false,
     this.isTransparent = false,
+    this.itemPadding,
     super.key,
   });
 
@@ -45,6 +49,9 @@ class AppSegmentedTabs extends StatelessWidget {
   final bool scrollable;
 
   final bool isTransparent;
+
+  /// Padding inside each tab; 16pt across and 8pt down when null.
+  final EdgeInsetsGeometry? itemPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +81,8 @@ class AppSegmentedTabs extends StatelessWidget {
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
+                      isExpanded: items[index].isExpanded,
+                      padding: itemPadding,
                     ),
                     if (index < items.length - 1)
                       Container(
@@ -102,6 +111,8 @@ class AppSegmentedTabs extends StatelessWidget {
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
+                      isExpanded: items[index].isExpanded,
+                      padding: itemPadding,
                     ),
                   ),
                   if (index < items.length - 1)
@@ -130,13 +141,17 @@ class _AppSegmentedTab extends StatelessWidget {
     required this.isActive,
     required this.onTap,
     required this.needPro,
+    required this.isExpanded,
+    this.padding,
     super.key,
   });
 
+  final EdgeInsetsGeometry? padding;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
   final bool needPro;
+  final bool isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -155,11 +170,17 @@ class _AppSegmentedTab extends StatelessWidget {
                 child: isActive
                     ? Assets.images.imageJournalButtonOrnateBg.image(
                         fit: BoxFit.fill,
+                        // The gold artwork alone leaves the white label at
+                        // 2.2:1; a 35% black scrim lifts it to WCAG AA 4.5:1.
+                        color: Colors.black.withValues(alpha: 0.35),
+                        colorBlendMode: BlendMode.srcATop,
                       )
                     : const SizedBox.shrink(),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                padding:
+                    padding ??
+                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -168,19 +189,24 @@ class _AppSegmentedTab extends StatelessWidget {
                     // and a label that does not fit would overflow rather than
                     // shrink. The lock keeps its intrinsic size — it is the
                     // part that must stay legible.
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: context.textTheme.body.text4Intrinsic.copyWith(
-                          color: colors.text.base.white.withValues(
-                            alpha: needPro ? 0.5 : 1.0,
-                          ),
+                    if (isExpanded)
+                      Expanded(
+                        child: _buildLabel(
+                          label: label,
+                          needPro: needPro,
+                          context: context,
+                          colors: colors,
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      )
+                    else
+                      Flexible(
+                        child: _buildLabel(
+                          label: label,
+                          needPro: needPro,
+                          context: context,
+                          colors: colors,
+                        ),
                       ),
-                    ),
                     if (needPro)
                       Padding(
                         padding: EdgeInsets.only(left: 6.w),
@@ -195,6 +221,23 @@ class _AppSegmentedTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLabel({
+    required String label,
+    required bool needPro,
+    required BuildContext context,
+    required AppColors colors,
+  }) {
+    return Text(
+      label,
+      style: context.textTheme.body.text4Intrinsic.copyWith(
+        color: colors.text.base.white.withValues(alpha: needPro ? 0.5 : 1.0),
+      ),
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

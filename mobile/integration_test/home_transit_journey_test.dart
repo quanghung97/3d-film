@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/transit/apis/transit_api.dart';
-import 'package:lifelight/data/transit/repositories/transit_repository_impl.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/transit/apis/transit_api.dart';
+import 'package:astara/data/transit/repositories/transit_repository_impl.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
 
 import '../test/support/fake_transit_api.dart';
 
@@ -69,7 +69,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Moon opposite Mercury',
+      'Moon → Mercury: Drishti link (opposition-style)',
     );
     expect(
       tester
@@ -77,36 +77,10 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTiming(_oppositionId)),
           )
           .data,
-      startsWith('Peak at'),
+      startsWith('Drishti peak:'),
       reason: 'western never calls a drishti timing "exact"',
     );
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('opens a transit detail from the decoded backend payload, then '
-      'returns to the same Home row', (tester) async {
-    final api = await register(FakeTransitApi());
-    await tester.pumpWidget(_harness());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.transitDetailSheet), findsOneWidget);
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading, contains('Moon'));
-    expect(reading, contains('Taurus'));
-    expect(reading, isNot(contains('nakshatra')));
-    expect(reading.toLowerCase(), isNot(contains('western')));
-    expect(reading.toLowerCase(), isNot(contains('calculated')));
-    expect(api.callCount, 1, reason: 'opening detail must reuse the Home feed');
-    expect(api.lastRequestedMode, AstrologyMode.western);
-
-    await tester.tap(find.byKey(HomeKey.transitDetailClose));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
-    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
   });
 
   testWidgets('still renders when the backend predates the derived aspect '
@@ -139,7 +113,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Moon aspects Mercury',
+      'Moon → Mercury: Drishti link',
       reason: 'western falls back to neutral wording it can defend',
     );
     expect(tester.takeException(), isNull);
@@ -159,7 +133,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      "Moon's 7th aspect on Mercury",
+      "Moon's 7th Drishti to Mercury",
     );
     expect(
       tester
@@ -187,7 +161,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
           )
           .data,
-      'Mặt Trăng đối đỉnh Sao Thủy',
+      'Mặt Trăng → Sao Thủy: Liên kết Drishti (kiểu đối đỉnh)',
     );
     expect(
       tester
@@ -199,8 +173,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hides the section on a genuinely empty feed', (tester) async {
-    await register(
+  testWidgets('an empty feed can be retried into rendered rows', (
+    tester,
+  ) async {
+    final api = await register(
       FakeTransitApi(
         payload: FakeTransitApi.latestPayload(events: [], aspects: []),
       ),
@@ -209,22 +185,45 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'No transits to show right now. Try loading again later.',
+    );
+    api.payload = FakeTransitApi.latestPayload();
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
 
-  testWidgets('hides the section when the read fails, without surfacing an '
-      'error where a reading belongs', (tester) async {
-    await register(
+    expect(api.callCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  testWidgets('failed network read can be retried through real mapping', (
+    tester,
+  ) async {
+    final api = await register(
       FakeTransitApi(error: ApiException.customError(errorMessage: 'boom')),
     );
 
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      "We couldn't load the transit overview. Please try again.",
+    );
+    api.error = null;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(api.callCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('reads the feed once per mount, not once per rebuild', (
     tester,
@@ -256,7 +255,7 @@ Widget _harness({ThemeData? theme, Locale? locale}) => ScreenUtilPlusInit(
           create: (_) =>
               sl<HomeTransitBloc>()
                 ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-          child: const HomeTransitOverview(),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
         ),
       ),
     ),

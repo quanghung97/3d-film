@@ -46,6 +46,9 @@ enum ZodiacSign {
   @JsonValue('Pisces')
   pisces,
 
+  @JsonValue('Purva Bhadrapada Nakshatra')
+  purvaBhadrapadaNakshatra,
+
   /// A sign name this build does not recognise.
   unknown,
 }

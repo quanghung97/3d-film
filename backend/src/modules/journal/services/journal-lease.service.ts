@@ -42,7 +42,10 @@ export class JournalLeaseService {
     return { leaseId };
   }
 
-  async status(userId: string, sid?: string): Promise<{
+  async status(
+    userId: string,
+    sid?: string,
+  ): Promise<{
     unlocked: boolean;
     leaseId: string | null;
     unlockedUntil: string | null;

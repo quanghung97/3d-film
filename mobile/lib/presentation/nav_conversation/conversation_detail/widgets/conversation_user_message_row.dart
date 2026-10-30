@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_message_quote.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Renders one user-authored Conversation message aligned to the trailing edge.
 ///
@@ -20,6 +21,9 @@ class ConversationUserMessageRow extends StatelessWidget {
     required this.id,
     required this.content,
     required this.createdAt,
+    required this.deliveryStatus,
+    this.quote,
+    this.onRetry,
     super.key,
   });
 
@@ -33,6 +37,8 @@ class ConversationUserMessageRow extends StatelessWidget {
       id: message.id,
       content: message.content,
       createdAt: message.createdAt,
+      deliveryStatus: ConversationDeliveryStatus.sent,
+      quote: message.quote,
     );
   }
 
@@ -40,14 +46,21 @@ class ConversationUserMessageRow extends StatelessWidget {
   factory ConversationUserMessageRow.pending({
     required String clientMessageId,
     required String content,
-    required DateTime? createdAt,
+    required bool hasFailed,
+    String? quote,
+    VoidCallback? onRetry,
     Key? key,
   }) {
     return ConversationUserMessageRow._(
       key: key,
-      id: 'pending-$clientMessageId',
+      id: clientMessageId,
       content: content,
-      createdAt: createdAt,
+      createdAt: null,
+      deliveryStatus: hasFailed
+          ? ConversationDeliveryStatus.failed
+          : ConversationDeliveryStatus.sending,
+      quote: quote,
+      onRetry: onRetry,
     );
   }
 
@@ -65,16 +78,21 @@ class ConversationUserMessageRow extends StatelessWidget {
   /// Null while the optimistic send has not yet been acknowledged.
   final DateTime? createdAt;
 
-  bool get isPending => createdAt == null;
+  /// Local delivery state for this rendered user row.
+  final ConversationDeliveryStatus deliveryStatus;
+
+  /// The passage of a Home transit's reading the message quotes, if any.
+  final String? quote;
+
+  /// Retries a failed optimistic message.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final locale = Localizations.localeOf(context);
-
-    final time = createdAt?.toLocalizedTime(locale: locale);
+    final time = createdAt?.toAmPmTime();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -114,15 +132,53 @@ class ConversationUserMessageRow extends StatelessWidget {
                           bottomRight: Radius.circular(AppRadius.lg),
                         ),
                       ),
-                      child: Text(
-                        content,
-                        key: ConversationDetailKey.messageContent(id),
-                        style: typography.body.text4Medium.copyWith(
-                          color: colors.text.darkBlue.primary,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (quote case final quote?) ...[
+                            ConversationMessageQuote(
+                              messageId: id,
+                              quote: quote,
+                            ),
+                            SizedBox(height: 4.h),
+                          ],
+                          Text(
+                            content,
+                            key: ConversationDetailKey.messageContent(id),
+                            style: typography.body.text4Medium.copyWith(
+                              color: colors.text.darkBlue.primary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    if (!isPending && time != null) ...[
+                    if (deliveryStatus ==
+                        ConversationDeliveryStatus.sending) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        l10n.commonSending,
+                        key: ConversationDetailKey.pendingDeliveryStatus(id),
+                        style: typography.body.text5Intrinsic.copyWith(
+                          color: colors.text.base.whiteSecondary,
+                        ),
+                      ),
+                    ] else if (deliveryStatus ==
+                        ConversationDeliveryStatus.failed) ...[
+                      SizedBox(height: 4.h),
+                      InkWell(
+                        onTap: onRetry,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2.h),
+                          child: Text(
+                            l10n.commonSendFailedRetry,
+                            key: ConversationDetailKey.pendingRetry(id),
+                            style: typography.body.text5Intrinsic.medium
+                                .copyWith(color: colors.status.error),
+                          ),
+                        ),
+                      ),
+                    ] else if (time != null) ...[
                       SizedBox(height: 4.h),
                       Text(
                         time,
@@ -156,4 +212,16 @@ class ConversationUserMessageRow extends StatelessWidget {
       content,
     );
   }
+}
+
+/// Presentation lifecycle for a user-authored Conversation message.
+enum ConversationDeliveryStatus {
+  /// The backend has accepted and timestamped the message.
+  sent,
+
+  /// The optimistic POST is still in flight.
+  sending,
+
+  /// The POST failed and the message can be retried.
+  failed,
 }

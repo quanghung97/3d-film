@@ -6,6 +6,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import type { Request } from 'express';
 
 import { AppException } from '@common/exceptions';
+import { Language } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
 import type { JwtPayload } from '../interfaces';
 
@@ -13,13 +14,16 @@ interface SessionRow {
   revoked_at: Date | string | null;
   expires_at: Date | string;
   deletion_state: string;
+  language?: string;
 }
 
 interface LegacyUserRow {
   deletion_state: string;
+  language?: string;
 }
 
 const ACTIVE = 'active';
+const LANGUAGE_VALUES = Object.values(Language) as string[];
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -68,7 +72,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     const rows = await this.em.getConnection().execute<SessionRow[]>(
-      `SELECT s.revoked_at, s.expires_at, u.deletion_state
+      `SELECT s.revoked_at, s.expires_at, u.deletion_state, u.language
          FROM auth_sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.id = ?`,
@@ -88,7 +92,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       userId: payload.sub,
       email: payload.email ?? null,
       type: payload.type,
-      language: payload.language,
+      language: LANGUAGE_VALUES.includes(row.language ?? '')
+        ? row.language
+        : undefined,
       sid: payload.sid,
     };
   }
@@ -117,7 +123,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       .getConnection()
       .execute<
         LegacyUserRow[]
-      >(`SELECT deletion_state FROM users WHERE id = ?`, [payload.sub]);
+      >(`SELECT deletion_state, language FROM users WHERE id = ?`, [payload.sub]);
     const row = rows[0];
     if (!row || row.deletion_state !== ACTIVE) {
       throw new AppException('AUTH-009', 401);
@@ -127,7 +133,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       userId: payload.sub,
       email: payload.email ?? null,
       type: payload.type,
-      language: payload.language,
+      language: LANGUAGE_VALUES.includes(row.language ?? '')
+        ? row.language
+        : undefined,
     };
   }
 }

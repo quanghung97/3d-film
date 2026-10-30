@@ -1,7 +1,7 @@
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/entitlement_entity.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 
 part 'entitlement_response.freezed.dart';
 part 'entitlement_response.g.dart';
@@ -10,14 +10,15 @@ part 'entitlement_response.g.dart';
 @Freezed(fromJson: true, toJson: false)
 abstract class EntitlementResponse with _$EntitlementResponse {
   const factory EntitlementResponse({
-    /// Server entitlement: `free` or `pro`; unknown values do not grant Pro.
+    /// Server entitlement: `free` or `pro`; additive unknown values map to
+    /// non-entitling `free` and can never grant Pro.
     @JsonKey(unknownEnumValue: PaymentPlan.free) required PaymentPlan plan,
 
-    /// User's preferred interpretation style.
+    /// User's preferred interpretation style; unknown values fail fast.
     @JsonKey(name: 'preferred_interpretation_style')
     required ReadingVoiceEnum preferredInterpretationStyle,
 
-    /// User's preferred interpretation length.
+    /// User's preferred interpretation length; unknown values fail fast.
     @JsonKey(name: 'preferred_interpretation_length')
     required ReadingDepthEnum preferredInterpretationLength,
 

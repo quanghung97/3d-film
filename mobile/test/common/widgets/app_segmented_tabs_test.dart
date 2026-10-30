@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 const _tabAKey = ValueKey<String>('tab-a');
 const _tabBKey = ValueKey<String>('tab-b');

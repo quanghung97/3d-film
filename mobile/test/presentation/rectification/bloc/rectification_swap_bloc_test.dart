@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 
 import '../../../support/fake_rectification_repository.dart';
 
@@ -45,7 +46,10 @@ void main() {
     test('started loads the recommendation with its candidates and current '
         'selection', () async {
       await startAppliedSession();
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationSwapEvent.started());
@@ -65,7 +69,10 @@ void main() {
     test(
       'started surfaces a failure when no applied recommendation exists',
       () async {
-        final bloc = RectificationSwapBloc(repository);
+        final bloc = RectificationSwapBloc(
+          repository,
+          const NoopAnalyticsService(),
+        );
         addTearDown(bloc.close);
 
         bloc.add(const RectificationSwapEvent.started());
@@ -85,7 +92,10 @@ void main() {
             estimatedWindow: const TimeWindow(start: '10:00', end: '14:00'),
           )
           .toList();
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const RectificationSwapEvent.started());
@@ -97,7 +107,10 @@ void main() {
     test('optionSelected changes the local selection without calling the '
         'repository', () async {
       await startAppliedSession();
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
@@ -116,7 +129,10 @@ void main() {
     test('applyRequested commits the locally selected proposal inside the '
         'free-swap window (REQ-RECT-003)', () async {
       await startAppliedSession();
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
@@ -133,7 +149,10 @@ void main() {
     test('started surfaces a failure outside the free-swap window', () async {
       await startAppliedSession();
       repository.clock = () => DateTime(2100);
-      final bloc = RectificationSwapBloc(repository);
+      final bloc = RectificationSwapBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();
@@ -150,7 +169,10 @@ void main() {
         repository,
         gate.future,
       );
-      final bloc = RectificationSwapBloc(gatedRepository);
+      final bloc = RectificationSwapBloc(
+        gatedRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
       bloc.add(const RectificationSwapEvent.started());
       await pumpEventQueue();

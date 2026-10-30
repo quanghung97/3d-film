@@ -15,68 +15,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoginEvent {
 
- String get provider; String get language; String? get timezone;
-/// Create a copy of LoginEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$LoginEventCopyWith<LoginEvent> get copyWith => _$LoginEventCopyWithImpl<LoginEvent>(this as LoginEvent, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as LoginEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginEvent&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginEvent);
 }
 
 
 @override
-int get hashCode {
-  final _this = this as LoginEvent;
-  return Object.hash(runtimeType,_this.provider,_this.language,_this.timezone);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  final _this = this as LoginEvent;
-  return 'LoginEvent(provider: ${_this.provider}, language: ${_this.language}, timezone: ${_this.timezone})';
+    return 'LoginEvent()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $LoginEventCopyWith<$Res>  {
-  factory $LoginEventCopyWith(LoginEvent value, $Res Function(LoginEvent) _then) = _$LoginEventCopyWithImpl;
-@useResult
-$Res call({
- String provider, String language, String? timezone
-});
-
-
-
-
-}
-/// @nodoc
-class _$LoginEventCopyWithImpl<$Res>
-    implements $LoginEventCopyWith<$Res> {
-  _$LoginEventCopyWithImpl(this._self, this._then);
-
-  final LoginEvent _self;
-  final $Res Function(LoginEvent) _then;
-
-/// Create a copy of LoginEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? language = null,Object? timezone = freezed,}) {
-  return _then(LoginEvent.socialRequested(
-provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
+class $LoginEventCopyWith<$Res>  {
+$LoginEventCopyWith(LoginEvent _, $Res Function(LoginEvent) __);
 }
 
 
@@ -94,11 +56,12 @@ extension LoginEventPatterns on LoginEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoginSocialRequested value)?  socialRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoginSocialRequested value)?  socialRequested,TResult Function( LoginReactivationChosen value)?  reactivationChosen,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
-return socialRequested(_that);case _:
+return socialRequested(_that);case LoginReactivationChosen() when reactivationChosen != null:
+return reactivationChosen(_that);case _:
   return orElse();
 
 }
@@ -116,11 +79,12 @@ return socialRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoginSocialRequested value)  socialRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoginSocialRequested value)  socialRequested,required TResult Function( LoginReactivationChosen value)  reactivationChosen,}){
 final _that = this;
 switch (_that) {
 case LoginSocialRequested():
-return socialRequested(_that);}
+return socialRequested(_that);case LoginReactivationChosen():
+return reactivationChosen(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -134,11 +98,12 @@ return socialRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoginSocialRequested value)?  socialRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoginSocialRequested value)?  socialRequested,TResult? Function( LoginReactivationChosen value)?  reactivationChosen,}){
 final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
-return socialRequested(_that);case _:
+return socialRequested(_that);case LoginReactivationChosen() when reactivationChosen != null:
+return reactivationChosen(_that);case _:
   return null;
 
 }
@@ -155,10 +120,11 @@ return socialRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String provider,  String language,  String? timezone)?  socialRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SocialAuthProvider provider,  String language,  String? timezone)?  socialRequested,TResult Function( bool reactivate)?  reactivationChosen,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
-return socialRequested(_that.provider,_that.language,_that.timezone);case _:
+return socialRequested(_that.provider,_that.language,_that.timezone);case LoginReactivationChosen() when reactivationChosen != null:
+return reactivationChosen(_that.reactivate);case _:
   return orElse();
 
 }
@@ -176,10 +142,11 @@ return socialRequested(_that.provider,_that.language,_that.timezone);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String provider,  String language,  String? timezone)  socialRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SocialAuthProvider provider,  String language,  String? timezone)  socialRequested,required TResult Function( bool reactivate)  reactivationChosen,}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested():
-return socialRequested(_that.provider,_that.language,_that.timezone);}
+return socialRequested(_that.provider,_that.language,_that.timezone);case LoginReactivationChosen():
+return reactivationChosen(_that.reactivate);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -193,10 +160,11 @@ return socialRequested(_that.provider,_that.language,_that.timezone);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String provider,  String language,  String? timezone)?  socialRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SocialAuthProvider provider,  String language,  String? timezone)?  socialRequested,TResult? Function( bool reactivate)?  reactivationChosen,}) {final _that = this;
 switch (_that) {
 case LoginSocialRequested() when socialRequested != null:
-return socialRequested(_that.provider,_that.language,_that.timezone);case _:
+return socialRequested(_that.provider,_that.language,_that.timezone);case LoginReactivationChosen() when reactivationChosen != null:
+return reactivationChosen(_that.reactivate);case _:
   return null;
 
 }
@@ -211,13 +179,13 @@ class LoginSocialRequested implements LoginEvent {
   const LoginSocialRequested({required this.provider, required this.language, this.timezone});
   
 
-@override final  String provider;
-@override final  String language;
-@override final  String? timezone;
+ final  SocialAuthProvider provider;
+ final  String language;
+ final  String? timezone;
 
 /// Create a copy of LoginEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $LoginSocialRequestedCopyWith<LoginSocialRequested> get copyWith => _$LoginSocialRequestedCopyWithImpl<LoginSocialRequested>(this, _$identity);
 
@@ -245,9 +213,9 @@ String toString() {
 /// @nodoc
 abstract mixin class $LoginSocialRequestedCopyWith<$Res> implements $LoginEventCopyWith<$Res> {
   factory $LoginSocialRequestedCopyWith(LoginSocialRequested value, $Res Function(LoginSocialRequested) _then) = _$LoginSocialRequestedCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
- String provider, String language, String? timezone
+ SocialAuthProvider provider, String language, String? timezone
 });
 
 
@@ -264,10 +232,10 @@ class _$LoginSocialRequestedCopyWithImpl<$Res>
 
 /// Create a copy of LoginEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? language = null,Object? timezone = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? language = null,Object? timezone = freezed,}) {
   return _then(LoginSocialRequested(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
-as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as SocialAuthProvider,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -277,9 +245,77 @@ as String?,
 }
 
 /// @nodoc
+
+
+class LoginReactivationChosen implements LoginEvent {
+  const LoginReactivationChosen({required this.reactivate});
+  
+
+ final  bool reactivate;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LoginReactivationChosenCopyWith<LoginReactivationChosen> get copyWith => _$LoginReactivationChosenCopyWithImpl<LoginReactivationChosen>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginReactivationChosen&&(identical(other.reactivate, reactivate) || other.reactivate == reactivate));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,reactivate);
+}
+
+@override
+String toString() {
+    return 'LoginEvent.reactivationChosen(reactivate: $reactivate)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LoginReactivationChosenCopyWith<$Res> implements $LoginEventCopyWith<$Res> {
+  factory $LoginReactivationChosenCopyWith(LoginReactivationChosen value, $Res Function(LoginReactivationChosen) _then) = _$LoginReactivationChosenCopyWithImpl;
+@useResult
+$Res call({
+ bool reactivate
+});
+
+
+
+
+}
+/// @nodoc
+class _$LoginReactivationChosenCopyWithImpl<$Res>
+    implements $LoginReactivationChosenCopyWith<$Res> {
+  _$LoginReactivationChosenCopyWithImpl(this._self, this._then);
+
+  final LoginReactivationChosen _self;
+  final $Res Function(LoginReactivationChosen) _then;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reactivate = null,}) {
+  return _then(LoginReactivationChosen(
+reactivate: null == reactivate ? _self.reactivate : reactivate // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$LoginState {
 
- AppBlocStatus get status; ApiException? get error; AuthSessionEntity? get session;
+ AppBlocStatus get status; AppFailure? get error; UserEntity? get user; bool get requiresReactivation;
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -291,20 +327,20 @@ $LoginStateCopyWith<LoginState> get copyWith => _$LoginStateCopyWithImpl<LoginSt
 @override
 bool operator ==(Object other) {
   final _this = this as LoginState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.session, _this.session) || other.session == _this.session));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.requiresReactivation, _this.requiresReactivation) || other.requiresReactivation == _this.requiresReactivation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LoginState;
-  return Object.hash(runtimeType,_this.status,_this.error,_this.session);
+  return Object.hash(runtimeType,_this.status,_this.error,_this.user,_this.requiresReactivation);
 }
 
 @override
 String toString() {
   final _this = this as LoginState;
-  return 'LoginState(status: ${_this.status}, error: ${_this.error}, session: ${_this.session})';
+  return 'LoginState(status: ${_this.status}, error: ${_this.error}, user: ${_this.user}, requiresReactivation: ${_this.requiresReactivation})';
 }
 
 
@@ -315,11 +351,11 @@ abstract mixin class $LoginStateCopyWith<$Res>  {
   factory $LoginStateCopyWith(LoginState value, $Res Function(LoginState) _then) = _$LoginStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, AuthSessionEntity? session
+ AppBlocStatus status, AppFailure? error, UserEntity? user, bool requiresReactivation
 });
 
 
-$AuthSessionEntityCopyWith<$Res>? get session;
+$UserEntityCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -332,25 +368,26 @@ class _$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? error = freezed,Object? user = freezed,Object? requiresReactivation = null,}) {
   return _then(LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity?,
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity?,requiresReactivation: null == requiresReactivation ? _self.requiresReactivation : requiresReactivation // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$UserEntityCopyWith<$Res>? get user {
+    if (_self.user == null) {
     return null;
   }
 
-  return $AuthSessionEntityCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $UserEntityCopyWith<$Res>(_self.user!, (value) {
+    return _then(_self.copyWith(user: value));
   });
 }
 }
@@ -434,10 +471,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user,  bool requiresReactivation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user,_that.requiresReactivation);case _:
   return orElse();
 
 }
@@ -455,10 +492,10 @@ return $default(_that.status,_that.error,_that.session);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user,  bool requiresReactivation)  $default,) {final _that = this;
 switch (_that) {
 case _LoginState():
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user,_that.requiresReactivation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -475,10 +512,10 @@ return $default(_that.status,_that.error,_that.session);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  ApiException? error,  AuthSessionEntity? session)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  AppFailure? error,  UserEntity? user,  bool requiresReactivation)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
-return $default(_that.status,_that.error,_that.session);case _:
+return $default(_that.status,_that.error,_that.user,_that.requiresReactivation);case _:
   return null;
 
 }
@@ -490,12 +527,13 @@ return $default(_that.status,_that.error,_that.session);case _:
 
 
 class _LoginState implements LoginState {
-  const _LoginState({this.status = AppBlocStatus.initial, this.error, this.session});
+  const _LoginState({this.status = AppBlocStatus.initial, this.error, this.user, this.requiresReactivation = false});
   
 
 @override@JsonKey() final  AppBlocStatus status;
-@override final  ApiException? error;
-@override final  AuthSessionEntity? session;
+@override final  AppFailure? error;
+@override final  UserEntity? user;
+@override@JsonKey() final  bool requiresReactivation;
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
@@ -507,18 +545,18 @@ _$LoginStateCopyWith<_LoginState> get copyWith => __$LoginStateCopyWithImpl<_Log
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.user, user) || other.user == user)&&(identical(other.requiresReactivation, requiresReactivation) || other.requiresReactivation == requiresReactivation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,error,session);
+    return Object.hash(runtimeType,status,error,user,requiresReactivation);
 }
 
 @override
 String toString() {
-    return 'LoginState(status: $status, error: $error, session: $session)';
+    return 'LoginState(status: $status, error: $error, user: $user, requiresReactivation: $requiresReactivation)';
 }
 
 
@@ -529,11 +567,11 @@ abstract mixin class _$LoginStateCopyWith<$Res> implements $LoginStateCopyWith<$
   factory _$LoginStateCopyWith(_LoginState value, $Res Function(_LoginState) _then) = __$LoginStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, ApiException? error, AuthSessionEntity? session
+ AppBlocStatus status, AppFailure? error, UserEntity? user, bool requiresReactivation
 });
 
 
-@override $AuthSessionEntityCopyWith<$Res>? get session;
+@override $UserEntityCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -546,12 +584,13 @@ class __$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? session = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? error = freezed,Object? user = freezed,Object? requiresReactivation = null,}) {
   return _then(_LoginState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as AuthSessionEntity?,
+as AppFailure?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity?,requiresReactivation: null == requiresReactivation ? _self.requiresReactivation : requiresReactivation // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -559,13 +598,13 @@ as AuthSessionEntity?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$AuthSessionEntityCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$UserEntityCopyWith<$Res>? get user {
+    if (_self.user == null) {
     return null;
   }
 
-  return $AuthSessionEntityCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $UserEntityCopyWith<$Res>(_self.user!, (value) {
+    return _then(_self.copyWith(user: value));
   });
 }
 }

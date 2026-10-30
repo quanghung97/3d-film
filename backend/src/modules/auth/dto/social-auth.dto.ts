@@ -1,7 +1,7 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEnum,
-  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -10,7 +10,7 @@ import {
 
 import { Language } from '@common/enums';
 import { IsValidTimezone } from '@common/validators';
-import type { SocialProvider } from '../interfaces';
+import { SocialProvider } from '../enums';
 
 /**
  * POST /auth/social request body (docs/design/api/auth.md). Mobile sends the
@@ -18,7 +18,8 @@ import type { SocialProvider } from '../interfaces';
  * wire name so the contract matches the spec exactly.
  */
 export class SocialAuthDto {
-  @IsIn(['apple', 'google', 'facebook'])
+  @ApiProperty({ enum: SocialProvider, example: SocialProvider.GOOGLE })
+  @IsEnum(SocialProvider)
   provider!: SocialProvider;
 
   @IsString()
@@ -64,6 +65,15 @@ export class SocialAuthDto {
   @IsNotEmpty()
   @MaxLength(255)
   installationId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Explicit consent to reactivate an account within its 30-day deletion window',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  reactivate_account?: boolean;
 
   @IsEnum(Language)
   language!: Language;

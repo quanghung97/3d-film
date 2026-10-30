@@ -1,10 +1,13 @@
 // @ts-nocheck
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
+import { lifeMapGenerationLeaseSchema } from '@/modules/life-map/entities/life-map-generation-lease.entity';
 import {
   DATA_DISPOSITION_BY_TABLE,
   DATA_DISPOSITION_REGISTRY,
+  DataDisposition,
   LocatedByKind,
+  PurgePhase,
 } from '@/modules/account-deletion/registry';
 
 /**
@@ -80,5 +83,39 @@ describe('DATA_DISPOSITION_REGISTRY completeness', () => {
     ).map((entry) => `${entry.table}.${entry.locatedBy.detail}`);
 
     expect(invalidTargets).toEqual([]);
+  });
+
+  it('classifies metadata-only LifeMap generation leases outside the account purge', () => {
+    expect(
+      DATA_DISPOSITION_BY_TABLE.get('life_map_generation_leases'),
+    ).toMatchObject({
+      disposition: DataDisposition.RETAIN,
+      locatedBy: { kind: LocatedByKind.NOT_APPLICABLE },
+      phase: PurgePhase.NOT_PURGED,
+    });
+    // Adding subject identifiers or narrative payloads requires a new disposition.
+    expect(
+      Object.keys(lifeMapGenerationLeaseSchema.meta.properties).sort(),
+    ).toEqual(['key', 'leaseUntil', 'owner']);
+  });
+
+  it('erases owned period results before deleting the account', () => {
+    expect(
+      DATA_DISPOSITION_BY_TABLE.get('notification_period_caches'),
+    ).toMatchObject({
+      disposition: DataDisposition.DELETE,
+      locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+      phase: PurgePhase.PROFILE_SETTINGS,
+    });
+  });
+
+  it('erases owned calendar snapshots and pending preparation before deleting the account', () => {
+    expect(
+      DATA_DISPOSITION_BY_TABLE.get('calendar_month_caches'),
+    ).toMatchObject({
+      disposition: DataDisposition.DELETE,
+      locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+      phase: PurgePhase.PROFILE_SETTINGS,
+    });
   });
 });

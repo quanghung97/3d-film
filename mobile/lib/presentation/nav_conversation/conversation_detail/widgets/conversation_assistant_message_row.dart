@@ -1,36 +1,145 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_waiting_phase.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// Renders one assistant markdown bubble aligned to the leading edge.
-class ConversationAssistantMessageRow extends StatelessWidget {
+class ConversationAssistantMessageRow extends StatefulWidget {
   /// Creates an assistant message row.
-  const ConversationAssistantMessageRow({required this.message, super.key});
+  const ConversationAssistantMessageRow({
+    required this.message,
+    this.retryUserMessageId,
+    this.onRetry,
+    this.onRendered,
+    super.key,
+  });
 
   /// Server-backed assistant message to display.
   final ConversationMessage message;
 
+  /// User message whose failed answer can be regenerated.
+  final String? retryUserMessageId;
+
+  /// Re-runs generation for [retryUserMessageId].
+  final VoidCallback? onRetry;
+  final VoidCallback? onRendered;
+
+  @override
+  State<ConversationAssistantMessageRow> createState() =>
+      _ConversationAssistantMessageRowState();
+}
+
+class _ConversationAssistantMessageRowState
+    extends State<ConversationAssistantMessageRow> {
+  final _random = math.Random();
+  final _remainingMessages = <int>[];
+  Timer? _waitingTimer;
+  Duration _waitingElapsed = Duration.zero;
+  ConversationWaitingPhase _waitingPhase = ConversationWaitingPhase.general;
+  int _waitingMessage = -1;
+
+  bool get _isWaiting =>
+      widget.message.status.isActive && widget.message.content.isEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncWaiting();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConversationAssistantMessageRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.message.id != widget.message.id) {
+      _waitingTimer?.cancel();
+      _waitingTimer = null;
+    }
+    _syncWaiting();
+  }
+
+  @override
+  void dispose() {
+    _waitingTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncWaiting() {
+    if (!_isWaiting) {
+      _waitingTimer?.cancel();
+      _waitingTimer = null;
+      return;
+    }
+    if (_waitingTimer != null) return;
+    _waitingElapsed = Duration.zero;
+    _waitingPhase = ConversationWaitingPhase.general;
+    _waitingMessage = -1;
+    _remainingMessages.clear();
+    _pickWaitingMessage();
+    _scheduleWaitingMessage();
+  }
+
+  void _pickWaitingMessage() {
+    if (_remainingMessages.isEmpty) {
+      _remainingMessages.addAll(
+        List.generate(_waitingPhase.messageCount, (index) => index)
+          ..shuffle(_random),
+      );
+      if (_remainingMessages.last == _waitingMessage) {
+        final first = _remainingMessages.first;
+        _remainingMessages[0] = _remainingMessages.last;
+        _remainingMessages[_remainingMessages.length - 1] = first;
+      }
+    }
+    _waitingMessage = _remainingMessages.removeLast();
+  }
+
+  void _scheduleWaitingMessage() {
+    final delay = Duration(milliseconds: 3500 + _random.nextInt(2001));
+    _waitingTimer = Timer(delay, () {
+      setState(() {
+        _waitingElapsed += delay;
+        final phase = ConversationWaitingPhase.at(_waitingElapsed);
+        if (phase != _waitingPhase) {
+          _waitingPhase = phase;
+          _waitingMessage = -1;
+          _remainingMessages.clear();
+        }
+        _pickWaitingMessage();
+      });
+      _scheduleWaitingMessage();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final message = widget.message;
+    final onRetry = widget.onRetry;
+    final onRendered = widget.onRendered;
+    final retryUserMessageId = widget.retryUserMessageId;
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final locale = Localizations.localeOf(context);
+    final hasEmptyFailure =
+        message.status == ConversationMessageStatus.failed &&
+        message.content.trim().isEmpty;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxBubbleWidth = math.max<double>(0, constraints.maxWidth - 32.r);
-        final time = message.createdAt.toLocalizedTime(locale: locale);
+        final time = message.createdAt.toAmPmTime();
         final semanticsLabel = message.isComplete
             ? l10n.conversationDetailMessageSemantics(
                 l10n.conversationDetailPriestLabel,
@@ -62,12 +171,10 @@ class ConversationAssistantMessageRow extends StatelessWidget {
 
                     SizedBox(height: 4.h),
 
-                    Container(
-                      key: ConversationDetailKey.messageBubble(message.id),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 12.h,
-                      ),
+                    DecoratedBox(
+                      key: hasEmptyFailure
+                          ? ConversationDetailKey.assistantFailure(message.id)
+                          : null,
                       decoration: BoxDecoration(
                         color: colors.surface.assistantBubble,
                         borderRadius: BorderRadius.only(
@@ -84,16 +191,37 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: AppStreamingMarkdown(
-                        key: ConversationDetailKey.messageContent(message.id),
-                        text: message.content,
-                        isStreaming: message.status.isActive,
-                        revealText: message.status.isActive,
-                        waitingLabel: l10n.conversationDetailChartGuidanceLabel,
-                        styleSheet: _markdownStyle(context),
+                      child: Padding(
+                        key: ConversationDetailKey.messageBubble(message.id),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                        child: AppStreamingMarkdownV2(
+                          key: ConversationDetailKey.messageContent(message.id),
+                          surface: AppMarkdownSurface.dark,
+                          text: message.content,
+                          isStreaming: message.status.isActive,
+                          revealText: message.status.isActive,
+                          waitingLabel: _isWaiting
+                              ? _waitingPhase.messages(l10n)[_waitingMessage]
+                              : null,
+                          bodyStyle: _markdownBodyStyle(context),
+                          styleSheet: _markdownStyle(context),
+                          isError: hasEmptyFailure,
+                          errorSurface: StreamingErrorSurface.conversationDark,
+                          onRetryWhenError: onRetry,
+                          onCompleted:
+                              message.status ==
+                                      ConversationMessageStatus.completed &&
+                                  message.isComplete
+                              ? onRendered
+                              : null,
+                        ),
                       ),
                     ),
-                    if (!message.isComplete &&
+                    if (!hasEmptyFailure &&
+                        !message.isComplete &&
                         message.status == ConversationMessageStatus.failed) ...[
                       SizedBox(height: 4.h),
                       Text(
@@ -104,6 +232,19 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                             .fontNormal,
                       ),
                     ],
+                    if (!hasEmptyFailure &&
+                        message.status == ConversationMessageStatus.failed &&
+                        retryUserMessageId != null &&
+                        onRetry != null)
+                      AppButton(
+                        label: l10n.conversationDetailRetryGeneration,
+                        onPressed: onRetry,
+                        size: AppButtonSize.s,
+                        variant: AppButtonVariant.link,
+                        buttonKey: ConversationDetailKey.generationRetry(
+                          retryUserMessageId,
+                        ),
+                      ),
                     SizedBox(height: 4.h),
                     Text(
                       time,
@@ -126,81 +267,83 @@ class ConversationAssistantMessageRow extends StatelessWidget {
   ///
   /// Headings stay close to body size and lean on weight and leading space for
   /// hierarchy, so a long answer scans as conversation rather than an article.
-  MarkdownStyleSheet _markdownStyle(BuildContext context) {
+  TextStyle _markdownBodyStyle(BuildContext context) {
     const lineHeight = 1.5;
 
     final typography = AppTypography.of(context);
     final colors = context.appColors;
 
-    // 3 visual levels:
-    // Heading / emphasis > body > supporting text.
-    final headingColor = colors.text.base.white.withValues(alpha: 0.95);
     final bodyColor = colors.text.base.white.withValues(alpha: 0.84);
 
-    final body = typography.body.text4Intrinsic.copyWith(
+    return typography.body.text4Intrinsic.copyWith(
       color: bodyColor,
       height: lineHeight,
     );
+  }
+
+  AstaraMarkdownStyleSheet _markdownStyle(BuildContext context) {
+    final body = _markdownBodyStyle(context);
+    final colors = context.appColors;
+    final headingColor = colors.text.base.white.withValues(alpha: 0.95);
 
     final heading = body.semibold.copyWith(color: headingColor);
 
     EdgeInsets headingPadding(double top) =>
         EdgeInsets.only(top: top, bottom: AppSpacing.xs);
 
-    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-      p: body,
-
-      h1: heading.copyWith(fontSize: body.fontSize! * 1.25),
-      h2: heading.copyWith(fontSize: body.fontSize! * 1.15),
-      h3: heading.copyWith(fontSize: body.fontSize! * 1.07),
-      h4: heading,
-      h5: heading,
-      h6: heading,
-
-      h1Padding: headingPadding(AppSpacing.md),
-      h2Padding: headingPadding(AppSpacing.md),
-      h3Padding: headingPadding(AppSpacing.sm),
-      h4Padding: headingPadding(AppSpacing.sm),
-      h5Padding: headingPadding(AppSpacing.sm),
-      h6Padding: headingPadding(AppSpacing.sm),
-
-      strong: body.bold.copyWith(color: headingColor),
-
-      em: body.copyWith(
+    return AstaraMarkdownStyleSheet(
+      blockSpacing: 10.r,
+      strongStyle: body.bold.copyWith(color: headingColor),
+      emphasisStyle: body.copyWith(
         fontStyle: FontStyle.italic,
-        color: bodyColor.withValues(alpha: 0.9),
+        color: body.color!.withValues(alpha: 0.9),
       ),
-
-      listBullet: body.copyWith(color: headingColor),
-      listIndent: AppSpacing.lg,
-      listBulletPadding: EdgeInsets.only(right: AppSpacing.sm),
-
-      blockquote: body.copyWith(
-        color: colors.text.base.white.withValues(alpha: 0.72),
-        fontStyle: FontStyle.italic,
+      heading: HeadingStyle(
+        showDivider: false,
+        levelTextStyles: {
+          1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+          2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+          3: heading.copyWith(fontSize: body.fontSize! * 1.07),
+          4: heading,
+          5: heading,
+          6: heading,
+        },
+        levelPaddings: {
+          1: headingPadding(AppSpacing.md),
+          2: headingPadding(AppSpacing.md),
+          3: headingPadding(AppSpacing.sm),
+          4: headingPadding(AppSpacing.sm),
+          5: headingPadding(AppSpacing.sm),
+          6: headingPadding(AppSpacing.sm),
+        },
       ),
-      blockquotePadding: EdgeInsets.only(
-        left: AppSpacing.md, // 12.r
-        top: AppSpacing.xs, // 4.r
-        bottom: AppSpacing.xs,
+      list: ListStyle(
+        bulletColor: headingColor,
+        markerTextStyle: body.copyWith(color: headingColor),
+        indent: AppSpacing.lg,
+        gapAfterMarker: AppSpacing.sm,
       ),
-      blockquoteDecoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: colors.border.secondary, width: 2.w),
+      blockQuote: BlockQuoteStyle(
+        barColor: colors.border.secondary,
+        barWidth: 2.w,
+        padding: EdgeInsets.only(
+          left: AppSpacing.md,
+          top: AppSpacing.xs,
+          bottom: AppSpacing.xs,
+        ),
+        textStyle: body.copyWith(
+          color: colors.text.base.white.withValues(alpha: 0.72),
+          fontStyle: FontStyle.italic,
         ),
       ),
-
-      tableHead: body.semibold.copyWith(color: headingColor),
-      tableBody: body,
-
-      a: body.copyWith(
+      table: TableStyle(
+        headerTextStyle: body.semibold.copyWith(color: headingColor),
+      ),
+      link: LinkStyle(
         color: headingColor,
         decoration: TextDecoration.underline,
         decorationColor: headingColor.withValues(alpha: 0.6),
       ),
-
-      pPadding: EdgeInsets.zero,
-      blockSpacing: 10.r,
     );
   }
 }

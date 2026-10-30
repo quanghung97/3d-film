@@ -1,5 +1,9 @@
 /// Common `String?`/`String` helpers shared across the app.
 extension NullableStringX on String? {
+  /// Parses an optional wire timestamp, including empty protobuf defaults.
+  DateTime? get toDateTimeOrNull =>
+      this == null ? null : DateTime.tryParse(this!);
+
   /// True when this is `null` or an empty string (no trim — use
   /// [isNullOrBlank] when whitespace-only should also count as empty).
   bool get isNullOrEmpty => this == null || this!.isEmpty;
@@ -18,6 +22,22 @@ extension StringX on String {
   /// not a full RFC 5322 validator.
   bool get isValidEmail =>
       RegExp(r'^[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}$').hasMatch(this);
+
+  /// This string cut to at most [maxLength] UTF-16 code units, never between
+  /// the two halves of a surrogate pair (an emoji is dropped whole). Within
+  /// the limit it is returned unchanged.
+  ///
+  /// A backend `MaxLength` counts a surrogate pair as one character, so a cut
+  /// string always fits a limit of the same number.
+  String cutToLength(int maxLength) {
+    if (length <= maxLength) return this;
+    var end = maxLength;
+    if (end > 0) {
+      final last = codeUnitAt(end - 1);
+      if (last >= 0xD800 && last <= 0xDBFF) end--;
+    }
+    return substring(0, end);
+  }
 
   /// Parses a `YYYY-MM-DD` wire date (e.g. a rectification session's
   /// `freeSwapUntil`) into the last instant of that day, device-local.

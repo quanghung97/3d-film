@@ -1,13 +1,54 @@
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+
 /// Product-analytics seam owned by the app.
 ///
 /// Wrapping the vendor SDK behind this interface keeps `firebase_analytics`
 /// out of the presentation layer and lets tests assert on what was logged
 /// without touching a real SDK — the same shape as [SecureStore].
+///
+/// Everything crossing this boundary is typed: an [AnalyticsEvent], an
+/// [AnalyticsUserProperty], [AnalyticsParam] keys and [AnalyticsValue] values.
+/// That is deliberate. Firebase silently drops an unknown event name and
+/// throws on a `bool` parameter, and since these methods swallow their own
+/// errors either mistake would ship as permanently missing data. The types
+/// make both unrepresentable rather than merely discouraged.
 abstract interface class IAnalyticsService {
-  /// Records [name] with optional [parameters].
+  /// Records [event] with optional typed [parameters].
   ///
-  /// Analytics is observational: a failure here must never surface to the
-  /// user or interrupt the flow being measured, so implementations swallow
-  /// their own errors rather than throwing at the call site.
-  Future<void> logEvent(String name, {Map<String, Object>? parameters});
+  /// Analytics is observational: a failure here must never surface to the user
+  /// or interrupt the flow being measured, so implementations swallow their
+  /// own errors rather than throwing at the call site.
+  Future<void> logEvent(
+    AnalyticsEvent event, {
+    Map<AnalyticsParam, AnalyticsValue>? parameters,
+  });
+
+  /// Records Sheet 1 #37 `subscription_purchase`.
+  ///
+  /// Separate from [logEvent] because that row is typed `purchase`, not
+  /// `log_event`: it must reach Firebase's own purchase event so the value
+  /// lands in revenue reporting instead of a custom event Firebase does not
+  /// recognise as money.
+  ///
+  /// [value] and [currency] travel together — Firebase rejects one without
+  /// the other — so both are required.
+  Future<void> logPurchase({
+    required String productId,
+    required String plan,
+    required double value,
+    required String currency,
+  });
+
+  /// Sets [property] to [value], or clears it when [value] is null.
+  ///
+  /// [AnalyticsUserProperty.userId] is routed to the SDK's dedicated user-id
+  /// API rather than being set as an ordinary property, because Firebase
+  /// reserves it.
+  Future<void> setUserProperty(
+    AnalyticsUserProperty property,
+    AnalyticsValue? value,
+  );
 }

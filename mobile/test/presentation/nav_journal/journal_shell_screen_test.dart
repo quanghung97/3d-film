@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/journal_list_screen.dart';
+import 'package:astara/presentation/nav_journal/journal_shell_screen.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// The shell renders the journal tab's body; it no longer decides anything.
 ///
@@ -21,6 +23,9 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// outcome back down as these three flags. The route-pushing behaviour the
 /// earlier revision of this suite asserted is gone with it — the popup specs
 /// live in `test/presentation/home/home_screen_test.dart`.
+/// The month the Calendar shows above the journal.
+final _month = DateTime(2026, 10);
+
 void main() {
   setUp(() {
     final view =
@@ -43,10 +48,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: false,
           hasLoaded: false,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -64,10 +70,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: true,
           concealed: false,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -81,10 +88,11 @@ void main() {
       'and semantics', (tester) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: true,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -104,10 +112,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: false,
           concealed: true,
           hasLoaded: false,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -119,13 +128,61 @@ void main() {
     expect(find.byKey(NavJournalKey.listScreen), findsNothing);
   });
 
+  testWidgets('concealing and reopening keeps the loaded list mounted', (
+    tester,
+  ) async {
+    final authorized = ValueNotifier(false);
+    final loaded = ValueNotifier(false);
+    final repository = _FakeJournalRepository();
+    addTearDown(authorized.dispose);
+    addTearDown(loaded.dispose);
+    await tester.pumpWidget(
+      _harness(
+        ListenableBuilder(
+          listenable: Listenable.merge([authorized, loaded]),
+          builder: (context, _) => JournalShellScreen(
+            authorized: authorized.value,
+            concealed: !authorized.value,
+            hasLoaded: loaded.value,
+            child: JournalListScreen(month: _month),
+          ),
+        ),
+        repository: repository,
+      ),
+    );
+    await tester.pump();
+    expect(repository.getEntriesCalls, 0);
+
+    loaded.value = true;
+    authorized.value = true;
+    await tester.pump();
+    await tester.pump();
+    expect(repository.getEntriesCalls, 1);
+
+    authorized.value = false;
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(
+      repository.getEntriesCalls,
+      1,
+      reason: 'concealment must not remount and re-read the list',
+    );
+
+    authorized.value = true;
+    await tester.pump();
+    await tester.pump();
+    expect(repository.getEntriesCalls, 1);
+  });
+
   testWidgets('authorized but concealed withholds the content', (tester) async {
     await tester.pumpWidget(
       _harness(
-        const JournalShellScreen(
+        JournalShellScreen(
           authorized: true,
           concealed: true,
           hasLoaded: true,
+          child: JournalListScreen(month: _month),
         ),
       ),
     );
@@ -139,23 +196,27 @@ void main() {
   });
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    // Production provides this on the Home shell, above the tab bodies, so
-    // the list can read it as soon as the shell decides to build it.
-    home: BlocProvider<JournalListBloc>(
-      create: (_) => JournalListBloc(_FakeJournalRepository()),
-      child: Scaffold(body: child),
-    ),
-  ),
-);
+Widget _harness(Widget child, {IJournalRepository? repository}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Production provides this on the Home shell, above the tab bodies, so
+        // the list can read it as soon as the shell decides to build it.
+        home: BlocProvider<JournalListBloc>(
+          create: (_) =>
+              JournalListBloc(repository ?? _FakeJournalRepository()),
+          child: Scaffold(body: child),
+        ),
+      ),
+    );
 
 final class _FakeJournalRepository implements IJournalRepository {
+  int getEntriesCalls = 0;
+
   @override
   void clearLease() {}
 
@@ -174,15 +235,18 @@ final class _FakeJournalRepository implements IJournalRepository {
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) async => const JournalEntryPage(
-    entries: [],
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-    hasNextPage: false,
-    hasPrevPage: false,
-  );
+  }) async {
+    getEntriesCalls++;
+    return const JournalEntryPage(
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
+  }
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];
@@ -203,7 +267,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) => throw UnimplementedError();
 

@@ -1,0 +1,50 @@
+{
+  "ask-answered": {
+    "title": "祭司来信",
+    "body": "回答已在提问历史中就绪，点击查看对话。"
+  },
+  "ask-failed": {
+    "title": "此次提问未能获得回答",
+    "body": "这次未能为“{{preview}}”生成回答。已撤销这次提问扣除的 1 次提问额度。"
+  },
+  "synastry-answered": {
+    "title": "你的合盘来信已就绪",
+    "body": "一封新的契合度来信正在合盘中等你。"
+  },
+  "synastry-failed": {
+    "title": "未能生成合盘解读",
+    "body": "此次未能生成契合度解读，已退还你的合盘次数。",
+    "body-no-refund": "这次未能生成你的契合度解读。"
+  },
+  "aha-moment-ready": {
+    "title": "你的首次解读已就绪",
+    "body": "一份专为你准备的解读正在等你，现在打开看看。"
+  },
+  "pro-upsell": {
+    "title": "使用 Astara Pro，探索更多",
+    "body": "使用 Pro 探索完整解读，点击了解所含权益。"
+  },
+  "career-update": {
+    "title": "你的事业与财务展望",
+    "body": "你的事业与财务星盘有了值得关注的新变化。"
+  },
+  "vedic-tip": {
+    "title": "🔭 你知道吗？",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "新的{tier}即将到来",
+    "body": "你的{planet}运期将在 3 天后开始，点击探索这一新阶段。"
+  },
+  "upcoming-event": {
+    "title": "{eventTitle}将于明天发生",
+    "body": "探索这次行运可能对你有何意义，点击了解更多。"
+  },
+  "daily-calendar": {
+    "title": "今天的一点小建议",
+    "body": "你的日历里有一些小建议，帮你按自己的节奏安排一天。",
+    "body-both": "今天{supportiveWindows}为有利时段，{cautionWindows}需谨慎。打开日历查看详情。",
+    "body-supportive": "今天{supportiveWindows}为有利时段。打开日历查看详情。",
+    "body-caution": "今天{cautionWindows}需谨慎。打开日历查看详情。"
+  }
+}

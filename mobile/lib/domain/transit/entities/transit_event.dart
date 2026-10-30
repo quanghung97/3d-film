@@ -1,6 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_why.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
 
 part 'transit_event.freezed.dart';
 
@@ -46,9 +49,8 @@ enum TransitEventType {
 ///
 /// Mirrors the backend's `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`), reduced
-/// to what a Home row shows. The feed carries positions and an occurrence time
-/// only — no prose — so the reading line beside each row is composed from
-/// these facts at the presentation layer rather than read off the wire.
+/// to what Home shows. The feed carries positions and an occurrence time for
+/// the row, plus an optional Markdown description for the detail sheet.
 @freezed
 abstract class TransitEvent with _$TransitEvent {
   const factory TransitEvent({
@@ -72,6 +74,13 @@ abstract class TransitEvent with _$TransitEvent {
     /// device-local time used for display.
     required DateTime occursAt,
 
+    /// The reading's optional period; its start drives display/context dates.
+    TransitNarrativeWindow? narrativeWindow,
+
+    /// Upcoming-card timing relative to the partner's query anchor; older
+    /// cards and the panchanga feed default to future.
+    @Default(UpcomingTransitTiming.future) UpcomingTransitTiming timing,
+
     /// Previous/new position values from the partner, not timestamps.
     String? fromPosition,
     String? toPosition,
@@ -81,5 +90,37 @@ abstract class TransitEvent with _$TransitEvent {
 
     /// Vedic pada or Western mansion quarter after the event, if supplied.
     int? division,
+
+    /// Editorial headline for the event, when the feed supplies one. The
+    /// partner sends none yet, so Home falls back to naming the planet and
+    /// its new position.
+    String? title,
+
+    /// Optional Markdown description supplied by the transit feed.
+    String? description,
+
+    /// Technical prose for the detail (planet names, the numbered house, the
+    /// period lord), when an upcoming-transit card supplies one. Given to The
+    /// Priest as context when the user asks about the transit.
+    String? astroNote,
+
+    /// Structured chart connections for the detail; absent on older cards.
+    TransitWhy? why,
+
+    /// Suggested questions in partner order; empty when none. The orbit's
+    /// quick ask uses the first; the detail lets the user choose.
+    @Default(<String>[]) List<String> chatQuestions,
+
+    /// When the transit comes into range, in device-local time; null when
+    /// the card has no entry milestone.
+    DateTime? entryAt,
+
+    /// When the transit is exact, in device-local time; null when the card
+    /// has no exact milestone.
+    DateTime? exactAt,
+
+    /// When the transit leaves range, in device-local time; null when the
+    /// card has no exit milestone.
+    DateTime? exitAt,
   }) = _TransitEvent;
 }

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/conversation/datasources/conversation_list_local_data_source.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 
 void main() {
   test('writes at most 20 summaries sorted by activity and id', () async {

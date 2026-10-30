@@ -79,7 +79,7 @@ describe('Notifications (e2e)', () => {
       Notification,
       {
         userId,
-        type: NotificationType.INSPIRATIONAL,
+        type: NotificationType.AHA_MOMENT_READY,
         title: 'Sent 1',
         body: 'Body 1',
         status: NotificationStatus.SENT,
@@ -99,7 +99,7 @@ describe('Notifications (e2e)', () => {
       Notification,
       {
         userId,
-        type: NotificationType.PRACTICE_REMINDER,
+        type: NotificationType.VEDIC_TIP,
         title: 'Sent 2',
         body: 'Body 2',
         status: NotificationStatus.SENT,
@@ -111,7 +111,7 @@ describe('Notifications (e2e)', () => {
       Notification,
       {
         userId,
-        type: NotificationType.INSPIRATIONAL,
+        type: NotificationType.AHA_MOMENT_READY,
         title: 'Pending',
         body: 'Body Pending',
         status: NotificationStatus.PENDING,
@@ -123,7 +123,7 @@ describe('Notifications (e2e)', () => {
       Notification,
       {
         userId: otherUserId,
-        type: NotificationType.INSPIRATIONAL,
+        type: NotificationType.AHA_MOMENT_READY,
         title: 'Other user',
         body: 'Other body',
         status: NotificationStatus.SENT,

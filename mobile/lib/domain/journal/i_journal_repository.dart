@@ -1,3 +1,5 @@
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+
 import 'entities/journal_calendar_day.dart';
 import 'entities/journal_entry.dart';
 import 'entities/journal_entry_page.dart';
@@ -7,9 +9,12 @@ import 'entities/journal_pin_status.dart';
 ///
 /// The journal is never paywalled (PRIN-003). Every entry operation requires
 /// the PIN to have been set and the session unlocked; the backend enforces
-/// this server-side and reports it as `AUTH-001`/`VAL-001`/`AUTH-004`
-/// (surfaced as `ApiExceptionKind.locked`) — this contract does not
-/// duplicate that state machine client-side.
+/// this server-side and the data layer reports it as an `AppFailure` whose
+/// reason is one of the `journal*` values — this contract does not duplicate
+/// that state machine client-side.
+///
+/// Every method throws an `AppFailure` on failure; no transport exception
+/// crosses this boundary.
 abstract interface class IJournalRepository {
   /// Default number of journal entries requested by a page.
   static const defaultPageSize = 20;
@@ -20,8 +25,9 @@ abstract interface class IJournalRepository {
   /// Sets the journal PIN for the first time.
   Future<void> setPin({required String pin, required String confirmPin});
 
-  /// Unlocks the journal session with the PIN. Throws a locked failure
-  /// (`ApiExceptionKind.locked`) after too many wrong attempts.
+  /// Unlocks the journal session with the PIN. Throws an `AppFailure` whose
+  /// reason is `journalLockedOut` after too many wrong attempts, carrying the
+  /// lockout deadline.
   Future<void> unlock({required String pin});
 
   /// Extends the active lease and returns its new server deadline.
@@ -42,7 +48,7 @@ abstract interface class IJournalRepository {
 
   /// Verify the current account with a provider and return a one-use reset proof.
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   });
 

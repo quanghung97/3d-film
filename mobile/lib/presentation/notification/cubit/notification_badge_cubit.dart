@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 /// Owns the Home header's unread notification indicator for its route lifetime.
 @injectable
@@ -17,7 +17,7 @@ class NotificationBadgeCubit extends Cubit<bool> {
       final unreadCount = await _notificationRepository.getUnreadCount();
       if (isClosed || requestVersion != _requestVersion) return;
       emit(unreadCount > 0);
-    } on ApiException {
+    } on AppFailure {
       if (isClosed || requestVersion != _requestVersion) return;
       emit(false);
     }

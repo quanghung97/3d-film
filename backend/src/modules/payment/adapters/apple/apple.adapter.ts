@@ -37,14 +37,6 @@ import type {
   VerifiedStoreSubscription,
 } from '../../interfaces';
 
-/** DER-encoded Apple Root CA certificates (vendored from Apple PKI). */
-const APPLE_ROOT_CERT_FILES = [
-  'AppleRootCA-G3.cer',
-  'AppleRootCA-G2.cer',
-  'AppleIncRootCertificate.cer',
-  'AppleComputerRootCertificate.cer',
-];
-
 /**
  * Apple App Store In-App Purchase adapter.
  *
@@ -120,14 +112,29 @@ export class AppleAdapter implements PaymentGatewayAdapter {
   }
 
   /**
-   * Load the vendored DER root certificates. Protected so it stays the single
-   * seam for the cert directory; the build emits CommonJS so `__dirname`
-   * resolves to this adapter's compiled folder (next to `certs/`).
+   * Load only the roots selected by the build-time Apple PKI sync. The build
+   * emits CommonJS, with the manifest and DER assets next to this adapter.
    */
-  protected loadRootCertificates(): Buffer[] {
-    return APPLE_ROOT_CERT_FILES.map((file) =>
-      readFileSync(join(__dirname, 'certs', file)),
-    );
+  protected loadRootCertificates(
+    directory = join(__dirname, 'certs'),
+  ): Buffer[] {
+    const manifest = JSON.parse(
+      readFileSync(join(directory, 'roots.json'), 'utf8'),
+    ) as { certificates: { file: string; sha256: string }[] };
+    if (!manifest.certificates.length) {
+      throw new Error('Apple root certificate manifest is empty');
+    }
+
+    return manifest.certificates.map(({ file, sha256 }) => {
+      if (!/^[a-f0-9]{64}$/.test(sha256) || file !== `${sha256}.cer`) {
+        throw new Error('Invalid Apple root certificate fingerprint filename');
+      }
+      const certificate = readFileSync(join(directory, file));
+      if (createHash('sha256').update(certificate).digest('hex') !== sha256) {
+        throw new Error(`Apple root certificate fingerprint mismatch: ${file}`);
+      }
+      return certificate;
+    });
   }
 
   async verifyPurchase(
@@ -349,6 +356,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         ? String(transaction.revocationReason)
         : null,
       isTrial: transaction.offerType === 1,
+      inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
     return {
@@ -424,6 +432,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         ? String(transaction.revocationReason)
         : null,
       isTrial: transaction.offerType === 1,
+      inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
     return {
@@ -457,6 +466,9 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     const {
       storeSnapshotAt: _storeSnapshotAt,
       storeSnapshotId: _storeSnapshotId,
+      // Audit-only (C5): must not perturb the replay-idempotency fingerprint —
+      // excluded exactly like storeSnapshotAt/storeSnapshotId above.
+      inAppOwnershipType: _inAppOwnershipType,
       ...state
     } = snapshot;
     return createHash('sha256')

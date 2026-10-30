@@ -46,7 +46,7 @@ const connect = () =>
     port: parseInt(env.DATABASE_PORT || '5432', 10),
     user: env.DATABASE_USER || 'postgres',
     password: env.DATABASE_PASSWORD || 'postgres',
-    database: env.DATABASE_NAME || 'life_light',
+    database: env.DATABASE_NAME || 'astara',
   });
 
 // Namespaced so a crashed run cannot leave rows that look real.

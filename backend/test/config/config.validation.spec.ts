@@ -13,6 +13,7 @@ const fullValidFixture = {
   PARTNER_API_KEY: 'test-partner-api-key',
   REST_TARGET_BASE_URL: 'https://rest.vedic.example.com',
   QUOTA_ALIAS_HMAC_SECRET: 'b'.repeat(64),
+  AWS_REGION: 'ap-southeast-1',
 };
 
 type FixtureKey = keyof typeof fullValidFixture;
@@ -25,7 +26,52 @@ const fixtureWithout = (...keys: FixtureKey[]): Record<string, unknown> => {
   return fixture;
 };
 
+describe('config.validation - public bootstrap configuration', () => {
+  it('preserves the existing bootstrap defaults when the optional env vars are absent', () => {
+    const result = validate({ ...fullValidFixture });
+
+    expect(result.DEFAULT_LANGUAGE).toBe('en');
+    expect(result.MIN_APP_VERSION).toBe('1.0.0');
+  });
+
+  it.each(['en', 'vi'])(
+    'accepts the supported bootstrap language %s',
+    (language) => {
+      const result = validate({
+        ...fullValidFixture,
+        DEFAULT_LANGUAGE: language,
+        MIN_APP_VERSION: '2.3.0',
+      });
+
+      expect(result.DEFAULT_LANGUAGE).toBe(language);
+      expect(result.MIN_APP_VERSION).toBe('2.3.0');
+    },
+  );
+
+  it.each(['', 'fr'])(
+    'rejects the unsupported bootstrap language %j',
+    (language) => {
+      expect(() =>
+        validate({ ...fullValidFixture, DEFAULT_LANGUAGE: language }),
+      ).toThrow(/DEFAULT_LANGUAGE/);
+    },
+  );
+
+  it('rejects an empty minimum app version', () => {
+    expect(() =>
+      validate({ ...fullValidFixture, MIN_APP_VERSION: '' }),
+    ).toThrow(/MIN_APP_VERSION/);
+  });
+});
+
 describe('config.validation - validate()', () => {
+  it('rejects missing or empty AWS_REGION', () => {
+    expect(() => validate(fixtureWithout('AWS_REGION'))).toThrow(/AWS_REGION/);
+    expect(() => validate({ ...fullValidFixture, AWS_REGION: '' })).toThrow(
+      /AWS_REGION/,
+    );
+  });
+
   it('throws when ENCRYPTION_KEY is missing', () => {
     expect(() => validate(fixtureWithout('ENCRYPTION_KEY'))).toThrow();
   });
@@ -55,6 +101,40 @@ describe('config.validation - validate()', () => {
   });
 });
 
+describe('config.validation - account deletion grace period', () => {
+  it('defaults to 30 days in seconds when omitted', () => {
+    const result = validate({ ...fullValidFixture });
+
+    expect(result.ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS).toBe(2592000);
+  });
+
+  it.each(['15', '1296000'])(
+    'converts the configured seconds %s to a number',
+    (seconds) => {
+      const result = validate({
+        ...fullValidFixture,
+        ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds,
+      });
+
+      expect(result.ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS).toBe(
+        Number(seconds),
+      );
+    },
+  );
+
+  it.each(['', 'abc', '0', '-1', '1.5', 'Infinity'])(
+    'rejects invalid duration %j at startup',
+    (seconds) => {
+      expect(() =>
+        validate({
+          ...fullValidFixture,
+          ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: seconds,
+        }),
+      ).toThrow(/ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS/);
+    },
+  );
+});
+
 describe('config.validation - FIREBASE_CREDENTIALS_BASE64 (optional)', () => {
   it('passes when FIREBASE_CREDENTIALS_BASE64 is absent (optional, Firebase gracefully skips)', () => {
     expect(() =>
@@ -74,8 +154,8 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
       }),
     ).not.toThrow();
   });
@@ -84,7 +164,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
       }),
     ).not.toThrow();
   });
@@ -93,14 +173,14 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
         PAYMENT_ENVIRONMENT: 'production',
       }),
     ).toThrow(/APPLE_APP_STORE_APPLE_ID/);
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        APPLE_BUNDLE_ID: 'com.example.astara',
         PAYMENT_ENVIRONMENT: 'production',
         APPLE_APP_STORE_APPLE_ID: '123456789',
       }),
@@ -122,7 +202,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
@@ -130,7 +210,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
@@ -141,7 +221,7 @@ describe('config.validation - Apple Store configuration', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.astara',
         GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: Buffer.from(
           JSON.stringify({
             client_email: 'store@example.iam.gserviceaccount.com',

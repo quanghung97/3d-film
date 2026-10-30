@@ -1,55 +1,72 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/calendar/entities/muhurta_purpose.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 
+import '../test/support/conversation_location_test_doubles.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/fake_calendar_repository.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/fake_upcoming_transit_cache.dart';
+import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
 
@@ -61,9 +78,11 @@ import '../test/core/analytics/fake_analytics_service.dart';
 /// `HomePageView._onPageChanged`) around the set-PIN, write, list, detail,
 /// and delete screens PR4-PR6 already built and unit-tested individually.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late _JourneyJournalRepository repository;
+  late _JourneyAuthBloc authBloc;
+  late FakeCalendarRepository calendarRepository;
 
   setUp(() async {
     repository = _JourneyJournalRepository();
@@ -73,7 +92,7 @@ void main() {
       () => JournalGateBloc(
         repository,
         _UnusedSocialAuthService(),
-        _JourneyAuthBloc(),
+        authBloc,
         FakeAnalyticsService(),
       ),
     );
@@ -94,10 +113,55 @@ void main() {
     sl.registerFactory<NotificationBadgeCubit>(
       () => NotificationBadgeCubit(_EmptyNotificationRepository()),
     );
+    sl.registerFactory<NotificationStatusCubit>(
+      () => NotificationStatusCubit(
+        GrantedNotificationPermissionManager(),
+        _EmptyNotificationRepository(),
+      ),
+    );
     // The Home tab (index 0) mounts on the way to the journal tab, so it
     // needs its own cubits — this journey never interacts with Home itself.
     sl.registerFactory<HomeTransitBloc>(
       () => HomeTransitBloc(FakeTransitRepository()),
+    );
+    sl.registerFactory<HomeUpcomingTransitsCubit>(
+      () => HomeUpcomingTransitsCubit(
+        FakeTransitRepository(),
+        FakeUpcomingTransitCache(),
+      ),
+    );
+    calendarRepository = FakeCalendarRepository();
+    sl.registerFactory<CalendarMuhurtaCubit>(
+      () => CalendarMuhurtaCubit(
+        calendarRepository,
+        FakeLocationManager(testCoordinate()),
+      ),
+    );
+    sl.registerFactoryParam<
+      InterpretationDeepDiveBloc,
+      InterpretationDomain,
+      void
+    >(
+      (domain, _) => InterpretationDeepDiveBloc(
+        InertInterpretationRepository(),
+        domain,
+        FakeAnalyticsService(),
+      ),
+    );
+    sl.registerFactory<SynastryWorkflowBloc>(
+      () => SynastryWorkflowBloc(InertSynastryRepository()),
+    );
+    sl.registerFactory<AddressSearchBloc>(
+      () => AddressSearchBloc(InertBirthPlaceRepository()),
+    );
+    sl.registerFactory<UserProfileBloc>(
+      () => UserProfileBloc(_JourneyUserRepository()),
+    );
+    sl.registerFactory<InterpretationPreferencesBloc>(
+      () => InterpretationPreferencesBloc(
+        InertPreferencesRepository(),
+        FakeAnalyticsService(),
+      ),
     );
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(FakeRectificationRepository()),
@@ -106,10 +170,91 @@ void main() {
 
   tearDown(sl.reset);
 
+  testWidgets('all 12 SDK calendar purposes show and reuse their own hours', (
+    tester,
+  ) async {
+    authBloc = _JourneyAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    router.go(Routes.home);
+    await tester.pumpWidget(_routerHarness(authBloc, router));
+    await _settle(tester);
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
+    );
+    await _settle(tester);
+    if (const bool.fromEnvironment('CAPTURE_CALENDAR_UI')) {
+      const locale = String.fromEnvironment(
+        'CALENDAR_LOCALE',
+        defaultValue: 'en',
+      );
+      const stamp = String.fromEnvironment('UI_EVIDENCE_STAMP');
+      await binding.takeScreenshot(
+        'calendar--initial-contract-selected--iphone-14-pro-max--$locale'
+        '--western--$stamp',
+      );
+    }
+
+    // --- All SDK purposes are reachable and show their own hours;
+    // coming back to Contract uses the day's cached answer --------------
+    final contractId = 'contract-${_today().toYYYYMMDD()}';
+    expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+    expect(MuhurtaPurpose.values, hasLength(12));
+    for (final purpose in MuhurtaPurpose.values) {
+      final chip = find.byKey(CalendarKey.purposeChip(purpose.name));
+      await tester.dragUntilVisible(
+        chip,
+        find.byKey(CalendarKey.purposeChips),
+        const Offset(-120, 0),
+      );
+      await tester.tap(chip);
+      await _settle(tester);
+      expect(
+        find.byKey(
+          CalendarKey.timeWindow('${purpose.name}-${_today().toYYYYMMDD()}'),
+        ),
+        findsOneWidget,
+      );
+      if (const bool.fromEnvironment('CAPTURE_CALENDAR_UI') &&
+          {
+            MuhurtaPurpose.contract,
+            MuhurtaPurpose.grandOpening,
+            MuhurtaPurpose.medicalTreatment,
+            MuhurtaPurpose.other,
+          }.contains(purpose)) {
+        const locale = String.fromEnvironment(
+          'CALENDAR_LOCALE',
+          defaultValue: 'en',
+        );
+        const stamp = String.fromEnvironment('UI_EVIDENCE_STAMP');
+        await binding.takeScreenshot(
+          'calendar--${purpose.name}-selected--iphone-14-pro-max--$locale'
+          '--western--$stamp',
+        );
+      }
+    }
+    final contract = find.byKey(
+      CalendarKey.purposeChip(MuhurtaPurpose.contract.name),
+    );
+    await tester.dragUntilVisible(
+      contract,
+      find.byKey(CalendarKey.purposeChips),
+      const Offset(120, 0),
+    );
+    await tester.tap(contract);
+    await _settle(tester);
+    expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+    expect(
+      calendarRepository.calls.map((call) => call.purpose),
+      MuhurtaPurpose.values,
+    );
+  });
+
   testWidgets(
     'set-PIN, write an entry, see it in the list, open it, then delete it',
     (tester) async {
-      final authBloc = _JourneyAuthBloc();
+      authBloc = _JourneyAuthBloc();
       final router = buildAppRouter(authBloc);
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
@@ -118,12 +263,39 @@ void main() {
       await tester.pumpWidget(_routerHarness(authBloc, router));
       await _settle(tester);
 
-      // --- enter the journal tab: no PIN yet, gated by the pushed route ---
+      // --- the Calendar opens unlocked; its Journal sub-tab is gated -------
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
       await _settle(tester);
+      expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
+
+      // --- Personalized Calendar: today's Contract hours, then Business;
+      // coming back to Contract shows it without reading it again ---------
+      final contractId = 'contract-${_today().toYYYYMMDD()}';
+      expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+      await tester.tap(
+        find.byKey(CalendarKey.purposeChip(MuhurtaPurpose.business.name)),
+      );
+      await _settle(tester);
+      expect(
+        find.byKey(CalendarKey.timeWindow('business-${_today().toYYYYMMDD()}')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(CalendarKey.purposeChip(MuhurtaPurpose.contract.name)),
+      );
+      await _settle(tester);
+      expect(find.byKey(CalendarKey.timeWindow(contractId)), findsOneWidget);
+      expect(calendarRepository.calls.map((call) => call.purpose), [
+        MuhurtaPurpose.contract,
+        MuhurtaPurpose.business,
+      ]);
+
+      await tester.tap(find.byKey(CalendarKey.journalTab));
+      await _settle(tester);
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+      expect(repository.getPinStatusCalls, 0);
 
       // --- G-01/G-02: set a 6-digit PIN, confirm it -----------------------
       for (final digit in [1, 2, 3, 4, 5, 6]) {
@@ -171,7 +343,7 @@ void main() {
       );
       await _settle(tester);
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
@@ -201,13 +373,19 @@ void main() {
       );
       await _settle(tester);
       await tester.tap(
-        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.calendar.name)),
       );
       await _settle(tester);
       expect(find.byKey(NavJournalKey.emptyState), findsOneWidget);
       expect(find.byKey(NavJournalKey.entryCard(entryId)), findsNothing);
     },
+    skip: const bool.fromEnvironment('CAPTURE_CALENDAR_UI'),
   );
+}
+
+DateTime _today() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
 }
 
 Future<void> _settle(WidgetTester tester) => tester.pumpAndSettle(
@@ -222,7 +400,9 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
     value: authBloc,
     child: MaterialApp.router(
       theme: AppTheme.western,
-      locale: const Locale('en'),
+      locale: const Locale(
+        String.fromEnvironment('CALENDAR_LOCALE', defaultValue: 'en'),
+      ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
@@ -235,6 +415,8 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  timezone: 'Asia/Ho_Chi_Minh',
+  hasJournalPin: false,
 );
 
 /// Authenticated from construction, mirroring
@@ -244,7 +426,7 @@ final class _JourneyAuthBloc extends AuthBloc {
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_NoopSecureStore()),
-        _UnusedUserRepository(),
+        _JourneyUserRepository(),
         _UnusedPaymentRepository(),
       ) {
     emit(const AuthState.authenticated(_user));
@@ -266,6 +448,7 @@ final class _JourneyJournalRepository implements IJournalRepository {
   Future<void> lock() async {}
 
   bool _pinSet = false;
+  int getPinStatusCalls = 0;
   final List<JournalEntry> entries = [];
   var _nextId = 0;
 
@@ -361,17 +544,38 @@ final class _JourneyJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
-  Future<JournalPinStatus> getPinStatus() {
-    throw UnimplementedError();
+  Future<JournalPinStatus> getPinStatus() async {
+    getPinStatusCalls++;
+    return const JournalPinStatus(set: true, unlocked: true);
   }
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) {
     throw UnimplementedError();
   }
+}
+
+final class _JourneyUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> fetchMe() async => _user.copyWith(hasJournalPin: true);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _NoopSecureStore implements SecureStore {
@@ -387,25 +591,18 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
   Future<void> logout() => throw UnimplementedError();
-}
-
-final class _UnusedUserRepository implements IUserRepository {
-  @override
-  Future<UserEntity> fetchMe() => throw UnimplementedError();
-
-  @override
-  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {
@@ -430,7 +627,7 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override

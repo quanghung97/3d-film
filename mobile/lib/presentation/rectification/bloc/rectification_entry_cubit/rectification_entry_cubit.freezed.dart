@@ -18,7 +18,7 @@ mixin _$RectificationEntryState {
 /// The one round-trip this cubit owns: resolving where a tap leads.
  AppBlocStatus get status;/// The resolved facts, once [status] is success. `destinationHandled` and
 /// `cacheInvalidated` both clear them before the next tap.
- RectificationRecommendation? get recommendation; ApiException? get error;
+ RectificationRecommendation? get recommendation; AppFailure? get error;
 /// Create a copy of RectificationEntryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $RectificationEntryStateCopyWith<$Res>  {
   factory $RectificationEntryStateCopyWith(RectificationEntryState value, $Res Function(RectificationEntryState) _then) = _$RectificationEntryStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, RectificationRecommendation? recommendation, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, AppFailure? error
 });
 
 
@@ -76,7 +76,7 @@ class _$RectificationEntryStateCopyWithImpl<$Res>
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
 as RectificationRecommendation?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 /// Create a copy of RectificationEntryState
@@ -173,7 +173,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationEntryState() when $default != null:
 return $default(_that.status,_that.recommendation,_that.error);case _:
@@ -194,7 +194,7 @@ return $default(_that.status,_that.recommendation,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationEntryState():
 return $default(_that.status,_that.recommendation,_that.error);case _:
@@ -214,7 +214,7 @@ return $default(_that.status,_that.recommendation,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationEntryState() when $default != null:
 return $default(_that.status,_that.recommendation,_that.error);case _:
@@ -237,7 +237,7 @@ class _RectificationEntryState implements RectificationEntryState {
 /// The resolved facts, once [status] is success. `destinationHandled` and
 /// `cacheInvalidated` both clear them before the next tap.
 @override final  RectificationRecommendation? recommendation;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of RectificationEntryState
 /// with the given fields replaced by the non-null parameter values.
@@ -271,7 +271,7 @@ abstract mixin class _$RectificationEntryStateCopyWith<$Res> implements $Rectifi
   factory _$RectificationEntryStateCopyWith(_RectificationEntryState value, $Res Function(_RectificationEntryState) _then) = __$RectificationEntryStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, RectificationRecommendation? recommendation, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, AppFailure? error
 });
 
 
@@ -293,7 +293,7 @@ class __$RectificationEntryStateCopyWithImpl<$Res>
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
 as RectificationRecommendation?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

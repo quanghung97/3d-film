@@ -1,3 +1,5 @@
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 // Visual-capture harness for the Flow G journal PIN handoff: renders one gate
 // state to a PNG at the Figma canvas size so it can be diffed against the
 // Figma export.
@@ -23,22 +25,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart' show svg;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import '../core/analytics/fake_analytics_service.dart';
 
 const _boundary = ValueKey<String>('journalPin.captureBoundary');
@@ -52,15 +54,6 @@ const _nodeFor = <String, String>{
   'locked': '325_3072',
   'forgotPin': '331_9715',
 };
-
-ApiException _errorWith(String code, [Map<String, dynamic> meta = const {}]) =>
-    ApiException.fromResponse(
-      ApiResponse<dynamic>(
-        success: false,
-        message: '',
-        error: ApiError(code: code, meta: meta),
-      ),
-    );
 
 void main() {
   setUpAll(() async {
@@ -102,18 +95,18 @@ void main() {
     const screen = String.fromEnvironment('pinScreen', defaultValue: 'setPin');
 
     // Each screen is reached by the probe outcome that produces it, exactly as
-    // `_onStarted` branches on the wire contract.
+    // `_onStarted` branches on the typed failure.
     final probeError = switch (screen) {
-      'setPin' || 'confirmPin' => _errorWith('VAL-001', const {
-        'reason': 'journal_pin_required',
-      }),
-      'enterPin' || 'forgotPin' => _errorWith('AUTH-013'),
-      'locked' => _errorWith('AUTH-004', {
-        'lockedUntil': DateTime.now()
-            .toUtc()
-            .add(const Duration(hours: 2, minutes: 47))
-            .toIso8601String(),
-      }),
+      'setPin' ||
+      'confirmPin' => const AppFailure(AppFailureReason.journalPinRequired),
+      'enterPin' ||
+      'forgotPin' => const AppFailure(AppFailureReason.journalUnlockRequired),
+      'locked' => AppFailure(
+        AppFailureReason.journalLockedOut,
+        lockedUntil: DateTime.now().toUtc().add(
+          const Duration(hours: 2, minutes: 47),
+        ),
+      ),
       _ => throw ArgumentError('unknown pinScreen: $screen'),
     };
 
@@ -209,7 +202,7 @@ void main() {
 final class _StubJournalRepository implements IJournalRepository {
   _StubJournalRepository(this._probeError);
 
-  final ApiException _probeError;
+  final AppFailure _probeError;
 
   @override
   Future<JournalEntryPage> getEntries({
@@ -234,6 +227,12 @@ final class _UnusedAuthRepository implements IAuthRepository {
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

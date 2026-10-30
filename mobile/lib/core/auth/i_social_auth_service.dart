@@ -5,12 +5,7 @@
 /// the backend can exchange server-side for a provider refresh token.
 library;
 
-/// Provider identifiers passed to social sign-in.
-abstract final class SocialAuthProvider {
-  static const google = 'google';
-  static const apple = 'apple';
-  static const facebook = 'facebook';
-}
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 
 /// Outcome of a native social sign-in.
 class SocialSignInResult {
@@ -38,6 +33,11 @@ class SocialSignInResult {
   /// capture an Apple user's name. Google and Facebook put the name in the
   /// token the backend already verifies, so they leave this null.
   final String? fullName;
+
+  @override
+  String toString() =>
+      'SocialSignInResult(idToken: <redacted>, '
+      'authorizationCode: <redacted>, fullName: $fullName)';
 }
 
 /// Thrown when the user dismisses the provider's sign-in sheet.
@@ -58,7 +58,7 @@ class SocialSignInCancelledException implements Exception {
 /// Runs native sign-in and returns its tokens for backend verification.
 abstract interface class ISocialAuthService {
   /// Runs the native sign-in for [provider].
-  Future<SocialSignInResult> signIn(String provider);
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider);
 
   /// Clears the native provider sessions held by the SDKs.
   ///

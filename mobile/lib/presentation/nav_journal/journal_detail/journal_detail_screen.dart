@@ -2,25 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_ornate_modal.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_detail/widgets/journal_detail_edit_button.dart';
-import 'package:lifelight/presentation/nav_journal/journal_detail/widgets/journal_detail_entry_content.dart';
-import 'package:lifelight/presentation/nav_journal/journal_detail/widgets/journal_detail_header.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/nav_journal/widgets/app_timestamp_indicator.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_ornate_modal.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_detail/widgets/journal_detail_edit_button.dart';
+import 'package:astara/presentation/nav_journal/journal_detail/widgets/journal_detail_entry_content.dart';
+import 'package:astara/presentation/nav_journal/journal_detail/widgets/journal_detail_header.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/presentation/nav_journal/widgets/app_timestamp_indicator.dart';
 
 /// G-17 — read-only entry detail. [entry] arrives via the route `extra`
 /// (Q-5): the screen never re-fetches it. The [JournalComposeBloc] is
@@ -117,7 +117,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
             return;
           } else if (state.deleteStatus.isFailure) {
             AppToast.show(
-              message: state.error.displayErrorWithNull,
+              message: state.error.displayMessageOrGeneric(l10n),
               type: AppToastType.error,
             );
             return;

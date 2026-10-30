@@ -10,9 +10,17 @@ sealed class ConversationDetailEvent {
     ConversationAcceptedSeed? acceptedSeed,
   }) = ConversationDetailStarted;
 
-  /// Opens the route as an unsent draft with no server-side Conversation yet.
-  const factory ConversationDetailEvent.draftStarted() =
-      ConversationDetailDraftStarted;
+  /// Opens the route as an unsent draft with no server-side Conversation yet,
+  /// optionally asked from a Home [transit] and quoting a passage of it.
+  const factory ConversationDetailEvent.draftStarted({
+    ConversationTransit? transit,
+    String? quote,
+    AstrologyMode? mode,
+  }) = ConversationDetailDraftStarted;
+
+  /// Drops the quoted passage waiting in the draft's composer.
+  const factory ConversationDetailEvent.quoteDismissed() =
+      ConversationDetailQuoteDismissed;
 
   /// Re-syncs the current route against the authoritative server snapshot.
   ///
@@ -64,12 +72,9 @@ sealed class ConversationDetailEvent {
   ) = ConversationDetailAppLifecycleChanged;
 
   /// Resolves foreground location permission once per mounted route.
-  const factory ConversationDetailEvent.locationPermissionRequested() =
-      ConversationDetailLocationPermissionRequested;
-
-  /// Clears the settings prompt after the route has shown it.
-  const factory ConversationDetailEvent.locationSettingsPromptDismissed() =
-      ConversationDetailLocationSettingsPromptDismissed;
+  const factory ConversationDetailEvent.locationPermissionRequested({
+    bool retry,
+  }) = ConversationDetailLocationPermissionRequested;
 
   /// Sends the user to the app's system settings page.
   const factory ConversationDetailEvent.locationSettingsOpened() =
@@ -91,7 +96,22 @@ final class ConversationDetailStarted extends ConversationDetailEvent {
 /// Opens the route as an unsent draft with no server-side Conversation yet.
 final class ConversationDetailDraftStarted extends ConversationDetailEvent {
   /// Creates a draft start event.
-  const ConversationDetailDraftStarted();
+  const ConversationDetailDraftStarted({this.transit, this.quote, this.mode});
+
+  /// The Home transit the draft is asked from, if any.
+  final ConversationTransit? transit;
+
+  /// The passage of that transit's reading the question will quote, if any.
+  final String? quote;
+
+  /// Optional mode retained with a prepared notification question.
+  final AstrologyMode? mode;
+}
+
+/// Drops the quoted passage waiting in the draft's composer.
+final class ConversationDetailQuoteDismissed extends ConversationDetailEvent {
+  /// Creates a quote dismissal.
+  const ConversationDetailQuoteDismissed();
 }
 
 /// Re-syncs the current route against the authoritative server snapshot.
@@ -185,14 +205,10 @@ final class ConversationDetailAppLifecycleChanged
 final class ConversationDetailLocationPermissionRequested
     extends ConversationDetailEvent {
   /// Creates a location permission event.
-  const ConversationDetailLocationPermissionRequested();
-}
+  const ConversationDetailLocationPermissionRequested({this.retry = false});
 
-/// Clears the settings prompt after the route has shown it.
-final class ConversationDetailLocationSettingsPromptDismissed
-    extends ConversationDetailEvent {
-  /// Creates a prompt dismissal event.
-  const ConversationDetailLocationSettingsPromptDismissed();
+  /// Allows an explicit retry after denial or a return from Settings.
+  final bool retry;
 }
 
 /// Sends the user to the app's system settings page.

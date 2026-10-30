@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
 
 part 'rectification_recommendation.freezed.dart';
 
@@ -63,6 +63,9 @@ abstract class RectificationRecommendation with _$RectificationRecommendation {
     /// End of the free-swap window from the recommended response, mapped to
     /// the device-local end of the reported calendar day.
     DateTime? freeSwapUntil,
+
+    /// The caller's current birth date, or `null` when it is not available.
+    DateTime? birthDate,
 
     /// Proposals belonging to [appliedSessionId], for the swap screen.
     @Default(<ProposedTime>[]) List<ProposedTime> proposedTimes,

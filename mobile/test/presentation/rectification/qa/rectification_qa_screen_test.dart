@@ -5,32 +5,40 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
-import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/l10n/app_localizations_en.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/rectification/rectification_constants.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/l10n/app_localizations_en.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
 
+import '../../../support/chat_scroll_expectations.dart';
 import '../../../support/fake_rectification_repository.dart';
+import '../../../support/test_auth_bloc.dart';
 
 void main() {
   setUp(() {
@@ -58,12 +66,58 @@ void main() {
     return sessionId!;
   }
 
+  for (final scenario in ['empty', 'loading', 'populated']) {
+    testWidgets('clamps transcript edges when $scenario', (tester) async {
+      final gate = Completer<void>();
+      final bloc = RectificationQaBloc(
+        _GatedStartRepository(FakeRectificationRepository(), gate.future),
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        _harness(bloc: bloc, platform: TargetPlatform.iOS),
+      );
+      if (scenario != 'empty') {
+        bloc.add(
+          RectificationQaEvent.sessionRequested(
+            RectificationQaStartArgs(
+              summary: List.filled(
+                40,
+                'Controlled screening recap.',
+              ).join('\n'),
+              estimatedWindow: const TimeWindow(start: '06:00', end: '11:00'),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(bloc.state.status, AppBlocStatus.loading);
+        if (scenario == 'populated') {
+          gate.complete();
+          await tester.pumpAndSettle();
+          expect(bloc.state.status, AppBlocStatus.success);
+        }
+      }
+      try {
+        await expectClampedChatTranscript(
+          tester,
+          RectificationKey.qaMessageList,
+        );
+      } finally {
+        if (!gate.isCompleted) gate.complete();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
   testWidgets('shows a loading indicator before the first turn arrives, '
       'then the opening assistant bubble', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
     final gate = Completer<void>();
-    final bloc = RectificationQaBloc(_GatedRepository(repository, gate.future));
+    final bloc = RectificationQaBloc(
+      _GatedRepository(repository, gate.future),
+      const NoopAnalyticsService(),
+    );
 
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -78,8 +132,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(RectificationKey.qaMessageList), findsOneWidget);
-    expect(find.byKey(RectificationKey.qaPriestName), findsOneWidget);
-    expect(find.byKey(RectificationKey.qaPriestSubtitle), findsOneWidget);
+    // The redesign (Figma `2174:25036`) dropped the standalone
+    // `center-profile` header: the opening assistant turn carries its own
+    // `The Priest` caption instead.
+    final openingMessageId = bloc.state.messages.single.id;
+    final authorLabel = find.byKey(
+      RectificationKey.qaMessageAuthorLabel(openingMessageId),
+    );
+    expect(authorLabel, findsOneWidget);
+    expect(tester.widget<Text>(authorLabel).data, 'The Priest');
 
     bloc.close();
   });
@@ -89,6 +150,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedStartRepository(FakeRectificationRepository(), gate.future),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -120,7 +182,10 @@ void main() {
 
   testWidgets('a two-run assistant message renders the in-bubble divider '
       'between its runs', (tester) async {
-    final bloc = RectificationQaBloc(_TwoRunMessageRepository());
+    final bloc = RectificationQaBloc(
+      _TwoRunMessageRepository(),
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationQaEvent.started('session-1'));
     await tester.pumpAndSettle();
@@ -138,7 +203,7 @@ void main() {
   ) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -180,17 +245,17 @@ void main() {
     bloc.close();
   });
 
-  testWidgets('composer starts enabled, shows the n/14 counter, and locks '
-      'once REQ-RECT-05\'s max is reached', (tester) async {
-    final bloc = RectificationQaBloc(_AlwaysRepliesRepository());
+  testWidgets('composer locks once REQ-RECT-05\'s max is reached', (
+    tester,
+  ) async {
+    final bloc = RectificationQaBloc(
+      _AlwaysRepliesRepository(),
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(const RectificationQaEvent.started('session-1'));
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-      contains('0/${RectificationConstants.maxQuestions}'),
-    );
     var sendButton = tester.widget<InkWell>(
       find.byKey(RectificationKey.qaComposerSendButton),
     );
@@ -216,12 +281,6 @@ void main() {
 
     expect(bloc.state.answeredCount, RectificationConstants.maxQuestions);
     expect(
-      tester.widget<Text>(find.byKey(RectificationKey.qaStepLabel)).data,
-      contains(
-        '${RectificationConstants.maxQuestions}/${RectificationConstants.maxQuestions}',
-      ),
-    );
-    expect(
       tester
           .widget<TextField>(find.byKey(RectificationKey.qaComposerField))
           .enabled,
@@ -236,7 +295,7 @@ void main() {
       'engine converges', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -282,7 +341,10 @@ void main() {
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
-      final bloc = RectificationQaBloc(repository);
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       await tester.pumpWidget(_harness(bloc: bloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
@@ -354,7 +416,7 @@ void main() {
   ) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -374,13 +436,17 @@ void main() {
   });
 
   testWidgets(
-    'Confirm applies the proposal, shows the success toast, and routes to '
-    'the recommended options screen (REQ-RECT-02)',
+    'Confirm applies the proposal, refreshes the user, and reloads Home '
+    'without the previous chat (REQ-RECT-02)',
     (tester) async {
       final repository = FakeRectificationRepository();
       final sessionId = await startFakeSession(repository);
-      final bloc = RectificationQaBloc(repository);
-      await tester.pumpWidget(_routerHarness(bloc: bloc));
+      final bloc = RectificationQaBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
+      final authBloc = TestAuthBloc(ignoreStartup: true);
+      await tester.pumpWidget(_routerHarness(bloc: bloc, authBloc: authBloc));
       bloc.add(RectificationQaEvent.started(sessionId));
       await tester.pumpAndSettle();
       await _answerToResult(tester);
@@ -393,11 +459,18 @@ void main() {
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
       expect(find.byKey(RectificationKey.applySheet), findsNothing);
-      expect(find.byKey(RectificationKey.swapScreen), findsOneWidget);
-      expect(find.byType(AppToast), findsOneWidget);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(RectificationKey.qaScreen), findsNothing);
+      expect(find.byKey(RectificationKey.swapScreen), findsNothing);
       expect(
         tester.widget<Text>(find.byKey(AppToastKey.message)).data,
-        l10nEn.rectificationApplyToastSuccess,
+        AppLocalizations.of(
+          tester.element(find.byKey(HomeKey.screen)),
+        )!.updateSuccess,
+      );
+      expect(
+        authBloc.dispatchedEvents,
+        contains(const AuthEvent.userUpdated()),
       );
       // Let the toast's auto-dismiss timer fire before the test tears down.
       await tester.pump(const Duration(seconds: 3));
@@ -411,6 +484,7 @@ void main() {
       final sessionId = await startFakeSession(repository);
       final bloc = RectificationQaBloc(
         _FailingApplyRectificationRepository(repository),
+        const NoopAnalyticsService(),
       );
       await tester.pumpWidget(_routerHarness(bloc: bloc));
       bloc.add(RectificationQaEvent.started(sessionId));
@@ -445,7 +519,10 @@ void main() {
       repository,
       gate.future,
     );
-    final bloc = RectificationQaBloc(countingRepository);
+    final bloc = RectificationQaBloc(
+      countingRepository,
+      const NoopAnalyticsService(),
+    );
     await tester.pumpWidget(_routerHarness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -474,6 +551,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedFirstTextRepository(FakeRectificationRepository(), gate.future),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -500,7 +578,7 @@ void main() {
     // so it is not a plain `Text` and `find.text` cannot see it.
     expect(
       tester
-          .widget<Text>(find.byKey(AppStreamingMarkdownKey.waitingLabel))
+          .widget<Text>(find.byKey(AppStreamingMarkdownV2Key.waitingLabel))
           .textSpan!
           .toPlainText(includePlaceholders: false),
       l10nEn.rectificationQaWaitingLabel,
@@ -525,6 +603,7 @@ void main() {
     final gate = Completer<void>();
     final bloc = RectificationQaBloc(
       _GatedFirstTextRepository(repository, gate.future),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -556,8 +635,9 @@ void main() {
       'toast and locks the composer', (tester) async {
     final bloc = RectificationQaBloc(
       _RejectingStartRepository(
-        ApiException.customError(errorCode: 402, code: 'QUOTA-001'),
+        const AppFailure(AppFailureReason.quotaExhausted),
       ),
+      const NoopAnalyticsService(),
     );
 
     await tester.pumpWidget(_harness(bloc: bloc));
@@ -607,8 +687,9 @@ void main() {
       'composer — the tier allows no rectification at all', (tester) async {
     final bloc = RectificationQaBloc(
       _RejectingStartRepository(
-        ApiException.customError(errorCode: 429, code: 'QUOTA-001'),
+        const AppFailure(AppFailureReason.upgradeRequired),
       ),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(
@@ -648,8 +729,9 @@ void main() {
     final bloc = RectificationQaBloc(
       _RejectingAnswerRepository(
         repository,
-        ApiException.customError(errorCode: 500, code: 'SRV-001'),
+        const AppFailure(AppFailureReason.internalServerError),
       ),
+      const NoopAnalyticsService(),
     );
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
@@ -682,7 +764,7 @@ void main() {
       'conversation grows', (tester) async {
     final repository = FakeRectificationRepository();
     final sessionId = await startFakeSession(repository);
-    final bloc = RectificationQaBloc(repository);
+    final bloc = RectificationQaBloc(repository, const NoopAnalyticsService());
     await tester.pumpWidget(_harness(bloc: bloc));
     bloc.add(RectificationQaEvent.started(sessionId));
     await tester.pumpAndSettle();
@@ -748,11 +830,14 @@ WidgetSpan? _widgetSpanTextContaining(TextSpan root, String needle) {
   return null;
 }
 
-Widget _harness({required RectificationQaBloc bloc}) => ScreenUtilPlusInit(
+Widget _harness({
+  required RectificationQaBloc bloc,
+  TargetPlatform? platform,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
-    theme: AppTheme.western,
+    theme: AppTheme.western.copyWith(platform: platform),
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -766,38 +851,41 @@ Widget _harness({required RectificationQaBloc bloc}) => ScreenUtilPlusInit(
 /// A minimal `GoRouter` proving the apply-success real navigation to Home,
 /// without depending on the full app router's DI/auth wiring — mirrors
 /// `rectification_screening_screen_test.dart`'s `_routerHarness`.
-Widget _routerHarness({required RectificationQaBloc bloc}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: GoRouter(
-          navigatorKey: rootNavigatorKey,
-          initialLocation: Routes.rectificationQaPath('session-1'),
-          routes: [
-            GoRoute(
-              path: Routes.rectificationQa,
-              builder: (context, state) => BlocProvider.value(
-                value: bloc,
-                child: const RectificationQaScreen(),
-              ),
-            ),
-            GoRoute(
-              path: Routes.home,
-              builder: (context, state) => const Text('home'),
-            ),
-            GoRoute(
-              path: Routes.rectificationSwap,
-              builder: (context, state) =>
-                  const SizedBox(key: RectificationKey.swapScreen),
-            ),
-          ],
+Widget _routerHarness({required RectificationQaBloc bloc, AuthBloc? authBloc}) {
+  final languageBloc = testAppLanguageBloc();
+  final session = authBloc ?? TestAuthBloc(ignoreStartup: true);
+  addTearDown(languageBloc.close);
+  addTearDown(session.close);
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: Routes.rectificationQaPath('session-1'),
+    routes: [
+      GoRoute(
+        path: Routes.rectificationQa,
+        builder: (context, state) => BlocProvider<RectificationQaBloc>.value(
+          value: bloc,
+          child: const RectificationQaScreen(),
         ),
       ),
-    );
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) => const Text('home', key: HomeKey.screen),
+      ),
+      GoRoute(
+        path: Routes.rectificationSwap,
+        builder: (context, state) =>
+            const SizedBox(key: RectificationKey.swapScreen),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return AstaraApp(
+    authBloc: session,
+    appLanguageBloc: languageBloc,
+    appLanguageManager: AppLanguageManager(),
+    routerConfig: router,
+  );
+}
 
 /// Delays [IRectificationRepository.loadCurrentSession] until [gate]
 /// completes, so the widget test can observe the loading-first-turn state.
@@ -962,7 +1050,7 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
   }) => throw UnimplementedError();
 }
 
-/// Fails [IRectificationRepository.apply] with a typed [ApiException],
+/// Fails [IRectificationRepository.apply] with a typed [AppFailure],
 /// proving the apply sheet surfaces the failure (Task 5) instead of
 /// swallowing it.
 final class _FailingApplyRectificationRepository
@@ -979,7 +1067,7 @@ final class _FailingApplyRectificationRepository
   Future<RectificationSession> apply({
     required String sessionId,
     required String proposedTimeId,
-  }) => throw ApiException.customError(errorMessage: 'apply failed');
+  }) => throw const AppFailure(AppFailureReason.internalServerError);
 
   @override
   Future<RectificationSession?> loadCurrentSession() =>
@@ -1131,7 +1219,7 @@ final class _RejectingStartRepository implements IRectificationRepository {
 
   _RejectingStartRepository(this._error);
 
-  final ApiException _error;
+  final AppFailure _error;
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -1173,7 +1261,7 @@ final class _RejectingAnswerRepository implements IRectificationRepository {
   _RejectingAnswerRepository(this._delegate, this._error);
 
   final IRectificationRepository _delegate;
-  final ApiException _error;
+  final AppFailure _error;
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({

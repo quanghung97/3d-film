@@ -14,6 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { I18nLang } from 'nestjs-i18n';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -21,8 +22,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { Language } from '@common/enums';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import { CurrentUserId, SkipApiEnvelope } from '@common/decorators';
+import {
+  CurrentUser,
+  CurrentUserId,
+  SkipApiEnvelope,
+} from '@common/decorators';
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 
 import { SynastryService } from '../services/synastry.service';
@@ -55,8 +61,8 @@ const HEARTBEAT_INTERVAL_MS = 15_000;
  *   GET    /synastry/profiles      → list saved partner profiles
  *   GET    /synastry               → list your turns (answer hidden until opened)
  *   GET    /synastry/:id           → read one turn (answer stays hidden)
- *   GET    /synastry/:id/events    → SSE replay of an opened narrative (paid)
- *   POST   /synastry/:id/open      → reveal a sealed answer (paid = full, free = teaser)
+ *   GET    /synastry/:id/events    → SSE replay of an opened narrative
+ *   POST   /synastry/:id/open      → reveal a sealed answer in full
  */
 @ApiTags('Synastry')
 @ApiBearerAuth()
@@ -86,8 +92,20 @@ export class SynastryController {
   async sendTurn(
     @CurrentUserId() userId: string,
     @Body() dto: CreateTurnDto,
+    @I18nLang() language: string = 'en',
+    @CurrentUser() user?: { language?: unknown },
   ): Promise<SynastryTurnDto> {
-    return this.synastry.sendTurn(userId, dto);
+    const languageValues = Object.values(Language) as string[];
+    const requestLanguage = language.toLowerCase().split('-')[0];
+    const resolvedLanguage =
+      dto.language ??
+      (typeof user?.language === 'string' &&
+      languageValues.includes(user.language)
+        ? (user.language as Language)
+        : languageValues.includes(requestLanguage)
+          ? (requestLanguage as Language)
+          : Language.EN);
+    return this.synastry.sendTurn(userId, dto, resolvedLanguage);
   }
 
   @Post('profiles')
@@ -166,7 +184,7 @@ export class SynastryController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   @ApiResponse({
     status: 403,
-    description: 'turn not opened / locked / not a paid tier',
+    description: 'turn not opened / locked',
   })
   @ApiResponse({ status: 404, description: 'turn not found / not owned' })
   async streamTurnEvents(
@@ -177,7 +195,7 @@ export class SynastryController {
     @Res() response: Response,
   ): Promise<void> {
     const after = query.after || this.parseLastEventId(lastEventId);
-    // Authorize before committing the response to SSE, so a sealed/locked/Free
+    // Authorize before committing the response to SSE, so a sealed/locked
     // refusal stays an ordinary HTTP error instead of an opaque 200 frame.
     await this.stream.assertStreamable(userId, id);
     response.writeHead(HttpStatus.OK, SSE_HEADERS);
@@ -203,7 +221,7 @@ export class SynastryController {
   @Post(':id/open')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Reveal a sealed answer (paid = full, free = teaser)',
+    summary: 'Reveal a sealed answer in full',
   })
   @ApiResponse({ status: 200, description: 'answer revealed' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })

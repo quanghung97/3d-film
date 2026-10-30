@@ -20,7 +20,7 @@
 //     see synastry-reply.job.ts — which is exactly why this rule is absolute.)
 //
 // USAGE — point it at a read-only replica, not the primary:
-//   DISCOVERY_DATABASE_URL=postgres://readonly@replica/life_light \
+//   DISCOVERY_DATABASE_URL=postgres://readonly@replica/astara \
 //     node scripts/deletion-targetability-discovery.mjs
 // With no DISCOVERY_DATABASE_URL it falls back to backend/.env DATABASE_* vars.
 //
@@ -65,7 +65,7 @@ const connection = process.env.DISCOVERY_DATABASE_URL
       port: parseInt(env.DATABASE_PORT || '5432', 10),
       user: env.DATABASE_USER || 'postgres',
       password: env.DATABASE_PASSWORD || 'postgres',
-      database: env.DATABASE_NAME || 'life_light',
+      database: env.DATABASE_NAME || 'astara',
     };
 
 const HARD_TIMEOUT_MS = 10 * 60 * 1000;

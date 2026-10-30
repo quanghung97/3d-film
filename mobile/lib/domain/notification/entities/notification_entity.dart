@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
 
 part 'notification_entity.freezed.dart';
 
@@ -7,10 +8,6 @@ part 'notification_entity.freezed.dart';
 /// [unknown] is a client-side fallback for any wire value not listed here,
 /// so an unrecognised server type never crashes the client.
 enum NotificationType {
-  @JsonValue('inspirational')
-  inspirational,
-  @JsonValue('practice_reminder')
-  practiceReminder,
   @JsonValue('ask-answered')
   askAnswered,
   @JsonValue('ask-failed')
@@ -27,6 +24,12 @@ enum NotificationType {
   vedicTip,
   @JsonValue('career-update')
   careerUpdate,
+  @JsonValue('dasha-upcoming')
+  dashaUpcoming,
+  @JsonValue('upcoming-event')
+  upcomingEvent,
+  @JsonValue('daily-calendar')
+  dailyCalendar,
   unknown;
 
   /// Decodes a wire `type` value, falling back to [unknown] for anything the
@@ -43,8 +46,6 @@ enum NotificationType {
   /// The value the backend sends for this type, or `null` for [unknown],
   /// which exists only client-side.
   String? get wireValue => switch (this) {
-    NotificationType.inspirational => 'inspirational',
-    NotificationType.practiceReminder => 'practice_reminder',
     NotificationType.askAnswered => 'ask-answered',
     NotificationType.askFailed => 'ask-failed',
     NotificationType.ahaMomentReady => 'aha-moment-ready',
@@ -53,6 +54,9 @@ enum NotificationType {
     NotificationType.proUpsell => 'pro-upsell',
     NotificationType.vedicTip => 'vedic-tip',
     NotificationType.careerUpdate => 'career-update',
+    NotificationType.dashaUpcoming => 'dasha-upcoming',
+    NotificationType.upcomingEvent => 'upcoming-event',
+    NotificationType.dailyCalendar => 'daily-calendar',
     NotificationType.unknown => null,
   };
 }
@@ -66,6 +70,7 @@ abstract class NotificationEntity with _$NotificationEntity {
     required String body,
     required DateTime createdAt,
     Map<String, dynamic>? data,
+    NotificationAction? action,
     DateTime? readAt,
     DateTime? sentAt,
   }) = _NotificationEntity;

@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/consent/onboarding_consent.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/consent/onboarding_consent.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 void main() {
   setUp(() {
@@ -82,6 +88,13 @@ void main() {
   });
 }
 
+final class _UnusedOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) => throw UnimplementedError();
+}
+
 Widget _harness({
   required bool accepted,
   required ValueChanged<bool> onAcceptedChanged,
@@ -90,11 +103,17 @@ Widget _harness({
   designSize: const Size(390, 844),
   builder: (context, _) {
     final scaffold = Scaffold(
-      body: OnboardingConsent(
-        step: 8,
-        totalSteps: 8,
-        accepted: accepted,
-        onAcceptedChanged: onAcceptedChanged,
+      body: BlocProvider<OnboardingBloc>(
+        create: (_) => OnboardingBloc(
+          _UnusedOnboardingRepository(),
+          const NoopAnalyticsService(),
+        ),
+        child: OnboardingConsent(
+          step: 8,
+          totalSteps: 8,
+          accepted: accepted,
+          onAcceptedChanged: onAcceptedChanged,
+        ),
       ),
     );
     return MaterialApp(

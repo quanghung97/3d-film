@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
-import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
 /// formatting goes through here — never inline `padLeft`/manual
@@ -25,6 +26,9 @@ extension DateTimeX on DateTime {
     return '$d/$m/$y';
   }
 
+  /// This date as `dd-MM-yyyy`, used by the lunar-mansion period cards.
+  String get toDDMMYYYYHyphen => DateFormat('dd-MM-yyyy').format(this);
+
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
 
@@ -33,9 +37,86 @@ extension DateTimeX on DateTime {
   String toLongDate(Locale locale) =>
       DateFormat.yMMMMd(locale.toString()).format(this);
 
-  /// Localized device-local time for message metadata.
-  String toLocalizedTime({required Locale locale}) =>
-      DateFormat.jm(locale.toString()).format(toLocal());
+  /// Device-local 12-hour display time with AM/PM in every app locale.
+  String toAmPmTime() {
+    final local = toLocal();
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final period = local.hour < 12 ? 'AM' : 'PM';
+    return '${hour.toTwoDigits}:${local.minute.toTwoDigits} $period';
+  }
+
+  /// Localized device-local date and time, e.g. `"Mar 12 09:41 AM"` in `en`.
+  String toLocalizedDateTime({required Locale locale}) {
+    final local = toLocal();
+    final date = DateFormat.MMMd(locale.toString()).format(local);
+    return '$date ${local.toAmPmTime()}';
+  }
+
+  /// Full milestone date and time, including its year in the chosen locale.
+  String toLocalizedMilestone({required Locale locale}) {
+    final local = toLocal();
+    return '${DateFormat.yMMMd(locale.toString()).format(local)}, '
+        '${local.toAmPmTime()}';
+  }
+
+  /// Localized abbreviated month, capitalized because it stands alone as a
+  /// line: `"Mar"` (`en`), `"Tháng 3"` (`vi`).
+  String toShortMonthLabel(Locale locale) =>
+      DateFormat.MMM(locale.toString()).format(this).capitalizeFirstLetter;
+
+  /// Two-digit day of the month, e.g. `"01"`.
+  String get toDayLabel => day.toTwoDigits;
+
+  /// Compact day range within a month; includes months/years when they differ.
+  String toDayRangeLabel(DateTime end, Locale locale) {
+    if (year == end.year && month == end.month) {
+      return day == end.day ? toDayLabel : '$toDayLabel–${end.toDayLabel}';
+    }
+    final format = year == end.year
+        ? DateFormat.MMMd(locale.toString())
+        : DateFormat.yMMMd(locale.toString());
+    return '${format.format(this)}–${format.format(end)}';
+  }
+
+  /// Calendar days from [now]'s date to this date, ignoring the time of day:
+  /// `0` on the same day, negative once the date has passed.
+  int calendarDaysFrom(DateTime now) {
+    // UTC dates, so a daylight-saving shift cannot shorten a day.
+    int dayNumber(DateTime date) =>
+        DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay;
+    return dayNumber(this) - dayNumber(now);
+  }
+
+  /// Calendar years, months and days from this date to [end], by date only.
+  ///
+  /// Whole years first, then months, then leftover days. A month step that
+  /// lands past the target month's end clamps to its last day. Zeros when
+  /// [end] is not after this date.
+  ({int years, int months, int days}) calendarSpanUntil(DateTime end) {
+    // UTC dates, so a daylight-saving shift cannot shorten a day.
+    final start = DateTime.utc(year, month, day);
+    final target = DateTime.utc(end.year, end.month, end.day);
+    if (!target.isAfter(start)) return (years: 0, months: 0, days: 0);
+
+    DateTime plusMonths(int count) {
+      final index = start.month - 1 + count;
+      final y = start.year + index ~/ 12;
+      final m = index % 12 + 1;
+      final lastDay = DateTime.utc(y, m + 1, 0).day;
+      return DateTime.utc(y, m, start.day < lastDay ? start.day : lastDay);
+    }
+
+    var months = (target.year - start.year) * 12 + target.month - start.month;
+    while (plusMonths(months).isAfter(target)) {
+      months--;
+    }
+    return (
+      years: months ~/ 12,
+      months: months % 12,
+      days: target.difference(plusMonths(months)).inDays,
+    );
+  }
 
   // Format with pattern date format
   String toStringWithPattern({
@@ -47,14 +128,6 @@ extension DateTimeX on DateTime {
 
   /// Format to MMM d, yyyy
   String get toMMMDDYYYY => DateFormat('MMM d, yyyy').format(this);
-
-  /// Localized 12-hour time with day period.
-  ///
-  /// Examples:
-  /// - en → "09:41 AM"
-  /// - vi → "09:41 SA"
-  String toLocaleTimeWithPeriod({required Locale locale}) =>
-      DateFormat('hh:mm a', locale.toString()).format(toLocal());
 
   /// The tropical sun sign for [birthDate], derived from the calendar date alone.
   ///
@@ -93,8 +166,10 @@ extension TimeOfDayX on TimeOfDay {
     return '$h$pattern$m';
   }
 
-  /// Converts a [TimeOfDay] to a [DateTime] on the current date.
-  
+  /// Birth-time field display as 12-hour AM/PM.
+  /// Keeps this wall-clock value without timezone conversion.
+  String get toBirthTimeDisplay =>
+      DateTime(2000, 1, 1, hour, minute).toAmPmTime();
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

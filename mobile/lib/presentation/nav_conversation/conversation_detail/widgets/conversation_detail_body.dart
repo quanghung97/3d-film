@@ -2,20 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_empty_state.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_connection_banner.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_detail_error_state.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
+import 'package:astara/common/widgets/ask_priest_app_bar.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_empty_state.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_connection_banner.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_detail_error_state.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_transit_card.dart';
 
 /// Background, header, and transcript for a populated Conversation route.
 class ConversationDetailBody extends StatelessWidget {
@@ -26,8 +29,12 @@ class ConversationDetailBody extends StatelessWidget {
     required this.onOlderMessagesRequested,
     required this.onRetry,
     required this.onRetryGeneration,
+    required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
+    this.onAssistantRendered,
+    this.emptyState,
+    this.permissionGate,
     super.key,
   });
 
@@ -46,22 +53,33 @@ class ConversationDetailBody extends StatelessWidget {
   /// Re-runs the failed generation for an unanswered user message.
   final ValueChanged<String> onRetryGeneration;
 
+  /// Retries the optimistic POST after its delivery fails.
+  final VoidCallback onRetryPendingUserMessage;
+
   /// Visibility of the jump-to-latest action, watched by that button alone.
   final ValueListenable<bool> showJumpToLatest;
 
   /// Scrolls to the newest message.
   final VoidCallback onJumpToLatest;
+  final ValueChanged<String>? onAssistantRendered;
+
+  /// Optional route-owned content for an unsent, non-transit draft.
+  final Widget? emptyState;
+
+  /// Location consent UI supplied by the route without hiding its app bar.
+  final Widget? permissionGate;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned.fill(
-          child: Assets.images.imageOnboardingBackground.image(
-            fit: BoxFit.fitHeight,
+        if (permissionGate == null)
+          Positioned.fill(
+            child: Assets.images.transitOrbit.backgroundMoon.image(
+              fit: BoxFit.fitHeight,
+            ),
           ),
-        ),
         SafeArea(
           bottom: false,
           child: Column(
@@ -70,18 +88,38 @@ class ConversationDetailBody extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: AskPriestAppBar(onBack: () => context.pop()),
               ),
+              //* Transit Section: the Home transit the conversation was
+              //* asked from.
+              if (state.conversation?.transit ?? state.transit
+                  case final transit?)
+                Padding(
+                  // The transcript below starts with its own 12px inset.
+                  padding: EdgeInsets.fromLTRB(16.r, 12.r, 16.r, 0),
+                  child: ConversationTransitCard(transit: transit),
+                ),
               Expanded(
                 child: _ConversationDetailContent(
                   state: state,
+                  emptyState: emptyState,
+                  permissionGate: permissionGate,
                   scrollController: scrollController,
                   onOlderMessagesRequested: onOlderMessagesRequested,
                   onRetry: onRetry,
                   onRetryGeneration: onRetryGeneration,
+                  onRetryPendingUserMessage: onRetryPendingUserMessage,
                   showJumpToLatest: showJumpToLatest,
                   onJumpToLatest: onJumpToLatest,
+                  onAssistantRendered: onAssistantRendered,
                 ),
               ),
-              AppConstants.intputBarHeight.verticalSpace,
+              if (permissionGate == null) ...[
+                AppConstants.intputBarHeight.verticalSpace,
+                // The composer grows by the quote it carries.
+                if (state.draftQuote != null)
+                  SizedBox(
+                    height: ConversationComposeInputBar.quoteHeaderExtent,
+                  ),
+              ],
             ],
           ),
         ),
@@ -97,8 +135,12 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.onOlderMessagesRequested,
     required this.onRetry,
     required this.onRetryGeneration,
+    required this.onRetryPendingUserMessage,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
+    this.onAssistantRendered,
+    this.emptyState,
+    this.permissionGate,
   });
 
   final ConversationDetailState state;
@@ -106,16 +148,30 @@ class _ConversationDetailContent extends StatelessWidget {
   final VoidCallback onOlderMessagesRequested;
   final VoidCallback onRetry;
   final ValueChanged<String> onRetryGeneration;
+  final VoidCallback onRetryPendingUserMessage;
   final ValueListenable<bool> showJumpToLatest;
   final VoidCallback onJumpToLatest;
+  final ValueChanged<String>? onAssistantRendered;
+
+  /// Optional route-owned content for an unsent, non-transit draft.
+  final Widget? emptyState;
+
+  /// Location consent UI supplied by the route without hiding its app bar.
+  final Widget? permissionGate;
 
   @override
   Widget build(BuildContext context) {
+    if (permissionGate != null) return permissionGate!;
     if (state.conversation == null &&
         state.acceptedSeed == null &&
         state.pendingUserMessage == null) {
-      // An unsent draft has nothing to load: invite the first question instead.
+      // An unsent draft has nothing to load: invite the first question
+      // instead — unless it is asked from a transit, whose card says enough.
+      if (state.isDraft && state.transit != null) {
+        return const SizedBox.shrink();
+      }
       if (state.isDraft) {
+        if (emptyState != null) return emptyState!;
         final l10n = AppLocalizations.of(context)!;
         return Container(
           alignment: Alignment.center,
@@ -136,6 +192,17 @@ class _ConversationDetailContent extends StatelessWidget {
 
     final messages = state.conversation?.messages.messages ?? const [];
     final retryableUserMessageId = state.retryableUserMessage?.id;
+    final failedAssistantUserMessageId = messages.reversed
+        .where(
+          (message) =>
+              message.role == ConversationMessageRole.assistant &&
+              message.status == ConversationMessageStatus.failed,
+        )
+        .map((message) => message.replyToMessageId)
+        .nonNulls
+        .firstOrNull;
+    final generationRetryUserMessageId =
+        retryableUserMessageId ?? failedAssistantUserMessageId;
 
     return Column(
       children: [
@@ -145,17 +212,23 @@ class _ConversationDetailContent extends StatelessWidget {
             children: [
               ConversationMessageList(
                 messages: messages,
+                onAssistantRendered: onAssistantRendered,
                 acceptedSeed: state.acceptedSeed,
                 retryableUserMessageId: retryableUserMessageId,
-                onRetryGeneration: retryableUserMessageId == null
+                onRetryGeneration: generationRetryUserMessageId == null
                     ? null
-                    : () => onRetryGeneration(retryableUserMessageId),
+                    : () => onRetryGeneration(generationRetryUserMessageId),
                 scrollController: scrollController,
                 hasOlderMessages: state.hasOlderMessages,
                 isLoadingOlder: state.isLoadingOlder,
                 olderPageError: state.olderPageError != null,
                 onOlderMessagesRequested: onOlderMessagesRequested,
                 pendingUserMessage: state.pendingUserMessage,
+                pendingUserMessageFailed:
+                    state.pendingUserMessage != null &&
+                    !state.isSubmitting &&
+                    state.nonBlockingError != null,
+                onRetryPendingUserMessage: onRetryPendingUserMessage,
               ),
               Positioned(
                 right: 16.w,

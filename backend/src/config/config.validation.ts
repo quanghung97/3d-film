@@ -1,6 +1,8 @@
 import { plainToInstance } from 'class-transformer';
 import {
   IsEnum,
+  IsInt,
+  Min,
   IsNotEmpty,
   IsNumber,
   IsString,
@@ -10,7 +12,7 @@ import {
   validateSync,
 } from 'class-validator';
 
-import { Environment, PaymentEnvironment } from '@common/enums';
+import { Environment, Language, PaymentEnvironment } from '@common/enums';
 
 export class EnvironmentVariables {
   // App
@@ -32,11 +34,20 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  APP_NAME: string = 'life-light';
+  APP_NAME: string = 'astara';
 
   @IsString()
   @IsOptional()
   APP_VERSION: string = '1.5.0';
+
+  @IsEnum(Language)
+  @IsOptional()
+  DEFAULT_LANGUAGE: Language = Language.EN;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  MIN_APP_VERSION: string = '1.0.0';
 
   // Database
   @IsString()
@@ -61,7 +72,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  DATABASE_NAME: string = 'life_light';
+  DATABASE_NAME: string = 'astara';
 
   @IsBoolean()
   @IsOptional()
@@ -81,7 +92,7 @@ export class EnvironmentVariables {
 
   // AWS / SQS
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   AWS_REGION: string = '';
 
   @IsString()
@@ -200,6 +211,12 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   QUOTA_ALIAS_HMAC_SECRET: string = '';
 
+  /** Recovery window for new deletion requests; defaults to 30 days. */
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS: number = 30 * 24 * 60 * 60;
+
   /**
    * Master switch for the DESTRUCTIVE account purge. Defaults to false and must
    * stay false until the Task 3a production targetability discovery has been
@@ -224,16 +241,6 @@ export class EnvironmentVariables {
   @IsBoolean()
   @IsOptional()
   AUTH_SESSION_ENFORCEMENT_ENABLED: boolean = true;
-
-  /**
-   * Gate for the `quota:{quotaSubjectId}:...` key format (database
-   * reference, migration M2: expand → dual-read → copy → contract). Off
-   * until the identity backfill has run — flipping it is the migration's
-   * rollback lever.
-   */
-  @IsBoolean()
-  @IsOptional()
-  QUOTA_SUBJECT_KEYS_ENABLED: boolean = false;
 
   /**
    * `quota_subject_merges` retention, in days. Default = longest monthly

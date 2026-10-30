@@ -1,11 +1,21 @@
 import { Injectable } from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
-import { SqsJob } from '@common/sqs/decorators';
+import { SqsJob, SqsPayloadSchema } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
+import { NotificationType } from '@common/enums';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
+import { NotificationStatus } from '@/modules/notifications/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { CanonicalEntitlementService } from '@/modules/payment/services/canonical-entitlement.service';
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import { notificationDeliveryIsStale } from '@/modules/notifications/helpers/notification-delivery.helper';
 
 const DEAD_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
@@ -13,127 +23,278 @@ const DEAD_TOKEN_CODES = new Set([
   'messaging/invalid-registration-token',
 ]);
 
-/**
- * Wire payload for the `notification` SQS job — the "command" the producer dispatches and
- * the worker handler consumes (Laravel command-bus style). It carries everything the
- * handler needs to send FCM, so {@link SendNotificationJob} does NOT re-read the
- * notification/user rows: the producer resolves `lang` from `User.language` and passes the
- * i18n keys + args straight through.
- *
- * `notificationId` is a correlation id + the `@SqsJob({ uniqueBy })` advisory-lock key
- * ONLY — the handler ignores it for DB access.
- *
- * Declared as a type alias to an object literal (not a class/interface): SQS carries JSON
- * and `JobDispatcher.dispatch` takes `payload: Record<string, unknown>`. Only an object-
- * literal type satisfies that contract on both the producer (dispatch) and handler
- * (`SqsJobHandler.handle`) sides — a class instance or interface fails the index-signature
- * check. This matches the existing `handle(payload: { … })` pattern in the codebase.
- */
-export type SendNotificationCommand = {
-  /** Correlation id + `@SqsJob({ uniqueBy })` key. The handler does NOT load this row. */
+/** Old messages remain consumable during a rolling worker deployment. */
+export type LegacySendNotificationCommand = {
   notificationId: string;
   userId: string;
-  /** Resolved by the producer from `User.language`; the handler localizes with it. */
   lang: string;
   titleKey: string;
   bodyKey: string;
-  /**
-   * IDENTIFIERS + PRIMITIVES ONLY — never AI/user-generated content. This
-   * payload is durable (SQS) and a terminal failure copies it verbatim into
-   * the unencrypted `worker_failed_jobs.payload` column. Synastry carries only
-   * a turn identifier; the push does not include any reading content.
-   */
   args: Record<string, unknown>;
-  /**
-   * FCM `data` payload — what the CLIENT receives alongside the notification
-   * and routes on when the user taps it. Carries `type` and `notificationId`
-   * plus any deep-link identifier (e.g. `turnId`).
-   *
-   * Values are strings because FCM rejects anything else in `data`. The same
-   * IDENTIFIERS-ONLY rule as `args` applies, and for the same reason: this
-   * travels through SQS and lands verbatim in `worker_failed_jobs.payload` on
-   * terminal failure. Never put AI/user-generated content here.
-   */
   data?: Record<string, string>;
 };
 
-/**
- * Deliver a queued push notification via FCM.
- *
- * Command-bus style (Laravel/lumina): the producer dispatches a {@link
- * SendNotificationCommand} carrying everything needed to send — `userId`, `lang`,
- * and the i18n keys/args — so this handler does NOT read the notification or user
- * rows. The only DB access is the device-token "address book" (`findByUser` +
- * dead-token pruning). The producer already marked the notification SENT when it
- * dispatched, so this job is FCM-delivery ONLY and never touches status.
- *
- * Idempotency rests on `@SqsJob({ unique, uniqueBy })` (advisory lock prevents two
- * workers pushing the same notification concurrently) + SQS at-least-once. FCM
- * `sendEach` is not idempotent, so a redelivered message can double-push — accepted
- * under fire-and-forget.
- *
- * - Permanent (no device tokens): return normally → message is deleted from SQS.
- * - Transient (FCM network/timeout): throw → SQS retries → DLQ.
- */
+/** All new producers publish identifiers only; content stays in storage. */
+export type SendNotificationCommand =
+  | { notificationId: string }
+  | LegacySendNotificationCommand;
+
+function isLegacy(
+  payload: SendNotificationCommand,
+): payload is LegacySendNotificationCommand {
+  return 'userId' in payload;
+}
+
+const sendNotificationPayloadSchema: SqsPayloadSchema = {
+  safeParse(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return {
+        success: false,
+        error: new Error('Expected notification payload object'),
+      };
+    }
+    const payload = input as Record<string, unknown>;
+    if (typeof payload.notificationId !== 'string' || !payload.notificationId) {
+      return {
+        success: false,
+        error: new Error('Invalid notification identifier'),
+      };
+    }
+    if (Object.keys(payload).length === 1)
+      return { success: true, data: payload };
+    const required = ['userId', 'lang', 'titleKey', 'bodyKey'];
+    if (
+      !required.every((key) => typeof payload[key] === 'string') ||
+      !payload.args ||
+      typeof payload.args !== 'object' ||
+      Array.isArray(payload.args) ||
+      (payload.data !== undefined &&
+        (!payload.data ||
+          typeof payload.data !== 'object' ||
+          Array.isArray(payload.data) ||
+          !Object.values(payload.data).every(
+            (value) => typeof value === 'string',
+          )))
+    ) {
+      return {
+        success: false,
+        error: new Error('Invalid notification payload'),
+      };
+    }
+    return { success: true, data: payload };
+  },
+};
+
+/** Durable retry state prevents ordinary redelivery after a completed send.
+ * A crash between FCM and the completion write can still deliver twice. */
 @Injectable()
 @SqsJob({
   type: 'notification',
   queue: 'notification',
   tries: 3,
-  // Exponential-style backoff between retries (FCM/network blips back off).
   backoff: [10, 30, 60],
-  // FCM multicast can hang; abort and retry rather than hold the message.
   timeout: 60,
-  // Never let two workers push the same notification concurrently.
   unique: true,
   uniqueBy: ['notificationId'],
+  payloadSchema: sendNotificationPayloadSchema,
 })
 export class SendNotificationJob implements SqsJobHandler {
   constructor(
     private readonly firebase: FirebaseService,
     private readonly deviceTokenService: DeviceTokenService,
+    private readonly notificationPreferenceService: NotificationPreferenceService,
     private readonly i18n: I18nService,
     @InjectPinoLogger(SendNotificationJob.name)
     private readonly logger: PinoLogger,
+    private readonly em: EntityManager,
+    private readonly canonicalEntitlement: CanonicalEntitlementService,
   ) {}
 
   async handle(payload: SendNotificationCommand): Promise<void> {
-    const { firebase, deviceTokenService, i18n } = this;
-    const { userId, lang, titleKey, bodyKey, data, args } = payload;
+    let command: LegacySendNotificationCommand;
+    let stored: Notification | undefined;
+    const em = this.em.fork();
+    if (isLegacy(payload)) {
+      const user = await em.findOne(
+        User,
+        { id: payload.userId },
+        { fields: ['id', 'deletionState'] },
+      );
+      if (
+        !user ||
+        (user.deletionState &&
+          user.deletionState !== AccountDeletionState.ACTIVE)
+      )
+        return;
+      command = payload;
+    } else {
+      const row = await em.findOne(Notification, {
+        id: payload.notificationId,
+      });
+      if (
+        !row ||
+        row.status !== NotificationStatus.SENT ||
+        row.pushDispatchedAt ||
+        (row.dueAt && row.dueAt.getTime() > Date.now())
+      )
+        return;
+      const user = await em.findOne(User, { id: row.userId });
+      if (
+        !user ||
+        (user.deletionState &&
+          user.deletionState !== AccountDeletionState.ACTIVE) ||
+        (await this.isStale(em, row, user))
+      ) {
+        await em.nativeUpdate(
+          Notification,
+          { id: row.id },
+          {
+            status: NotificationStatus.CANCELLED,
+            nextDispatchAt: null,
+          },
+        );
+        return;
+      }
+      stored = row;
+      const data = row.data ?? {};
+      command = {
+        notificationId: row.id,
+        userId: row.userId,
+        lang: user.language ?? 'en',
+        titleKey: typeof data.titleKey === 'string' ? data.titleKey : row.title,
+        bodyKey: typeof data.bodyKey === 'string' ? data.bodyKey : row.body,
+        args:
+          data.args &&
+          typeof data.args === 'object' &&
+          !Array.isArray(data.args)
+            ? (data.args as Record<string, unknown>)
+            : {},
+        data: this.pushData(row),
+      };
+    }
 
-    // 1. Localize title/body from the i18n keys carried in the command (in-memory).
-    const title = i18n.translate<string, string>(titleKey, { lang, args });
-    const body = i18n.translate<string, string>(bodyKey, { lang, args });
-
-    // 2. Load device tokens — the only DB access (the delivery "address book").
-    const deviceTokens = await deviceTokenService.findByUser(userId);
-    const tokens = deviceTokens.map((t) => t.token);
-
-    if (tokens.length === 0) {
-      // Permanent: no tokens to deliver to. No status write (fire-and-forget).
+    const type = stored?.type ?? command.data?.type;
+    const completion =
+      type === NotificationType.ASK_ANSWERED ||
+      type === NotificationType.SYNASTRY_ANSWERED ||
+      type === NotificationType.SYNASTRY_FAILED;
+    const finish = async () => {
+      if (stored)
+        await em.nativeUpdate(
+          Notification,
+          { id: stored.id },
+          {
+            pushDispatchedAt: new Date(),
+            nextDispatchAt: null,
+          },
+        );
+    };
+    // The cached EntitlementService is intentionally bypassed at delivery.
+    if (
+      type === NotificationType.PRO_UPSELL &&
+      (await this.canonicalEntitlement.getTier(command.userId)) !== 'free'
+    ) {
+      if (stored)
+        await em.nativeUpdate(
+          Notification,
+          { id: stored.id },
+          {
+            status: NotificationStatus.CANCELLED,
+          },
+        );
+      await finish();
+      return;
+    }
+    if (
+      !completion &&
+      !(await this.notificationPreferenceService.canReceivePush(command.userId))
+    ) {
+      await finish();
       return;
     }
 
-    // 3. Send multicast and prune dead tokens (index-aligned: responses[i] ↔ tokens[i]).
-    //    `data` rides along so a tap can be routed client-side; omitted entirely
-    //    when empty rather than sent as `{}`.
-    const hasData = data !== undefined && Object.keys(data).length > 0;
-    const messages = tokens.map((token) => ({
-      token,
-      notification: { title, body },
-      ...(hasData ? { data } : {}),
-    }));
-    const res = await firebase.messaging().sendEach(messages);
-
-    const dead = res.responses
-      .map((r, i) => ({ r, token: tokens[i] }))
-      .filter(
-        (x) => !x.r.success && DEAD_TOKEN_CODES.has(x.r.error?.code ?? ''),
-      )
-      .map((x) => x.token);
-
-    if (dead.length) {
-      await deviceTokenService.removeDeadTokens(dead);
+    const deviceTokens = await this.deviceTokenService.findByUser(
+      command.userId,
+    );
+    const tokens = deviceTokens.map((token) => token.token);
+    if (tokens.length === 0) {
+      await finish();
+      return;
     }
+    // The OS may display this payload without running app auth checks.
+    // Keep previews generic even if a stale device token survives sign-out.
+    const options = { lang: command.lang };
+    const title = this.i18n.translate<string, string>(
+      'push.updateAvailable.title',
+      options,
+    );
+    const body = this.i18n.translate<string, string>(
+      'push.updateAvailable.body',
+      options,
+    );
+    const data = {
+      ...this.identifiers(command.data),
+      recipientUserId: command.userId,
+    };
+    const result = await this.firebase.messaging().sendEach(
+      tokens.map((token) => ({
+        token,
+        notification: { title, body },
+        data,
+      })),
+    );
+    const dead = result.responses.flatMap((response, index) =>
+      !response.success && DEAD_TOKEN_CODES.has(response.error?.code ?? '')
+        ? [tokens[index]]
+        : [],
+    );
+    if (dead.length) await this.deviceTokenService.removeDeadTokens(dead);
+    if (
+      result.responses.some(
+        (response) =>
+          !response.success &&
+          !DEAD_TOKEN_CODES.has(response.error?.code ?? ''),
+      )
+    ) {
+      throw new Error('FCM notification delivery failed');
+    }
+    await finish();
+  }
+
+  private identifiers(data?: Record<string, unknown>): Record<string, string> {
+    const result: Record<string, string> = {};
+    for (const key of ['type', 'notificationId', 'conversationId', 'turnId']) {
+      if (typeof data?.[key] === 'string' && data[key]) result[key] = data[key];
+    }
+    return result;
+  }
+
+  private pushData(row: Notification): Record<string, string> {
+    const action = row.data?.action as Record<string, unknown> | undefined;
+    const args = row.data?.args as Record<string, unknown> | undefined;
+    return this.identifiers({
+      type: row.type,
+      notificationId: row.id,
+      conversationId: action?.conversationId,
+      turnId: action?.turnId ?? row.data?.turnId ?? args?.turnId,
+    });
+  }
+
+  private async isStale(
+    em: EntityManager,
+    row: Notification,
+    user: User,
+  ): Promise<boolean> {
+    const delivery = row.data?.delivery as
+      | { context?: { chartId?: string } }
+      | undefined;
+    const birth = delivery?.context?.chartId
+      ? await em.findOne(
+          BirthData,
+          { ownerUserId: user.id },
+          { fields: ['chartId'] },
+        )
+      : null;
+    return notificationDeliveryIsStale(row.data, user, birth?.chartId);
   }
 }

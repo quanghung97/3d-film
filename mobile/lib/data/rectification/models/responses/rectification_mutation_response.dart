@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
 
 part 'rectification_mutation_response.freezed.dart';
 part 'rectification_mutation_response.g.dart';
@@ -17,7 +17,7 @@ abstract class RectificationMutationResponse
     /// Mutated session id under `sessionId`.
     required String sessionId,
 
-    /// Post-mutation status under `status`.
+    /// Post-mutation state under `status`; unknown state-machine values fail.
     required RectificationStatus status,
   }) = _RectificationMutationResponse;
 

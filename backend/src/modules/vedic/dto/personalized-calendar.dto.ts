@@ -1,7 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
 import { IsValidTimezone } from '@common/validators';
-import type { PersonalizedCalendarDay } from 'public-vedic-sdk';
+import type {
+  PersonalizedCalendarDay,
+  PersonalizedCalendarResponse,
+} from 'public-vedic-sdk';
 
 /**
  * POST /vedic/personalized-calendar body — proxied verbatim to the core-vedic
@@ -37,10 +40,17 @@ export class PersonalizedCalendarDto {
   currentTimezone?: string;
 }
 
-/** POST /vedic/personalized-calendar response — verbatim mirror of the SDK
- *  `PersonalizedCalendarResponse` (`{ days: PersonalizedCalendarDay[] }`).
- *  Reuses the SDK's `PersonalizedCalendarDay` type rather than re-declaring its
- *  deep nested shape (panchanga / personal / transits / activations / …). */
+/** Canonical SDK day, including summary dayTags and every raw personal period. */
+export type PersonalizedCalendarDayDto = PersonalizedCalendarDay;
+
+/** POST /vedic/personalized-calendar response — verbatim SDK calendar facts. */
 export class PersonalizedCalendarResponseDto {
-  days!: PersonalizedCalendarDay[];
+  days!: PersonalizedCalendarDayDto[];
+
+  /** Core owns classification, summary grouping, and complete personal factors. */
+  static fromSdk(
+    response: PersonalizedCalendarResponse,
+  ): PersonalizedCalendarResponseDto {
+    return response;
+  }
 }

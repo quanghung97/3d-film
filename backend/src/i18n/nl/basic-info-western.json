@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Huis 1",
+      "meaning": "Het eerste huis gaat over identiteit, zelfbeeld, het lichaam, uiterlijk en hoe je jezelf presenteert. Het omvat lichamelijke gezondheid, vitaliteit, uithoudingsvermogen en herstel, maar ook temperament en je natuurlijke levenshouding. Initiatief, een nieuw begin, beslissingen, zelfvertrouwen en je mening uiten horen hierbij, net als ervaringen die je uitstraling of richting rechtstreeks veranderen."
+    },
+    "2": {
+      "name": "Huis 2",
+      "meaning": "Het tweede huis gaat over geld, spaargeld, opgebouwd inkomen, bezittingen en middelen voor dagelijkse behoeften. Het omvat het gezin waarin je opgroeide, je gezinsomgeving als kind en familiebanden, maar ook spraak, stem, mondelinge uitdrukking en overtuigingskracht. Voeding, eetgewoonten en voedingswaarde staan naast waarden, prioriteiten, eigenwaarde en materiële zekerheid. Sparen en middelen behouden helpen een stabiele basis op te bouwen."
+    },
+    "3": {
+      "name": "Huis 3",
+      "meaning": "Het derde huis gaat over gesprekken, berichten, schrijven en informatie uitwisselen. Het omvat buren, kennissen, regelmatige contacten, de buurt en korte reizen. Broers en zussen horen hier ook bij; traditionele duidingen leggen de nadruk op jongere broers en zussen. Praktisch leren, taalvaardigheid, moed, initiatief en eigen inzet beschrijven hoe je dagelijkse handelingen begint en uitvoert."
+    },
+    "4": {
+      "name": "Huis 4",
+      "meaning": "Het vierde huis gaat over thuis, huisvesting, verhuizingen, reparaties, grond en vastgoed. Het omvat de moeder, verzorgers, zorg en gezinsleven, naast privéroutines, eigen ruimte en tijd thuis. Wortels, je geboorteland en de plek waar je opgroeide vormen de thema’s emotionele zekerheid, bescherming, innerlijke tevredenheid en rust. Sommige traditionele duidingen rekenen ook basisonderwijs en de leeromgeving in de kindertijd hiertoe."
+    },
+    "5": {
+      "name": "Huis 5",
+      "meaning": "Het vijfde huis gaat over creativiteit in kunst, schrijven, muziek, ontwerp en nieuwe ideeën. Het omvat romantiek, daten, aantrekkingskracht, kinderen en ouderschap, maar ook ontspanning, hobby’s en persoonlijk plezier. Redeneren, onderscheidingsvermogen, creatief denken en kennis toepassen ondersteunen het leren van wat je graag doet en het ontwikkelen van talenten. Speculatie, gokken en financieel risico horen hier ook bij. De Vedische traditie noemt eerdere verdiensten en de zegeningen die het leven zouden ondersteunen Purva Punya."
+    },
+    "6": {
+      "name": "Huis 6",
+      "meaning": "Het zesde huis gaat over dagelijks werk, praktische taken, uitvoering en taken op schema houden. Routines, gezondheidszorg, voeding en beweging staan naast hindernissen, achterstanden en problemen om op te lossen. Leningen, schulden en betaalverplichtingen horen hierbij, net als concurrentie op het werk, rivalen, belangenconflicten, klachten en geschillenbeslechting. Het omvat dienstbaarheid, zorg, verplichtingen nakomen, werknemers en dagelijkse ondersteuning op het werk. Discipline en betere gewoonten helpen deze taken stap voor stap aan te pakken."
+    },
+    "7": {
+      "name": "Huis 7",
+      "meaning": "Het zevende huis gaat over het huwelijk, een echtgenoot en langdurige verbintenis, maar ook zakelijke partnerschappen en gedeelde doelen en belangen. Het omvat directe cliënten, klanten, samenwerkingspartners en mensen die met je werken. Onderhandelingen, contracten, afgesproken voorwaarden en verbintenissen tussen twee partijen horen hierbij. Reageren op anderen, verschillen overbruggen en evenwicht vinden vormen de openbare relaties en samenwerking buiten je directe kring."
+    },
+    "8": {
+      "name": "Huis 8",
+      "meaning": "Het achtste huis gaat over diepgaande verandering, eindes, overgangen en je leven opnieuw inrichten. Het omvat gezamenlijke financiën, het vermogen van een partner, leningen, langlopende schulden, erfenissen, verzekeringsuitkeringen, overgedragen bezittingen en financiële rechten door bijzondere gebeurtenissen. Geheimen en niet-gedeelde informatie staan naast diepgaand onderzoek, speurwerk, complexe analyse en de zoektocht naar grondoorzaken. Crisis, herstel en wederopbouw houden verband met intimiteit, vertrouwen en kwetsbaarheid. Astrologie en esoterische tradities horen hier ook bij, net als onzekerheid en afhankelijkheid van middelen of beslissingen buiten je eigen controle."
+    },
+    "9": {
+      "name": "Huis 9",
+      "meaning": "Het negende huis gaat over overtuigingen, levensfilosofie, waarden en wereldbeeld, waaronder religie, rituelen, spirituele beoefening en de zoektocht naar betekenis. De Vedische traditie noemt plicht, ethiek en leven volgens je bestemming Dharma en rekent ook geluk, zegeningen, steun en gunstige kansen hiertoe. Hoger onderwijs, leraren, mentoren en goeroes staan naast verre reizen, studeren in het buitenland en kennismaken met andere culturen, tradities, talen en denkwijzen. Ook de vader of richtinggevende figuren horen erbij; de duiding verschilt per astrologische stroming."
+    },
+    "10": {
+      "name": "Huis 10",
+      "meaning": "Het tiende huis gaat over loopbaan, hoofdberoep, professionele ontwikkeling en ambities op lange termijn. Het omvat je positie in een organisatie, maatschappelijke rollen, publieke verantwoordelijkheid, reputatie en erkenning. Werkresultaten, prestaties en loopbaanmijlpalen staan naast gezag, leiderschap, beslissingen en verantwoording. Bedrijfsvoering, organisaties opbouwen, middelen en teams beheren en relaties met leidinggevenden en beslissers horen hierbij, net als de bijdrage van je werk aan een organisatie of gemeenschap."
+    },
+    "11": {
+      "name": "Huis 11",
+      "meaning": "Het elfde huis gaat over verdiend inkomen, bedrijfswinst, bonussen en andere opbrengsten, naast wensen en doelen op lange termijn. Het omvat resultaten van inspanning, kansen en voordelen uit eerdere activiteiten. Vrienden, kennissen, sociale netwerken, clubs, beroepsgemeenschappen, organisaties en onlinegroepen horen erbij. Ondersteuners en beschermheren kunnen je met kansen of middelen in contact brengen. Publiek, volgers, gebruikersgemeenschappen en klantgroepen delen dit huis met gemeenschapsprojecten, groepswerk en samenwerking aan gezamenlijke prestaties."
+    },
+    "12": {
+      "name": "Huis 12",
+      "meaning": "Het twaalfde huis gaat over uitgaven, levensonderhoud, verliezen en middelen die geen direct materieel rendement opleveren. Het omvat slaap, rust, herstel, eigen ruimte, alleen zijn, zelfreflectie en gedachten of gevoelens die je voor jezelf houdt. Ver van huis wonen, verblijf in het buitenland, werk achter de schermen, privéonderzoek en voorbereiding voordat resultaten openbaar worden horen erbij. Ziekenhuizen, langdurige zorg, kloosters en instellingen die bewegingsvrijheid beperken komen ook in de betekenissen voor. Meditatie, eindes en gehechtheid loslaten staan naast discrete activiteiten en persoonlijke geheimen. De Vedische traditie noemt spirituele bevrijding Moksha."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Ram",
+      "meaning": "Ram vertegenwoordigt onafhankelijkheid, initiatief en de vonk van een nieuw begin. De uitdrukking is direct en energiek; groei ontstaat door geduld en rekening houden met anderen."
+    },
+    "2": {
+      "name": "Stier",
+      "meaning": "Stier vertegenwoordigt stabiliteit, zintuiglijk genieten en betrouwbare inzet. Het vraagt hoe je iets blijvends opbouwt en tegelijk openblijft voor noodzakelijke verandering."
+    },
+    "3": {
+      "name": "Tweelingen",
+      "meaning": "Tweelingen vertegenwoordigt nieuwsgierigheid, communicatie en mentale afwisseling. Het leert door informatie te verbinden en te ontdekken hoe verschillende perspectieven bij elkaar passen."
+    },
+    "4": {
+      "name": "Kreeft",
+      "meaning": "Kreeft vertegenwoordigt emotionele verbinding, thuis en het instinct om te zorgen. Het verkent hoe je voor anderen kunt zorgen en tegelijk je eigen behoeften en grenzen respecteert."
+    },
+    "5": {
+      "name": "Leeuw",
+      "meaning": "Leeuw vertegenwoordigt creatieve zelfexpressie, warmte en de wens om gezien te worden. Het ontwikkelt zich door eigen talenten te delen zonder erkenning de enige maatstaf voor waarde te maken."
+    },
+    "6": {
+      "name": "Maagd",
+      "meaning": "Maagd vertegenwoordigt analyse, vakmanschap en doordachte dienstbaarheid. Het zoekt nuttige verbeteringen en leert tegelijk hoge normen te combineren met het accepteren van gewone onvolmaaktheid."
+    },
+    "7": {
+      "name": "Weegschaal",
+      "meaning": "Weegschaal vertegenwoordigt partnerschap, harmonie en het vermogen om een andere kant te zien. Het ontwikkelt zich door heldere keuzes te maken met respect voor relaties en eerlijkheid."
+    },
+    "8": {
+      "name": "Schorpioen",
+      "meaning": "Schorpioen vertegenwoordigt emotionele diepte, privacy en transformatie. Het vraagt hoe je vertrouwen opbouwt en sterke gevoelens gebruikt zonder vast te raken in controle of achterdocht."
+    },
+    "9": {
+      "name": "Boogschutter",
+      "meaning": "Boogschutter vertegenwoordigt ontdekken, overtuiging en een brede kijk op het leven. Het groeit door ervaring en leert enthousiasme te verbinden met nauwkeurigheid en verantwoordelijkheid."
+    },
+    "10": {
+      "name": "Steenbok",
+      "meaning": "Steenbok vertegenwoordigt verantwoordelijkheid, ambitie en gestage vooruitgang. Het verkent hoe je betekenisvolle doelen bereikt en tegelijk ruimte houdt voor rust, verbinding en veranderende prioriteiten."
+    },
+    "11": {
+      "name": "Waterman",
+      "meaning": "Waterman vertegenwoordigt onafhankelijk denken, vriendschap en maatschappelijke mogelijkheden. Het overweegt nieuwe manieren om het leven in te richten en leert tegelijk verbonden te blijven met de directe gevoelens van mensen."
+    },
+    "12": {
+      "name": "Vissen",
+      "meaning": "Vissen vertegenwoordigt verbeelding, inlevingsvermogen en gevoeligheid voor het grotere geheel. Het ontwikkelt zich door inspiratie een praktische vorm te geven en zachte maar duidelijke grenzen te bewaren."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Zon",
+      "meaning": "De Zon vertegenwoordigt identiteit, bewuste zingeving en creatieve vitaliteit. Ze beschrijft de eigenschappen die iemand met vertrouwen wil ontwikkelen en uitdrukken."
+    },
+    "moon": {
+      "name": "Maan",
+      "meaning": "De Maan vertegenwoordigt gevoelens, instinctieve reacties en emotionele zekerheid. Ze beschrijft wat geborgenheid geeft en hoe iemand zorg en begrip zoekt."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars vertegenwoordigt actie, verlangen en het vermogen om een grens aan te geven. Hij beschrijft hoe iemand doelen nastreeft, met wrijving omgaat en motivatie in beweging omzet."
+    },
+    "mercury": {
+      "name": "Mercurius",
+      "meaning": "Mercurius vertegenwoordigt denken, leren en communicatie. Hij beschrijft hoe iemand details opmerkt, ideeën ordent en inzichten deelt."
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "meaning": "Jupiter vertegenwoordigt verruiming, vertrouwen en de zoektocht naar betekenis. Hij beschrijft hoe overtuigingen en kansen groei stimuleren, waarbij perspectief helpt overdrijving te matigen."
+    },
+    "venus": {
+      "name": "Venus",
+      "meaning": "Venus vertegenwoordigt genegenheid, verfijning en harmonie. Ze beschrijft wat iemand waardeert en hoe die verbinding en gedeeld plezier zoekt."
+    },
+    "saturn": {
+      "name": "Saturnus",
+      "meaning": "Saturnus vertegenwoordigt structuur, grenzen en langdurige toewijding. Hij beschrijft waar oefening, realisme en geduld helpen betrouwbare kracht te ontwikkelen."
+    },
+    "rahu": {
+      "name": "Noordelijke maansknoop",
+      "meaning": "De Noordelijke maansknoop is een symbolisch punt waar de baan van de Maan de schijnbare baan van de Zon kruist. Hij vertegenwoordigt een onbekende groeirichting die om bewuste betrokkenheid vraagt."
+    },
+    "ketu": {
+      "name": "Zuidelijke maansknoop",
+      "meaning": "De Zuidelijke maansknoop ligt tegenover de Noordelijke maansknoop. Hij vertegenwoordigt vertrouwde patronen en bestaande vaardigheden die groei kunnen ondersteunen als ze geen schuilplaats voor verandering worden."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "De Pionier",
+      "meaning": "De Pionier vertegenwoordigt een frisse start en de bereidheid om naar voren te stappen. Het benadrukt het evenwicht tussen snel handelen en genoeg tijd nemen om te begrijpen wat nodig is.",
+      "segments": {
+        "1": "Kwartier 1: Snel initiatief zet een nieuw begin in beweging. Eerst luisteren en dan handelen helpt enthousiasme nuttige steun te worden.",
+        "2": "Kwartier 2: Een gestaag tempo geeft nieuwe inspanningen een betrouwbare basis. Geduld helpt een veelbelovend begin praktische waarde te krijgen.",
+        "3": "Kwartier 3: Nieuwsgierigheid maakt het makkelijker een nuttige aanpak te ontdekken. Heldere communicatie maakt van snelle ideeën stappen die anderen kunnen volgen.",
+        "4": "Kwartier 4: Een zorgzame reactie laat een nieuw begin veiliger voelen. Emotioneel bewustzijn helpt initiatief af te stemmen op de behoeften van de betrokkenen."
+      }
+    },
+    "2": {
+      "name": "De Schepper",
+      "meaning": "De Schepper vertegenwoordigt de inspanning om een nieuwe mogelijkheid vast te houden en te ontwikkelen. Het vraagt hoe vrijheid kan samenwerken met verantwoordelijkheid, grenzen en aandacht voor gevolgen.",
+      "segments": {
+        "1": "Kwartier 1: Creatief zelfvertrouwen helpt een idee zichtbaar te maken. Verantwoordelijkheid nemen voor het effect ervan houdt persoonlijke trots constructief.",
+        "2": "Kwartier 2: Zorgvuldig werk ondersteunt de geduldige ontwikkeling van iets nieuws. Realistische verwachtingen maken veeleisende verantwoordelijkheden beter hanteerbaar.",
+        "3": "Kwartier 3: Eerlijke uitwisseling geeft verlangen een doordachte grens. Rekening houden met de behoeften van de ander laat toewijding groeien vanuit wederzijdse instemming.",
+        "4": "Kwartier 4: Sterke gevoelens maken duidelijk wat een verbintenis echt vraagt. Eerlijk zelfonderzoek helpt intensiteit veerkracht te worden in plaats van controle."
+      }
+    },
+    "3": {
+      "name": "De Zuiveraar",
+      "meaning": "De Zuiveraar vertegenwoordigt helderheid door vereenvoudiging en verfijning. Het benadrukt eerlijke beoordeling die een situatie verbetert zonder van elke onvolmaaktheid een strijd te maken.",
+      "segments": {
+        "1": "Kwartier 1: Duidelijke principes helpen onderscheid maken tussen wat nuttig is en wat afleidt. Bescheidenheid houdt een direct oordeel open voor een ruimere blik.",
+        "2": "Kwartier 2: Discipline maakt van de wens om te verbeteren een betrouwbaar proces. Prioriteiten stellen voorkomt dat hoge normen onophoudelijke druk worden.",
+        "3": "Kwartier 3: Onafhankelijk denken kan tonen waar een gedeeld systeem verfijning nodig heeft. Respectvol overleg maakt hervorming nuttiger dan kritiek alleen.",
+        "4": "Kwartier 4: Mededogen verzacht de scherpe kant van onderscheidingsvermogen. Ruimte voor menselijke beperkingen laat helderheid en vriendelijkheid samenwerken."
+      }
+    },
+    "4": {
+      "name": "De Vruchtbare",
+      "meaning": "De Vruchtbare vertegenwoordigt groei die wordt ondersteund door aandacht en een gastvrije omgeving. Het verkent hoe creativiteit en comfort het leven verrijken zonder het tot bezit te beperken.",
+      "segments": {
+        "1": "Kwartier 1: Initiatief brengt een creatief proces op gang. Blijvende aandacht helpt de eerste opwinding uit te groeien tot iets dat kan blijven groeien.",
+        "2": "Kwartier 2: Gestage ontwikkeling geeft schoonheid en comfort een duurzame basis. Waarderen wat er is helpt genieten vrij te blijven van overmatige gehechtheid.",
+        "3": "Kwartier 3: Ideeën en gesprekken stimuleren nieuwe vormen van groei. Een paar keuzes ook echt uitvoeren voorkomt dat nieuwsgierigheid nuttige inzet versnippert.",
+        "4": "Kwartier 4: Een zorgzame omgeving ondersteunt emotionele en creatieve ontwikkeling. Zorg werkt het beste als de ander ruimte houdt voor zelfstandigheid."
+      }
+    },
+    "5": {
+      "name": "De Zoeker",
+      "meaning": "De Zoeker vertegenwoordigt de impuls om te ontdekken in plaats van te snel te kiezen. Het vraagt hoe nieuwsgierigheid begrip kan worden in plaats van een eindeloze zoektocht naar iets elders.",
+      "segments": {
+        "1": "Kwartier 1: Zelfverzekerde expressie maakt ontdekken zichtbaar en boeiend. Anderen laten bijdragen voorkomt dat de zoektocht alleen om jezelf draait.",
+        "2": "Kwartier 2: Zorgvuldig waarnemen maakt van nieuwsgierigheid praktisch onderzoek. Details controleren helpt een nuttige ontdekking te onderscheiden van een aantrekkelijke aanname.",
+        "3": "Kwartier 3: Een gesprek onthult mogelijkheden die je alleen misschien mist. Eerlijk luisteren maakt ideeën uitwisselen waardevoller dan gelijk krijgen.",
+        "4": "Kwartier 4: Een diepere vraag richt de aandacht onder de oppervlakte. Vertrouwen en geduld helpen voorkomen dat onderzoek elke onzekerheid verdacht maakt."
+      }
+    },
+    "6": {
+      "name": "De Stormbrenger",
+      "meaning": "De Stormbrenger vertegenwoordigt perioden van emotionele ontlading en scherp inzicht. Het verkent hoe je moeilijke gevoelens kunt uiten op manieren die begrip scheppen in plaats van blijvende schade.",
+      "segments": {
+        "1": "Kwartier 1: Zoeken naar betekenis kan een moeilijke ervaring in een ruimer kader plaatsen. Dicht bij de feiten blijven voorkomt dat sterke overtuigingen het begrip voorbijlopen.",
+        "2": "Kwartier 2: Een praktische structuur helpt emoties tot rust te brengen tijdens ontwrichting. Kleine verantwoordelijkheden bieden een bruikbare weg terug naar helderheid en stabiliteit.",
+        "3": "Kwartier 3: Een onafhankelijke blik kan een oud patroon eerlijk ter discussie stellen. De betrokken mensen niet vergeten maakt een noodzakelijke verandering menselijker.",
+        "4": "Kwartier 4: Gevoeligheid maakt het mogelijk moeilijke gevoelens te erkennen in plaats van te ontkennen. Zachte grenzen helpen mededogen aanwezig te blijven zonder overweldigd te raken."
+      }
+    },
+    "7": {
+      "name": "De Terugkeerder",
+      "meaning": "De Terugkeerder vertegenwoordigt het hervinden van een bruikbaar pad na onzekerheid. Het benadrukt veerkracht, een gastvrije houding en het vermogen om hoop te houden zonder ervaringen te negeren.",
+      "segments": {
+        "1": "Kwartier 1: Moed maakt het mogelijk na een tegenslag opnieuw te beginnen. Leren van de eerdere poging geeft nieuwe inzet een duidelijkere richting.",
+        "2": "Kwartier 2: Eenvoudige routines herstellen een gevoel van stabiliteit en genoeg hebben. Geduldig opnieuw opbouwen maakt vernieuwing betrouwbaarder dan een plotselinge golf optimisme.",
+        "3": "Kwartier 3: Een nieuw gesprek kan mogelijkheden heropenen die gesloten leken. Nieuwsgierigheid helpt een eerdere teleurstelling om te zetten in een nuttige les.",
+        "4": "Kwartier 4: Terugkeren naar een zorgzame basis laat herstel veiliger voelen. Erbij horen ondersteunt vernieuwing als er ruimte blijft voor persoonlijke groei."
+      }
+    },
+    "8": {
+      "name": "De Voeder",
+      "meaning": "De Voeder vertegenwoordigt gestage steun en het opbouwen van vertrouwen. Het verkent hoe zorg geven vol te houden blijft als vrijgevigheid ook gezonde grenzen omvat.",
+      "segments": {
+        "1": "Kwartier 1: Warm leiderschap moedigt mensen aan hun vaardigheden te ontwikkelen. Vrijgevigheid werkt beter als erkenning wordt gedeeld in plaats van opgeëist.",
+        "2": "Kwartier 2: Nuttige zorg krijgt vaak vorm in zorgvuldig dagelijks werk. Duidelijke grenzen houden dienstbaarheid betrouwbaar, zonder zelfverwaarlozing.",
+        "3": "Kwartier 3: Steun groeit door evenwichtige relaties en doordachte uitwisseling. Hulp ontvangen is even belangrijk als hulp bieden.",
+        "4": "Kwartier 4: Diepe betrokkenheid maakt het makkelijker onuitgesproken behoeften op te merken. Privacy respecteren voorkomt dat bescherming bezitterig wordt."
+      }
+    },
+    "9": {
+      "name": "De Slangenkronkel",
+      "meaning": "De Slangenkronkel vertegenwoordigt hechte gehechtheid en gevoeligheid voor wat onuitgesproken blijft. Het verkent het verschil tussen echte verbinding en te strak vasthouden aan mensen of uitkomsten.",
+      "segments": {
+        "1": "Kwartier 1: Een zoektocht naar betekenis maakt verborgen aannames zichtbaar. Eerlijke vragen helpen overtuigende taal in lijn te houden met duidelijke principes.",
+        "2": "Kwartier 2: Praktische grenzen maken hechte banden begrijpelijker. Verantwoordelijkheid nemen voor je eigen keuzes vermindert de wens om anderen te sturen.",
+        "3": "Kwartier 3: Een ruimere blik kan een knellend relatiepatroon losser maken. Onafhankelijkheid werkt het beste naast directe en respectvolle communicatie.",
+        "4": "Kwartier 4: Gevoeligheid onthult de gevoelens achter gehechtheid. Meelevende afstand helpt verbinding zorgzaam te blijven zonder persoonlijke helderheid te verliezen."
+      }
+    },
+    "10": {
+      "name": "De Troon",
+      "meaning": "De Troon vertegenwoordigt verbondenheid met een afstammingslijn en erkenning van eigen gezag. Het vraagt hoe geërfde verwachtingen een betekenisvolle bijdrage kunnen worden in plaats van een vaste rol.",
+      "segments": {
+        "1": "Kwartier 1: Eigen initiatief brengt geërfde sterke kanten in praktijk. Een betekenisvolle richting kiezen maakt leiderschap meer dan een beroep op status.",
+        "2": "Kwartier 2: Zorgvuldig beheer geeft een erfenis praktische continuïteit. Goed voor middelen zorgen is belangrijker dan hun belang tentoonspreiden.",
+        "3": "Kwartier 3: Leren en gesprekken verbinden traditie met huidige behoeften. Goede vragen stellen voorkomt dat respect voor het verleden nieuw begrip beperkt.",
+        "4": "Kwartier 4: Een gevoel van verbondenheid geeft banden met voorouders levende betekenis. Zorg voor familie werkt het beste als iedereen een eigen rol mag kiezen."
+      }
+    },
+    "11": {
+      "name": "De Rustplaats",
+      "meaning": "De Rustplaats vertegenwoordigt de waarde van rust, aantrekkingskracht en gedeeld plezier. Het verkent hoe plezier creativiteit en verbinding ondersteunt als je er zorgvuldig mee omgaat.",
+      "segments": {
+        "1": "Kwartier 1: Creatief zelfvertrouwen brengt warmte in gedeeld plezier. Ruimte maken voor anderen houdt een viering vrijgevig en inclusief.",
+        "2": "Kwartier 2: Doordachte details maken rust en plezier voedzamer. Een bescheiden routine helpt ontspanning samen te gaan met verantwoordelijkheden.",
+        "3": "Kwartier 3: Genegenheid groeit door evenwichtige uitwisseling en wederzijdse waardering. Duidelijke instemming houdt harmonie oprecht in plaats van alleen inschikkelijk.",
+        "4": "Kwartier 4: Intensiteit geeft aantrekkingskracht emotionele diepte. Vertrouwen groeit als sterke gevoelens zonder druk of bezitsdrang worden gedeeld."
+      }
+    },
+    "12": {
+      "name": "De Verzamelaar",
+      "meaning": "De Verzamelaar vertegenwoordigt betrouwbaar partnerschap en wederzijdse bijdrage. Het vraagt hoe relaties goede wil kunnen combineren met heldere verwachtingen en gedeelde verantwoordelijkheid.",
+      "segments": {
+        "1": "Kwartier 1: Gedeelde principes geven een partnerschap een betekenisvolle richting. Beloften nakomen maakt goede wil zichtbaar in dagelijkse beslissingen.",
+        "2": "Kwartier 2: Praktische toewijding geeft een relatie een betrouwbare structuur. Een eerlijke werkverdeling helpt steun langer te duren dan het eerste enthousiasme.",
+        "3": "Kwartier 3: Samenwerking kan een doel dienen dat groter is dan beide personen. Verschillende sterke kanten respecteren maakt gezamenlijke inzet veerkrachtiger.",
+        "4": "Kwartier 4: Mededogen brengt flexibiliteit in een duurzame afspraak. Heldere verwachtingen laten vriendelijkheid en verantwoordelijkheid elkaar versterken."
+      }
+    },
+    "13": {
+      "name": "De Open Hand",
+      "meaning": "De Open Hand vertegenwoordigt vakmanschap, aanpassingsvermogen en nuttig handelen. Het benadrukt het evenwicht tussen details effectief aanpakken en elk onderdeel van een situatie willen beheersen.",
+      "segments": {
+        "1": "Kwartier 1: Snelle praktische actie helpt een idee om te zetten in een eerste poging. Even het resultaat bekijken verbetert je vaardigheid meer dan doorjagen.",
+        "2": "Kwartier 2: Geduldige herhaling ontwikkelt betrouwbaar vakmanschap. Geleidelijke vooruitgang waarderen voorkomt dat nuttig oefenen een eis tot onmiddellijke perfectie wordt.",
+        "3": "Kwartier 3: Flexibel denken vindt meerdere manieren om een taak aan te pakken. Een methode duidelijk uitleggen maakt praktische kennis makkelijker deelbaar.",
+        "4": "Kwartier 4: Aandachtige zorg stemt praktische hulp af op echte behoeften. Eerst vragen voordat je ingrijpt voorkomt dat behulpzaamheid ongewenste controle wordt."
+      }
+    },
+    "14": {
+      "name": "Het Juweel",
+      "meaning": "Het Juweel vertegenwoordigt eigen expressie en schoonheid vormgeven. Het vraagt hoe presentatie inhoud kan onthullen in plaats van die te vervangen.",
+      "segments": {
+        "1": "Kwartier 1: Een gedurfde eigen visie geeft creatief werk een herkenbare vorm. Zelfvertrouwen staat het sterkst als het eindresultaat ook een echt doel dient.",
+        "2": "Kwartier 2: Precisie ondersteunt de structuur onder een aantrekkelijk uiterlijk. Zorgvuldig herzien maakt van een veelbelovend ontwerp iets betrouwbaars.",
+        "3": "Kwartier 3: Gevoel voor verhoudingen brengt verschillende elementen in harmonie. Een andere zienswijze overwegen helpt schoonheid iets over te brengen in plaats van alleen indruk te maken.",
+        "4": "Kwartier 4: Emotionele diepte geeft een verzorgde vorm meer inhoud. Eerlijke expressie laat het uiterlijke ontwerp weerspiegelen wat vanbinnen belangrijk is."
+      }
+    },
+    "15": {
+      "name": "Het Koraal",
+      "meaning": "Het Koraal vertegenwoordigt vrijheid die groeit door passende aanpassing. Het verkent hoe onafhankelijkheid kan samengaan met samenwerking, stevige wortels en respect voor een onderling verbonden wereld.",
+      "segments": {
+        "1": "Kwartier 1: Een brede blik moedigt verkenning buiten vertrouwde grenzen aan. Een richtinggevend doel kiezen maakt vrijheid meer dan voortdurend bewegen.",
+        "2": "Kwartier 2: Een praktisch kader geeft onafhankelijkheid blijvende steun. Een paar verbintenissen nakomen maakt flexibiliteit nuttiger en betrouwbaarder.",
+        "3": "Kwartier 3: Gedeelde ideeën verbinden persoonlijke vrijheid met een ruimere gemeenschap. Luisteren naar individuele behoeften voorkomt dat een ideaal te abstract wordt.",
+        "4": "Kwartier 4: Gevoeligheid maakt aanpassing zorgvuldiger. Zachte maar duidelijke grenzen houden openheid gegrond in plaats van stuurloos."
+      }
+    },
+    "16": {
+      "name": "De Wever",
+      "meaning": "De Wever vertegenwoordigt het verbinden van inspanningen tot een samenhangend pad. Het vraagt hoe ambitie kan samenwerken met geduld en een gedeeld doel, in plaats van een voortdurende wedstrijd te worden.",
+      "segments": {
+        "1": "Kwartier 1: Besluitvaardig handelen geeft een gekozen doel vaart. Je motieven onderzoeken houdt vastberadenheid gericht op iets dat de moeite waard is.",
+        "2": "Kwartier 2: Gestage inzet geeft ambitie een praktische basis. Geleidelijke vooruitgang toelaten vermindert de druk om direct succes te bewijzen.",
+        "3": "Kwartier 3: Leren en communiceren helpen meerdere mogelijke paden te verbinden. Duidelijke prioriteiten voorkomen dat nuttige veelzijdigheid verdeelde aandacht wordt.",
+        "4": "Kwartier 4: Emotionele betrokkenheid geeft een doel persoonlijke betekenis. Veranderende behoeften respecteren voorkomt dat trouw starre gehechtheid aan een uitkomst wordt."
+      }
+    },
+    "17": {
+      "name": "De Hartzoeker",
+      "meaning": "De Hartzoeker vertegenwoordigt betekenisvolle banden die door trouw en begrip blijven bestaan. Het verkent hoe toewijding mensen kan samenbrengen zonder te eisen dat ze hetzelfde worden.",
+      "segments": {
+        "1": "Kwartier 1: Warm zelfvertrouwen helpt mensen zich welkom te voelen bij een gezamenlijke inspanning. Erkenning delen versterkt trouw meer dan bewondering opeisen.",
+        "2": "Kwartier 2: Praktische hulp geeft vriendschap een betrouwbare vorm. Kleine beloften steeds nakomen bouwt meer vertrouwen op dan grootse gebaren.",
+        "3": "Kwartier 3: Samenwerking groeit door eerlijkheid en ruimte voor verschillende perspectieven. Een direct gesprek helpt verbinding te behouden als belangen uiteenlopen.",
+        "4": "Kwartier 4: Diepe gevoelens versterken een betekenisvolle band. Vertrouwen wordt veerkrachtiger als toewijding ook ruimte laat voor persoonlijke grenzen."
+      }
+    },
+    "18": {
+      "name": "De Beschermer",
+      "meaning": "De Beschermer vertegenwoordigt volwassen invloed en de behoefte om te beschermen wat belangrijk is. Het verkent leiderschap dat aanspreekbaar en aandachtig blijft en de last wil delen.",
+      "segments": {
+        "1": "Kwartier 1: Een ruimere ethische blik helpt het gebruik van invloed te sturen. Wijze bescherming leert anderen ook om zelfstandiger te handelen.",
+        "2": "Kwartier 2: Een heldere structuur maakt verantwoordelijkheid makkelijker te dragen. Taken delen voorkomt dat bekwaamheid een plicht wordt om alles alleen te doen.",
+        "3": "Kwartier 3: Een onpartijdige blik kan onthullen wat een groep echt nodig heeft. Respectvolle samenwerking maakt gezag beter aanspreekbaar en minder geïsoleerd.",
+        "4": "Kwartier 4: Mededogen brengt emotioneel begrip in een beschermende rol. Je eigen grenzen erkennen maakt zorg onder druk vol te houden."
+      }
+    },
+    "19": {
+      "name": "De Wortel",
+      "meaning": "De Wortel vertegenwoordigt onder de oppervlakte kijken om een patroon te begrijpen. Het verkent hoe eerlijke vragen ruimte maken voor vernieuwing zonder elke ontdekking in afwijzing te veranderen.",
+      "segments": {
+        "1": "Kwartier 1: Direct onderzoek durft een wankele basis ter discussie te stellen. Even stilstaan voordat je iets afbreekt helpt moed het begrip te dienen.",
+        "2": "Kwartier 2: Praktische aandacht toetst wat na een grondige heroverweging bruikbaar blijft. Geduldig opnieuw opbouwen geeft inzicht een stabiele plek in het dagelijks leven.",
+        "3": "Kwartier 3: Vragen en gesprekken onthullen de aannames onder een verhaal. Nieuwsgierig blijven voorkomt dat een ontdekking een nieuwe vaste zekerheid wordt.",
+        "4": "Kwartier 4: Emotioneel bewustzijn laat zien waarom een oud patroon moeilijk los te laten is. Mededogen ondersteunt verandering zonder de behoefte aan verbondenheid te ontkennen."
+      }
+    },
+    "20": {
+      "name": "De Onoverwinnelijke",
+      "meaning": "De Onoverwinnelijke vertegenwoordigt volharding vanuit een sterke innerlijke overtuiging. Het vraagt hoe enthousiasme blijvende invloed kan worden door luisteren, verfijning en gegrond handelen.",
+      "segments": {
+        "1": "Kwartier 1: Creatief zelfvertrouwen maakt een sterk gekoesterd idee makkelijker uit te drukken. Bescheidenheid laat ruimte voor feedback die de uitwerking kan verbeteren.",
+        "2": "Kwartier 2: Zorgvuldige voorbereiding maakt van overtuiging praktische bekwaamheid. Details verfijnen maakt een enthousiast voorstel geloofwaardiger.",
+        "3": "Kwartier 3: Een gesprek helpt een persoonlijke overtuiging gemeenschappelijke grond te vinden. Eerlijke uitwisseling maakt overtuigingskracht duurzamer dan aandringen alleen.",
+        "4": "Kwartier 4: Emotionele intensiteit versterkt de inzet voor een doel. Eerlijke zelfreflectie helpt volharding flexibel te blijven als omstandigheden veranderen."
+      }
+    },
+    "21": {
+      "name": "De Top",
+      "meaning": "De Top vertegenwoordigt vooruitgang vanuit duidelijke principes en volharding. Het verkent de verantwoordelijkheid om een doel te bereiken en daarna consequent te blijven handelen.",
+      "segments": {
+        "1": "Kwartier 1: Duidelijke principes geven langdurige inzet een betekenisvolle richting. Integriteit groeit door keuzes die consequent blijven, ook zonder erkenning.",
+        "2": "Kwartier 2: Discipline ondersteunt het geduldig afronden van een veeleisende taak. Een vol te houden tempo maakt prestaties duurzamer dan voortdurende druk op jezelf.",
+        "3": "Kwartier 3: Een gedeeld ideaal verbindt persoonlijke prestaties met gezamenlijk voordeel. Luisteren naar verschillende behoeften helpt blijvend succes relevant te houden.",
+        "4": "Kwartier 4: Mededogen geeft vaste principes een menselijke uitwerking. Rekening houden met de context laat verantwoordelijkheid samengaan met vergeving en vernieuwing."
+      }
+    },
+    "22": {
+      "name": "De Luisteraar",
+      "meaning": "De Luisteraar vertegenwoordigt aandacht die echt leren mogelijk maakt. Het verkent het verschil tussen informatie verzamelen en begrijpen wat iemand probeert over te brengen.",
+      "segments": {
+        "1": "Kwartier 1: Actieve nieuwsgierigheid helpt luisteren om te zetten in een nuttige eerste stap. Controleren of je iets begrijpt voordat je reageert maakt initiatief beter onderbouwd.",
+        "2": "Kwartier 2: Geduldige aandacht laat een les door oefening bezinken. Herhaling is waardevol als ze begrip verdiept in plaats van vervangt.",
+        "3": "Kwartier 3: Vragen en overleg onthullen verbanden tussen verschillende stukjes informatie. Duidelijk delen maakt kennis toegankelijker voor anderen.",
+        "4": "Kwartier 4: Inlevingsvermogen maakt het makkelijker het gevoel achter een boodschap te horen. Grenzen respecteren helpt aandachtig luisteren ondersteunend te blijven."
+      }
+    },
+    "23": {
+      "name": "De Trommelaar",
+      "meaning": "De Trommelaar vertegenwoordigt het vinden van een productief ritme met anderen. Het verkent hoe ambitie en talent nuttiger worden als ze gezamenlijke vaart en wederzijds respect ondersteunen.",
+      "segments": {
+        "1": "Kwartier 1: Zelfverzekerde expressie kan een gezamenlijke activiteit het eerste duidelijke ritme geven. Vrijgevigheid laat individueel talent de hele groep versterken.",
+        "2": "Kwartier 2: Consequent oefenen maakt vaardigheden betrouwbaar in samenwerking. Aandacht voor kleine details ondersteunt een ritme waarop anderen kunnen vertrouwen.",
+        "3": "Kwartier 3: Evenwichtige samenwerking helpt verschillende talenten op elkaar af te stemmen. Eerlijke erkenning voorkomt dat gezamenlijke vaart strijd om aandacht wordt.",
+        "4": "Kwartier 4: Emotionele betrokkenheid geeft een gezamenlijke onderneming diepgang. Vertrouwen groeit als sterke ambities open en respectvol worden besproken."
+      }
+    },
+    "24": {
+      "name": "De Heler",
+      "meaning": "De Heler vertegenwoordigt afstand nemen om een probleem helderder te zien. Het verkent herstel door eerlijke observatie, passende steun en ruimte voor persoonlijke reflectie.",
+      "segments": {
+        "1": "Kwartier 1: Een breed onderzoek kijkt naar de betekenis achter een terugkerend probleem. Openstaan voor bewijs voorkomt dat een nuttige theorie een dogma wordt.",
+        "2": "Kwartier 2: Een vaste methode ondersteunt zorgvuldige observatie en geleidelijk herstel. Realistische grenzen maken werk in afzondering beter vol te houden.",
+        "3": "Kwartier 3: Onafhankelijke analyse kan patronen binnen een groter systeem herkennen. Menselijke behoeften in het oog houden maakt een objectieve aanpak behulpzamer.",
+        "4": "Kwartier 4: Mededogen helpt erkennen wat rust of herstel nodig heeft. Duidelijke grenzen voorkomen dat gevoeligheid alle moeilijkheden uit de omgeving opneemt."
+      }
+    },
+    "25": {
+      "name": "De Ontwaker",
+      "meaning": "De Ontwaker vertegenwoordigt het uitdagen van comfortabele aannames. Het verkent hoe bevlogen idealen doordacht handelen kunnen worden in plaats van een alles-of-niets-eis.",
+      "segments": {
+        "1": "Kwartier 1: Moed geeft een moeilijke vraag een duidelijke stem. Het effect van sterke woorden nagaan helpt overtuiging constructief handelen te worden.",
+        "2": "Kwartier 2: Gegronde waarden geven een intens ideaal iets praktisch om te dienen. Vaste gewoonten houden inspiratie verbonden met dagelijkse verantwoordelijkheden.",
+        "3": "Kwartier 3: Open onderzoek kan een starre of-of-overtuiging uitdagen. Luisteren naar meerdere perspectieven helpt enthousiasme ruimte te maken voor complexiteit.",
+        "4": "Kwartier 4: Emotionele zorg geeft een veeleisend ideaal een menselijkere vorm. Mededogen herinnert overtuiging eraan niet alleen principes, maar ook mensen te beschermen."
+      }
+    },
+    "26": {
+      "name": "De Diepte",
+      "meaning": "De Diepte vertegenwoordigt stille kracht en emotionele diepgang. Het verkent hoe stilte begrip kan ondersteunen zonder terugtrekking uit het dagelijks leven en contact te worden.",
+      "segments": {
+        "1": "Kwartier 1: Rustig zelfvertrouwen helpt innerlijk begrip een nuttige bijdrage te worden. Warmte maakt diepgang makkelijker deelbaar zonder aandacht te zoeken.",
+        "2": "Kwartier 2: Geduldig praktisch werk geeft reflectie een plek in het dagelijks leven. Zorg voor details maakt verantwoordelijkheid zachter en betrouwbaarder.",
+        "3": "Kwartier 3: Evenwichtige relaties laten moeilijke gevoelens ruimte krijgen in een gesprek. Respectvolle uitwisseling helpt stilte verbinding te ondersteunen in plaats van afstand.",
+        "4": "Kwartier 4: Diepe emotionele aandacht kan een patroon onthullen dat begrip nodig heeft. Vertrouwen en duidelijke grenzen maken kwetsbaarheid makkelijker te dragen."
+      }
+    },
+    "27": {
+      "name": "De Verzorger",
+      "meaning": "De Verzorger vertegenwoordigt begeleiding en zorg tijdens een overgang. Het verkent hoe je iets helpt afronden en tegelijk ruimte laat voor een nieuw begin.",
+      "segments": {
+        "1": "Kwartier 1: Een ruimere blik helpt een reis betekenisvol af te sluiten. Delen wat je hebt geleerd biedt begeleiding zonder het pad van een ander te bepalen.",
+        "2": "Kwartier 2: Praktische zorg maakt een overgang ordelijker en veiliger. Kleine verantwoordelijkheden afronden schept ruimte voor een nieuw begin.",
+        "3": "Kwartier 3: Een inclusieve blik verbindt individuele behoeften met een ruimer steunnetwerk. Respect voor verschillende paden houdt begeleiding vrijgevig.",
+        "4": "Kwartier 4: Mededogen brengt zachtheid bij afronding en loslaten. Duidelijke grenzen laten zorg doorgaan zonder een noodzakelijk vertrek tegen te houden."
+      }
+    }
+  }
+}

@@ -11,13 +11,19 @@ import { EntityManager, RequestContext } from '@mikro-orm/postgresql';
 import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
 import { getSqsJobMetadata } from '@common/sqs/decorators';
 import type { SqsJobMetadata } from '@common/sqs/decorators';
-import type { SqsLane, SqsLaneConfig } from '@common/sqs/interfaces';
+import type {
+  SqsJobHandler,
+  SqsLane,
+  SqsLaneConfig,
+} from '@common/sqs/interfaces';
 import {
   resolveBackoffSeconds,
   runWithTimeout,
   buildLockKey,
   advisoryLockKeys,
   JobLockBusyError,
+  JobTimeoutError,
+  SQS_VISIBILITY_MAX,
   sleep,
   LOOP_ERROR_BACKOFF_MS,
   HEARTBEAT_INTERVAL_SECONDS,
@@ -37,6 +43,17 @@ import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
 type MessageOutcome =
   | { action: 'delete'; receiptHandle: string }
   | { action: 'keep' };
+
+type PoisonReason =
+  | 'parse_error'
+  | 'invalid_envelope'
+  | 'invalid_type'
+  | 'unregistered_type'
+  | 'schema_validation_failed';
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 /**
  * Max messages pulled per poll. Capped at 10 (the SQS ReceiveMessage ceiling) so
@@ -90,6 +107,8 @@ export class SqsWorkerService implements OnModuleDestroy {
   private stopSignal = false;
   /** In-flight message promises — awaited on shutdown so we drain them. */
   private readonly inFlight = new Set<Promise<void>>();
+  /** Outstanding long poll, drained on shutdown before providers are torn down. */
+  private pendingReceive: Promise<Message[]> | null = null;
   /** Lanes ordered high → low, built once in start(). */
   private lanes: SqsLaneConfig[] = [];
 
@@ -112,13 +131,15 @@ export class SqsWorkerService implements OnModuleDestroy {
    */
   async onModuleDestroy(): Promise<void> {
     this.stopSignal = true;
-    if (this.inFlight.size === 0) return;
+    if (this.inFlight.size === 0 && !this.pendingReceive) return;
 
     this.logger.info(
       `Shutdown — draining ${this.inFlight.size} in-flight message(s)`,
     );
+    const draining: Promise<unknown>[] = [...this.inFlight];
+    if (this.pendingReceive) draining.push(this.pendingReceive);
     await Promise.race([
-      Promise.allSettled([...this.inFlight]),
+      Promise.allSettled(draining),
       sleep(SHUTDOWN_DRAIN_TIMEOUT_MS),
     ]);
   }
@@ -145,15 +166,18 @@ export class SqsWorkerService implements OnModuleDestroy {
    */
   private async runPriorityLoop(): Promise<void> {
     while (!this.stopSignal) {
+      let currentLane: SqsLaneConfig | undefined;
       try {
         for (let i = 0; i < this.lanes.length; i++) {
           if (this.stopSignal) break;
           const lane = this.lanes[i];
+          currentLane = lane;
           // Only the last lane long-polls (20s); the rest short-poll (1s) so a
           // busy higher lane is re-hit quickly. When all lanes are empty the
           // last lane's long-poll absorbs the idle wait instead of hot-looping.
           const wait = i === this.lanes.length - 1 ? 20 : 1;
-          const messages = await this.receive(lane, wait);
+          const messages = await this.receiveTracked(lane, wait);
+          if (this.stopSignal) break;
           if (messages.length > 0) {
             // Process the batch with bounded concurrency so one slow message
             // can't head-of-line-block the rest. After the batch settles,
@@ -167,10 +191,24 @@ export class SqsWorkerService implements OnModuleDestroy {
         // Self-heal: an unexpected throw (including a receive error) must not
         // kill the loop. Back off briefly and continue.
         this.logger.error(
-          `Priority loop error (recovering in ${LOOP_ERROR_BACKOFF_MS}ms): ${String(err)}`,
+          { err, lane: currentLane?.lane },
+          `Priority loop error; recovering in ${LOOP_ERROR_BACKOFF_MS}ms`,
         );
         await sleep(LOOP_ERROR_BACKOFF_MS);
       }
+    }
+  }
+
+  private async receiveTracked(
+    lane: SqsLaneConfig,
+    waitSeconds: number,
+  ): Promise<Message[]> {
+    const promise = this.receive(lane, waitSeconds);
+    this.pendingReceive = promise;
+    try {
+      return await promise;
+    } finally {
+      this.pendingReceive = null;
     }
   }
 
@@ -237,37 +275,68 @@ export class SqsWorkerService implements OnModuleDestroy {
    */
   async processOne(lane: SqsLaneConfig, msg: Message): Promise<MessageOutcome> {
     const queueUrl = await this.urlResolver.resolve(lane.queueName);
-    let body: { type: string; payload: Record<string, unknown> };
+    let body: unknown;
     try {
       body = JSON.parse(msg.Body ?? '{}');
     } catch {
-      // Poison pill: unparseable body — delete so it can't loop forever.
-      this.logger.warn(
-        `Unparseable message body on lane ${lane.lane} — deleting`,
+      return this.recordPoisonAndDelete(
+        lane,
+        queueUrl,
+        msg,
+        undefined,
+        'parse_error',
       );
-      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
-      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
     }
 
-    if (!body.type) {
-      this.logger.warn(
-        `Message on lane ${lane.lane} has no "type" field — deleting`,
+    if (!isPlainObject(body) || !isPlainObject(body.payload)) {
+      return this.recordPoisonAndDelete(
+        lane,
+        queueUrl,
+        msg,
+        isPlainObject(body) && typeof body.type === 'string'
+          ? body.type
+          : undefined,
+        'invalid_envelope',
       );
-      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
-      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
     }
 
-    const handler = this.registry.get(body.type);
+    const { type } = body;
+    if (typeof type !== 'string' || !type.trim()) {
+      return this.recordPoisonAndDelete(
+        lane,
+        queueUrl,
+        msg,
+        undefined,
+        'invalid_type',
+      );
+    }
+
+    const handler = this.registry.get(type);
     if (!handler) {
-      this.logger.warn(
-        `No handler registered for type="${body.type}" on lane ${lane.lane} — deleting`,
+      return this.recordPoisonAndDelete(
+        lane,
+        queueUrl,
+        msg,
+        type,
+        'unregistered_type',
       );
-      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
-      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
     }
 
     const meta = getSqsJobMetadata(handler.constructor);
-    const payload = body.payload ?? {};
+    let payload = body.payload;
+    if (meta?.payloadSchema) {
+      const result = meta.payloadSchema.safeParse(payload);
+      if (!result.success) {
+        return this.recordPoisonAndDelete(
+          lane,
+          queueUrl,
+          msg,
+          type,
+          'schema_validation_failed',
+        );
+      }
+      payload = result.data;
+    }
 
     try {
       // One RequestContext fork per message so handlers don't create their own;
@@ -284,8 +353,18 @@ export class SqsWorkerService implements OnModuleDestroy {
       // Lock busy = another worker has this unique job. Not a failure: retry
       // shortly without burning an attempt or recording it.
       if (err instanceof JobLockBusyError) {
-        this.logger.debug(`${body.type} ${msg.MessageId}: ${err.message}`);
-        await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, 10);
+        this.logger.debug(
+          { err, job_type: type, message_id: msg.MessageId },
+          'SQS job lock busy — retrying shortly',
+        );
+        await this.tryChangeVisibility(
+          queueUrl,
+          msg.ReceiptHandle!,
+          Math.min(
+            SQS_VISIBILITY_MAX,
+            Math.max(1, err.retryAfterSeconds ?? 10),
+          ),
+        );
         return { action: 'keep' };
       }
 
@@ -303,24 +382,72 @@ export class SqsWorkerService implements OnModuleDestroy {
         const delay = resolveBackoffSeconds(meta?.backoff ?? 30, receiveCount);
         await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, delay);
         this.logger.warn(
-          `[attempt ${receiveCount}/${tries}] ${body.type} message ${msg.MessageId} failed: ${errorMessage} — retry in ${delay}s`,
+          {
+            err,
+            job_type: type,
+            message_id: msg.MessageId,
+            receive_count: receiveCount,
+            tries,
+          },
+          `SQS job attempt ${receiveCount}/${tries} failed; retry in ${delay}s`,
         );
       } else {
         // Terminal: record once, then let SQS route to the DLQ. The (queueUrl,
         // messageId) unique constraint makes a duplicate delivery a no-op insert.
         this.logger.error(
-          `[terminal ${receiveCount}/${tries}] ${body.type} message ${msg.MessageId} failed: ${errorMessage}`,
+          {
+            err,
+            job_type: type,
+            message_id: msg.MessageId,
+            receive_count: receiveCount,
+            tries,
+          },
+          'SQS job failed terminally; recording to worker_failed_jobs and routing to DLQ',
         );
         await this.failedJobService?.record(
-          body.type,
+          type,
           queueUrl,
           msg.MessageId ?? '',
-          body.payload ?? {},
+          payload,
           errorMessage,
         );
       }
       return { action: 'keep' };
     }
+  }
+
+  private async recordPoisonAndDelete(
+    lane: SqsLaneConfig,
+    queueUrl: string,
+    msg: Message,
+    type: string | undefined,
+    reason: PoisonReason,
+  ): Promise<MessageOutcome> {
+    const details = {
+      lane: lane.lane,
+      type: type ?? 'unknown',
+      message_id: msg.MessageId ?? '',
+      reason,
+    };
+    try {
+      await this.failedJobService?.record(
+        details.type,
+        queueUrl,
+        details.message_id,
+        {},
+        reason,
+      );
+    } catch (err) {
+      this.logger.error(
+        { err, ...details },
+        'Failed to audit poison SQS message',
+      );
+      return { action: 'keep' };
+    }
+
+    this.logger.warn(details, 'Rejected poison SQS message');
+    await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
+    return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
   }
 
   /**
@@ -358,12 +485,19 @@ export class SqsWorkerService implements OnModuleDestroy {
    * Must be called inside a RequestContext fork — it uses the contextual EM.
    */
   private async runHandler(
-    handler: { handle(p: Record<string, unknown>): Promise<void> },
+    handler: SqsJobHandler,
     payload: Record<string, unknown>,
     meta?: SqsJobMetadata,
   ): Promise<void> {
     const timeout = meta?.timeout ?? 0;
-    const work = () => runWithTimeout(handler.handle(payload), timeout);
+    const work = () => {
+      const controller = new AbortController();
+      return runWithTimeout(
+        handler.handle(payload, { signal: controller.signal }),
+        timeout,
+        () => controller.abort(new JobTimeoutError(timeout)),
+      );
+    };
 
     if (!meta?.unique) {
       await work();
@@ -409,7 +543,8 @@ export class SqsWorkerService implements OnModuleDestroy {
     } catch (err) {
       // Non-fatal: the message just retries on the queue's default timeout.
       this.logger.warn(
-        `ChangeMessageVisibility failed (will use default timeout): ${String(err)}`,
+        { err },
+        'ChangeMessageVisibility failed (will use default timeout)',
       );
     }
   }
@@ -433,7 +568,8 @@ export class SqsWorkerService implements OnModuleDestroy {
       );
     } catch (err) {
       this.logger.warn(
-        `Delete failed (message may have been retried): ${String(err)}`,
+        { err },
+        'Delete failed (message may have been retried)',
       );
     }
   }

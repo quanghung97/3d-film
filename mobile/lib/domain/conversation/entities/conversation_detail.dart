@@ -1,4 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
 
 import 'conversation_message_page.dart';
 
@@ -10,13 +14,13 @@ abstract class ConversationSettings with _$ConversationSettings {
   /// Creates Conversation settings returned by the backend.
   const factory ConversationSettings({
     /// Server-owned astrology mode.
-    required String mode,
+    required AstrologyMode mode,
 
     /// Server-owned assistant persona identifier.
-    required String personaId,
+    required ConversationPersona personaId,
 
     /// Language selected for the first turn.
-    required String language,
+    required ConversationLanguage language,
 
     /// Optional first-turn latitude.
     double? currentLatitude,
@@ -51,5 +55,8 @@ abstract class ConversationDetail with _$ConversationDetail {
 
     /// Timestamp at which the user last viewed the Conversation.
     DateTime? lastReadAt,
+
+    /// The Home transit the conversation was started from, if any.
+    ConversationTransit? transit,
   }) = _ConversationDetail;
 }

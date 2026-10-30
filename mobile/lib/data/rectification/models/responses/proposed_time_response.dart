@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/time_window_response.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/data/rectification/models/responses/time_window_response.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
 
 part 'proposed_time_response.freezed.dart';
 part 'proposed_time_response.g.dart';
@@ -30,7 +30,8 @@ abstract class ProposedTimeResponse with _$ProposedTimeResponse {
     /// Winning ascendant sign name under `ascSign`.
     required String ascSign,
 
-    /// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`.
+    /// Coarse confidence bucket under `confidenceTier`, e.g. `"Very High"`;
+    /// unknown values fail fast because they drive the displayed score fallback.
     required RectificationConfidenceTier confidenceTier,
 
     /// Short narrative explanation under `rationale`.
@@ -60,7 +61,8 @@ abstract class ProposedTimeResponse with _$ProposedTimeResponse {
     String? ascendantLunarMansion,
 
     /// Deepest ascendant-resolution tier reached under
-    /// `ascendantResolutionPhase`.
+    /// `ascendantResolutionPhase`; null/absence is safe for older responses,
+    /// while an unknown non-null phase fails fast.
     RectificationAscendantResolutionPhase? ascendantResolutionPhase,
   }) = _ProposedTimeResponse;
 

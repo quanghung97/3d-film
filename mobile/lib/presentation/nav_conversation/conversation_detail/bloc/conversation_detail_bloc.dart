@@ -4,27 +4,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/pending_conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/identifiers/client_message_id_generator.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/pending_conversation_message.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 part 'conversation_detail_bloc.freezed.dart';
 part 'conversation_detail_event.dart';
@@ -41,11 +46,14 @@ class ConversationDetailBloc
     this._locationManager,
     this._languageManager,
     this._clientMessageIdGenerator,
+    this._eventTracking,
     @factoryParam this._ownerUserId, [
     @factoryParam this._authBloc,
   ]) : super(const ConversationDetailState()) {
+    _cacheSessionRevision = _authBloc?.cacheSessionRevision;
     on<ConversationDetailStarted>(_onStarted);
     on<ConversationDetailDraftStarted>(_onDraftStarted);
+    on<ConversationDetailQuoteDismissed>(_onQuoteDismissed);
     on<ConversationDetailReconcileRequested>(_onReconcileRequested);
     on<ConversationDetailOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ConversationDetailMessageSubmitted>(_onMessageSubmitted);
@@ -58,9 +66,6 @@ class ConversationDetailBloc
     on<ConversationDetailAppLifecycleChanged>(_onLifecycleChanged);
     on<ConversationDetailLocationPermissionRequested>(
       _onLocationPermissionRequested,
-    );
-    on<ConversationDetailLocationSettingsPromptDismissed>(
-      _onLocationSettingsPromptDismissed,
     );
     on<ConversationDetailLocationSettingsOpened>(_onLocationSettingsOpened);
   }
@@ -76,13 +81,26 @@ class ConversationDetailBloc
   final IClientMessageIdGenerator _clientMessageIdGenerator;
   final String _ownerUserId;
   final AuthBloc? _authBloc;
+  int? _cacheSessionRevision;
+  bool get _ownsSession =>
+      _authBloc == null ||
+      (!_authBloc.isEndingSession &&
+          _authBloc.state.user?.id == _ownerUserId &&
+          _cacheSessionRevision == _authBloc.cacheSessionRevision);
+  final EventTrackingManager _eventTracking;
+  bool _reportedAskQuotaExhausted = false;
 
   StreamSubscription<ConversationStreamEvent>? _streamSubscription;
   Timer? _reconnectTimer;
   Timer? _cacheWriteTimer;
   String? _conversationId;
+  AstrologyMode? _draftMode;
   String? _retryableMessage;
   String? _retryableClientMessageId;
+
+  /// The quote the retryable message was first sent with, so a retry
+  /// resends the same question under the same client id.
+  String? _retryableQuote;
 
   /// When a send returns 409, the command may already have been accepted.
   /// Keep the optimistic row visible until an authoritative snapshot succeeds.
@@ -91,9 +109,12 @@ class ConversationDetailBloc
   var _streamVersion = 0;
   var _reconnectAttempt = 0;
 
-  /// Guards the one permission prompt this route is allowed to trigger, so a
-  /// rebuild or a returning route never re-asks within the same session.
+  /// Rebuilds reuse the permission result; explicit retry or Settings return
+  /// may request a fresh decision.
   var _locationPermissionAsked = false;
+  Future<LocationPermissionState>? _permissionRequest;
+  var _checkingSendPermission = false;
+  var _returningFromLocationSettings = false;
   var _isBackground = false;
   final _terminalStreamAssistantId = <String>{};
 
@@ -115,7 +136,22 @@ class ConversationDetailBloc
     Emitter<ConversationDetailState> emit,
   ) {
     // No Conversation exists yet: the first submit creates it in place.
-    emit(state.copyWith(isDraft: true, status: AppBlocStatus.success));
+    _draftMode = event.mode;
+    emit(
+      state.copyWith(
+        isDraft: true,
+        status: AppBlocStatus.success,
+        transit: event.transit,
+        draftQuote: event.quote,
+      ),
+    );
+  }
+
+  void _onQuoteDismissed(
+    ConversationDetailQuoteDismissed event,
+    Emitter<ConversationDetailState> emit,
+  ) {
+    emit(state.copyWith(draftQuote: null));
   }
 
   Future<void> _onStarted(
@@ -128,6 +164,7 @@ class ConversationDetailBloc
     _reconnectAttempt = 0;
     _retryableMessage = null;
     _retryableClientMessageId = null;
+    _retryableQuote = null;
     _clearPendingAfterSnapshotClientMessageId = null;
     await _loadRoute(
       emit,
@@ -168,15 +205,31 @@ class ConversationDetailBloc
     final routeSeed = acceptedSeed?.conversationId == conversationId
         ? acceptedSeed
         : null;
-    final cachedEntry = await _readCache(conversationId);
+    final currentDetail = state.conversation?.id == conversationId
+        ? state.conversation
+        : null;
+    final cachedEntry = currentDetail == null
+        ? await _readCache(conversationId)
+        : null;
     if (emit.isDone || requestVersion != _requestVersion) return;
 
     final cachedDetail = cachedEntry == null
         ? null
         : _detailFromCache(cachedEntry);
     final cachedSeed =
-        routeSeed ?? (cachedDetail == null ? cachedEntry?.acceptedSeed : null);
-    if (cachedDetail != null) {
+        routeSeed ??
+        state.acceptedSeed ??
+        (cachedDetail == null ? cachedEntry?.acceptedSeed : null);
+    if (currentDetail != null) {
+      emit(
+        state.copyWith(
+          isRefreshing: true,
+          pageError: null,
+          nonBlockingError: null,
+          acceptedSeed: cachedSeed,
+        ),
+      );
+    } else if (cachedDetail != null) {
       final cachedState = _stateFromSnapshot(
         cachedDetail,
         source: ConversationSnapshotSource.cache,
@@ -222,7 +275,7 @@ class ConversationDetailBloc
     final outcome = await _loadNetworkSnapshot(
       emit,
       requestVersion: requestVersion,
-      retainCacheOnFailure: cachedDetail != null,
+      retainCacheOnFailure: currentDetail != null || cachedDetail != null,
     );
     if (outcome == _SnapshotOutcome.offlineWithActiveGeneration) {
       _scheduleReconnect();
@@ -275,14 +328,13 @@ class ConversationDetailBloc
         _clearPendingAfterSnapshotClientMessageId = null;
       }
       unawaited(_writeCache());
-      unawaited(_markRead(conversationId));
       await _subscribeToActive(emit);
       return _SnapshotOutcome.success;
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) {
         return _SnapshotOutcome.aborted;
       }
-      final apiError = _asApiException(error, stackTrace);
+      final failure = _asFailure(error);
       if (retainCacheOnFailure && state.conversation != null) {
         final hasActiveGeneration = state.hasActiveGeneration;
         emit(
@@ -293,7 +345,7 @@ class ConversationDetailBloc
                 ? ConversationConnectionState.offline
                 : ConversationConnectionState.idle,
             pageError: null,
-            nonBlockingError: apiError,
+            nonBlockingError: failure,
           ),
         );
         return hasActiveGeneration
@@ -305,7 +357,7 @@ class ConversationDetailBloc
           status: AppBlocStatus.failure,
           isRefreshing: false,
           connectionState: ConversationConnectionState.offline,
-          pageError: apiError,
+          pageError: failure,
           nonBlockingError: null,
         ),
       );
@@ -322,6 +374,7 @@ class ConversationDetailBloc
     if (conversationId == null ||
         cursor == null ||
         !state.hasOlderMessages ||
+        state.isRefreshing ||
         state.isLoadingOlder) {
       return;
     }
@@ -349,12 +402,12 @@ class ConversationDetailBloc
         ),
       );
       unawaited(_writeCache());
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
           isLoadingOlder: false,
-          olderPageError: _asApiException(error, stackTrace),
+          olderPageError: _asFailure(error),
         ),
       );
     }
@@ -367,12 +420,42 @@ class ConversationDetailBloc
     final conversationId = _conversationId;
     final message = event.message.trim();
 
-    if (message.isEmpty || !state.canSubmit) return;
+    if (message.isEmpty ||
+        !state.canSubmit ||
+        state.isRefreshing ||
+        _checkingSendPermission ||
+        !_ownsSession) {
+      return;
+    }
     // A draft route has no Conversation yet: the first submit creates one.
     if (conversationId == null && !state.isDraft) return;
 
+    _checkingSendPermission = true;
+    final requestVersion = _requestVersion;
+    LocationPermissionState permission;
+    try {
+      permission = await _resolveLocationPermission(emit);
+    } finally {
+      _checkingSendPermission = false;
+    }
+    if (emit.isDone ||
+        !permission.isGranted ||
+        !_ownsSession ||
+        _isBackground ||
+        requestVersion != _requestVersion ||
+        conversationId != _conversationId ||
+        !state.canSubmit ||
+        state.isRefreshing) {
+      return;
+    }
+
+    // Only the question that creates the conversation quotes a passage.
+    final quote = conversationId == null ? state.draftQuote : null;
+
     final canReuse =
-        _retryableMessage == message && _retryableClientMessageId != null;
+        _retryableMessage == message &&
+        _retryableQuote == quote &&
+        _retryableClientMessageId != null;
 
     final clientMessageId = canReuse
         ? _retryableClientMessageId!
@@ -384,11 +467,13 @@ class ConversationDetailBloc
 
     _retryableMessage = message;
     _retryableClientMessageId = clientMessageId;
+    _retryableQuote = quote;
 
     final pendingUserMessage = PendingConversationMessage(
       clientMessageId: clientMessageId,
       content: message,
       createdAt: DateTime.now(),
+      quote: quote,
     );
 
     // Optimistic UI:
@@ -414,11 +499,15 @@ class ConversationDetailBloc
                 clientMessageId: clientMessageId,
                 message: message,
                 language: _languageManager.languageCode,
+                mode:
+                    _draftMode ?? user?.astrologyMode ?? AstrologyMode.western,
                 readingVoice:
                     user?.readingVoice ?? ReadingVoiceEnum.beginnerFriendly,
                 readingLength: user?.readingLength ?? ReadingDepthEnum.brief,
                 currentLatitude: coordinate?.latitude,
                 currentLongitude: coordinate?.longitude,
+                transit: state.transit,
+                quote: quote,
               ),
             )
           : await _repository.sendMessage(
@@ -429,16 +518,20 @@ class ConversationDetailBloc
               ),
             );
 
+      unawaited(_eventTracking.reportQuestionSubmitted(length: message.length));
+
       if (emit.isDone || conversationId != _conversationId) return;
 
       _retryableMessage = null;
       _retryableClientMessageId = null;
+      _retryableQuote = null;
       _clearPendingAfterSnapshotClientMessageId = null;
 
       final seed = ConversationAcceptedSeed.fromResult(
         result: result,
         clientMessageId: clientMessageId,
         userMessage: message,
+        userQuote: quote,
       );
 
       // The accepted draft continues on this same route: adopt the server id
@@ -460,21 +553,23 @@ class ConversationDetailBloc
           nonBlockingError: null,
           pendingUserMessage: null,
           acceptedSeed: seed,
+          draftQuote: null,
         ),
       );
 
       unawaited(_persistSeed(seed));
 
       add(ConversationDetailEvent.reconcileRequested(acceptedSeed: seed));
-    } on Object catch (error, stackTrace) {
+    } on Object catch (error) {
       if (emit.isDone || conversationId != _conversationId) return;
 
-      final apiError = _asApiException(error, stackTrace);
+      final failure = _asFailure(error);
+      _reportQuestionRejected(failure);
 
       // Keep pendingUserMessage on screen.
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: failure));
 
-      if (apiError.isConflict) {
+      if (failure.isConflict) {
         // A 409 can mean this clientMessageId was already accepted.
         // Do not remove the optimistic row until GET reconciliation succeeds.
         _clearPendingAfterSnapshotClientMessageId = clientMessageId;
@@ -507,20 +602,35 @@ class ConversationDetailBloc
     emit(state.copyWith(isSubmitting: true, nonBlockingError: null));
 
     try {
-      await _repository.retryGeneration(conversationId, event.userMessageId);
+      final result = await _repository.retryGeneration(
+        conversationId,
+        event.userMessageId,
+      );
       if (emit.isDone || conversationId != _conversationId) return;
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: null));
-      // No accepted seed: the revived assistant row leaves FAILED, so the
-      // authoritative snapshot carries it again and the normal reconcile path
-      // owns both rendering and SSE resubscription.
-      add(const ConversationDetailEvent.reconcileRequested());
-    } on Object catch (error, stackTrace) {
+      final question = state.conversation?.messages.messages
+          .where((message) => message.id == event.userMessageId)
+          .firstOrNull;
+      final seed = ConversationAcceptedSeed.fromResult(
+        result: result,
+        clientMessageId: question?.clientMessageId ?? event.userMessageId,
+        userMessage: question?.content ?? '',
+        userQuote: question?.quote,
+      );
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          nonBlockingError: null,
+          acceptedSeed: seed,
+        ),
+      );
+      add(ConversationDetailEvent.reconcileRequested(acceptedSeed: seed));
+    } on Object catch (error) {
       if (emit.isDone || conversationId != _conversationId) return;
-      final apiError = _asApiException(error, stackTrace);
-      emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
+      final failure = _asFailure(error);
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: failure));
       // A conflict means the server no longer considers this turn failed, so
       // the authoritative snapshot already has the answer this retry wanted.
-      if (apiError.isConflict) {
+      if (failure.isConflict) {
         add(const ConversationDetailEvent.reconcileRequested());
       }
     }
@@ -621,6 +731,20 @@ class ConversationDetailBloc
     if (_loggedStreamKinds.add(kind)) appTalker.debug('[SSE] $kind');
   }
 
+  void _reportQuestionRejected(AppFailure failure) {
+    if (failure.category == AppFailureCategory.validation) {
+      unawaited(_eventTracking.reportQuestionRejected(failure));
+      return;
+    }
+    if (!failure.isQuotaExceeded) return;
+
+    final paymentState = _authBloc?.state.paymentState;
+    if (paymentState == null) return;
+    if (_reportedAskQuotaExhausted) return;
+    _reportedAskQuotaExhausted = true;
+    unawaited(_eventTracking.reportAskQuotaExhausted(paymentState));
+  }
+
   Future<void> _onStreamFailed(
     ConversationDetailStreamFailed event,
     Emitter<ConversationDetailState> emit,
@@ -631,7 +755,7 @@ class ConversationDetailBloc
     emit(
       state.copyWith(
         connectionState: ConversationConnectionState.reconnecting,
-        nonBlockingError: _asApiException(event.error),
+        nonBlockingError: _asFailure(event.error),
       ),
     );
     _scheduleReconnect();
@@ -688,6 +812,15 @@ class ConversationDetailBloc
         return;
       case AppLifecycleState.resumed:
         _isBackground = false;
+        if (_returningFromLocationSettings ||
+            state.locationPermission?.isGranted == true) {
+          _returningFromLocationSettings = false;
+          add(
+            const ConversationDetailEvent.locationPermissionRequested(
+              retry: true,
+            ),
+          );
+        }
         if (_conversationId != null) {
           add(const ConversationDetailEvent.reconcileRequested());
         }
@@ -779,7 +912,7 @@ class ConversationDetailBloc
 
   Future<void> _writeCache() async {
     final conversationId = _conversationId;
-    if (_ownerUserId.isEmpty || conversationId == null) return;
+    if (!_ownsSession || _ownerUserId.isEmpty || conversationId == null) return;
     final detail = state.conversation;
     final seed = state.acceptedSeed;
     if (detail == null && seed == null) return;
@@ -816,24 +949,44 @@ class ConversationDetailBloc
     ConversationDetailLocationPermissionRequested event,
     Emitter<ConversationDetailState> emit,
   ) async {
-    if (_locationPermissionAsked) return;
-    _locationPermissionAsked = true;
-
-    LocationPermissionState permission;
-    try {
-      permission = await _locationManager.ensureLocationPermission();
-    } on Object {
-      // A permission failure must never take down the transcript.
-      return;
+    if (event.retry && _permissionRequest == null) {
+      _locationPermissionAsked = false;
     }
-    if (emit.isDone || !permission.requiresSettingsRedirect) return;
-    emit(state.copyWith(showLocationSettingsPrompt: true));
+    await _resolveLocationPermission(emit);
   }
 
-  void _onLocationSettingsPromptDismissed(
-    ConversationDetailLocationSettingsPromptDismissed event,
+  Future<LocationPermissionState> _resolveLocationPermission(
     Emitter<ConversationDetailState> emit,
-  ) => emit(state.copyWith(showLocationSettingsPrompt: false));
+  ) async {
+    if (_permissionRequest == null && _locationPermissionAsked) {
+      return state.locationPermission ??
+          LocationPermissionState.unableToDetermine;
+    }
+    var request = _permissionRequest;
+    if (request == null) {
+      _locationPermissionAsked = true;
+      emit(state.copyWith(isRequestingLocation: true));
+      request = () async {
+        try {
+          return await _locationManager.ensureLocationPermission();
+        } on Object {
+          return LocationPermissionState.unableToDetermine;
+        }
+      }();
+      _permissionRequest = request;
+    }
+    final permission = await request;
+    if (identical(_permissionRequest, request)) _permissionRequest = null;
+    if (!emit.isDone && _ownsSession) {
+      emit(
+        state.copyWith(
+          locationPermission: permission,
+          isRequestingLocation: false,
+        ),
+      );
+    }
+    return permission;
+  }
 
   Future<void> _onLocationSettingsOpened(
     ConversationDetailLocationSettingsOpened event,
@@ -842,6 +995,7 @@ class ConversationDetailBloc
     // Leaving for settings must re-arm the check, so returning with access
     // granted is picked up instead of staying stale for the whole session.
     _locationPermissionAsked = false;
+    _returningFromLocationSettings = true;
     await _locationManager.openLocationSettings();
   }
 
@@ -858,7 +1012,7 @@ class ConversationDetailBloc
   }
 
   Future<void> _persistSeed(ConversationAcceptedSeed seed) async {
-    if (_ownerUserId.isEmpty) return;
+    if (!_ownsSession || _ownerUserId.isEmpty) return;
     try {
       await _cache.upsertAcceptedSeed(
         ownerUserId: _ownerUserId,
@@ -882,11 +1036,40 @@ class ConversationDetailBloc
     }
   }
 
-  Future<void> _markRead(String conversationId) async {
+  final _readAssistantIds = <String>{};
+  final _readingAssistantIds = <String>{};
+
+  /// Called only after this result rendered in the foreground current route.
+  Future<bool> acknowledgeRendered(
+    String conversationId,
+    String assistantId,
+  ) async {
+    if (!_ownsSession || isClosed || state.conversationId != conversationId) {
+      return false;
+    }
+    final message = state.conversation?.messages.messages
+        .where((item) => item.id == assistantId)
+        .firstOrNull;
+    if (message == null ||
+        message.role != ConversationMessageRole.assistant ||
+        message.status != ConversationMessageStatus.completed ||
+        !message.isComplete) {
+      return false;
+    }
+    if (_readAssistantIds.contains(assistantId)) return true;
+    if (!_readingAssistantIds.add(assistantId)) return false;
     try {
-      await _repository.markConversationRead(conversationId);
+      await _repository.markConversationRead(conversationId, assistantId);
+      if (!_ownsSession || isClosed || state.conversationId != conversationId) {
+        return false;
+      }
+      _readAssistantIds.add(assistantId);
+      await _writeCache();
+      return true;
     } on Object {
-      // Read acknowledgement is best effort and never delays rendering.
+      return false;
+    } finally {
+      _readingAssistantIds.remove(assistantId);
     }
   }
 
@@ -988,7 +1171,10 @@ class ConversationDetailBloc
       latestGenerationStatus: latest == null
           ? ConversationGenerationStatus.completed
           : _generationStatus(latest.status),
-      hasUnreadReply: false,
+      hasUnreadReply:
+          latest?.role == ConversationMessageRole.assistant &&
+          latest?.status == ConversationMessageStatus.completed &&
+          !_readAssistantIds.contains(latest?.id),
       lastMessageAt: detail.lastMessageAt,
       createdAt: detail.createdAt,
     );
@@ -1022,8 +1208,13 @@ class ConversationDetailBloc
     return first.id.compareTo(second.id);
   }
 
-  ApiException _asApiException(Object error, [StackTrace? stackTrace]) =>
-      error is ApiException ? error : ApiException.error(error, stackTrace);
+  /// The typed failure for something raised inside a handler.
+  ///
+  /// A repository call has already been classified at the data boundary, so
+  /// that verdict is kept. Anything else raised locally has no business
+  /// reason to report.
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 }
 
 /// Result of one snapshot fetch, used by handlers to decide on a retry.

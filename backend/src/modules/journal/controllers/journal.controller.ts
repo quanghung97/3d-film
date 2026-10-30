@@ -87,7 +87,10 @@ export class JournalController {
   @ApiOperation({ summary: 'Read the current journal PIN gate status' })
   @ApiResponse({ status: 200, type: JournalPinStatusDto })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  getPinStatus(@CurrentUserId() userId: string, @Req() req: Request): Promise<JournalPinStatusDto> {
+  getPinStatus(
+    @CurrentUserId() userId: string,
+    @Req() req: Request,
+  ): Promise<JournalPinStatusDto> {
     return this.journalService.getPinStatus(userId, this.sid(req));
   }
 
@@ -114,14 +117,24 @@ export class JournalController {
   @Post('lock')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Re-lock only the current journal lease' })
-  lock(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+  lock(
+    @CurrentUserId() userId: string,
+    @Req() req: Request,
+    @Body() dto: JournalLeaseDto,
+  ) {
     return this.journalService.lock(userId, this.sid(req), dto.leaseId);
   }
 
   @Post('keepalive')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Extend the current journal lease by 60 idle minutes' })
-  keepalive(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+  @ApiOperation({
+    summary: 'Extend the current journal lease by 60 idle minutes',
+  })
+  keepalive(
+    @CurrentUserId() userId: string,
+    @Req() req: Request,
+    @Body() dto: JournalLeaseDto,
+  ) {
     return this.journalService.keepalive(userId, this.sid(req), dto.leaseId);
   }
 
@@ -181,7 +194,12 @@ export class JournalController {
     @Req() req: Request,
     @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.getEntries(userId, query, this.sid(req), leaseId);
+    return this.journalService.getEntries(
+      userId,
+      query,
+      this.sid(req),
+      leaseId,
+    );
   }
 
   @Get('calendar')
@@ -195,7 +213,12 @@ export class JournalController {
     @Req() req: Request,
     @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.getCalendarMonth(userId, query, this.sid(req), leaseId);
+    return this.journalService.getCalendarMonth(
+      userId,
+      query,
+      this.sid(req),
+      leaseId,
+    );
   }
 
   @Post('entries')
@@ -227,7 +250,13 @@ export class JournalController {
     @Req() req: Request,
     @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.updateEntry(userId, id, dto, this.sid(req), leaseId);
+    return this.journalService.updateEntry(
+      userId,
+      id,
+      dto,
+      this.sid(req),
+      leaseId,
+    );
   }
 
   @Delete('entries/:id')

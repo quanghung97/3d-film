@@ -1,23 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
-import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
-import 'package:lifelight/data/onboarding/repositories/onboarding_repository_impl.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/auth/auth_session_coordinator.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/auth/models/responses/auth_user_response.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/onboarding/apis/onboarding_api.dart';
+import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/data/onboarding/repositories/onboarding_repository_impl.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
 
 void main() {
   test(
     'maps an intermediate checkpoint envelope to a canonical user',
     () async {
       final api = _RecordingOnboardingApi();
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       final result = await repository.submit(
         _submission(OnboardingCheckpoint.profile),
@@ -27,18 +33,42 @@ void main() {
         'checkpoint': 'profile',
         'name': 'Linh',
         'gender': 'female',
-        'sexual_orientation': 'bisexual',
       });
       expect(
-        result.when(intermediate: (user) => user.id, finalSession: (_) => null),
+        result.when(
+          intermediate: (user) => user.id,
+          finalSession: (_, _) => null,
+        ),
         'user-1',
       );
     },
   );
 
+  test('keeps intermediate success when its cache update fails', () async {
+    final api = _RecordingOnboardingApi();
+    final store = _MemorySecureStore()
+      ..writeError = StateError('secure storage');
+    final repository = OnboardingRepositoryImpl(
+      api,
+      AuthSessionCoordinator(LocalAuthSessionStore(store)),
+    );
+
+    final result = await repository.submit(
+      _submission(OnboardingCheckpoint.profile),
+    );
+
+    expect(
+      result.when(
+        intermediate: (user) => user.id,
+        finalSession: (_, _) => null,
+      ),
+      'user-1',
+    );
+  });
+
   test('maps consent to the raw final auth session response', () async {
     final api = _RecordingOnboardingApi();
-    final repository = OnboardingRepositoryImpl(api);
+    final repository = _repository(api);
 
     final result = await repository.submit(
       _submission(OnboardingCheckpoint.consent),
@@ -46,30 +76,93 @@ void main() {
 
     expect(api.consentRequest?.toJson(), {
       'checkpoint': 'consent',
+      'name': 'Linh',
+      'gender': 'female',
+      'birth_date': '1996-07-17',
+      'birth_city': 'Hanoi',
+      'timezone': 'Asia/Ho_Chi_Minh',
+      'birth_latitude': 21.0285,
+      'birth_longitude': 105.8542,
+      'birth_time_knowledge': 'known',
+      'birth_time': '16:00:00',
+      'selected_interest': 'career',
+      'reading_voice': 'beginner_friendly',
+      'reading_length': 'brief',
       'tos_accepted': true,
       'finance_disclaimer_shown': true,
     });
+    expect(api.consentRequest?.toJson(), isNot(contains('sexual_orientation')));
     expect(
       result.when(
         intermediate: (_) => null,
-        finalSession: (session) => session.accessToken,
+        finalSession: (user, _) => user.id,
       ),
-      'final-access-token',
+      'user-1',
     );
   });
 
-  test('keeps API failures as ApiException', () async {
+  test('preserves consent signatures in the final result', () async {
+    final api = _RecordingOnboardingApi()
+      ..consentSignatures = [
+        {
+          'id': 'sig-1',
+          'kind': 'sun',
+          'evidence': {},
+          'insight': '## Title\n- long',
+          'question': 'Why?',
+        },
+      ];
+    final repository = _repository(api);
+
+    final result = await repository.submit(
+      _submission(OnboardingCheckpoint.consent),
+    );
+
+    expect(
+      result.when(
+        intermediate: (_) => null,
+        finalSession: (_, signatures) => signatures,
+      ),
+      const [
+        OnboardingSignature(
+          id: 'sig-1',
+          insight: '## Title\n- long',
+          question: 'Why?',
+        ),
+      ],
+    );
+  });
+
+  test('contains API failures as a typed AppFailure', () async {
     final api = _RecordingOnboardingApi()..error = StateError('offline');
-    final repository = OnboardingRepositoryImpl(api);
+    final repository = _repository(api);
 
     await expectLater(
       repository.submit(_submission(OnboardingCheckpoint.birthDate)),
-      throwsA(isA<ApiException>()),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
     );
   });
 
   test(
-    'translates an unsuccessful intermediate envelope to ApiException',
+    'does not return final consent success when persistence fails',
+    () async {
+      final api = _RecordingOnboardingApi();
+      final store = _MemorySecureStore()
+        ..writeError = StateError('secure storage');
+      final repository = OnboardingRepositoryImpl(
+        api,
+        AuthSessionCoordinator(LocalAuthSessionStore(store)),
+      );
+
+      await expectLater(
+        repository.submit(_submission(OnboardingCheckpoint.consent)),
+        throwsA(isA<AppFailure>()),
+      );
+    },
+  );
+
+  test(
+    'translates an unsuccessful intermediate envelope to a typed failure',
     () async {
       final api = _RecordingOnboardingApi()
         ..intermediateResponse = const ApiResponse(
@@ -77,18 +170,18 @@ void main() {
           message: 'The checkpoint is invalid',
           error: ApiError(code: 'VAL-001'),
         );
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
         throwsA(
-          isA<ApiException>()
-              .having((error) => error.code, 'code', 'VAL-001')
-              .having(
-                (error) => error.message,
-                'message',
-                'The checkpoint is invalid',
-              ),
+          // The backend's own sentence does not survive the boundary; the
+          // reason does, and presentation localizes from that.
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.validationFailed,
+          ),
         ),
       );
     },
@@ -102,15 +195,15 @@ void main() {
           success: true,
           message: 'Onboarding checkpoint saved',
         );
-      final repository = OnboardingRepositoryImpl(api);
+      final repository = _repository(api);
 
       await expectLater(
         repository.submit(_submission(OnboardingCheckpoint.birthDate)),
         throwsA(
-          isA<ApiException>().having(
-            (error) => error.message,
-            'message',
-            'The server response is missing its data payload.',
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.unknown,
           ),
         ),
       );
@@ -118,12 +211,17 @@ void main() {
   );
 }
 
+OnboardingRepositoryImpl _repository(OnboardingApi api) =>
+    OnboardingRepositoryImpl(
+      api,
+      AuthSessionCoordinator(LocalAuthSessionStore(_MemorySecureStore())),
+    );
+
 OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
   return OnboardingCheckpointSubmission(
     checkpoint: checkpoint,
     name: 'Linh',
     gender: Gender.female,
-    sexualOrientation: SexualOrientation.bisexual,
     birthDate: DateTime(1996, 7, 17),
     birthCity: 'Hanoi',
     timezone: 'Asia/Ho_Chi_Minh',
@@ -140,10 +238,14 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
 }
 
 final class _RecordingOnboardingApi implements OnboardingApi {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   OnboardingCheckpointRequest? intermediateRequest;
   OnboardingCheckpointRequest? consentRequest;
   ApiResponse<AuthUserResponse>? intermediateResponse;
   Object? error;
+  List<Map<String, dynamic>>? consentSignatures;
 
   @override
   Future<ApiResponse<AuthUserResponse>> submitIntermediate(
@@ -175,6 +277,7 @@ final class _RecordingOnboardingApi implements OnboardingApi {
         'expires_in': 3600,
         'user': _userJson(),
         'entitlement': _entitlementJson(),
+        if (consentSignatures != null) 'signatures': consentSignatures,
       }),
     );
   }
@@ -190,7 +293,6 @@ Map<String, dynamic> _userJson() => {
   'avatar_url': null,
   'access_mode': null,
   'gender': 'female',
-  'sexual_orientation': 'bisexual',
   'is_pro': false,
   'consent_accepted': false,
 };
@@ -201,3 +303,21 @@ Map<String, dynamic> _entitlementJson() => {
   'preferred_interpretation_length': 'brief',
   'aha_consumed': false,
 };
+
+final class _MemorySecureStore implements SecureStore {
+  final values = <String, String>{};
+  Object? writeError;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    final error = writeError;
+    if (error != null) throw error;
+    values[key] = value;
+  }
+}

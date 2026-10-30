@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
-import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/component_audit/component_audit_screen.dart';
+import 'package:astara/presentation/component_audit/keys/component_audit_key.dart';
+import '../../support/test_auth_bloc.dart';
 
 /// Every component the gallery is expected to catalogue. Kept here so adding a
 /// shared widget without listing it in the gallery fails a test rather than
@@ -27,8 +32,11 @@ const _expectedEntries = <String>[
   'appParchmentSheet',
   'appSegmentedProgress',
   'appMessageBubble',
-  'appStreamingMarkdown',
+  'appStreamingMarkdownV2',
+  'conversationMessageStates',
   'appToast',
+  'homeTransitOverview',
+  'notificationCard',
   'synastryReadingKootaRow',
   'synastryReadingKootaPanel',
   'synastryReadingDividerOrnament',
@@ -83,6 +91,94 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('lists the local streaming markdown renderer', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final v2Entry = find.byKey(
+      ComponentAuditKey.entry('appStreamingMarkdownV2'),
+    );
+    await _dragToKeyedScroll(tester, v2Entry, ComponentAuditKey.list);
+    expect(
+      v2Entry,
+      findsOneWidget,
+      reason: 'the local renderer should be listed in the component audit',
+    );
+    expect(
+      find.byKey(ComponentAuditKey.entry('appStreamingMarkdown')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'markdown audit covers custom styles, streaming dots, and retry',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      final v2Entry = find.byKey(
+        ComponentAuditKey.entry('appStreamingMarkdownV2'),
+      );
+      await _dragToKeyedScroll(tester, v2Entry, ComponentAuditKey.list);
+      expect(v2Entry, findsOneWidget);
+      await tester.tap(v2Entry);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final waitingPreview = find.byKey(
+        ComponentAuditKey.statePreview('Waiting for the first chunk'),
+      );
+      await _dragToKeyedScroll(
+        tester,
+        waitingPreview,
+        ComponentAuditKey.detailBody,
+      );
+      expect(
+        find.descendant(
+          of: waitingPreview,
+          matching: find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: waitingPreview,
+          matching: find.byKey(AppStreamingMarkdownV2Key.caret),
+        ),
+        findsOneWidget,
+      );
+
+      final stylePreview = find.byKey(
+        ComponentAuditKey.statePreview('Custom assistant styles'),
+      );
+      await _dragToKeyedScroll(
+        tester,
+        stylePreview,
+        ComponentAuditKey.detailBody,
+      );
+      expect(
+        find.descendant(
+          of: stylePreview,
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
+        ),
+        findsOneWidget,
+      );
+
+      final errorPreview = find.byKey(
+        ComponentAuditKey.statePreview('Error: retry'),
+      );
+      await _dragToKeyedScroll(
+        tester,
+        errorPreview,
+        ComponentAuditKey.detailBody,
+      );
+      final retry = find.descendant(
+        of: errorPreview,
+        matching: find.byKey(AppStreamingMarkdownV2Key.errorRetry),
+      );
+      expect(retry, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final id in _expectedEntries) {
     testWidgets('opens $id and renders its states without overflow', (
       tester,
@@ -115,7 +211,9 @@ void main() {
     'streaming markdown audit shows waiting, inline and finished states',
     (tester) async {
       await tester.pumpWidget(_harness());
-      final entry = find.byKey(ComponentAuditKey.entry('appStreamingMarkdown'));
+      final entry = find.byKey(
+        ComponentAuditKey.entry('appStreamingMarkdownV2'),
+      );
       await tester.scrollUntilVisible(
         entry,
         200,
@@ -147,8 +245,75 @@ void main() {
         find.byKey(ComponentAuditKey.stateGroup('Finished')),
         findsOneWidget,
       );
-      expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
-      expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+      expect(
+        find.byKey(AppStreamingMarkdownV2Key.waitingLabel),
+        findsOneWidget,
+      );
+      expect(find.byKey(AppStreamingMarkdownV2Key.caret), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'conversation message audit covers delivery and assistant failure states',
+    (tester) async {
+      await tester.pumpWidget(_harness());
+      final entry = find.byKey(
+        ComponentAuditKey.entry('conversationMessageStates'),
+      );
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.list),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      for (final label in const [
+        'User: sending',
+        'User: send failed',
+        'Assistant: waiting',
+        'Assistant: streaming markdown',
+        'Assistant: completed markdown',
+        'Assistant: failed before content',
+        'Assistant: failed with partial markdown',
+      ]) {
+        final stateGroup = find.byKey(ComponentAuditKey.stateGroup(label));
+        final scrollable = find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        );
+        expect(scrollable, findsOneWidget);
+        await tester.scrollUntilVisible(
+          stateGroup,
+          200,
+          scrollable: scrollable,
+        );
+        expect(stateGroup, findsOneWidget);
+      }
+      final assistantStreaming = find.byKey(
+        ComponentAuditKey.statePreview('Assistant: streaming markdown'),
+      );
+      await tester.scrollUntilVisible(
+        assistantStreaming,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: assistantStreaming,
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -198,12 +363,183 @@ void main() {
           reason: '$label should be one of the streaming lifecycle states',
         );
       }
-      // The waiting state is the only one with no revealed text yet, so it
-      // is the only place the waiting dots/caret render alone.
-      expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+      final settled = find.byKey(
+        ComponentAuditKey.statePreview('Streaming: settled'),
+      );
+      await tester.scrollUntilVisible(
+        settled,
+        200,
+        scrollable: detailScrollable,
+      );
+      expect(
+        find.descendant(
+          of: settled,
+          matching: find.byKey(AppStreamingMarkdownV2Key.body),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Home transit audit previews shimmer, rows, empty and failure', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('homeTransitOverview'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    for (final label in const ['Loading', 'Loaded', 'Empty', 'Failure']) {
+      final group = find.byKey(ComponentAuditKey.stateGroup(label));
+      await tester.scrollUntilVisible(
+        group,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(group);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(group, findsOneWidget);
+      expect(find.byKey(ComponentAuditKey.statePreview(label)), findsOneWidget);
+      if (label == 'Loading') {
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitCardPlaceholder(0)),
+          ),
+          findsOneWidget,
+        );
+      }
+      if (label == 'Loaded') {
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitCard('audit-moon')),
+          ),
+          findsOneWidget,
+        );
+      }
+      if (label == 'Empty' || label == 'Failure') {
+        final message = tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitStatusMessage),
+          ),
+        );
+        expect(
+          message.data,
+          label == 'Empty'
+              ? 'No transits to show right now. Try loading again later.'
+              : "We couldn't load the transit overview. Please try again.",
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentAuditKey.statePreview(label)),
+            matching: find.byKey(HomeKey.transitRetryButton),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  }, timeout: const Timeout(Duration(seconds: 15)));
+
+  testWidgets('notification audit shows unread and opened notice cards', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('notificationCard'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final scrollable = find.descendant(
+      of: find.byKey(ComponentAuditKey.detailBody),
+      matching: find.byType(Scrollable),
+    );
+    for (final label in const ['Unread', 'Opened']) {
+      final group = find.byKey(ComponentAuditKey.stateGroup(label));
+      await tester.scrollUntilVisible(group, 200, scrollable: scrollable);
+      expect(
+        find.byKey(NotificationKey.turnItem('audit-$label')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(NotificationKey.turnUnreadDot('audit-$label')),
+        label == 'Unread' ? findsOneWidget : findsNothing,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 15)));
+
+  testWidgets('notification audit can open a real notice detail', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('notificationCard'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ComponentAuditKey.detailBody), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(ComponentAuditKey.stateGroup('Unread')),
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.detailBody),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(
+      find.byKey(NotificationKey.turnItem('audit-Unread')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(NotificationKey.turnItem('audit-Unread')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(NotificationKey.detailTitle)).data,
+      'Synastry reading ready',
+    );
+    await tester.ensureVisible(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pump();
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 15)));
 
   testWidgets('backdrop toggle switches the detail page ground', (
     tester,
@@ -256,10 +592,28 @@ void main() {
 
 Widget _harness() => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: const ComponentAuditScreen(),
+  builder: (context, _) => BlocProvider<AuthBloc>(
+    create: (_) => TestAuthBloc(),
+    child: MaterialApp(
+      theme: AppTheme.western,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const ComponentAuditScreen(),
+    ),
   ),
 );
+
+Future<void> _dragToKeyedScroll(
+  WidgetTester tester,
+  Finder target,
+  Key scrollKey,
+) async {
+  for (var attempt = 0; attempt < 20 && target.evaluate().isEmpty; attempt++) {
+    await tester.drag(find.byKey(scrollKey), const Offset(0, -180));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  if (target.evaluate().isNotEmpty) {
+    await tester.ensureVisible(target);
+    await tester.pump();
+  }
+}

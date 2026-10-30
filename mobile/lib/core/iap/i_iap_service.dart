@@ -1,7 +1,7 @@
 /// In-app purchase abstraction over the platform Store.
 library;
 
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 /// The lifecycle state of a single store purchase.
 enum IapPurchaseStatus { pending, purchased, restored, error, canceled }
@@ -12,6 +12,8 @@ class IapProduct {
     required this.productId,
     required this.title,
     required this.priceDisplay,
+    this.rawPrice = 0,
+    this.currencyCode = '',
     this.trialDescription,
   });
 
@@ -26,6 +28,17 @@ class IapProduct {
 
   /// Store-formatted price string including the currency symbol.
   final String priceDisplay;
+
+  /// Numeric Store price in [currencyCode] units for revenue and savings.
+  ///
+  /// Product prices use [priceDisplay]; comparative savings use this amount.
+  /// Defaults to `0` to suppress analytics and savings without a Store amount.
+  final double rawPrice;
+
+  /// ISO-4217 code matching [rawPrice], e.g. `USD`. Empty when the Store did
+  /// not report one; Firebase rejects a value without its currency, so the
+  /// purchase event is skipped in that case.
+  final String currencyCode;
 
   /// Optional free-trial copy (e.g. `3-day free trial`); null when no trial.
   final String? trialDescription;

@@ -1,19 +1,53 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_action.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/data/notification/models/responses/notification_response.dart';
 
 void main() {
-  test('routes an answered ask to its conversation when an id is sent', () {
-    final location = NotificationRouteMapper.locationFor(
-      _notification(
-        NotificationType.askAnswered,
-        data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
-      ),
+  test('daily calendar feed and push open personalized calendar', () {
+    final notification = NotificationResponse.fromJson({
+      'id': 'calendar-1',
+      'type': 'daily-calendar',
+      'title': 'Your day at a glance',
+      'body': 'Check your calendar.',
+      'created_at': '2026-10-30T02:00:00Z',
+      'data': {
+        'action': {'version': 1, 'type': 'calendar', 'mode': 'western'},
+      },
+    }).toEntity();
+    expect(NotificationRouteMapper.locationFor(notification), '/calendar');
+    expect(
+      NotificationRouteMapper.locationForPushData({'type': 'daily-calendar'}),
+      '/calendar',
     );
-
-    expect(location, '/conversations/turn-7');
+    expect(
+      NotificationRouteMapper.locationFor(
+        notification.copyWith(
+          action: NotificationAction(
+            version: 2,
+            type: notification.action!.type,
+          ),
+        ),
+      ),
+      isNull,
+    );
   });
+
+  test(
+    'routes an answered ask to Letters without opening its conversation',
+    () {
+      final location = NotificationRouteMapper.locationFor(
+        _notification(
+          NotificationType.askAnswered,
+          data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
+        ),
+      );
+
+      expect(location, Routes.conversationList);
+    },
+  );
 
   test('routes a failed ask to the ask list', () {
     expect(
@@ -33,27 +67,13 @@ void main() {
     );
   });
 
-  test('has no destination for an answered ask missing its turn id', () {
+  test('routes a legacy answered ask to Letters without a turn id', () {
     // The backend strips `args` before serialising, so the id is absent today.
     expect(
       NotificationRouteMapper.locationFor(
         _notification(NotificationType.askAnswered),
       ),
-      isNull,
-    );
-  });
-
-  test('routes a practice reminder to the journal tab', () {
-    // The comment saying no journal route exists went stale at PR4/PR7.
-    // Journal is a TAB inside HomePageView, not a standalone screen, so the
-    // destination is a home route that opens on that tab — the same shape
-    // `Routes.conversationList` already uses for Ask. `Routes.journalPin` is
-    // the gate, not where the user wants to land.
-    expect(
-      NotificationRouteMapper.locationFor(
-        _notification(NotificationType.practiceReminder),
-      ),
-      Routes.journalTab,
+      Routes.conversationList,
     );
   });
 
@@ -65,7 +85,7 @@ void main() {
           data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
         ),
       ),
-      '/synastry/letters?turnId=turn-7',
+      Routes.synastryResultPath('turn-7'),
     );
     expect(
       NotificationRouteMapper.locationFor(
@@ -76,6 +96,69 @@ void main() {
       ),
       '/synastry/letters?turnId=turn-8',
     );
+  });
+
+  group('answered Synastry lifecycle', () {
+    for (final status in <String?>[
+      null,
+      'pending',
+      'answered_sealed',
+      'failed',
+      'future_status',
+      'answered_opened',
+      'answered_locked',
+    ]) {
+      final isOpened =
+          status == 'answered_opened' || status == 'answered_locked';
+      final expected = isOpened
+          ? Routes.synastryReadingLaunchPath('turn-7')
+          : Routes.synastryResultPath('turn-7');
+
+      test(
+        '$status preserves unread flow and only opens readings already read',
+        () {
+          final data = <String, dynamic>{
+            NotificationRouteMapper.turnIdKey: 'turn-7',
+            NotificationRouteMapper.statusKey: ?status,
+          };
+          final notification = _notification(
+            NotificationType.synastryAnswered,
+            data: data,
+          );
+          expect(NotificationRouteMapper.locationFor(notification), expected);
+          expect(
+            NotificationRouteMapper.locationForPushData({
+              NotificationRouteMapper.typeKey: 'synastry-answered',
+              ...data,
+            }),
+            expected,
+          );
+          expect(
+            NotificationRouteMapper.locationFor(
+              notification.copyWith(
+                action: const NotificationAction(
+                  version: 1,
+                  type: NotificationActionType.synastryLetters,
+                  turnId: 'turn-7',
+                ),
+              ),
+            ),
+            expected,
+          );
+        },
+      );
+    }
+
+    test('notification readAt alone does not mean its letter was opened', () {
+      final notification = _notification(
+        NotificationType.synastryAnswered,
+        data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
+      ).copyWith(readAt: DateTime.utc(2026, 10, 13));
+      expect(
+        NotificationRouteMapper.locationFor(notification),
+        Routes.synastryResultPath('turn-7'),
+      );
+    });
   });
 
   test('encodes an opaque turn id without letting it alter route query', () {
@@ -107,10 +190,7 @@ void main() {
   });
 
   test('has no destination for types whose screen does not exist yet', () {
-    for (final type in [
-      NotificationType.inspirational,
-      NotificationType.unknown,
-    ]) {
+    for (final type in [NotificationType.unknown]) {
       expect(
         NotificationRouteMapper.locationFor(_notification(type)),
         isNull,
@@ -126,7 +206,7 @@ void main() {
           NotificationRouteMapper.typeKey: 'synastry-answered',
           NotificationRouteMapper.turnIdKey: 'turn-7',
         }),
-        '/synastry/letters?turnId=turn-7',
+        Routes.synastryResultPath('turn-7'),
       );
     });
     test('routes a tapped aha push to the aha screen', () {
@@ -139,13 +219,13 @@ void main() {
       );
     });
 
-    test('routes a tapped ask push to its conversation via turnId', () {
+    test('routes a tapped ask push to Letters', () {
       expect(
         NotificationRouteMapper.locationForPushData(const {
           NotificationRouteMapper.typeKey: 'ask-answered',
           NotificationRouteMapper.turnIdKey: 'turn-7',
         }),
-        '/conversations/turn-7',
+        Routes.conversationList,
       );
     });
 
@@ -173,12 +253,33 @@ void main() {
     });
   });
 
-  group('engagement types have no destination screen yet', () {
+  test('Home actions and legacy weekly tips have no navigation', () {
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.askAnswered).copyWith(
+          action: const NotificationAction(
+            version: 1,
+            type: NotificationActionType.home,
+          ),
+        ),
+      ),
+      isNull,
+    );
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.vedicTip),
+      ),
+      isNull,
+    );
+    expect(
+      NotificationRouteMapper.locationForPushData(const {'type': 'vedic-tip'}),
+      isNull,
+    );
+  });
+
+  group('engagement destinations', () {
     test('a weekly tip and a career digest do not navigate', () {
-      for (final type in [
-        NotificationType.vedicTip,
-        NotificationType.careerUpdate,
-      ]) {
+      for (final type in [NotificationType.careerUpdate]) {
         expect(
           NotificationRouteMapper.locationFor(_notification(type)),
           isNull,

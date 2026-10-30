@@ -46,6 +46,7 @@ describe('JwtStrategy', () => {
           revoked_at: null,
           expires_at: new Date(Date.now() + 60_000),
           deletion_state: 'active',
+          language: 'en',
         },
       ]);
       const strategy = (await compile()).get(JwtStrategy);
@@ -67,6 +68,7 @@ describe('JwtStrategy', () => {
           revoked_at: null,
           expires_at: new Date(Date.now() + 60_000),
           deletion_state: 'active',
+          language: 'en',
         },
       ]);
       const strategy = (await compile()).get(JwtStrategy);
@@ -82,6 +84,7 @@ describe('JwtStrategy', () => {
           revoked_at: new Date(),
           expires_at: new Date(Date.now() + 60_000),
           deletion_state: 'active',
+          language: 'en',
         },
       ]);
       const strategy = (await compile()).get(JwtStrategy);
@@ -100,6 +103,7 @@ describe('JwtStrategy', () => {
           revoked_at: null,
           expires_at: new Date(Date.now() - 1000),
           deletion_state: 'active',
+          language: 'en',
         },
       ]);
       const strategy = (await compile()).get(JwtStrategy);
@@ -149,6 +153,69 @@ describe('JwtStrategy', () => {
     });
   });
 
+  it.each([
+    'en',
+    'es',
+    'fr',
+    'zh',
+    'ja',
+    'ko',
+    'vi',
+    undefined,
+    null,
+    'invalid',
+  ])(
+    'uses current database language %s instead of a stale token claim',
+    async (language) => {
+      execute.mockResolvedValue([
+        {
+          revoked_at: null,
+          expires_at: new Date(Date.now() + 60_000),
+          deletion_state: 'active',
+          language,
+        },
+      ]);
+      const strategy = (await compile()).get(JwtStrategy);
+      const result = await strategy.validate({
+        sub: 'user-uuid',
+        sid: 'session-1',
+        type: 'user',
+        language: 'de',
+      });
+      expect(result.language).toBe(
+        ['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi'].includes(language)
+          ? language
+          : undefined,
+      );
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(execute.mock.calls[0][0]).toContain('u.language');
+      expect(execute.mock.calls[0][1]).toEqual(['session-1']);
+    },
+  );
+
+  it.each([true, false])(
+    'loads current language in the account-only path (session enforcement %s)',
+    async (enforced) => {
+      appConfig.accountDeletion.sessionEnforcementEnabled = enforced;
+      appConfig.auth.legacyTokenGraceEnabled = true;
+      execute.mockResolvedValue([{ deletion_state: 'active', language: 'ko' }]);
+      const strategy = (await compile()).get(JwtStrategy);
+      expect(
+        (
+          await strategy.validate({
+            sub: 'user-uuid',
+            language: 'en',
+            type: 'user',
+          })
+        ).language,
+      ).toBe('ko');
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(execute.mock.calls[0][0]).toMatch(
+        /SELECT deletion_state, language FROM users/,
+      );
+    },
+  );
+
   describe('legacy access tokens (no sid claim)', () => {
     const legacyPayload = {
       sub: 'user-uuid',
@@ -169,7 +236,7 @@ describe('JwtStrategy', () => {
 
     it('falls back to a direct users.deletion_state lookup when the grace period is enabled', async () => {
       appConfig.auth.legacyTokenGraceEnabled = true;
-      execute.mockResolvedValue([{ deletion_state: 'active' }]);
+      execute.mockResolvedValue([{ deletion_state: 'active', language: 'en' }]);
       const strategy = (await compile()).get(JwtStrategy);
 
       const result = await strategy.validate(legacyPayload);
@@ -210,6 +277,7 @@ describe('JwtStrategy', () => {
         revoked_at: null,
         expires_at: new Date(Date.now() + 60_000),
         deletion_state: 'active',
+        language: 'en',
       },
     ]);
     const strategy = (await compile()).get(JwtStrategy);
@@ -238,7 +306,7 @@ describe('JwtStrategy', () => {
     });
 
     it('skips the session lookup so a rollback does not need a deploy', async () => {
-      execute.mockResolvedValue([{ deletion_state: 'active' }]);
+      execute.mockResolvedValue([{ deletion_state: 'active', language: 'en' }]);
       const strategy = (await compile()).get(JwtStrategy);
 
       const result = await strategy.validate(payload);

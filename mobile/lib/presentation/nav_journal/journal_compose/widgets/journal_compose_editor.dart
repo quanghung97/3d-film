@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/nav_journal/widgets/app_journal_paper_sheet.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
-/// Paper-backed title and body fields used by the journal composer.
+/// The journal composer's title and body fields, written straight on the
+/// night sky (Figma `2174:26324`).
 class JournalComposeEditor extends StatelessWidget {
   const JournalComposeEditor({
     required this.titleController,
@@ -27,56 +26,62 @@ class JournalComposeEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppJournalPaperSheet(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          //* Title Field Section: short optional label for the journal entry.
-          TextField(
-            key: NavJournalKey.composeTitleField,
-            controller: titleController,
-            onChanged: onTitleChanged,
-            style: context.textTheme.body.text1.copyWith(
-              color: context.appColors.text.darkBlue.primary,
-            ),
-            decoration: InputDecoration(
-              isCollapsed: true,
-              border: InputBorder.none,
-              hintText: titlePlaceholder,
-              hintStyle: context.textTheme.body.text1.copyWith(
-                color: context.appColors.text.placeholder,
-              ),
+    final colors = context.appColors;
+    final body = context.textTheme.body;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        //* Title Field Section: short optional label for the journal entry,
+        //* ruled off 12pt below it (Figma `title-input-wrapper`).
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: colors.stroke.strokeColor3),
             ),
           ),
-          Divider(
-            height: AppSpacing.xl,
-            color: context.appColors.stroke.strokeColor,
-          ),
-          8.verticalSpace,
-          //* Body Field Section: expands to use the remaining paper area.
-          Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: 12.h),
             child: TextField(
-              key: NavJournalKey.composeBodyField,
-              controller: bodyController,
-              maxLines: null,
-              expands: true,
-              textAlignVertical: TextAlignVertical.top,
-              onChanged: onBodyChanged,
-              style: context.textTheme.body.text4.copyWith(
-                color: context.appColors.text.muted,
+              key: NavJournalKey.composeTitleField,
+              controller: titleController,
+              onChanged: onTitleChanged,
+              style: body.text1Intrinsic.copyWith(
+                color: colors.text.base.white,
               ),
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
-                hintText: bodyPlaceholder,
-                hintStyle: context.textTheme.body.text4.copyWith(
-                  color: context.appColors.text.placeholder,
+                hintText: titlePlaceholder,
+                hintStyle: body.text1Intrinsic.copyWith(
+                  color: colors.text.base.whiteSecondary,
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        SizedBox(height: 16.h),
+        //* Body Field Section: expands to use the rest of the page.
+        Expanded(
+          child: TextField(
+            key: NavJournalKey.composeBodyField,
+            controller: bodyController,
+            maxLines: null,
+            expands: true,
+            textAlignVertical: TextAlignVertical.top,
+            onChanged: onBodyChanged,
+            style: body.text4Intrinsic.copyWith(color: colors.text.base.white),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: bodyPlaceholder,
+              hintStyle: body.text4Intrinsic.copyWith(
+                color: colors.text.base.whiteSecondary,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

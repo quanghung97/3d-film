@@ -55,7 +55,10 @@ describe('Journal (e2e)', () => {
       imports: [AppModule],
     })
       .overrideProvider(JournalPinReauthService)
-      .useValue({ verify: (token: string) => token === 'test-proof' ? proofStamp : new Date(0) })
+      .useValue({
+        verify: (token: string) =>
+          token === 'test-proof' ? proofStamp : new Date(0),
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -139,7 +142,12 @@ describe('Journal (e2e)', () => {
     leaseId = granted.body.data.leaseId;
     expect(leaseId).toMatch(/^[0-9a-f-]{36}$/);
 
-    await expectPinStatus({ set: true, unlocked: true, leaseId, lockedUntil: null });
+    await expectPinStatus({
+      set: true,
+      unlocked: true,
+      leaseId,
+      lockedUntil: null,
+    });
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/journal/entries')
@@ -164,7 +172,8 @@ describe('Journal (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(res.body.data).toMatchObject(expected);
-    if (expected.unlocked) expect(res.body.data.unlockedUntil).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    if (expected.unlocked)
+      expect(res.body.data.unlockedUntil).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   }
 
   it('POST /api/v1/journal/unlock locks after 3 wrong attempts -> 423, and stays locked', async () => {
@@ -203,7 +212,11 @@ describe('Journal (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/journal/pin/reset')
       .set('Authorization', `Bearer ${token}`)
-      .send({ pin: '654321', confirmPin: '654321', resetToken: 'invalid-proof' })
+      .send({
+        pin: '654321',
+        confirmPin: '654321',
+        resetToken: 'invalid-proof',
+      })
       .expect(403);
 
     expect(res.body.error.code).toBe('AUTH-003');
@@ -418,7 +431,9 @@ describe('Journal (e2e)', () => {
         .set('Authorization', `Bearer ${wireToken}`)
         .expect(200);
 
-      const normalized = normalizeTimestamps(normalizeValues(res.body.data, wireLeaseId));
+      const normalized = normalizeTimestamps(
+        normalizeValues(res.body.data, wireLeaseId),
+      );
       expect(normalized).toMatchObject({
         set: true,
         unlocked: true,
@@ -428,7 +443,11 @@ describe('Journal (e2e)', () => {
       });
       // The committed golden predates the additive lease fields and lives
       // outside this backend-only write scope; retain its existing contract.
-      const { leaseId: _leaseId, unlockedUntil: _unlockedUntil, ...legacyStatus } = normalized;
+      const {
+        leaseId: _leaseId,
+        unlockedUntil: _unlockedUntil,
+        ...legacyStatus
+      } = normalized;
       assertWireGolden('pinStatusUnlocked', legacyStatus);
     });
 
@@ -486,7 +505,11 @@ describe('Journal (e2e)', () => {
       // the two from being conflated again.
       const em = orm.em.fork();
       const user = await em.findOne(User, { id: wireUserId });
-      await em.nativeUpdate(JournalLease, { userId: wireUserId }, { expiresAt: new Date(Date.now() - 1000) });
+      await em.nativeUpdate(
+        JournalLease,
+        { userId: wireUserId },
+        { expiresAt: new Date(Date.now() - 1000) },
+      );
 
       const res = await request(app.getHttpServer())
         .get('/api/v1/journal/entries')
@@ -595,11 +618,13 @@ describe('Journal (e2e)', () => {
       .set('X-Journal-Lease-Id', leaseId)
       .expect(401);
 
-    leaseId = (await request(app.getHttpServer())
-      .post('/api/v1/journal/unlock')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ pin: '112233' })
-      .expect(200)).body.data.leaseId;
+    leaseId = (
+      await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ pin: '112233' })
+        .expect(200)
+    ).body.data.leaseId;
   });
 
   it('DELETE /api/v1/journal/entries/:id hard-deletes -> 200', async () => {

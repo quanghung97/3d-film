@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/display/plan_display.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 class PlanCard extends StatelessWidget {
   const PlanCard({
@@ -17,6 +17,8 @@ class PlanCard extends StatelessWidget {
     required this.isActive,
     required this.priceDisplay,
     this.priceKey,
+    this.savingsLabel,
+    this.savingsKey,
     this.fullWidth = false,
     super.key,
   });
@@ -25,11 +27,14 @@ class PlanCard extends StatelessWidget {
   final bool isActive;
   final String priceDisplay;
   final Key? priceKey;
+  final String? savingsLabel;
+  final Key? savingsKey;
   final bool fullWidth;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: onTap,
       child: Stack(
@@ -72,15 +77,24 @@ class PlanCard extends StatelessWidget {
                 ),
                 8.verticalSpace,
                 Text(
-                  planType.billingCycle,
+                  planType.billingCycle(l10n),
                   style: context.textTheme.body.compact.copyWith(
                     color: context.appColors.text.base.white.withValues(
                       alpha: 0.8,
                     ),
                     fontFamily: AppTokenFontFamilies.serif,
                   ),
-                  textAlign: TextAlign.center,
                 ),
+                if (savingsLabel != null) ...[
+                  8.verticalSpace,
+                  Text(
+                    savingsLabel!,
+                    key: savingsKey,
+                    style: context.textTheme.body.compact.copyWith(
+                      color: context.appColors.text.yellow.primary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

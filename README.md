@@ -1,4 +1,4 @@
-# life-light
+# astara
 
 Umbrella repository for the **harness** project. The application is split across
 several independent repositories, each wired in here as a **git submodule**:
@@ -48,8 +48,8 @@ port **7999** (`ssh://git@bitbucket.kaopiz.com:7999/ksopr/...`).
 Clone this repository, then run the interactive installer:
 
 ```bash
-git clone ssh://git@bitbucket.kaopiz.com:7999/ksopr/life-light.git
-cd life-light
+git clone ssh://git@gitlab.kaopiz.com:7999/kso-prod/astara.git
+cd astara
 ./install.sh
 ```
 
@@ -89,7 +89,7 @@ git submodule update --remote --merge
 Clone the project elsewhere with all already-pinned submodules at once:
 
 ```bash
-git clone --recurse-submodules ssh://git@bitbucket.kaopiz.com:7999/ksopr/life-light.git
+git clone --recurse-submodules ssh://git@gitlab.kaopiz.com:7999/kso-prod/astara.git
 ```
 
 If you cloned without `--recurse-submodules`, initialize what is pinned:
@@ -113,7 +113,7 @@ rm -rf .git/modules/backend
 ## Repository structure
 
 ```
-life-light/
+astara/
 ├── install.sh        # interactive submodule installer
 ├── .gitmodules       # submodule definitions (filled in by install.sh)
 ├── backend/          # submodule: Django or NestJS

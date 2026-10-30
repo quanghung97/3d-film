@@ -1,11 +1,11 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { AccountRecoveryService } from '@/modules/account-deletion/services/account-recovery.service';
 import ms from 'ms';
 
 import { TokenService } from '@common/security/services/token.service';
 import { AppException } from '@common/exceptions';
-import { NotificationType } from '@common/enums';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 import {
   ENTITLEMENT_READER,
@@ -16,7 +16,6 @@ import { User } from '@/modules/users/entities/user.entity';
 import { UsersService } from '@/modules/users/services/users.service';
 import { UserNameSource } from '@/modules/users/enums';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
-import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
@@ -27,10 +26,10 @@ import type {
   SocialAuthResult,
   LinkProviderResult,
   UnlinkProviderResult,
-  SocialProvider,
   SocialIdentity,
   EntitlementSnapshot,
 } from '../interfaces';
+import type { SocialProvider } from '../enums';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
 import { SocialVerifierService } from './social-verifier.service';
 import { ProviderCredentialService } from './provider-credential.service';
@@ -52,8 +51,8 @@ type IdentitySnapshot = Pick<
 
 /**
  * Mobile social sign-in. Verifies the provider token server-side, then
- * create-or-loads the USER atomically (new user also gets 2 NOTIFICATION_SETTING
- * rows). Returns the auth.md envelope with an issued JWT.
+ * create-or-loads the USER atomically. Returns the auth.md envelope with an
+ * issued JWT.
  */
 @Injectable()
 export class AuthService {
@@ -87,6 +86,9 @@ export class AuthService {
     @Optional()
     @Inject(QuotaIdentityService)
     private readonly quotaIdentity: QuotaIdentityService | null,
+    @Optional()
+    @Inject(AccountRecoveryService)
+    private readonly recovery: AccountRecoveryService | null,
   ) {}
 
   /**
@@ -135,14 +137,6 @@ export class AuthService {
     }
     const email = this.normalizeEmail(identity.email);
 
-    // Exchanged BEFORE the transaction opens: this is a provider round trip and
-    // must never hold a DB transaction open for its duration.
-    const credential = await this.captureProviderCredential(
-      dto.provider,
-      dto.authorization_code,
-      now,
-    );
-
     const { user, isNewUser } = await this.em.transactional(async (tx) => {
       // 1) This exact (provider, subject) identity already exists → same USER.
       const existingIdentity = await tx.findOne(
@@ -160,6 +154,15 @@ export class AuthService {
         // Owner gone (shouldn't happen — identities are never orphaned) → fall
         // through to create a fresh account below.
         if (owner) {
+          if (owner.deletionState === AccountDeletionState.DELETION_PENDING) {
+            if (!this.recovery) throw new AppException('AUTH-011', 409);
+            await this.recovery.confirmRecovery(
+              tx,
+              owner,
+              dto.reactivate_account === true,
+              now,
+            );
+          }
           let shouldFlush = false;
 
           // Permanent deletion sets BOTH deletionState and deletedAt (the
@@ -236,6 +239,13 @@ export class AuthService {
               shouldFlush = true;
             }
 
+            // The required validated client language follows this successful login.
+            // A managed update keeps notification planning's subscriber in this transaction.
+            if (String(dto.language) !== owner.language) {
+              owner.language = dto.language;
+              shouldFlush = true;
+            }
+
             // REQ-JOUR-001 forgot-pin-reauth: a successful re-auth clears any
             // active journal PIN lock so the user can set a new PIN.
             if (owner.journalPinLockedUntil) {
@@ -255,18 +265,6 @@ export class AuthService {
             // Stamp lastUsedAt on every legitimate re-auth.
             existingIdentity.lastUsedAt = now;
             shouldFlush = true;
-
-            // Refresh the revocation credential on re-auth. This is how the
-            // historical gap closes: identities that predate capture become
-            // revocable the next time their owner signs in. Only overwrite when
-            // we actually captured something — a failed exchange must never
-            // erase a credential we already hold.
-            if (credential.providerRefreshToken) {
-              existingIdentity.providerRefreshToken =
-                credential.providerRefreshToken;
-              existingIdentity.providerRefreshTokenCapturedAt =
-                credential.providerRefreshTokenCapturedAt;
-            }
 
             // Task 3/3c: opportunistically resolve/backfill the quota
             // subject on every active sign-in — covers accounts that predate
@@ -350,7 +348,7 @@ export class AuthService {
         );
 
         // Flush the USER first so the DB-generated uuid PK is populated before the
-        // NOTIFICATION_SETTING/UserOAuthIdentity FKs reference it. Still one
+        // UserOAuthIdentity FK references it. Still one
         // transaction → atomic.
         tx.persist(created);
         await tx.flush();
@@ -367,21 +365,6 @@ export class AuthService {
           );
         }
 
-        // MED/perf: NOTIFICATION_SETTING rows and the identity row both only
-        // need `created.id` (already in memory after the flush above) — no
-        // later insert needs a DB-generated value from the other, so they
-        // persist + flush together as a single second write instead of two.
-        const settings = [
-          { type: NotificationType.INSPIRATIONAL, time: '07:00' },
-          { type: NotificationType.PRACTICE_REMINDER, time: '20:00' },
-        ].map((s) =>
-          tx.create(
-            NotificationSetting,
-            { userId: created.id, type: s.type, time: s.time, enabled: true },
-            { partial: true },
-          ),
-        );
-
         const identityRow = tx.create(
           UserOAuthIdentity,
           {
@@ -389,12 +372,11 @@ export class AuthService {
             provider: dto.provider,
             providerUserId,
             ...this.snapshotIdentity(identity, now),
-            ...credential,
           },
           { partial: true },
         );
 
-        tx.persist([...settings, identityRow]);
+        tx.persist(identityRow);
         await tx.flush();
 
         return { user: created, isNewUser: true };
@@ -437,6 +419,28 @@ export class AuthService {
 
     if (user.deletedAt) {
       throw new AppException('AUTH-006', 401);
+    }
+
+    // Exchange only after consent commits: an unconfirmed Apple sign-in must
+    // not consume its one-time code or discard a freshly rotated credential.
+    const credential = await this.captureProviderCredential(
+      dto.provider,
+      dto.authorization_code,
+      now,
+    );
+    if (credential.providerRefreshToken) {
+      await this.em.transactional(async (tx) => {
+        const row = await tx.findOne(UserOAuthIdentity, {
+          userId: user.id,
+          provider: dto.provider,
+          providerUserId,
+        });
+        if (!row) return;
+        row.providerRefreshToken = credential.providerRefreshToken;
+        row.providerRefreshTokenCapturedAt =
+          credential.providerRefreshTokenCapturedAt;
+        await tx.flush();
+      });
     }
 
     const refresh_token = this.tokenService.generateRefreshToken({

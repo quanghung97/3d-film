@@ -5,41 +5,48 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
-import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
-import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
-import 'package:lifelight/presentation/onboarding/consent/onboarding_consent.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_interests.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/presentation/onboarding/address/onboarding_address.dart';
+import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time.dart';
+import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
+import 'package:astara/presentation/onboarding/birthdate/onboarding_birthdate.dart';
+import 'package:astara/presentation/onboarding/carousel/onboarding_carousel.dart';
+import 'package:astara/presentation/onboarding/consent/onboarding_consent.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_interests.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:astara/presentation/onboarding/language/onboarding_language.dart';
+import 'package:astara/presentation/onboarding/location/onboarding_location_permission.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 
 /// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({required this.locationManager, super.key});
+
+  final ILocationManager locationManager;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -53,6 +60,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final int _initialPageCount;
   late final bool _shouldLogout;
   int? _programmaticPageTarget;
+  bool _showLanguage = false;
+  bool _showLocationPermission = false;
+  bool _checkingLocationPermission = false;
 
   @override
   void initState() {
@@ -64,15 +74,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final initialPage = OnboardingCheckpointPage.pageIndexFor(
       _initialUser?.computedNextRequiredCheckpoint,
     );
-    _initialPageCount = (initialPage ?? 0) + 1;
+    final skipBirthTimePicker = _shouldSkipBirthTimePickerForUser(_initialUser);
+    _initialPageCount =
+        _pageViewIndexForPhysicalPage(
+          initialPage ?? 0,
+          skipBirthTimePicker: skipBirthTimePicker,
+        ) +
+        1;
     _shouldLogout =
         authState is AuthOnboardingRequired &&
         authState.isColdStartSession &&
         _initialUser?.computedNextRequiredCheckpoint ==
             OnboardingCheckpoint.profile;
 
-    _pageController = PageController(initialPage: initialPage ?? 0);
-    _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
+    _pageController = PageController(
+      initialPage: _pageViewIndexForPhysicalPage(
+        initialPage ?? 0,
+        skipBirthTimePicker: skipBirthTimePicker,
+      ),
+    );
+    _showCarousel = ValueNotifier(
+      !_shouldLogout &&
+          (_initialUser == null ||
+              _initialUser.computedNextRequiredCheckpoint ==
+                  OnboardingCheckpoint.profile),
+    );
 
     if (_shouldLogout) {
       // The app reset this unfinished session; the user did not ask to sign
@@ -103,15 +129,79 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _onCarouselComplete() {
+    _showLanguage = true;
     _showCarousel.value = false;
   }
 
+  Future<void> _onLanguageComplete() async {
+    if (_checkingLocationPermission) return;
+    _checkingLocationPermission = true;
+    final permission = await widget.locationManager.checkLocationPermission();
+    if (!mounted) return;
+    setState(() {
+      _showLanguage = false;
+      _showLocationPermission = !permission.isGranted;
+    });
+  }
+
+  void _onLocationComplete() {
+    setState(() => _showLocationPermission = false);
+  }
+
+  bool _shouldSkipBirthTimePickerForUser(UserEntity? user) =>
+      user?.birthTimeKnowledge == BirthTimeKnowledge.unknown;
+
+  List<int> _physicalPageIndices({required bool skipBirthTimePicker}) {
+    final pageIndices = List<int>.generate(
+      AppConstants.onboardingConsentPhysicalPage,
+      (index) => index,
+    );
+    if (skipBirthTimePicker) {
+      pageIndices.remove(
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingBirthTimePickerPhysicalPage,
+        ),
+      );
+    }
+    return pageIndices;
+  }
+
+  int _pageViewIndexForPhysicalPage(
+    int physicalPageIndex, {
+    required bool skipBirthTimePicker,
+  }) {
+    final pageIndex = _physicalPageIndices(
+      skipBirthTimePicker: skipBirthTimePicker,
+    ).indexOf(physicalPageIndex);
+    return pageIndex < 0 ? 0 : pageIndex;
+  }
+
   List<Widget> _visiblePages(OnboardingState state, List<Widget> pages) {
-    final currentPageCount = state.currentPage + 1;
+    final physicalPageIndices = _physicalPageIndices(
+      skipBirthTimePicker: state.skipBirthTimePicker,
+    );
+    final savedPageIndices = OnboardingCheckpointPage.completedSegmentIndexes(
+      state.currentUser,
+    ).map(OnboardingCheckpointPage.pageIndexForSemanticStep).nonNulls;
+    final furthestVisiblePhysicalPage = [
+      state.currentPage,
+      ...savedPageIndices,
+    ].reduce((left, right) => left > right ? left : right);
+    final currentPageIndex = physicalPageIndices.indexOf(
+      furthestVisiblePhysicalPage,
+    );
+    final currentPageCount =
+        (currentPageIndex < 0
+            ? furthestVisiblePhysicalPage
+            : currentPageIndex) +
+        1;
     final visiblePageCount = currentPageCount > _initialPageCount
         ? currentPageCount
         : _initialPageCount;
-    return pages.take(visiblePageCount).toList(growable: false);
+    return physicalPageIndices
+        .take(visiblePageCount)
+        .map((physicalPageIndex) => pages[physicalPageIndex])
+        .toList(growable: false);
   }
 
   void _onPageChanged(int index) {
@@ -120,34 +210,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (index == programmaticTarget) {
         _programmaticPageTarget = null;
       }
-      return;
+      if (index == programmaticTarget) return;
     }
 
-    if (index > _onboardingBloc.state.currentPage) {
-      _moveToPage(_onboardingBloc.state.currentPage);
-      return;
-    }
-    _onboardingBloc.add(OnboardingEvent.pageChanged(index));
-  }
-
-  void _moveToPage(int index) {
-    if (!_pageController.hasClients || _pageController.page?.round() == index) {
-      return;
-    }
-    _programmaticPageTarget = index;
-    unawaited(
-      _pageController
-          .animateToPage(
-            index,
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOut,
-          )
-          .whenComplete(() {
-            if (_programmaticPageTarget == index) {
-              _programmaticPageTarget = null;
-            }
-          }),
+    final state = _onboardingBloc.state;
+    final physicalPageIndices = _physicalPageIndices(
+      skipBirthTimePicker: state.skipBirthTimePicker,
     );
+    if (index >= physicalPageIndices.length) return;
+    final physicalPageIndex = physicalPageIndices[index];
+
+    _onboardingBloc.add(OnboardingEvent.pageChanged(physicalPageIndex));
   }
 
   Future<void> _onPaidOptionSelected(ReadingDepthEnum length) async {
@@ -174,12 +247,56 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (snapshot.isPro) _onReadingLengthChanged(length);
   }
 
+  Future<void> _onReadingVoiceChanged(ReadingVoiceEnum voice) async {
+    if (voice != ReadingVoiceEnum.beginnerFriendly &&
+        !_onboardingBloc.state.isPro) {
+      final result = await context.push<PaywallResult>(
+        Routes.paywall,
+        extra: PaywallTrigger.onboarding,
+      );
+      if (!mounted) return;
+      final snapshot = result?.snapshot;
+      if (result?.verified != true || snapshot == null) return;
+      context.read<AuthBloc>().add(
+        AuthEvent.entitlementSnapshotApplied(snapshot),
+      );
+      _onboardingBloc.add(OnboardingEvent.proStatusChanged(snapshot.isPro));
+      if (!snapshot.isPro) return;
+    }
+    _onboardingBloc.add(OnboardingEvent.readingVoiceChanged(voice));
+  }
+
   void _onReadingLengthChanged(ReadingDepthEnum length) {
     _onboardingBloc.add(OnboardingEvent.readingLengthChanged(length));
   }
 
   void _onPageListener(BuildContext context, OnboardingState state) {
-    _moveToPage(state.currentPage);
+    final pageIndex = _pageViewIndexForPhysicalPage(
+      state.currentPage,
+      skipBirthTimePicker: state.skipBirthTimePicker,
+    );
+    if (_pageController.hasClients &&
+        _pageController.page?.round() == pageIndex) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _jumpToPage(_onboardingBloc.state.currentPage);
+    });
+  }
+
+  void _jumpToPage(int physicalPageIndex) {
+    final pageIndex = _pageViewIndexForPhysicalPage(
+      physicalPageIndex,
+      skipBirthTimePicker: _onboardingBloc.state.skipBirthTimePicker,
+    );
+    if (!_pageController.hasClients ||
+        _pageController.page?.round() == pageIndex) {
+      return;
+    }
+    _programmaticPageTarget = pageIndex;
+    _pageController.jumpToPage(pageIndex);
+    _programmaticPageTarget = null;
   }
 
   void _onSubmitResult(BuildContext context, OnboardingState state) {
@@ -189,20 +306,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       intermediate: (user) => context.read<AuthBloc>().add(
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
-      finalSession: (session) {
-        final isPro = session.entitlement.plan == PaymentPlan.pro;
+      finalSession: (user, signatures) async {
+        final isPro = user.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
-        // screen, so the push below still has a valid delegate.
+        // screen, so the navigation below still has a valid delegate.
         final router = GoRouter.of(context);
-        context.read<AuthBloc>().add(AuthEvent.onboardingSessionSaved(session));
-        // Stack the one-time Aha moment over the authenticated destination
-        // once that redirect has settled; pushing in the same frame would be
-        // discarded by the stack rebuild. Push (not go) keeps the back gesture
-        // working, since the Aha screen has no exit control of its own.
+        final authBloc = context.read<AuthBloc>();
+        final authenticated = authBloc.stream.firstWhere(
+          (state) => state is AuthAuthenticated && state.user.id == user.id,
+        );
+        authBloc.add(AuthEvent.onboardingSessionSaved(user));
+        await authenticated;
+        // Wait for the actual session transition before scheduling navigation.
+        if (user.birthTimeKnowledge == BirthTimeKnowledge.unknown) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => router.go(Routes.home),
+          );
+          return;
+        }
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => router.push(
             Routes.ahaMoment,
-            extra: AhaMomentRouteArgs(openPaywallAfterDelay: !isPro),
+            extra: AhaMomentRouteArgs(
+              openPaywallOnContinue: !isPro,
+              signatures: List.unmodifiable(signatures),
+              firstFreeView: !isPro && user.accessMode == AccessMode.lifeMap,
+            ),
           ),
         );
       },
@@ -217,7 +346,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
       if (state.status.isFailure) {
         AppToast.show(
-          message: state.error?.displayError(l10n) ?? l10n.somethingWentWrong,
+          message: state.error.displayMessageOrGeneric(
+            AppLocalizations.of(context)!,
+          ),
         );
       }
     }
@@ -264,7 +395,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             fit: StackFit.expand,
             children: [
               Positioned.fill(
-                child: Assets.images.imageOnboardingBackground.image(
+                child: Assets.images.transitOrbit.backgroundMoon.image(
                   fit: BoxFit.cover,
                 ),
               ),
@@ -272,6 +403,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 valueListenable: _showCarousel,
                 builder: (context, showCarousel, child) => showCarousel
                     ? OnboardingCarousel(onComplete: _onCarouselComplete)
+                    : _showLanguage
+                    ? OnboardingLanguage(onComplete: _onLanguageComplete)
+                    : _showLocationPermission
+                    ? OnboardingLocationPermission(
+                        locationManager: widget.locationManager,
+                        onComplete: _onLocationComplete,
+                      )
                     : child!,
                 child: Column(
                   children: [
@@ -289,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 : const PageScrollPhysics(),
                             onPageChanged: _onPageChanged,
                             children: _visiblePages(state, [
-                              //* Profile Section: Collects identity and orientation details.
+                              //* Profile Section: Collects name and gender.
                               OnboardingProfile(
                                 step:
                                     AppConstants.onboardingSemanticStepForPhysicalPage(
@@ -299,7 +437,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 totalSteps: AppConstants.onboardingTotalSteps,
                                 name: state.name,
                                 gender: state.gender,
-                                sexualOrientation: state.sexualOrientation,
                                 onNameChanged: (name) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.nameChanged(name),
@@ -308,13 +445,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 onGenderChanged: (gender) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.genderChanged(gender),
-                                  );
-                                },
-                                onOrientationChanged: (orientation) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.orientationChanged(
-                                      orientation,
-                                    ),
                                   );
                                 },
                               ),
@@ -387,13 +517,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     OnboardingEvent.birthTimeChanged(birthTime),
                                   );
                                 },
-                                onPeriodChanged: (period) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.birthTimePeriodChanged(
-                                      period,
-                                    ),
-                                  );
-                                },
                                 onUnknownSelected: () {
                                   _onboardingBloc.add(
                                     const OnboardingEvent.birthTimeKnowledgeChanged(
@@ -420,19 +543,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 },
                               ),
                               //* Reading Voice Section: A technical seventh page that remains labeled step six.
-                              OnboardingReadingVoiceStep(
-                                step:
-                                    AppConstants.onboardingSemanticStepForPhysicalPage(
-                                      AppConstants
-                                          .onboardingReadingVoicePhysicalPage,
+                              BlocBuilder<OnboardingBloc, OnboardingState>(
+                                buildWhen: (previous, current) =>
+                                    previous.readingVoice !=
+                                        current.readingVoice ||
+                                    previous.isPro != current.isPro,
+                                builder: (context, state) =>
+                                    OnboardingReadingVoiceStep(
+                                      step: AppConstants.onboardingSemanticStepForPhysicalPage(
+                                        AppConstants
+                                            .onboardingReadingVoicePhysicalPage,
+                                      ),
+                                      totalSteps:
+                                          AppConstants.onboardingTotalSteps,
+                                      selected: state.readingVoice,
+                                      isPro: state.isPro,
+                                      onChanged: _onReadingVoiceChanged,
                                     ),
-                                totalSteps: AppConstants.onboardingTotalSteps,
-                                selected: state.readingVoice,
-                                onChanged: (voice) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.readingVoiceChanged(voice),
-                                  );
-                                },
                               ),
                               BlocBuilder<OnboardingBloc, OnboardingState>(
                                 buildWhen: (previous, current) =>
@@ -489,7 +616,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 Padding(
                                   padding: EdgeInsets.only(bottom: 12.h),
                                   child: Text(
-                                    state.error?.displayError(l10n) ??
+                                    state.error?.displayMessage(l10n) ??
                                         l10n.onboardingCompleteFailed,
                                     key: OnboardingKey.continueError,
                                     textAlign: TextAlign.center,

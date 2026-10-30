@@ -34,7 +34,11 @@ _ConversationQuotaModel _$ConversationQuotaModelFromJson(
 _PaymentEntitlementModel _$PaymentEntitlementModelFromJson(
   Map<String, dynamic> json,
 ) => _PaymentEntitlementModel(
-  plan: $enumDecode(_$PaymentPlanEnumMap, json['plan']),
+  plan: $enumDecode(
+    _$PaymentPlanEnumMap,
+    json['plan'],
+    unknownValue: PaymentPlan.free,
+  ),
 );
 
 const _$PaymentPlanEnumMap = {PaymentPlan.free: 'free', PaymentPlan.pro: 'pro'};
@@ -68,8 +72,8 @@ const _$StorePaymentProviderEnumMap = {
 };
 
 const _$StoreProductIdEnumMap = {
-  StoreProductId.monthly: 'com.geniport.lifelight.monthly',
-  StoreProductId.annual: 'com.geniport.lifelight.annual',
+  StoreProductId.monthly: 'com.geniport.astara.monthly',
+  StoreProductId.annual: 'com.geniport.astara.annual',
 };
 
 const _$StoreBillingPeriodEnumMap = {

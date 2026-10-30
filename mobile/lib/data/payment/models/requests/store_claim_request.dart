@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 part 'store_claim_request.g.dart';
 
@@ -8,15 +8,16 @@ part 'store_claim_request.g.dart';
 class StoreClaimRequest {
   const StoreClaimRequest({
     required this.provider,
-    required this.productRef,
     required this.receiptData,
+    this.productRef,
   });
 
   /// `provider` is the exact `apple` or `google` Store provider enum.
   final StorePaymentProvider provider;
 
-  /// `productRef` is one approved Store product identifier, never a display plan.
-  final StoreProductId productRef;
+  /// `productRef` is the approved Apple product ID; omit it for Google because
+  /// Play purchase updates omit the base plan and the backend verifies it.
+  final StoreProductId? productRef;
 
   /// `receiptData` is an opaque terminal Store proof sent only to the backend.
   final String receiptData;

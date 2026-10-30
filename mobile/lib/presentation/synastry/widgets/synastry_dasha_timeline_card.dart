@@ -3,15 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/extensions/synastry_dasha_display.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/mansions_path_detail_sheet.dart';
 
 /// F-07b "Lunar Mansions Path" dasha timeline (Figma `461:9505`, 358 wide):
 /// plots [SynastryDashaTimeline.points] on a 3-lane chart spanning
@@ -23,11 +25,12 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 /// A real timeline does not look like Figma's fixed 2025-2031 sample, so
 /// every position below is derived from [timeline] instead of the sample's
 /// node coordinates. In particular:
-/// - Every period is plotted on its own **year tick**, not at a continuous
-///   date fraction: Figma `461:9427` places all twelve sample markers on
-///   tick centres, and a fraction would leave a marker floating between the
-///   labels it belongs to. Markers and the "now" indicator share one slot
-///   formula, so both stay in lockstep with the axis row.
+/// - Every year/tag group is plotted as one marker on its own **year tick**,
+///   not at a continuous date fraction: Figma `461:9427` places all twelve
+///   sample markers on tick centres, and a fraction would leave a marker
+///   floating between the labels it belongs to. Markers and the "now"
+///   indicator share one slot formula, so both stay in lockstep with the axis
+///   row. Multiple periods with the same year and tag share one marker.
 /// - A point whose `representativeDate` fails to parse, or whose year has no
 ///   visible tick (outside `[from, to]`, or thinned out of a long axis), is
 ///   skipped rather than clamped to an edge: clamping would stack unrelated
@@ -58,9 +61,15 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 ///   evenly across a long window so the row of equal-width tick slots never
 ///   overflows.
 class SynastryDashaTimelineCard extends StatelessWidget {
-  const SynastryDashaTimelineCard({required this.timeline, super.key});
+  const SynastryDashaTimelineCard({
+    required this.timeline,
+    // required this.onPointTap,
+    super.key,
+  });
 
   final SynastryDashaTimeline timeline;
+
+  // final ValueChanged<int> onPointTap;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +98,7 @@ class SynastryDashaTimelineCard extends StatelessWidget {
       width: double.infinity,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppDialogBg()),
+          const Positioned.fill(child: AppDialogBg(isDarkSynastry: true)),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
@@ -103,7 +112,7 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   key: SynastryKey.readingDashaTimelineHeading,
                   textAlign: TextAlign.center,
                   style: typography.body.text3Intrinsic.copyWith(
-                    color: colors.text.darkBlue.primary,
+                    color: colors.text.base.white,
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),
@@ -111,9 +120,15 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   timeline: timeline,
                   activeYearIndex: activeYearIndex,
                   years: years,
+                  onPointTap: (group) =>
+                      _showDetailSheet(context, points: group.points),
                 ),
                 SizedBox(height: AppSpacing.lg),
-                _DashaAxisTicks(years: years, activeYearIndex: activeYearIndex),
+                _DashaAxisTicks(
+                  years: years,
+                  activeYearIndex: activeYearIndex,
+                  onYearTap: (year) => _showDetailSheet(context, year: year),
+                ),
                 SizedBox(height: AppSpacing.lg),
                 _DashaLegend(l10n: l10n),
               ],
@@ -123,6 +138,19 @@ class SynastryDashaTimelineCard extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _showDetailSheet(
+    BuildContext context, {
+    List<SynastryDashaPoint>? points,
+    int? year,
+  }) {
+    return MansionsPathDetailSheet.show(
+      context: context,
+      timeline: timeline,
+      points: points,
+      year: year,
+    );
+  }
 }
 
 class _DashaChart extends StatelessWidget {
@@ -130,7 +158,10 @@ class _DashaChart extends StatelessWidget {
     required this.timeline,
     required this.activeYearIndex,
     required this.years,
+    required this.onPointTap,
   });
+
+  final ValueChanged<SynastryDashaPointGroup> onPointTap;
 
   final SynastryDashaTimeline timeline;
 
@@ -177,26 +208,22 @@ class _DashaChart extends StatelessWidget {
     // indicator.
     final hasValidWindow = from != null && to != null;
 
-    // Each period is plotted on its own year's tick, the same slot geometry
-    // the axis row and the "now" indicator use. Positioning by a continuous
-    // date fraction instead would leave a marker floating between the labels
-    // it belongs to — Figma `461:9427` places all twelve sample markers on
-    // tick centres.
-    final markers = <(SynastryDashaPoint, int)>[];
+    // Each year/tag group is plotted on its year's tick, using the same slot
+    // geometry the axis row and the "now" indicator use. Positioning by a
+    // continuous date fraction instead would leave a marker floating between
+    // the labels it belongs to — Figma `461:9427` places all twelve sample
+    // markers on tick centres.
+    final markers = <(SynastryDashaPointGroup, int)>[];
     if (hasValidWindow) {
-      for (final point in timeline.points) {
-        final date = DateTime.tryParse(point.representativeDate);
-        if (date == null) {
-          continue;
-        }
+      for (final group in timeline.markerGroups) {
         // A year absent from `years` is either outside the window or was
         // thinned out of the axis; either way it has no tick to sit on, so
         // it is skipped rather than drawn at an unrelated position.
-        final slot = years.indexOf(date.year);
+        final slot = years.indexOf(group.year);
         if (slot < 0) {
           continue;
         }
-        markers.add((point, slot));
+        markers.add((group, slot));
       }
     }
 
@@ -232,23 +259,26 @@ class _DashaChart extends StatelessWidget {
                     lineWidth: 1.r,
                     dashWidth: 4.r,
                     dashGap: 4.r,
-                    indicatorGradient: AppGradients.primaryBorder,
+                    indicatorGradient: AppGradients.subtleCardBorder,
                     indicatorX: indicatorX,
                     indicatorTop: _indicatorTop.r,
                     indicatorHeight: _indicatorHeight.r,
                   ),
                 ),
               ),
-              for (final (point, slot) in markers)
+              for (final (group, slot) in markers)
                 Positioned(
                   left: centerXOfSlot(slot) - (markerSize / 2),
-                  top: _laneY(point.tag).r - (markerSize / 2),
-                  child: _assetFor(point.tag).image(
-                    key: SynastryKey.readingDashaMarker(
-                      point.representativeDate,
+                  top: _laneY(group.tag).r - (markerSize / 2),
+                  child: InkWell(
+                    onTap: () => onPointTap(group),
+                    child: _assetFor(group.tag).image(
+                      key: SynastryKey.readingDashaMarker(
+                        group.points.first.representativeDate,
+                      ),
+                      width: markerSize,
+                      height: markerSize,
                     ),
-                    width: markerSize,
-                    height: markerSize,
                   ),
                 ),
             ],
@@ -335,7 +365,11 @@ class _DashaChartPainter extends CustomPainter {
 }
 
 class _DashaAxisTicks extends StatelessWidget {
-  const _DashaAxisTicks({required this.years, required this.activeYearIndex});
+  const _DashaAxisTicks({
+    required this.years,
+    required this.activeYearIndex,
+    required this.onYearTap,
+  });
 
   /// The years to label, already thinned to [maxTicks] by [visibleYears].
   final List<int> years;
@@ -343,6 +377,8 @@ class _DashaAxisTicks extends StatelessWidget {
   /// Index within [years] of the active tick, or null for none — see
   /// [_DashaChart.activeYearIndex].
   final int? activeYearIndex;
+
+  final ValueChanged<int> onYearTap;
 
   /// Figma's sample fits 7 year ticks; a longer real window thins evenly
   /// instead of overflowing the row.
@@ -379,7 +415,11 @@ class _DashaAxisTicks extends StatelessWidget {
           // sharing the row's width instead of overflowing it.
           Expanded(
             child: Center(
-              child: _AxisTick(year: year, isActive: index == activeYearIndex),
+              child: _AxisTick(
+                year: year,
+                isActive: index == activeYearIndex,
+                onTap: () => onYearTap(year),
+              ),
             ),
           ),
       ],
@@ -388,43 +428,59 @@ class _DashaAxisTicks extends StatelessWidget {
 }
 
 class _AxisTick extends StatelessWidget {
-  const _AxisTick({required this.year, required this.isActive});
+  const _AxisTick({
+    required this.year,
+    required this.isActive,
+    required this.onTap,
+  });
 
   final int year;
   final bool isActive;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final typography = context.textTheme;
     final colors = context.appColors;
 
-    return Column(
+    return GestureDetector(
       key: SynastryKey.readingDashaAxisTick(year),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '$year',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: typography.body.text4Intrinsic.copyWith(
-            color: isActive
-                ? colors.text.darkBlue.primary
-                : colors.text.placeholder,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Semantics(
+        button: true,
+        label: '$year',
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.r),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$year',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: typography.body.text4Intrinsic.copyWith(
+                  color: isActive
+                      ? colors.text.base.white
+                      : colors.text.base.whiteFaint,
+                ),
+              ),
+              SizedBox(height: 4.r),
+              if (isActive)
+                Container(
+                  width: 4.r,
+                  height: 4.r,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGradients.subtleCardBorder,
+                  ),
+                )
+              else
+                SizedBox(height: 4.r),
+            ],
           ),
         ),
-        SizedBox(height: 4.r),
-        if (isActive)
-          Container(
-            width: 4.r,
-            height: 4.r,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppGradients.primaryBorder,
-            ),
-          )
-        else
-          SizedBox(height: 4.r),
-      ],
+      ),
     );
   }
 }
@@ -489,7 +545,7 @@ class _LegendItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: typography.body.text5Intrinsic128.copyWith(
-              color: colors.text.muted,
+              color: colors.text.base.whiteSecondary,
             ),
           ),
         ),

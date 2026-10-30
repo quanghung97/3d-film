@@ -1,17 +1,79 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/apis/conversation_api.dart';
-import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
-import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
-import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/data/conversation/apis/conversation_api.dart';
+import 'package:astara/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:astara/data/conversation/models/requests/create_message_request.dart';
+import 'package:astara/data/conversation/models/requests/mark_conversation_read_request.dart';
+import 'package:astara/data/conversation/models/requests/report_message_request.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
+  test('gets unread status without pagination or a user identifier', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {
+        'success': true,
+        'message': 'OK',
+        'data': {'hasUnreadReply': true},
+      },
+    );
+    final api = ConversationApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    final response = await api.getUnreadStatus();
+
+    expect(response.data?.hasUnreadReply, isTrue);
+    expect(adapter.request?.method, 'GET');
+    expect(adapter.request?.path, '/conversations/unread-status');
+    expect(adapter.request?.queryParameters, isEmpty);
+  });
+
+  test(
+    'parses false unread status without treating it as missing data',
+    () async {
+      final adapter = _RecordingAdapter(
+        responseBody: {
+          'success': true,
+          'message': 'OK',
+          'data': {'hasUnreadReply': false},
+        },
+      );
+      final api = ConversationApi(
+        Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter,
+      );
+
+      expect((await api.getUnreadStatus()).data?.hasUnreadReply, isFalse);
+    },
+  );
+
+  for (final data in <Map<String, dynamic>>[
+    {},
+    {'hasUnreadReply': null},
+    {'hasUnreadReply': 'false'},
+  ]) {
+    test(
+      'rejects malformed unread status $data through the API parser',
+      () async {
+        final adapter = _RecordingAdapter(
+          responseBody: {'success': true, 'message': 'OK', 'data': data},
+        );
+        final api = ConversationApi(
+          Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+            ..httpClientAdapter = adapter,
+        );
+
+        await expectLater(api.getUnreadStatus(), throwsA(isA<TypeError>()));
+      },
+    );
+  }
+
   test('gets conversations with the cursor query parameters', () async {
     final adapter = _RecordingAdapter(
       responseBody: {
@@ -177,9 +239,13 @@ void main() {
         ..httpClientAdapter = adapter,
     );
 
-    await api.markConversationRead('conversation-1');
+    await api.markConversationRead(
+      'conversation-1',
+      const MarkConversationReadRequest(assistantMessageId: 'assistant-1'),
+    );
     expect(adapter.request?.method, 'POST');
     expect(adapter.request?.path, '/conversations/conversation-1/read');
+    expect(adapter.requestBody, {'assistantMessageId': 'assistant-1'});
 
     await api.reportMessage(
       'assistant-message-1',

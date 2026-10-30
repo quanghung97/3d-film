@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/payment/apis/payment_api.dart';
-import 'package:lifelight/data/payment/models/requests/store_claim_request.dart';
-import 'package:lifelight/data/payment/models/responses/payment_state_snapshot_model.dart';
-import 'package:lifelight/data/payment/repositories/payment_repository_impl.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/payment/apis/payment_api.dart';
+import 'package:astara/data/payment/models/requests/store_claim_request.dart';
+import 'package:astara/data/payment/models/responses/payment_state_snapshot_model.dart';
+import 'package:astara/data/payment/repositories/payment_repository_impl.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test(
@@ -34,10 +34,45 @@ void main() {
 
       expect(api.restoreRequest?.toJson(), {
         'provider': 'apple',
-        'productRef': 'com.geniport.lifelight.monthly',
+        'productRef': 'com.geniport.astara.monthly',
         'receiptData': 'opaque-restore-proof',
       });
       expect(snapshot.entitlement.plan, PaymentPlan.pro);
+    },
+  );
+
+  test('Android restore omits the unobservable Google base plan', () async {
+    final api = _RecordingPaymentApi();
+    final repository = PaymentRepositoryImpl(api);
+
+    await repository.restore(
+      provider: StorePaymentProvider.google,
+      productRef: StoreProductId.monthly,
+      receiptData: 'opaque-play-token',
+    );
+
+    expect(api.restoreRequest?.toJson(), {
+      'provider': 'google',
+      'receiptData': 'opaque-play-token',
+    });
+  });
+
+  test(
+    'Android verification omits the unobservable Google base plan',
+    () async {
+      final api = _RecordingPaymentApi();
+      final repository = PaymentRepositoryImpl(api);
+
+      await repository.verify(
+        provider: StorePaymentProvider.google,
+        productRef: StoreProductId.annual,
+        receiptData: 'opaque-play-token',
+      );
+
+      expect(api.verifyRequest?.toJson(), {
+        'provider': 'google',
+        'receiptData': 'opaque-play-token',
+      });
     },
   );
 
@@ -55,7 +90,6 @@ void main() {
 
       expect(api.verifyRequest?.toJson(), {
         'provider': 'google',
-        'productRef': 'com.geniport.lifelight.annual',
         'receiptData': 'opaque-store-proof',
       });
       expect(snapshot.entitlement.plan, PaymentPlan.pro);

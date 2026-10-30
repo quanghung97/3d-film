@@ -1,13 +1,17 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 part 'synastry_dasha_timeline_response.freezed.dart';
 part 'synastry_dasha_timeline_response.g.dart';
 
+String _stringValue(Object? value) => value.toString();
+
 @freezed
 abstract class SynastryDashaEventResponse with _$SynastryDashaEventResponse {
   const factory SynastryDashaEventResponse({
-    /// Classification of the transit event.
+    /// Classification of the transit event; unknown values fail fast.
     required SynastryDashaEventKind kind,
 
     /// Planet involved in the transit.
@@ -29,12 +33,15 @@ abstract class SynastryDashaSignalsResponse
     with _$SynastryDashaSignalsResponse {
   const factory SynastryDashaSignalsResponse({
     /// Relationship signal label for the point.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String relationship,
 
     /// Strength signal label for the point.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String strength,
 
     /// Source divisional-chart identifier.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String varga,
 
     /// Optional count of contributing events.
@@ -57,25 +64,31 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
     /// Date selected as representative of the range.
     required String representativeDate,
 
-    /// Partner A's major dasha ruler.
-    required String mahaLordA,
+    /// Partner A's major dasha ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet mahaLordA,
 
-    /// Partner A's subperiod ruler.
-    required String antarLordA,
+    /// Partner A's subperiod ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet antarLordA,
 
-    /// Partner A's nested subperiod ruler.
-    required String pratyantarLordA,
+    /// Partner A's nested ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet pratyantarLordA,
 
-    /// Partner B's major dasha ruler.
-    required String mahaLordB,
+    /// Partner B's major dasha ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet mahaLordB,
 
-    /// Partner B's subperiod ruler.
-    required String antarLordB,
+    /// Partner B's subperiod ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet antarLordB,
 
-    /// Partner B's nested subperiod ruler.
-    required String pratyantarLordB,
+    /// Partner B's nested ruler; unknown identifiers use a display fallback.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet pratyantarLordB,
 
-    /// Supportive, neutral or caution classification.
+    /// Supportive, neutral or caution classification; unknown values fail.
     required SynastryDashaTag tag,
 
     /// Engine-calculated point score.
@@ -83,6 +96,9 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
 
     /// Signals associated with this point.
     required SynastryDashaSignalsResponse signals,
+
+    /// Localized engine explanation; absent or null for older saved timelines.
+    String? meaning,
 
     /// Optional contributing event list.
     List<SynastryDashaEventResponse>? events,
@@ -96,10 +112,10 @@ abstract class SynastryDashaPointResponse with _$SynastryDashaPointResponse {
 abstract class SynastryDashaTimelineResponse
     with _$SynastryDashaTimelineResponse {
   const factory SynastryDashaTimelineResponse({
-    /// Requested `1y`, `3y`, or `7y` selection.
+    /// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
     required SynastryWindowPreset windowPreset,
 
-    /// Yearly or monthly aggregation from the engine.
+    /// Yearly or monthly aggregation from the engine; unknown values fail.
     required SynastryDashaGranularity granularity,
 
     /// Calendar anchor selected by the engine.
@@ -145,6 +161,7 @@ extension SynastryDashaTimelineResponseMapping
             pratyantarLordB: p.pratyantarLordB,
             tag: p.tag,
             score: p.score,
+            meaning: p.meaning,
             signals: SynastryDashaSignals(
               relationship: p.signals.relationship,
               strength: p.signals.strength,

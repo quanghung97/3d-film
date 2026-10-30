@@ -44,16 +44,13 @@ const frame = (sequence: number, kind: string, content?: string) => ({
 });
 
 describe('SynastryStreamService', () => {
-  let wallet: any;
-
   beforeEach(() => {
     jest.clearAllMocks();
-    wallet = { isPremiumTier: jest.fn().mockResolvedValue(true) };
   });
 
-  const build = (em: any) => new SynastryStreamService(em, wallet);
+  const build = (em: any) => new SynastryStreamService(em);
 
-  describe('assertStreamable — the paywall gate', () => {
+  describe('assertStreamable — the access gate', () => {
     it('refuses a sealed turn: streaming must not bypass the envelope', async () => {
       const em = makeEm(
         openedTurn({ status: SynastryTurnStatus.ANSWERED_SEALED }),
@@ -77,14 +74,6 @@ describe('SynastryStreamService', () => {
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
 
-    it('refuses a Free caller: its entitlement is the teaser openTurn gave it', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
-      const em = makeEm(openedTurn());
-      await expect(
-        build(em).assertStreamable('u1', 't1'),
-      ).rejects.toBeInstanceOf(ForbiddenException);
-    });
-
     it('refuses a turn owned by someone else', async () => {
       const em = makeEm(null);
       await expect(
@@ -92,7 +81,7 @@ describe('SynastryStreamService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('allows an opened, unlocked, paid turn', async () => {
+    it('allows any opened, unlocked turn without a tier check', async () => {
       const em = makeEm(openedTurn());
       await expect(
         build(em).assertStreamable('u1', 't1'),
@@ -140,13 +129,6 @@ describe('SynastryStreamService', () => {
         expect.objectContaining({ orderBy: { sequence: 'ASC' } }),
       );
       expect(seen.map((e) => e.sequence)).toEqual([3]);
-    });
-
-    it('enforces the same gate as assertStreamable', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
-      const em = makeEm(openedTurn());
-      const iterator = build(em).events('u1', 't1', 0);
-      await expect(iterator.next()).rejects.toBeInstanceOf(ForbiddenException);
     });
 
     it('stops instead of polling forever once the turn has failed', async () => {

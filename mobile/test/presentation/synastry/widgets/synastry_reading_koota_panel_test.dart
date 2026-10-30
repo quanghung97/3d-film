@@ -1,35 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
 
-/// F-07b Ashta Koota panel (Figma `461:9640`): one parchment card holding
-/// every factor as a compact [SynastryReadingKootaRow], straight off
+import '../support/synastry_auth_bloc.dart';
+
+/// F-07b Ashta Koota panel (Figma `2174:29853`): every factor as a compact
+/// [SynastryReadingKootaRow] on the tab's own dark ground, straight off
 /// [SynastryAshtaKoota.scores].
 void main() {
-  testWidgets('is framed by AppDialogBg, the light parchment surface', (
+  testWidgets('sits directly on the tab ground, with no card surface', (
     tester,
   ) async {
     await _pump(tester, [_bhakoot]);
 
     expect(find.byKey(SynastryKey.readingKootaPanel), findsOneWidget);
-    expect(find.byKey(AppDialogBgKey.surface), findsOneWidget);
+    // Figma `2174:29853` carries no fill or stroke: the rows read straight
+    // off the dark screen ground rather than a parchment card.
+    expect(find.byKey(AppDialogBgKey.surface), findsNothing);
   });
 
   testWidgets('renders one row per factor in the fixture, not a hardcoded '
       'sample', (tester) async {
     await _pump(tester, [_bhakoot, _yoni]);
 
-    expect(find.byKey(SynastryKey.readingKootaRow('Bhakoot')), findsOneWidget);
-    expect(find.byKey(SynastryKey.readingKootaRow('Yoni')), findsOneWidget);
+    expect(find.byKey(SynastryKey.readingKootaRow('bhakoot')), findsOneWidget);
+    expect(find.byKey(SynastryKey.readingKootaRow('yoni')), findsOneWidget);
     expect(
       tester
-          .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('Bhakoot')))
+          .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('bhakoot')))
           .data,
       '5/7',
     );
@@ -44,37 +51,37 @@ void main() {
       _bhakoot,
       _yoni,
       const SynastryKootaScore(
-        factor: 'Nadi',
+        vedicFactor: KootaFactorEnum.nadi,
         score: 8,
         maxScore: 8,
         detail: 'Full Nadi match',
       ),
       const SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Varna match',
       ),
       const SynastryKootaScore(
-        factor: 'Vashya',
+        vedicFactor: KootaFactorEnum.vashya,
         score: 2,
         maxScore: 2,
         detail: 'Vashya match',
       ),
       const SynastryKootaScore(
-        factor: 'Tara',
+        vedicFactor: KootaFactorEnum.tara,
         score: 3,
         maxScore: 3,
         detail: 'Tara match',
       ),
       const SynastryKootaScore(
-        factor: 'Graha Maitri',
+        vedicFactor: KootaFactorEnum.grahaMaitri,
         score: 5,
         maxScore: 5,
         detail: 'Graha Maitri match',
       ),
       const SynastryKootaScore(
-        factor: 'Gana',
+        vedicFactor: KootaFactorEnum.gana,
         score: 6,
         maxScore: 6,
         detail: 'Gana match',
@@ -86,14 +93,14 @@ void main() {
 }
 
 const _bhakoot = SynastryKootaScore(
-  factor: 'Bhakoot',
+  vedicFactor: KootaFactorEnum.bhakoot,
   score: 5,
   maxScore: 7,
   detail: 'Compatible Bhakoot placement',
 );
 
 const _yoni = SynastryKootaScore(
-  factor: 'Yoni',
+  vedicFactor: KootaFactorEnum.yoni,
   score: 4,
   maxScore: 4,
   detail: 'Perfect Yoni match',
@@ -106,12 +113,15 @@ Future<void> _pump(WidgetTester tester, List<SynastryKootaScore> scores) async {
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SynastryReadingKootaPanel(scores: scores)),
+      builder: (_, _) => BlocProvider<AuthBloc>(
+        create: (_) => SynastryAuthBloc(),
+        child: MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SynastryReadingKootaPanel(scores: scores)),
+        ),
       ),
     ),
   );

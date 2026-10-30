@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/date_picker/app_date_picker.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/date_picker/app_date_picker.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 /// Displays the framed birthdate card and its wheel picker.
 class OnboardingBirthDateCard extends StatelessWidget {

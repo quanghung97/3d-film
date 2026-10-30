@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PendingConversationMessage {
 
- String get clientMessageId; String get content; DateTime get createdAt;
+ String get clientMessageId; String get content; DateTime get createdAt;/// The passage the question quotes from a transit's reading, if any.
+ String? get quote;
 /// Create a copy of PendingConversationMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $PendingConversationMessageCopyWith<PendingConversationMessage> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as PendingConversationMessage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingConversationMessage&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingConversationMessage&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.quote, _this.quote) || other.quote == _this.quote));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PendingConversationMessage;
-  return Object.hash(runtimeType,_this.clientMessageId,_this.content,_this.createdAt);
+  return Object.hash(runtimeType,_this.clientMessageId,_this.content,_this.createdAt,_this.quote);
 }
 
 @override
 String toString() {
   final _this = this as PendingConversationMessage;
-  return 'PendingConversationMessage(clientMessageId: ${_this.clientMessageId}, content: ${_this.content}, createdAt: ${_this.createdAt})';
+  return 'PendingConversationMessage(clientMessageId: ${_this.clientMessageId}, content: ${_this.content}, createdAt: ${_this.createdAt}, quote: ${_this.quote})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $PendingConversationMessageCopyWith<$Res>  {
   factory $PendingConversationMessageCopyWith(PendingConversationMessage value, $Res Function(PendingConversationMessage) _then) = _$PendingConversationMessageCopyWithImpl;
 @useResult
 $Res call({
- String clientMessageId, String content, DateTime createdAt
+ String clientMessageId, String content, DateTime createdAt, String? quote
 });
 
 
@@ -68,12 +69,13 @@ class _$PendingConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of PendingConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? content = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? content = null,Object? createdAt = null,Object? quote = freezed,}) {
   return _then(PendingConversationMessage(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,quote: freezed == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String content,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String content,  DateTime createdAt,  String? quote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PendingConversationMessage() when $default != null:
-return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
+return $default(_that.clientMessageId,_that.content,_that.createdAt,_that.quote);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String content,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String content,  DateTime createdAt,  String? quote)  $default,) {final _that = this;
 switch (_that) {
 case _PendingConversationMessage():
-return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
+return $default(_that.clientMessageId,_that.content,_that.createdAt,_that.quote);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String content,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String content,  DateTime createdAt,  String? quote)?  $default,) {final _that = this;
 switch (_that) {
 case _PendingConversationMessage() when $default != null:
-return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
+return $default(_that.clientMessageId,_that.content,_that.createdAt,_that.quote);case _:
   return null;
 
 }
@@ -214,12 +216,14 @@ return $default(_that.clientMessageId,_that.content,_that.createdAt);case _:
 
 
 class _PendingConversationMessage implements PendingConversationMessage {
-  const _PendingConversationMessage({required this.clientMessageId, required this.content, required this.createdAt});
+  const _PendingConversationMessage({required this.clientMessageId, required this.content, required this.createdAt, this.quote});
   
 
 @override final  String clientMessageId;
 @override final  String content;
 @override final  DateTime createdAt;
+/// The passage the question quotes from a transit's reading, if any.
+@override final  String? quote;
 
 /// Create a copy of PendingConversationMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +235,18 @@ _$PendingConversationMessageCopyWith<_PendingConversationMessage> get copyWith =
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingConversationMessage&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.content, content) || other.content == content)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingConversationMessage&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.content, content) || other.content == content)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.quote, quote) || other.quote == quote));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientMessageId,content,createdAt);
+    return Object.hash(runtimeType,clientMessageId,content,createdAt,quote);
 }
 
 @override
 String toString() {
-    return 'PendingConversationMessage(clientMessageId: $clientMessageId, content: $content, createdAt: $createdAt)';
+    return 'PendingConversationMessage(clientMessageId: $clientMessageId, content: $content, createdAt: $createdAt, quote: $quote)';
 }
 
 
@@ -253,7 +257,7 @@ abstract mixin class _$PendingConversationMessageCopyWith<$Res> implements $Pend
   factory _$PendingConversationMessageCopyWith(_PendingConversationMessage value, $Res Function(_PendingConversationMessage) _then) = __$PendingConversationMessageCopyWithImpl;
 @override @useResult
 $Res call({
- String clientMessageId, String content, DateTime createdAt
+ String clientMessageId, String content, DateTime createdAt, String? quote
 });
 
 
@@ -270,12 +274,13 @@ class __$PendingConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of PendingConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? content = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? content = null,Object? createdAt = null,Object? quote = freezed,}) {
   return _then(_PendingConversationMessage(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,quote: freezed == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

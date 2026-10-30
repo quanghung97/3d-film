@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "마하다샤",
+      "antar": "안타르다샤",
+      "pratyantar": "프라티안타르다샤"
+    },
+    "western": {
+      "maha": "주기",
+      "antar": "하위 주기",
+      "pratyantar": "세부 주기"
+    }
+  },
+  "planets": {
+    "Sun": "태양",
+    "Moon": "달",
+    "Mars": "화성",
+    "Mercury": "수성",
+    "Jupiter": "목성",
+    "Venus": "금성",
+    "Saturn": "토성",
+    "Rahu": "라후",
+    "Ketu": "케투",
+    "NorthNode": "북쪽 노드",
+    "SouthNode": "남쪽 노드"
+  },
+  "within": "{planet} {tier} 안에서",
+  "question": "{ancestors} {planet} {tier}({startDate} – {endDate})는 저에게 어떤 영향을 주나요?"
+}

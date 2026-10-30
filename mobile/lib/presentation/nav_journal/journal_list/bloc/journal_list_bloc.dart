@@ -1,35 +1,110 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
-import 'package:lifelight/shared/extensions/num_extensions.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara/shared/extensions/num_extensions.dart';
 
 part 'journal_list_bloc.freezed.dart';
 part 'journal_list_event.dart';
 part 'journal_list_state.dart';
 
-/// Drives G-10..G-13: the Chronicle List (offset-paginated entries) and the
-/// Time Wheel calendar (month markers + selected-day entries).
+/// Drives the Calendar tab's Journal sub-tab: every entry (offset-paginated),
+/// the shown month's journal markers, and the picked day's entries.
 @injectable
 class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
   JournalListBloc(this._repository)
     : super(JournalListState(month: _monthOnly(DateTime.now()))) {
     on<JournalListStarted>(_onStarted);
-    on<JournalListTabChanged>(_onTabChanged);
     on<JournalListRefreshed>(_onRefreshed);
     on<JournalListLoadMoreRequested>(_onLoadMoreRequested);
-    on<JournalListCalendarMonthChanged>(_onCalendarMonthChanged);
+    on<JournalListCalendarMonthShown>(_onCalendarMonthShown);
     on<JournalListCalendarDaySelected>(_onCalendarDaySelected);
+    on<JournalListCalendarDayCleared>(_onCalendarDayCleared);
     on<JournalListUnlockAcknowledged>(_onUnlockAcknowledged);
+    on<JournalListVisitAccessChanged>(_onVisitAccessChanged);
   }
 
   final IJournalRepository _repository;
+
+  int? _visit;
+  bool _canRead = true;
+  var _accessVersion = 0;
+
+  /// Home revokes reads synchronously before clearing the lease. Cached content
+  /// survives concealment, but work from the abandoned visit cannot land.
+  void setVisitAccess({
+    required int visit,
+    required bool authorized,
+    required DateTime month,
+    DateTime? selectedDay,
+    bool refresh = true,
+  }) {
+    if (_visit == visit && _canRead == authorized) return;
+    _visit = visit;
+    _canRead = authorized;
+    _accessVersion++;
+    _listVersion++;
+    _calendarVersion++;
+    _dayVersion++;
+    _relockedSurface = null;
+    add(
+      JournalListEvent.visitAccessChanged(
+        accessVersion: _accessVersion,
+        month: month,
+        selectedDay: selectedDay,
+        refresh:
+            authorized &&
+            (refresh ||
+                state.status.isInitial ||
+                state.status.isLoading ||
+                state.calendarStatus.isInitial ||
+                state.calendarStatus.isLoading ||
+                (selectedDay != null &&
+                    (state.dayEntriesStatus.isInitial ||
+                        state.dayEntriesStatus.isLoading))),
+      ),
+    );
+  }
+
+  Future<void> _onVisitAccessChanged(
+    JournalListVisitAccessChanged event,
+    Emitter<JournalListState> emit,
+  ) async {
+    if (event.accessVersion != _accessVersion) return;
+    final month = _monthOnly(event.month);
+    final monthChanged = state.month != month;
+    final dayChanged = state.selectedDay != event.selectedDay;
+    emit(
+      state.copyWith(
+        month: month,
+        selectedDay: event.selectedDay,
+        status: state.status.isLoading ? AppBlocStatus.initial : state.status,
+        calendarDays: monthChanged ? const [] : state.calendarDays,
+        calendarStatus: monthChanged || state.calendarStatus.isLoading
+            ? AppBlocStatus.initial
+            : state.calendarStatus,
+        calendarError: monthChanged ? null : state.calendarError,
+        dayEntries: dayChanged ? const [] : state.dayEntries,
+        dayEntriesStatus: dayChanged || state.dayEntriesStatus.isLoading
+            ? AppBlocStatus.initial
+            : state.dayEntriesStatus,
+        dayEntriesError: dayChanged ? null : state.dayEntriesError,
+        isLoadingMore: false,
+        unlockRequired: false,
+      ),
+    );
+    if (event.refresh) {
+      await _onRefreshed(
+        JournalListRefreshed(accessVersion: event.accessVersion),
+        emit,
+      );
+    }
+  }
 
   var _listVersion = 0;
   var _calendarVersion = 0;
@@ -47,35 +122,35 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListStarted event,
     Emitter<JournalListState> emit,
   ) async {
-    // The list is mounted again whenever the user re-enters the Journal tab.
-    // Keep that entry point on the default Chronicle view even though this
-    // bloc survives while the Home page keeps its tab bodies alive.
-    if (state.tab != JournalListTab.chronicle) {
-      emit(state.copyWith(tab: JournalListTab.chronicle));
-    }
     await _loadFirstPage(emit);
-  }
-
-  Future<void> _onTabChanged(
-    JournalListTabChanged event,
-    Emitter<JournalListState> emit,
-  ) async {
-    emit(state.copyWith(tab: event.tab));
-    if (event.tab == JournalListTab.calendar &&
-        state.calendarStatus.isInitial) {
-      await _loadCalendarMonth(emit, state.month);
-    }
   }
 
   Future<void> _onRefreshed(
     JournalListRefreshed event,
     Emitter<JournalListState> emit,
   ) async {
-    if (state.tab == JournalListTab.chronicle) {
-      await _loadFirstPage(emit);
+    if (!_canRead ||
+        (event.accessVersion != null &&
+            event.accessVersion != _accessVersion)) {
       return;
     }
-    await _loadCalendarMonth(emit, state.month);
+    final accessVersion = _accessVersion;
+    await _loadFirstPage(emit);
+    if (!_canRead ||
+        accessVersion != _accessVersion ||
+        emit.isDone ||
+        state.unlockRequired) {
+      return;
+    }
+    if (_visit != null || !state.calendarStatus.isInitial) {
+      await _loadCalendarMonth(emit, state.month);
+    }
+    if (!_canRead ||
+        accessVersion != _accessVersion ||
+        emit.isDone ||
+        state.unlockRequired) {
+      return;
+    }
     final selectedDay = state.selectedDay;
     if (selectedDay != null) {
       await _loadDayEntries(emit, selectedDay);
@@ -86,7 +161,10 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListLoadMoreRequested event,
     Emitter<JournalListState> emit,
   ) async {
-    if (state.status.isLoading || state.isLoadingMore || !state.hasNextPage) {
+    if (!_canRead ||
+        state.status.isLoading ||
+        state.isLoadingMore ||
+        !state.hasNextPage) {
       return;
     }
 
@@ -107,7 +185,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.list;
@@ -124,14 +202,16 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     }
   }
 
-  Future<void> _onCalendarMonthChanged(
-    JournalListCalendarMonthChanged event,
+  Future<void> _onCalendarMonthShown(
+    JournalListCalendarMonthShown event,
     Emitter<JournalListState> emit,
   ) async {
-    final newMonth = DateTime(
-      state.month.year,
-      state.month.month + event.deltaMonths,
-    );
+    if (!_canRead) return;
+    final newMonth = _monthOnly(event.month);
+    if (newMonth == state.month &&
+        (state.calendarStatus.isSuccess || state.calendarStatus.isLoading)) {
+      return;
+    }
     emit(
       state.copyWith(
         month: newMonth,
@@ -147,13 +227,30 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListCalendarDaySelected event,
     Emitter<JournalListState> emit,
   ) async {
+    if (!_canRead) return;
     final day = DateTime(event.day.year, event.day.month, event.day.day);
     emit(state.copyWith(selectedDay: day));
     await _loadDayEntries(emit, day);
   }
 
+  Future<void> _onCalendarDayCleared(
+    JournalListCalendarDayCleared event,
+    Emitter<JournalListState> emit,
+  ) async {
+    // Invalidates a day read still in flight, so it cannot land afterwards.
+    _dayVersion++;
+    emit(
+      state.copyWith(
+        selectedDay: null,
+        dayEntries: const [],
+        dayEntriesStatus: AppBlocStatus.initial,
+        dayEntriesError: null,
+      ),
+    );
+  }
+
   Future<void> _loadFirstPage(Emitter<JournalListState> emit) async {
-    if (state.status.isLoading) return;
+    if (!_canRead || state.status.isLoading) return;
 
     final requestVersion = ++_listVersion;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
@@ -171,7 +268,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.list;
@@ -198,6 +295,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     Emitter<JournalListState> emit,
     DateTime month,
   ) async {
+    if (!_canRead) return;
     final requestVersion = ++_calendarVersion;
     emit(state.copyWith(calendarStatus: AppBlocStatus.loading));
 
@@ -213,7 +311,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           calendarError: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _calendarVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.calendar;
@@ -238,6 +336,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     Emitter<JournalListState> emit,
     DateTime day,
   ) async {
+    if (!_canRead) return;
     final requestVersion = ++_dayVersion;
     emit(state.copyWith(dayEntriesStatus: AppBlocStatus.loading));
 
@@ -251,7 +350,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
           dayEntriesError: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _dayVersion) return;
       if (error.requiresJournalUnlock) {
         _relockedSurface = _RelockedSurface.dayEntries;

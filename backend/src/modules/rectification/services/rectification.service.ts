@@ -152,7 +152,7 @@ function addDaysToDateString(dateStr: string, days: number): string {
  * F03 birth-time rectification — one SSE-streamed endpoint reused for every
  * Q&A turn (`POST /rectification/sessions`), plus `apply`/`swap`. Mirrors
  * `tmp/backend_demo/src/chat/chat.controller.ts`'s `rectify()` handler,
- * adapted for lifelight's persisted `RectificationSession`.
+ * adapted for Astara's persisted `RectificationSession`.
  */
 @Injectable()
 export class RectificationService {
@@ -537,7 +537,9 @@ export class RectificationService {
    *
    * Reports facts, not a destination: entitlement, unrestricted temporary
    * re-rectification access, whether an applied session is still inside its
-   * free-swap window. The client orders those into a decision.
+   * free-swap window, the applied proposals, and the current birth date. The
+   * client orders those into a decision; Q&A history belongs only to the
+   * sessions-history endpoint and is not returned here.
    */
   async getRecommended(userId: string): Promise<RecommendedRectificationDto> {
     const user = await this.em.findOne(User, { id: userId });
@@ -548,11 +550,16 @@ export class RectificationService {
     const now = new Date();
     const todayInTz = dateInTz(now, user.timezone);
 
-    const [tier, sessionCount, applied] = await Promise.all([
+    const [tier, sessionCount, birthData, applied] = await Promise.all([
       this.resolveTier(userId),
       // Same count `startTurn` uses for `isFirst`, so the response accurately
       // reports whether the caller has ever started a session.
       this.em.count(RectificationSession, { userId }),
+      this.em.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { fields: ['birthDate'] },
+      ),
       this.em.findOne(
         RectificationSession,
         { userId, status: RectificationStatus.APPLIED },
@@ -572,6 +579,7 @@ export class RectificationService {
       proResetIn: null,
       appliedSessionId: applied?.id ?? null,
       freeSwapUntil,
+      birthDate: birthData?.birthDate ?? null,
       // The exact comparison `swap()` enforces (a lexicographic date-string
       // compare), so the client is never told a window is open that the
       // swap call would then reject.
@@ -666,10 +674,15 @@ export class RectificationService {
     }
 
     try {
-      await this.identity.updateBirthTime(userId, {
-        birthTime: proposal.finalTime,
-        gender: mapGender(user.gender),
-      });
+      await this.identity.updateBirthTime(
+        userId,
+        {
+          birthTime: proposal.finalTime,
+          gender: mapGender(user.gender),
+          mode: user.conversationMode,
+        },
+        (em) => this.lifeMap.invalidateInterpretations(userId, em),
+      );
     } catch {
       throw new AppException('SRV-001', 500);
     }
@@ -745,10 +758,15 @@ export class RectificationService {
     }
 
     try {
-      await this.identity.updateBirthTime(userId, {
-        birthTime: proposal.finalTime,
-        gender: mapGender(user.gender),
-      });
+      await this.identity.updateBirthTime(
+        userId,
+        {
+          birthTime: proposal.finalTime,
+          gender: mapGender(user.gender),
+          mode: user.conversationMode,
+        },
+        (em) => this.lifeMap.invalidateInterpretations(userId, em),
+      );
     } catch {
       throw new AppException('SRV-001', 500);
     }

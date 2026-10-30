@@ -1,6 +1,7 @@
 {
+  "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "en",
-  "appTitle": "Lifelight",
+  "appTitle": "Astara",
   "@appTitle": {
     "description": "Application title shown by the platform"
   },
@@ -25,9 +26,111 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeTransitEmpty": "No transits to show right now. Try loading again later.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "We couldn't load the transit overview. Please try again.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "No major transits in the next 3 months.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "We couldn't load your upcoming transits. Please try again.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
   "homeTransitOverviewTitle": "Transit overview",
   "@homeTransitOverviewTitle": {
     "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "Transit timeline",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "Today",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "Past",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Ongoing",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Future",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "View detail",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "Ask about this transit",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "House {house}",
+  "@homeTransitHouseLabel": {"description": "Home transit detail house label", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitMilestoneEntry": "ENTRY",
+  "@homeTransitMilestoneEntry": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExact": "EXACT",
+  "@homeTransitMilestoneExact": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExit": "EXIT",
+  "@homeTransitMilestoneExit": {"description": "Home transit detail milestone label"},
+  "homeTransitChartHeader": "Chart connection · {mode, select, vedic {Vedic chart} other {Sidereal Astrology chart}}",
+  "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
+  "homeTransitChartFact": "{planet} in {sign}, linked to house {house} through {source, select, aspect {an aspect} ingress {an event} event {an event} other {{source}}}.",
+  "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Period}}} other {{tier, select, maha {Period} antar {Sub-period} praty {Minor period} other {Period}}}}",
+  "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {governs house {houses}} other {governs houses {houses}}}",
+  "@homeTransitChartGovernedHouses": {"description": "Home transit detail structured chart connection: GovernedHouses", "placeholders": {"count": {"type": "int"}, "houses": {"type": "String"}}},
+  "homeTransitChartNatalHouse": "natal placement: house {house}",
+  "@homeTransitChartNatalHouse": {"description": "Home transit detail structured chart connection: NatalHouse", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitChartMatch": "{relation, select, direct {Direct} indirect {Indirect} other {Chart}} link through {lord} ({tier}) as {planet} moves through {sign}, house {house}.",
+  "@homeTransitChartMatch": {"description": "Home transit detail structured chart connection: Match", "placeholders": {"relation": {"type": "String"}, "lord": {"type": "String"}, "tier": {"type": "String"}, "planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}}},
+  "homeTransitChartHouseTheme": "House {house}: {theme}",
+  "@homeTransitChartHouseTheme": {"description": "Home transit detail structured chart connection: HouseTheme", "placeholders": {"house": {"type": "int"}, "theme": {"type": "String"}}},
+  "homeTransitOrbitDetailPeriod": "Period",
+  "homeTransitOrbitDetailAstroNoteTitle": "Why this matters to you",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "Copy",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{In 1 day} other{In {count} days}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Active at {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Ask the Priest",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
   "homeTransitTitle": "{planet} in {position}",
   "@homeTransitTitle": {
@@ -792,9 +895,9 @@
   "@homeTransitTimingEnded": {
     "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
   },
-  "homeTransitAspectWesternConjunction": "{aspecting} conjunct {aspected}",
+  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}: Drishti link (conjunction-style)",
   "@homeTransitAspectWesternConjunction": {
-    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -806,9 +909,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSextile": "{aspecting} sextile {aspected}",
+  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}: Drishti link (sextile-style)",
   "@homeTransitAspectWesternSextile": {
-    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -820,9 +923,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSquare": "{aspecting} square {aspected}",
+  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}: Drishti link (square-style)",
   "@homeTransitAspectWesternSquare": {
-    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -834,9 +937,9 @@
       }
     }
   },
-  "homeTransitAspectWesternTrine": "{aspecting} trine {aspected}",
+  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}: Drishti link (trine-style)",
   "@homeTransitAspectWesternTrine": {
-    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -848,9 +951,9 @@
       }
     }
   },
-  "homeTransitAspectWesternOpposition": "{aspecting} opposite {aspected}",
+  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}: Drishti link (opposition-style)",
   "@homeTransitAspectWesternOpposition": {
-    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -862,9 +965,9 @@
       }
     }
   },
-  "homeTransitAspectWesternQuincunx": "{aspecting} quincunx {aspected}",
+  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}: Drishti link (quincunx-style)",
   "@homeTransitAspectWesternQuincunx": {
-    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "description": "Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -876,9 +979,9 @@
       }
     }
   },
-  "homeTransitAspectWesternUnknown": "{aspecting} aspects {aspected}",
+  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}: Drishti link",
   "@homeTransitAspectWesternUnknown": {
-    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "description": "Neutral headline for a Parashara Drishti link without a known display type. Preserve Drishti provenance and casting-to-receiving direction; do not imply a measured Western aspect.",
     "placeholders": {
       "aspecting": {
         "type": "String",
@@ -890,9 +993,9 @@
       }
     }
   },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
   "@homeTransitAspectWesternSubtitle": {
-    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "description": "Casting-to-receiving sign positions for a Parashara Drishti link. Preserve the directional arrow; this is not a measured longitude-based Western aspect.",
     "placeholders": {
       "aspectingSign": {
         "type": "String",
@@ -904,9 +1007,9 @@
       }
     }
   },
-  "homeTransitAspectWesternPeak": "Peak at {time}",
+  "homeTransitAspectWesternPeak": "Drishti peak: {time}",
   "@homeTransitAspectWesternPeak": {
-    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "description": "Peak time of the Parashara Drishti link supplied by the engine, not the exact time of a measured longitude-based Western aspect.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -1016,6 +1119,63 @@
   "@astrologyPlanetUnknown": {
     "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
   },
+  "vedicZodiacSignMesha": "Mesha",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "Mithuna",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "Karka",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "Simha",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "Kanya",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "Tula",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "Dhanu",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "Makara",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "Kumbha",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "Meena",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "their Rashi",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+
   "zodiacSignAries": "Aries",
   "@zodiacSignAries": {
     "description": "Name of the zodiac sign Aries"
@@ -1181,10 +1341,6 @@
   "@lifeMap": {
     "description": "Title of the Life Map"
   },
-  "lifeMapTableTitle": "Chart detail",
-  "@lifeMapTableTitle": {
-    "description": "Curved ribbon title on the Home Life Map house glossary"
-  },
   "lifeMapHouseNumber": "House {number}",
   "@lifeMapHouseNumber": {
     "description": "Ordinal label for each of the twelve houses in the chart glossary",
@@ -1194,34 +1350,103 @@
       }
     }
   },
-  "lifeMapHouseName1": "Ascendant (Lagna)",
-  "lifeMapHouseThemes1": "Identity • Appearance • Life Path",
-  "lifeMapHouseName2": "Wealth House",
-  "lifeMapHouseThemes2": "Money • Family • Speech",
-  "lifeMapHouseName3": "Communication House",
-  "lifeMapHouseThemes3": "Siblings • Skills • Communication",
-  "lifeMapHouseName4": "Home House",
-  "lifeMapHouseThemes4": "Home • Mother • Inner Peace",
-  "lifeMapHouseName5": "Creativity House",
-  "lifeMapHouseThemes5": "Love • Children • Creativity",
-  "lifeMapHouseName6": "Service House",
-  "lifeMapHouseThemes6": "Health • Work • Daily Routine",
-  "lifeMapHouseName7": "Partnership House",
-  "lifeMapHouseThemes7": "Marriage • Business • Partnerships",
-  "lifeMapHouseName8": "Transformation House",
-  "lifeMapHouseThemes8": "Secrets • Rebirth • Shared Wealth",
-  "lifeMapHouseName9": "Fortune House",
-  "lifeMapHouseThemes9": "Dharma • Travel • Spirituality",
-  "lifeMapHouseName10": "Career House",
-  "lifeMapHouseThemes10": "Career • Status • Reputation",
-  "lifeMapHouseName11": "Gains House",
-  "lifeMapHouseThemes11": "Friends • Goals • Success",
-  "lifeMapHouseName12": "Liberation House",
-  "lifeMapHouseThemes12": "Solitude • Spiritual Growth • Letting Go",
-  "lifeMapTableClose": "Close",
-  "@lifeMapTableClose": {
-    "description": "Accessibility label of the chart-house bottom sheet close control"
+  "chartLifeCyclesTitle": "Life cycles",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}",
+  "@chartCycleLevel": {"description": "Cycle vocabulary follows the chart calculation mode, not the app language.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "chartCyclesUnavailable": "No life cycle data is available yet.",
+  "chartCycleLevelUnavailable": "No data is available for this cycle level.",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {"placeholders": {"planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleRemainingDuration": "{duration} remaining",
+  "@chartCycleRemainingDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleStartsInDuration": "Starts in {duration}",
+  "@chartCycleStartsInDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@chartCycleYears": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@chartCycleMonths": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@chartCycleDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleAskPriest": "Ask The Priest",
+  "@chartCycleAskPriest": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestDescription": "Ask about this life cycle and receive guidance from The Priest.",
+  "@chartCycleAskPriestDescription": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Period} antar {Sub-Period} other {Minor-Period}}}}",
+  "@chartCycleQuestionLevel": {"description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {"description": "Localized planet and life-cycle level phrase used in an automatically sent question.", "placeholders": {"mode": {"type": "String"}, "planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleQuestionMajor": "How does {period} from {dateRange} affect me?",
+  "@chartCycleQuestionMajor": {"description": "Question automatically sent when asking The Priest about a major life-cycle period.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}}},
+  "chartCycleQuestionSub": "How does {period} from {dateRange} in {majorPeriod} affect me?",
+  "@chartCycleQuestionSub": {"description": "Question automatically sent when asking The Priest about a sub-period within its major period.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}, "majorPeriod": {"type": "String"}}},
+  "chartCycleQuestionMinor": "How does {period} from {dateRange} in {subPeriod}, in {majorPeriod} affect me?",
+  "@chartCycleQuestionMinor": {"description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}, "subPeriod": {"type": "String"}, "majorPeriod": {"type": "String"}}},
+  "chartCycleRemainingDays": "{count, plural, =1{1 day remaining} other{{count} days remaining}}",
+  "@chartCycleRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleStartsInDays": "{count, plural, =1{Starts in 1 day} other{Starts in {count} days}}",
+  "@chartCycleStartsInDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleEnded": "Ended",
+  "chartCycleElapsedPercent": "Elapsed {percent}%",
+  "@chartCycleElapsedPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartCycleRemainingPercent": "Remaining {percent}%",
+  "@chartCycleRemainingPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartLifeMapHousesTab": "12 houses",
+  "chartLifeMapPlanetsTab": "9 planets",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {"placeholders": {"sign": {"type": "String"}, "degree": {"type": "String"}, "house": {"type": "String"}}},
+  "chartLifeMapNakshatra": "Nakshatra: {name} (Pada {pada})",
+  "@chartLifeMapNakshatra": {"placeholders": {"name": {"type": "String"}, "pada": {"type": "String"}}},
+  "chartLifeMapLunarMansion": "Lunar mansion: {name} (Quarter {quarter})",
+  "@chartLifeMapLunarMansion": {"placeholders": {"name": {"type": "String"}, "quarter": {"type": "String"}}},
+  "chartLifeMapPlanetsEmpty": "No planetary placements are available yet.",
+  "lifeMapChartEmpty": "No chart details are available yet.",
+  "lifeMapChartFailure": "We couldn't load your chart details.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
   },
+  "lifeMapBasicInfoFailure": "We couldn't load this explanation. Please try again.",
+  "@lifeMapBasicInfoFailure": {"description": "Basic-info catalog load error; natal chart facts remain available."},
+  "houseDetailEyebrow": "{house, select, 1 {YOUR FIRST HOUSE} 2 {YOUR SECOND HOUSE} 3 {YOUR THIRD HOUSE} 4 {YOUR FOURTH HOUSE} 5 {YOUR FIFTH HOUSE} 6 {YOUR SIXTH HOUSE} 7 {YOUR SEVENTH HOUSE} 8 {YOUR EIGHTH HOUSE} 9 {YOUR NINTH HOUSE} 10 {YOUR TENTH HOUSE} 11 {YOUR ELEVENTH HOUSE} 12 {YOUR TWELFTH HOUSE} other {YOUR HOUSE}}",
+  "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailZodiacLabel": "Zodiac sign",
+  "houseDetailPlanets": "Planets in this house",
+  "houseDetailAskPriestDescription": "Ask about {house} in your chart and receive guidance from the Priest",
+  "@houseDetailAskPriestDescription": {"description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailKeywords": "{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}",
+  "@houseDetailKeywords": {"description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailAskPriestQuestion": "What is {house} in {sign}, {occupancy, select, populated {with the planets {planets}} empty {with no resident planets} other {with planetary data unavailable}}, highlighting in my birth chart?",
+  "@houseDetailAskPriestQuestion": {"description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.", "placeholders": {"house": {"type": "String"}, "sign": {"type": "String"}, "occupancy": {"type": "String"}, "planets": {"type": "String"}}},
+  "houseDetailPlanetsEmpty": "There are no planets in this house.",
+  "houseDetailPlanetsUnavailable": "Planet data for this house is not available yet.",
+  "houseDetailUnknownHouse": "House details",
+  "houseDetailDirect": "Direct",
+  "houseDetailRetrograde": "Retrograde",
+  "houseDetailSubtitle": "{house, select, 1 {Identity and how\nyou meet the world} 2 {Values and the resources you build} 3 {Communication and everyday connections} 4 {Roots and your inner home} 5 {Creativity and what brings you joy} 6 {Daily rhythms and caring for yourself} 7 {Partnerships and meaningful connection} 8 {Transformation and what lies beneath} 9 {Beliefs and expanding your horizons} 10 {Direction and your place in the world} 11 {Community and hopes for the future} 12 {Inner life and letting go} other {A closer look at your birth chart}}",
+  "@houseDetailSubtitle": {"description": "Mock house theme until house-detail narrative API is available", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailMockMeaning": "{house, select, 1 {The first house explores identity, presence and the way you begin. It invites you to notice how you express yourself and approach new experiences.} 2 {The second house concerns personal resources, values and a sense of security. It offers a way to reflect on what you build, keep and consider worthwhile.} 3 {The third house relates to learning, communication and nearby connections. It draws attention to how you exchange ideas and find your voice in daily life.} 4 {The fourth house concerns home, roots and emotional foundations. It invites reflection on belonging and the private space in which you feel supported.} 5 {The fifth house explores creativity, affection and enjoyment. It offers a lens on how you express yourself, play and connect with what feels meaningful.} 6 {The sixth house concerns daily routines, work and care. It invites you to notice how small habits support your wellbeing and responsibilities.} 7 {The seventh house explores close partnerships and cooperation. It draws attention to how you meet others, make agreements and balance different needs.} 8 {The eighth house concerns deep change, shared resources and what is hidden. It offers a space to reflect on trust, intimacy and the ways you grow through transition.} 9 {The ninth house explores beliefs, higher learning and broader horizons. It invites you to consider how experience shapes your outlook and sense of meaning.} 10 {The tenth house concerns direction, responsibility and public life. It offers a lens on what you contribute and the path you choose to develop over time.} 11 {The eleventh house explores friendships, community and shared aspirations. It invites reflection on the people and hopes that connect you to a wider world.} 12 {The twelfth house concerns solitude, inner life and letting go. It offers a quiet space to reflect on rest, unfinished feelings and patterns beneath awareness.} other {—}}",
+  "@houseDetailMockMeaning": {"description": "Mock overview, not a server-provided interpretation", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {This sign brings themes of initiative, courage and direct expression. In this house, it invites reflection on how you begin and act on what matters.} taurus {This sign brings themes of steadiness, patience and tangible values. In this house, it invites reflection on what helps you feel grounded.} gemini {This sign brings themes of curiosity, exchange and adaptability. In this house, it invites reflection on the ideas and conversations you explore.} cancer {This sign brings themes of care, belonging and emotional memory. In this house, it invites reflection on how you create safety and connection.} leo {This sign brings themes of creativity, warmth and self-expression. In this house, it invites reflection on what you share with confidence and heart.} virgo {This sign brings themes of discernment, practical care and improvement. In this house, it invites reflection on the details and habits that support you.} libra {This sign brings themes of balance, cooperation and fairness. In this house, it invites reflection on how you make room for different perspectives.} scorpio {This sign brings themes of depth, trust and transformation. In this house, it invites reflection on what you are ready to understand more honestly.} sagittarius {This sign brings themes of exploration, belief and a wider perspective. In this house, it invites reflection on what helps you grow beyond familiar limits.} capricorn {This sign brings themes of responsibility, structure and patient growth. In this house, it invites reflection on how you build lasting foundations without losing touch with your needs.} aquarius {This sign brings themes of independence, community and fresh perspectives. In this house, it invites reflection on how your individuality connects with a larger whole.} pisces {This sign brings themes of imagination, sensitivity and compassion. In this house, it invites reflection on how you listen to subtle feelings while keeping healthy boundaries.} other {—}}",
+  "@houseDetailMockZodiacMeaning": {"description": "Mock sign overview using actual chart sign, pending narrative API", "placeholders": {"sign": {"type": "String"}}},
+  "planetDetailKeywords": "{planet, select, sun {Vitality • Identity • Purpose} moon {Emotions • Instinct • Nurture} mercury {Mind • Communication • Learning} venus {Harmony • Love • Values} mars {Drive • Courage • Action} jupiter {Growth • Wisdom • Abundance} saturn {Discipline • Structure • Responsibility} rahu {Desire • Ambition • New paths} ketu {Release • Insight • Past lessons} uranus {Change • Originality • Awakening} neptune {Imagination • Intuition • Dreams} pluto {Transformation • Power • Rebirth} other {Your personal birth chart}}",
+  "@planetDetailKeywords": {"description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.", "placeholders": {"planet": {"type": "String"}}},
+  "planetDetailAbout": "About {planet}",
+  "@planetDetailAbout": {"description": "Heading of the card holding the basic-info API description of the selected planet.", "placeholders": {"planet": {"type": "String"}}},
+  "planetDetailPlacements": "Your placement",
+  "@planetDetailPlacements": {"description": "Heading of the card listing the selected planet's chart facts."},
+  "planetDetailSign": "Zodiac sign",
+  "planetDetailDegree": "Degree",
+  "planetDetailHouse": "House",
+  "planetDetailNakshatra": "Nakshatra",
+  "planetDetailPada": "Pada",
+  "planetDetailLunarMansion": "Lunar mansion",
+  "planetDetailQuarter": "Quarter",
+  "planetDetailStatus": "Status",
+  "@planetDetailStatus": {"description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."},
+  "planetDetailAskPriestQuestion": "How is {planet} in {sign} in {house}, at {mansion}, {quarter}, influencing my birth chart?",
+  "@planetDetailAskPriestQuestion": {"description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "String"}, "mansion": {"type": "String"}, "quarter": {"type": "String"}}},
+  "planetDetailAskPriestDescription": "Explore how {planet}’s placement influences your chart and receive guidance from the Priest",
+  "@planetDetailAskPriestDescription": {"description": "Consultation card for the selected Life Map planet; planet is its localized name.", "placeholders": {"planet": {"type": "String"}}},
   "overview": "Overview",
   "@overview": {
     "description": "Overview tab of the Life Map"
@@ -1234,13 +1459,162 @@
   "@bottomNavAsk": {
     "description": "Bottom navigation Ask label"
   },
-  "bottomNavJournal": "Journal",
-  "@bottomNavJournal": {
-    "description": "Bottom navigation Journal label"
+  "bottomNavCalendar": "Calendar",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
   },
-  "bottomNavSynastry": "Synastry",
-  "@bottomNavSynastry": {
-    "description": "Bottom navigation Synastry label"
+  "calendarTitle": "Calendar",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "Vedic counsel inbox",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "Personalized Calendar",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "Journal",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "Very lucky hour",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "Lucky hour",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "Neutral hour",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "Caution hour",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "Less suitable hour",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "Ask The Priest",
+  "calendarAskPriestCaption": "Ask about your Personalized Calendar and receive guidance from the Priest",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "Supportive",
+  "calendarStatusNeutral": "Neutral",
+  "calendarStatusCaution": "Caution",
+  "calendarMonthLoadFailed": "We couldn't load this month's daily guidance. Please try again.",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "Contract",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "Construction",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "Business",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "Property",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "Weddings",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "Grand opening",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "Long travel",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "Litigation",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "Medical treatment",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "Study",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "Finance",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "Other",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "We couldn't load your hours for this day. Please try again.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "Turn on location so we can work out your hours where you are.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "No hours to show for this day.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "Write your journal",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "Cycles",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "Life Cycles",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "Explore Your Life Chart",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "For more accurate insights, update your birth time!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "Update your birth time to see Life Map and Life Aspects",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "Synastry",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "Couple chart",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {Exploring themes of energy and well-being in your chart} career {Exploring your strengths and career direction} finance {Exploring how you relate to money and resources} love {Exploring emotional themes and relationships in your chart} spiritual {Exploring themes of meaning and inner growth} other {Exploring the overall picture in your birth chart}}",
+  "@chartReadingWaitingFocus": {"description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.", "placeholders": {"domain": {"type": "String"}}},
+  "chartReadingWaitingConnections": "{domain, select, health {Connecting chart patterns with your everyday balance} career {Connecting chart patterns with opportunities to grow at work} finance {Connecting chart patterns with your financial priorities} love {Connecting chart patterns with how you build relationships} spiritual {Connecting chart patterns with your path of self-discovery} other {Bringing together the main themes in your chart}}",
+  "@chartReadingWaitingConnections": {"description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.", "placeholders": {"domain": {"type": "String"}}},
+  "chartReadingWaitingPreparing": "{domain, select, health {Gathering perspectives on caring for your well-being} career {Gathering perspectives for your career journey} finance {Gathering perspectives on managing your resources} love {Gathering perspectives on connection and understanding} spiritual {Gathering perspectives for your inner journey} other {Gathering perspectives for your personal reading}}",
+  "@chartReadingWaitingPreparing": {"description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.", "placeholders": {"domain": {"type": "String"}}},
+  "chartLifeAspectsTitle": "Life Aspects",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Profile",
   "@bottomNavProfile": {
@@ -1328,13 +1702,13 @@
   },
   "onboardingGetStarted": "Get Started",
   "@onboardingGetStarted": {
-    "description": "Final slide's CTA, continues to Login"
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
   "onboardingSlide1Title": "Meet The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.",
+  "onboardingSlide1Description": "The Priest delivers ancient insights in an approachable voice. You don't need to know about astrology or Vedic to fully understand the messages.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1342,17 +1716,41 @@
   "@onboardingSlide2Title": {
     "description": "Onboarding carousel slide 2 title"
   },
-  "onboardingSlide2Description": "A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.",
+  "onboardingSlide2Description": "Be aware of cosmic movement and strategize your life, career and love life",
   "@onboardingSlide2Description": {
     "description": "Onboarding carousel slide 2 description"
   },
-  "onboardingSlide3Title": "Personalized Letters",
+  "onboardingSlide3Title": "Sacred Letters",
   "@onboardingSlide3Title": {
     "description": "Onboarding carousel slide 3 title"
   },
-  "onboardingSlide3Description": "Receive personalized readings from The Priest about love, career, and life purpose.",
+  "onboardingSlide3Description": "Answers tailored to your questions and your favorite tone.",
   "@onboardingSlide3Description": {
     "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "Find Your True Birth Time",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "\"Why doesn't astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "See How Your Fate Aligns",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "Time It With the Stars",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
   },
   "onboardingAstrologyAlignment": "Astrology Alignment",
   "onboardingStepOneOfEight": "Step {step} of {total}",
@@ -1375,19 +1773,15 @@
   "onboardingGenderMale": "Male",
   "onboardingGenderOther": "Other",
   "onboardingGenderPreferNotToSay": "Prefer not to say",
-  "onboardingSexualOrientation": "Sexual Orientation *",
-  "onboardingOrientationHeterosexuality": "Heterosexuality",
-  "onboardingOrientationHomosexuality": "Homosexuality",
-  "onboardingOrientationBisexuality": "Bisexuality",
-  "onboardingOrientationQueer": "Queer",
-  "onboardingOrientationOther": "Other",
-  "onboardingOrientationAsexuality": "Asexuality",
-  "onboardingOrientationPreferNotToSay": "Prefer not to say",
   "onboardingContinue": "Continue",
+  "onboardingCreateBirthChart": "Create your birth chart",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
   "onboardingCompleteFailed": "We couldn't complete your profile. Please check your connection and try again.",
   "onboardingConsentTitle": "Before we begin",
   "onboardingConsentCardTitle": "Vedic Wisdom & Guidance",
-  "onboardingConsentDescription": "Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.",
+  "onboardingConsentDescription": "Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.",
   "onboardingConsentAcknowledgement": "I understand how these calculations are used and agree to the terms for personalized spiritual guidance.",
   "onboardingConsentReadOur": "Read our ",
   "onboardingTermsOfService": "Terms of Service",
@@ -1395,6 +1789,11 @@
   "onboardingPrivacyPolicy": "Privacy Policy",
   "ahaMomentEyebrow": "Your Free Celestial Reading",
   "ahaMomentTitle": "Your First Glimpse",
+  "ahaMomentQuestionPrefix": "Q:",
+  "ahaMomentEmpty": "Your first insights aren’t available yet. You can continue and explore Astara.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
   "ahaMomentCardTitle": "Astrology Interpretation",
   "ahaMomentContent": "At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"",
   "onboardingBirthDateTitle": "When were you born?",
@@ -1416,7 +1815,7 @@
   "onboardingBirthTimeKnownTitle": "Yes, I know my birth time",
   "onboardingBirthTimeKnownDescription": "A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.",
   "onboardingBirthTimeUnknownTitle": "No, I don't know my time",
-  "onboardingBirthTimeUnknownDescription": "We'll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.",
+  "onboardingBirthTimeUnknownDescription": "You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.",
   "onboardingBirthTimePickerTitle": "What time were you born?",
   "onboardingBirthTimePickerEyebrow": "STEP 1/2: SCREENING",
   "onboardingBirthTimePickerDescription": "Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.",
@@ -1465,11 +1864,11 @@
   "@onboardingReadingLengthBalancedDescription": {
     "description": "Paid reading-length option description"
   },
-  "onboardingReadingLengthPracticalCoachTitle": "Practical Coach",
+  "onboardingReadingLengthPracticalCoachTitle": "In-Depth Reading",
   "@onboardingReadingLengthPracticalCoachTitle": {
     "description": "Paid practical coach reading-length option title"
   },
-  "onboardingReadingLengthPracticalCoachDescription": "Action-oriented & direct",
+  "onboardingReadingLengthPracticalCoachDescription": "More detail and nuance",
   "@onboardingReadingLengthPracticalCoachDescription": {
     "description": "Paid practical coach reading-length option description"
   },
@@ -1588,6 +1987,13 @@
     "description": "Mock benefit 4 description, placeholder copy"
   },
   "paywallCta": "Subscribe",
+  "paywallAnnualSavings": "Save {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
   "@paywallCta": {
     "description": "Primary purchase button"
   },
@@ -1664,10 +2070,7 @@
   "apiErrorAuthJournalLocked": "Your journal is temporarily locked after too many incorrect attempts. Please try again later.",
   "apiErrorAuthInvalidSocialCredential": "We couldn't verify your social sign-in. Please sign in again.",
   "apiErrorAuthSessionExpired": "Your session has expired. Please sign in again.",
-  "apiErrorAuthAccountUnavailable": "This account is no longer available. Please sign in again.",
-  "@apiErrorAuthAccountUnavailable": {
-    "description": "Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)"
-  },
+  "apiErrorAuthSessionUnavailable": "Your session is no longer available. Please sign in again.",
   "apiErrorAuthProviderAlreadyLinked": "This social account is already linked to another account.",
   "apiErrorAuthLastSignInMethod": "You can't remove your only sign-in method. Add another sign-in method first.",
   "apiErrorNoPurchases": "You have no purchases to restore.",
@@ -1855,22 +2258,6 @@
   "@journalReauthExpiredError": {
     "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
   },
-  "journalListTitle": "Journal",
-  "@journalListTitle": {
-    "description": "G-10 top-bar title"
-  },
-  "journalListSubtitle": "Your private reflections",
-  "@journalListSubtitle": {
-    "description": "G-10 top-bar subtitle"
-  },
-  "journalTabChronicleList": "Chronicle List",
-  "@journalTabChronicleList": {
-    "description": "G-10/G-13 segmented tab label for the entry list view"
-  },
-  "journalTabTimeWheel": "Time Wheel",
-  "@journalTabTimeWheel": {
-    "description": "G-10/G-13 segmented tab label for the calendar view"
-  },
   "journalEmptyTitle": "Your journal is waiting.",
   "@journalEmptyTitle": {
     "description": "G-11/G-12 empty-state title"
@@ -2024,6 +2411,25 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Delete Journal",
+  "conversationAskTitle": "Ask the Priest",
+  "conversationAskDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
+  "conversationAskPlaceholder": "Ask your question...",
+  "conversationAskQuotaExhausted": "You've used all your questions for today. Please come back tomorrow.",
+  "conversationAskQuotaFreeExhausted": "You’ve used all your questions for The Priest today",
+  "conversationAskQuotaUpgrade": "Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.",
+  "conversationAskQuota": "{remaining}/{total} questions remaining today",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "conversationAskSuggestions": "Don’t know what to ask?",
+  "conversationAskSendSemantics": "Send question",
+  "conversationAskHistoryUnreadSemantics": "History, unread reply",
+  "conversationHistoryTitle": "History",
+  "conversationQuestionsTitle": "Question",
   "askLetterListTitle": "Your Letters",
   "@askLetterListTitle": {
     "description": "Ask letter inbox title"
@@ -2060,6 +2466,111 @@
   "@conversationListStartAsking": {
     "description": "Primary action that opens the conversation composer"
   },
+  "conversationSuggestionTopicGeneral": "General",
+  "conversationSuggestionTopicSelf": "Self",
+  "conversationSuggestionTopicLove": "Love",
+  "conversationSuggestionTopicSocial": "Social",
+  "conversationSuggestionTopicWork": "Work",
+  "conversationSuggestionGeneralUnexpectedTurns": "What unexpected turns might show up in my week, and how can I prepare for them?",
+  "conversationSuggestionGeneralImportantDay": "I have something important on my plate today. What energy is on my side?",
+  "conversationSuggestionGeneralPlanWeek": "How should I plan my week to make the most of my best days?",
+  "conversationSuggestionGeneralTomorrowFocus": "What one thing should I focus on to make tomorrow go well?",
+  "conversationSuggestionGeneralWeeklyTheme": "What theme is running through my week, and where should my attention go?",
+  "conversationSuggestionGeneralTurningPoints": "Looking at the rest of this year, where are my turning points?",
+  "conversationSuggestionGeneralMajorChoice": "I'm weighing a major life choice. When will I have the clearest head for it?",
+  "conversationSuggestionGeneralGetaway": "I'm craving a getaway. Which part of the year is best for a trip?",
+  "conversationSuggestionGeneralNewCity": "I'm thinking about starting fresh in a new city. Is my timing right?",
+  "conversationSuggestionGeneralOwnHome": "What should I consider before putting down roots in a home of my own?",
+  "conversationSuggestionGeneralBigPurchase": "I've been eyeing a big purchase. Should I go ahead or hold off for now?",
+  "conversationSuggestionGeneralRefreshLook": "I want to refresh my look. Is this a good moment for a change?",
+  "conversationSuggestionGeneralGrowthChapter": "Which chapter of my life holds the most growth and reward?",
+  "conversationSuggestionGeneralRepeatingPattern": "I keep running into the same situation. What pattern am I meant to break?",
+  "conversationSuggestionGeneralRoughPatch": "I've been in a rough patch. What will help me turn the corner?",
+  "conversationSuggestionGeneralAnchor": "So much in my life is shifting right now. What can anchor me?",
+  "conversationSuggestionGeneralGoodSeason": "Things are going well for me. How do I protect this good season?",
+  "conversationSuggestionGeneralDream": "A dream from last night is still on my mind. What message could it hold?",
+  "conversationSuggestionGeneralRituals": "What small rituals or lucky symbols could lift my energy this week?",
+  "conversationSuggestionGeneralYearLesson": "What is this year asking me to learn?",
+  "conversationSuggestionSelfTrueSelf": "Who am I at my core, beneath the roles I play every day?",
+  "conversationSuggestionSelfNaturalGifts": "Which of my natural gifts am I underusing, and what habits hold me back?",
+  "conversationSuggestionSelfSelfTrust": "What would help me trust myself more and stand firm in who I am?",
+  "conversationSuggestionSelfSelfAcceptance": "There are parts of me I struggle to like. How can I make peace with them?",
+  "conversationSuggestionSelfNextGrowth": "Which area of my life is ready for me to grow next?",
+  "conversationSuggestionSelfJoy": "What truly brings me joy, and how can I make more room for it?",
+  "conversationSuggestionSelfOverthinking": "I tend to overthink my choices. How can I decide with more ease?",
+  "conversationSuggestionSelfIntuition": "How can I tell the difference between my intuition and my fears?",
+  "conversationSuggestionSelfQuietPractice": "What kind of quiet practice would calm my mind the most?",
+  "conversationSuggestionSelfCenteredTime": "When during the day do I naturally feel most centered?",
+  "conversationSuggestionSelfSteadyMood": "My mood swings from high to low. What can keep me steady day to day?",
+  "conversationSuggestionSelfMotivation": "My energy for getting things done has dipped. What can reignite my drive?",
+  "conversationSuggestionSelfLighterLoad": "I feel weighed down by everything I have to handle. How can I lighten the load?",
+  "conversationSuggestionSelfDirection": "I've lost my sense of direction lately. What small step could help me find it again?",
+  "conversationSuggestionSelfUnwind": "What's the healthiest way for me to unwind after a tense day?",
+  "conversationSuggestionSelfDailyRoutine": "What daily routine would help me feel my best?",
+  "conversationSuggestionSelfMoneyRelationship": "What is my relationship with money really about, deep down?",
+  "conversationSuggestionSelfEmotionalNeeds": "What does my birth chart say about my emotional needs?",
+  "conversationSuggestionSelfSelfKindness": "How can I be kinder to myself when I make mistakes?",
+  "conversationSuggestionSelfSelfCare": "Which self-care habits match my chart best?",
+  "conversationSuggestionLoveDeepLove": "What season of my life is most open to finding deep love?",
+  "conversationSuggestionLoveComingLove": "Is love on its way to me in the coming months?",
+  "conversationSuggestionLoveYearAhead": "What's in store for my heart over the next twelve months?",
+  "conversationSuggestionLoveRightPerson": "What might be keeping me from finding the right person?",
+  "conversationSuggestionLoveUnnoticedFeelings": "Could someone around me have feelings I haven't noticed?",
+  "conversationSuggestionLoveNewConnection": "I just met someone who caught my attention. Is this worth exploring?",
+  "conversationSuggestionLoveFuturePartner": "Could my future partner already be part of my circle?",
+  "conversationSuggestionLoveOpenUp": "I've been holding back my feelings for someone. How should I open up?",
+  "conversationSuggestionLoveDate": "What kind of date would help me make a real connection?",
+  "conversationSuggestionLovePartnerQualities": "What qualities should I look for in a life partner?",
+  "conversationSuggestionLoveCompatibility": "Where do my partner and I naturally click, and where do we clash?",
+  "conversationSuggestionLoveGrowCloser": "How can we grow closer and build something deeper together?",
+  "conversationSuggestionLoveHarmfulHabits": "What habits could quietly hurt my relationship?",
+  "conversationSuggestionLoveSharedFuture": "Do my partner and I share the kind of future we both want?",
+  "conversationSuggestionLoveReconnect": "Things feel different between us lately. How can I reconnect with my partner?",
+  "conversationSuggestionLovePushPull": "Our closeness seems to come and go. What's behind this push and pull?",
+  "conversationSuggestionLoveSharedHome": "Are we ready to share a home together?",
+  "conversationSuggestionLoveMarriage": "When might marriage become part of my path?",
+  "conversationSuggestionLovePastRelationship": "What can my last relationship teach me about what I need in love?",
+  "conversationSuggestionLoveBreakupHealing": "My heart is still hurting from a breakup. What will help me heal?",
+  "conversationSuggestionSocialSupportiveRelationships": "Which relationships in my life lift me up, and which ones wear me down?",
+  "conversationSuggestionSocialExpectations": "I often feel let down by others. Are my expectations realistic?",
+  "conversationSuggestionSocialFirstImpression": "How do others see me when they first meet me?",
+  "conversationSuggestionSocialGathering": "I've been invited to a gathering. Will it be worth showing up?",
+  "conversationSuggestionSocialFriendMoney": "How can I handle money matters with friends without hurting the friendship?",
+  "conversationSuggestionSocialAskSupport": "I need support but find it hard to ask. How should I reach out?",
+  "conversationSuggestionSocialFamilyExpectations": "My family has plans for me that don't fit who I am. How can I share my own path with them?",
+  "conversationSuggestionSocialNewFriends": "How can I make new friends more easily?",
+  "conversationSuggestionSocialCompatibleFriends": "What kind of people am I most compatible with as friends?",
+  "conversationSuggestionSocialBetterFriend": "How can I be a better friend to the people I care about?",
+  "conversationSuggestionSocialMakeAmends": "A close friend and I had a falling out. How can we make things right?",
+  "conversationSuggestionSocialFamilyRelationship": "How can I improve my relationship with my family?",
+  "conversationSuggestionSocialRelatives": "How should I handle tension with relatives or in-laws?",
+  "conversationSuggestionSocialBoundaries": "How can I set boundaries without hurting the people I love?",
+  "conversationSuggestionSocialLoneliness": "Why do I sometimes feel lonely even when I'm surrounded by people?",
+  "conversationSuggestionSocialExpression": "How can I express my thoughts and feelings more clearly to others?",
+  "conversationSuggestionSocialGentleRejection": "Someone keeps showing interest in me, but I don't feel the same. How can I let them down gently?",
+  "conversationSuggestionSocialCommunity": "Is now a good time to join a new community, club, or group?",
+  "conversationSuggestionSocialReunion": "When is a good time to plan a family gathering or reunion with old friends?",
+  "conversationSuggestionSocialGiveBack": "How can I give back to the people and community around me?",
+  "conversationSuggestionWorkCareerGrowth": "What can I do this year to move up in my career?",
+  "conversationSuggestionWorkRaise": "Is this a good time to ask for a raise?",
+  "conversationSuggestionWorkMeaningfulWork": "My current role doesn't excite me anymore. What kind of work would feel meaningful?",
+  "conversationSuggestionWorkStayOrLeave": "I'm torn between staying and leaving my job. What should I weigh?",
+  "conversationSuggestionWorkJobSearch": "How can I make my next job search go smoothly?",
+  "conversationSuggestionWorkBossRelationship": "How can I build a better working relationship with my boss?",
+  "conversationSuggestionWorkBiggerRole": "I've been offered a bigger role but worry about how my team will react. How should I approach it?",
+  "conversationSuggestionWorkLeadership": "What kind of leader am I naturally, and how can I bring out the best in my team?",
+  "conversationSuggestionWorkHeardIdeas": "How can I get my ideas heard at work?",
+  "conversationSuggestionWorkCareerDirection": "What's the overall direction of my career this year?",
+  "conversationSuggestionWorkNaturalTalents": "What kind of work fits my natural talents?",
+  "conversationSuggestionWorkOwnBoss": "Do I have what it takes to be my own boss?",
+  "conversationSuggestionWorkBusinessLaunch": "I have a business idea. Is the timing right to launch it?",
+  "conversationSuggestionWorkBusinessPartner": "What should I think through before going into business with someone I know?",
+  "conversationSuggestionWorkBusinessRecovery": "My business is going through a slow period. What can help it bounce back?",
+  "conversationSuggestionWorkBackToSchool": "Would going back to school give my career the boost I'm looking for?",
+  "conversationSuggestionWorkStudyStyle": "How can I study in a way that suits how my mind works?",
+  "conversationSuggestionWorkExam": "A big test is coming up. How can I stay calm and do my best?",
+  "conversationSuggestionWorkFinancialSecurity": "What steps would help me feel more secure with money?",
+  "conversationSuggestionWorkGrowSavings": "I've put some money aside. How should I approach growing it?",
   "conversationComposeDescription": "Share what's on your mind. The Priest will use your chart to offer context and guidance.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
@@ -2067,6 +2578,23 @@
   "conversationComposePlaceholder": "Enter your question...",
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "Asking the Priest",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "Remove quote",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "Quoted: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
   },
   "conversationListErrorTitle": "Unable to load conversations.",
   "@conversationListErrorTitle": {
@@ -2092,7 +2620,7 @@
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "The Priest is reading...",
+  "conversationDetailPriestReadingLabel": "The Priest is reading",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2100,6 +2628,29 @@
   "@conversationDetailChartGuidanceLabel": {
     "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
   },
+  "conversationWaitingReviewingShared": "Taking a closer look at what you've shared",
+  "@conversationWaitingReviewingShared": {"description": "General conversation waiting copy; rotated locally, not a server progress report."},
+  "conversationWaitingUnderstandingInterest": "Exploring what matters to you",
+  "conversationWaitingConnectingInformation": "Connecting the information you've provided",
+  "conversationWaitingConsideringPerspectives": "Considering different perspectives on your question",
+  "conversationWaitingGatheringHighlights": "Bringing together the key points",
+  "conversationWaitingPreparingAnswer": "Preparing a response for you",
+  "conversationWaitingReadingChart": "Reading your birth chart",
+  "@conversationWaitingReadingChart": {"description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."},
+  "conversationWaitingQuestionInChart": "Looking at your question in the context of your chart",
+  "conversationWaitingConnectingChartElements": "Connecting the elements in your birth chart",
+  "conversationWaitingFindingChartConnections": "Finding relevant connections in your chart",
+  "conversationWaitingExploringChartThemes": "Exploring the prominent themes in your birth chart",
+  "conversationWaitingChartAndInterest": "Connecting your chart with what matters to you",
+  "conversationWaitingChartPerspectives": "Finding more perspectives in your birth chart",
+  "conversationWaitingChartConsiderations": "Exploring your chart for things you might consider",
+  "conversationWaitingDistillingUseful": "Drawing out what may be useful to you",
+  "@conversationWaitingDistillingUseful": {"description": "Answer-oriented waiting copy; does not promise a completion time."},
+  "conversationWaitingConnectingContext": "Connecting perspectives with your situation",
+  "conversationWaitingClearExplanation": "Finding a clear and approachable way to explain",
+  "conversationWaitingSummarizingGuidance": "Bringing together perspectives and suggestions for you",
+  "conversationWaitingConsideringSuggestions": "Considering suggestions that fit what you've shared",
+  "conversationWaitingOrganizingAnswer": "Organizing the key points for your answer",
   "conversationDetailIncomplete": "Incomplete response",
   "@conversationDetailIncomplete": {
     "description": "Footer shown below an assistant response that ended before completion"
@@ -2112,10 +2663,6 @@
   "@conversationDetailRetryGeneration": {
     "description": "Button that re-runs the failed generation for the user message above it"
   },
-  "conversationDetailConnecting": "Connecting...",
-  "@conversationDetailConnecting": {
-    "description": "Non-blocking status while the Conversation SSE connection opens"
-  },
   "conversationDetailReconnecting": "Trying to reconnect...",
   "@conversationDetailReconnecting": {
     "description": "Non-blocking status while a Conversation SSE connection is retried"
@@ -2123,10 +2670,6 @@
   "conversationDetailOffline": "You're viewing saved messages. Reconnect to load the latest response.",
   "@conversationDetailOffline": {
     "description": "Non-blocking status when a cached Conversation cannot be refreshed"
-  },
-  "conversationDetailStale": "Showing saved messages while we refresh.",
-  "@conversationDetailStale": {
-    "description": "Non-blocking status while cached Conversation content is revalidated"
   },
   "conversationDetailLoadingOlder": "Loading older messages",
   "@conversationDetailLoadingOlder": {
@@ -2179,6 +2722,23 @@
       }
     }
   },
+  "settingsAstrologySystemTitle": "Astrology System",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "Notifications",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "Checking…",
+  "settingsNotificationsStatusEnabled": "Enabled",
+  "settingsNotificationsStatusProvisional": "Provisional",
+  "settingsNotificationsStatusNotDetermined": "Not set",
+  "settingsNotificationsStatusDisabled": "Disabled",
+  "settingsNotificationsStatusUnavailable": "Unavailable",
+  "westernDescription": "Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions",
+  "westernSystemName": "Sidereal Astrology",
+  "vedicDescription": "Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes",
   "settingsReadingVoiceTitle": "Reading Voice",
   "settingsReadingVoicePoeticStoryteller": "Poetic Storyteller",
   "onboardingReadingVoiceArchetypeDescription": "Select the archetype that guides your cosmic interpretation",
@@ -2192,6 +2752,7 @@
     "description": "Description for selecting the spiritual detail level of the Life Map generation"
   },
   "settingsJournalSecurityPinTitle": "Journal Security PIN",
+  "settingsJournalSecurityPinCreate": "Create PIN",
   "settingsJournalSecurityPinChange": "Change PIN",
   "settingsSubscriptionWalletSectionTitle": "SUBSCRIPTION & WALLET",
   "settingsCurrentSubscriptionTitle": "Current Subscription",
@@ -2212,18 +2773,33 @@
   "logoutConfirmDescription": "You can sign back in anytime. Your journal, readings, and journey will remain safe.",
   "logoutConfirmStay": "Stay",
   "deleteAccountConfirmTitle": "Delete Your Account?",
-  "deleteAccountConfirmDescription": "This action cannot be undone. You will lose permanent access to:",
+  "deleteAccountConfirmDescription": "Your account will be deactivated now and permanently deleted after 30 days. Sign in before then and confirm reactivation to cancel deletion. After 30 days, you will lose:",
   "deleteAccountJournalData": "All custom journal logs & notes",
   "deleteAccountAskHistory": "Complete Astrological Ask history",
   "deleteAccountSubscriptionData": "Subscription data",
-  "deleteAccountPermanently": "Permanently Delete Account",
+  "deleteAccountPermanently": "Delete Account in 30 Days",
+  "reactivateAccountTitle": "Reactivate your account?",
+  "reactivateAccountDescription": "Your account is scheduled for deletion. Continuing will reactivate it, cancel the deletion request, and stop the 30-day countdown. Your journal and readings will remain available.",
+  "reactivateAccountConfirm": "Reactivate and sign in",
+  "reactivateAccountCancel": "Keep deletion scheduled",
   "commonCancel": "Cancel",
-  "deleteAccountSuccess": "Your account has been successfully deleted.",
+  "deleteAccountSuccess": "Your account is deactivated and scheduled for deletion in 30 days.",
   "logoutSuccess": "You have been successfully logged out.",
+  "conversationLocationPermissionTitle": "Allow location to ask the Priest",
+  "conversationLocationPermissionDescription": "Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.",
+  "conversationLocationPermissionAction": "Allow location",
+  "conversationLocationSettingsDescription": "Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.",
+  "onboardingLocationTitle": "Before we begin",
+  "onboardingLocationDescription": "We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.",
+  "onboardingLocationAllow": "Allow",
+  "onboardingLocationSkip": "Skip for now",
   "locationPermissionSettingsTitle": "Turn on location access",
-  "locationPermissionSettingsDescription": "Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.",
+  "locationPermissionSettingsDescription": "Location is off for Astara. Turn it on in Settings so your readings reflect where you are.",
   "locationPermissionSettingsOpenAction": "Open Settings",
   "locationPermissionSettingsDismiss": "Not now",
+  "notificationPermissionSettingsTitle": "Turn on notifications",
+  "notificationPermissionSettingsDescription": "Notifications are off for Astara. Turn them on in Settings to stay up to date.",
+  "notificationPermissionSettingsOpenAction": "Open Settings",
   "rectificationScreenTitle": "Birth Time Rectification",
   "@rectificationScreenTitle": {
     "description": "Top-bar title on every Flow E screen (Figma copy)"
@@ -2256,17 +2832,21 @@
   "@rectificationScreeningSubtitle": {
     "description": "E2/E3 screening screen sub-heading"
   },
-  "rectificationScreeningOptionKnownExactly": "Only know approximate time",
-  "@rectificationScreeningOptionKnownExactly": {
-    "description": "Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 \"Biết chính xác\" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime"
+  "rectificationScreeningRangeTitle": "Only know a time range",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
   },
-  "rectificationScreeningOptionApproximateWindow": "Only know approximate time",
-  "@rectificationScreeningOptionApproximateWindow": {
-    "description": "Screening radio option 2 (SRS 0.1 \"Chỉ biết khoảng giờ\"; Figma copy)"
+  "rectificationScreeningRangeFromLabel": "From",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
   },
-  "rectificationScreeningOptionUnknown": "Don't know",
-  "@rectificationScreeningOptionUnknown": {
-    "description": "Screening radio option 3 (SRS 0.1 \"Không biết\"; Figma copy)"
+  "rectificationScreeningRangeToLabel": "To",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "The range must be longer than 0 and at most 4 hours.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
   },
   "rectificationScreeningNoteAdd": "Add note",
   "@rectificationScreeningNoteAdd": {
@@ -2276,63 +2856,26 @@
   "@rectificationScreeningNoteHide": {
     "description": "Expandable free-text note trigger, expanded state (Figma copy)"
   },
-  "rectificationScreeningNotePlaceholder": "E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.",
+  "rectificationScreeningNotePlaceholder": "E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.",
   "@rectificationScreeningNotePlaceholder": {
     "description": "Placeholder text for the screening note textarea (Figma copy)"
-  },
-  "rectificationScreeningTimeEstimateTitle": "What time of day were you born?",
-  "@rectificationScreeningTimeEstimateTitle": {
-    "description": "Birth-period chip section heading"
-  },
-  "rectificationPeriodDawn": "Dawn",
-  "@rectificationPeriodDawn": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodMorning": "Morning",
-  "@rectificationPeriodMorning": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodNoon": "Noon",
-  "@rectificationPeriodNoon": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodAfternoon": "Afternoon",
-  "@rectificationPeriodAfternoon": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodEvening": "Evening",
-  "@rectificationPeriodEvening": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
-  },
-  "rectificationPeriodLateNight": "Late night",
-  "@rectificationPeriodLateNight": {
-    "description": "Birth-period chip (SRS 0.2; Figma copy)"
   },
   "rectificationScreeningContinueButton": "Continue",
   "@rectificationScreeningContinueButton": {
     "description": "E2/E3 screening screen primary CTA (Figma copy)"
   },
   "rectificationQaStepLabel": "STEP 2/2: INFORMATION",
-  "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
-  "@rectificationQaScreeningSummaryKnownTime": {
-    "description": "First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
     "placeholders": {
       "caseLabel": {
         "type": "String"
       },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
-  "@rectificationQaScreeningSummaryPeriod": {
-    "description": "First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip",
-    "placeholders": {
-      "caseLabel": {
+      "start": {
         "type": "String"
       },
-      "periodLabel": {
+      "end": {
         "type": "String"
       }
     }
@@ -2504,7 +3047,7 @@
   "@currentSubscriptionPerYear": {
     "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
   },
-  "currentSubscriptionThanks": "Your Pro access is fully active. Thanks for being part of Lifelight.",
+  "currentSubscriptionThanks": "Your Pro access is fully active. Thanks for being part of Astara.",
   "@currentSubscriptionThanks": {
     "description": "Closing note inside the subscription card (Figma 601:10140)"
   },
@@ -2601,16 +3144,20 @@
   "synastryFeatureKarmicBonding": "Spiritual and karmic bonding indicators",
   "synastryFeatureSealedRemedies": "Sealed astrological remedies from The Priest",
   "synastryHistoryTitle": "Partners you've checked",
-  "synastryProfileCapFree": "You've reached the {count}-profile limit on the Free plan. Upgrade to add more.",
+  "synastryProfileCapFree": "You've reached the {count}-profile limit (Free).",
   "@synastryProfileCapFree": {
-    "description": "Free-tier saved-partner cap; tapping this opens the paywall",
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "synastryProfileCapPro": "You've reached the {count}-profile limit on the Pro plan.",
+  "synastryProfileCapUpgrade": "Upgrade to Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "You've reached the {count}-profile limit (Pro).",
   "@synastryProfileCapPro": {
     "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
     "placeholders": {
@@ -2619,7 +3166,7 @@
       }
     }
   },
-  "synastryReadingPendingLabel": "Analyzing",
+  "synastryReadingPendingLabel": "Loading",
   "synastryBirthDateHint": "DD / MM / YYYY",
   "synastryBirthTimeHint": "HH : MM",
   "synastryWindowLabel": "Reading window",
@@ -2629,19 +3176,30 @@
   "synastryBirthTimeLabel": "Time of birth",
   "synastrySaveProfile": "Save partner",
   "synastryPendingTitle": "Analyzing compatibility...",
-  "synastryPendingSubtitle": "The Priest is reading both birth charts. You'll be notified when it's ready.",
-  "welcomeToPro": "Welcome to Lifelight Pro",
+  "synastryPendingSubtitle": "The Priest is reading and connecting the details to prepare a personal reading for you. This may take a few minutes!",
+  "synastryPendingPreparationTitle": "Gathering the details",
+  "synastryPendingPreparationDescription": "Comparing your compatibility data",
+  "synastryPendingPreparationDescription2": "Organizing both of your details",
+  "synastryPendingPreparationDescription3": "Bringing both charts together",
+  "synastryPendingPreparationDescription4": "Preparing the data for your reading",
+  "synastryPendingNarrativeTitle": "Reading your compatibility",
+  "synastryPendingNarrativeDescription": "Connecting the elements of your reading",
+  "synastryPendingNarrativeDescription2": "Exploring where you connect",
+  "synastryPendingNarrativeDescription3": "Looking at similarities and differences",
+  "synastryPendingNarrativeDescription4": "Considering how you relate",
+  "synastryPendingFinalizationTitle": "Finishing up",
+  "synastryPendingFinalizationDescription": "Your result will be saved in Notifications",
+  "synastryPendingLeaveHint": "You can leave this page and come back later.",
+  "welcomeToPro": "Welcome to Astara Pro",
   "@welcomeToPro": {
     "description": "Message shown to the user when they successfully purchase a Pro plan."
   },
-  "synastryLockedLeadIn": "The rest of this letter is still sealed",
-  "synastryLockedMockFiller": "The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.",
-  "@synastryLockedMockFiller": {
-    "description": "Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur."
-  },
   "synastryViewLabel": "View synastry",
+  "lifeAspectUnlockReadingButton": "Unlock the full reading",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
   "synastryLockedUnlockButton": "Unlock the full letter",
-  "synastryLockedProSupportingLine": "Upgrade to Pro to read the whole compatibility reading",
   "synastryLettersScreenTitle": "Letters",
   "synastryLettersEmpty": "No compatibility letters yet. Explore Synastry to start one.",
   "synastryLettersErrorTitle": "Unable to load your letters.",
@@ -2661,21 +3219,21 @@
   },
   "synastryLetterStateSealed": "Sealed",
   "synastryLetterStateOpened": "Opened",
-  "synastryLetterStateLocked": "Your plan has expired. Upgrade again to unlock this letter.",
+  "synastryLetterStateLocked": "Your access has expired. Renew or reactivate an eligible plan to unlock this letter.",
   "synastryResultScreenTitle": "Synastry Result",
   "synastryResultSealedTitle": "Tap to open your reading",
   "synastryResultSealedSubtitle": "Discover what the stars reveal about your connection.",
   "synastryResultOpenErrorTitle": "Unable to open this letter.",
-  "synastryReadingScreenTitle": "Your Compatibility Letter",
+  "synastryReadingScreenTitle": "Sealed Compatibility Letter",
   "synastryReadingTabOverview": "Overview",
   "synastryReadingTabScore": "Compatibility Score",
   "synastryReadingHighlightsHeading": "Reading Highlights",
   "synastryReadingKootaHeading": "Ashta Koota Details (8 Kootas)",
   "synastryReadingLockedTitle": "This letter is locked",
-  "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again.",
+  "synastryReadingLockedDescription": "To read this compatibility letter again, renew or reactivate an eligible subscription.",
   "synastryReadingTightConjunctionsHeading": "Tight Conjunctions",
   "synastryReadingOverviewLabel": "Astrological Synastry Overview",
-  "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}; {partnerName}'s Ascendant is in {signB}",
+  "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}\n{partnerName}'s Ascendant is in {signB}",
   "@synastryReadingOverviewHeadline": {
     "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
     "placeholders": {
@@ -2723,6 +3281,31 @@
   "@synastryDashaTagCaution": {
     "description": "F-07b legend label for SynastryDashaTag.caution periods"
   },
+  "synastryDashaJourneyThisYear": "Your relationship journey this year",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "Major",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "Sub",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "Sub-sub",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 event} other {{count} events}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryConjunctionStrengthExact": "Exceptionally strong",
   "@synastryConjunctionStrengthExact": {
     "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
@@ -2744,5 +3327,56 @@
     }
   },
 
-  "synastrySubmissionSuccess": "Profile created successfully"
+  "synastrySubmissionSuccess": "Profile created successfully",
+  "synastryKootaSocialArchetype": "Social Archetype",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "Mutual Attraction Type",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "Lunar Fortune Cycle",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "Instinctive Compatibility Type",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "Mental Rapport",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "Temperament Group",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "Moon-Sign Harmony",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "Elemental Channel",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "Compatibility Factor",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "Unable to load your reading",
+  "contentReadingLoadFailedDescription": "Something went wrong. Please try again.",
+  "tryAgain": "Try again",
+  "calendarPersonalPhases": "Personal phases",
+  "calendarPersonalIntervals": "Original personal intervals",
+  "calendarMuhurtaWindows": "Purpose-specific hours",
+  "calendarQuoteOmittedHours": "{count} time windows omitted from quote.",
+  "@calendarQuoteOmittedHours": {"placeholders": {"count": {"type": "int"}}},
+  "calendarQuoteOmittedIntervals": "{count} intervals omitted from quote.",
+  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
+  "onboardingUnknownTimeWarningTitle": "Continue without your birth time?",
+  "onboardingUnknownTimeWarningDescription": "You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.",
+  "onboardingUnknownTimeAgree": "Agree",
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Find birth time"
 }

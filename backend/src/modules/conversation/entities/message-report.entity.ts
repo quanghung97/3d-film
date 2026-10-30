@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { EncryptedType } from '@common/database/encrypted.type';
 
 /**
  * CONVERSATION_REPORT — a user-filed report against an assistant message. UUID fields
@@ -25,6 +26,6 @@ export const messageReportSchema = new EntitySchema<MessageReport, BaseEntity>({
       type: 'uuid',
       fieldName: 'assistant_message_id',
     },
-    reason: { type: 'text' },
+    reason: { type: EncryptedType, columnType: 'text' },
   },
 });

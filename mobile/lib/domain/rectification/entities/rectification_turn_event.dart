@@ -7,7 +7,7 @@ import 'rectification_message.dart';
 /// `public-vedic-sdk`'s `types.d.ts`), collapsed to what the UI actually
 /// renders: an updating assistant [RectificationMessage] while streaming, and
 /// a terminal set of [ProposedTime] candidates once the engine converges. A
-/// stream failure is surfaced as a thrown [ApiException], not as an event —
+/// stream failure is surfaced as a thrown `AppFailure`, not as an event —
 /// see `IRectificationRepository`.
 sealed class RectificationTurnEvent {
   const RectificationTurnEvent();

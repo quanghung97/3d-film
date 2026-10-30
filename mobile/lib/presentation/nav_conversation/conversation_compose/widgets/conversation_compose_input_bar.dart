@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
 class ConversationComposeInputBar extends StatelessWidget {
   const ConversationComposeInputBar({
@@ -17,6 +18,8 @@ class ConversationComposeInputBar extends StatelessWidget {
     this.isSending = false,
     this.enabled = true,
     this.isLoading = false,
+    this.quote,
+    this.onQuoteDismissed,
     super.key,
   });
 
@@ -27,6 +30,18 @@ class ConversationComposeInputBar extends StatelessWidget {
   final bool isSending;
   final bool enabled;
   final bool isLoading;
+
+  /// The passage the question will quote, shown under "Asking the Priest"
+  /// above the field (Figma `2174:28298`); null hides the header.
+  final String? quote;
+
+  /// Drops [quote] from the question.
+  final VoidCallback? onQuoteDismissed;
+
+  /// Height the quote header and its gap add above the field.
+  static double get quoteHeaderExtent => 47.r + _quoteGap;
+
+  static double get _quoteGap => 8.r;
 
   /// Shared height of the collapsed field and the send action.
   static double get _controlSize => 48.r;
@@ -58,18 +73,27 @@ class ConversationComposeInputBar extends StatelessWidget {
           top: BorderSide(color: context.appColors.input.border, width: 1.r),
         ),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: _buildTextField(context)),
-          8.horizontalSpace,
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: controller,
-            builder: (_, value, _) => _SendButton(
-              size: _controlSize,
-              enabled: _canSendText(value.text),
-              loading: isLoading || isSending,
-              onPressed: _submit,
-            ),
+          if (quote case final quote?) ...[
+            _QuoteHeader(quote: quote, onDismissed: onQuoteDismissed),
+            SizedBox(height: _quoteGap),
+          ],
+          Row(
+            children: [
+              Expanded(child: _buildTextField(context)),
+              8.horizontalSpace,
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (_, value, _) => _SendButton(
+                  size: _controlSize,
+                  enabled: _canSendText(value.text),
+                  loading: isLoading || isSending,
+                  onPressed: _submit,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -144,6 +168,99 @@ class ConversationComposeInputBar extends StatelessWidget {
       );
 }
 
+/// "Asking the Priest" over the quoted passage, with a × that drops it:
+/// Lora 400/14 at 140% and Lora italic 400/12 at 140% in `tx-base-white`,
+/// the × a 12px cross in `stroke-color 2`.
+class _QuoteHeader extends StatelessWidget {
+  const _QuoteHeader({required this.quote, required this.onDismissed});
+
+  final String quote;
+  final VoidCallback? onDismissed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+    final body = context.textTheme.body;
+
+    return Padding(
+      key: ConversationComposeKey.quoteHeader,
+      padding: EdgeInsets.symmetric(vertical: 2.r),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.conversationComposeQuoteLabel,
+                  key: ConversationComposeKey.quoteLabel,
+                  style: body.text4Normal140.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+                SizedBox(height: 6.r),
+                Text(
+                  '“$quote”',
+                  key: ConversationComposeKey.quoteText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: body.text5Normal140.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: colors.text.base.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 10.r),
+          Semantics(
+            button: true,
+            label: l10n.conversationComposeQuoteDismiss,
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: ConversationComposeKey.quoteDismiss,
+              behavior: HitTestBehavior.opaque,
+              onTap: onDismissed,
+              child: SizedBox.square(
+                dimension: 24.r,
+                child: Center(
+                  child: CustomPaint(
+                    size: Size.square(12.r),
+                    painter: _CrossPainter(color: colors.border.secondary),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A 2px × filling its square.
+class _CrossPainter extends CustomPainter {
+  const _CrossPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(Offset.zero, Offset(size.width, size.height), paint)
+      ..drawLine(Offset(size.width, 0), Offset(0, size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(_CrossPainter oldDelegate) => color != oldDelegate.color;
+}
+
 class _SendButton extends StatelessWidget {
   const _SendButton({
     required this.size,
@@ -161,25 +278,27 @@ class _SendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          // Nếu bạn download chính background của send-btn từ Figma
-          // thì thay phần này bằng DecorationImage.
-          gradient: AppGradients.subtleCardBorder,
-        ),
-        child: IconButton(
-          key: ConversationComposeKey.sendAction,
-          onPressed: enabled && !loading ? onPressed : null,
-          padding: EdgeInsets.zero,
-          icon: loading
+      child: IconButton(
+        key: ConversationComposeKey.sendAction,
+        onPressed: enabled && !loading ? onPressed : null,
+        padding: EdgeInsets.zero,
+        icon: Container(
+          key: ConversationComposeKey.sendSurface,
+          width: size - 8.r,
+          height: size - 8.r,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AppGradients.subtleCardBorder,
+          ),
+          alignment: Alignment.center,
+          child: loading
               ? AppCircularProgress(
                   key: ConversationComposeKey.sendLoading,
                   size: 20.r,
                 )
               : Opacity(
                   opacity: enabled ? 1 : 0.5,
-                  child: Assets.icons.iconSend.svg(width: 24.r, height: 24.r),
+                  child: Assets.icons.iconSend.svg(width: 20.r, height: 20.r),
                 ),
         ),
       ),

@@ -4,7 +4,11 @@ import {
   ConversationPersonaId,
 } from '../enums';
 
-/** Immutable first-turn settings snapshotted on a conversation. */
+/**
+ * Immutable first-turn settings snapshotted on a conversation. All three
+ * enums are closed; consumers reject unknown values rather than substituting
+ * another engine, persona, or language.
+ */
 export class ConversationSettingsDto {
   mode!: ConversationMode;
   personaId!: ConversationPersonaId;

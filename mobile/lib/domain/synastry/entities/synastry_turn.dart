@@ -1,5 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/shared/enums/astrology_tag.dart';
 
 /// Relationship context selected independently of the astrology engine.
 enum SynastryRelationshipIntent {
@@ -36,6 +40,23 @@ enum SynastryTurnStatus {
 }
 
 extension SynastryTurnStatusX on SynastryTurnStatus {
+  String get wireValue => switch (this) {
+    SynastryTurnStatus.pending => 'pending',
+    SynastryTurnStatus.answeredSealed => 'answered_sealed',
+    SynastryTurnStatus.answeredOpened => 'answered_opened',
+    SynastryTurnStatus.answeredLocked => 'answered_locked',
+    SynastryTurnStatus.failed => 'failed',
+  };
+
+  static SynastryTurnStatus? fromWireValue(String? value) => switch (value) {
+    'pending' => SynastryTurnStatus.pending,
+    'answered_sealed' => SynastryTurnStatus.answeredSealed,
+    'answered_opened' => SynastryTurnStatus.answeredOpened,
+    'answered_locked' => SynastryTurnStatus.answeredLocked,
+    'failed' => SynastryTurnStatus.failed,
+    _ => null,
+  };
+
   bool get isAnswered =>
       this == SynastryTurnStatus.answeredSealed ||
       this == SynastryTurnStatus.answeredOpened ||
@@ -46,8 +67,6 @@ extension SynastryTurnStatusX on SynastryTurnStatus {
 enum SynastryContentAccess {
   @JsonValue('sealed')
   sealed,
-  @JsonValue('teaser')
-  teaser,
   @JsonValue('full')
   full,
   @JsonValue('locked')
@@ -74,14 +93,8 @@ enum SynastryDashaGranularity {
   month,
 }
 
-enum SynastryDashaTag {
-  @JsonValue('supportive')
-  supportive,
-  @JsonValue('neutral')
-  neutral,
-  @JsonValue('caution')
-  caution,
-}
+/// Synastry's name for the shared [AstrologyTag].
+typedef SynastryDashaTag = AstrologyTag;
 
 enum SynastryPartnerLabel {
   @JsonValue('A')
@@ -112,6 +125,7 @@ final class SynastryTurn {
     required this.status,
     required this.createdAt,
     this.contentAccess,
+    this.progressPercent = 0,
     this.resultText,
     this.result,
     this.dashaTimeline,
@@ -127,6 +141,9 @@ final class SynastryTurn {
   final SynastryTurnStatus status;
   final DateTime createdAt;
   final SynastryContentAccess? contentAccess;
+
+  /// Completed backend generation milestones, from 0 to 100 percent.
+  final int progressPercent;
   final String? resultText;
   final SynastryCompatibilityResult? result;
   final SynastryDashaTimeline? dashaTimeline;
@@ -134,7 +151,8 @@ final class SynastryTurn {
   final DateTime? envelopeOpenedAt;
 }
 
-/// Compatibility score and chart overlay facts granted only to Pro.
+/// Compatibility score and chart overlay facts returned for every opened
+/// unlocked reading.
 final class SynastryCompatibilityResult {
   const SynastryCompatibilityResult({
     required this.mode,
@@ -184,19 +202,19 @@ final class SynastryAshtaKoota {
   });
 
   final List<SynastryKootaScore> scores;
-  final int total;
-  final int maxTotal;
+  final num total;
+  final num maxTotal;
 }
 
 final class SynastryKootaScore {
   const SynastryKootaScore({
-    required this.factor,
+    required this.vedicFactor,
     required this.score,
     required this.maxScore,
     required this.detail,
   });
 
-  final String factor;
+  final KootaFactorEnum vedicFactor;
   final num score;
   final num maxScore;
   final String detail;
@@ -224,8 +242,8 @@ final class SynastryLagnaComparison {
     required this.lordRelationship,
   });
 
-  final String signA;
-  final String signB;
+  final ZodiacSign signA;
+  final ZodiacSign signB;
   final bool sameSign;
   final SynastryLordRelationship lordRelationship;
 }
@@ -237,7 +255,7 @@ final class SynastryHouseOverlay {
     required this.houseInPartnerChart,
   });
 
-  final String planet;
+  final AstrologyPlanet planet;
   final SynastryPartnerLabel ownerLabel;
   final int houseInPartnerChart;
 }
@@ -252,7 +270,7 @@ final class SynastryCrossAspect {
     required this.strength,
   });
 
-  final String fromPlanet;
+  final AstrologyPlanet fromPlanet;
   final SynastryPartnerLabel fromOwner;
   final int toHouseInOtherChart;
   final SynastryPartnerLabel toOwner;
@@ -268,9 +286,9 @@ final class SynastryTightConjunction {
     required this.orbDegrees,
   });
 
-  final String planetA;
-  final String planetB;
-  final String sign;
+  final AstrologyPlanet planetA;
+  final AstrologyPlanet planetB;
+  final ZodiacSign sign;
   final double orbDegrees;
 }
 
@@ -309,22 +327,31 @@ final class SynastryDashaPoint {
     required this.tag,
     required this.score,
     required this.signals,
+    this.meaning,
     this.events,
   });
 
   final String startDate;
   final String endDate;
   final String representativeDate;
-  final String mahaLordA;
-  final String antarLordA;
-  final String pratyantarLordA;
-  final String mahaLordB;
-  final String antarLordB;
-  final String pratyantarLordB;
+  final AstrologyPlanet mahaLordA;
+  final AstrologyPlanet antarLordA;
+  final AstrologyPlanet pratyantarLordA;
+  final AstrologyPlanet mahaLordB;
+  final AstrologyPlanet antarLordB;
+  final AstrologyPlanet pratyantarLordB;
   final SynastryDashaTag tag;
   final num score;
   final SynastryDashaSignals signals;
+
+  /// Localized explanation of this interval; unavailable in legacy timelines.
+  final String? meaning;
+
   final List<SynastryDashaEvent>? events;
+
+  @override
+  String toString() =>
+      'SynastryDashaPoint(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: $signals, events: $events)';
 }
 
 final class SynastryDashaSignals {
@@ -339,6 +366,10 @@ final class SynastryDashaSignals {
   final String strength;
   final String varga;
   final int? eventDensity;
+
+  @override
+  String toString() =>
+      'SynastryDashaSignals(relationship: $relationship, strength: $strength, varga: $varga, eventDensity: $eventDensity)';
 }
 
 final class SynastryDashaEvent {
@@ -353,4 +384,8 @@ final class SynastryDashaEvent {
   final String planet;
   final String occursAtUtc;
   final String detail;
+
+  @override
+  String toString() =>
+      'SynastryDashaEvent(kind: $kind, planet: $planet, occursAtUtc: $occursAtUtc, detail: $detail)';
 }

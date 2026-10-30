@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:astara/common/widgets/keys/refresh_wrapper_key.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 
 /// Adds pull-to-refresh and near-end pagination to one scrollable child.
 class RefreshWrapper extends StatefulWidget {
@@ -11,6 +11,7 @@ class RefreshWrapper extends StatefulWidget {
     this.onLoadMore,
     this.isLoadingMore = false,
     this.canLoadMore = true,
+    this.notificationPredicate = defaultScrollNotificationPredicate,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class RefreshWrapper extends StatefulWidget {
 
   final Widget child;
   final RefreshCallback onRefresh;
+
+  /// Selects the scrollable whose overscroll triggers refresh.
+  final ScrollNotificationPredicate notificationPredicate;
   final VoidCallback? onLoadMore;
   final bool isLoadingMore;
 
@@ -77,6 +81,7 @@ class _RefreshWrapperState extends State<RefreshWrapper> {
       children: [
         RefreshIndicator.noSpinner(
           onRefresh: _refresh,
+          notificationPredicate: widget.notificationPredicate,
           onStatusChange: _onRefreshStatusChange,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,

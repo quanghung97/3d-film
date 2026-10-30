@@ -1,9 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/western_equivalent_aspect_type.dart';
 
 part 'transit_news_response.freezed.dart';
 part 'transit_news_response.g.dart';
@@ -35,8 +35,8 @@ abstract class TransitNewsResponse with _$TransitNewsResponse {
 /// Wire shape of one `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`).
 ///
-/// The partner provides positions before/after the event and mode-specific
-/// divisions/rulers for the detail reading; unrelated metadata is omitted.
+/// The partner provides positions before/after the event, mode-specific
+/// divisions/rulers, and an optional Markdown description for the detail.
 @freezed
 abstract class TransitEventResponse with _$TransitEventResponse {
   const factory TransitEventResponse({
@@ -92,6 +92,13 @@ abstract class TransitEventResponse with _$TransitEventResponse {
 
     /// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
     int? mansionQuarter,
+
+    /// Optional editorial headline under `title`, passed through from the
+    /// partner; absent until the partner supplies one.
+    String? title,
+
+    /// Partner-provided Markdown description under `description`.
+    String? description,
   }) = _TransitEventResponse;
 
   factory TransitEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -101,67 +108,64 @@ abstract class TransitEventResponse with _$TransitEventResponse {
 /// Wire shape of one `TransitAspectDto`
 /// (`backend/src/modules/home/dto/transit-aspect.dto.ts`).
 ///
-/// The partner returns more than a Home row shows (`aspectType` prose, the
-/// `*Local` timings, `timezone`, `orb`, `aspectSource`); only the fields a row
-/// renders are modelled, so an unused field changing shape cannot break the
-/// feed. `aspectType` in particular is deliberately skipped — [aspectHouse] is
-/// its structured form and is what the UI localizes.
+/// The partner returns more than Home displays (`aspectType` prose, the
+/// `*Local` timings, `timezone`, `orb`, `aspectSource`); only the fields the
+/// cards and detail sheet use are modelled. `aspectType` in particular is
+/// deliberately skipped — [aspectHouse] is its structured form and is what
+/// the UI localizes.
 @freezed
 abstract class TransitAspectResponse with _$TransitAspectResponse {
   const factory TransitAspectResponse({
     /// The partner's pair + aspect identity under `pairKey`, e.g.
     /// `"Saturn:Venus:7th House"`.
-    required String pairKey,
+    String? pairKey,
 
     /// The planet casting the aspect, under `aspectingPlanet`. Drishti is
     /// directional, so this side is not interchangeable with the other.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
-    required AstrologyPlanet aspectingPlanet,
+    AstrologyPlanet? aspectingPlanet,
 
     /// The planet receiving the aspect, under `aspectedPlanet`.
     @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
-    required AstrologyPlanet aspectedPlanet,
+    AstrologyPlanet? aspectedPlanet,
 
     /// The sign the casting planet occupies, under `aspectingSign`.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown)
-    required ZodiacSign aspectingSign,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectingSign,
 
     /// The sign the receiving planet occupies, under `aspectedSign`.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown)
-    required ZodiacSign aspectedSign,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign? aspectedSign,
 
     /// The whole-sign Drishti house under `aspectHouse`, 1–12.
-    required int aspectHouse,
+    int? aspectHouse,
 
     /// Whether the casting planet is retrograde, under `aspectingRetrograde`.
-    required bool aspectingRetrograde,
+    bool? aspectingRetrograde,
 
     /// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
-    required bool aspectedRetrograde,
+    bool? aspectedRetrograde,
 
     /// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
-    /// UTC timestamp.
-    required String entryAtUtc,
+    /// UTC timestamp; null when the source has no entry time.
+    String? entryAtUtc,
 
     /// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
-    /// exact moment of a degree-based Western aspect.
-    required String exactAtUtc,
+    /// exact moment of a degree-based Western aspect. Null when unknown.
+    String? exactAtUtc,
 
-    /// When the aspect passes out of range, under `exitAtUtc`.
-    required String exitAtUtc,
+    /// When the aspect passes out of range, under `exitAtUtc`; null while no
+    /// exit time is known.
+    String? exitAtUtc,
 
     /// The backend's derived Western wording under
     /// `westernEquivalentAspectType`.
     ///
-    /// `UNKNOWN` is an official wire value, but the field is still optional
-    /// with an `unknown` default: a backend older than the derivation omits
-    /// it entirely, and a required enum would throw on the whole payload —
-    /// blanking the section over one absent display label. Western mode then
-    /// falls back to neutral "aspects" wording; Vedic is unaffected, since it
-    /// renders from [aspectHouse].
+    /// `UNKNOWN` is an official wire value. An omitted or null field stays
+    /// null; Western mode uses neutral "aspects" wording for it.
     @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)
-    @Default(WesternEquivalentAspectType.unknown)
-    WesternEquivalentAspectType westernEquivalentAspectType,
+    WesternEquivalentAspectType? westernEquivalentAspectType,
+
+    /// Partner-provided Markdown description under `description`.
+    String? description,
   }) = _TransitAspectResponse;
 
   factory TransitAspectResponse.fromJson(Map<String, dynamic> json) =>
@@ -189,9 +193,10 @@ extension TransitAspectResponseMapping on TransitAspectResponse {
     westernEquivalentAspectType: westernEquivalentAspectType,
     aspectingRetrograde: aspectingRetrograde,
     aspectedRetrograde: aspectedRetrograde,
-    entryAt: DateTime.parse(entryAtUtc).toLocal(),
-    exactAt: DateTime.parse(exactAtUtc).toLocal(),
-    exitAt: DateTime.parse(exitAtUtc).toLocal(),
+    description: description,
+    entryAt: entryAtUtc == null ? null : DateTime.parse(entryAtUtc!).toLocal(),
+    exactAt: exactAtUtc == null ? null : DateTime.parse(exactAtUtc!).toLocal(),
+    exitAt: exitAtUtc == null ? null : DateTime.parse(exitAtUtc!).toLocal(),
   );
 }
 
@@ -206,6 +211,8 @@ extension TransitEventResponseMapping on TransitEventResponse {
     toPosition: to,
     ruler: nakshatraLord ?? mansionLord,
     division: pada ?? mansionQuarter,
+    title: title,
+    description: description,
     occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );
 }

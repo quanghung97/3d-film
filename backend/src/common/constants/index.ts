@@ -1,5 +1,5 @@
 // Application constants
-export const APP_NAME = 'life-light';
+export const APP_NAME = 'astara';
 export const APP_VERSION = '1.5.0';
 
 // Pagination defaults

@@ -24,8 +24,14 @@ import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
-async function* asyncGen(events: unknown[]) {
+async function* asyncGen(events: any[], complete = true) {
   for (const e of events) yield e;
+  if (
+    complete &&
+    !events.some((event) => event.kind === 'done' || event.kind === 'error')
+  ) {
+    yield { kind: 'done', event: { sessionId: 'engine-e2e', tokenUsage: {} } };
+  }
 }
 
 describe('Life Map — interpretations (e2e, F05)', () => {
@@ -162,26 +168,213 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
 
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=week&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 
     expect(res.body.data.domain).toBe('health');
     expect(res.body.data.content).toContain('health reading');
+    expect(grpcMock.deepDive.mock.calls.at(-1)[0].personaId).toBe(
+      'beginner-friendly',
+    );
 
     // Second call with the same (user,domain,scope,date,style,length) hits the
     // cache — same content, no regeneration.
     const cached = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=week&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
     expect(cached.body.data.content).toBe(res.body.data.content);
   });
 
+  it('returns an SSE error on generation failure and repairs a poisoned cache with beginner-friendly on retry', async () => {
+    const preference = await request(app.getHttpServer())
+      .patch('/api/v1/users/me/interpretation-preferences')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .send({ reading_voice: 'poetic_storyteller' })
+      .expect(200);
+    expect(preference.body.data.reading_voice).toBe('poetic_storyteller');
+    const path =
+      '/api/v1/interpretations/stream?domain=career&personaId=poetic-storyteller';
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen(
+        [{ kind: 'error', event: { code: 'MODEL_FAILED', message: 'failed' } }],
+        false,
+      ),
+    );
+    const failed = await request(app.getHttpServer())
+      .get(path)
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(failed.text).toContain('"kind":"error"');
+    expect(failed.text).not.toContain('"kind":"done"');
+    const em = orm.em.fork();
+    const key = {
+      userId: seededUserIds[0],
+      domain: 'career',
+      timeScope: 'all_time',
+      mode: 'vedic',
+      interpretationStyle: 'poetic_storyteller',
+      interpretationLength: 'brief',
+      personaId: 'poetic-storyteller',
+      language: 'en',
+    };
+    expect(await em.count(Interpretation, key)).toBe(0);
+    const poisoned = em.create(
+      Interpretation,
+      {
+        ...key,
+        content: '',
+        scopeDate: new Date(new Date().toISOString().slice(0, 10)),
+        generatedAt: new Date(),
+        sourceCycle: null,
+      },
+      { partial: true },
+    );
+    em.persist(poisoned);
+    await em.flush();
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([
+        { kind: 'text_delta', event: { content: 'Recovered career reading' } },
+      ]),
+    );
+    const repaired = await request(app.getHttpServer())
+      .get(path)
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(repaired.text).toContain('"kind":"done"');
+    expect(repaired.text).toContain('Recovered career reading');
+    const cached = await orm.em
+      .fork()
+      .findOneOrFail(Interpretation, { id: poisoned.id });
+    expect(cached.id).toBe(poisoned.id);
+    expect(cached.content).toBe('Recovered career reading');
+    expect(cached.personaId).toBe(key.personaId);
+    expect(grpcMock.deepDive.mock.calls.at(-1)[0].personaId).toBe(
+      'beginner-friendly',
+    );
+    await request(app.getHttpServer())
+      .patch('/api/v1/users/me/interpretation-preferences')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .send({ reading_voice: 'beginner_friendly' })
+      .expect(200);
+  });
+
+  it.each(['summary', 'health', 'career', 'finance', 'love', 'spiritual'])(
+    'unscoped %s REST/SSE reuses original encrypted content across settings and age',
+    async (domain) => {
+      entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+      const em = orm.em.fork();
+      const userId = await createUser(em, `cache-${domain}`, 'life_map');
+      const { token } = await seedAuthSession(app, orm.em.fork(), {
+        userId,
+        email: `e2e-lifemap-cache-${domain}-${STAMP}@example.com`,
+        label: 'e2e-lifemap',
+      });
+      const originalAt = new Date(Date.now() - 366 * 24 * 60 * 60 * 1000);
+      const old = em.create(
+        Interpretation,
+        {
+          userId,
+          domain,
+          timeScope: 'all_time',
+          scopeDate: new Date(originalAt.toISOString().slice(0, 10)),
+          generatedAt: originalAt,
+          mode: 'vedic',
+          interpretationStyle: 'beginner_friendly',
+          interpretationLength: 'brief',
+          personaId: 'digital-soulmate',
+          language: 'en',
+          content: `retained original ${domain} reading`,
+          sourceCycle: null,
+        },
+        { partial: true },
+      );
+      em.persist(old);
+      await em.flush();
+      const oldId = old.id;
+      const callsBefore = grpcMock.deepDive.mock.calls.length;
+      const response = await request(app.getHttpServer())
+        .get(
+          `/api/v1/interpretations?domain=${domain}&personaId=digital-soulmate`,
+        )
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      expect(response.body.data).toMatchObject({
+        domain,
+        timeScope: 'all_time',
+        scopeDate: originalAt.toISOString().slice(0, 10),
+        generatedAt: originalAt.toISOString(),
+        content: `retained original ${domain} reading`,
+        mode: 'vedic',
+        interpretationStyle: 'beginner_friendly',
+        interpretationLength: 'brief',
+      });
+
+      await request(app.getHttpServer())
+        .patch('/api/v1/users/me/interpretation-preferences')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          reading_voice: 'warm_friend',
+          reading_depth: 'deep',
+        })
+        .expect(200);
+
+      const stream = await request(app.getHttpServer())
+        .get(
+          `/api/v1/interpretations/stream?domain=${domain}&personaId=warm-friend&mode=western&language=vi`,
+        )
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      expect(stream.text).toContain('"kind":"done"');
+      expect(stream.text).toContain('"timeScope":"all_time"');
+      expect(stream.text).toContain(`retained original ${domain} reading`);
+      expect(stream.text).toContain('"mode":"vedic"');
+      const switched = await request(app.getHttpServer())
+        .get(
+          `/api/v1/interpretations?domain=${domain}&personaId=warm-friend&mode=western&language=vi`,
+        )
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      expect(switched.body.data).toEqual(response.body.data);
+      expect(grpcMock.deepDive.mock.calls.length).toBe(callsBefore);
+
+      const rows = await orm.em.fork().find(
+        Interpretation,
+        {
+          userId,
+          domain,
+          timeScope: 'all_time',
+        },
+        {
+          limit: 3,
+          orderBy: { scopeDate: 'DESC', generatedAt: 'DESC', id: 'DESC' },
+        },
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        id: oldId,
+        content: `retained original ${domain} reading`,
+        generatedAt: originalAt,
+        personaId: 'digital-soulmate',
+        language: 'en',
+      });
+      const history = await request(app.getHttpServer())
+        .get(`/api/v1/interpretations/history?domain=${domain}`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      expect(history.body.data.map((row) => row.id)).toEqual([oldId]);
+    },
+  );
+
   it('GET /api/v1/interpretations (journal-mode user) -> 401 AUTH-003', async () => {
     entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=summary')
+      .get('/api/v1/interpretations?domain=summary&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.journal}`)
       .expect(401);
     expect(res.body.error.code).toBe('AUTH-003');
@@ -192,7 +385,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
 
     // Disallowed domain → 401 AUTH-003.
     const blocked = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=finance')
+      .get('/api/v1/interpretations?domain=finance&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(401);
     expect(blocked.body.error.code).toBe('AUTH-003');
@@ -202,7 +395,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       asyncGen([{ kind: 'text_delta', event: { content: 'free summary' } }]),
     );
     await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=summary')
+      .get('/api/v1/interpretations?domain=summary&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
 
@@ -211,7 +404,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       asyncGen([{ kind: 'text_delta', event: { content: 'career reading' } }]),
     );
     const allowed = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=career')
+      .get('/api/v1/interpretations?domain=career&personaId=digital-soulmate')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(allowed.body.data.content).toContain('career reading');
@@ -224,7 +417,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     });
 
     const res = await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=spiritual')
+      .get(
+        '/api/v1/interpretations?domain=spiritual&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(503);
     expect(res.body.error.code).toBe('AI-001');
@@ -245,7 +440,9 @@ describe('Life Map — interpretations (e2e, F05)', () => {
 
     // Generate one interpretation so the history has a row (cache miss → persist).
     await request(app.getHttpServer())
-      .get('/api/v1/interpretations?domain=health&scope=month&date=2026-08-22')
+      .get(
+        '/api/v1/interpretations?domain=health&scope=month&date=2026-08-22&personaId=digital-soulmate',
+      )
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 

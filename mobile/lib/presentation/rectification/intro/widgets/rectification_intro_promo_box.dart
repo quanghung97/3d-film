@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
-/// Promo strip that highlights the first free rectification session.
+/// The first-session-free line under Screen E1's Start button (Figma
+/// `2174:24797`).
+///
+/// The earlier design framed this as a bordered box with a leading glyph;
+/// `2174:24795 bottom-cta` holds a bare centred caption instead, so the frame
+/// and icon are gone while the key and copy stay.
 class RectificationIntroPromoBox extends StatelessWidget {
   const RectificationIntroPromoBox({required this.text, super.key});
 
@@ -14,33 +15,11 @@ class RectificationIntroPromoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface.overlay,
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(
-          color: const Color(0xFFE5C185).withValues(alpha: 0.15),
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Assets.icons.iconRectificationPromo.svg(width: 16.r, height: 16.r),
-            SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: context.textTheme.body.text4Medium.copyWith(
-                  color: colors.text.yellow.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: context.textTheme.body.text5Intrinsic128.copyWith(
+        color: context.appColors.text.yellow.primary,
       ),
     );
   }

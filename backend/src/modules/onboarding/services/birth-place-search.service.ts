@@ -38,7 +38,7 @@ export class BirthPlaceSearchService {
       response = await fetch(`${PHOTON_API_URL}?${params.toString()}`, {
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'LifeLightBackend/1.0',
+          'User-Agent': 'AstaraBackend/1.0',
         },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });

@@ -33,6 +33,17 @@ class $AssetsIconsGen {
   SvgGenImage get circleXmark =>
       const SvgGenImage('assets/icons/circle_xmark.svg');
 
+  /// File path: assets/icons/conversation_category_separator.svg
+  SvgGenImage get conversationCategorySeparator =>
+      const SvgGenImage('assets/icons/conversation_category_separator.svg');
+
+  /// File path: assets/icons/conversation_suggestion_arrow.svg
+  SvgGenImage get conversationSuggestionArrow =>
+      const SvgGenImage('assets/icons/conversation_suggestion_arrow.svg');
+
+  /// Directory path: assets/icons/flags
+  $AssetsIconsFlagsGen get flags => const $AssetsIconsFlagsGen();
+
   /// File path: assets/icons/icon_app_facebook.svg
   SvgGenImage get iconAppFacebook =>
       const SvgGenImage('assets/icons/icon_app_facebook.svg');
@@ -94,6 +105,10 @@ class $AssetsIconsGen {
   AssetGenImage get iconLetter =>
       const AssetGenImage('assets/icons/icon_letter.png');
 
+  /// File path: assets/icons/icon_life_map.svg
+  SvgGenImage get iconLifeMap =>
+      const SvgGenImage('assets/icons/icon_life_map.svg');
+
   /// File path: assets/icons/icon_line_left.svg
   SvgGenImage get iconLineLeft =>
       const SvgGenImage('assets/icons/icon_line_left.svg');
@@ -110,6 +125,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavAsk =>
       const SvgGenImage('assets/icons/icon_nav_ask.svg');
 
+  /// File path: assets/icons/icon_nav_chart.svg
+  SvgGenImage get iconNavChart =>
+      const SvgGenImage('assets/icons/icon_nav_chart.svg');
+
   /// File path: assets/icons/icon_nav_home.png
   AssetGenImage get iconNavHome =>
       const AssetGenImage('assets/icons/icon_nav_home.png');
@@ -122,13 +141,23 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavProfile =>
       const SvgGenImage('assets/icons/icon_nav_profile.svg');
 
-  /// File path: assets/icons/icon_nav_synastry.svg
-  SvgGenImage get iconNavSynastry =>
-      const SvgGenImage('assets/icons/icon_nav_synastry.svg');
+  /// File path: assets/icons/icon_nav_star.svg
+  SvgGenImage get iconNavStar =>
+      const SvgGenImage('assets/icons/icon_nav_star.svg');
+
+  /// File path: assets/icons/icon_rectification_composer_sparkle.webp
+  AssetGenImage get iconRectificationComposerSparkle => const AssetGenImage(
+    'assets/icons/icon_rectification_composer_sparkle.webp',
+  );
 
   /// File path: assets/icons/icon_rectification_promo.svg
   SvgGenImage get iconRectificationPromo =>
       const SvgGenImage('assets/icons/icon_rectification_promo.svg');
+
+  /// File path: assets/icons/icon_rectification_swap_hourglass.webp
+  AssetGenImage get iconRectificationSwapHourglass => const AssetGenImage(
+    'assets/icons/icon_rectification_swap_hourglass.webp',
+  );
 
   /// File path: assets/icons/icon_rectify_again.svg
   SvgGenImage get iconRectifyAgain =>
@@ -178,6 +207,8 @@ class $AssetsIconsGen {
     activeBadge,
     chevronLeft,
     circleXmark,
+    conversationCategorySeparator,
+    conversationSuggestionArrow,
     iconAppFacebook,
     iconAppLogo,
     iconApple,
@@ -194,15 +225,19 @@ class $AssetsIconsGen {
     iconJournalQuillTopbar,
     iconJournalTimestampClock,
     iconLetter,
+    iconLifeMap,
     iconLineLeft,
     iconLineRight,
     iconMessageStar,
     iconNavAsk,
+    iconNavChart,
     iconNavHome,
     iconNavJournal,
     iconNavProfile,
-    iconNavSynastry,
+    iconNavStar,
+    iconRectificationComposerSparkle,
     iconRectificationPromo,
+    iconRectificationSwapHourglass,
     iconRectifyAgain,
     iconSearch,
     iconSend,
@@ -231,13 +266,32 @@ class $AssetsImagesGen {
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
 
+  /// Directory path: assets/images/calendar
+  $AssetsImagesCalendarGen get calendar => const $AssetsImagesCalendarGen();
+
   /// File path: assets/images/card_bg_active.svg
   SvgGenImage get cardBgActive =>
       const SvgGenImage('assets/images/card_bg_active.svg');
 
+  /// Directory path: assets/images/chart
+  $AssetsImagesChartGen get chart => const $AssetsImagesChartGen();
+
+  /// File path: assets/images/conversation_background.webp
+  AssetGenImage get conversationBackground =>
+      const AssetGenImage('assets/images/conversation_background.webp');
+
   /// File path: assets/images/conversation_compose_empty.webp
   AssetGenImage get conversationComposeEmpty =>
       const AssetGenImage('assets/images/conversation_compose_empty.webp');
+
+  /// File path: assets/images/conversation_compose_paper_plane.webp
+  AssetGenImage get conversationComposePaperPlane => const AssetGenImage(
+    'assets/images/conversation_compose_paper_plane.webp',
+  );
+
+  /// File path: assets/images/conversation_history_clock.webp
+  AssetGenImage get conversationHistoryClock =>
+      const AssetGenImage('assets/images/conversation_history_clock.webp');
 
   /// File path: assets/images/conversation_list_empty.webp
   AssetGenImage get conversationListEmpty =>
@@ -247,6 +301,10 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgDark =>
       const SvgGenImage('assets/images/dialog_bg_dark.svg');
 
+  /// File path: assets/images/dialog_bg_dark_synastry.svg
+  SvgGenImage get dialogBgDarkSynastry =>
+      const SvgGenImage('assets/images/dialog_bg_dark_synastry.svg');
+
   /// File path: assets/images/dialog_bg_default.svg
   SvgGenImage get dialogBgDefault =>
       const SvgGenImage('assets/images/dialog_bg_default.svg');
@@ -255,9 +313,17 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgSynastry =>
       const SvgGenImage('assets/images/dialog_bg_synastry.svg');
 
+  /// File path: assets/images/first_glimpse_backdrop.webp
+  AssetGenImage get firstGlimpseBackdrop =>
+      const AssetGenImage('assets/images/first_glimpse_backdrop.webp');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
+
+  /// File path: assets/images/image_btn_bg_dark.svg
+  SvgGenImage get imageBtnBgDark =>
+      const SvgGenImage('assets/images/image_btn_bg_dark.svg');
 
   /// File path: assets/images/image_card_deactive.svg
   SvgGenImage get imageCardDeactive =>
@@ -295,9 +361,9 @@ class $AssetsImagesGen {
   AssetGenImage get imageLifemapStarburst =>
       const AssetGenImage('assets/images/image_lifemap_starburst.png');
 
-  /// File path: assets/images/image_onboarding_background.webp
-  AssetGenImage get imageOnboardingBackground =>
-      const AssetGenImage('assets/images/image_onboarding_background.webp');
+  /// File path: assets/images/image_onboarding_birth_time.webp
+  AssetGenImage get imageOnboardingBirthTime =>
+      const AssetGenImage('assets/images/image_onboarding_birth_time.webp');
 
   /// File path: assets/images/image_onboarding_destiny.webp
   AssetGenImage get imageOnboardingDestiny =>
@@ -359,6 +425,10 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/journal
   $AssetsImagesJournalGen get journal => const $AssetsImagesJournalGen();
 
+  /// Directory path: assets/images/life_cycles
+  $AssetsImagesLifeCyclesGen get lifeCycles =>
+      const $AssetsImagesLifeCyclesGen();
+
   /// Directory path: assets/images/lifemap
   $AssetsImagesLifemapGen get lifemap => const $AssetsImagesLifemapGen();
 
@@ -386,6 +456,19 @@ class $AssetsImagesGen {
     'assets/images/notification_notice_board_background.png',
   );
 
+  /// File path: assets/images/onboarding_location_arrow.svg
+  SvgGenImage get onboardingLocationArrow =>
+      const SvgGenImage('assets/images/onboarding_location_arrow.svg');
+
+  /// File path: assets/images/onboarding_location_background.webp
+  AssetGenImage get onboardingLocationBackground =>
+      const AssetGenImage('assets/images/onboarding_location_background.webp');
+
+  /// File path: assets/images/onboarding_location_illustration.webp
+  AssetGenImage get onboardingLocationIllustration => const AssetGenImage(
+    'assets/images/onboarding_location_illustration.webp',
+  );
+
   /// File path: assets/images/ornamental_dialog_background.webp
   AssetGenImage get ornamentalDialogBackground =>
       const AssetGenImage('assets/images/ornamental_dialog_background.webp');
@@ -410,18 +493,28 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/synastry
   $AssetsImagesSynastryGen get synastry => const $AssetsImagesSynastryGen();
 
+  /// Directory path: assets/images/transit_orbit
+  $AssetsImagesTransitOrbitGen get transitOrbit =>
+      const $AssetsImagesTransitOrbitGen();
+
   /// List of all assets
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
     bookPin,
     cardBgActive,
+    conversationBackground,
     conversationComposeEmpty,
+    conversationComposePaperPlane,
+    conversationHistoryClock,
     conversationListEmpty,
     dialogBgDark,
+    dialogBgDarkSynastry,
     dialogBgDefault,
     dialogBgSynastry,
+    firstGlimpseBackdrop,
     imageBtnBg,
+    imageBtnBgDark,
     imageCardDeactive,
     imageCardSelectLock,
     imageDialogBgLighter,
@@ -431,7 +524,7 @@ class $AssetsImagesGen {
     imageJournalPaperSheet,
     imageLifemapLotus,
     imageLifemapStarburst,
-    imageOnboardingBackground,
+    imageOnboardingBirthTime,
     imageOnboardingDestiny,
     imageOnboardingLetters,
     imageOnboardingPriest,
@@ -451,11 +544,73 @@ class $AssetsImagesGen {
     notificationEnvelopeOpened,
     notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
+    onboardingLocationArrow,
+    onboardingLocationBackground,
+    onboardingLocationIllustration,
     ornamentalDialogBackground,
     ornamentalDialogBackgroundVedic,
     pinSetupBackground,
     restorePurchaseDecoration,
   ];
+}
+
+class $AssetsVideosGen {
+  const $AssetsVideosGen();
+
+  /// File path: assets/videos/onboarding_carousel_birth_time.mp4
+  String get onboardingCarouselBirthTime =>
+      'assets/videos/onboarding_carousel_birth_time.mp4';
+
+  /// File path: assets/videos/onboarding_carousel_compatibility.mp4
+  String get onboardingCarouselCompatibility =>
+      'assets/videos/onboarding_carousel_compatibility.mp4';
+
+  /// File path: assets/videos/onboarding_carousel_priest.mp4
+  String get onboardingCarouselPriest =>
+      'assets/videos/onboarding_carousel_priest.mp4';
+
+  /// File path: assets/videos/onboarding_carousel_timing.mp4
+  String get onboardingCarouselTiming =>
+      'assets/videos/onboarding_carousel_timing.mp4';
+
+  /// List of all assets
+  List<String> get values => [
+    onboardingCarouselBirthTime,
+    onboardingCarouselCompatibility,
+    onboardingCarouselPriest,
+    onboardingCarouselTiming,
+  ];
+}
+
+class $AssetsIconsFlagsGen {
+  const $AssetsIconsFlagsGen();
+
+  /// File path: assets/icons/flags/LICENSE.txt
+  String get license => 'assets/icons/flags/LICENSE.txt';
+
+  /// File path: assets/icons/flags/cn.svg
+  SvgGenImage get cn => const SvgGenImage('assets/icons/flags/cn.svg');
+
+  /// File path: assets/icons/flags/es.svg
+  SvgGenImage get es => const SvgGenImage('assets/icons/flags/es.svg');
+
+  /// File path: assets/icons/flags/fr.svg
+  SvgGenImage get fr => const SvgGenImage('assets/icons/flags/fr.svg');
+
+  /// File path: assets/icons/flags/jp.svg
+  SvgGenImage get jp => const SvgGenImage('assets/icons/flags/jp.svg');
+
+  /// File path: assets/icons/flags/kr.svg
+  SvgGenImage get kr => const SvgGenImage('assets/icons/flags/kr.svg');
+
+  /// File path: assets/icons/flags/us.svg
+  SvgGenImage get us => const SvgGenImage('assets/icons/flags/us.svg');
+
+  /// File path: assets/icons/flags/vn.svg
+  SvgGenImage get vn => const SvgGenImage('assets/icons/flags/vn.svg');
+
+  /// List of all assets
+  List<dynamic> get values => [license, cn, es, fr, jp, kr, us, vn];
 }
 
 class $AssetsIconsZodiacGen {
@@ -483,6 +638,10 @@ class $AssetsIconsZodiacGen {
 
   /// File path: assets/icons/zodiac/libra.svg
   SvgGenImage get libra => const SvgGenImage('assets/icons/zodiac/libra.svg');
+
+  /// Directory path: assets/icons/zodiac/lifemap
+  $AssetsIconsZodiacLifemapGen get lifemap =>
+      const $AssetsIconsZodiacLifemapGen();
 
   /// File path: assets/icons/zodiac/pisces.svg
   SvgGenImage get pisces => const SvgGenImage('assets/icons/zodiac/pisces.svg');
@@ -518,6 +677,96 @@ class $AssetsIconsZodiacGen {
   ];
 }
 
+class $AssetsImagesCalendarGen {
+  const $AssetsImagesCalendarGen();
+
+  /// File path: assets/images/calendar/calendar-sky-clouds.webp
+  AssetGenImage get calendarSkyClouds =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-clouds.webp');
+
+  /// File path: assets/images/calendar/calendar-sky-shade.webp
+  AssetGenImage get calendarSkyShade =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-shade.webp');
+
+  /// File path: assets/images/calendar/calendar-sky-stars.svg
+  SvgGenImage get calendarSkyStars =>
+      const SvgGenImage('assets/images/calendar/calendar-sky-stars.svg');
+
+  /// File path: assets/images/calendar/calendar-sky-texture.webp
+  AssetGenImage get calendarSkyTexture =>
+      const AssetGenImage('assets/images/calendar/calendar-sky-texture.webp');
+
+  /// File path: assets/images/calendar/image_calendar_bad_luck.webp
+  AssetGenImage get imageCalendarBadLuck => const AssetGenImage(
+    'assets/images/calendar/image_calendar_bad_luck.webp',
+  );
+
+  /// File path: assets/images/calendar/image_calendar_caution.webp
+  AssetGenImage get imageCalendarCaution =>
+      const AssetGenImage('assets/images/calendar/image_calendar_caution.webp');
+
+  /// File path: assets/images/calendar/image_calendar_lucky.webp
+  AssetGenImage get imageCalendarLucky =>
+      const AssetGenImage('assets/images/calendar/image_calendar_lucky.webp');
+
+  /// File path: assets/images/calendar/image_calendar_neutral.webp
+  AssetGenImage get imageCalendarNeutral =>
+      const AssetGenImage('assets/images/calendar/image_calendar_neutral.webp');
+
+  /// File path: assets/images/calendar/image_calendar_very_lucky.webp
+  AssetGenImage get imageCalendarVeryLucky => const AssetGenImage(
+    'assets/images/calendar/image_calendar_very_lucky.webp',
+  );
+
+  /// List of all assets
+  List<dynamic> get values => [
+    calendarSkyClouds,
+    calendarSkyShade,
+    calendarSkyStars,
+    calendarSkyTexture,
+    imageCalendarBadLuck,
+    imageCalendarCaution,
+    imageCalendarLucky,
+    imageCalendarNeutral,
+    imageCalendarVeryLucky,
+  ];
+}
+
+class $AssetsImagesChartGen {
+  const $AssetsImagesChartGen();
+
+  /// File path: assets/images/chart/image_chart_card_bg.svg
+  SvgGenImage get imageChartCardBg =>
+      const SvgGenImage('assets/images/chart/image_chart_card_bg.svg');
+
+  /// File path: assets/images/chart/image_chart_ornament.webp
+  AssetGenImage get imageChartOrnament =>
+      const AssetGenImage('assets/images/chart/image_chart_ornament.webp');
+
+  /// File path: assets/images/chart/image_chart_rectification_clock.webp
+  AssetGenImage get imageChartRectificationClock => const AssetGenImage(
+    'assets/images/chart/image_chart_rectification_clock.webp',
+  );
+
+  /// File path: assets/images/chart/image_chart_synastry_cupid.webp
+  AssetGenImage get imageChartSynastryCupid => const AssetGenImage(
+    'assets/images/chart/image_chart_synastry_cupid.webp',
+  );
+
+  /// File path: assets/images/chart/life_aspect_unlock_crown.webp
+  AssetGenImage get lifeAspectUnlockCrown =>
+      const AssetGenImage('assets/images/chart/life_aspect_unlock_crown.webp');
+
+  /// List of all assets
+  List<dynamic> get values => [
+    imageChartCardBg,
+    imageChartOrnament,
+    imageChartRectificationClock,
+    imageChartSynastryCupid,
+    lifeAspectUnlockCrown,
+  ];
+}
+
 class $AssetsImagesJournalGen {
   const $AssetsImagesJournalGen();
 
@@ -533,8 +782,57 @@ class $AssetsImagesJournalGen {
   List<AssetGenImage> get values => [bookStar, sun];
 }
 
+class $AssetsImagesLifeCyclesGen {
+  const $AssetsImagesLifeCyclesGen();
+
+  /// File path: assets/images/life_cycles/ask_priest_background.svg
+  SvgGenImage get askPriestBackground =>
+      const SvgGenImage('assets/images/life_cycles/ask_priest_background.svg');
+
+  /// File path: assets/images/life_cycles/center_halo_background.webp
+  AssetGenImage get centerHaloBackground => const AssetGenImage(
+    'assets/images/life_cycles/center_halo_background.webp',
+  );
+
+  /// File path: assets/images/life_cycles/center_halo_glow.webp
+  AssetGenImage get centerHaloGlow =>
+      const AssetGenImage('assets/images/life_cycles/center_halo_glow.webp');
+
+  /// File path: assets/images/life_cycles/chevron_left.svg
+  SvgGenImage get chevronLeft =>
+      const SvgGenImage('assets/images/life_cycles/chevron_left.svg');
+
+  /// File path: assets/images/life_cycles/chevron_right.svg
+  SvgGenImage get chevronRight =>
+      const SvgGenImage('assets/images/life_cycles/chevron_right.svg');
+
+  /// File path: assets/images/life_cycles/priest_guidance_background.webp
+  AssetGenImage get priestGuidanceBackground => const AssetGenImage(
+    'assets/images/life_cycles/priest_guidance_background.webp',
+  );
+
+  /// File path: assets/images/life_cycles/side_halo.webp
+  AssetGenImage get sideHalo =>
+      const AssetGenImage('assets/images/life_cycles/side_halo.webp');
+
+  /// List of all assets
+  List<dynamic> get values => [
+    askPriestBackground,
+    centerHaloBackground,
+    centerHaloGlow,
+    chevronLeft,
+    chevronRight,
+    priestGuidanceBackground,
+    sideHalo,
+  ];
+}
+
 class $AssetsImagesLifemapGen {
   const $AssetsImagesLifemapGen();
+
+  /// File path: assets/images/lifemap/house_theme_star.webp
+  AssetGenImage get houseThemeStar =>
+      const AssetGenImage('assets/images/lifemap/house_theme_star.webp');
 
   /// File path: assets/images/lifemap/lifemap_carpet_decoration.webp
   AssetGenImage get lifemapCarpetDecoration => const AssetGenImage(
@@ -545,8 +843,34 @@ class $AssetsImagesLifemapGen {
   AssetGenImage get lifemapSun =>
       const AssetGenImage('assets/images/lifemap/lifemap_sun.webp');
 
+  /// File path: assets/images/lifemap/planet_detail_background.webp
+  AssetGenImage get planetDetailBackground => const AssetGenImage(
+    'assets/images/lifemap/planet_detail_background.webp',
+  );
+
+  /// File path: assets/images/lifemap/planet_detail_background_star.svg
+  SvgGenImage get planetDetailBackgroundStar => const SvgGenImage(
+    'assets/images/lifemap/planet_detail_background_star.svg',
+  );
+
+  /// File path: assets/images/lifemap/planet_detail_moon.webp
+  AssetGenImage get planetDetailMoon =>
+      const AssetGenImage('assets/images/lifemap/planet_detail_moon.webp');
+
+  /// File path: assets/images/lifemap/planet_detail_priest_frame.svg
+  SvgGenImage get planetDetailPriestFrame =>
+      const SvgGenImage('assets/images/lifemap/planet_detail_priest_frame.svg');
+
   /// List of all assets
-  List<AssetGenImage> get values => [lifemapCarpetDecoration, lifemapSun];
+  List<dynamic> get values => [
+    houseThemeStar,
+    lifemapCarpetDecoration,
+    lifemapSun,
+    planetDetailBackground,
+    planetDetailBackgroundStar,
+    planetDetailMoon,
+    planetDetailPriestFrame,
+  ];
 }
 
 class $AssetsImagesRectificationGen {
@@ -636,6 +960,14 @@ class $AssetsImagesSynastryGen {
     'assets/images/synastry/image_synastry_score_badge.webp',
   );
 
+  /// File path: assets/images/synastry/pending_envelope.webp
+  AssetGenImage get pendingEnvelope =>
+      const AssetGenImage('assets/images/synastry/pending_envelope.webp');
+
+  /// File path: assets/images/synastry/pending_magnifier.webp
+  AssetGenImage get pendingMagnifier =>
+      const AssetGenImage('assets/images/synastry/pending_magnifier.webp');
+
   /// List of all assets
   List<dynamic> get values => [
     iconSynastryDividerOrnament,
@@ -653,12 +985,152 @@ class $AssetsImagesSynastryGen {
     imageSynastryOverviewSparkle,
     imageSynastryPairConnector,
     imageSynastryScoreBadge,
+    pendingEnvelope,
+    pendingMagnifier,
+  ];
+}
+
+class $AssetsImagesTransitOrbitGen {
+  const $AssetsImagesTransitOrbitGen();
+
+  /// File path: assets/images/transit_orbit/background_moon.webp
+  AssetGenImage get backgroundMoon =>
+      const AssetGenImage('assets/images/transit_orbit/background_moon.webp');
+
+  /// File path: assets/images/transit_orbit/background_planet.webp
+  AssetGenImage get backgroundPlanet =>
+      const AssetGenImage('assets/images/transit_orbit/background_planet.webp');
+
+  /// File path: assets/images/transit_orbit/image_transit_chart_star.png
+  AssetGenImage get imageTransitChartStar => const AssetGenImage(
+    'assets/images/transit_orbit/image_transit_chart_star.png',
+  );
+
+  /// File path: assets/images/transit_orbit/planet_jupiter.webp
+  AssetGenImage get planetJupiter =>
+      const AssetGenImage('assets/images/transit_orbit/planet_jupiter.webp');
+
+  /// File path: assets/images/transit_orbit/planet_ketu.webp
+  AssetGenImage get planetKetu =>
+      const AssetGenImage('assets/images/transit_orbit/planet_ketu.webp');
+
+  /// File path: assets/images/transit_orbit/planet_mars.webp
+  AssetGenImage get planetMars =>
+      const AssetGenImage('assets/images/transit_orbit/planet_mars.webp');
+
+  /// File path: assets/images/transit_orbit/planet_mercury.webp
+  AssetGenImage get planetMercury =>
+      const AssetGenImage('assets/images/transit_orbit/planet_mercury.webp');
+
+  /// File path: assets/images/transit_orbit/planet_moon.webp
+  AssetGenImage get planetMoon =>
+      const AssetGenImage('assets/images/transit_orbit/planet_moon.webp');
+
+  /// File path: assets/images/transit_orbit/planet_rahu.webp
+  AssetGenImage get planetRahu =>
+      const AssetGenImage('assets/images/transit_orbit/planet_rahu.webp');
+
+  /// File path: assets/images/transit_orbit/planet_saturn.webp
+  AssetGenImage get planetSaturn =>
+      const AssetGenImage('assets/images/transit_orbit/planet_saturn.webp');
+
+  /// File path: assets/images/transit_orbit/planet_sun.webp
+  AssetGenImage get planetSun =>
+      const AssetGenImage('assets/images/transit_orbit/planet_sun.webp');
+
+  /// File path: assets/images/transit_orbit/planet_venus.webp
+  AssetGenImage get planetVenus =>
+      const AssetGenImage('assets/images/transit_orbit/planet_venus.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [
+    backgroundMoon,
+    backgroundPlanet,
+    imageTransitChartStar,
+    planetJupiter,
+    planetKetu,
+    planetMars,
+    planetMercury,
+    planetMoon,
+    planetRahu,
+    planetSaturn,
+    planetSun,
+    planetVenus,
+  ];
+}
+
+class $AssetsIconsZodiacLifemapGen {
+  const $AssetsIconsZodiacLifemapGen();
+
+  /// File path: assets/icons/zodiac/lifemap/aquarius.svg
+  SvgGenImage get aquarius =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/aquarius.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/aries.svg
+  SvgGenImage get aries =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/aries.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/cancer.svg
+  SvgGenImage get cancer =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/cancer.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/capricorn.svg
+  SvgGenImage get capricorn =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/capricorn.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/gemini.svg
+  SvgGenImage get gemini =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/gemini.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/leo.svg
+  SvgGenImage get leo =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/leo.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/libra.svg
+  SvgGenImage get libra =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/libra.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/pisces.svg
+  SvgGenImage get pisces =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/pisces.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/sagittarius.svg
+  SvgGenImage get sagittarius =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/sagittarius.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/scorpio.svg
+  SvgGenImage get scorpio =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/scorpio.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/taurus.svg
+  SvgGenImage get taurus =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/taurus.svg');
+
+  /// File path: assets/icons/zodiac/lifemap/virgo.svg
+  SvgGenImage get virgo =>
+      const SvgGenImage('assets/icons/zodiac/lifemap/virgo.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [
+    aquarius,
+    aries,
+    cancer,
+    capricorn,
+    gemini,
+    leo,
+    libra,
+    pisces,
+    sagittarius,
+    scorpio,
+    taurus,
+    virgo,
   ];
 }
 
 abstract final class Assets {
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
+  static const $AssetsVideosGen videos = $AssetsVideosGen();
 }
 
 class AssetGenImage {

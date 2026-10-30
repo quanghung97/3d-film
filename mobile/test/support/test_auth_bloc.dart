@@ -1,23 +1,28 @@
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
 
 final class TestAuthBloc extends AuthBloc {
   TestAuthBloc({
     UserEntity user = _user,
     PaymentStateSnapshotEntity? paymentState,
+    IPaymentRepository? paymentRepository,
+    this.ignoreStartup = false,
+    IAuthRepository? authRepository,
+    LocalAuthSessionStore? localAuthSession,
   }) : super(
-         _UnusedAuthRepository(),
-         LocalAuthSessionStore(_InMemorySecureStore()),
-         _UnusedUserRepository(),
-         _UnusedPaymentRepository(),
+         authRepository ?? _UnusedAuthRepository(),
+         localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
+         _UnusedUserRepository(user),
+         paymentRepository ?? _UnusedPaymentRepository(),
        ) {
     emit(AuthState.authenticated(user, paymentState: paymentState));
   }
@@ -40,9 +45,12 @@ final class TestAuthBloc extends AuthBloc {
   /// transitions through this bloc keep working.
   final dispatchedEvents = <AuthEvent>[];
 
+  final bool ignoreStartup;
+
   @override
   void add(AuthEvent event) {
     dispatchedEvents.add(event);
+    if (ignoreStartup && event is AuthStartupRequested) return;
     super.add(event);
   }
 }
@@ -52,6 +60,7 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+  timezone: 'Asia/Ho_Chi_Minh',
 );
 
 /// Builds a language bloc backed by an empty store, for harnesses that mount a
@@ -75,19 +84,36 @@ final class _UnusedAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
-  Future<UserEntity> fetchMe() => throw UnimplementedError();
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  _UnusedUserRepository(this._user);
+
+  final UserEntity _user;
+
+  @override
+  Future<UserEntity> fetchMe() async => _user;
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteAccount() => throw UnimplementedError();

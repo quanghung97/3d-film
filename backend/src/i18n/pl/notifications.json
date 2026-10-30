@@ -1,0 +1,50 @@
+{
+  "ask-answered": {
+    "title": "Wiadomość od Kapłana",
+    "body": "Twoja odpowiedź czeka w historii pytań. Dotknij, aby zobaczyć rozmowy."
+  },
+  "ask-failed": {
+    "title": "Nie udało się odpowiedzieć na Twoje pytanie",
+    "body": "Tym razem nie udało się wygenerować odpowiedzi na „{{preview}}”. Pytanie zostało zwrócone do dziennego limitu."
+  },
+  "synastry-answered": {
+    "title": "Twój list synastryczny jest gotowy",
+    "body": "Nowy list o dopasowaniu czeka w sekcji Synastria."
+  },
+  "synastry-failed": {
+    "title": "Nie udało się utworzyć interpretacji synastrii",
+    "body": "Tym razem nie udało się wygenerować interpretacji dopasowania. Wykorzystana próba synastrii została zwrócona do Twojej puli.",
+    "body-no-refund": "Tym razem nie udało się przygotować analizy dopasowania."
+  },
+  "aha-moment-ready": {
+    "title": "Twoja pierwsza interpretacja jest gotowa",
+    "body": "Czeka interpretacja napisana tylko dla Ciebie. Otwórz ją teraz."
+  },
+  "pro-upsell": {
+    "title": "Odkryj więcej z Astara Pro",
+    "body": "Poznaj pełną interpretację z Pro. Dotknij, aby sprawdzić, co obejmuje."
+  },
+  "career-update": {
+    "title": "Perspektywy kariery i finansów",
+    "body": "W Twoim horoskopie kariery i finansów pojawił się nowy ruch, któremu warto się przyjrzeć."
+  },
+  "vedic-tip": {
+    "title": "Czy wiesz, że…",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Zbliża się nowy okres: {tier}",
+    "body": "Twój okres planety {planet} rozpocznie się za 3 dni. Dotknij, aby poznać ten nowy rozdział."
+  },
+  "upcoming-event": {
+    "title": "Już jutro: {eventTitle}",
+    "body": "Odkryj, co ten tranzyt może dla Ciebie oznaczać. Dotknij, aby przeczytać więcej."
+  },
+  "daily-calendar": {
+    "title": "Mała wskazówka na dziś",
+    "body": "W kalendarzu znajdziesz kilka podpowiedzi, jak zaplanować dzień we własnym tempie.",
+    "body-both": "Godziny {supportiveWindows} są dziś korzystne; w godzinach {cautionWindows} zachowaj ostrożność. Otwórz kalendarz, by zobaczyć szczegóły.",
+    "body-supportive": "Godziny {supportiveWindows} są dziś korzystne. Otwórz kalendarz, by zobaczyć szczegóły.",
+    "body-caution": "Dziś w godzinach {cautionWindows} zachowaj ostrożność. Otwórz kalendarz, by zobaczyć szczegóły."
+  }
+}

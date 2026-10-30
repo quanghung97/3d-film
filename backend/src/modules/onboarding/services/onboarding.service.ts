@@ -18,11 +18,16 @@ import { UsersService } from '@/modules/users/services/users.service';
 import { UserNameSource } from '@/modules/users/enums';
 import type { CanonicalUserSnapshot } from '@/modules/users/interfaces';
 import { AuthService } from '@/modules/auth/services/auth.service';
-import type { SocialAuthResult } from '@/modules/auth/interfaces';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import type { BootstrapBirthInput } from '@/modules/identity/interfaces';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
+import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
+import { VEDIC_PERIOD_CACHE_TTL_MS } from '@/modules/vedic/constants';
+import {
+  localizeChartPeriodMeanings,
+  resolvePeriodLanguage,
+} from '@/modules/vedic/helpers/period-meanings.helper';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
@@ -38,7 +43,10 @@ import type {
   UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
-import type { OnboardingCheckpointResult } from '../interfaces';
+import type {
+  OnboardingCheckpointResult,
+  OnboardingCompletionResult,
+} from '../interfaces';
 
 /**
  * `USER.gender` (`male|female|prefer_not_to_say`) → the partner API's
@@ -67,20 +75,60 @@ export class OnboardingService {
     private readonly auth: AuthService,
   ) {}
 
+  /** Read only the caller's saved chart; never bootstrap, heal or regenerate it. */
+  async getFirstGlimpse(userId: string) {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      {
+        fields: ['id', 'language', 'onboardingCompleted', 'accessMode'],
+      },
+    );
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+    if (!user.onboardingCompleted || user.accessMode !== 'life_map') {
+      return { signatures: [] };
+    }
+
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      {
+        fields: ['id', 'birthTime', 'timeVerified', 'chartResult'],
+      },
+    );
+    if (!birthData?.birthTime || birthData.timeVerified !== true) {
+      return { signatures: [] };
+    }
+    return {
+      signatures: localizeChartSignatures(
+        birthData?.chartResult?.signatures,
+        user.language,
+      ),
+    };
+  }
+
   /** Persist a single onboarding checkpoint without advancing client state locally. */
   async update(
     userId: string,
     dto: UpdateOnboardingDto,
-  ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+  ): Promise<OnboardingCheckpointResult | OnboardingCompletionResult> {
+    if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
+      await this.hydrateConsentSnapshot(userId, dto);
+      const hydrated = await this.users.getCanonicalSnapshot(userId);
+      this.assertCheckpointCanBeSubmitted(
+        dto.checkpoint,
+        hydrated.next_required_checkpoint,
+      );
+      return this.completeConsent(userId, dto, hydrated);
+    }
+
     const current = await this.users.getCanonicalSnapshot(userId);
     this.assertCheckpointCanBeSubmitted(
       dto.checkpoint,
       current.next_required_checkpoint,
     );
-
-    if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
-      return this.completeConsent(userId, dto, current);
-    }
 
     switch (dto.checkpoint) {
       case OnboardingCheckpoint.PROFILE:
@@ -111,6 +159,128 @@ export class OnboardingService {
     return this.users.getCanonicalSnapshot(userId);
   }
 
+  private async hydrateConsentSnapshot(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    const hasProfile = dto.name != null && dto.gender != null;
+    const hasBirthDate = dto.birth_date != null;
+    const hasBirthPlace = dto.birth_city != null && dto.timezone != null;
+    const hasBirthTimeKnowledge = dto.birth_time_knowledge != null;
+    const hasPreferences =
+      dto.selected_interest != null && dto.reading_voice != null;
+    const hasReadingLength = dto.reading_length != null;
+
+    if (
+      !hasProfile &&
+      !hasBirthDate &&
+      !hasBirthPlace &&
+      !hasBirthTimeKnowledge &&
+      !hasPreferences &&
+      !hasReadingLength
+    ) {
+      return;
+    }
+
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+
+      let onboarding = await tx.findOne(UserOnboarding, { userId });
+      let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+
+      if (hasProfile) {
+        if (!onboarding) {
+          onboarding = tx.create(UserOnboarding, { userId }, { partial: true });
+          tx.persist(onboarding);
+        }
+        user.name = dto.name!.trim();
+        user.nameSource = UserNameSource.ONBOARDING;
+        user.gender = dto.gender!;
+        onboarding.profileSubmittedAt ??= new Date();
+      }
+
+      if (hasBirthDate || hasBirthPlace || hasBirthTimeKnowledge) {
+        if (!onboarding?.profileSubmittedAt) {
+          throw new AppException('VAL-001', 400);
+        }
+        if (!birthData) {
+          birthData = tx.create(
+            BirthData,
+            { ownerUserId: userId },
+            { partial: true },
+          );
+          tx.persist(birthData);
+        }
+      }
+
+      if (hasBirthDate) birthData!.birthDate = dto.birth_date!;
+      if (hasBirthPlace) {
+        if ((dto.birth_latitude == null) !== (dto.birth_longitude == null)) {
+          throw new AppException('VAL-001', 400);
+        }
+        birthData!.birthCity = dto.birth_city!.trim();
+        birthData!.timezone = dto.timezone!;
+        birthData!.latitude = dto.birth_latitude;
+        birthData!.longitude = dto.birth_longitude;
+      }
+      if (hasBirthTimeKnowledge) {
+        if (
+          !birthData?.birthDate ||
+          !birthData.birthCity ||
+          !birthData.timezone
+        ) {
+          throw new AppException('VAL-001', 400);
+        }
+        onboarding!.birthTimeKnown = dto.birth_time_knowledge === 'known';
+        if (!onboarding!.birthTimeKnown) {
+          birthData.birthTime = undefined;
+          birthData.timeVerified = false;
+        }
+      }
+      if (dto.birth_time != null) {
+        if (!onboarding?.birthTimeKnown || !birthData) {
+          throw new AppException('VAL-001', 400);
+        }
+        birthData.birthTime = dto.birth_time;
+      }
+
+      if (hasPreferences) {
+        if (!onboarding?.profileSubmittedAt) {
+          throw new AppException('VAL-001', 400);
+        }
+        await tx.nativeDelete(Interest, { userId });
+        tx.persist(
+          tx.create(
+            Interest,
+            { userId, interestKey: dto.selected_interest! },
+            { partial: true },
+          ),
+        );
+        onboarding.selectedInterest = dto.selected_interest!;
+        user.preferredInterpretationStyle = dto.reading_voice!;
+      }
+      if (hasReadingLength) {
+        if (!onboarding?.selectedInterest) {
+          throw new AppException('VAL-001', 400);
+        }
+        user.preferredInterpretationLength = await this.capInterpretationLength(
+          userId,
+          dto.reading_length!,
+        );
+        onboarding.readingLengthSubmittedAt = new Date();
+      }
+
+      await tx.flush();
+    });
+  }
+
   private async saveProfile(
     userId: string,
     dto: UpdateOnboardingDto,
@@ -126,7 +296,7 @@ export class OnboardingService {
       }
 
       const name = dto.name?.trim();
-      if (!name || !dto.gender || !dto.sexual_orientation) {
+      if (!name || !dto.gender) {
         throw new AppException('VAL-001', 400);
       }
 
@@ -140,9 +310,6 @@ export class OnboardingService {
       user.nameSource = UserNameSource.ONBOARDING;
       if (dto.gender !== undefined) {
         Object.assign(user, { gender: dto.gender });
-      }
-      if (dto.sexual_orientation !== undefined) {
-        Object.assign(user, { sexualOrientation: dto.sexual_orientation });
       }
       onboarding.profileSubmittedAt ??= new Date();
       onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.PROFILE;
@@ -403,32 +570,29 @@ export class OnboardingService {
     userId: string,
     dto: UpdateOnboardingDto,
     snapshot: CanonicalUserSnapshot,
-  ): Promise<SocialAuthResult> {
+  ): Promise<OnboardingCompletionResult> {
     this.assertConsentPrerequisites(snapshot, dto);
+    const birthTimeKnown = snapshot.birth_time_knowledge === 'known';
 
     // The partner calls may take seconds. Keep them outside the final database
     // lock, then revalidate every persisted prerequisite after acquiring it.
-    let bootstrapInput: BootstrapBirthInput | null = null;
-    if (snapshot.birth_time_knowledge === 'known') {
-      bootstrapInput = {
-        name: snapshot.name!,
-        gender: mapGender(
-          (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
-        ),
-        birthDate: snapshot.birth_date!,
-        birthTime: this.formatBirthTime(
-          snapshot.birth_hour,
-          snapshot.birth_minute,
-        ),
-        birthCity: snapshot.birth_city!,
-        timezone: snapshot.birth_timezone!,
-        latitude: snapshot.birth_latitude ?? undefined,
-        longitude: snapshot.birth_longitude ?? undefined,
-      };
-    }
-    const chartRef = bootstrapInput
-      ? await this.identity.bootstrap(userId, bootstrapInput)
-      : null;
+    const bootstrapInput: BootstrapBirthInput = {
+      name: snapshot.name!,
+      gender: mapGender(
+        (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
+      ),
+      mode: snapshot.mode,
+      birthDate: snapshot.birth_date!,
+      // Midnight supports provisional Home data; actual unknown time stays unset.
+      birthTime: birthTimeKnown
+        ? this.formatBirthTime(snapshot.birth_hour, snapshot.birth_minute)
+        : '00:00:00',
+      birthCity: snapshot.birth_city!,
+      timezone: snapshot.birth_timezone!,
+      latitude: snapshot.birth_latitude ?? undefined,
+      longitude: snapshot.birth_longitude ?? undefined,
+    };
+    const chartRef = await this.identity.bootstrap(userId, bootstrapInput);
 
     await this.em.transactional(async (tx) => {
       // PostgreSQL advisory locks are the narrowest way to serialize this
@@ -454,19 +618,11 @@ export class OnboardingService {
       if (!onboarding || !birthData) {
         throw new AppException('VAL-001', 400);
       }
-      if (bootstrapInput) {
-        if (
-          !chartRef ||
-          !this.matchesBootstrapInput(
-            user,
-            onboarding,
-            birthData,
-            bootstrapInput,
-          )
-        ) {
-          throw new AppException('VAL-001', 400);
-        }
-      } else if (onboarding.birthTimeKnown) {
+      if (
+        !chartRef ||
+        onboarding.birthTimeKnown !== birthTimeKnown ||
+        !this.matchesBootstrapInput(user, onboarding, birthData, bootstrapInput)
+      ) {
         throw new AppException('VAL-001', 400);
       }
 
@@ -482,8 +638,18 @@ export class OnboardingService {
       if (chartRef) {
         birthData.customerId = chartRef.customerId;
         birthData.chartId = chartRef.chartId;
-        birthData.chartResult = chartRef.chartResult;
-        birthData.timeVerified = true;
+        const language = resolvePeriodLanguage(user.language);
+        birthData.chartResult = chartRef.chartResult
+          ? localizeChartPeriodMeanings(chartRef.chartResult, language)
+          : undefined;
+        if (!birthTimeKnown && birthData.chartResult) {
+          birthData.chartResult = { ...birthData.chartResult, signatures: [] };
+        }
+        birthData.chartResultLanguage = language;
+        birthData.chartResultExpiresAt = new Date(
+          now.getTime() + VEDIC_PERIOD_CACHE_TTL_MS,
+        );
+        birthData.timeVerified = birthTimeKnown;
       } else {
         birthData.timeVerified = false;
       }
@@ -513,17 +679,28 @@ export class OnboardingService {
       await tx.flush();
     });
 
-    // Preserve the pre-existing best-effort Aha generation behavior. It is
-    // intentionally outside the completed transaction and cannot undo consent.
-    void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
-      this.logger.warn(
-        `generateAhaMoment failed for user ${userId} after onboarding: ${
-          err instanceof Error ? err.stack : String(err)
-        }`,
-      );
-    });
+    // Only verified-time onboarding schedules personalized content. The
+    // best-effort generation stays outside the committed consent transaction.
+    if (birthTimeKnown) {
+      void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
+        this.logger.warn(
+          `generateAhaMoment failed for user ${userId} after onboarding: ${
+            err instanceof Error ? err.stack : String(err)
+          }`,
+        );
+      });
+    }
 
-    return this.auth.issueSession(userId);
+    const session = await this.auth.issueSession(userId);
+    return {
+      ...session,
+      signatures: birthTimeKnown
+        ? localizeChartSignatures(
+            chartRef?.chartResult?.signatures,
+            snapshot.language,
+          )
+        : [],
+    };
   }
 
   private assertConsentPrerequisites(
@@ -565,13 +742,14 @@ export class OnboardingService {
     input: BootstrapBirthInput,
   ): boolean {
     return (
-      onboarding.birthTimeKnown === true &&
+      (onboarding.birthTimeKnown === true
+        ? birthData.birthTime === input.birthTime
+        : !birthData.birthTime && input.birthTime === '00:00:00') &&
       user.name === input.name &&
       mapGender(
         (user.gender as ProfileGender | null) ?? ProfileGender.OTHER,
       ) === input.gender &&
       birthData.birthDate === input.birthDate &&
-      birthData.birthTime === input.birthTime &&
       birthData.birthCity === input.birthCity &&
       birthData.timezone === input.timezone &&
       birthData.latitude === input.latitude &&

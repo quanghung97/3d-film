@@ -1,11 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 void main() {
+  testWidgets('normal face is Manjari at every supported weight', (
+    tester,
+  ) async {
+    late AppTypography typography;
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            typography = context.textTheme;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final normal = typography.normal.text4;
+    for (final style in [
+      normal.regular,
+      normal.medium,
+      normal.semibold,
+      normal.bold,
+    ]) {
+      expect(style.fontFamily, 'Manjari');
+      expect(style.fontSize, typography.body.text4.fontSize);
+    }
+    expect(typography.body.text4.fontFamily, 'Lora');
+    expect(identical(typography.normal, typography.normal), isTrue);
+  });
+
+  testWidgets('normal face follows the nearest updated theme', (tester) async {
+    late AppTypography typography;
+    Future<void> pump(Color color, double size) => tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: ThemeData(
+            textTheme: TextTheme(
+              bodyMedium: TextStyle(color: color, fontSize: size),
+            ),
+          ),
+          home: Builder(
+            builder: (context) {
+              typography = context.textTheme;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    await pump(Colors.red, 14);
+    final before = typography.normal;
+    expect(before.compact.color, Colors.red);
+    await pump(Colors.blue, 20);
+    await tester.pumpAndSettle();
+    expect(typography.normal.compact.color, Colors.blue);
+    expect(typography.normal.compact.fontSize, 20);
+    expect(identical(before, typography.normal), isFalse);
+  });
+
   testWidgets('every semantic text style resolves to the serif family', (
     tester,
   ) async {
@@ -244,6 +302,35 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides isolated comfortable body text 3 at 150%', (
+    tester,
+  ) async {
+    late AppBodyTypography body;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            body = context.textTheme.body;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final style = body.text3Comfortable150;
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 24 / 16);
+    expect(style.letterSpacing, 0);
+    expect(body.text3.height, 1);
+    expect(body.text3Intrinsic.height, 20.48 / 16);
+    expect(body.text3Normal140.height, 22.4 / 16);
+    expect(body.text4Intrinsic.height, 17.92 / 14);
+    expect(body.text2Intrinsic.height, 25.6 / 20);
+  });
+
   testWidgets('provides intrinsic body text 3 regular', (tester) async {
     late TextStyle style;
 
@@ -265,6 +352,29 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides the regular display title used by welcome screens', (
+    tester,
+  ) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.title.displayRegular;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 32.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 40.96 / 32);
+    expect(style.letterSpacing, 0);
+  });
+
   testWidgets('provides intrinsic body text 4 regular', (tester) async {
     late TextStyle style;
 
@@ -283,6 +393,27 @@ void main() {
     expect(style.fontSize, 14.sp);
     expect(style.fontWeight, FontWeight.w400);
     expect(style.height, 17.92 / 14);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides onboarding introduction body text', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text4OnboardingIntro;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, 'Cormorant Garamond');
+    expect(style.fontSize, 14.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 16.954 / 14);
     expect(style.letterSpacing, 0);
   });
 
@@ -354,6 +485,27 @@ void main() {
     expect(style.fontSize, 14.sp);
     expect(style.fontWeight, FontWeight.w400);
     expect(style.height, 19.6 / 14);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides body text 3 at 140%', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text3Normal140.semibold;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w600);
+    expect(style.height, 22.4 / 16);
     expect(style.letterSpacing, 0);
   });
 

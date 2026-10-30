@@ -4,14 +4,28 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
+import { AppException } from '@common/exceptions';
+import { Language } from '@common/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import {
+  localizeChartPeriodMeanings,
+  resolvePeriodLanguage,
+} from '../../vedic/helpers/period-meanings.helper';
 
-import { VedicRestClient } from '../../vedic/services/vedic-rest-client.service';
+import {
+  VedicRestClient,
+  VedicRestError,
+} from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
+import { VEDIC_PERIOD_CACHE_TTL_MS } from '../../vedic/constants';
 import type {
   BootstrapBirthInput,
+  CurrentLocation,
   CustomerChartRef,
   UpdateBirthTimeInput,
 } from '../interfaces';
+import { resolveCurrentLocation } from '../helpers/current-location.helper';
 
 /**
  * Enforces `birth_data`'s XOR ownership invariant: exactly one of
@@ -59,11 +73,6 @@ export class CustomerChartResolverService {
   ): Promise<CustomerChartRef> {
     assertExactlyOneOwner(userId, undefined);
 
-    // NB: `sexualOrientation` is intentionally NOT forwarded to core-vedic —
-    // the partner API only accepts it when `gender === 'other'`, and our
-    // onboarding enum (heterosexual/homosexual/queer/…) has no lossless
-    // mapping onto its accepted set (gay/lesbian/bisexual/…). It is still
-    // persisted locally on the User row. See the onboarding checkpoint contract.
     const customerId = await this.vedic.findOrCreateCustomer({
       name: birth.name,
       gender: birth.gender,
@@ -77,6 +86,7 @@ export class CustomerChartResolverService {
       longitude: birth.longitude,
       timezone: birth.timezone,
       gender: birth.gender,
+      mode: birth.mode,
     });
 
     return {
@@ -102,9 +112,11 @@ export class CustomerChartResolverService {
    * as-is once the customer resolves.
    */
   async getOrHeal(userId: string): Promise<CustomerChartRef> {
-    const birthData = await this.em.findOne(BirthData, {
-      ownerUserId: userId,
-    });
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['ownerUserId', 'customerId', 'chartId'] },
+    );
     if (!birthData || !birthData.customerId || !birthData.chartId) {
       throw new NotFoundException(
         `No bootstrapped chart found for user ${userId}`,
@@ -124,20 +136,117 @@ export class CustomerChartResolverService {
     return { customerId, chartId: birthData.chartId };
   }
 
+  /** Use the owned natal location when the caller cannot share current coordinates. */
+  async resolveCurrentLocation(
+    userId: string,
+    currentLatitude?: number,
+    currentLongitude?: number,
+  ): Promise<CurrentLocation> {
+    const current = { currentLatitude, currentLongitude };
+    const location = resolveCurrentLocation(current);
+    if (location) return location;
+
+    const birth = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['latitude', 'longitude'] },
+    );
+    const fallback = resolveCurrentLocation(current, birth ?? undefined);
+    if (!fallback) throw new AppException('VAL-001', 400);
+    return fallback;
+  }
+
+  /** Refresh the owned chart snapshot, including Core's bilingual signatures. */
+  async syncChart(
+    userId: string,
+    requestedLanguage?: Language,
+    requestedMode?: 'vedic' | 'western',
+  ): Promise<Required<CustomerChartRef>> {
+    const birthData = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      {
+        fields: ['customerId', 'chartId', 'birthTime', 'timeVerified'],
+      },
+    );
+    const owner = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['accessMode'] },
+    );
+    if (
+      owner?.accessMode !== 'life_map' ||
+      birthData?.timeVerified !== true ||
+      !birthData.birthTime
+    ) {
+      throw new AppException('AUTH-003', 401);
+    }
+    if (!birthData?.customerId || !birthData.chartId) {
+      throw new AppException('RES-001', 404);
+    }
+    const { customerId, chartId } = birthData;
+    const chart = await this.vedic
+      .refreshChartSignatures(chartId)
+      .catch((error: unknown) => {
+        if (error instanceof VedicRestError) {
+          throw new AppException('AI-001', 503);
+        }
+        throw error;
+      });
+    const count = chart.result.signatures?.length ?? 0;
+    if (chart.id !== chartId || count < 2 || count > 5) {
+      throw new AppException('AI-001', 503);
+    }
+    if (requestedMode && chart.result.mode !== requestedMode) {
+      throw new AppException('VAL-001', 400);
+    }
+
+    // Keep network calls outside the lock, then prevent a late response from
+    // replacing a chart reference changed by rectification or another sync.
+    let chartResult = chart.result;
+    await this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!current) throw new AppException('RES-001', 404);
+      if (current.chartId !== chartId || current.customerId !== customerId) {
+        throw new AppException('RES-002', 409);
+      }
+      const user = await tx.findOne(
+        User,
+        { id: userId },
+        { fields: ['language'], refresh: true },
+      );
+      const language =
+        requestedLanguage ?? resolvePeriodLanguage(user?.language);
+      chartResult = localizeChartPeriodMeanings(chart.result, language);
+      current.chartId = chart.id;
+      current.chartResult = chartResult;
+      current.chartResultLanguage = language;
+      current.chartResultExpiresAt = new Date(
+        Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+      );
+      await tx.flush();
+    });
+    return { customerId, chartId: chart.id, chartResult };
+  }
+
   /**
    * Re-creates the chart with a rectified birth time and caches the new
    * `chartId` (called by `rectification`, Task 4, on apply/swap).
    *
    * `customerId` is self-healed here when missing — same fallback shape as
    * `getOrHeal`'s stale-id healing (`findOrCreateCustomer({ name: userId })`).
-   * A user who didn't know their birth time at onboarding (REQ-BIRTH-001)
-   * gets a `BirthData` row with no `customerId`/`chartId` yet (`bootstrap()`
-   * only runs when a real time was known, PRIN-004) — rectification is the
-   * first time such a user's customer/chart may need to be created.
+   * Unknown-time onboarding keeps a provisional midnight chart. Rectification
+   * replaces it with a verified-time chart; legacy rows may still need their
+   * first customer/chart created here.
    */
   async updateBirthTime(
     userId: string,
     newTime: UpdateBirthTimeInput,
+    onChartChanged?: (em: EntityManager) => Promise<void>,
   ): Promise<CustomerChartRef> {
     const birthData = await this.em.findOne(BirthData, {
       ownerUserId: userId,
@@ -163,7 +272,6 @@ export class CustomerChartResolverService {
     let customerId = birthData.customerId;
     if (!customerId) {
       customerId = await this.vedic.findOrCreateCustomer({ name: userId });
-      birthData.customerId = customerId;
     }
 
     const chart = await this.vedic.createChart({
@@ -178,14 +286,46 @@ export class CustomerChartResolverService {
       longitude: birthData.longitude,
       timezone: birthData.timezone,
       gender: newTime.gender,
+      mode: newTime.mode,
     });
 
-    birthData.birthTime = newTime.birthTime;
-    birthData.chartId = chart.id;
-    birthData.chartResult = chart.result;
-    birthData.timeVerified = true;
-    await this.em.flush();
+    // Keep Core work outside the lock. The chart write and caller's cache
+    // invalidation share one commit, serialized with interpretation publication.
+    return this.em.transactional(async (tx) => {
+      const current = await tx.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      );
+      if (!current) {
+        throw new NotFoundException(
+          `No bootstrapped chart found for user ${userId}`,
+        );
+      }
+      const chartChanged = current.chartId !== chart.id;
+      const user = await tx.findOne(
+        User,
+        { id: userId },
+        { fields: ['language'], refresh: true },
+      );
+      const language = resolvePeriodLanguage(user?.language);
+      current.customerId = customerId;
+      current.birthTime = newTime.birthTime;
+      current.chartId = chart.id;
+      current.chartResult = localizeChartPeriodMeanings(chart.result, language);
+      current.chartResultLanguage = language;
+      current.chartResultExpiresAt = new Date(
+        Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+      );
+      current.timeVerified = true;
+      await tx.flush();
+      if (chartChanged) await onChartChanged?.(tx);
 
-    return { customerId, chartId: chart.id, chartResult: chart.result };
+      return {
+        customerId,
+        chartId: chart.id,
+        chartResult: current.chartResult,
+      };
+    });
   }
 }

@@ -1,10 +1,12 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { EncryptedType } from '@common/database/encrypted.type';
 import {
   ConversationMode,
   ConversationPersonaId,
   ConversationLanguage,
 } from '../enums';
+import type { ConversationTransit } from '../interfaces';
 
 /**
  * A durable conversation. The mode, persona, language, and current
@@ -24,6 +26,8 @@ export class Conversation extends BaseEntity {
   lastReadAt?: Date;
   nextOrdinal: number = 1;
   initialClientMessageId!: string;
+  /** Home transit the conversation was asked from; editorial, not encrypted. */
+  transitContext?: ConversationTransit;
 }
 
 export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
@@ -67,7 +71,11 @@ export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
       fieldName: 'current_longitude',
       nullable: true,
     },
-    title: { type: 'text', fieldName: 'title' },
+    title: {
+      type: EncryptedType,
+      columnType: 'text',
+      fieldName: 'title',
+    },
     lastMessageAt: {
       type: 'Date',
       fieldName: 'last_message_at',
@@ -85,6 +93,11 @@ export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
     initialClientMessageId: {
       type: 'uuid',
       fieldName: 'initial_client_message_id',
+    },
+    transitContext: {
+      type: 'jsonb',
+      fieldName: 'transit_context',
+      nullable: true,
     },
   },
 });

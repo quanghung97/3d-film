@@ -12,6 +12,10 @@
       {
         "include": "modules/payment/adapters/apple/certs/*.cer",
         "watchAssets": true
+      },
+      {
+        "include": "modules/payment/adapters/apple/certs/roots.json",
+        "watchAssets": true
       }
     ]
   }

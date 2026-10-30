@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// Stable selectors for the conversation-list presentation widgets.
 abstract final class ConversationListKey {
+  static const backButton = ValueKey<String>('conversationList.backButton');
+  static const header = ValueKey<String>('conversationList.header');
+
   /// The route-level conversation list screen.
   static const screen = ValueKey<String>('conversationList.screen');
 
@@ -9,6 +12,9 @@ abstract final class ConversationListKey {
   static const composeButton = ValueKey<String>(
     'conversationList.composeButton',
   );
+
+  /// The paper-plane artwork inside the compose action.
+  static const composeIcon = ValueKey<String>('conversationList.composeIcon');
 
   /// The scrollable list used for refresh and cursor pagination.
   static const scrollable = ValueKey<String>('conversationList.scrollable');
@@ -34,7 +40,7 @@ abstract final class ConversationListKey {
     'conversationList.emptyDescription',
   );
 
-  /// The actionable Start Asking button surface.
+  /// Legacy action key retained to assert History does not render this button.
   static const startAskingButton = ValueKey<String>(
     'conversationList.startAskingButton',
   );
@@ -61,9 +67,17 @@ abstract final class ConversationListKey {
   static ValueKey<String> openedItem(String conversationId) =>
       ValueKey<String>('conversationList.opened.$conversationId');
 
+  /// The sealed-letter action for a Conversation with an unread reply.
+  static ValueKey<String> unreadConversation(String conversationId) =>
+      ValueKey<String>('conversationList.unread.$conversationId');
+
   /// The latest-message preview inside a summary row.
   static ValueKey<String> conversationPreview(String conversationId) =>
       ValueKey<String>('conversationList.conversationPreview.$conversationId');
+
+  /// The local time shown beside a conversation preview.
+  static ValueKey<String> conversationTime(String conversationId) =>
+      ValueKey<String>('conversationList.conversationTime.$conversationId');
 
   /// Date group heading keyed by the local date.
   static ValueKey<String> dateGroup(DateTime date) =>

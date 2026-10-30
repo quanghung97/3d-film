@@ -39,7 +39,7 @@ describe('SynastryController', () => {
         turnsRemaining: 0,
         turnGrant: 1,
         profilesUsed: 0,
-        profileCap: 1,
+        profileCap: 5,
         tier: 'free',
         canCreateProfile: true,
         contentLocked: false,
@@ -74,8 +74,77 @@ describe('SynastryController', () => {
     const dto = new CreateTurnDto();
     dto.profileId = 'p1';
     await controller.sendTurn('u1', dto);
-    expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto);
+    expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, 'en');
   });
+
+  it.each([
+    ['en', { language: 'vi' }, 'vi'],
+    ['vi-VN', { language: 'en' }, 'en'],
+    ['vi-VN', undefined, 'vi'],
+    ['fr', { language: 'unsupported' }, 'fr'],
+  ])(
+    'resolves timeline language from %s and the authenticated preference',
+    async (language, user, expected) => {
+      const dto = new CreateTurnDto();
+      dto.profileId = 'p1';
+
+      await controller.sendTurn('u1', dto, language, user);
+
+      expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, expected);
+    },
+  );
+
+  it.each([
+    ['vi', 'en', 'en'],
+    ['en', 'vi', 'vi'],
+  ])(
+    'uses body language %s over authenticated language %s and i18n language %s',
+    async (language, saved, i18nLanguage) => {
+      const dto = Object.assign(new CreateTurnDto(), {
+        profileId: 'p1',
+        language,
+      });
+
+      await controller.sendTurn('u1', dto, i18nLanguage, { language: saved });
+
+      expect(synastry.sendTurn).toHaveBeenCalledWith('u1', dto, language);
+    },
+  );
+
+  it.each([
+    'en',
+    'es',
+    'fr',
+    'zh',
+    'ja',
+    'ko',
+    'vi',
+    'de',
+    'ar',
+    'id',
+    'hi',
+    'it',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+  ])(
+    'preserves shared enum language %s across profile, normalized request and explicit body',
+    async (language) => {
+      const dto = Object.assign(new CreateTurnDto(), { profileId: 'p1' });
+      await controller.sendTurn('u1', dto, 'en', { language });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
+      await controller.sendTurn('u1', dto, `${language.toUpperCase()}-XX`, {
+        language: 'unsupported',
+      });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
+      dto.language = language;
+      await controller.sendTurn('u1', dto, 'vi', { language: 'en' });
+      expect(synastry.sendTurn).toHaveBeenLastCalledWith('u1', dto, language);
+    },
+  );
 
   it('POST /synastry/profiles delegates to createProfile', async () => {
     const dto = new CreateProfileDto();
@@ -84,7 +153,10 @@ describe('SynastryController', () => {
     expect(synastry.createProfile).toHaveBeenCalledWith('u1', dto);
   });
 
-  it('GET /synastry/profiles delegates to getProfiles', async () => {
+  // The list takes no query parameters at all: `astrologyMode` is captured on
+  // POST and echoed back per profile, and the list always returns every saved
+  // partner. Asserting the exact call shape keeps a filter from creeping back.
+  it('GET /synastry/profiles delegates with the user id alone', async () => {
     await controller.getProfiles('u1');
     expect(synastry.getProfiles).toHaveBeenCalledWith('u1');
   });

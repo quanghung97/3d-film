@@ -1,34 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_apply_sheet.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_priest_header.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_composer.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_message_row.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_pending_bubble.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_step_indicator.dart';
-import 'package:lifelight/presentation/rectification/qa/widgets/rectification_result_card.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_apply_sheet.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_qa_composer.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_qa_message_row.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_qa_pending_bubble.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_qa_step_indicator.dart';
+import 'package:astara/presentation/rectification/qa/widgets/rectification_result_card.dart';
 
-/// Screen E3 of the rectification flow: the Q&A conversation with The
-/// Priest, rendered as one screen with four states (Figma `293:1119` /
-/// `316:1051` / `316:1488`) — loading the opening turn, an ordinary
+/// Screen E4 of the rectification flow: the Q&A conversation with The
+/// Priest, rendered as one screen with four states (Figma `2174:25002` /
+/// `2174:25190` / `2174:25237`) — loading the opening turn, an ordinary
 /// back-and-forth conversation, the same conversation with the keyboard
 /// raised, and the terminal result card once the engine converges.
+///
+/// The redesign drops the light `AppDialogBg` frame and the standalone
+/// `center-profile` header: the conversation sits directly on the dark app
+/// background and each row carries its own `The Priest` / `You` label.
 class RectificationQaScreen extends StatefulWidget {
   const RectificationQaScreen({super.key});
 
@@ -102,11 +105,15 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
         return AppScaffold(
           key: RectificationKey.qaScreen,
           title: '',
-          // Figma `268:1383` is 16px, not AppScaffold's default 24px — at 24
-          // the title runs under the step indicator (`297:1310`).
-          titleTextStyle: context.textTheme.body.text3.semibold.copyWith(
-            color: context.appColors.text.base.white,
-          ),
+          // Figma `2174:25044`'s input bar spans the full 390 width, so the
+          // screen takes no horizontal inset and each section supplies its
+          // own (`2174:25036` is 16, matching `top-bar`).
+          paddingAll: EdgeInsets.zero,
+          paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          // Figma `2174:25028` is 16px, not AppScaffold's default 24px — at
+          // 24 the title runs under the step indicator (`2174:25029`).
+          titleTextStyle: context.textTheme.body.text3Intrinsic.semibold
+              .copyWith(color: context.appColors.text.base.white),
           trailing: RectificationQaStepIndicator(
             label: l10n.rectificationQaStepLabel,
           ),
@@ -116,76 +123,71 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
           // already resizes this body clear of the keyboard — no extra
           // `MediaQuery.viewInsets.bottom` handling is needed here, and
           // adding one would double-count the inset. See the handoff report.
-          body: Stack(
+          body: Column(
             children: [
-              const Positioned.fill(child: AppDialogBg()),
-              Column(
-                children: [
-                  16.verticalSpace,
-                  const RectificationPriestHeader(),
-                  SizedBox(height: AppSpacing.lg),
-                  //* Conversation Section: The Priest header, message
-                  //* history, and (once converged) the result card, all
-                  //* scrolling together (Figma `304:1479 Frame 29`).
-                  Expanded(
-                    child: showsFirstTurnLoading
-                        ? const Center(child: AppCircularProgress())
-                        : ListView(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xl,
+              //* Conversation Section: the message history and (once
+              //* converged) the result card, scrolling together
+              //* (Figma `2174:25036`).
+              Expanded(
+                child: showsFirstTurnLoading
+                    ? const Center(child: AppCircularProgress())
+                    : ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.md,
+                          AppSpacing.lg,
+                          AppSpacing.xl,
+                        ),
+                        key: RectificationKey.qaMessageList,
+                        controller: _scrollController,
+                        physics: const ClampingScrollPhysics(),
+                        children: [
+                          for (final message in state.messages) ...[
+                            RectificationQaMessageRow(
+                              message: message,
+                              onRetry: () => _onRetryRequested(message),
                             ),
-                            key: RectificationKey.qaMessageList,
-                            controller: _scrollController,
-                            children: [
-                              for (final message in state.messages) ...[
-                                RectificationQaMessageRow(
-                                  message: message,
-                                  onRetry: () => _onRetryRequested(message),
-                                ),
-                                SizedBox(height: AppSpacing.lg),
-                              ],
-                              if (showsPendingBubble) ...[
-                                const RectificationQaPendingBubble(),
-                                SizedBox(height: AppSpacing.lg),
-                              ],
-                              if (state.hasResult &&
-                                  state.topProposedTime != null)
-                                RectificationResultCard(
-                                  proposedTime: state.topProposedTime!,
-                                  onApply: () => _openApplySheet(
-                                    context,
-                                    bloc,
-                                    state.topProposedTime!,
-                                  ),
-                                  onSkip: () {
-                                    // TODO(rectification): REQ-RECT-03
-                                    // ("Bỏ qua") is a distinct workflow
-                                    // (Proposed → Abandoned, no
-                                    // BIRTH_DATA change) with no
-                                    // IRectificationRepository method
-                                    // yet — out of scope for Task 5's
-                                    // apply confirm sheet. See the
-                                    // handoff report.
-                                  },
-                                ),
-                            ],
-                          ),
-                  ),
-                  //* Composer Section: hidden while the first turn is
-                  //* still loading or once a result has arrived; locked
-                  //* (disabled) once SRS `REQ-RECT-05`'s max is reached.
-                  if (composerVisible) ...[
-                    RectificationQaComposer(
-                      controller: _composerController,
-                      enabled: composerEnabled,
-                      isSending: state.isSending,
-                      onSend: (text) =>
-                          bloc.add(RectificationQaEvent.answerSubmitted(text)),
-                    ),
-                  ] else
-                    24.verticalSpace,
-                ],
+                            SizedBox(height: AppSpacing.lg),
+                          ],
+                          if (showsPendingBubble) ...[
+                            const RectificationQaPendingBubble(),
+                            SizedBox(height: AppSpacing.lg),
+                          ],
+                          if (state.hasResult && state.topProposedTime != null)
+                            RectificationResultCard(
+                              proposedTime: state.topProposedTime!,
+                              onApply: () => _openApplySheet(
+                                context,
+                                bloc,
+                                state.topProposedTime!,
+                              ),
+                              onSkip: () {
+                                // TODO(rectification): REQ-RECT-03
+                                // ("Bỏ qua") is a distinct workflow
+                                // (Proposed → Abandoned, no
+                                // BIRTH_DATA change) with no
+                                // IRectificationRepository method
+                                // yet — out of scope for Task 5's
+                                // apply confirm sheet. See the
+                                // handoff report.
+                              },
+                            ),
+                        ],
+                      ),
               ),
+              //* Composer Section: hidden while the first turn is
+              //* still loading or once a result has arrived; locked
+              //* (disabled) once SRS `REQ-RECT-05`'s max is reached.
+              if (composerVisible) ...[
+                RectificationQaComposer(
+                  controller: _composerController,
+                  enabled: composerEnabled,
+                  isSending: state.isSending,
+                  onSend: (text) =>
+                      bloc.add(RectificationQaEvent.answerSubmitted(text)),
+                ),
+              ] else
+                24.verticalSpace,
             ],
           ),
         );
@@ -212,7 +214,7 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
     final message = switch (state) {
       _ when state.isQuotaExhausted => l10n.rectificationQaQuotaExhausted,
       _ when state.isUpgradeRequired => l10n.rectificationQaUpgradeRequired,
-      _ => error.displayError(l10n),
+      _ => error.displayMessage(l10n),
     };
     AppToast.show(message: message, type: AppToastType.error);
   }

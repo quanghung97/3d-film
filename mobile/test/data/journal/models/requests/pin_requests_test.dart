@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
-import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
-import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
+import 'package:astara/data/journal/models/requests/reset_pin_request.dart';
+import 'package:astara/data/journal/models/requests/set_pin_request.dart';
+import 'package:astara/data/journal/models/requests/unlock_request.dart';
 
 void main() {
   test('SetPinRequest.toJson sends pin and confirmPin', () {

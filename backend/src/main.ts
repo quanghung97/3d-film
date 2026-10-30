@@ -28,7 +28,7 @@ async function bootstrap() {
 
   const appPort = configService.get<number>('APP_PORT', 3000);
   const appHost = configService.get<string>('APP_HOST', '0.0.0.0');
-  const appName = configService.get<string>('APP_NAME', 'life-light');
+  const appName = configService.get<string>('APP_NAME', 'astara');
   const appVersion = configService.get<string>('APP_VERSION', '1.0.0');
 
   const nodeEnv = configService.get<string>('NODE_ENV');

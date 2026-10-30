@@ -3,8 +3,10 @@ import { jest } from '@jest/globals';
 
 import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.job';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationPreferenceService } from '@/modules/notifications/services/notification-preference.service';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';
+import { getSqsJobMetadata } from '@common/sqs/decorators';
 
 describe('SendNotificationJob (FCM-only, command-bus style)', () => {
   let job: SendNotificationJob;
@@ -14,6 +16,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
   let findByUser: jest.Mock;
   let removeDeadTokens: jest.Mock;
+  let canReceivePush: jest.Mock;
 
   let translate: jest.Mock;
 
@@ -34,6 +37,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     messagingFn = jest.fn().mockReturnValue({ sendEach });
     findByUser = jest.fn();
     removeDeadTokens = jest.fn();
+    canReceivePush = jest.fn().mockResolvedValue(true);
     translate = jest.fn().mockReturnValue('Localized');
     logger = { warn: jest.fn() };
 
@@ -41,9 +45,65 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     job = new SendNotificationJob(
       { messaging: messagingFn } as any as FirebaseService,
       { findByUser, removeDeadTokens } as any as DeviceTokenService,
+      { canReceivePush } as any as NotificationPreferenceService,
       { translate } as any as I18nService,
       logger,
+      {
+        fork: () => ({
+          findOne: jest
+            .fn()
+            .mockResolvedValue({ id: 'user-1', deletionState: 'active' }),
+        }),
+      },
+      { getTier: jest.fn().mockResolvedValue('free') },
     );
+  });
+
+  it('overrides caller recipient and never sends private previews', async () => {
+    findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+    sendEach.mockResolvedValue({ responses: [{ success: true }] });
+    translate.mockImplementation((key) =>
+      key === 'push.updateAvailable.title'
+        ? 'Astara'
+        : key === 'push.updateAvailable.body'
+          ? 'Open Astara to view your updates.'
+          : 'private secret',
+    );
+    await job.handle({
+      ...command,
+      args: { preview: 'private secret' },
+      data: { recipientUserId: 'attacker', preview: 'private secret' },
+    });
+    expect(sendEach).toHaveBeenCalledWith([
+      {
+        token: 'tok-1',
+        notification: {
+          title: 'Astara',
+          body: 'Open Astara to view your updates.',
+        },
+        data: { recipientUserId: 'user-1' },
+      },
+    ]);
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'vi',
+    });
+    expect(JSON.stringify(sendEach.mock.calls)).not.toContain('private secret');
+  });
+
+  it('declares a notification payload schema that preserves optional push fields', () => {
+    const schema = getSqsJobMetadata(SendNotificationJob).payloadSchema;
+    const commandWithData = {
+      ...command,
+      data: { type: 'custom', notificationId: 'notif-1' },
+    };
+
+    expect(schema.safeParse(commandWithData)).toEqual({
+      success: true,
+      data: commandWithData,
+    });
+    expect(schema.safeParse({ ...command, userId: 42 })).toMatchObject({
+      success: false,
+    });
   });
 
   it('localizes with the command lang and sends via FCM', async () => {
@@ -56,23 +116,23 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(command);
 
-    expect(translate).toHaveBeenCalledWith('hello', {
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.title', {
       lang: 'vi',
-      args: { name: 'Test' },
     });
-    expect(translate).toHaveBeenCalledWith('world', {
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
       lang: 'vi',
-      args: { name: 'Test' },
     });
     expect(findByUser).toHaveBeenCalledWith('user-1');
     expect(sendEach).toHaveBeenCalledWith([
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
       {
         token: 'tok-2',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -94,13 +154,16 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
-        data: { type: 'aha-moment-ready', notificationId: 'notif-1' },
+        data: {
+          type: 'aha-moment-ready',
+          notificationId: 'notif-1',
+          recipientUserId: 'user-1',
+        },
       },
     ]);
   });
 
-  it('omits data entirely when the command carries an empty bag', async () => {
-    // An empty `data: {}` on the wire must not become `data: {}` on the message.
+  it('includes the trusted recipient when routing data is empty', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({
       successCount: 1,
@@ -114,6 +177,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
+        data: { recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -153,6 +217,45 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     expect(removeDeadTokens).not.toHaveBeenCalled();
   });
 
+  it('does not send FCM when the account has disabled push notifications', async () => {
+    canReceivePush.mockResolvedValue(false);
+
+    await job.handle(command);
+
+    expect(canReceivePush).toHaveBeenCalledWith('user-1');
+    expect(findByUser).not.toHaveBeenCalled();
+    expect(sendEach).not.toHaveBeenCalled();
+  });
+
+  it.each(['synastry-answered', 'synastry-failed'])(
+    'delivers %s even when the account has disabled ordinary push',
+    async (type) => {
+      canReceivePush.mockResolvedValue(false);
+      findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+      sendEach.mockResolvedValue({ responses: [{ success: true }] });
+
+      await job.handle({
+        ...command,
+        data: { type, notificationId: 'notif-1', turnId: 'turn-1' },
+      });
+
+      expect(sendEach).toHaveBeenCalledTimes(1);
+      expect(sendEach).toHaveBeenCalledWith([
+        {
+          token: 'tok-1',
+          notification: { title: 'Localized', body: 'Localized' },
+          data: {
+            type,
+            notificationId: 'notif-1',
+            turnId: 'turn-1',
+            recipientUserId: 'user-1',
+          },
+        },
+      ]);
+    },
+    10_000,
+  );
+
   it('delivers a sealed synastry notification without querying or previewing the reading', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({
@@ -176,18 +279,14 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(synastryCommand);
 
-    expect(translate).toHaveBeenCalledWith(
-      'notifications.synastry-answered.body',
-      {
-        lang: 'en',
-        args: { turnId: 'turn-1' },
-      },
-    );
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'en',
+    });
     expect(sendEach).toHaveBeenCalledWith([
       {
         token: 'tok-1',
         notification: { title: 'Localized', body: 'Localized' },
-        data: synastryCommand.data,
+        data: { ...synastryCommand.data, recipientUserId: 'user-1' },
       },
     ]);
   });
@@ -206,13 +305,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await expect(job.handle(synastryCommand)).resolves.toBeUndefined();
 
-    expect(translate).toHaveBeenCalledWith(
-      'notifications.synastry-failed.body',
-      {
-        lang: 'en',
-        args: { turnId: 'turn-ghost' },
-      },
-    );
+    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      lang: 'en',
+    });
     expect(sendEach).toHaveBeenCalled();
   });
 });

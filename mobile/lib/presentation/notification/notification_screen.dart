@@ -3,24 +3,29 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_turn_list.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/presentation/notification/widgets/notification_turn_list.dart';
 
 /// Notification-center route showing the user's in-app notices.
 ///
-/// Figma `529:13090`.
+/// Figma `2174:26999`.
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({this.navigationService, super.key});
+
+  final NotificationNavigationService? navigationService;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class NotificationScreen extends StatelessWidget {
           current.error != null,
       listener: (context, state) {
         AppToast.show(
-          message: state.error!.displayError(l10n),
+          message: state.error!.displayMessage(l10n),
           type: AppToastType.error,
         );
       },
@@ -46,7 +51,7 @@ class NotificationScreen extends StatelessWidget {
               fit: BoxFit.cover,
               excludeFromSemantics: true,
             ),
-            //* Ambient Glow Section: two blurred colour spots over the board.
+            //* Ambient Glow Section: a blurred gold spot over the board.
             const Positioned.fill(child: _AmbientGlow()),
             SafeArea(
               child: Column(
@@ -70,9 +75,9 @@ class NotificationScreen extends StatelessWidget {
                     child: NotificationTurnList(
                       onOpenNotification: (id) => _open(context, id),
                       onRefresh: () => _refresh(context),
-                      onLoadMore: () => context.read<NotificationListBloc>().add(
-                        const NotificationListEvent.loadMoreRequested(),
-                      ),
+                      onLoadMore: () => context
+                          .read<NotificationListBloc>()
+                          .add(const NotificationListEvent.loadMoreRequested()),
                     ),
                   ),
                 ],
@@ -93,13 +98,8 @@ class NotificationScreen extends StatelessWidget {
     await completed;
   }
 
-  /// Opens one notice: marks it read, shows its detail sheet, and then follows
-  /// the notification's deep link — but only when the user closed the sheet
-  /// deliberately.
-  ///
-  /// Dismissing by tapping the barrier or dragging down means "I'm done
-  /// reading", not "take me there", so those paths resolve the sheet with no
-  /// result and navigate nowhere. Only the close button pops `true`.
+  /// Actionable notices follow their intent immediately; informational notices
+  /// show a dismissible sheet. Reading notice metadata never opens a letter.
   Future<void> _open(BuildContext context, String notificationId) async {
     final bloc = context.read<NotificationListBloc>();
     final notification = bloc.state.notifications
@@ -109,23 +109,40 @@ class NotificationScreen extends StatelessWidget {
 
     bloc.add(NotificationListEvent.readRequested(notificationId));
 
-    final closedDeliberately = await AppBottomSheet.show<bool>(
-      context: context,
-      builder: (sheetContext) => NotificationDetailSheet(
-        notification: notification,
-        onClose: () => Navigator.of(sheetContext).pop(true),
-      ),
-    );
+    if (notification.action != null ||
+        NotificationRouteMapper.locationFor(notification) != null) {
+      await _followNotification(context, notification);
+      if (notification.type == NotificationType.synastryAnswered &&
+          context.mounted) {
+        bloc.add(const NotificationListEvent.refreshed());
+      }
+      return;
+    }
 
-    if (closedDeliberately != true) return;
+    await AppBottomSheet.show<bool>(
+      context: context,
+      builder: (sheetContext) =>
+          NotificationDetailSheet(notification: notification),
+    );
+  }
+
+  Future<void> _followNotification(
+    BuildContext context,
+    NotificationEntity notification,
+  ) async {
     if (!context.mounted) return;
-    NotificationRouteMapper.follow(context, notification);
+    final service = navigationService;
+    if (service == null) {
+      await NotificationRouteMapper.follow(context, notification);
+    } else {
+      await service.followNotification(context, notification);
+    }
   }
 }
 
-/// The two blurred colour spots layered over the notice board (`529:13093`,
-/// `529:13094`). The sibling `star` nodes are empty frames in Figma — they have
-/// no fill, stroke, or children, so they render nothing and are not built here.
+/// The blurred gold spot layered over the notice board (`2174:27002`). Five of
+/// the sibling `star` nodes are empty frames; the sixth (`2174:27004`) holds a
+/// stray 4px stroke that reads as a speck on the board, so none are built.
 class _AmbientGlow extends StatelessWidget {
   const _AmbientGlow();
 
@@ -142,14 +159,6 @@ class _AmbientGlow extends StatelessWidget {
               color: const Color(0xFFF6C05C),
               opacity: 0.15,
               blur: 80.r,
-            ),
-            _spot(
-              left: 180.w,
-              top: 380.h,
-              size: 220.r,
-              color: const Color(0xFFEC4899),
-              opacity: 0.12,
-              blur: 100.r,
             ),
           ],
         ),

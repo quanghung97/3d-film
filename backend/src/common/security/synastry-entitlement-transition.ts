@@ -12,6 +12,13 @@ export interface SynastryEntitlementTransition {
       previousEntitling: boolean;
       nextOwnerId?: string | null;
       nextEntitling: boolean;
+      /**
+       * The lineage (entitlementId) this transition concerns. Required so the
+       * once-per-lineage paid-turn grant (C2) can gate on the entitlement's
+       * own balance row instead of the wallet, which is destroyed on account
+       * deletion.
+       */
+      lineageId: string;
     },
   ): Promise<void>;
 }

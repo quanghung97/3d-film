@@ -1,52 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/app_btn_bg.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
-import 'package:lifelight/common/widgets/app_card_select_option.dart';
-import 'package:lifelight/common/widgets/app_checkbox.dart';
-import 'package:lifelight/common/widgets/app_chip.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/app_ornate_modal.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
-import 'package:lifelight/common/widgets/input/app_input.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
-import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
-import 'package:lifelight/common/widgets/app_search_icon.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/component_audit/cubit/component_audit_cubit.dart';
-import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
-import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/app_btn_bg.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/card_select/app_card_select.dart';
+import 'package:astara/common/widgets/app_card_select_option.dart';
+import 'package:astara/common/widgets/app_checkbox.dart';
+import 'package:astara/common/widgets/app_chip.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/app_ornate_modal.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:astara/common/widgets/input/app_input.dart';
+import 'package:astara/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_feed.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/widgets/progress/app_segmented_progress.dart';
+import 'package:astara/common/widgets/app_search_icon.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart'
+    show
+        BlockQuoteStyle,
+        HeadingStyle,
+        AstaraMarkdownStyleSheet,
+        LinkStyle,
+        ListStyle,
+        TableStyle;
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/presentation/notification/widgets/notification_card.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/presentation/component_audit/cubit/component_audit_cubit.dart';
+import 'package:astara/presentation/component_audit/keys/component_audit_key.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
+import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
+import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
+import 'package:astara/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_avatar.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_header.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_koota_row.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// A developer-facing catalogue of every shared design-system widget.
 ///
@@ -225,6 +247,35 @@ class _AuditState {
   final WidgetBuilder build;
 }
 
+class _AuditTransitRepository implements ITransitRepository {
+  const _AuditTransitRepository(this.feed);
+
+  final TransitFeed feed;
+
+  @override
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async => feed;
+
+  @override
+  Future<List<TransitEvent>> loadUpcoming({
+    required String languageCode,
+  }) async => const <TransitEvent>[];
+}
+
+class _NotificationCardAuditPreview extends StatelessWidget {
+  const _NotificationCardAuditPreview({required this.notification});
+
+  final NotificationEntity notification;
+
+  @override
+  Widget build(BuildContext context) => NotificationCard(
+    notification: notification,
+    onTap: () => AppBottomSheet.show<void>(
+      context: context,
+      builder: (_) => NotificationDetailSheet(notification: notification),
+    ),
+  );
+}
+
 /// The catalogue itself. Every shared widget under `lib/common/widgets/`
 /// should appear here.
 final List<_AuditEntry> _auditEntries = [
@@ -383,13 +434,13 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const AppLifemapCta(title: 'Life map'),
       ),
       _AuditState(
-        label: 'Western',
+        label: 'Sidereal Astrology',
         note: 'Its illustration deliberately bleeds past the card edge',
         build: (context) =>
             const AppLifemapCta(title: 'Life map', mode: AstrologyMode.western),
       ),
       _AuditState(
-        label: 'Western, with subtitle (rectification)',
+        label: 'Sidereal Astrology, with subtitle (rectification)',
         build: (context) => const AppLifemapCta(
           title: 'Rectification',
           subtitle: 'Cập nhật giờ sinh',
@@ -463,8 +514,7 @@ final List<_AuditEntry> _auditEntries = [
     states: [
       _AuditState(
         label: 'Active',
-        build: (context) =>
-            const SizedBox(height: 80, child: AppCardBg(isActive: true)),
+        build: (context) => const SizedBox(height: 80, child: AppCardBg()),
       ),
       _AuditState(
         label: 'Deactive',
@@ -730,13 +780,13 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
   _AuditEntry(
-    id: 'appStreamingMarkdown',
-    name: 'AppStreamingMarkdown',
-    summary: 'Waiting, inline animated dots, and finished Markdown',
+    id: 'appStreamingMarkdownV2',
+    name: 'AppStreamingMarkdownV2',
+    summary: 'Local renderer, streaming indicators, custom styles, and errors',
     states: [
       _AuditState(
         label: 'Waiting for the first chunk',
-        build: (context) => AppStreamingMarkdown(
+        build: (context) => AppStreamingMarkdownV2(
           text: '',
           isStreaming: true,
           waitingLabel: 'Looking to your chart for insight and guidance',
@@ -745,7 +795,7 @@ final List<_AuditEntry> _auditEntries = [
       ),
       _AuditState(
         label: 'Streaming: short line',
-        build: (context) => AppStreamingMarkdown(
+        build: (context) => AppStreamingMarkdownV2(
           text: 'The stars are aligning.',
           isStreaming: true,
           indicatorColor: context.appColors.text.onPrimary,
@@ -753,7 +803,7 @@ final List<_AuditEntry> _auditEntries = [
       ),
       _AuditState(
         label: 'Streaming: wrapped and formatted',
-        build: (context) => AppStreamingMarkdown(
+        build: (context) => AppStreamingMarkdownV2(
           text:
               'Your **Life Map** reveals a grounded direction for today. '
               'Take a moment to notice what matters most right now.',
@@ -763,9 +813,109 @@ final List<_AuditEntry> _auditEntries = [
       ),
       _AuditState(
         label: 'Finished',
-        build: (context) => const AppStreamingMarkdown(
+        build: (context) => const AppStreamingMarkdownV2(
           text: 'Your **Life Map** is ready.',
           revealText: false,
+        ),
+      ),
+      _AuditState(
+        label: 'Custom assistant styles',
+        build: (context) => AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          child: AppStreamingMarkdownV2(
+            surface: AppMarkdownSurface.dark,
+            text: _markdownAuditStructuredSample,
+            revealText: false,
+            bodyStyle: _markdownAuditBodyStyle(context),
+            styleSheet: _astaraMarkdownAuditStyle(context),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Error: retry',
+        build: (context) =>
+            AppStreamingMarkdownV2(isError: true, onRetryWhenError: () {}),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'conversationMessageStates',
+    name: 'Conversation message states',
+    summary:
+        'User delivery, the current assistant states, and audit-only V2 previews',
+    states: [
+      _AuditState(
+        label: 'User: sending',
+        build: (context) => ConversationUserMessageRow.pending(
+          clientMessageId: 'audit-user-sending',
+          content: 'Can you explain what I should focus on today?',
+          hasFailed: false,
+        ),
+      ),
+      _AuditState(
+        label: 'User: send failed',
+        build: (context) => ConversationUserMessageRow.pending(
+          clientMessageId: 'audit-user-failed',
+          content: 'Can you explain what I should focus on today?',
+          hasFailed: true,
+          onRetry: () {},
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: waiting',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-waiting',
+            content: '',
+            status: ConversationMessageStatus.queued,
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: streaming markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-streaming',
+            content:
+                'Your **Moon placement** suggests a steady, practical next step.',
+            status: ConversationMessageStatus.generating,
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: completed markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-completed',
+            content:
+                '## Guidance\n\n- Keep the next step small.\n- Review it tonight.',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: failed before content',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-empty-failure',
+            content: '',
+            status: ConversationMessageStatus.failed,
+            replyToMessageId: 'audit-user-empty-failure',
+          ),
+          retryUserMessageId: 'audit-user-empty-failure',
+          onRetry: () {},
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant: failed with partial markdown',
+        build: (context) => ConversationAssistantMessageRow(
+          message: _conversationAuditMessage(
+            id: 'audit-assistant-partial-failure',
+            content: 'The strongest signal is **consistency**, followed by',
+            status: ConversationMessageStatus.failed,
+            replyToMessageId: 'audit-user-partial-failure',
+          ),
+          retryUserMessageId: 'audit-user-partial-failure',
+          onRetry: () {},
         ),
       ),
     ],
@@ -798,6 +948,85 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
   _AuditEntry(
+    id: 'homeTransitOverview',
+    name: 'HomeTransitOverview',
+    summary: 'Shimmer, loaded, empty and failed feed',
+    states: [
+      _AuditState(
+        label: 'Loading',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) =>
+              HomeTransitBloc(const _AuditTransitRepository(TransitFeed())),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+      _AuditState(
+        label: 'Loaded',
+        build: (context) {
+          final event = TransitEvent(
+            id: 'audit-moon',
+            planet: AstrologyPlanet.moon,
+            type: TransitEventType.signChange,
+            sign: ZodiacSign.taurus,
+            nakshatra: 'Rohini',
+            occursAt: DateTime(2026, 9, 25, 9),
+          );
+          return BlocProvider<HomeTransitBloc>(
+            create: (_) => HomeTransitBloc(
+              _AuditTransitRepository(TransitFeed(events: [event])),
+              initialState: HomeTransitState(
+                status: AppBlocStatus.success,
+                events: [event],
+              ),
+            ),
+            child: const HomeTransitOverview(mode: AstrologyMode.western),
+          );
+        },
+      ),
+      _AuditState(
+        label: 'Empty',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) => HomeTransitBloc(
+            const _AuditTransitRepository(TransitFeed()),
+            initialState: const HomeTransitState(status: AppBlocStatus.success),
+          ),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+      _AuditState(
+        label: 'Failure',
+        build: (context) => BlocProvider<HomeTransitBloc>(
+          create: (_) => HomeTransitBloc(
+            const _AuditTransitRepository(TransitFeed()),
+            initialState: const HomeTransitState(status: AppBlocStatus.failure),
+          ),
+          child: const HomeTransitOverview(mode: AstrologyMode.western),
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'notificationCard',
+    name: 'NotificationCard',
+    summary: 'Unread and opened notices, including Synastry completion',
+    states: [
+      for (final unread in [true, false])
+        _AuditState(
+          label: unread ? 'Unread' : 'Opened',
+          build: (context) => _NotificationCardAuditPreview(
+            notification: NotificationEntity(
+              id: unread ? 'audit-Unread' : 'audit-Opened',
+              type: NotificationType.synastryAnswered,
+              title: 'Synastry reading ready',
+              body: 'Your sealed reading is ready to open.',
+              createdAt: DateTime(2026, 9, 25),
+              readAt: unread ? null : DateTime(2026, 9, 25),
+            ),
+          ),
+        ),
+    ],
+  ),
+  _AuditEntry(
     id: 'synastryAvatar',
     name: 'SynastryAvatar',
     summary:
@@ -819,7 +1048,7 @@ final List<_AuditEntry> _auditEntries = [
                 if (sign != ZodiacSign.unknown)
                   _ZodiacAvatarSample(
                     sign: sign,
-                    label: sign.displayName(l10n),
+                    label: sign.displayName(l10n, mode: AstrologyMode.western),
                   ),
               const _ZodiacAvatarSample(
                 sign: null,
@@ -843,7 +1072,7 @@ final List<_AuditEntry> _auditEntries = [
             'backdrop (default) to check it accurately',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Graha Maitri',
+            vedicFactor: KootaFactorEnum.grahaMaitri,
             score: 3,
             maxScore: 5,
             detail: 'Friendly planetary lords',
@@ -857,7 +1086,7 @@ final List<_AuditEntry> _auditEntries = [
             'gradient treatment',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Nadi',
+            vedicFactor: KootaFactorEnum.nadi,
             score: 8,
             maxScore: 8,
             detail: 'Full Nadi match',
@@ -868,7 +1097,7 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Zero score',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Bhakoot',
+            vedicFactor: KootaFactorEnum.bhakoot,
             score: 0,
             maxScore: 7,
             detail: 'Conflicting moon-sign axis',
@@ -880,7 +1109,7 @@ final List<_AuditEntry> _auditEntries = [
         note: 'score/maxScore are num — real backend data can be fractional',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Vashya',
+            vedicFactor: KootaFactorEnum.vashya,
             score: 0.5,
             maxScore: 2,
             detail: 'Partial mutual control',
@@ -894,7 +1123,7 @@ final List<_AuditEntry> _auditEntries = [
             'instead of throwing',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Varna',
+            vedicFactor: KootaFactorEnum.varna,
             score: 0,
             maxScore: 0,
             detail: 'Varna score unavailable',
@@ -916,49 +1145,49 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingKootaPanel(
           scores: [
             SynastryKootaScore(
-              factor: 'Varna',
+              vedicFactor: KootaFactorEnum.varna,
               score: 1,
               maxScore: 1,
               detail: 'Compatible varna placement',
             ),
             SynastryKootaScore(
-              factor: 'Vashya',
+              vedicFactor: KootaFactorEnum.vashya,
               score: 1,
               maxScore: 2,
               detail: 'Partial mutual control',
             ),
             SynastryKootaScore(
-              factor: 'Tara',
+              vedicFactor: KootaFactorEnum.tara,
               score: 2,
               maxScore: 3,
               detail: 'Favourable birth-star pairing',
             ),
             SynastryKootaScore(
-              factor: 'Yoni',
+              vedicFactor: KootaFactorEnum.yoni,
               score: 4,
               maxScore: 4,
               detail: 'Perfect Yoni match',
             ),
             SynastryKootaScore(
-              factor: 'Graha Maitri',
+              vedicFactor: KootaFactorEnum.grahaMaitri,
               score: 3,
               maxScore: 5,
               detail: 'Friendly planetary lords',
             ),
             SynastryKootaScore(
-              factor: 'Gana',
+              vedicFactor: KootaFactorEnum.gana,
               score: 4,
               maxScore: 6,
               detail: 'Compatible temperament',
             ),
             SynastryKootaScore(
-              factor: 'Bhakoot',
+              vedicFactor: KootaFactorEnum.bhakoot,
               score: 0,
               maxScore: 7,
               detail: 'Conflicting moon-sign axis',
             ),
             SynastryKootaScore(
-              factor: 'Nadi',
+              vedicFactor: KootaFactorEnum.nadi,
               score: 8,
               maxScore: 8,
               detail: 'Full Nadi match',
@@ -1027,23 +1256,24 @@ final List<_AuditEntry> _auditEntries = [
             'from orbDegrees, not stored data: < 1.0° exact, 1.0–3.0° '
             'strong, >= 3.0° moderate — shown here side by side',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'Sun',
-              planetB: 'Moon',
-              sign: 'Leo',
+              planetA: AstrologyPlanet.sun,
+              planetB: AstrologyPlanet.moon,
+              sign: ZodiacSign.leo,
               orbDegrees: 0.4,
             ),
             SynastryTightConjunction(
-              planetA: 'Venus',
-              planetB: 'Mars',
-              sign: 'Libra',
+              planetA: AstrologyPlanet.venus,
+              planetB: AstrologyPlanet.mars,
+              sign: ZodiacSign.libra,
               orbDegrees: 2.1,
             ),
             SynastryTightConjunction(
-              planetA: 'Jupiter',
-              planetB: 'Saturn',
-              sign: 'Aquarius',
+              planetA: AstrologyPlanet.jupiter,
+              planetB: AstrologyPlanet.saturn,
+              sign: ZodiacSign.aquarius,
               orbDegrees: 4.8,
             ),
           ],
@@ -1052,11 +1282,12 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Single row',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'Mercury',
-              planetB: 'Rahu',
-              sign: 'Gemini',
+              planetA: AstrologyPlanet.mercury,
+              planetB: AstrologyPlanet.rahu,
+              sign: ZodiacSign.gemini,
               orbDegrees: 1.6,
             ),
           ],
@@ -1068,11 +1299,12 @@ final List<_AuditEntry> _auditEntries = [
             'The left column is Flexible specifically to survive a row '
             'this long without overflowing',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'North Node (Rahu)',
-              planetB: 'South Node (Ketu)',
-              sign: 'Purva Bhadrapada Nakshatra',
+              planetA: AstrologyPlanet.rahu,
+              planetB: AstrologyPlanet.ketu,
+              sign: ZodiacSign.purvaBhadrapadaNakshatra,
               orbDegrees: 3.2,
             ),
           ],
@@ -1097,6 +1329,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           resultText: _overviewNarrativeSample,
         ),
       ),
@@ -1104,13 +1337,11 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Waiting for the first chunk',
         note:
             'isStreaming with no text yet — the only state where the '
-            'animated dots render alone. AppStreamingMarkdown\'s dots '
-            'default to white (indicatorColor), which is the same colour '
-            'this light parchment card paints its own body text in, so '
-            'check this state on the light backdrop (default)',
+            'animated dots render alone on the light parchment surface.',
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           isStreaming: true,
         ),
       ),
@@ -1120,6 +1351,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample.substring(0, 65),
           isStreaming: true,
         ),
@@ -1133,6 +1365,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample,
           isStreaming: true,
         ),
@@ -1147,6 +1380,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample.substring(0, 15),
           isStreaming: true,
         ),
@@ -1157,6 +1391,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           resultText: _overviewStreamingSample,
         ),
       ),
@@ -1168,6 +1403,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
         ),
       ),
       _AuditState(
@@ -1178,6 +1414,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _sameSignLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
         ),
       ),
     ],
@@ -1258,7 +1495,7 @@ final List<_AuditEntry> _auditEntries = [
             'is the meaningful one',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Graha Maitri',
+            vedicFactor: KootaFactorEnum.grahaMaitri,
             score: 3,
             maxScore: 5,
             detail: 'Friendly planetary lords',
@@ -1270,7 +1507,7 @@ final List<_AuditEntry> _auditEntries = [
         note: 'score/maxScore are num — must render "0.5/2", not "0.5/2.0"',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Vashya',
+            vedicFactor: KootaFactorEnum.vashya,
             score: 0.5,
             maxScore: 2,
             detail: 'Partial mutual control',
@@ -1281,7 +1518,7 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Long detail line',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Nadi',
+            vedicFactor: KootaFactorEnum.nadi,
             score: 6,
             maxScore: 8,
             detail:
@@ -1297,18 +1534,9 @@ final List<_AuditEntry> _auditEntries = [
     id: 'synastryReadingNarrative',
     name: 'SynastryReadingNarrative',
     summary:
-        'The generated Synastry narrative, styled per surface: dark teaser '
-        'or the light parchment overview card',
+        'The generated Synastry narrative inside the light parchment overview '
+        'card',
     states: [
-      _AuditState(
-        label: 'Dark surface (paywalled teaser)',
-        note:
-            'The teaser sits on the tab\'s dark ground — switch to the '
-            'dark backdrop to check it accurately',
-        build: (context) => const SynastryReadingNarrative(
-          resultText: _overviewNarrativeSample,
-        ),
-      ),
       _AuditState(
         label: 'Light surface (inside the overview card)',
         note:
@@ -1316,7 +1544,6 @@ final List<_AuditEntry> _auditEntries = [
             'light backdrop (default) is the meaningful one',
         build: (context) => const SynastryReadingNarrative(
           resultText: _overviewNarrativeSample,
-          surface: SynastryNarrativeSurface.light,
         ),
       ),
       _AuditState(
@@ -1333,6 +1560,22 @@ final List<_AuditEntry> _auditEntries = [
   ),
 ];
 
+ConversationMessage _conversationAuditMessage({
+  required String id,
+  required String content,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String? replyToMessageId,
+}) => ConversationMessage(
+  id: id,
+  role: ConversationMessageRole.assistant,
+  content: content,
+  status: status,
+  isComplete: status == ConversationMessageStatus.completed,
+  createdAt: DateTime.utc(2026, 9, 26, 10, 30),
+  latestEventSequence: 1,
+  replyToMessageId: replyToMessageId,
+);
+
 /// A realistic three-point "Lunar Mansions Path" sample spanning all three
 /// [SynastryDashaTag] lanes, for the `synastryDashaTimelineCard` audit entry.
 SynastryDashaTimeline _dashaTimelineSample() => SynastryDashaTimeline(
@@ -1345,34 +1588,34 @@ SynastryDashaTimeline _dashaTimelineSample() => SynastryDashaTimeline(
     _dashaPointSample(
       date: '2026-03-01',
       tag: SynastryDashaTag.supportive,
-      mahaLordA: 'Jupiter',
-      antarLordA: 'Venus',
-      pratyantarLordA: 'Mercury',
-      mahaLordB: 'Venus',
-      antarLordB: 'Moon',
-      pratyantarLordB: 'Jupiter',
+      mahaLordA: AstrologyPlanet.jupiter,
+      antarLordA: AstrologyPlanet.venus,
+      pratyantarLordA: AstrologyPlanet.mercury,
+      mahaLordB: AstrologyPlanet.venus,
+      antarLordB: AstrologyPlanet.moon,
+      pratyantarLordB: AstrologyPlanet.jupiter,
       score: 8,
     ),
     _dashaPointSample(
       date: '2027-06-01',
       tag: SynastryDashaTag.neutral,
-      mahaLordA: 'Saturn',
-      antarLordA: 'Mercury',
-      pratyantarLordA: 'Rahu',
-      mahaLordB: 'Mercury',
-      antarLordB: 'Saturn',
-      pratyantarLordB: 'Sun',
+      mahaLordA: AstrologyPlanet.saturn,
+      antarLordA: AstrologyPlanet.mercury,
+      pratyantarLordA: AstrologyPlanet.rahu,
+      mahaLordB: AstrologyPlanet.mercury,
+      antarLordB: AstrologyPlanet.saturn,
+      pratyantarLordB: AstrologyPlanet.sun,
       score: 5,
     ),
     _dashaPointSample(
       date: '2028-09-01',
       tag: SynastryDashaTag.caution,
-      mahaLordA: 'Rahu',
-      antarLordA: 'Mars',
-      pratyantarLordA: 'Ketu',
-      mahaLordB: 'Mars',
-      antarLordB: 'Rahu',
-      pratyantarLordB: 'Saturn',
+      mahaLordA: AstrologyPlanet.rahu,
+      antarLordA: AstrologyPlanet.mars,
+      pratyantarLordA: AstrologyPlanet.ketu,
+      mahaLordB: AstrologyPlanet.mars,
+      antarLordB: AstrologyPlanet.rahu,
+      pratyantarLordB: AstrologyPlanet.saturn,
       score: 2,
     ),
   ],
@@ -1381,12 +1624,12 @@ SynastryDashaTimeline _dashaTimelineSample() => SynastryDashaTimeline(
 SynastryDashaPoint _dashaPointSample({
   required String date,
   required SynastryDashaTag tag,
-  required String mahaLordA,
-  required String antarLordA,
-  required String pratyantarLordA,
-  required String mahaLordB,
-  required String antarLordB,
-  required String pratyantarLordB,
+  required AstrologyPlanet mahaLordA,
+  required AstrologyPlanet antarLordA,
+  required AstrologyPlanet pratyantarLordA,
+  required AstrologyPlanet mahaLordB,
+  required AstrologyPlanet antarLordB,
+  required AstrologyPlanet pratyantarLordB,
   required num score,
 }) => SynastryDashaPoint(
   startDate: date,
@@ -1437,8 +1680,8 @@ const _overviewStreamingSample =
 /// Differing Lagna signs (friendly lords), for the `synastryReadingOverviewCard`
 /// audit entry's non-same-sign states.
 const _differingLagnaComparison = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Scorpio',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.scorpio,
   sameSign: false,
   lordRelationship: SynastryLordRelationship.friend,
 );
@@ -1446,8 +1689,8 @@ const _differingLagnaComparison = SynastryLagnaComparison(
 /// Same Lagna sign, for the `synastryReadingOverviewCard` audit entry's
 /// same-sign state, which takes a different localized relationship string.
 const _sameSignLagnaComparison = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Leo',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.leo,
   sameSign: true,
   lordRelationship: SynastryLordRelationship.same,
 );
@@ -1484,7 +1727,7 @@ SynastryCompatibilityResult _synastryHeaderResultSample({
   ashtaKoota: SynastryAshtaKoota(
     scores: const [
       SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Same varna',
@@ -1699,5 +1942,87 @@ class _CheckboxDemo extends StatelessWidget {
             );
           },
         ),
+  );
+}
+
+const _markdownAuditStructuredSample =
+    '## A steady next step\n\n'
+    'Your **Life Map** points toward a thoughtful choice.\n\n'
+    '- Keep the first step small.\n'
+    '- Notice how it feels.\n\n'
+    '> Give yourself room to adjust as you learn.\n\n'
+    '[Review your chart](https://example.com) when you are ready.';
+
+TextStyle _markdownAuditBodyStyle(BuildContext context) {
+  final colors = context.appColors;
+  return AppTypography.of(context).body.text4Intrinsic.copyWith(
+    color: colors.text.base.white.withValues(alpha: 0.84),
+    height: 1.5,
+  );
+}
+
+AstaraMarkdownStyleSheet _astaraMarkdownAuditStyle(BuildContext context) {
+  final colors = context.appColors;
+  final body = _markdownAuditBodyStyle(context);
+  final headingColor = colors.text.base.white.withValues(alpha: 0.95);
+  final heading = body.copyWith(
+    fontWeight: FontWeight.w600,
+    color: headingColor,
+  );
+  EdgeInsets headingPadding(double top) =>
+      EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+
+  return AstaraMarkdownStyleSheet(
+    blockSpacing: 10.r,
+    strongStyle: heading.copyWith(fontWeight: FontWeight.bold),
+    emphasisStyle: body.copyWith(
+      fontStyle: FontStyle.italic,
+      color: body.color!.withValues(alpha: 0.9),
+    ),
+    heading: HeadingStyle(
+      showDivider: false,
+      levelTextStyles: {
+        1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+        2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+        3: heading.copyWith(fontSize: body.fontSize! * 1.07),
+        4: heading,
+        5: heading,
+        6: heading,
+      },
+      levelPaddings: {
+        1: headingPadding(AppSpacing.md),
+        2: headingPadding(AppSpacing.md),
+        3: headingPadding(AppSpacing.sm),
+        4: headingPadding(AppSpacing.sm),
+        5: headingPadding(AppSpacing.sm),
+        6: headingPadding(AppSpacing.sm),
+      },
+    ),
+    list: ListStyle(
+      bulletColor: headingColor,
+      markerTextStyle: body.copyWith(color: headingColor),
+      indent: AppSpacing.lg,
+      gapAfterMarker: AppSpacing.sm,
+    ),
+    blockQuote: BlockQuoteStyle(
+      barWidth: 2.w,
+      barColor: colors.border.secondary,
+      padding: EdgeInsets.only(
+        left: AppSpacing.md,
+        top: AppSpacing.xs,
+        bottom: AppSpacing.xs,
+      ),
+      margin: EdgeInsets.zero,
+      textStyle: body.copyWith(
+        color: colors.text.base.white.withValues(alpha: 0.72),
+        fontStyle: FontStyle.italic,
+      ),
+    ),
+    table: TableStyle(headerTextStyle: heading),
+    link: LinkStyle(
+      color: headingColor,
+      decoration: TextDecoration.underline,
+      decorationColor: headingColor.withValues(alpha: 0.6),
+    ),
   );
 }

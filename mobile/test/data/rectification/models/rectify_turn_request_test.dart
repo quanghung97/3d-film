@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/rectification/models/requests/rectify_turn_request.dart';
+import 'package:astara/data/rectification/models/requests/rectify_turn_request.dart';
 
 void main() {
   group('RectifyTurnRequest.toJson', () {

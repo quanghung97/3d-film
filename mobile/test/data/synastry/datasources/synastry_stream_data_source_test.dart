@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/synastry/datasources/synastry_stream_data_source.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/data/synastry/datasources/synastry_stream_data_source.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
 
 void main() {
   group('SynastryStreamDataSource.streamTurn', () {

@@ -1,5 +1,6 @@
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
 
 /// Accesses the current user's in-app notification metadata.
 abstract interface class INotificationRepository {
@@ -7,6 +8,9 @@ abstract interface class INotificationRepository {
 
   /// Returns the number of sent notifications not yet marked as read.
   Future<int> getUnreadCount();
+
+  /// Resolves one notification through the current user's owned resource.
+  Future<NotificationEntity> getNotification(String notificationId);
 
   /// Returns one offset-paginated page of the notification feed, newest
   /// first.
@@ -17,6 +21,12 @@ abstract interface class INotificationRepository {
 
   /// Marks one notification as read.
   Future<void> markRead(String notificationId);
+
+  /// Returns the account-level preference that controls backend FCM delivery.
+  Future<bool> getPushNotificationsEnabled();
+
+  /// Updates the account-level preference without deleting device tokens.
+  Future<bool> setPushNotificationsEnabled(bool enabled);
 
   /// Registers this device's push token so the backend can deliver to it.
   ///

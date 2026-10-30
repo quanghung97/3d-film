@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SynastryDashaEventResponse {
 
-/// Classification of the transit event.
+/// Classification of the transit event; unknown values fail fast.
  SynastryDashaEventKind get kind;/// Planet involved in the transit.
  String get planet;/// Event timestamp expressed in UTC.
  String get occursAtUtc;/// Engine-authored event description.
@@ -225,7 +225,7 @@ class _SynastryDashaEventResponse implements SynastryDashaEventResponse {
   const _SynastryDashaEventResponse({required this.kind, required this.planet, required this.occursAtUtc, required this.detail});
   factory _SynastryDashaEventResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaEventResponseFromJson(json);
 
-/// Classification of the transit event.
+/// Classification of the transit event; unknown values fail fast.
 @override final  SynastryDashaEventKind kind;
 /// Planet involved in the transit.
 @override final  String planet;
@@ -304,9 +304,9 @@ as String,
 mixin _$SynastryDashaSignalsResponse {
 
 /// Relationship signal label for the point.
- String get relationship;/// Strength signal label for the point.
- String get strength;/// Source divisional-chart identifier.
- String get varga;/// Optional count of contributing events.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get relationship;/// Strength signal label for the point.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get strength;/// Source divisional-chart identifier.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get varga;/// Optional count of contributing events.
  int? get eventDensity;
 /// Create a copy of SynastryDashaSignalsResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -345,7 +345,7 @@ abstract mixin class $SynastryDashaSignalsResponseCopyWith<$Res>  {
   factory $SynastryDashaSignalsResponseCopyWith(SynastryDashaSignalsResponse value, $Res Function(SynastryDashaSignalsResponse) _then) = _$SynastryDashaSignalsResponseCopyWithImpl;
 @useResult
 $Res call({
- String relationship, String strength, String varga, int? eventDensity
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String relationship,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String strength,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String varga, int? eventDensity
 });
 
 
@@ -453,7 +453,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String relationship,  String strength,  String varga,  int? eventDensity)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse() when $default != null:
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -474,7 +474,7 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String relationship,  String strength,  String varga,  int? eventDensity)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse():
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -494,7 +494,7 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String relationship,  String strength,  String varga,  int? eventDensity)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse() when $default != null:
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -509,15 +509,15 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 @JsonSerializable()
 
 class _SynastryDashaSignalsResponse implements SynastryDashaSignalsResponse {
-  const _SynastryDashaSignalsResponse({required this.relationship, required this.strength, required this.varga, this.eventDensity});
+  const _SynastryDashaSignalsResponse({@JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.varga, this.eventDensity});
   factory _SynastryDashaSignalsResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaSignalsResponseFromJson(json);
 
 /// Relationship signal label for the point.
-@override final  String relationship;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String relationship;
 /// Strength signal label for the point.
-@override final  String strength;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String strength;
 /// Source divisional-chart identifier.
-@override final  String varga;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String varga;
 /// Optional count of contributing events.
 @override final  int? eventDensity;
 
@@ -556,7 +556,7 @@ abstract mixin class _$SynastryDashaSignalsResponseCopyWith<$Res> implements $Sy
   factory _$SynastryDashaSignalsResponseCopyWith(_SynastryDashaSignalsResponse value, $Res Function(_SynastryDashaSignalsResponse) _then) = __$SynastryDashaSignalsResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String relationship, String strength, String varga, int? eventDensity
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String relationship,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String strength,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String varga, int? eventDensity
 });
 
 
@@ -593,16 +593,17 @@ mixin _$SynastryDashaPointResponse {
 /// First date of this point's range (YYYY-MM-DD).
  String get startDate;/// Last date of this point's range (YYYY-MM-DD).
  String get endDate;/// Date selected as representative of the range.
- String get representativeDate;/// Partner A's major dasha ruler.
- String get mahaLordA;/// Partner A's subperiod ruler.
- String get antarLordA;/// Partner A's nested subperiod ruler.
- String get pratyantarLordA;/// Partner B's major dasha ruler.
- String get mahaLordB;/// Partner B's subperiod ruler.
- String get antarLordB;/// Partner B's nested subperiod ruler.
- String get pratyantarLordB;/// Supportive, neutral or caution classification.
+ String get representativeDate;/// Partner A's major dasha ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get mahaLordA;/// Partner A's subperiod ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get antarLordA;/// Partner A's nested ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get pratyantarLordA;/// Partner B's major dasha ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get mahaLordB;/// Partner B's subperiod ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get antarLordB;/// Partner B's nested ruler; unknown identifiers use a display fallback.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get pratyantarLordB;/// Supportive, neutral or caution classification; unknown values fail.
  SynastryDashaTag get tag;/// Engine-calculated point score.
  num get score;/// Signals associated with this point.
- SynastryDashaSignalsResponse get signals;/// Optional contributing event list.
+ SynastryDashaSignalsResponse get signals;/// Localized engine explanation; absent or null for older saved timelines.
+ String? get meaning;/// Optional contributing event list.
  List<SynastryDashaEventResponse>? get events;
 /// Create a copy of SynastryDashaPointResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -617,20 +618,20 @@ $SynastryDashaPointResponseCopyWith<SynastryDashaPointResponse> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryDashaPointResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryDashaPointResponse&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.representativeDate, _this.representativeDate) || other.representativeDate == _this.representativeDate)&&(identical(other.mahaLordA, _this.mahaLordA) || other.mahaLordA == _this.mahaLordA)&&(identical(other.antarLordA, _this.antarLordA) || other.antarLordA == _this.antarLordA)&&(identical(other.pratyantarLordA, _this.pratyantarLordA) || other.pratyantarLordA == _this.pratyantarLordA)&&(identical(other.mahaLordB, _this.mahaLordB) || other.mahaLordB == _this.mahaLordB)&&(identical(other.antarLordB, _this.antarLordB) || other.antarLordB == _this.antarLordB)&&(identical(other.pratyantarLordB, _this.pratyantarLordB) || other.pratyantarLordB == _this.pratyantarLordB)&&(identical(other.tag, _this.tag) || other.tag == _this.tag)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.signals, _this.signals) || other.signals == _this.signals)&&const DeepCollectionEquality().equals(other.events, _this.events));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryDashaPointResponse&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.representativeDate, _this.representativeDate) || other.representativeDate == _this.representativeDate)&&(identical(other.mahaLordA, _this.mahaLordA) || other.mahaLordA == _this.mahaLordA)&&(identical(other.antarLordA, _this.antarLordA) || other.antarLordA == _this.antarLordA)&&(identical(other.pratyantarLordA, _this.pratyantarLordA) || other.pratyantarLordA == _this.pratyantarLordA)&&(identical(other.mahaLordB, _this.mahaLordB) || other.mahaLordB == _this.mahaLordB)&&(identical(other.antarLordB, _this.antarLordB) || other.antarLordB == _this.antarLordB)&&(identical(other.pratyantarLordB, _this.pratyantarLordB) || other.pratyantarLordB == _this.pratyantarLordB)&&(identical(other.tag, _this.tag) || other.tag == _this.tag)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.signals, _this.signals) || other.signals == _this.signals)&&(identical(other.meaning, _this.meaning) || other.meaning == _this.meaning)&&const DeepCollectionEquality().equals(other.events, _this.events));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SynastryDashaPointResponse;
-  return Object.hash(runtimeType,_this.startDate,_this.endDate,_this.representativeDate,_this.mahaLordA,_this.antarLordA,_this.pratyantarLordA,_this.mahaLordB,_this.antarLordB,_this.pratyantarLordB,_this.tag,_this.score,_this.signals,const DeepCollectionEquality().hash(_this.events));
+  return Object.hash(runtimeType,_this.startDate,_this.endDate,_this.representativeDate,_this.mahaLordA,_this.antarLordA,_this.pratyantarLordA,_this.mahaLordB,_this.antarLordB,_this.pratyantarLordB,_this.tag,_this.score,_this.signals,_this.meaning,const DeepCollectionEquality().hash(_this.events));
 }
 
 @override
 String toString() {
   final _this = this as SynastryDashaPointResponse;
-  return 'SynastryDashaPointResponse(startDate: ${_this.startDate}, endDate: ${_this.endDate}, representativeDate: ${_this.representativeDate}, mahaLordA: ${_this.mahaLordA}, antarLordA: ${_this.antarLordA}, pratyantarLordA: ${_this.pratyantarLordA}, mahaLordB: ${_this.mahaLordB}, antarLordB: ${_this.antarLordB}, pratyantarLordB: ${_this.pratyantarLordB}, tag: ${_this.tag}, score: ${_this.score}, signals: ${_this.signals}, events: ${_this.events})';
+  return 'SynastryDashaPointResponse(startDate: ${_this.startDate}, endDate: ${_this.endDate}, representativeDate: ${_this.representativeDate}, mahaLordA: ${_this.mahaLordA}, antarLordA: ${_this.antarLordA}, pratyantarLordA: ${_this.pratyantarLordA}, mahaLordB: ${_this.mahaLordB}, antarLordB: ${_this.antarLordB}, pratyantarLordB: ${_this.pratyantarLordB}, tag: ${_this.tag}, score: ${_this.score}, signals: ${_this.signals}, meaning: ${_this.meaning}, events: ${_this.events})';
 }
 
 
@@ -641,7 +642,7 @@ abstract mixin class $SynastryDashaPointResponseCopyWith<$Res>  {
   factory $SynastryDashaPointResponseCopyWith(SynastryDashaPointResponse value, $Res Function(SynastryDashaPointResponse) _then) = _$SynastryDashaPointResponseCopyWithImpl;
 @useResult
 $Res call({
- String startDate, String endDate, String representativeDate, String mahaLordA, String antarLordA, String pratyantarLordA, String mahaLordB, String antarLordB, String pratyantarLordB, SynastryDashaTag tag, num score, SynastryDashaSignalsResponse signals, List<SynastryDashaEventResponse>? events
+ String startDate, String endDate, String representativeDate,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet mahaLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet antarLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet pratyantarLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet mahaLordB,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet antarLordB,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet pratyantarLordB, SynastryDashaTag tag, num score, SynastryDashaSignalsResponse signals, String? meaning, List<SynastryDashaEventResponse>? events
 });
 
 
@@ -658,21 +659,22 @@ class _$SynastryDashaPointResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryDashaPointResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startDate = null,Object? endDate = null,Object? representativeDate = null,Object? mahaLordA = null,Object? antarLordA = null,Object? pratyantarLordA = null,Object? mahaLordB = null,Object? antarLordB = null,Object? pratyantarLordB = null,Object? tag = null,Object? score = null,Object? signals = null,Object? events = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startDate = null,Object? endDate = null,Object? representativeDate = null,Object? mahaLordA = null,Object? antarLordA = null,Object? pratyantarLordA = null,Object? mahaLordB = null,Object? antarLordB = null,Object? pratyantarLordB = null,Object? tag = null,Object? score = null,Object? signals = null,Object? meaning = freezed,Object? events = freezed,}) {
   return _then(SynastryDashaPointResponse(
 startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as String,representativeDate: null == representativeDate ? _self.representativeDate : representativeDate // ignore: cast_nullable_to_non_nullable
 as String,mahaLordA: null == mahaLordA ? _self.mahaLordA : mahaLordA // ignore: cast_nullable_to_non_nullable
-as String,antarLordA: null == antarLordA ? _self.antarLordA : antarLordA // ignore: cast_nullable_to_non_nullable
-as String,pratyantarLordA: null == pratyantarLordA ? _self.pratyantarLordA : pratyantarLordA // ignore: cast_nullable_to_non_nullable
-as String,mahaLordB: null == mahaLordB ? _self.mahaLordB : mahaLordB // ignore: cast_nullable_to_non_nullable
-as String,antarLordB: null == antarLordB ? _self.antarLordB : antarLordB // ignore: cast_nullable_to_non_nullable
-as String,pratyantarLordB: null == pratyantarLordB ? _self.pratyantarLordB : pratyantarLordB // ignore: cast_nullable_to_non_nullable
-as String,tag: null == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,antarLordA: null == antarLordA ? _self.antarLordA : antarLordA // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,pratyantarLordA: null == pratyantarLordA ? _self.pratyantarLordA : pratyantarLordA // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,mahaLordB: null == mahaLordB ? _self.mahaLordB : mahaLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,antarLordB: null == antarLordB ? _self.antarLordB : antarLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,pratyantarLordB: null == pratyantarLordB ? _self.pratyantarLordB : pratyantarLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,tag: null == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
 as SynastryDashaTag,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,signals: null == signals ? _self.signals : signals // ignore: cast_nullable_to_non_nullable
-as SynastryDashaSignalsResponse,events: freezed == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
+as SynastryDashaSignalsResponse,meaning: freezed == meaning ? _self.meaning : meaning // ignore: cast_nullable_to_non_nullable
+as String?,events: freezed == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
 as List<SynastryDashaEventResponse>?,
   ));
 }
@@ -767,10 +769,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDate,  String endDate,  String representativeDate,  String mahaLordA,  String antarLordA,  String pratyantarLordA,  String mahaLordB,  String antarLordB,  String pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  List<SynastryDashaEventResponse>? events)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDate,  String endDate,  String representativeDate, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  String? meaning,  List<SynastryDashaEventResponse>? events)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryDashaPointResponse() when $default != null:
-return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.events);case _:
+return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.meaning,_that.events);case _:
   return orElse();
 
 }
@@ -788,10 +790,10 @@ return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mah
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDate,  String endDate,  String representativeDate,  String mahaLordA,  String antarLordA,  String pratyantarLordA,  String mahaLordB,  String antarLordB,  String pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  List<SynastryDashaEventResponse>? events)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDate,  String endDate,  String representativeDate, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  String? meaning,  List<SynastryDashaEventResponse>? events)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaPointResponse():
-return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.events);case _:
+return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.meaning,_that.events);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -808,10 +810,10 @@ return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mah
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDate,  String endDate,  String representativeDate,  String mahaLordA,  String antarLordA,  String pratyantarLordA,  String mahaLordB,  String antarLordB,  String pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  List<SynastryDashaEventResponse>? events)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDate,  String endDate,  String representativeDate, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet mahaLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet antarLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet pratyantarLordB,  SynastryDashaTag tag,  num score,  SynastryDashaSignalsResponse signals,  String? meaning,  List<SynastryDashaEventResponse>? events)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaPointResponse() when $default != null:
-return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.events);case _:
+return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mahaLordA,_that.antarLordA,_that.pratyantarLordA,_that.mahaLordB,_that.antarLordB,_that.pratyantarLordB,_that.tag,_that.score,_that.signals,_that.meaning,_that.events);case _:
   return null;
 
 }
@@ -823,7 +825,7 @@ return $default(_that.startDate,_that.endDate,_that.representativeDate,_that.mah
 @JsonSerializable()
 
 class _SynastryDashaPointResponse implements SynastryDashaPointResponse {
-  const _SynastryDashaPointResponse({required this.startDate, required this.endDate, required this.representativeDate, required this.mahaLordA, required this.antarLordA, required this.pratyantarLordA, required this.mahaLordB, required this.antarLordB, required this.pratyantarLordB, required this.tag, required this.score, required this.signals,  List<SynastryDashaEventResponse>? events}): _events = events;
+  const _SynastryDashaPointResponse({required this.startDate, required this.endDate, required this.representativeDate, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.mahaLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.antarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.pratyantarLordA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.mahaLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.antarLordB, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.pratyantarLordB, required this.tag, required this.score, required this.signals, this.meaning,  List<SynastryDashaEventResponse>? events}): _events = events;
   factory _SynastryDashaPointResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaPointResponseFromJson(json);
 
 /// First date of this point's range (YYYY-MM-DD).
@@ -832,24 +834,26 @@ class _SynastryDashaPointResponse implements SynastryDashaPointResponse {
 @override final  String endDate;
 /// Date selected as representative of the range.
 @override final  String representativeDate;
-/// Partner A's major dasha ruler.
-@override final  String mahaLordA;
-/// Partner A's subperiod ruler.
-@override final  String antarLordA;
-/// Partner A's nested subperiod ruler.
-@override final  String pratyantarLordA;
-/// Partner B's major dasha ruler.
-@override final  String mahaLordB;
-/// Partner B's subperiod ruler.
-@override final  String antarLordB;
-/// Partner B's nested subperiod ruler.
-@override final  String pratyantarLordB;
-/// Supportive, neutral or caution classification.
+/// Partner A's major dasha ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet mahaLordA;
+/// Partner A's subperiod ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet antarLordA;
+/// Partner A's nested ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet pratyantarLordA;
+/// Partner B's major dasha ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet mahaLordB;
+/// Partner B's subperiod ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet antarLordB;
+/// Partner B's nested ruler; unknown identifiers use a display fallback.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet pratyantarLordB;
+/// Supportive, neutral or caution classification; unknown values fail.
 @override final  SynastryDashaTag tag;
 /// Engine-calculated point score.
 @override final  num score;
 /// Signals associated with this point.
 @override final  SynastryDashaSignalsResponse signals;
+/// Localized engine explanation; absent or null for older saved timelines.
+@override final  String? meaning;
 /// Optional contributing event list.
  final  List<SynastryDashaEventResponse>? _events;
 /// Optional contributing event list.
@@ -875,18 +879,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryDashaPointResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.representativeDate, representativeDate) || other.representativeDate == representativeDate)&&(identical(other.mahaLordA, mahaLordA) || other.mahaLordA == mahaLordA)&&(identical(other.antarLordA, antarLordA) || other.antarLordA == antarLordA)&&(identical(other.pratyantarLordA, pratyantarLordA) || other.pratyantarLordA == pratyantarLordA)&&(identical(other.mahaLordB, mahaLordB) || other.mahaLordB == mahaLordB)&&(identical(other.antarLordB, antarLordB) || other.antarLordB == antarLordB)&&(identical(other.pratyantarLordB, pratyantarLordB) || other.pratyantarLordB == pratyantarLordB)&&(identical(other.tag, tag) || other.tag == tag)&&(identical(other.score, score) || other.score == score)&&(identical(other.signals, signals) || other.signals == signals)&&const DeepCollectionEquality().equals(other.events, _events));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryDashaPointResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.representativeDate, representativeDate) || other.representativeDate == representativeDate)&&(identical(other.mahaLordA, mahaLordA) || other.mahaLordA == mahaLordA)&&(identical(other.antarLordA, antarLordA) || other.antarLordA == antarLordA)&&(identical(other.pratyantarLordA, pratyantarLordA) || other.pratyantarLordA == pratyantarLordA)&&(identical(other.mahaLordB, mahaLordB) || other.mahaLordB == mahaLordB)&&(identical(other.antarLordB, antarLordB) || other.antarLordB == antarLordB)&&(identical(other.pratyantarLordB, pratyantarLordB) || other.pratyantarLordB == pratyantarLordB)&&(identical(other.tag, tag) || other.tag == tag)&&(identical(other.score, score) || other.score == score)&&(identical(other.signals, signals) || other.signals == signals)&&(identical(other.meaning, meaning) || other.meaning == meaning)&&const DeepCollectionEquality().equals(other.events, _events));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,startDate,endDate,representativeDate,mahaLordA,antarLordA,pratyantarLordA,mahaLordB,antarLordB,pratyantarLordB,tag,score,signals,const DeepCollectionEquality().hash(_events));
+    return Object.hash(runtimeType,startDate,endDate,representativeDate,mahaLordA,antarLordA,pratyantarLordA,mahaLordB,antarLordB,pratyantarLordB,tag,score,signals,meaning,const DeepCollectionEquality().hash(_events));
 }
 
 @override
 String toString() {
-    return 'SynastryDashaPointResponse(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: $signals, events: $events)';
+    return 'SynastryDashaPointResponse(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: $signals, meaning: $meaning, events: $events)';
 }
 
 
@@ -897,7 +901,7 @@ abstract mixin class _$SynastryDashaPointResponseCopyWith<$Res> implements $Syna
   factory _$SynastryDashaPointResponseCopyWith(_SynastryDashaPointResponse value, $Res Function(_SynastryDashaPointResponse) _then) = __$SynastryDashaPointResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String startDate, String endDate, String representativeDate, String mahaLordA, String antarLordA, String pratyantarLordA, String mahaLordB, String antarLordB, String pratyantarLordB, SynastryDashaTag tag, num score, SynastryDashaSignalsResponse signals, List<SynastryDashaEventResponse>? events
+ String startDate, String endDate, String representativeDate,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet mahaLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet antarLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet pratyantarLordA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet mahaLordB,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet antarLordB,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet pratyantarLordB, SynastryDashaTag tag, num score, SynastryDashaSignalsResponse signals, String? meaning, List<SynastryDashaEventResponse>? events
 });
 
 
@@ -914,21 +918,22 @@ class __$SynastryDashaPointResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryDashaPointResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startDate = null,Object? endDate = null,Object? representativeDate = null,Object? mahaLordA = null,Object? antarLordA = null,Object? pratyantarLordA = null,Object? mahaLordB = null,Object? antarLordB = null,Object? pratyantarLordB = null,Object? tag = null,Object? score = null,Object? signals = null,Object? events = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startDate = null,Object? endDate = null,Object? representativeDate = null,Object? mahaLordA = null,Object? antarLordA = null,Object? pratyantarLordA = null,Object? mahaLordB = null,Object? antarLordB = null,Object? pratyantarLordB = null,Object? tag = null,Object? score = null,Object? signals = null,Object? meaning = freezed,Object? events = freezed,}) {
   return _then(_SynastryDashaPointResponse(
 startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as String,representativeDate: null == representativeDate ? _self.representativeDate : representativeDate // ignore: cast_nullable_to_non_nullable
 as String,mahaLordA: null == mahaLordA ? _self.mahaLordA : mahaLordA // ignore: cast_nullable_to_non_nullable
-as String,antarLordA: null == antarLordA ? _self.antarLordA : antarLordA // ignore: cast_nullable_to_non_nullable
-as String,pratyantarLordA: null == pratyantarLordA ? _self.pratyantarLordA : pratyantarLordA // ignore: cast_nullable_to_non_nullable
-as String,mahaLordB: null == mahaLordB ? _self.mahaLordB : mahaLordB // ignore: cast_nullable_to_non_nullable
-as String,antarLordB: null == antarLordB ? _self.antarLordB : antarLordB // ignore: cast_nullable_to_non_nullable
-as String,pratyantarLordB: null == pratyantarLordB ? _self.pratyantarLordB : pratyantarLordB // ignore: cast_nullable_to_non_nullable
-as String,tag: null == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,antarLordA: null == antarLordA ? _self.antarLordA : antarLordA // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,pratyantarLordA: null == pratyantarLordA ? _self.pratyantarLordA : pratyantarLordA // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,mahaLordB: null == mahaLordB ? _self.mahaLordB : mahaLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,antarLordB: null == antarLordB ? _self.antarLordB : antarLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,pratyantarLordB: null == pratyantarLordB ? _self.pratyantarLordB : pratyantarLordB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,tag: null == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
 as SynastryDashaTag,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,signals: null == signals ? _self.signals : signals // ignore: cast_nullable_to_non_nullable
-as SynastryDashaSignalsResponse,events: freezed == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
+as SynastryDashaSignalsResponse,meaning: freezed == meaning ? _self.meaning : meaning // ignore: cast_nullable_to_non_nullable
+as String?,events: freezed == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
 as List<SynastryDashaEventResponse>?,
   ));
 }
@@ -949,8 +954,8 @@ $SynastryDashaSignalsResponseCopyWith<$Res> get signals {
 /// @nodoc
 mixin _$SynastryDashaTimelineResponse {
 
-/// Requested `1y`, `3y`, or `7y` selection.
- SynastryWindowPreset get windowPreset;/// Yearly or monthly aggregation from the engine.
+/// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
+ SynastryWindowPreset get windowPreset;/// Yearly or monthly aggregation from the engine; unknown values fail.
  SynastryDashaGranularity get granularity;/// Calendar anchor selected by the engine.
  String get anchorDate;/// Real timeline start date, never inferred from the preset.
  String get from;/// Real timeline end date, never inferred from the preset.
@@ -1164,9 +1169,9 @@ class _SynastryDashaTimelineResponse implements SynastryDashaTimelineResponse {
   const _SynastryDashaTimelineResponse({required this.windowPreset, required this.granularity, required this.anchorDate, required this.from, required this.to, required  List<SynastryDashaPointResponse> points, this.mergedCount}): _points = points;
   factory _SynastryDashaTimelineResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaTimelineResponseFromJson(json);
 
-/// Requested `1y`, `3y`, or `7y` selection.
+/// Requested `1y`, `3y`, or `7y` selection; unknown values fail fast.
 @override final  SynastryWindowPreset windowPreset;
-/// Yearly or monthly aggregation from the engine.
+/// Yearly or monthly aggregation from the engine; unknown values fail.
 @override final  SynastryDashaGranularity granularity;
 /// Calendar anchor selected by the engine.
 @override final  String anchorDate;

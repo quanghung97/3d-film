@@ -1,0 +1,3805 @@
+{
+  "splashTagline": "Vedic wisdom, personally yours",
+  "@@locale": "hi",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "होम",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "सदस्यता विकल्प देखें",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "नमस्ते, {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "नमस्ते!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "अभी दिखाने के लिए कोई गोचर नहीं है। कुछ देर बाद फिर लोड करें।",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "गोचर का सारांश लोड नहीं हो सका। कृपया फिर कोशिश करें।",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "अगले 3 महीनों में कोई बड़ा गोचर नहीं है।",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "आपके आने वाले गोचर लोड नहीं हो सके। कृपया फिर कोशिश करें।",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "गोचर का सारांश",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "गोचर की समयरेखा",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "आज",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "बीता हुआ",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "जारी",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "आने वाला",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "विवरण देखें",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "इस गोचर के बारे में पूछें",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "भाव {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "प्रवेश",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "सटीक",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "निकास",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "कुंडली से संबंध · {mode, select, vedic {वैदिक कुंडली} other {निरयण ज्योतिष कुंडली}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet}, {sign} में है और {source, select, aspect {दृष्टि} ingress {घटना} event {घटना} other {{source}}} के ज़रिए भाव {house} से जुड़ा है।",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {महादशा} antar {अंतर्दशा} praty {प्रत्यंतर्दशा} other {अवधि}}} other {{tier, select, maha {अवधि} antar {उप-अवधि} praty {लघु अवधि} other {अवधि}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {भाव {houses} का स्वामी} other {भाव {houses} का स्वामी}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "जन्म के समय स्थिति: भाव {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "{planet} के {sign}, भाव {house} में गोचर के दौरान {lord} ({tier}) के ज़रिए {relation, select, direct {सीधा} indirect {अप्रत्यक्ष} other {कुंडली से}} संबंध।",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "भाव {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "अवधि",
+  "homeTransitOrbitDetailAstroNoteTitle": "यह आपके लिए क्यों मायने रखता है",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "कॉपी करें",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{अगले 1 दिन सक्रिय} other{अगले {count} दिन सक्रिय}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "{time} पर सक्रिय",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "ज्योतिषी से पूछें",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{position} में {planet}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "नई राशि में प्रवेश",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "नए नक्षत्र में प्रवेश",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "नए चरण में प्रवेश",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "वक्री होना",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "फिर मार्गी होना",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "गोचर में बदलाव",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "{sign} में प्रवेश",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "{sign} में गोचर",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet} ने {fromSign} से {toSign} में प्रवेश किया।",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet} ने {toSign} में प्रवेश किया।",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet}, {sign} में वक्री हुआ।",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet}, {sign} में फिर मार्गी हुआ।",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet}, {sign} में है और गोचर के नए दौर से गुज़र रहा है।",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet} अभी {sign} में है, जिससे {focus} से जुड़े पहलू इस राशि के संदर्भ में सामने आते हैं।",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} ने {fromPosition} से {toPosition} में प्रवेश किया। यह गोचर के एक संदर्भ से दूसरे में जाने को दिखाता है।",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} अब {nakshatra} में गोचर कर रहा है। इस स्थिति से {focus} से जुड़े पहलुओं की अभिव्यक्ति में एक और रंग जुड़ता है।",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra} का स्वामी {ruler} है, इसलिए {ruler} का प्रभाव {planet} के गोचर में एक और परत जोड़ता है।",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet}, {nakshatra} के चरण {division} में है। इससे नक्षत्र के भीतर इस प्रभाव की अभिव्यक्ति और स्पष्ट होती है।",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet} ने {fromNakshatra} नक्षत्र से {toNakshatra} में प्रवेश किया।",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet} ने {toNakshatra} नक्षत्र में प्रवेश किया।",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet} ने {sign} में {fromNakshatra} से {toNakshatra} में प्रवेश किया। गोचर उसी राशि में बना हुआ है, लेकिन अब {focus} से जुड़े पहलुओं में {toNakshatra} का रंग दिखाई देता है।",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} अब {sign} में {toNakshatra} नक्षत्र में है। इसलिए {focus} से जुड़े पहलू इस नक्षत्र के स्वभाव के ज़रिए व्यक्त हो रहे हैं।",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} का स्वामी {ruler} है, इसलिए {ruler} का प्रभाव इस गोचर की अभिव्यक्ति में एक और परत जोड़ता है।",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} अब {toNakshatra} के चरण {pada} में है। इससे इस नक्षत्र के प्रभाव की अभिव्यक्ति और स्पष्ट होती है।",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet}, {nakshatra} के चरण {fromPada} से चरण {toPada} में गया।",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet} ने {nakshatra} के चरण {toPada} में प्रवेश किया।",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet} ने {nakshatra} के भीतर चरण बदला।",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet}, {sign} में {nakshatra} के चरण {fromPada} से चरण {toPada} में गया। यह उसी नक्षत्र के भीतर एक सूक्ष्म बदलाव है, जिससे {focus} से जुड़े पहलुओं की अभिव्यक्ति बदलती है।",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} अब {sign} में {nakshatra} के एक नए चरण में है। नक्षत्र बदले बिना यह स्थिति {focus} से जुड़े पहलुओं की अभिव्यक्ति को और स्पष्ट करती है।",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "इस बदलाव को उन पहलुओं पर सोचने का अवसर मानें, जिन्हें यह ग्रह सामने ला रहा है।",
+  "transitDetailAspectReadingVedic": "{aspectingSign} में स्थित {aspecting} की {house}वीं दृष्टि {aspectedSign} में स्थित {aspected} पर पड़ रही है। यह दृष्टि {aspecting} और {aspected} से जुड़े पहलुओं को सीधे जोड़ती है।",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "अगले {count} घंटे सक्रिय",
+  "transitDetailClose": "गोचर का विवरण बंद करें",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "उत्तर चंद्र नोड",
+  "transitDetailWesternSouthNode": "दक्षिण चंद्र नोड",
+  "transitDetailFocusSun": "उद्देश्य, जीवन ऊर्जा और खुद को व्यक्त करना",
+  "transitDetailFocusMoon": "भावनाएँ, सुरक्षा और आपकी प्रतिक्रिया",
+  "transitDetailFocusMercury": "सोच, बातचीत और जानकारी को समझने का तरीका",
+  "transitDetailFocusVenus": "रिश्ते, तालमेल और वे बातें जिन्हें आप अहमियत देते हैं",
+  "transitDetailFocusMars": "प्रेरणा, कदम उठाना और अपनी ऊर्जा का इस्तेमाल",
+  "transitDetailFocusJupiter": "विकास, मान्यताएँ और अर्थ की तलाश",
+  "transitDetailFocusSaturn": "ज़िम्मेदारी, सीमाएँ और वे चीज़ें जिन्हें ध्यान से बनाना है",
+  "transitDetailFocusRahu": "महत्वाकांक्षा, ध्यान और वे अनुभव जो आपको आकर्षित करते हैं",
+  "transitDetailFocusKetu": "छोड़ना, अनासक्ति और वह जो जाना-पहचाना हो चुका है",
+  "transitDetailFocusUranus": "बदलाव, आज़ादी और कुछ अलग करने की ज़रूरत",
+  "transitDetailFocusNeptune": "अंतर्ज्ञान, आदर्श और वह जो अभी पूरी तरह स्पष्ट नहीं है",
+  "transitDetailFocusPluto": "कायापलट, शक्ति और गहरा बदलाव",
+  "transitDetailFocusUnknown": "वे पहलू जिन्हें यह ग्रह सामने ला रहा है",
+  "transitDetailEventMovementWesternWithinSign": "{planet} का {sign} में गोचर जारी है।",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet} ने {sign} में प्रवेश किया है, जिससे {focus} से जुड़े पहलू एक नए संदर्भ में सामने आते हैं।",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet} ने {sign} में प्रवेश किया है। इससे {focus} से जुड़े पहलुओं को एक नया संदर्भ मिलता है।",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet}, {sign} में वक्री हुआ है, जिससे {focus} से जुड़े पहलुओं पर फिर गौर करने का अवसर मिलता है।",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet}, {sign} में वक्री हुआ है, जिससे {focus} से जुड़े पहलू फिर से ध्यान में आते हैं और उन पर गहराई से गौर किया जा सकता है।",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet}, {sign} में फिर मार्गी हुआ है। यह {focus} से जुड़े पहलुओं के लिए एक नया दौर दर्शाता है।",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet}, {sign} में फिर मार्गी हुआ है, जिससे {focus} से जुड़े पहलू एक नए दौर में प्रवेश करते हैं।",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} अब भी {sign} में गोचर कर रहा है। {focus} से जुड़े पहलू उसी राशि के संदर्भ में बने रहते हैं, लेकिन गोचर का ज़ोर बदल रहा है।",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "क्या इस विषय में कुछ ऐसा है जिस पर अभी और ध्यान से दोबारा गौर करना चाहिए?",
+  "transitDetailEventGuidanceDirect": "क्या इस विषय में कुछ ऐसा है जिसे लेकर अब आगे बढ़ने की तैयारी महसूस होती है?",
+  "transitDetailEventGuidanceWesternWithinSign": "क्या इसी व्यापक विषय में आपको कोई हल्का बदलाव नज़र आता है?",
+  "transitDetailEventGuidanceVedicNakshatra": "ध्यान दें कि ग्रह के नए नक्षत्र में जाने पर ज़ोर कैसे बदलता है।",
+  "transitDetailEventGuidanceVedicPada": "इस विषय की किस छोटी बात पर थोड़ा और ध्यान देना चाहिए?",
+  "transitDetailEventGuidanceUnknown": "ध्यान दें कि इस दौर में {focus} से जुड़े पहलू किस तरह अलग ढंग से सामने आ सकते हैं।",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspectingSign} में स्थित {aspecting} का प्रभाव {aspectedSign} में स्थित {aspected} तक पहुँच रहा है। {aspecting} से जुड़े विकास, विश्वास और अर्थ के पहलू, {aspected} से जुड़ी भावनाओं और भीतर की प्रतिक्रियाओं से मिलते हैं।",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspectingSign} में स्थित {aspecting} की नौवीं दृष्टि {aspectedSign} में स्थित {aspected} पर पड़ रही है। {aspecting} से जुड़े विकास, विश्वास और अर्थ के पहलू, {aspected} से जुड़ी भावनाओं और भीतर की प्रतिक्रियाओं की ओर निर्देशित हैं।",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "{castingFocus} से जुड़े पहलू, {receivingFocus} से जुड़े पहलुओं के साथ मिलकर असर डाल रहे हैं।",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "क्या व्यापक नज़रिया आपकी भावनाओं को और साफ़ समझने में मदद कर सकता है?",
+  "transitDetailAspectReadingWesternConjunction": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के प्रभाव एक साथ आ रहे हैं। यह संबंध दोनों ग्रहों से जुड़े पहलुओं को एक ही समय पर अधिक प्रमुख बनाता है।",
+  "transitDetailAspectReadingWesternSextile": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के बीच सहयोगी संबंध है। दोनों ग्रहों से जुड़े पहलू मिलकर काम करते हैं और सकारात्मक कदमों के लिए जगह बनाते हैं।",
+  "transitDetailAspectReadingWesternSquare": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के बीच तनावपूर्ण संबंध है। दोनों ग्रहों से जुड़े पहलुओं के अंतर साफ़ होते हैं और अधिक सक्रिय प्रतिक्रिया की ज़रूरत पड़ सकती है।",
+  "transitDetailAspectReadingWesternTrine": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के बीच सामंजस्यपूर्ण संबंध है। दोनों ग्रहों से जुड़े पहलू अधिक सहजता से एक-दूसरे का साथ देते हैं।",
+  "transitDetailAspectReadingWesternOpposition": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के प्रभाव आमने-सामने हैं। यह संबंध दोनों पक्षों को साफ़ देखने और उनके बीच संतुलन बनाने की ज़रूरत सामने लाता है।",
+  "transitDetailAspectReadingWesternQuincunx": "{aspectingSign} में स्थित {aspecting} और {aspectedSign} में स्थित {aspected} के बीच ऐसा संबंध है जिसमें तालमेल आसानी से नहीं बैठता। दोनों ग्रहों से जुड़े पहलुओं को बेहतर साथ काम करने के लिए कुछ बदलाव की ज़रूरत हो सकती है।",
+  "transitDetailAspectReadingWesternUnknown": "{aspectingSign} में स्थित {aspecting}, {aspectedSign} में स्थित {aspected} से जुड़ा है। यह संबंध दोनों ग्रहों से जुड़े पहलुओं को एक साथ सामने लाता है।",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "जब {aspecting} का प्रभाव {aspected} तक पहुँचता है, तो अभी कौन-सा पहलू सबसे प्रमुख लगता है?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "जब {aspecting} और {aspected} से जुड़े पहलू एक साथ सामने आते हैं, तो किस बात पर आपका अधिक ध्यान जाना चाहिए?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "इस गोचर का अर्थ",
+  "transitDetailGuidanceLabel": "एक छोटा-सा सुझाव",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "अगले {count} मिनट सक्रिय",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "अभी समाप्त हुआ",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} और {aspected} की युति",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} और {aspected} का षष्ठांश संबंध",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} और {aspected} का वर्ग संबंध",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} और {aspected} का त्रिकोण संबंध",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} और {aspected} का प्रतियुति संबंध",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} और {aspected} का क्विनकंक्स संबंध",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} की दृष्टि {aspected} पर",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "{time} पर चरम",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "{aspecting} की {ordinal} दृष्टि {aspected} पर",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting}, {aspectingSign} में · {aspected}, {aspectedSign} में",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "{time} पर सटीक",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "सूर्य",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "चंद्रमा",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "बुध",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "शुक्र",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "मंगल",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "बृहस्पति",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "शनि",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "राहु",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "केतु",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "यूरेनस",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "नेपच्यून",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "प्लूटो",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "एक खगोलीय पिंड",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "मेष",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "वृषभ",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "मिथुन",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "कर्क",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "सिंह",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "कन्या",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "तुला",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "वृश्चिक",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "धनु",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "मकर",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "कुंभ",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "मीन",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "उसकी राशि",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "पूर्व भाद्रपद",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "मेष",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "वृषभ",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "मिथुन",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "कर्क",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "सिंह",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "कन्या",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "तुला",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "वृश्चिक",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "धनु",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "मकर",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "कुंभ",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "मीन",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "उसकी राशि",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "जन्म समय सुधार",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "अपना जन्म समय अपडेट करें",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "इस महीने जन्म समय सुधार का कोई मौका नहीं बचा",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "आप इस महीने जन्म समय सुधार का मौका इस्तेमाल कर चुके हैं। आप {date} को {time} पर फिर अपना जन्म समय सुधार सकेंगे।",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "मुहरबंद जवाब",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "अभी कोई मुहरबंद जवाब नहीं है",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "नया",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} मिनट",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} घंटे",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} दिन",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} हफ़्ते",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} महीने",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} साल",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "सूचना का विवरण",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "बंद करें",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "नहीं मिला: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "जीवन मानचित्र",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "भाव {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "जीवन चक्र",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {महादशा} antar {अंतर्दशा} other {प्रत्यंतर्दशा}}} other {{tier, select, maha {अवधि} antar {उप-अवधि} other {लघु अवधि}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "अभी जीवन चक्र का कोई डेटा उपलब्ध नहीं है।",
+  "chartCycleLevelUnavailable": "इस चक्र स्तर का कोई डेटा उपलब्ध नहीं है।",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "{duration} बाकी",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "{duration} में शुरू होगा",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, =1{1 साल} other{{count} साल}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, =1{1 महीना} other{{count} महीने}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, =1{1 दिन} other{{count} दिन}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "ज्योतिषी से पूछें",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "इस जीवन चक्र के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ।",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {महादशा} antar {अंतर्दशा} other {प्रत्यंतर्दशा}}} other {{tier, select, maha {अवधि} antar {उप-अवधि} other {लघु अवधि}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "{dateRange} की {period} मुझे कैसे प्रभावित करती है?",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "{majorPeriod} में {dateRange} की {period} मुझे कैसे प्रभावित करती है?",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "{majorPeriod} की {subPeriod} में {dateRange} की {period} मुझे कैसे प्रभावित करती है?",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, =1{1 दिन बाकी} other{{count} दिन बाकी}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, =1{1 दिन में शुरू होगा} other{{count} दिन में शुरू होगा}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "समाप्त",
+  "chartCycleElapsedPercent": "{percent}% बीत चुका है",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "{percent}% बाकी है",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 भाव",
+  "chartLifeMapPlanetsTab": "9 ग्रह",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "नक्षत्र: {name} (चरण {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "चंद्र नक्षत्र: {name} (चरण {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "अभी ग्रहों की स्थितियाँ उपलब्ध नहीं हैं।",
+  "lifeMapChartEmpty": "अभी कुंडली का विवरण उपलब्ध नहीं है।",
+  "lifeMapChartFailure": "आपकी कुंडली का विवरण लोड नहीं हो सका।",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "यह व्याख्या लोड नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {आपका पहला भाव} 2 {आपका दूसरा भाव} 3 {आपका तीसरा भाव} 4 {आपका चौथा भाव} 5 {आपका पाँचवाँ भाव} 6 {आपका छठा भाव} 7 {आपका सातवाँ भाव} 8 {आपका आठवाँ भाव} 9 {आपका नौवाँ भाव} 10 {आपका दसवाँ भाव} 11 {आपका ग्यारहवाँ भाव} 12 {आपका बारहवाँ भाव} other {आपका भाव}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "राशि",
+  "houseDetailPlanets": "इस भाव में ग्रह",
+  "houseDetailAskPriestDescription": "अपनी कुंडली के {house} के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {पहचान · रूप-रंग · जीवन की राह} 2 {मूल्य · संसाधन · सुरक्षा} 3 {बातचीत · सीखना · जुड़ाव} 4 {जड़ें · घर · अपनापन} 5 {रचनात्मकता · प्रेम · खुशी} 6 {दिनचर्या · काम · खुशहाली} 7 {साझेदारी · सहयोग · प्रतिबद्धता} 8 {कायापलट · नज़दीकी · साझा संसाधन} 9 {मान्यताएँ · खोज · उच्च शिक्षा} 10 {दिशा · करियर · ज़िम्मेदारी} 11 {दोस्ती · समुदाय · आकांक्षाएँ} 12 {भीतर की दुनिया · एकांत · छोड़ देना} other {आपकी निजी जन्म कुंडली}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "मेरी जन्म कुंडली में {sign} का {house}, {occupancy, select, populated {जिसमें {planets} ग्रह हैं} empty {जिसमें कोई ग्रह नहीं है} other {जिसमें ग्रहों का डेटा उपलब्ध नहीं है}}, किस बात को प्रमुखता से दिखा रहा है?",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "इस भाव में कोई ग्रह नहीं है।",
+  "houseDetailPlanetsUnavailable": "इस भाव के ग्रहों का डेटा अभी उपलब्ध नहीं है।",
+  "houseDetailUnknownHouse": "भाव का विवरण",
+  "houseDetailDirect": "मार्गी",
+  "houseDetailRetrograde": "वक्री",
+  "houseDetailSubtitle": "{house, select, 1 {पहचान और दुनिया से मिलने का आपका तरीका} 2 {मूल्य और आपके बनाए संसाधन} 3 {बातचीत और रोज़मर्रा के जुड़ाव} 4 {जड़ें और आपके भीतर का घर} 5 {रचनात्मकता और आपकी खुशी} 6 {रोज़ की लय और अपना ख़याल} 7 {साझेदारी और सार्थक जुड़ाव} 8 {कायापलट और भीतर छिपी बातें} 9 {मान्यताएँ और नज़रिए का विस्तार} 10 {दिशा और दुनिया में आपकी जगह} 11 {समुदाय और भविष्य की उम्मीदें} 12 {भीतर की दुनिया और छोड़ देना} other {आपकी जन्म कुंडली को करीब से जानें}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {पहला भाव पहचान, मौजूदगी और आपकी शुरुआत करने के तरीके से जुड़ा है। यह आपको गौर करने का अवसर देता है कि आप खुद को कैसे व्यक्त करते हैं और नए अनुभवों को कैसे अपनाते हैं।} 2 {दूसरा भाव निजी संसाधनों, मूल्यों और सुरक्षा की भावना से जुड़ा है। यह सोचने का एक तरीका देता है कि आप क्या बनाते हैं, सँभालते हैं और किसे अहम मानते हैं।} 3 {तीसरा भाव सीखने, बातचीत और आस-पास के लोगों से जुड़ाव से संबंधित है। यह ध्यान दिलाता है कि आप रोज़मर्रा में विचारों का आदान-प्रदान कैसे करते हैं और अपनी बात कैसे रखते हैं।} 4 {चौथा भाव घर, जड़ों और भावनात्मक आधार से जुड़ा है। यह अपनेपन और उस निजी जगह पर सोचने का अवसर देता है जहाँ आपको सहारा महसूस होता है।} 5 {पाँचवाँ भाव रचनात्मकता, स्नेह और आनंद से जुड़ा है। यह देखने का एक नज़रिया देता है कि आप खुद को कैसे व्यक्त करते हैं, खेलते हैं और सार्थक लगने वाली चीज़ों से जुड़ते हैं।} 6 {छठा भाव दिनचर्या, काम और देखभाल से जुड़ा है। यह गौर करने का अवसर देता है कि छोटी आदतें आपकी खुशहाली और ज़िम्मेदारियों में कैसे मदद करती हैं।} 7 {सातवाँ भाव करीबी साझेदारी और सहयोग से जुड़ा है। यह ध्यान दिलाता है कि आप दूसरों से कैसे मिलते हैं, समझौते कैसे करते हैं और अलग ज़रूरतों में संतुलन कैसे रखते हैं।} 8 {आठवाँ भाव गहरे बदलाव, साझा संसाधनों और छिपी बातों से जुड़ा है। यह भरोसे, नज़दीकी और बदलाव के दौरान आपके विकास पर सोचने की जगह देता है।} 9 {नौवाँ भाव मान्यताओं, उच्च शिक्षा और व्यापक नज़रिए से जुड़ा है। यह सोचने का अवसर देता है कि अनुभव आपके नज़रिए और अर्थ की समझ को कैसे आकार देते हैं।} 10 {दसवाँ भाव दिशा, ज़िम्मेदारी और सार्वजनिक जीवन से जुड़ा है। यह आपके योगदान और समय के साथ चुनी गई राह को समझने का नज़रिया देता है।} 11 {ग्यारहवाँ भाव दोस्ती, समुदाय और साझा आकांक्षाओं से जुड़ा है। यह उन लोगों और उम्मीदों पर सोचने का अवसर देता है जो आपको व्यापक दुनिया से जोड़ते हैं।} 12 {बारहवाँ भाव एकांत, भीतर की दुनिया और छोड़ देने से जुड़ा है। यह आराम, अधूरी भावनाओं और अनजाने ढर्रों पर शांत मन से सोचने की जगह देता है।} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {यह राशि पहल, साहस और सीधे अपनी बात रखने के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आप शुरुआत कैसे करते हैं और अहम बातों पर कदम कैसे उठाते हैं।} taurus {यह राशि स्थिरता, धैर्य और ठोस मूल्यों के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आपको स्थिर महसूस करने में क्या मदद करता है।} gemini {यह राशि जिज्ञासा, विचारों के आदान-प्रदान और ढलने के पहलू लाती है। इस भाव में यह आपके विचारों और बातचीत पर सोचने का अवसर देती है।} cancer {यह राशि देखभाल, अपनेपन और भावनात्मक यादों के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आप सुरक्षा और जुड़ाव कैसे बनाते हैं।} leo {यह राशि रचनात्मकता, गर्मजोशी और खुद को व्यक्त करने के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आप आत्मविश्वास और दिल से क्या साझा करते हैं।} virgo {यह राशि परख, व्यावहारिक देखभाल और सुधार के पहलू लाती है। इस भाव में यह उन बारीकियों और आदतों पर सोचने का अवसर देती है जो आपका साथ देती हैं।} libra {यह राशि संतुलन, सहयोग और निष्पक्षता के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आप अलग नज़रियों के लिए जगह कैसे बनाते हैं।} scorpio {यह राशि गहराई, भरोसे और कायापलट के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आप किस बात को अधिक ईमानदारी से समझने के लिए तैयार हैं।} sagittarius {यह राशि खोज, विश्वास और व्यापक नज़रिए के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि जानी-पहचानी सीमाओं से आगे बढ़ने में क्या मदद करता है।} capricorn {यह राशि ज़िम्मेदारी, व्यवस्था और धैर्य से होने वाले विकास के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि अपनी ज़रूरतों से जुड़े रहते हुए आप मज़बूत आधार कैसे बनाते हैं।} aquarius {यह राशि आज़ादी, समुदाय और नए नज़रियों के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि आपका अनूठापन बड़े समूह से कैसे जुड़ता है।} pisces {यह राशि कल्पना, संवेदनशीलता और करुणा के पहलू लाती है। इस भाव में यह सोचने का अवसर देती है कि स्वस्थ सीमाएँ रखते हुए आप सूक्ष्म भावनाओं को कैसे सुनते हैं।} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {जीवन ऊर्जा • पहचान • उद्देश्य} moon {भावनाएँ • सहज प्रवृत्ति • पोषण} mercury {मन • बातचीत • सीखना} venus {तालमेल • प्रेम • मूल्य} mars {प्रेरणा • साहस • कदम} jupiter {विकास • बुद्धिमत्ता • प्रचुरता} saturn {अनुशासन • व्यवस्था • ज़िम्मेदारी} rahu {चाहत • महत्वाकांक्षा • नई राहें} ketu {छोड़ना • अंतर्दृष्टि • पुराने सबक} uranus {बदलाव • मौलिकता • जागृति} neptune {कल्पना • अंतर्ज्ञान • सपने} pluto {कायापलट • शक्ति • पुनर्जन्म} other {आपकी निजी जन्म कुंडली}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "{planet} के बारे में",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "आपकी ग्रह स्थिति",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "राशि",
+  "planetDetailDegree": "अंश",
+  "planetDetailHouse": "भाव",
+  "planetDetailNakshatra": "नक्षत्र",
+  "planetDetailPada": "चरण",
+  "planetDetailLunarMansion": "चंद्र नक्षत्र",
+  "planetDetailQuarter": "चरण",
+  "planetDetailStatus": "स्थिति",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "{mansion}, {quarter} पर, {house} में {sign} का {planet} मेरी जन्म कुंडली को कैसे प्रभावित कर रहा है?",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "जानें कि {planet} की स्थिति आपकी कुंडली को कैसे प्रभावित करती है और ज्योतिषी से मार्गदर्शन पाएँ",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "सारांश",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "होम",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "पूछें",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "कैलेंडर",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "कैलेंडर",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "वैदिक मार्गदर्शन का इनबॉक्स",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "निजी कैलेंडर",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "डायरी",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "बहुत शुभ समय",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "शुभ समय",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "सामान्य समय",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "सावधानी का समय",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "कम अनुकूल समय",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "ज्योतिषी से पूछें",
+  "calendarAskPriestCaption": "अपने निजी कैलेंडर के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "सहायक",
+  "calendarStatusNeutral": "सामान्य",
+  "calendarStatusCaution": "सावधानी",
+  "calendarMonthLoadFailed": "इस महीने का दैनिक मार्गदर्शन लोड नहीं हो सका। कृपया फिर कोशिश करें।",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "अनुबंध",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "निर्माण",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "व्यवसाय",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "संपत्ति",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "शादी",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "भव्य उद्घाटन",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "लंबी यात्रा",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "मुकदमा",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "इलाज",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "पढ़ाई",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "वित्त",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "अन्य",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "इस दिन के समय लोड नहीं हो सके। कृपया फिर कोशिश करें।",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "लोकेशन चालू करें ताकि हम आपकी जगह के अनुसार समय निकाल सकें।",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "इस दिन के लिए कोई समय उपलब्ध नहीं है।",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "अपनी डायरी लिखें",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "चक्र",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "जीवन चक्र",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "अपनी जीवन कुंडली जानें",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "अधिक सटीक जानकारी के लिए अपना जन्म समय अपडेट करें!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "जीवन मानचित्र और जीवन के पहलू देखने के लिए अपना जन्म समय अपडेट करें",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "कुंडली मिलान",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "जोड़े की कुंडली",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {आपकी कुंडली में ऊर्जा और खुशहाली के पहलुओं को समझ रहे हैं} career {आपकी खूबियों और करियर की दिशा को समझ रहे हैं} finance {पैसे और संसाधनों से आपके संबंध को समझ रहे हैं} love {आपकी कुंडली में भावनाओं और रिश्तों के पहलुओं को समझ रहे हैं} spiritual {अर्थ और आंतरिक विकास के पहलुओं को समझ रहे हैं} other {आपकी जन्म कुंडली की पूरी तस्वीर को समझ रहे हैं}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {कुंडली के ढर्रों को आपके रोज़मर्रा के संतुलन से जोड़ रहे हैं} career {कुंडली के ढर्रों को काम में आगे बढ़ने के अवसरों से जोड़ रहे हैं} finance {कुंडली के ढर्रों को आपकी वित्तीय प्राथमिकताओं से जोड़ रहे हैं} love {कुंडली के ढर्रों को आपके रिश्ते बनाने के तरीके से जोड़ रहे हैं} spiritual {कुंडली के ढर्रों को आपकी खुद को जानने की राह से जोड़ रहे हैं} other {आपकी कुंडली के मुख्य पहलुओं को एक साथ ला रहे हैं}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {आपकी खुशहाली का ख़याल रखने के नज़रिए जुटा रहे हैं} career {आपके करियर के सफ़र के लिए नज़रिए जुटा रहे हैं} finance {आपके संसाधनों को सँभालने के नज़रिए जुटा रहे हैं} love {जुड़ाव और समझ के नज़रिए जुटा रहे हैं} spiritual {आपकी आंतरिक यात्रा के लिए नज़रिए जुटा रहे हैं} other {आपकी निजी व्याख्या के लिए नज़रिए जुटा रहे हैं}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "जीवन के पहलू",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "प्रोफ़ाइल",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "ज्योतिषी से पूछें",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "आज {limit} में से {remaining} बाकी",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} अक्षर",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "लोडिंग छिपाएँ",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "साप्ताहिक",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "मासिक",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "सालाना",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "3 दिन मुफ़्त आज़माएँ",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "स्वागत है",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "आपकी ज़रूरत की हर चीज़, एक आसान ऐप में।",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "शुरू करें",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "पहले से खाता है?",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "लॉग इन करें",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "छोड़ें",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "आगे",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "शुरू करें",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "ज्योतिषी से मिलें",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "ज्योतिषी प्राचीन ज्ञान को आसान भाषा में बताते हैं। संदेश पूरी तरह समझने के लिए आपको ज्योतिष या वैदिक ज्ञान की जानकारी होना ज़रूरी नहीं है।",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "अपना भाग्य जानें",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "ग्रहों की चाल समझें और अपने जीवन, करियर और प्रेम जीवन की योजना बनाएँ",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "पवित्र पत्र",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "आपके सवालों और पसंदीदा अंदाज़ के अनुसार जवाब।",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "अपना सही जन्म समय जानें",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "“मेरे लिए ज्योतिष सही क्यों नहीं लगता?”\nशायद आपका जन्म समय सही न हो — पता लगाएँ!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "जानें, आपके भाग्य कैसे जुड़ते हैं",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "किसी खास व्यक्ति के साथ अपना ज्योतिषीय तालमेल, भावनात्मक ढर्रे और लंबे समय की संभावनाएँ समझें।",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "सितारों के साथ सही समय चुनें",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "वैदिक मार्गदर्शन के साथ सही समय पर कदम उठाने और सबसे अच्छा अवसर पाने का आत्मविश्वास रखें।",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "ज्योतिषीय तालमेल",
+  "onboardingStepOneOfEight": "चरण {step}/{total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "अपने बारे में बताएँ",
+  "onboardingYourName": "आपका नाम *",
+  "onboardingNamePlaceholder": "अपना नाम लिखें",
+  "onboardingGender": "लिंग *",
+  "onboardingGenderFemale": "महिला",
+  "onboardingGenderMale": "पुरुष",
+  "onboardingGenderOther": "अन्य",
+  "onboardingGenderPreferNotToSay": "बताना नहीं चाहते",
+  "onboardingContinue": "जारी रखें",
+  "onboardingCreateBirthChart": "अपनी जन्म कुंडली बनाएँ",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "आपकी प्रोफ़ाइल पूरी नहीं हो सकी। कृपया कनेक्शन जाँचकर फिर कोशिश करें।",
+  "onboardingConsentTitle": "शुरू करने से पहले",
+  "onboardingConsentCardTitle": "वैदिक ज्ञान और मार्गदर्शन",
+  "onboardingConsentDescription": "Astara निरयण ज्योतिष पद्धति के आधार पर ज्योतिषीय गणनाएँ और व्याख्याएँ देता है।\n\nयह सामग्री केवल आत्मचिंतन और खुद को जानने के लिए है। ज्योतिष चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।",
+  "onboardingConsentAcknowledgement": "मैं समझता/समझती हूँ कि इन गणनाओं का इस्तेमाल कैसे होता है और निजी आध्यात्मिक मार्गदर्शन की शर्तों से सहमत हूँ।",
+  "onboardingConsentReadOur": "हमारी",
+  "onboardingTermsOfService": "सेवा की शर्तें",
+  "onboardingConsentAnd": " और",
+  "onboardingPrivacyPolicy": "गोपनीयता नीति",
+  "ahaMomentEyebrow": "आपकी मुफ़्त ज्योतिषीय व्याख्या",
+  "ahaMomentTitle": "आपकी पहली झलक",
+  "ahaMomentQuestionPrefix": "प्रश्न:",
+  "ahaMomentEmpty": "आपकी पहली जानकारी अभी उपलब्ध नहीं है। आप आगे बढ़कर Astara को जान सकते हैं।",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "ज्योतिषीय व्याख्या",
+  "ahaMomentContent": "आपके जन्म के ठीक समय ग्रहों के संयोग ने रिश्तों और समर्पण के भाव में एक प्रभावशाली आध्यात्मिक राह की शुरुआत की।\n\nज्योतिषी का ज्ञान कहता है: “जिसकी आप तलाश कर रहे हैं, वह भी प्रकाश की गति से आपको तलाश रहा है।”",
+  "onboardingBirthDateTitle": "आपका जन्म कब हुआ था?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "जन्म दिनों की किताब",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "आपका जन्म कहाँ हुआ था?",
+  "onboardingAddressCityLabel": "जन्म का शहर",
+  "onboardingAddressSearchHint": "शहर खोजें",
+  "onboardingAddressSelect": "चुनें",
+  "onboardingAddressSearchLoading": "खोज रहे हैं...",
+  "onboardingAddressSearchEmpty": "कोई शहर नहीं मिला",
+  "onboardingAddressSearchError": "शहर लोड नहीं हो सके",
+  "onboardingBirthTimeTitle": "क्या आपको अपना सही जन्म समय पता है?",
+  "onboardingBirthTimeKnownTitle": "हाँ, मुझे अपना जन्म समय पता है",
+  "onboardingBirthTimeKnownDescription": "सही जन्म समय से आपके लग्न और नक्षत्रों की गणना करने और पूरा इंटरैक्टिव जीवन मानचित्र खोलने में मदद मिलती है।",
+  "onboardingBirthTimeUnknownTitle": "नहीं, मुझे अपना जन्म समय नहीं पता",
+  "onboardingBirthTimeUnknownDescription": "आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।",
+  "onboardingBirthTimePickerTitle": "आपका जन्म कितने बजे हुआ था?",
+  "onboardingBirthTimePickerEyebrow": "चरण 1/2: शुरुआती जाँच",
+  "onboardingBirthTimePickerDescription": "आपका जन्म समय आपके लग्न और कुंडली की अन्य गणनाओं को प्रभावित करता है। अधिक सही जानकारी से अधिक सटीक व्याख्या मिलती है।",
+  "onboardingBirthTimePickerUnknownTitle": "मुझे अपना जन्म समय नहीं पता",
+  "onboardingBirthTimePickerUnknownDescription": "आप अभी आगे बढ़ सकते हैं और बाद में जन्म समय सुधार के ज़रिए समय और सटीक कर सकते हैं।",
+  "onboardingInterestsTitle": "आपकी सबसे ज़्यादा दिलचस्पी किसमें है?",
+  "onboardingInterestsDescription": "जीवन के वे क्षेत्र चुनें जिन पर आप ध्यान देना चाहते हैं। आपकी पहली मुफ़्त व्याख्या इन्हीं विकल्पों पर आधारित होगी।",
+  "onboardingInterestsPrompt": "होम पर आपका मुख्य ध्यान इसी पर रहेगा।",
+  "onboardingInterestHealth": "स्वास्थ्य",
+  "onboardingInterestCareer": "करियर",
+  "onboardingInterestFinance": "वित्त",
+  "onboardingInterestSpirituality": "आध्यात्मिकता",
+  "onboardingInterestLovePartnership": "प्रेम/साझेदारी",
+  "onboardingInterestFamily": "परिवार",
+  "onboardingInterestFengShuiLifestyle": "फ़ेंग शुई/जीवनशैली",
+  "onboardingReadingVoiceTitle": "व्याख्या का अंदाज़ चुनें",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "डिजिटल हमसफ़र",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "सहज, अपनापन भरा और संवेदनशील",
+  "onboardingReadingVoiceWarmFriendTitle": "दोस्ताना साथी",
+  "onboardingReadingVoiceWarmFriendDescription": "बातचीत जैसा और सहायक",
+  "onboardingReadingVoicePracticalCoachTitle": "व्यावहारिक कोच",
+  "onboardingReadingVoicePracticalCoachDescription": "कदमों पर केंद्रित और सीधा",
+  "onboardingReadingVoiceClassicJyotishiTitle": "पारंपरिक ज्योतिषी",
+  "onboardingReadingVoiceClassicJyotishiDescription": "पारंपरिक वैदिक व्याख्या पर आधारित",
+  "onboardingReadingVoicePoeticStorytellerTitle": "काव्यात्मक कहानीकार",
+  "onboardingReadingVoicePoeticStorytellerDescription": "कहानी जैसा, गहरा और प्रतीकों से भरा",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "शुरुआती लोगों के लिए आसान",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "साफ़ और सरल व्याख्या",
+  "onboardingReadingLengthTitle": "व्याख्या कितनी विस्तृत हो?",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "संक्षिप्त",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "जल्दी समझ आने वाला सारांश",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "संतुलित",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "अधिक गहराई से समझें",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "व्यावहारिक कोच",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "कदमों पर केंद्रित और सीधा",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "घंटा",
+  "onboardingTimePickerMinute": "मिनट",
+  "onboardingTimePickerPeriod": "समय खंड",
+  "onboardingTimePickerAm": "AM",
+  "onboardingTimePickerPm": "PM",
+  "onboardingMonthJanuary": "जनवरी",
+  "onboardingMonthFebruary": "फ़रवरी",
+  "onboardingMonthMarch": "मार्च",
+  "onboardingMonthApril": "अप्रैल",
+  "onboardingMonthMay": "मई",
+  "onboardingMonthJune": "जून",
+  "onboardingMonthJuly": "जुलाई",
+  "onboardingMonthAugust": "अगस्त",
+  "onboardingMonthSeptember": "सितंबर",
+  "onboardingMonthOctober": "अक्टूबर",
+  "onboardingMonthNovember": "नवंबर",
+  "onboardingMonthDecember": "दिसंबर",
+  "onboardingDatePickerDay": "दिन",
+  "onboardingDatePickerMonth": "महीना",
+  "onboardingDatePickerYear": "साल",
+  "loginTitle": "साइन इन करें",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "आगे बढ़ने का तरीका चुनें।",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "Google से जारी रखें",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "Facebook से जारी रखें",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "Apple से जारी रखें",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "मैं सेवा की शर्तों और गोपनीयता नीति से सहमत हूँ",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "आगे बढ़ने के लिए कृपया शर्तें स्वीकार करें",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "साइन इन नहीं हो सका। कृपया फिर कोशिश करें।",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "अपनी ज्योतिषीय यात्रा को और गहरा बनाएँ",
+  "deepenYourCosmicJourneyDescription": "गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।",
+  "proAskPriestDaily": "हर दिन ज्योतिषी से 3 बार पूछें",
+  "proExplorePersonalProfiles": "5 निजी प्रोफ़ाइल देखें",
+  "proDiscoverSynastry": "कुंडली मिलान से रिश्तों का तालमेल जानें",
+  "proFreeBirthChartRectification": "मुफ़्त जन्म समय सुधार से अपनी कुंडली और सटीक बनाएँ",
+  "lifetimeAskPriestDaily": "हर दिन ज्योतिषी से 10 बार पूछें",
+  "lifetimeExploreProfiles": "8 तक प्रोफ़ाइल देखें",
+  "lifetimePayOnceForever": "एक बार भुगतान करें। हमेशा खोजते रहें।",
+  "lifetimeDiscoverSynastry": "कुंडली मिलान से गहरे जुड़ाव जानें",
+  "lifetimeFreeBirthChartRectification": "मुफ़्त जन्म समय सुधार से अपनी कुंडली और सटीक बनाएँ",
+  "planTypeMonthly": "मासिक",
+  "planTypeAnnual": "सालाना",
+  "billedMonthly": "हर महीने बिल",
+  "billedAnnual": "हर साल बिल",
+  "proAstrologer": "प्रो ज्योतिषी",
+  "startWithProTrial": "Pro से शुरू करें ({days} दिन का ट्रायल)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "कोई बाध्यता नहीं। सेटिंग्स में कभी भी ट्रायल रद्द करें।",
+  "continueWithFree": "मुफ़्त में जारी रखें",
+  "paywallTitle": "अपनी ज्योतिषीय यात्रा को और गहरा बनाएँ",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "असीमित ऐक्सेस",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "बिना सीमा हर सुविधा इस्तेमाल करें।",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "कोई विज्ञापन नहीं",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "बिना रुकावट के अनुभव का आनंद लें।",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "प्राथमिकता पर सहायता",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "ज़रूरत पड़ने पर जल्दी मदद पाएँ।",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "पहले ऐक्सेस पाएँ",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "नई सुविधाएँ सबसे पहले आज़माएँ।",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "सदस्यता लें",
+  "paywallAnnualSavings": "{amount} बचाएँ",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "बहाल करें",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "सब तैयार है!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "खरीदारी नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "बहाल करने के लिए कोई खरीदारी नहीं है।",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "इंटरनेट कनेक्शन नहीं है।",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "अनुरोध का समय खत्म हो गया। कृपया फिर कोशिश करें।",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "हमारी ओर से कुछ गड़बड़ हुई।",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "कृपया फिर साइन इन करें।",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "आपको यह करने की अनुमति नहीं है।",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "आप जो खोज रहे थे वह नहीं मिला।",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "कृपया चिह्नित फ़ील्ड जाँचें।",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "बहुत ज़्यादा अनुरोध हैं। कुछ देर बाद फिर कोशिश करें।",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "कुछ गड़बड़ हुई।",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "देने की अपनी यात्रा शुरू करें",
+  "apiErrorConflict": "यह कार्रवाई मौजूदा स्थिति से मेल नहीं खाती। कृपया रीफ़्रेश करके फिर कोशिश करें।",
+  "apiErrorLocked": "यह कार्रवाई कुछ समय के लिए बंद है। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorAuthSessionRevoked": "आपका सत्र समाप्त हो गया है। कृपया फिर साइन इन करें।",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "यह खाता मिटाया जा रहा है। कृपया बाद में फिर कोशिश करें।",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "साइन इन का यह तरीका पहले से दूसरे खाते से जुड़ा है।",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "यह सत्र अब मान्य नहीं है। कृपया फिर कोशिश करें।",
+  "apiErrorAuthIdentityConflict": "साइन इन का यह तरीका पहले से दूसरे खाते से जुड़ा है।",
+  "apiErrorAuthAccessRestricted": "आपके खाते को अभी इस सुविधा का ऐक्सेस नहीं है।",
+  "apiErrorAuthJournalLocked": "बहुत बार गलत कोशिश के कारण आपकी डायरी कुछ समय के लिए लॉक है। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorAuthInvalidSocialCredential": "आपका सोशल साइन इन सत्यापित नहीं हो सका। कृपया फिर साइन इन करें।",
+  "apiErrorAuthSessionExpired": "आपके सत्र की समय सीमा समाप्त हो गई है। कृपया फिर साइन इन करें।",
+  "apiErrorAuthSessionUnavailable": "आपका सत्र अब उपलब्ध नहीं है। कृपया फिर साइन इन करें।",
+  "apiErrorAuthProviderAlreadyLinked": "यह सोशल खाता पहले से दूसरे खाते से जुड़ा है।",
+  "apiErrorAuthLastSignInMethod": "आप साइन इन का अपना एकमात्र तरीका हटा नहीं सकते। पहले कोई दूसरा तरीका जोड़ें।",
+  "apiErrorNoPurchases": "बहाल करने के लिए आपकी कोई खरीदारी नहीं है।",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "भुगतान का यह तरीका समर्थित नहीं है।",
+  "apiErrorPaymentInvalidReceipt": "यह खरीदारी सत्यापित नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "apiErrorPaymentExpiredReceipt": "यह खरीदारी अब सक्रिय नहीं है।",
+  "apiErrorPaymentProductMismatch": "खरीदा गया उत्पाद चुनी गई योजना से मेल नहीं खाता।",
+  "apiErrorPaymentPlanNotFound": "इस खरीदारी की सदस्यता योजना नहीं मिली।",
+  "apiErrorPaymentVerificationLimit": "खरीदारी सत्यापित करने की बहुत ज़्यादा कोशिशें हुई हैं। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorPaymentGatewayUnavailable": "भुगतान सेवा कुछ समय के लिए उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorPaymentInvalid": "भुगतान की जानकारी की पुष्टि नहीं हो सकी।",
+  "apiErrorPaymentPending": "आपकी खरीदारी पर अभी काम चल रहा है। कुछ देर बाद फिर कोशिश करें।",
+  "apiErrorPaymentEntitlementFailed": "आपकी खरीदारी सक्रिय नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "यह सदस्यता पहले से दूसरे खाते से जुड़ी है।",
+  "apiErrorAffirmationLimit": "आप आज का सकारात्मक वाक्य दोबारा बनाने की सीमा तक पहुँच गए हैं।",
+  "apiErrorPremiumRequired": "इस सुविधा के लिए Premium सदस्यता चाहिए।",
+  "apiErrorQuotaExceeded": "आप मौजूदा इस्तेमाल की सीमा तक पहुँच गए हैं। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorStoryQuotaExceeded": "आप अपनी कहानियों की सीमा तक पहुँच गए हैं।",
+  "apiErrorResourceNotFound": "यह आइटम नहीं मिला या अब उपलब्ध नहीं है।",
+  "apiErrorInvalidResourceState": "आइटम की मौजूदा स्थिति में यह कार्रवाई उपलब्ध नहीं है।",
+  "apiErrorTooManyGoals": "आप 3 तक लक्ष्य चुन सकते हैं।",
+  "apiErrorGoalTooLong": "यह लक्ष्य बहुत लंबा है। कृपया इसे छोटा करें।",
+  "apiErrorContentTooShort": "कृपया कम से कम 50 अक्षर लिखें।",
+  "apiErrorStorage": "यह फ़ाइल अपलोड या ऐक्सेस नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "apiErrorAiUnavailable": "व्याख्या सेवा कुछ समय के लिए उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+  "apiErrorJobDispatch": "यह अनुरोध शुरू नहीं हो सका। कृपया फिर कोशिश करें।",
+  "journalPinSetupTitle": "नया PIN बनाएँ",
+  "journalPinSetupDescription": "अपनी डायरी निजी रखने के लिए 6 अंकों का PIN चुनें।",
+  "journalPinConfirmTitle": "अपने PIN की पुष्टि करें",
+  "journalPinConfirmDescription": "सुनिश्चित करने के लिए अपना PIN फिर लिखें।",
+  "journalPinRequiredHint": "हर बार डायरी खोलने पर आपका PIN ज़रूरी है।",
+  "journalPinMismatchError": "PIN मेल नहीं खाते। कृपया फिर कोशिश करें।",
+  "journalPinSetupFailedError": "आपका PIN सेट नहीं हो सका। कृपया फिर कोशिश करें।",
+  "journalPinDeleteSemantics": "अंक मिटाएँ",
+  "journalEnterPinTitle": "अपना PIN लिखें",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "डायरी खोलने के लिए अपना PIN लिखें",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "डायरी की सुरक्षा",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "आपकी डायरी सुरक्षित है",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "आपका PIN बन गया है। आपके निजी विचार अब सुरक्षित हैं।",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "डायरी देखें",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "ऐक्सेस रोका गया",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "डायरी लॉक है",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "बहुत बार गलत कोशिश हुई। कृपया इंतज़ार करें:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "सुरक्षा के लिए डायरी का ऐक्सेस कुछ समय के लिए लॉक है।",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "होम पर लौटें",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "PIN भूल गए?",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "डायरी का PIN रीसेट करें",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "अपना PIN रीसेट करें",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "नया PIN बनाने के लिए फिर साइन इन करें। आपका मौजूदा PIN बदल दिया जाएगा।",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "आपकी गोपनीयता के लिए, पुराना PIN बदले जाने के बाद वापस नहीं पाया जा सकता।",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "गलत PIN। कृपया फिर कोशिश करें।",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "यह साइन इन दूसरे खाते का है। जिस खाते की डायरी खोलना चाहते हैं, उससे साइन इन करें।",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, =1{1 कोशिश बाकी} other{{count} कोशिशें बाकी}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "ज्योतिषी को अपनी डायरी पढ़ने दें",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "आपकी लिखी बातों के अनुसार व्याख्याएँ मिलती हैं।",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "क्या ज्योतिषी को अपनी डायरी पढ़ने दें?",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "निजी व्याख्याएँ देने के लिए ज्योतिषी को अपनी डायरी पढ़ने की अनुमति दें? आप इसे कभी भी बंद कर सकते हैं।",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "अनुमति दें",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "अभी नहीं",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "डायरी का PIN बदलें",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "अपना मौजूदा PIN लिखें",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "नया PIN चुनने से पहले अपनी पहचान की पुष्टि करें।",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "डायरी का PIN अपडेट हुआ",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "आपकी डायरी अब नए PIN से सुरक्षित है।",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "हो गया",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "ये PIN मेल नहीं खाते। नया PIN फिर लिखें।",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "आपका मौजूदा PIN गलत है।",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "आपकी डायरी का PIN बदल गया है।",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "अपना PIN भूल गए?",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "उस साइन इन की पुष्टि में बहुत समय लगा। PIN रीसेट करने के लिए फिर साइन इन करें।",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "आपकी डायरी आपका इंतज़ार कर रही है।",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "अपने विचार, भावनाएँ, सपने या मन की बातें लिखें। हर प्रविष्टि आपकी निजी यात्रा का हिस्सा बनती है।",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "अपनी डायरी में पहली बार लिखें",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "इस दिन कोई प्रविष्टि नहीं है।",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "इस सुविधा का इस्तेमाल करने के लिए कृपया अपना PIN लिखें।",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "PIN लिखें",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "आपकी डायरी लोड नहीं हो सकी।",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "फिर कोशिश करें",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "रवि",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "सोम",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "मंगल",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "बुध",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "गुरु",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "शुक्र",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "शनि",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "इस दिन की कोई प्रविष्टि नहीं है।",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "डायरी लिखें",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "डायरी में बदलाव करें",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "सहेजें",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "शीर्षक",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "अपने मन की बात लिखें...",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "डायरी देखें",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "डायरी में बदलाव करें",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "प्रविष्टि मिटाएँ?",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "यह प्रविष्टि आपकी डायरी से हमेशा के लिए मिट जाएगी। इसे वापस नहीं लाया जा सकेगा।",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "रद्द करें",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "मिटाएँ",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "डायरी सहेज ली गई",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "आप जब चाहें अपनी लिखी बातों को फिर पढ़ सकते हैं।",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "डायरी देखें",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "सूची पर लौटें",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "डायरी की यह प्रविष्टि छोड़ दें?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "यह प्रविष्टि छोड़ने पर आपके बिना सहेजे बदलाव खो जाएँगे।",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "लिखते रहें",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "प्रविष्टि छोड़ दें",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "आपकी डायरी सहेज ली गई है।",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "डायरी का मुख्य भाग खाली नहीं हो सकता।",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "डायरी का शीर्षक खाली नहीं हो सकता।",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "डायरी मिटाएँ",
+  "conversationAskTitle": "ज्योतिषी से पूछें",
+  "conversationAskDescription": "मन में उठ रहे सवाल साझा करें। ज्योतिषी आपकी कुंडली देखकर समझ और मार्गदर्शन देंगे।",
+  "conversationAskPlaceholder": "अपना सवाल पूछें...",
+  "conversationAskQuotaExhausted": "आज के आपके सभी सवाल इस्तेमाल हो गए हैं। कृपया कल फिर आएँ।",
+  "conversationAskQuotaFreeExhausted": "आज ज्योतिषी से पूछने के आपके सभी सवाल इस्तेमाल हो गए हैं",
+  "conversationAskQuotaUpgrade": "ज्योतिषी से बात करने और अपने लिए खास मार्गदर्शन पाने के लिए Astara Pro लें।",
+  "conversationAskQuota": "आज {remaining}/{total} सवाल बाकी",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "समझ नहीं आ रहा क्या पूछें?",
+  "conversationAskSendSemantics": "सवाल भेजें",
+  "conversationAskHistoryUnreadSemantics": "इतिहास, अपठित जवाब",
+  "conversationHistoryTitle": "इतिहास",
+  "conversationQuestionsTitle": "सवाल",
+  "askLetterListTitle": "आपके पत्र",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "वैदिक मार्गदर्शन का इनबॉक्स",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "आज",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "कल",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "आपके पत्र यहाँ दिखाई देंगे।",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "ज्योतिषी से पूछें",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "आपका मेलबॉक्स अभी खाली है।",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "ज्योतिषी का जवाब पाने के लिए अपना पहला सवाल भेजें।",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "पूछना शुरू करें",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "सामान्य",
+  "conversationSuggestionTopicSelf": "खुद के बारे में",
+  "conversationSuggestionTopicLove": "प्रेम",
+  "conversationSuggestionTopicSocial": "सामाजिक",
+  "conversationSuggestionTopicWork": "काम",
+  "conversationSuggestionGeneralUnexpectedTurns": "इस हफ़्ते कौन-से अनपेक्षित मोड़ आ सकते हैं और मैं उनके लिए कैसे तैयार रहूँ?",
+  "conversationSuggestionGeneralImportantDay": "आज मुझे एक ज़रूरी काम करना है। कौन-सी ऊर्जा मेरा साथ दे रही है?",
+  "conversationSuggestionGeneralPlanWeek": "अपने सबसे अच्छे दिनों का पूरा लाभ लेने के लिए मैं हफ़्ते की योजना कैसे बनाऊँ?",
+  "conversationSuggestionGeneralTomorrowFocus": "कल का दिन अच्छा बनाने के लिए मुझे किस एक बात पर ध्यान देना चाहिए?",
+  "conversationSuggestionGeneralWeeklyTheme": "इस हफ़्ते मेरे जीवन में कौन-सा विषय प्रमुख है और मेरा ध्यान कहाँ होना चाहिए?",
+  "conversationSuggestionGeneralTurningPoints": "इस साल के बचे समय में मेरे जीवन के अहम मोड़ कहाँ हैं?",
+  "conversationSuggestionGeneralMajorChoice": "मैं जीवन के एक बड़े फ़ैसले पर सोच रहा/रही हूँ। इसके लिए मेरा मन सबसे साफ़ कब रहेगा?",
+  "conversationSuggestionGeneralGetaway": "मेरा कहीं घूमने जाने का मन है। साल का कौन-सा समय यात्रा के लिए सबसे अच्छा है?",
+  "conversationSuggestionGeneralNewCity": "मैं नए शहर में नई शुरुआत की सोच रहा/रही हूँ। क्या यह सही समय है?",
+  "conversationSuggestionGeneralOwnHome": "अपने घर में बसने से पहले मुझे किन बातों पर गौर करना चाहिए?",
+  "conversationSuggestionGeneralBigPurchase": "मैं एक बड़ी खरीदारी की सोच रहा/रही हूँ। अभी आगे बढ़ूँ या कुछ इंतज़ार करूँ?",
+  "conversationSuggestionGeneralRefreshLook": "मैं अपने रूप-रंग में कुछ नया करना चाहता/चाहती हूँ। क्या बदलाव के लिए यह सही समय है?",
+  "conversationSuggestionGeneralGrowthChapter": "मेरे जीवन के किस दौर में सबसे ज़्यादा विकास और अच्छे परिणाम की संभावना है?",
+  "conversationSuggestionGeneralRepeatingPattern": "मैं बार-बार उसी स्थिति में पड़ जाता/जाती हूँ। मुझे किस ढर्रे से बाहर निकलना चाहिए?",
+  "conversationSuggestionGeneralRoughPatch": "मेरा समय मुश्किल चल रहा है। हालात बेहतर करने में क्या मदद करेगा?",
+  "conversationSuggestionGeneralAnchor": "अभी मेरे जीवन में बहुत कुछ बदल रहा है। मुझे स्थिरता किससे मिल सकती है?",
+  "conversationSuggestionGeneralGoodSeason": "मेरे लिए सब अच्छा चल रहा है। मैं इस अच्छे दौर को कैसे सँभालूँ?",
+  "conversationSuggestionGeneralDream": "कल रात का एक सपना अब भी मेरे मन में है। उसमें क्या संदेश हो सकता है?",
+  "conversationSuggestionGeneralRituals": "इस हफ़्ते कौन-से छोटे अनुष्ठान या शुभ प्रतीक मेरी ऊर्जा बढ़ा सकते हैं?",
+  "conversationSuggestionGeneralYearLesson": "यह साल मुझे क्या सीखने को कह रहा है?",
+  "conversationSuggestionSelfTrueSelf": "रोज़ निभाई जाने वाली भूमिकाओं से परे, मैं असल में कौन हूँ?",
+  "conversationSuggestionSelfNaturalGifts": "अपनी किन सहज खूबियों का मैं पूरा इस्तेमाल नहीं कर रहा/रही और कौन-सी आदतें मुझे रोकती हैं?",
+  "conversationSuggestionSelfSelfTrust": "खुद पर अधिक भरोसा करने और अपनी पहचान पर टिके रहने में क्या मदद करेगा?",
+  "conversationSuggestionSelfSelfAcceptance": "खुद की कुछ बातें मुझे पसंद नहीं आतीं। मैं उन्हें कैसे स्वीकार करूँ?",
+  "conversationSuggestionSelfNextGrowth": "मेरे जीवन का कौन-सा क्षेत्र अब अगले विकास के लिए तैयार है?",
+  "conversationSuggestionSelfJoy": "मुझे सच में खुशी किससे मिलती है और मैं उसके लिए अधिक जगह कैसे बनाऊँ?",
+  "conversationSuggestionSelfOverthinking": "मैं अपने फ़ैसलों पर ज़रूरत से ज़्यादा सोचता/सोचती हूँ। आसानी से फ़ैसला कैसे करूँ?",
+  "conversationSuggestionSelfIntuition": "मैं अपने अंतर्ज्ञान और डर में फ़र्क कैसे समझूँ?",
+  "conversationSuggestionSelfQuietPractice": "किस तरह का शांत अभ्यास मेरे मन को सबसे अधिक सुकून देगा?",
+  "conversationSuggestionSelfCenteredTime": "दिन में किस समय मैं स्वाभाविक रूप से सबसे संतुलित महसूस करता/करती हूँ?",
+  "conversationSuggestionSelfSteadyMood": "मेरा मूड ऊपर-नीचे होता रहता है। रोज़ स्थिर रहने में क्या मदद करेगा?",
+  "conversationSuggestionSelfMotivation": "काम करने की मेरी ऊर्जा कम हो गई है। मेरी प्रेरणा फिर कैसे जाग सकती है?",
+  "conversationSuggestionSelfLighterLoad": "सभी ज़िम्मेदारियों से मैं दबा हुआ महसूस करता/करती हूँ। यह बोझ कैसे हल्का करूँ?",
+  "conversationSuggestionSelfDirection": "हाल में मेरी दिशा खो गई है। कौन-सा छोटा कदम उसे फिर पाने में मदद कर सकता है?",
+  "conversationSuggestionSelfUnwind": "तनाव भरे दिन के बाद आराम करने का मेरे लिए सबसे स्वस्थ तरीका क्या है?",
+  "conversationSuggestionSelfDailyRoutine": "कौन-सी दिनचर्या मुझे अपना सबसे अच्छा महसूस करने में मदद करेगी?",
+  "conversationSuggestionSelfMoneyRelationship": "गहराई से देखें तो पैसे के साथ मेरा रिश्ता असल में कैसा है?",
+  "conversationSuggestionSelfEmotionalNeeds": "मेरी जन्म कुंडली मेरी भावनात्मक ज़रूरतों के बारे में क्या कहती है?",
+  "conversationSuggestionSelfSelfKindness": "गलती होने पर मैं खुद के प्रति अधिक नरम कैसे रहूँ?",
+  "conversationSuggestionSelfSelfCare": "अपना ख़याल रखने की कौन-सी आदतें मेरी कुंडली से सबसे अधिक मेल खाती हैं?",
+  "conversationSuggestionLoveDeepLove": "मेरे जीवन का कौन-सा दौर गहरा प्यार पाने के लिए सबसे अनुकूल है?",
+  "conversationSuggestionLoveComingLove": "क्या आने वाले महीनों में प्यार मेरे जीवन में आने वाला है?",
+  "conversationSuggestionLoveYearAhead": "अगले बारह महीनों में मेरे प्रेम जीवन में क्या हो सकता है?",
+  "conversationSuggestionLoveRightPerson": "सही व्यक्ति मिलने में मुझे क्या रोक रहा हो सकता है?",
+  "conversationSuggestionLoveUnnoticedFeelings": "क्या मेरे आस-पास किसी के मन में मेरे लिए ऐसी भावनाएँ हैं जिन पर मैंने ध्यान नहीं दिया?",
+  "conversationSuggestionLoveNewConnection": "हाल ही में मैं किसी से मिला/मिली हूँ जिसने मेरा ध्यान खींचा। क्या इस जुड़ाव को आगे जानना चाहिए?",
+  "conversationSuggestionLoveFuturePartner": "क्या मेरा भावी साथी पहले से मेरे परिचितों में हो सकता है?",
+  "conversationSuggestionLoveOpenUp": "मैं किसी के लिए अपनी भावनाएँ छिपा रहा/रही हूँ। अपनी बात कैसे कहूँ?",
+  "conversationSuggestionLoveDate": "किस तरह की डेट पर मैं असली जुड़ाव बना सकूँगा/सकूँगी?",
+  "conversationSuggestionLovePartnerQualities": "जीवनसाथी में मुझे कौन-सी खूबियाँ देखनी चाहिए?",
+  "conversationSuggestionLoveCompatibility": "मैं और मेरा साथी कहाँ सहजता से मेल खाते हैं और कहाँ टकराते हैं?",
+  "conversationSuggestionLoveGrowCloser": "हम और करीब आकर साथ मिलकर गहरा रिश्ता कैसे बना सकते हैं?",
+  "conversationSuggestionLoveHarmfulHabits": "कौन-सी आदतें चुपचाप मेरे रिश्ते को नुकसान पहुँचा सकती हैं?",
+  "conversationSuggestionLoveSharedFuture": "क्या मैं और मेरा साथी वैसा ही भविष्य चाहते हैं जैसा हम दोनों की इच्छा है?",
+  "conversationSuggestionLoveReconnect": "हाल में हमारे बीच कुछ बदला हुआ लगता है। मैं अपने साथी से फिर कैसे जुड़ूँ?",
+  "conversationSuggestionLovePushPull": "हमारी नज़दीकी कभी बढ़ती है, कभी घटती है। इस खिंचाव के पीछे क्या है?",
+  "conversationSuggestionLoveSharedHome": "क्या हम साथ एक घर में रहने के लिए तैयार हैं?",
+  "conversationSuggestionLoveMarriage": "शादी मेरी जीवन यात्रा का हिस्सा कब बन सकती है?",
+  "conversationSuggestionLovePastRelationship": "मेरा पिछला रिश्ता मुझे प्यार में मेरी ज़रूरतों के बारे में क्या सिखा सकता है?",
+  "conversationSuggestionLoveBreakupHealing": "रिश्ता टूटने का दर्द अब भी है। उससे उबरने में क्या मदद करेगा?",
+  "conversationSuggestionSocialSupportiveRelationships": "मेरे जीवन में कौन-से रिश्ते मुझे हौसला देते हैं और कौन-से मुझे थका देते हैं?",
+  "conversationSuggestionSocialExpectations": "मुझे अक्सर दूसरों से निराशा होती है। क्या मेरी उम्मीदें व्यावहारिक हैं?",
+  "conversationSuggestionSocialFirstImpression": "पहली मुलाकात में लोग मुझे कैसे देखते हैं?",
+  "conversationSuggestionSocialGathering": "मुझे एक मिलन समारोह का निमंत्रण मिला है। क्या वहाँ जाना अच्छा रहेगा?",
+  "conversationSuggestionSocialFriendMoney": "दोस्ती को चोट पहुँचाए बिना दोस्तों के साथ पैसे के मामले कैसे सँभालूँ?",
+  "conversationSuggestionSocialAskSupport": "मुझे सहारे की ज़रूरत है, लेकिन माँगना मुश्किल लगता है। बात कैसे शुरू करूँ?",
+  "conversationSuggestionSocialFamilyExpectations": "परिवार ने मेरे लिए जो सोचा है वह मेरी पहचान से मेल नहीं खाता। मैं उन्हें अपनी राह कैसे बताऊँ?",
+  "conversationSuggestionSocialNewFriends": "मैं नए दोस्त और आसानी से कैसे बना सकता/सकती हूँ?",
+  "conversationSuggestionSocialCompatibleFriends": "किस तरह के लोगों से दोस्ती में मेरा सबसे अच्छा तालमेल बैठता है?",
+  "conversationSuggestionSocialBetterFriend": "जिनकी मुझे परवाह है, उनके लिए मैं बेहतर दोस्त कैसे बनूँ?",
+  "conversationSuggestionSocialMakeAmends": "एक करीबी दोस्त से मेरी अनबन हो गई है। हम बातें कैसे सुधारें?",
+  "conversationSuggestionSocialFamilyRelationship": "मैं अपने परिवार के साथ रिश्ता कैसे बेहतर करूँ?",
+  "conversationSuggestionSocialRelatives": "रिश्तेदारों या ससुराल वालों के साथ तनाव कैसे सँभालूँ?",
+  "conversationSuggestionSocialBoundaries": "अपनों को चोट पहुँचाए बिना मैं अपनी सीमाएँ कैसे तय करूँ?",
+  "conversationSuggestionSocialLoneliness": "लोगों के बीच रहते हुए भी मुझे कभी-कभी अकेलापन क्यों लगता है?",
+  "conversationSuggestionSocialExpression": "मैं अपने विचार और भावनाएँ दूसरों के सामने अधिक साफ़ कैसे रखूँ?",
+  "conversationSuggestionSocialGentleRejection": "कोई मुझमें दिलचस्पी दिखा रहा है, लेकिन मेरी वैसी भावनाएँ नहीं हैं। मैं नरमी से मना कैसे करूँ?",
+  "conversationSuggestionSocialCommunity": "क्या किसी नए समुदाय, क्लब या समूह से जुड़ने का यह अच्छा समय है?",
+  "conversationSuggestionSocialReunion": "परिवार के मिलन या पुराने दोस्तों से मिलने की योजना बनाने का अच्छा समय कब है?",
+  "conversationSuggestionSocialGiveBack": "मैं अपने आस-पास के लोगों और समुदाय के लिए क्या योगदान दे सकता/सकती हूँ?",
+  "conversationSuggestionWorkCareerGrowth": "इस साल करियर में आगे बढ़ने के लिए मैं क्या कर सकता/सकती हूँ?",
+  "conversationSuggestionWorkRaise": "क्या वेतन बढ़ाने की बात करने का यह अच्छा समय है?",
+  "conversationSuggestionWorkMeaningfulWork": "मौजूदा काम में अब उत्साह नहीं मिलता। किस तरह का काम मुझे सार्थक लगेगा?",
+  "conversationSuggestionWorkStayOrLeave": "मैं नौकरी में रहने और छोड़ने के बीच उलझा/उलझी हूँ। किन बातों पर गौर करूँ?",
+  "conversationSuggestionWorkJobSearch": "मेरी अगली नौकरी की तलाश आसानी से कैसे पूरी हो सकती है?",
+  "conversationSuggestionWorkBossRelationship": "मैं अपने बॉस के साथ कामकाजी रिश्ता कैसे बेहतर बनाऊँ?",
+  "conversationSuggestionWorkBiggerRole": "मुझे बड़ी भूमिका मिली है, लेकिन टीम की प्रतिक्रिया की चिंता है। इसे कैसे सँभालूँ?",
+  "conversationSuggestionWorkLeadership": "मैं स्वाभाविक रूप से कैसा नेतृत्व करता/करती हूँ और अपनी टीम की खूबियाँ कैसे उभारूँ?",
+  "conversationSuggestionWorkHeardIdeas": "काम पर मैं अपने विचारों को कैसे सुना सकूँ?",
+  "conversationSuggestionWorkCareerDirection": "इस साल मेरे करियर की कुल दिशा क्या है?",
+  "conversationSuggestionWorkNaturalTalents": "किस तरह का काम मेरी सहज खूबियों से मेल खाता है?",
+  "conversationSuggestionWorkOwnBoss": "क्या मुझमें अपना खुद का काम चलाने की क्षमता है?",
+  "conversationSuggestionWorkBusinessLaunch": "मेरे पास व्यवसाय का एक विचार है। क्या उसे शुरू करने का यह सही समय है?",
+  "conversationSuggestionWorkBusinessPartner": "किसी परिचित के साथ व्यवसाय शुरू करने से पहले किन बातों पर सोचूँ?",
+  "conversationSuggestionWorkBusinessRecovery": "मेरा व्यवसाय अभी धीमा चल रहा है। उसे फिर आगे बढ़ाने में क्या मदद कर सकता है?",
+  "conversationSuggestionWorkBackToSchool": "क्या फिर पढ़ाई शुरू करने से मेरे करियर को वह बढ़ावा मिलेगा जिसकी मुझे तलाश है?",
+  "conversationSuggestionWorkStudyStyle": "मैं अपने दिमाग के काम करने के तरीके के अनुसार कैसे पढ़ाई करूँ?",
+  "conversationSuggestionWorkExam": "एक बड़ी परीक्षा आने वाली है। मैं शांत रहकर अपना सबसे अच्छा कैसे करूँ?",
+  "conversationSuggestionWorkFinancialSecurity": "पैसों को लेकर अधिक सुरक्षित महसूस करने के लिए कौन-से कदम मदद करेंगे?",
+  "conversationSuggestionWorkGrowSavings": "मैंने कुछ पैसे बचाए हैं। उन्हें बढ़ाने के बारे में कैसे सोचूँ?",
+  "conversationComposeDescription": "अपने मन की बात साझा करें। ज्योतिषी आपकी कुंडली के आधार पर संदर्भ और मार्गदर्शन देंगे।",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "अपना सवाल लिखें...",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "ज्योतिषी से पूछ रहे हैं",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "उद्धरण हटाएँ",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "उद्धृत: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "बातचीत लोड नहीं हो सकी।",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "फिर कोशिश करें",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "आपकी मौजूदा लोकेशन पता नहीं चल सकी। लोकेशन की अनुमति चालू करके फिर कोशिश करें।",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "आप",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "ज्योतिषी",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "ज्योतिषी पढ़ रहे हैं",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "संदर्भ और मार्गदर्शन के लिए आपकी कुंडली देख रहे हैं",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "आपकी साझा की गई बातों को ध्यान से देख रहे हैं",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "आपके लिए अहम बातों को समझ रहे हैं",
+  "conversationWaitingConnectingInformation": "आपकी दी गई जानकारी को जोड़ रहे हैं",
+  "conversationWaitingConsideringPerspectives": "आपके सवाल पर अलग-अलग नज़रियों से सोच रहे हैं",
+  "conversationWaitingGatheringHighlights": "मुख्य बातों को एक साथ ला रहे हैं",
+  "conversationWaitingPreparingAnswer": "आपके लिए जवाब तैयार कर रहे हैं",
+  "conversationWaitingReadingChart": "आपकी जन्म कुंडली पढ़ रहे हैं",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "आपकी कुंडली के संदर्भ में आपका सवाल देख रहे हैं",
+  "conversationWaitingConnectingChartElements": "आपकी जन्म कुंडली के तत्वों को जोड़ रहे हैं",
+  "conversationWaitingFindingChartConnections": "आपकी कुंडली में संबंधित जुड़ाव खोज रहे हैं",
+  "conversationWaitingExploringChartThemes": "आपकी जन्म कुंडली के प्रमुख पहलुओं को समझ रहे हैं",
+  "conversationWaitingChartAndInterest": "आपकी कुंडली को आपके लिए अहम बातों से जोड़ रहे हैं",
+  "conversationWaitingChartPerspectives": "आपकी जन्म कुंडली में और नज़रिए खोज रहे हैं",
+  "conversationWaitingChartConsiderations": "आपकी कुंडली में गौर करने लायक बातें खोज रहे हैं",
+  "conversationWaitingDistillingUseful": "आपके काम आ सकने वाली बातें निकाल रहे हैं",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "नज़रियों को आपकी स्थिति से जोड़ रहे हैं",
+  "conversationWaitingClearExplanation": "समझाने का साफ़ और आसान तरीका खोज रहे हैं",
+  "conversationWaitingSummarizingGuidance": "आपके लिए नज़रिए और सुझाव एक साथ ला रहे हैं",
+  "conversationWaitingConsideringSuggestions": "आपकी साझा की गई बातों के अनुसार सुझाव सोच रहे हैं",
+  "conversationWaitingOrganizingAnswer": "आपके जवाब की मुख्य बातें व्यवस्थित कर रहे हैं",
+  "conversationDetailIncomplete": "अधूरा जवाब",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "जवाब तैयार नहीं हो सका।",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "फिर पूछें",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "फिर कनेक्ट करने की कोशिश हो रही है...",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "आप सहेजे हुए संदेश देख रहे हैं। नया जवाब लोड करने के लिए फिर कनेक्ट करें।",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "पुराने संदेश लोड हो रहे हैं",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "फिर कोशिश करें",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "सबसे नए पर जाएँ",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "यह बातचीत लोड नहीं हो सकी।",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "फिर कोशिश करें",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "ज्योतिष पद्धति",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "सूचनाएँ",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "जाँच रहे हैं…",
+  "settingsNotificationsStatusEnabled": "चालू",
+  "settingsNotificationsStatusProvisional": "अस्थायी अनुमति",
+  "settingsNotificationsStatusNotDetermined": "सेट नहीं है",
+  "settingsNotificationsStatusDisabled": "बंद",
+  "settingsNotificationsStatusUnavailable": "उपलब्ध नहीं",
+  "westernDescription": "पाश्चात्य नज़रिए से आधुनिक बनाया गया निरयण ज्योतिष। व्यक्तिगत स्वभाव, भावनात्मक गहराई, रिश्तों और ग्रहों के आपसी प्रभावों पर केंद्रित",
+  "westernSystemName": "निरयण ज्योतिष",
+  "vedicDescription": "वैदिक ज्योतिष नक्षत्रों, दशाओं, जीवन चक्रों और अहम पहलुओं के समय पर केंद्रित है",
+  "settingsReadingVoiceTitle": "व्याख्या का अंदाज़",
+  "settingsReadingVoicePoeticStoryteller": "काव्यात्मक कहानीकार",
+  "onboardingReadingVoiceArchetypeDescription": "अपनी ज्योतिषीय व्याख्या के लिए मार्गदर्शक शैली चुनें",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "व्याख्या की गहराई",
+  "settingsReadingDepthBalanced": "संतुलित",
+  "onboardingLifeMapDetailLevelDescription": "अपने जीवन मानचित्र में आध्यात्मिक विवरण का स्तर तय करें",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "डायरी का सुरक्षा PIN",
+  "settingsJournalSecurityPinCreate": "PIN बनाएँ",
+  "settingsJournalSecurityPinChange": "PIN बदलें",
+  "settingsSubscriptionWalletSectionTitle": "सदस्यता और वॉलेट",
+  "settingsCurrentSubscriptionTitle": "मौजूदा सदस्यता",
+  "settingsCurrentSubscriptionFreeActive": "मुफ़्त (सक्रिय)",
+  "settingsCurrentSubscriptionProActive": "PRO (सक्रिय)",
+  "settingsRestorePurchasesTitle": "खरीदारी बहाल करें",
+  "settingsLegalsSectionTitle": "कानूनी",
+  "settingsTermsAndConditionsTitle": "नियम और शर्तें",
+  "settingsPrivacyPolicyTitle": "गोपनीयता नीति",
+  "settingsLogoutTitle": "लॉग आउट करें",
+  "settingsDeleteAccountTitle": "खाता मिटाएँ",
+  "settingsLanguageTitle": "भाषा",
+  "settingsLanguageOptionEnglish": "अंग्रेज़ी",
+  "settingsLanguageOptionVietnamese": "वियतनामी",
+  "somethingWentWrong": "कुछ गड़बड़ हुई, कृपया फिर कोशिश करें।",
+  "updateSuccess": "अपडेट हो गया।",
+  "logoutConfirmTitle": "अभी के लिए जाना चाहते हैं?",
+  "logoutConfirmDescription": "आप कभी भी फिर साइन इन कर सकते हैं। आपकी डायरी, व्याख्याएँ और यात्रा सुरक्षित रहेंगी।",
+  "logoutConfirmStay": "यहीं रहें",
+  "deleteAccountConfirmTitle": "अपना खाता मिटाएँ?",
+  "deleteAccountConfirmDescription": "आपका खाता अभी निष्क्रिय हो जाएगा और 30 दिन बाद हमेशा के लिए मिट जाएगा। उससे पहले साइन इन करके दोबारा सक्रिय करने की पुष्टि करें तो मिटाना रद्द हो जाएगा। 30 दिन बाद आप खो देंगे:",
+  "deleteAccountJournalData": "डायरी की सभी निजी प्रविष्टियाँ और नोट्स",
+  "deleteAccountAskHistory": "ज्योतिषीय सवालों का पूरा इतिहास",
+  "deleteAccountSubscriptionData": "सदस्यता का डेटा",
+  "deleteAccountPermanently": "30 दिन में खाता मिटाएँ",
+  "reactivateAccountTitle": "अपना खाता फिर सक्रिय करें?",
+  "reactivateAccountDescription": "आपका खाता मिटाने के लिए निर्धारित है। जारी रखने पर खाता फिर सक्रिय होगा, मिटाने का अनुरोध रद्द होगा और 30 दिन की उलटी गिनती रुक जाएगी। आपकी डायरी और व्याख्याएँ उपलब्ध रहेंगी।",
+  "reactivateAccountConfirm": "फिर सक्रिय करके साइन इन करें",
+  "reactivateAccountCancel": "मिटाने का अनुरोध जारी रखें",
+  "commonCancel": "रद्द करें",
+  "deleteAccountSuccess": "आपका खाता निष्क्रिय है और 30 दिन में मिटाने के लिए निर्धारित है।",
+  "logoutSuccess": "आप लॉग आउट हो गए हैं।",
+  "conversationLocationPermissionTitle": "ज्योतिषी से पूछने के लिए लोकेशन की अनुमति दें",
+  "conversationLocationPermissionDescription": "आपकी लोकेशन से ज्योतिषी को आपकी जगह के अनुसार मार्गदर्शन देने में मदद मिलती है। आपका सवाल और उसका विवरण यहीं सहेजे हैं और लोकेशन की अनुमति देने तक भेजे नहीं जाएँगे।",
+  "conversationLocationPermissionAction": "लोकेशन की अनुमति दें",
+  "conversationLocationSettingsDescription": "Astara के लिए लोकेशन का ऐक्सेस बंद है। सेटिंग्स में इसे चालू करें, फिर आगे बढ़ने के लिए लौटें। अनुमति मिलने तक आपका सवाल और उसका विवरण यहीं रहेगा।",
+  "onboardingLocationTitle": "शुरू करने से पहले",
+  "onboardingLocationDescription": "आपकी व्याख्याओं को अधिक सटीक बनाने के लिए हम कभी-कभी लोकेशन पूछ सकते हैं। हम आपकी लोकेशन कभी किसी तीसरे पक्ष से साझा नहीं करेंगे और न ही बेचेंगे।",
+  "onboardingLocationAllow": "अनुमति दें",
+  "onboardingLocationSkip": "अभी छोड़ें",
+  "locationPermissionSettingsTitle": "लोकेशन का ऐक्सेस चालू करें",
+  "locationPermissionSettingsDescription": "Astara के लिए लोकेशन बंद है। सेटिंग्स में इसे चालू करें ताकि व्याख्याएँ आपकी जगह के अनुसार हों।",
+  "locationPermissionSettingsOpenAction": "सेटिंग्स खोलें",
+  "locationPermissionSettingsDismiss": "अभी नहीं",
+  "notificationPermissionSettingsTitle": "सूचनाएँ चालू करें",
+  "notificationPermissionSettingsDescription": "Astara की सूचनाएँ बंद हैं। नई जानकारी पाने के लिए सेटिंग्स में इन्हें चालू करें।",
+  "notificationPermissionSettingsOpenAction": "सेटिंग्स खोलें",
+  "rectificationScreenTitle": "जन्म समय सुधार",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "सही जन्म समय आपकी जन्म कुंडली और जीवन मानचित्र की सटीकता बढ़ाने में मदद करता है।",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "हमारा AI आपके जीवन की पिछली अहम घटनाओं की तुलना करके उपलब्ध जानकारी से सबसे अधिक मेल खाने वाले जन्म समय का अनुमान लगाता है।",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "आपका पहला जन्म समय सुधार पूरी तरह मुफ़्त है।",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "शुरू करें",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "चरण 1/2: शुरुआती जाँच",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "क्या आपको अपना जन्म समय पता है?",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "यह जानकारी AI को विश्लेषण की सही दिशा तय करने में मदद करती है।",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "केवल समय का दायरा पता है",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "से",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "तक",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "समय का दायरा 0 से अधिक और अधिकतम 4 घंटे होना चाहिए।",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "नोट जोड़ें",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "नोट छिपाएँ",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "उदाहरण: माँ ने बताया था कि मेरा जन्म दोपहर के खाने के आस-पास, लगभग सुबह 11 से दोपहर 1 बजे के बीच हुआ था।",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "जारी रखें",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "चरण 2/2: जानकारी",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "ज्योतिषी",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "आपकी जन्म कुंडली का विश्लेषण कर रहे हैं",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "अपना जवाब लिखें...",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "ज्योतिषी आपकी कुंडली पढ़ रहे हैं",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "इस महीने जन्म समय सुधार का आपका मौका इस्तेमाल हो गया है। अपना जन्म समय फिर सुधारने के लिए अगले महीने आएँ।",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "आप इस खाते का मुफ़्त जन्म समय सुधार इस्तेमाल कर चुके हैं। फिर सुधारने के लिए Pro लें।",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "शुरुआती नतीजा",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "लग्न: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "लागू करें",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "छोड़ें",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "चुना गया जन्म समय",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "आप अपना चुना हुआ समय 2 दिन के भीतर बदल सकते हैं। उसके बाद आपकी कुंडली लॉक हो जाएगी और उसे और सटीक करने के लिए नया जन्म समय सुधार शुरू करना होगा।",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 दिन",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "पुष्टि करके लागू करें",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "वापस जाएँ",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "🎉 जीवन मानचित्र खुल गया! मुफ़्त में दूसरा विकल्प चुनने के लिए आपके पास 2 दिन हैं।",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "बदलाव करने के लिए बचा समय",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} दिन",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "आप अभी 2 दिन की मुफ़्त बदलाव अवधि में हैं। और बदलाव करना चाहें तो नीचे दूसरा विकल्प चुनें:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "{score}% विश्वास",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "नया विकल्प लागू करें",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "या फिर से शुरू करना चाहते हैं?",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "फिर जन्म समय सुधारें",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "आपकी सदस्यता",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "अपनी योजना सँभालें और उसमें शामिल सुविधाएँ देखें",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro मासिक",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro सालाना",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "सक्रिय",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "अतिरिक्त मोहलत",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "भुगतान की फिर कोशिश",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "समाप्त",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "अगला नवीनीकरण: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "समाप्ति की तारीख: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ महीना",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ साल",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "आपका Pro ऐक्सेस पूरी तरह सक्रिय है। Astara का हिस्सा बनने के लिए धन्यवाद।",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "शामिल PRO सुविधाएँ",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "आप Pro सदस्य हैं। हर प्रीमियम सुविधा खुल गई है।",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "असीमित ज्योतिषी ऑडियो व्याख्याएँ",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "जन्म कुंडली की गहरी व्याख्याएँ",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "प्राथमिकता पर ज्योतिषी की सहायता और मार्गदर्शन",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "विज्ञापन-मुक्त अनुभव",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "एन्क्रिप्टेड ऑफ़लाइन डायरी बैकअप और सिंक",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "रीसेट करने के लिए साइन इन करें",
+  "journalResetSuccessTitle": "आपका PIN रीसेट हो गया है",
+  "journalResetSuccessDescription": "आपका नया PIN तैयार है। अब आप इससे अपनी डायरी खोल सकते हैं।",
+  "journalResetSuccessSettingsDescription": "आपकी डायरी का PIN अपडेट हो गया है। अगली बार डायरी खोलने के लिए नया PIN इस्तेमाल करें।",
+  "journalBackToSettings": "सेटिंग्स पर लौटें",
+  "userNotAuthenticated": "उपयोगकर्ता की पहचान सत्यापित नहीं है",
+  "commonSendFailedRetry": "भेजा नहीं जा सका, फिर कोशिश करें",
+  "commonSending": "भेज रहे हैं",
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 दिन} other {{count} दिन}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 घंटा} other {{count} घंटे}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "ज्योतिषीय ऐक्सेस वापस पाएँ",
+  "recoverCosmicAccessDescription": "क्या इस App Store खाते या पिछले डिवाइस पर पहले Pro खरीदा है? खरीदारी बहाल और सत्यापित करने के लिए नीचे टैप करें।",
+  "synastryWindowOneYear": "अगला 1 साल",
+  "synastryWindowThreeYears": "± 3 साल",
+  "synastryWindowSevenYears": "अगले 7 साल",
+  "synastryEmptyProfiles": "अपना तालमेल जानने के लिए साथी जोड़ें।",
+  "synastryAddProfile": "साथी जोड़ें",
+  "synastryIntentLabel": "रिश्ते का उद्देश्य",
+  "synastryIntentLove": "प्रेम",
+  "synastryIntentFriendship": "दोस्ती",
+  "synastryIntentPartnership": "साझेदारी",
+  "synastrySubmit": "तालमेल जानें",
+  "synastryRemaining": "बची हुई व्याख्याएँ: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "कुंडली का तालमेल",
+  "synastryScreenSubtitle": "अपने बीच तालमेल के ढर्रे समझने के लिए कुंडली मिलान के सिद्धांतों से दो जन्म कुंडलियों की तुलना करें।",
+  "synastryOwnChartLabel": "आपकी कुंडली",
+  "synastryPartnerChartLabel": "उनकी कुंडली",
+  "synastryAddChartAction": "जोड़ें",
+  "synastryFeatureCompatibilityPoints": "मिलान के अंक",
+  "synastryFeaturePlanetaryConjunctions": "ग्रहों की युतियाँ",
+  "synastryFeatureKarmicBonding": "आध्यात्मिक और कर्म संबंध के संकेत",
+  "synastryFeatureSealedRemedies": "ज्योतिषी के मुहरबंद ज्योतिषीय उपाय",
+  "synastryHistoryTitle": "वे साथी जिनका मिलान आपने देखा है",
+  "synastryProfileCapFree": "आप {count} प्रोफ़ाइल की सीमा तक पहुँच गए हैं (मुफ़्त)।",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "Pro लें",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "आप {count} प्रोफ़ाइल की सीमा तक पहुँच गए हैं (Pro)।",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "लोड हो रहा है",
+  "synastryBirthDateHint": "दिन / महीना / साल",
+  "synastryBirthTimeHint": "घंटा : मिनट",
+  "synastryWindowLabel": "व्याख्या की समय सीमा",
+  "synastrySheetTitle": "नया व्यक्ति जोड़ें",
+  "synastrySheetSubtitle": "सटीक अष्टकूट मिलान गणना के लिए जन्म का विवरण सही भरें।",
+  "synastryBirthDateLabel": "जन्म तारीख",
+  "synastryBirthTimeLabel": "जन्म समय",
+  "synastrySaveProfile": "साथी सहेजें",
+  "synastryPendingTitle": "तालमेल का विश्लेषण हो रहा है...",
+  "synastryPendingSubtitle": "ज्योतिषी आपकी निजी व्याख्या तैयार करने के लिए विवरण पढ़कर जोड़ रहे हैं। इसमें कुछ मिनट लग सकते हैं!",
+  "synastryPendingPreparationTitle": "विवरण जुटा रहे हैं",
+  "synastryPendingPreparationDescription": "आपके मिलान के डेटा की तुलना कर रहे हैं",
+  "synastryPendingPreparationDescription2": "आप दोनों का विवरण व्यवस्थित कर रहे हैं",
+  "synastryPendingPreparationDescription3": "दोनों कुंडलियों को एक साथ ला रहे हैं",
+  "synastryPendingPreparationDescription4": "आपकी व्याख्या के लिए डेटा तैयार कर रहे हैं",
+  "synastryPendingNarrativeTitle": "आपका तालमेल पढ़ रहे हैं",
+  "synastryPendingNarrativeDescription": "आपकी व्याख्या के तत्व जोड़ रहे हैं",
+  "synastryPendingNarrativeDescription2": "आपके जुड़ाव के पहलू समझ रहे हैं",
+  "synastryPendingNarrativeDescription3": "समानताएँ और अंतर देख रहे हैं",
+  "synastryPendingNarrativeDescription4": "आपके आपसी संबंध पर गौर कर रहे हैं",
+  "synastryPendingFinalizationTitle": "आखिरी तैयारी",
+  "synastryPendingFinalizationDescription": "आपका नतीजा सूचनाओं में सहेजा जाएगा",
+  "synastryPendingLeaveHint": "आप यह पेज छोड़कर बाद में लौट सकते हैं।",
+  "welcomeToPro": "Astara Pro में आपका स्वागत है",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "कुंडली मिलान देखें",
+  "lifeAspectUnlockReadingButton": "पूरी व्याख्या खोलें",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "पूरा पत्र खोलें",
+  "synastryLettersScreenTitle": "पत्र",
+  "synastryLettersEmpty": "अभी कोई मिलान पत्र नहीं है। शुरुआत के लिए कुंडली मिलान देखें।",
+  "synastryLettersErrorTitle": "आपके पत्र लोड नहीं हो सके।",
+  "synastryLettersErrorDescription": "अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+  "synastryLettersRetry": "फिर कोशिश करें",
+  "synastryLetterSealedPreview": "मिलान पत्र — {name} के साथ {intent}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "मुहरबंद",
+  "synastryLetterStateOpened": "खोला गया",
+  "synastryLetterStateLocked": "आपकी योजना समाप्त हो गई है। यह पत्र खोलने के लिए फिर अपग्रेड करें।",
+  "synastryResultScreenTitle": "कुंडली मिलान का नतीजा",
+  "synastryResultSealedTitle": "अपनी व्याख्या खोलने के लिए टैप करें",
+  "synastryResultSealedSubtitle": "जानें कि सितारे आपके जुड़ाव के बारे में क्या बताते हैं।",
+  "synastryResultOpenErrorTitle": "यह पत्र खुल नहीं सका।",
+  "synastryReadingScreenTitle": "मुहरबंद मिलान पत्र",
+  "synastryReadingTabOverview": "सारांश",
+  "synastryReadingTabScore": "मिलान के अंक",
+  "synastryReadingHighlightsHeading": "व्याख्या की मुख्य बातें",
+  "synastryReadingKootaHeading": "अष्टकूट का विवरण (8 कूट)",
+  "synastryReadingLockedTitle": "यह पत्र लॉक है",
+  "synastryReadingLockedDescription": "यह मिलान पत्र फिर पढ़ने के लिए Pro लें।",
+  "synastryReadingTightConjunctionsHeading": "निकट युतियाँ",
+  "synastryReadingOverviewLabel": "ज्योतिषीय कुंडली मिलान का सारांश",
+  "synastryReadingOverviewHeadline": "आपका लग्न {signA} में है\n{partnerName} का लग्न {signB} में है",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "{partnerName} के साथ लग्न स्वामियों का संबंध: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "एक ही स्वामी",
+  "synastryLordRelationshipFriend": "मित्र स्वामी",
+  "synastryLordRelationshipEnemy": "शत्रु स्वामी",
+  "synastryLordRelationshipNeutral": "तटस्थ स्वामी",
+  "synastryReadingLagnaSameSign": "एक ही लग्न राशि",
+  "synastryReadingLunarMansionsHeading": "चंद्र नक्षत्रों की राह",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "अनुकूल",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "सामान्य",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "सावधानी",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "इस साल आपके रिश्ते का सफ़र",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "मुख्य",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "उप",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "लघु उप",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 घटना} other {{count} घटनाएँ}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "असाधारण रूप से मज़बूत",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "गहरा आकर्षण",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "स्थिर प्रभाव",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "प्रोफ़ाइल बन गई",
+  "synastryKootaSocialArchetype": "सामाजिक स्वभाव",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "आपसी आकर्षण का प्रकार",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "चंद्र सौभाग्य चक्र",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "सहज प्रवृत्ति के तालमेल का प्रकार",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "मानसिक तालमेल",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "स्वभाव का समूह",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "चंद्र राशियों का तालमेल",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "तत्वों का माध्यम",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "मिलान का कारक",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "आपकी व्याख्या लोड नहीं हो सकी",
+  "contentReadingLoadFailedDescription": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।",
+  "tryAgain": "फिर कोशिश करें",
+  "calendarPersonalPhases": "निजी दौर",
+  "calendarPersonalIntervals": "मूल निजी अंतराल",
+  "calendarMuhurtaWindows": "उद्देश्य के अनुसार समय",
+  "calendarQuoteOmittedHours": "{count} समय खंड उद्धरण में शामिल नहीं किए गए।",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "{count} अंतराल उद्धरण में शामिल नहीं किए गए।",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "जन्म समय के बिना जारी रखें?",
+  "onboardingUnknownTimeWarningDescription": "आप अभी आगे बढ़ सकते हैं। अपना जीवन मानचित्र खोलने के लिए बाद में चक्र में जन्म समय पता करके लागू करें।",
+  "onboardingUnknownTimeAgree": "सहमत हूँ",
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "जन्म समय पता करें"
+}

@@ -2,6 +2,14 @@ import 'reflect-metadata';
 
 export const SQS_JOB_METADATA = 'SQS_JOB_METADATA';
 
+export interface SqsPayloadSchema {
+  safeParse(
+    input: unknown,
+  ):
+    | { success: true; data: Record<string, unknown> }
+    | { success: false; error: unknown };
+}
+
 /**
  * Metadata attached to a job class by @SqsJob.
  *
@@ -48,6 +56,8 @@ export interface SqsJobMetadata {
    * when omitted on a FIFO queue.
    */
   fifoGroupBy?: string[];
+  /** Validate and whitelist decoded payload before invoking the handler. */
+  payloadSchema?: SqsPayloadSchema;
 }
 
 type SqsJobInput =
@@ -63,6 +73,7 @@ type SqsJobInput =
           | 'unique'
           | 'uniqueBy'
           | 'fifoGroupBy'
+          | 'payloadSchema'
         >
       >);
 
@@ -98,6 +109,7 @@ export function SqsJob(input: SqsJobInput): ClassDecorator {
           unique: input.unique ?? false,
           uniqueBy: input.uniqueBy,
           fifoGroupBy: input.fifoGroupBy,
+          payloadSchema: input.payloadSchema,
         };
 
   return (target) => {

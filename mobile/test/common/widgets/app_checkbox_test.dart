@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_checkbox.dart';
-import 'package:lifelight/common/widgets/keys/app_checkbox_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/app_checkbox.dart';
+import 'package:astara/common/widgets/keys/app_checkbox_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('renders off without exception', (tester) async {

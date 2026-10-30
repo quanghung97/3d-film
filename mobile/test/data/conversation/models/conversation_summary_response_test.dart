@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
-import 'package:lifelight/data/conversation/models/responses/send_message_result_response.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/data/conversation/models/responses/conversation_summary_response.dart';
+import 'package:astara/data/conversation/models/responses/send_message_result_response.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 
 void main() {
   test('maps the conversation summary wire contract to its domain entity', () {
@@ -48,4 +48,32 @@ void main() {
     expect(entity.latestEventSequence, 1);
     expect(response.toJson()['generationStatus'], 'queued');
   });
+
+  test(
+    'fails fast for unknown generation state in list and create responses',
+    () {
+      expect(
+        () => ConversationSummaryResponse.fromJson({
+          'id': 'conversation-1',
+          'title': 'Morning guidance',
+          'latestMessagePreview': 'Preview',
+          'latestGenerationStatus': 'paused',
+          'hasUnreadReply': false,
+          'lastMessageAt': '2026-09-14T09:30:00.000Z',
+          'createdAt': '2026-09-14T09:00:00.000Z',
+        }),
+        throwsA(isA<Error>()),
+      );
+      expect(
+        () => SendMessageResultResponse.fromJson({
+          'conversationId': 'conversation-1',
+          'userMessageId': 'message-user-1',
+          'assistantMessageId': 'message-assistant-1',
+          'generationStatus': 'paused',
+          'latestEventSequence': 1,
+        }),
+        throwsA(isA<Error>()),
+      );
+    },
+  );
 }

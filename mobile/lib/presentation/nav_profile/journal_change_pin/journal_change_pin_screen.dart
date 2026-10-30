@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/app_pin_header/app_pin_header.dart';
-import 'package:lifelight/common/widgets/app_pin_indicator/app_pin_indicator.dart';
-import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_locked_content.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/app_pin_header/app_pin_header.dart';
+import 'package:astara/common/widgets/app_pin_indicator/app_pin_indicator.dart';
+import 'package:astara/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_locked_content.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 
 /// Change journal PIN (UC-JOUR-W-03, S-07-01 §4a) — Figma `601:9553`
 /// (current PIN) → `601:9480` (new PIN) → `860:9221` (confirm) →

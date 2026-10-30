@@ -1,8 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
 
 import 'conversation_message_page_response.dart';
 import 'conversation_settings_response.dart';
+import 'conversation_transit_response.dart';
 
 part 'conversation_detail_response.freezed.dart';
 part 'conversation_detail_response.g.dart';
@@ -32,6 +33,10 @@ abstract class ConversationDetailResponse with _$ConversationDetailResponse {
 
     /// Optional last-read timestamp.
     DateTime? lastReadAt,
+
+    /// The Home transit the conversation was started from, under `transit`;
+    /// null for an ordinary conversation.
+    ConversationTransitResponse? transit,
   }) = _ConversationDetailResponse;
 
   /// Decodes detail and fails on missing required fields/unknown nested values.
@@ -50,5 +55,6 @@ extension ConversationDetailResponseMapping on ConversationDetailResponse {
     lastMessageAt: lastMessageAt,
     lastReadAt: lastReadAt,
     createdAt: createdAt,
+    transit: transit?.toEntity(),
   );
 }

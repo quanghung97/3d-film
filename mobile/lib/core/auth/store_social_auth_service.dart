@@ -6,8 +6,9 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/config/app_config.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/config/app_config.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Real [ISocialAuthService] backed by the native social sign-in SDKs.
@@ -25,7 +26,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// succeed when it is unavailable.
 class StoreSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async {
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
     // Each SDK reports a dismissed sheet in its own vocabulary. Normalizing
     // them here is what lets callers tell "the user changed their mind" apart
     // from "sign-in is broken" — the two need opposite UI treatment.
@@ -37,12 +38,6 @@ class StoreSocialAuthService implements ISocialAuthService {
           return await _appleSignIn();
         case SocialAuthProvider.facebook:
           return await _facebookSignIn();
-        default:
-          throw ArgumentError.value(
-            provider,
-            'provider',
-            'Unsupported provider',
-          );
       }
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
@@ -142,7 +137,10 @@ class StoreSocialAuthService implements ISocialAuthService {
   }
 
   Future<SocialSignInResult> _facebookSignIn() async {
-    final isTrackingAuthorized = await _requestTrackingPermission();
+    final isTrackingAuthorized =
+        defaultTargetPlatform != TargetPlatform.iOS ||
+        await AppTrackingTransparency.trackingAuthorizationStatus ==
+            TrackingStatus.authorized;
     final result = await FacebookAuth.instance.login(
       // `email` is required for Facebook to return one at all: the backend
       // asks Graph for the email field and reads the `email` claim from the
@@ -170,22 +168,6 @@ class StoreSocialAuthService implements ISocialAuthService {
     // of scope for revocation, so no authorization code is captured, and it
     // carries the name in the token itself, so no fullName fallback is sent.
     return SocialSignInResult(idToken: token.tokenString);
-  }
-
-  // ATT must be requested before Facebook login on iOS 14.5+, and its answer
-  // selects Classic vs Limited Login above. The ATT modal needs 600ms to fully
-  // dismiss before the Facebook modal opens —
-  // otherwise iOS treats opening it as an immediate cancel of the ATT prompt
-  // and FBSDK reports a false "user cancelled" login.
-  Future<bool> _requestTrackingPermission() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return true;
-    final current = await AppTrackingTransparency.trackingAuthorizationStatus;
-    if (current != TrackingStatus.notDetermined) {
-      return current == TrackingStatus.authorized;
-    }
-    final status = await AppTrackingTransparency.requestTrackingAuthorization();
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    return status == TrackingStatus.authorized;
   }
 
   String _generateNonce([int length = 32]) {

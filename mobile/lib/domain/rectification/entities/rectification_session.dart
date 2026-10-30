@@ -26,8 +26,7 @@ abstract class RectificationSession with _$RectificationSession {
     required bool isFirst,
 
     /// The outer range the search may not exceed, resolved from the
-    /// screening answer (padded known time, or the chosen [BirthPeriod]
-    /// window).
+    /// screening answer (the declared window, or a padded known time).
     required TimeWindow timeRangeLimit,
 
     /// Number of follow-up turns forwarded to the engine so far, bounded by

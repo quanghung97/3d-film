@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/intro/widgets/rectification_intro_paragraph.dart';
-import 'package:lifelight/presentation/rectification/intro/widgets/rectification_intro_promo_box.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/intro/widgets/rectification_intro_paragraph.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
-/// Scrollable content for the rectification intro screen.
+/// Scrollable content for the rectification intro screen (Figma `2174:24789`
+/// `Frame`: a 266-tall illustration container over the `intro-copy` block).
 class RectificationIntroContent extends StatelessWidget {
   const RectificationIntroContent({super.key});
 
@@ -17,9 +17,9 @@ class RectificationIntroContent extends StatelessWidget {
 
     return Column(
       children: [
-        55.verticalSpace,
+        //* Illustration Section (Figma `2174:24790`).
         SizedBox(
-          height: 232.h,
+          height: 266.h,
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.xl),
@@ -31,6 +31,7 @@ class RectificationIntroContent extends StatelessWidget {
             ),
           ),
         ),
+        //* Intro Copy Section (Figma `2174:24792`).
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Column(
@@ -45,11 +46,6 @@ class RectificationIntroContent extends StatelessWidget {
                 textKey: RectificationKey.introParagraph2,
                 text: l10n.rectificationIntroParagraph2,
                 highlight: 'Rectification',
-              ),
-              SizedBox(height: AppSpacing.lg),
-              RectificationIntroPromoBox(
-                key: RectificationKey.introPromoBox,
-                text: l10n.rectificationIntroPromoFirstFree,
               ),
             ],
           ),

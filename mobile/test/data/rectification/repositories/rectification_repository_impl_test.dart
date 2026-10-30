@@ -4,24 +4,22 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/rectification/apis/rectification_api.dart';
-import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
-import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_mutation_response.dart';
-import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
-import 'package:lifelight/data/rectification/repositories/rectification_repository_impl.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/rectification/apis/rectification_api.dart';
+import 'package:astara/data/rectification/datasources/rectification_stream_data_source.dart';
+import 'package:astara/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:astara/data/rectification/models/responses/rectification_mutation_response.dart';
+import 'package:astara/data/rectification/models/responses/recommended_rectification_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_session_response.dart';
+import 'package:astara/data/rectification/repositories/rectification_repository_impl.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
 
 void main() {
   group('RectificationRepositoryImpl', () {
@@ -108,6 +106,7 @@ void main() {
           'proResetIn': '2026-10-01',
           'appliedSessionId': 'rect-session-1',
           'freeSwapUntil': '2026-09-22',
+          'birthDate': '1990-01-01',
           'proposedTimes': <Map<String, dynamic>>[],
         };
       final repository = RectificationRepositoryImpl(
@@ -124,6 +123,10 @@ void main() {
       expect(recommendation.hasAnySession, isTrue);
       expect(recommendation.isWithinFreeSwapWindow, isTrue);
       expect(recommendation.appliedSessionId, 'rect-session-1');
+      expect(
+        recommendation.birthDate,
+        DateTime.parse('1990-01-01'),
+      );
       expect(recommendation.proResetIn, DateTime(2026, 10));
       expect(
         recommendation.freeSwapUntil,
@@ -159,7 +162,7 @@ void main() {
     });
 
     test(
-      'apply surfaces a repository failure through ApiException.error',
+      'apply surfaces a repository failure as a typed AppFailure',
       () async {
         final api = _FakeApi()..applyShouldFail = true;
         final repository = RectificationRepositoryImpl(
@@ -170,7 +173,7 @@ void main() {
 
         await expectLater(
           repository.apply(sessionId: 'rect-session-1', proposedTimeId: 'p1'),
-          throwsA(isA<ApiException>()),
+          throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
         );
       },
     );
@@ -181,7 +184,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
         ..httpClientAdapter = adapter;
       final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-      await sessionStore.save(_authSession(latitude: 10.5, longitude: 106.6));
+      await _saveSession(sessionStore, latitude: 10.5, longitude: 106.6);
       final repository = RectificationRepositoryImpl(
         _FakeApi(),
         RectificationStreamDataSource(dio),
@@ -207,7 +210,7 @@ void main() {
         final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
           ..httpClientAdapter = adapter;
         final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-        await sessionStore.save(_authSession(latitude: 10.5));
+        await _saveSession(sessionStore, latitude: 10.5);
         final repository = RectificationRepositoryImpl(
           _FakeApi(),
           RectificationStreamDataSource(dio),
@@ -228,7 +231,7 @@ void main() {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
         ..httpClientAdapter = adapter;
       final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-      await sessionStore.save(_authSession(latitude: 10.5, longitude: 106.6));
+      await _saveSession(sessionStore, latitude: 10.5, longitude: 106.6);
       final repository = RectificationRepositoryImpl(
         _FakeApi(),
         RectificationStreamDataSource(dio),
@@ -261,29 +264,22 @@ Map<String, dynamic> _sessionJson({
   'events': <Object?>[],
 };
 
-AuthSessionEntity _authSession({double? latitude, double? longitude}) {
-  return AuthSessionEntity(
-    accessToken: 'access-token',
-    refreshToken: 'refresh-token',
-    user: UserEntity(
-      id: 'user-1',
-      isNewUser: false,
-      hasCompletedOnboarding: false,
-      language: 'vi',
-      birthLatitude: latitude,
-      birthLongitude: longitude,
-    ),
+Future<void> _saveSession(
+  LocalAuthSessionStore store, {
+  double? latitude,
+  double? longitude,
+}) => store.save(
+  accessToken: 'access-token',
+  refreshToken: 'refresh-token',
+  user: UserEntity(
+    id: 'user-1',
     isNewUser: false,
     hasCompletedOnboarding: false,
     language: 'vi',
-    entitlement: const EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.beginnerFriendly,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
-  );
-}
+    birthLatitude: latitude,
+    birthLongitude: longitude,
+  ),
+);
 
 final class _MemorySecureStore implements SecureStore {
   final Map<String, String> values = {};
@@ -348,6 +344,7 @@ final class _FakeApi implements RectificationApi {
     'proResetIn': '2026-10-01',
     'appliedSessionId': null,
     'freeSwapUntil': null,
+    'birthDate': null,
     'proposedTimes': <Map<String, dynamic>>[],
   };
 

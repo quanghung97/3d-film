@@ -2,29 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
-import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/swap/widgets/rectification_swap_countdown.dart';
-import 'package:lifelight/presentation/rectification/swap/widgets/rectification_time_option.dart';
-import 'package:lifelight/shared/utils/app_utils.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/swap/widgets/rectification_swap_countdown.dart';
+import 'package:astara/presentation/rectification/swap/widgets/rectification_time_option.dart';
 
-/// Screen E8 of the rectification flow (Figma `319:1741`, đổi phương án):
+/// Screen E8 of the rectification flow (Figma `2174:24800`, đổi phương án):
 /// lists every proposal for the applied session, lets the user pick a new
 /// one, and commits it — free inside the free-swap window (`REQ-RECT-04`
 /// / `REQ-RECT-003`), rejected with a typed quota failure outside it. No
@@ -51,7 +49,7 @@ class RectificationSwapScreen extends StatelessWidget {
           context.read<AuthBloc>().add(const AuthEvent.userUpdated());
         } else if (state.applyStatus == AppBlocStatus.failure) {
           AppToast.show(
-            message: state.error.displayErrorWithNull,
+            message: state.error.displayMessageOrGeneric(l10n),
             type: AppToastType.error,
           );
         }
@@ -66,6 +64,10 @@ class RectificationSwapScreen extends StatelessWidget {
               paddingAll: EdgeInsets.zero,
               key: RectificationKey.swapScreen,
               title: l10n.rectificationScreenTitle,
+              // Figma `2174:24829` is Lora 500/20 at line height 25.6, not
+              // `AppScaffold`'s 24sp default.
+              titleTextStyle: context.textTheme.body.text2Intrinsic.medium
+                  .copyWith(color: context.appColors.text.base.white),
               paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
               onBack: () {
                 if (context.canPop()) {
@@ -112,9 +114,6 @@ class _SwapBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
-    final remainingTime =
-        state.recommendation?.freeSwapRemaining(DateTime.now()) ??
-        Duration.zero;
 
     return Column(
       children: [
@@ -125,28 +124,24 @@ class _SwapBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  32.verticalSpace,
-                  //* Countdown Section: the free-swap-window promo box
-                  //* (Figma `321:1833`), G-05 day-only (Option B).
+                  //* Countdown Section: the free-swap-window promo row
+                  //* (Figma `2174:24832`), G-05 day-only (Option B).
                   RectificationSwapCountdown(
-                    remainingTime: AppUtils.formatFreeSwapRemaining(
-                      remainingTime,
-                      l10n,
-                    ),
+                    endTime:
+                        state.recommendation?.freeSwapUntil ?? DateTime.now(),
                   ),
                   SizedBox(height: AppSpacing.xl),
-                  //* Explanation Section (Figma `321:1808`).
+                  //* Explanation Section (Figma `2174:24837`).
                   Text(
                     l10n.rectificationSwapExplanation,
                     textAlign: TextAlign.center,
-                    style: body.text4.copyWith(
+                    style: body.text4Intrinsic.copyWith(
                       color: colors.text.base.white,
-                      height: 1.3.h,
                     ),
                   ),
-                  SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.xl),
                   //* Deck Section: one `RectificationTimeOption` per
-                  //* proposal (Figma `321:1809`), the locally selected one
+                  //* proposal (Figma `2174:24838`), the locally selected one
                   //* highlighted.
                   Column(
                     children: [
@@ -162,7 +157,7 @@ class _SwapBody extends StatelessWidget {
                           ),
                         ),
                         if (proposedTime != state.proposedTimes.last)
-                          SizedBox(height: AppSpacing.sm),
+                          SizedBox(height: 10.h),
                       ],
                     ],
                   ),
@@ -172,8 +167,7 @@ class _SwapBody extends StatelessWidget {
           ),
         ),
         //* Bottom CTA Section: primary Apply, then the Rectify-again link
-        //* (Figma `319:1778`).
-
+        //* Uses the screen's 32dp inset, matching the intro CTA.
         Column(
           children: [
             AppButton(
@@ -193,7 +187,9 @@ class _SwapBody extends StatelessWidget {
                     l10n.rectificationSwapRectifyAgainPrompt,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: body.text5.copyWith(color: colors.text.base.white),
+                    style: body.text5Intrinsic128.copyWith(
+                      color: colors.text.base.white,
+                    ),
                   ),
                 ),
                 SizedBox(width: AppSpacing.xs),

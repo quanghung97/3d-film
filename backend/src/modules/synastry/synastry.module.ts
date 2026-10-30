@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
-import { IdentityModule } from '@/modules/identity/identity.module';
+import { OutboxModule } from '@common/outbox';
 
 import { synastryWalletSchema } from './entities/synastry-wallet.entity';
 import { synastryProfileSchema } from './entities/synastry-profile.entity';
@@ -14,9 +14,8 @@ import { SynastryController } from './controllers/synastry.controller';
 
 /**
  * F11 "Vedic Partner" API module. Owns the SYNASTRY_PROFILE / SYNASTRY_TURN
- * lifecycle and exposes the JWT-protected routes. Reuses `IdentityModule` for
- * `getOrHeal()` and the global `VedicModule` (VedicRestClient) / `SqsModule`
- * (JobDispatcher).
+ * lifecycle and exposes the JWT-protected routes. OutboxModule records the
+ * durable preparation/reply command in the reservation transaction.
  */
 @Module({
   imports: [
@@ -27,7 +26,7 @@ import { SynastryController } from './controllers/synastry.controller';
       synastryStreamEventSchema,
     ]),
     SynastryWalletModule,
-    IdentityModule,
+    OutboxModule,
   ],
   controllers: [SynastryController],
   providers: [SynastryService, SynastryStreamService],

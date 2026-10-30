@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
-import 'package:lifelight/data/core/api_response.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_status_code_constants.dart';
+import 'package:astara/core/storage/auth_session_tokens.dart';
+import 'package:astara/data/auth/models/responses/auth_session_response.dart';
+import 'package:astara/data/core/api_response.dart';
 
 /// Adds the current access token to authenticated requests.
 ///
@@ -25,7 +25,7 @@ class TokenInterceptor extends Interceptor {
   TokenInterceptor({
     required this._dio,
     required this._refreshDio,
-    required this._store,
+    required this._sessionTokens,
     required this._onSessionExpired,
   });
 
@@ -36,7 +36,7 @@ class TokenInterceptor extends Interceptor {
   /// This prevents `/auth/refresh` from recursively triggering refresh logic.
   final Dio _refreshDio;
 
-  final SecureStore _store;
+  final AuthSessionTokens _sessionTokens;
 
   /// Announces that the session is dead, once per dead session.
   ///
@@ -55,10 +55,16 @@ class TokenInterceptor extends Interceptor {
   /// session, or the user can never get a new one.
   static const String skipAuthKey = 'skip_auth';
 
+  /// Optional synchronous ownership check for a session-scoped request.
+  static const String requestCurrentKey = 'request_session_current';
+
   static const String _retryKey = 'token_refresh_retried';
   static const String _skipRefreshKey = 'skip_token_refresh';
 
-  Completer<bool>? _refreshCompleter;
+  static const String _requestRevisionKey = 'auth_session_revision';
+
+  final _refreshCompleters = <int, Completer<bool>>{};
+  int? _sessionCancelRevision;
 
   /// True once this session has been torn down, so concurrent 401s do not
   /// stack duplicate sign-outs and no further request is sent without a token.
@@ -81,7 +87,16 @@ class TokenInterceptor extends Interceptor {
       return;
     }
 
+    final revision = options.extra.putIfAbsent(
+      _requestRevisionKey,
+      () => _sessionTokens.sessionRevision,
+    );
     final token = await getAccessToken();
+
+    if (!_isRequestCurrent(options)) {
+      handler.reject(_staleRequest(options));
+      return;
+    }
 
     if (token.isNotEmpty) {
       // A token is available again, so a later outage may announce its own
@@ -102,11 +117,28 @@ class TokenInterceptor extends Interceptor {
       return;
     }
 
+    if (_sessionCancelRevision != revision) {
+      _sessionCancelRevision = revision as int;
+      _sessionCancelToken = CancelToken();
+    }
+
     // Only when the caller has no token of its own — a caller managing its own
     // cancellation (the conversation stream) must keep controlling it.
     options.cancelToken ??= _sessionCancelToken;
 
     handler.next(options);
+  }
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    if (!_isRequestCurrent(response.requestOptions)) {
+      handler.reject(_staleRequest(response.requestOptions));
+      return;
+    }
+    handler.next(response);
   }
 
   @override
@@ -116,6 +148,12 @@ class TokenInterceptor extends Interceptor {
   ) async {
     final statusCode = err.response?.statusCode;
     final request = err.requestOptions;
+    final revision = request.extra[_requestRevisionKey] as int?;
+
+    if (!_isRequestCurrent(request)) {
+      handler.next(_staleRequest(request));
+      return;
+    }
 
     if (statusCode != AppStatusCodeConstants.unauthorized) {
       handler.next(err);
@@ -123,7 +161,8 @@ class TokenInterceptor extends Interceptor {
     }
 
     // Public/auth endpoints should not trigger token refresh.
-    if (request.extra[_skipRefreshKey] == true) {
+    if (request.extra[skipAuthKey] == true ||
+        request.extra[_skipRefreshKey] == true) {
       handler.next(err);
       return;
     }
@@ -142,6 +181,10 @@ class TokenInterceptor extends Interceptor {
     // freshly refreshed session. AUTH-010 (refresh reuse) is always terminal.
     if (errorCode == AppErrorCodeConstants.sessionRevoked) {
       final currentToken = await getAccessToken();
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       final sentToken = request.headers['Authorization'];
       if (request.extra[_retryKey] != true &&
           currentToken.isNotEmpty &&
@@ -149,9 +192,15 @@ class TokenInterceptor extends Interceptor {
           sentToken.startsWith('Bearer ') &&
           sentToken != 'Bearer $currentToken') {
         try {
-          handler.resolve(
-            await _retryRequest(request, accessToken: currentToken),
+          final response = await _retryRequest(
+            request,
+            accessToken: currentToken,
           );
+          if (!_isRequestCurrent(request)) {
+            handler.next(_staleRequest(request));
+            return;
+          }
+          handler.resolve(response);
         } on DioException catch (retryError) {
           handler.next(retryError);
         }
@@ -160,44 +209,85 @@ class TokenInterceptor extends Interceptor {
     }
     if (errorCode == AppErrorCodeConstants.sessionRevoked ||
         errorCode == AppErrorCodeConstants.refreshTokenReuse) {
-      await _forceLogout(errorCode);
-      handler.next(err);
+      await _forceLogout(errorCode, revision: revision);
+      handler.next(_isRequestCurrent(request) ? err : _staleRequest(request));
       return;
     }
 
     // Prevent retry loops.
     if (request.extra[_retryKey] == true) {
-      await _forceLogout(errorCode);
-      handler.next(err);
+      await _forceLogout(errorCode, revision: revision);
+      handler.next(_isRequestCurrent(request) ? err : _staleRequest(request));
       return;
     }
 
-    final refreshed = await _refreshAccessToken();
+    final refreshed = await _refreshAccessToken(revision!);
+
+    if (!_isRequestCurrent(request)) {
+      handler.next(_staleRequest(request));
+      return;
+    }
 
     if (!refreshed) {
-      await _forceLogout(errorCode);
-      handler.next(err);
+      await _forceLogout(errorCode, revision: revision);
+      handler.next(_isRequestCurrent(request) ? err : _staleRequest(request));
       return;
     }
 
     try {
       final accessToken = await getAccessToken();
 
-      final response = await _retryRequest(request, accessToken: accessToken);
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
 
+      final response = await _retryRequest(request, accessToken: accessToken);
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       handler.resolve(response);
     } on DioException catch (retryError) {
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
       if (retryError.response?.statusCode ==
           AppStatusCodeConstants.unauthorized) {
-        await _forceLogout(_businessCodeOf(retryError.response?.data));
+        await _forceLogout(
+          _businessCodeOf(retryError.response?.data),
+          revision: revision,
+        );
       }
 
       handler.next(retryError);
     } catch (_) {
-      await _forceLogout(errorCode);
-      handler.next(err);
+      if (!_isRequestCurrent(request)) {
+        handler.next(_staleRequest(request));
+        return;
+      }
+      await _forceLogout(errorCode, revision: revision);
+      handler.next(_isRequestCurrent(request) ? err : _staleRequest(request));
     }
   }
+
+  bool _isRequestCurrent(RequestOptions request) {
+    if (request.extra[skipAuthKey] == true) return true;
+    final revision = request.extra[_requestRevisionKey] as int?;
+    if (revision != null && revision != _sessionTokens.sessionRevision) {
+      return false;
+    }
+    final isCurrent = request.extra[requestCurrentKey] as bool Function()?;
+    return isCurrent?.call() ?? true;
+  }
+
+  static DioException _staleRequest(RequestOptions request) =>
+      DioException.requestCancelled(
+        requestOptions: request,
+        reason: 'Request session replaced',
+        stackTrace: StackTrace.current,
+      );
 
   /// Reads the backend business code out of an error envelope, if present.
   ///
@@ -221,6 +311,9 @@ class TokenInterceptor extends Interceptor {
     RequestOptions request, {
     required String accessToken,
   }) {
+    if (!_isRequestCurrent(request)) {
+      return Future.error(_staleRequest(request));
+    }
     final headers = Map<String, dynamic>.from(request.headers);
 
     if (accessToken.isNotEmpty) {
@@ -248,21 +341,21 @@ class TokenInterceptor extends Interceptor {
     );
   }
 
-  Future<bool> _refreshAccessToken() async {
+  Future<bool> _refreshAccessToken(int revision) async {
     // Another request is already refreshing.
-    final activeCompleter = _refreshCompleter;
+    final activeCompleter = _refreshCompleters[revision];
 
     if (activeCompleter != null) {
       return activeCompleter.future;
     }
 
     final completer = Completer<bool>();
-    _refreshCompleter = completer;
+    _refreshCompleters[revision] = completer;
 
     try {
       final refreshToken = await getRefreshToken();
 
-      if (refreshToken.isEmpty) {
+      if (revision != _sessionTokens.sessionRevision || refreshToken.isEmpty) {
         completer.complete(false);
         return false;
       }
@@ -274,6 +367,10 @@ class TokenInterceptor extends Interceptor {
           extra: const {skipAuthKey: true, _skipRefreshKey: true},
         ),
       );
+      if (revision != _sessionTokens.sessionRevision) {
+        completer.complete(false);
+        return false;
+      }
       final body = response.data;
       if (body == null) {
         completer.complete(false);
@@ -298,15 +395,13 @@ class TokenInterceptor extends Interceptor {
         return false;
       }
 
-      await _store.write(accessTokenKey, newAccessToken);
-
-      // Support refresh-token rotation.
-      if (newRefreshToken.isNotEmpty) {
-        await _store.write(refreshTokenKey, newRefreshToken);
-      }
-
-      completer.complete(true);
-      return true;
+      final stored = await _sessionTokens.rotateTokens(
+        expectedRevision: revision,
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      );
+      completer.complete(stored);
+      return stored;
     } on DioException {
       completer.complete(false);
       return false;
@@ -314,7 +409,7 @@ class TokenInterceptor extends Interceptor {
       completer.complete(false);
       return false;
     } finally {
-      _refreshCompleter = null;
+      _refreshCompleters.remove(revision);
     }
   }
 
@@ -323,15 +418,17 @@ class TokenInterceptor extends Interceptor {
   ///
   /// Parallel requests can each surface a 401 for the same dead session, so
   /// everything past the guard runs for the first one only.
-  Future<void> _forceLogout(String? errorCode) async {
-    await _store.delete(accessTokenKey);
-    await _store.delete(refreshTokenKey);
-
+  Future<void> _forceLogout(String? errorCode, {required int? revision}) async {
+    if (revision == null || revision != _sessionTokens.sessionRevision) return;
     if (_sessionDead) return;
     _sessionDead = true;
 
-    // Requests already in flight cannot succeed without a token; failing them
-    // now stops each one arriving as its own 401 and its own teardown.
+    final cleared = await _sessionTokens.clearTokens(
+      expectedRevision: revision,
+    );
+    if (!cleared || revision != _sessionTokens.sessionRevision) return;
+
+    // Only the failed generation may cancel its requests or announce expiry.
     final cancelledSession = _sessionCancelToken;
     _sessionCancelToken = CancelToken();
     cancelledSession.cancel('Session expired');
@@ -339,11 +436,7 @@ class TokenInterceptor extends Interceptor {
     _onSessionExpired(errorCode);
   }
 
-  Future<String> getAccessToken() async {
-    return await _store.read(accessTokenKey) ?? '';
-  }
+  Future<String> getAccessToken() => _sessionTokens.readAccessToken();
 
-  Future<String> getRefreshToken() async {
-    return await _store.read(refreshTokenKey) ?? '';
-  }
+  Future<String> getRefreshToken() => _sessionTokens.readRefreshToken();
 }

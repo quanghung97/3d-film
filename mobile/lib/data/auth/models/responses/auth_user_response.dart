@@ -1,11 +1,11 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 part 'auth_user_response.freezed.dart';
 part 'auth_user_response.g.dart';
@@ -27,19 +27,25 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Preferred language stored for the user.
     required String language,
 
+    /// Account notification IANA zone under `timezone`, independent of
+    /// `birth_timezone`; null/absence means an older snapshot has no device zone.
+    String? timezone,
+
     /// Identity email under the `email` key; null does not imply Profile completion.
     String? email,
 
     /// User-facing display name, when available.
     String? name,
 
-    /// `name_source` records whether social login or onboarding supplied [name].
+    /// `name_source` records whether social login or onboarding supplied
+    /// [name]. Null/absence is safe; an unknown non-null value fails fast.
     @JsonKey(name: 'name_source') UserNameSource? nameSource,
 
     /// Profile image URL, when available.
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 
-    /// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+    /// Entry mode selected during onboarding (`journal` or `life_map`); null
+    /// before consent. Unknown non-null access modes fail fast.
     @JsonKey(name: 'access_mode') AccessMode? accessMode,
 
     // -------------------------------------------------------------------------
@@ -47,9 +53,6 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     // -------------------------------------------------------------------------
     /// Optional `gender` using the documented F02 profile values.
     Gender? gender,
-
-    /// Optional `sexual_orientation` using the documented F02 profile values.
-    @JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,
 
     /// Nullable ISO `birth_date` calendar value from the canonical snapshot.
     @JsonKey(name: 'birth_date') DateTime? birthDate,
@@ -79,14 +82,18 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// One-element canonical interest list; unknown enum values fail parsing.
     List<InterpretationDomain>? interests,
 
-    /// Nullable `reading_voice` preference using its closed wire enum.
+    /// Nullable `reading_voice` preference; unknown non-null values fail fast.
     @JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,
 
-    /// Nullable `reading_length` preference using its closed wire enum.
+    /// Nullable `reading_length` preference; unknown non-null values fail fast.
     @JsonKey(name: 'reading_length') ReadingDepthEnum? readingLength,
 
     /// `is_pro` entitlement flag; defaults to false only when absent.
     @JsonKey(name: 'is_pro') @Default(false) bool isPro,
+
+    /// Whether the account has configured a journal PIN. This is a safe
+    /// boolean projection; the PIN hash is never part of the response.
+    @JsonKey(name: 'has_journal_pin') bool? hasJournalPin,
 
     /// REQ-JOUR-003 — whether The Priest may read journal entries for context.
     /// Defaults to false only when absent (older backends), which matches the
@@ -99,15 +106,17 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Nullable ISO `profile_submitted_at` marker proving Profile submission.
     @JsonKey(name: 'profile_submitted_at') DateTime? profileSubmittedAt,
 
-    /// Nullable audit-only `last_submitted_checkpoint` enum from the server.
+    /// Nullable audit-only `last_submitted_checkpoint`; unknown non-null
+    /// checkpoint values fail fast instead of fabricating progress.
     @JsonKey(name: 'last_submitted_checkpoint')
     OnboardingCheckpoint? lastSubmittedCheckpoint,
 
-    /// Nullable authoritative `next_required_checkpoint`; never inferred locally.
+    /// Nullable authoritative `next_required_checkpoint`; unknown non-null
+    /// values fail fast and are never inferred locally.
     @JsonKey(name: 'next_required_checkpoint')
     OnboardingCheckpoint? nextRequiredCheckpoint,
 
-    /// Nullable `mode` for the conversation.
+    /// Nullable conversation `mode`; unknown non-null values fail fast.
     @JsonKey(name: 'mode') AstrologyMode? mode,
   }) = _AuthUserResponse;
 
@@ -124,13 +133,13 @@ extension AuthUserResponseMapping on AuthUserResponse {
       isNewUser: isNewUser,
       hasCompletedOnboarding: hasCompletedOnboarding,
       language: language,
+      timezone: timezone,
       accessMode: accessMode,
       email: email,
       name: name,
       nameSource: nameSource,
       avatarUrl: avatarUrl,
       gender: gender,
-      sexualOrientation: sexualOrientation,
       birthDate: birthDate,
       birthCity: birthCity,
       birthTimezone: birthTimezone,
@@ -143,6 +152,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       readingVoice: readingVoice,
       readingLength: readingLength,
       plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+      hasJournalPin: hasJournalPin,
       journalAiOptin: journalAiOptin,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,

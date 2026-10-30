@@ -1,31 +1,93 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/network/token_interceptor.dart';
-import 'package:lifelight/core/notifications/push_notification_service.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/network/token_interceptor.dart';
+import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/astrology/i_life_map_chart_cache.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+
+import '../../../support/fake_upcoming_transit_cache.dart';
 
 void main() {
+  test(
+    'userUpdated persists cache scope before emitting the new mode',
+    () async {
+      final store = LocalAuthSessionStore(_MutableSecureStore({}));
+      final user = UserEntity.empty().copyWith(
+        id: 'scope-owner',
+        language: 'en',
+        mode: AstrologyMode.western,
+        hasCompletedOnboarding: true,
+      );
+      await store.save(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user: user,
+      );
+      final bloc = _bloc(store: store);
+      addTearDown(bloc.close);
+      bloc.add(AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      bloc.add(
+        AuthEvent.userUpdated(user: user.copyWith(mode: AstrologyMode.vedic)),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.user?.astrologyMode == AstrologyMode.vedic,
+      );
+      expect(
+        (await store.read())!.cachedUser.astrologyMode,
+        AstrologyMode.vedic,
+      );
+    },
+  );
+
+  test('cold expired startup clears the restored cycle-cache owner', () async {
+    const user = UserEntity(
+      id: 'cold-cache-owner',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+    );
+    final cycles = _TrackingLifeMapChartCache();
+    final bloc = _bloc(
+      store: _RestoredSessionStore(user),
+      lifeMapChartCache: cycles,
+      userRepository: _ExpiredSessionUserRepository(
+        _unauthorized(AppErrorCodeConstants.invalidSession),
+      ),
+    );
+    addTearDown(bloc.close);
+    bloc.add(const AuthEvent.startupRequested());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+    expect(cycles.clearedOwners, [user.id]);
+  });
+
   test(
     'keeps AuthOnboardingRequired when an intermediate snapshot arrives',
     () async {
@@ -78,23 +140,9 @@ void main() {
         hasCompletedOnboarding: false,
         language: 'vi',
       );
-      const session = AuthSessionEntity(
-        accessToken: 'access',
-        refreshToken: 'refresh',
-        user: user,
-        isNewUser: true,
-        hasCompletedOnboarding: false,
-        language: 'vi',
-        entitlement: EntitlementEntity(
-          plan: PaymentPlan.free,
-          preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-          preferredInterpretationLength: ReadingDepthEnum.brief,
-          ahaConsumed: false,
-        ),
-      );
       final bloc = _bloc();
 
-      bloc.add(const AuthEvent.sessionAdopted(session));
+      bloc.add(const AuthEvent.loginSucceeded(user));
       await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
 
       expect(
@@ -115,22 +163,7 @@ void main() {
         hasCompletedOnboarding: true,
         language: 'vi',
       );
-      const session = AuthSessionEntity(
-        accessToken: 'access',
-        refreshToken: 'refresh',
-        user: user,
-        isNewUser: false,
-        hasCompletedOnboarding: true,
-        language: 'vi',
-        entitlement: EntitlementEntity(
-          plan: PaymentPlan.free,
-          preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-          preferredInterpretationLength: ReadingDepthEnum.brief,
-          ahaConsumed: false,
-        ),
-      );
-
-      bloc.add(const AuthEvent.onboardingSessionSaved(session));
+      bloc.add(const AuthEvent.onboardingSessionSaved(user));
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state, const AuthState.authenticated(user));
@@ -172,36 +205,33 @@ void main() {
     },
   );
 
-  test(
-    'userUpdated replaces the authenticated user without touching payment '
-    'or logout/delete status',
-    () async {
-      final bloc = _bloc();
-      const user = UserEntity(
-        id: 'user-1',
-        isNewUser: false,
-        hasCompletedOnboarding: true,
-        language: 'vi',
-        readingLength: ReadingDepthEnum.balanced,
-      );
-      const updatedUser = UserEntity(
-        id: 'user-1',
-        isNewUser: false,
-        hasCompletedOnboarding: true,
-        language: 'vi',
-        readingLength: ReadingDepthEnum.brief,
-      );
+  test('userUpdated replaces the authenticated user without touching payment '
+      'or logout/delete status', () async {
+    final bloc = _bloc();
+    const user = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      readingLength: ReadingDepthEnum.balanced,
+    );
+    const updatedUser = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      readingLength: ReadingDepthEnum.brief,
+    );
 
-      bloc.add(const AuthEvent.loginSucceeded(user));
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const AuthEvent.userUpdated(user: updatedUser));
-      await Future<void>.delayed(Duration.zero);
+    bloc.add(const AuthEvent.loginSucceeded(user));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const AuthEvent.userUpdated(user: updatedUser));
+    await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state, const AuthState.authenticated(updatedUser));
-      expect(bloc.state.user?.readingLength, ReadingDepthEnum.brief);
-      await bloc.close();
-    },
-  );
+    expect(bloc.state, const AuthState.authenticated(updatedUser));
+    expect(bloc.state.user?.readingLength, ReadingDepthEnum.brief);
+    await bloc.close();
+  });
 
   test(
     'applies a verified paywall snapshot without making another payment request',
@@ -245,49 +275,30 @@ void main() {
           language: 'vi',
           plan: plan == PaymentPlan.pro ? PaymentPlan.free : PaymentPlan.pro,
         );
-        final session = AuthSessionEntity(
-          accessToken: 'access',
-          refreshToken: 'refresh',
-          user: user,
-          isNewUser: false,
-          hasCompletedOnboarding: true,
-          language: 'vi',
-          entitlement: EntitlementEntity(
-            plan: plan,
-            preferredInterpretationStyle:
-                ReadingVoiceEnum.digitalSoulmate,
-            preferredInterpretationLength: ReadingDepthEnum.brief,
-            ahaConsumed: false,
-          ),
-        );
+        final resolvedUser = user.copyWith(plan: plan);
 
         final login = LoginBloc(
           _SocialAuthService(),
-          _SessionAuthRepository(session),
-          store,
+          _SessionAuthRepository(resolvedUser),
+          const NoopAnalyticsService(),
         );
         login.add(
-          const LoginEvent.socialRequested(provider: 'google', language: 'vi'),
+          const LoginEvent.socialRequested(
+            provider: SocialAuthProvider.google,
+            language: 'vi',
+          ),
         );
-        await login.stream.firstWhere((state) => state.session != null);
+        await login.stream.firstWhere((state) => state.user != null);
         expect(
-          login.state.session!.user.plan == PaymentPlan.pro,
+          login.state.user!.plan == PaymentPlan.pro,
           plan == PaymentPlan.pro,
         );
-        expect(
-          store.savedSession!.user.plan == PaymentPlan.pro,
-          plan == PaymentPlan.pro,
-        );
-        bloc.add(AuthEvent.sessionAdopted(login.state.session!));
+        bloc.add(AuthEvent.loginSucceeded(login.state.user!));
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
 
         expect(
           (bloc.state as AuthAuthenticated).user.plan == PaymentPlan.pro,
-          plan == PaymentPlan.pro,
-        );
-        expect(
-          store.updatedUsers.single.plan == PaymentPlan.pro,
           plan == PaymentPlan.pro,
         );
         expect(payments.calls, 0);
@@ -318,6 +329,56 @@ void main() {
   }
 
   test(
+    'coalesces initial hydration but permits later explicit refresh',
+    () async {
+      final first = Completer<PaymentStateSnapshotEntity>();
+      final second = Completer<PaymentStateSnapshotEntity>();
+      final payments = _QueuedPaymentRepository([first.future, second.future]);
+      final bloc = _bloc(paymentRepository: payments);
+      addTearDown(bloc.close);
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(payments._nextResponse, 1);
+      first.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 200,
+            limit: 200,
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.paymentState?.conversationQuota.remaining, 200);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(payments._nextResponse, 2);
+      second.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+          conversationQuota: ConversationQuotaEntity(
+            remaining: 199,
+            limit: 200,
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.paymentState?.conversationQuota.remaining, 199);
+    },
+  );
+
+  test(
     'ignores a stale entitlement response after a newer request applies',
     () async {
       final firstResponse = Completer<PaymentStateSnapshotEntity>();
@@ -336,6 +397,14 @@ void main() {
       );
 
       bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        const AuthEvent.entitlementSnapshotApplied(
+          PaymentStateSnapshotEntity(
+            entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+          ),
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
       bloc.add(const AuthEvent.entitlementRefreshRequested());
       bloc.add(const AuthEvent.entitlementRefreshRequested());
@@ -381,7 +450,7 @@ void main() {
             ),
             type: DioExceptionType.badResponse,
           ),
-        ),
+        ).toAppFailure(),
       ),
     );
     const user = UserEntity(
@@ -436,6 +505,52 @@ void main() {
     await bloc.close();
   });
 
+  test(
+    'does not emit a second logout when session expiry races with logout',
+    () async {
+      final logoutRepository = _PendingLogoutAuthRepository();
+      final bloc = AuthBloc(
+        logoutRepository,
+        LocalAuthSessionStore(
+          _MutableSecureStore({
+            TokenInterceptor.accessTokenKey: 'access',
+            TokenInterceptor.refreshTokenKey: 'refresh',
+          }),
+        ),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+      );
+      final unauthenticated = <AuthState>[];
+      final subscription = bloc.stream
+          .where((state) => state is AuthUnauthenticated)
+          .listen(unauthenticated.add);
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.loggedOut());
+      await logoutRepository.started.future;
+
+      bloc.add(const AuthEvent.sessionExpired('AUTH-001'));
+      logoutRepository.completed.complete();
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        unauthenticated,
+        hasLength(1),
+        reason: 'one session teardown must produce one redirect to /login',
+      );
+      await subscription.cancel();
+      await bloc.close();
+    },
+  );
+
   group('push device token lifecycle', () {
     const user = UserEntity(
       id: 'user-1',
@@ -443,26 +558,11 @@ void main() {
       hasCompletedOnboarding: true,
       language: 'vi',
     );
-    const session = AuthSessionEntity(
-      accessToken: 'access',
-      refreshToken: 'refresh',
-      user: user,
-      isNewUser: false,
-      hasCompletedOnboarding: true,
-      language: 'vi',
-      entitlement: EntitlementEntity(
-        plan: PaymentPlan.free,
-        preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-        preferredInterpretationLength: ReadingDepthEnum.brief,
-        ahaConsumed: false,
-      ),
-    );
-
     test('registers the device once a session is adopted', () async {
       final push = _RecordingPushNotificationService();
       final bloc = _bloc(pushNotificationService: push);
 
-      bloc.add(const AuthEvent.sessionAdopted(session));
+      bloc.add(const AuthEvent.loginSucceeded(user));
       await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
 
       expect(push.registerCalls, 1);
@@ -475,7 +575,7 @@ void main() {
       final push = _RecordingPushNotificationService();
       final bloc = _bloc(pushNotificationService: push);
 
-      bloc.add(const AuthEvent.sessionAdopted(session));
+      bloc.add(const AuthEvent.loginSucceeded(user));
       await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
       bloc.add(const AuthEvent.entitlementRefreshRequested());
       await Future<void>.delayed(Duration.zero);
@@ -515,6 +615,50 @@ void main() {
       await bloc.close();
     });
 
+    for (final pushFails in [false, true]) {
+      for (final logoutFails in [false, true]) {
+        test(
+          'unregisters before logout with push failure=$pushFails and logout failure=$logoutFails',
+          () async {
+            final repository = _PendingLogoutAuthRepository();
+            final push = _RecordingPushNotificationService(
+              onUnregister: () {
+                if (pushFails) throw StateError('push unavailable');
+                return true;
+              },
+            );
+            final storage = _MutableSecureStore({
+              TokenInterceptor.accessTokenKey: 'access',
+              TokenInterceptor.refreshTokenKey: 'refresh',
+            });
+            final bloc = AuthBloc(
+              repository,
+              LocalAuthSessionStore(storage),
+              _UnusedUserRepository(),
+              _PaymentRepository(),
+              pushNotificationService: push,
+            );
+            addTearDown(bloc.close);
+            bloc.add(const AuthEvent.loggedOut());
+            await repository.started.future;
+            expect(push.unregisterCalls, 1);
+            if (logoutFails) {
+              repository.completed.completeError(
+                const AppFailure(AppFailureReason.network),
+              );
+            } else {
+              repository.completed.complete();
+            }
+            await bloc.stream.firstWhere(
+              (state) => state is AuthUnauthenticated,
+            );
+            expect(push.unregisterCalls, 1);
+            expect(storage.values, isEmpty);
+          },
+        );
+      }
+    }
+
     test('logout still completes when unregistering fails', () async {
       // A push/backend fault must never strand the user signed in.
       final secureStore = _MutableSecureStore({
@@ -539,11 +683,11 @@ void main() {
       final push = _RecordingPushNotificationService();
       final bloc = _bloc(pushNotificationService: push);
 
-      bloc.add(const AuthEvent.sessionAdopted(session));
+      bloc.add(const AuthEvent.loginSucceeded(user));
       await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
       bloc.add(const AuthEvent.loggedOut());
       await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
-      bloc.add(const AuthEvent.sessionAdopted(session));
+      bloc.add(const AuthEvent.loginSucceeded(user));
       await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
 
       expect(push.registerCalls, 2);
@@ -593,6 +737,79 @@ void main() {
     await bloc.close();
   });
 
+  test(
+    'logout still clears Home and Conversation when session deletion fails',
+    () async {
+      final conversations = _TrackingConversationCache();
+      final transits = FakeUpcomingTransitCache();
+      final cycles = _TrackingLifeMapChartCache();
+      final bloc = _bloc(
+        store: _FailingClearSessionStore(),
+        conversationCache: conversations,
+        upcomingTransitCache: transits,
+        lifeMapChartCache: cycles,
+      );
+      const user = UserEntity(
+        id: 'cleanup-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      expect(conversations.clearedOwners, ['cleanup-owner']);
+      expect(transits.clearedOwners, ['cleanup-owner']);
+      expect(cycles.clearedOwners, ['cleanup-owner']);
+      await bloc.close();
+    },
+  );
+
+  for (final ending in ['logout', 'expiration', 'deletion', 'account-switch']) {
+    test('$ending clears the life cycles owner cache', () async {
+      final cache = _TrackingLifeMapChartCache();
+      final bloc = _bloc(
+        userRepository: _DeleteAccountUserRepository(),
+        lifeMapChartCache: cache,
+      );
+      addTearDown(bloc.close);
+      const user = UserEntity(
+        id: 'cycles-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+      switch (ending) {
+        case 'logout':
+          bloc.add(const AuthEvent.loggedOut());
+        case 'expiration':
+          bloc.add(const AuthEvent.sessionExpired(null));
+        case 'deletion':
+          bloc.add(const AuthEvent.deleteAccount());
+        case 'account-switch':
+          bloc.add(
+            const AuthEvent.loginSucceeded(
+              UserEntity(
+                id: 'next-owner',
+                isNewUser: false,
+                hasCompletedOnboarding: true,
+                language: 'en',
+              ),
+            ),
+          );
+      }
+      await bloc.stream.firstWhere(
+        (state) => ending == 'account-switch'
+            ? state.user?.id == 'next-owner'
+            : state is AuthUnauthenticated,
+      );
+      expect(cache.clearedOwners, ['cycles-owner']);
+    });
+  }
+
   test('logged out clears the current owner conversation cache', () async {
     final cache = _TrackingConversationCache();
     final bloc = _bloc(conversationCache: cache);
@@ -617,6 +834,55 @@ void main() {
     () async {
       final cache = _TrackingConversationCache();
       final bloc = _bloc(conversationCache: cache);
+      const firstUser = UserEntity(
+        id: 'first-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      const secondUser = UserEntity(
+        id: 'second-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(firstUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == firstUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == secondUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.clearedOwners, ['first-owner']);
+      await bloc.close();
+    },
+  );
+
+  test('logged out clears the current owner\'s upcoming transits', () async {
+    final cache = FakeUpcomingTransitCache();
+    final bloc = _bloc(upcomingTransitCache: cache);
+    const user = UserEntity(
+      id: 'owner-to-clear',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+    );
+
+    bloc.add(const AuthEvent.loginSucceeded(user));
+    await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(cache.clearedOwners, ['owner-to-clear']);
+    await bloc.close();
+  });
+
+  test(
+    'account switch clears the previous owner\'s upcoming transits only',
+    () async {
+      final cache = FakeUpcomingTransitCache();
+      final bloc = _bloc(upcomingTransitCache: cache);
       const firstUser = UserEntity(
         id: 'first-owner',
         isNewUser: false,
@@ -686,7 +952,7 @@ void main() {
     () async {
       final bloc = _bloc(
         paymentRepository: _PaymentRepository(
-          error: ApiException.customError(errorMessage: 'offline'),
+          error: const AppFailure(AppFailureReason.network),
         ),
       );
       const user = UserEntity(
@@ -704,7 +970,7 @@ void main() {
       bloc.add(
         AuthEvent.entitlementSnapshotReceived(
           userId: user.id,
-          requestId: 0,
+          requestId: 1,
           snapshot: proSnapshot,
         ),
       );
@@ -714,12 +980,59 @@ void main() {
 
       final state = bloc.state as AuthAuthenticated;
       expect(state.user.plan == PaymentPlan.pro, isTrue);
-      expect(state.entitlementRefreshError, isA<ApiException>());
+      expect(state.entitlementRefreshError, isA<AppFailure>());
       await bloc.close();
     },
   );
 
   group('delete account', () {
+    test(
+      'keeps the session and owner caches until remote deletion completes',
+      () async {
+        final deletion = _PendingDeleteAccountUserRepository();
+        final store = LocalAuthSessionStore(_MutableSecureStore({}));
+        final cache = _TrackingConversationCache();
+        final transitCache = FakeUpcomingTransitCache();
+        const user = UserEntity(
+          id: 'owner-to-delete',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+        await store.save(
+          accessToken: 'access',
+          refreshToken: 'refresh',
+          user: user,
+        );
+        final bloc = _bloc(
+          store: store,
+          userRepository: deletion,
+          conversationCache: cache,
+          upcomingTransitCache: transitCache,
+        );
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+        bloc.add(const AuthEvent.deleteAccount());
+        await deletion.started.future;
+
+        expect(bloc.state, isA<AuthAuthenticated>());
+        expect(bloc.state.deleteAccountStatus, AppBlocStatus.loading);
+        expect((await store.read())?.cachedUser.id, user.id);
+        expect(cache.clearedOwners, isEmpty);
+        expect(transitCache.clearedOwners, isEmpty);
+
+        final loggedOut = bloc.stream.firstWhere(
+          (state) => state is AuthUnauthenticated,
+        );
+        deletion.completed.complete();
+        await loggedOut;
+        expect(await store.read(), isNull);
+        expect(cache.clearedOwners, [user.id]);
+        expect(transitCache.clearedOwners, [user.id]);
+        await bloc.close();
+      },
+    );
+
     test(
       'lets the server remove push tokens during account deletion',
       () async {
@@ -746,9 +1059,36 @@ void main() {
 
         expect(events, ['delete']);
         expect(push.unregisterCalls, 0);
+        expect(push.nativeTokenDeletions, 1);
         await bloc.close();
       },
     );
+
+    test('successful account deletion clears the owner\'s cached conversations '
+        'and upcoming transits', () async {
+      final cache = _TrackingConversationCache();
+      final transitCache = FakeUpcomingTransitCache();
+      final bloc = _bloc(
+        userRepository: _DeleteAccountUserRepository(),
+        conversationCache: cache,
+        upcomingTransitCache: transitCache,
+      );
+      const user = UserEntity(
+        id: 'owner-to-delete',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.deleteAccount());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(cache.clearedOwners, ['owner-to-delete']);
+      expect(transitCache.clearedOwners, ['owner-to-delete']);
+      await bloc.close();
+    });
 
     test(
       'ignores a late session-expired event after a successful deletion',
@@ -772,9 +1112,7 @@ void main() {
         await deletion.started.future;
 
         bloc.add(
-          const AuthEvent.sessionExpired(
-            AppErrorCodeConstants.invalidSession,
-          ),
+          const AuthEvent.sessionExpired(AppErrorCodeConstants.invalidSession),
         );
         bloc.add(const AuthEvent.deleteAccount());
         deletion.completed.complete();
@@ -816,114 +1154,34 @@ void main() {
       },
     );
 
-    test(
-      'keeps the session and reports failure instead of wiping data when '
-      'the delete call fails without a local token session',
-      () async {
-        final secureStore = _MutableSecureStore({});
-        final userRepository = _DeleteAccountUserRepository(
-          error: ApiException.customError(errorMessage: 'unauthorized'),
-        );
-        final bloc = AuthBloc(
-          _UnusedAuthRepository(),
-          LocalAuthSessionStore(secureStore),
-          userRepository,
-          _PaymentRepository(),
-        );
-
-        bloc.add(const AuthEvent.deleteAccount());
-        await Future<void>.delayed(Duration.zero);
-        await Future<void>.delayed(Duration.zero);
-
-        expect(userRepository.deleteCalls, 1);
-        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
-        await bloc.close();
-      },
-    );
-
-    test(
-      'resolves the loading status instead of leaving it stuck when a '
-      'non-ApiException is thrown',
-      () async {
-        final userRepository = _ThrowingUserRepository(
-          Exception('socket closed'),
-        );
-        final bloc = _bloc(userRepository: userRepository);
-        const user = UserEntity(
-          id: 'user-1',
-          isNewUser: false,
-          hasCompletedOnboarding: true,
-          language: 'en',
-        );
-
-        bloc.add(const AuthEvent.loginSucceeded(user));
-        await Future<void>.delayed(Duration.zero);
-        bloc.add(const AuthEvent.deleteAccount());
-        await Future<void>.delayed(Duration.zero);
-        await Future<void>.delayed(Duration.zero);
-
-        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
-        expect(bloc.state.deleteAccountStatus, isNot(AppBlocStatus.loading));
-        expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
-        await bloc.close();
-      },
-    );
-
-    test(
-      'clears a previous attempt\'s error so a later untyped failure is not '
-      'explained by a stale message',
-      () async {
-        // The UI renders `deleteAccountError` whenever the status is failure,
-        // falling back to a generic message when it is null. A leftover error
-        // from a PREVIOUS attempt would therefore be shown as the reason for
-        // an unrelated socket/timeout failure — specific, and wrong.
-        //
-        // What protects against that is the `loading` emit at the top of the
-        // handler: Freezed's generated copyWith uses a sentinel default, so
-        // passing an explicit null genuinely clears the field. This test pins
-        // that behaviour, because the hand-written extension copyWith in
-        // auth_state.dart uses `??` semantics that could NOT clear it — if the
-        // generated one were ever shadowed by that extension, this goes red.
-        final userRepository = _SwitchableUserRepository(
-          ApiException.customError(errorMessage: 'account is locked'),
-        );
-        final bloc = _bloc(userRepository: userRepository);
-        const user = UserEntity(
-          id: 'user-1',
-          isNewUser: false,
-          hasCompletedOnboarding: true,
-          language: 'en',
-        );
-
-        bloc.add(const AuthEvent.loginSucceeded(user));
-        await Future<void>.delayed(Duration.zero);
-
-        // First attempt fails with a typed ApiException.
-        bloc.add(const AuthEvent.deleteAccount());
-        await Future<void>.delayed(Duration.zero);
-        await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.deleteAccountError, isNotNull);
-
-        // Second attempt fails with an untyped transport error.
-        userRepository.error = Exception('socket closed');
-        bloc.add(const AuthEvent.deleteAccount());
-        await Future<void>.delayed(Duration.zero);
-        await Future<void>.delayed(Duration.zero);
-
-        expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
-        expect(bloc.state.deleteAccountError, isNull);
-        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
-        await bloc.close();
-      },
-    );
-  });
-
-  group('isRefreshingEntitlement', () {
-    test('is set while a refresh is in flight and cleared when it lands', () async {
-      final pending = Completer<PaymentStateSnapshotEntity>();
-      final bloc = _bloc(
-        paymentRepository: _QueuedPaymentRepository([pending.future]),
+    test('keeps the session and reports failure instead of wiping data when '
+        'the delete call fails without a local token session', () async {
+      final secureStore = _MutableSecureStore({});
+      final userRepository = _DeleteAccountUserRepository(
+        error: const AppFailure(AppFailureReason.accessDenied),
       );
+      final bloc = AuthBloc(
+        _UnusedAuthRepository(),
+        LocalAuthSessionStore(secureStore),
+        userRepository,
+        _PaymentRepository(),
+      );
+
+      bloc.add(const AuthEvent.deleteAccount());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(userRepository.deleteCalls, 1);
+      expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+      await bloc.close();
+    });
+
+    test('resolves the loading status instead of leaving it stuck when a '
+        'non-AppFailure is thrown', () async {
+      final userRepository = _ThrowingUserRepository(
+        Exception('socket closed'),
+      );
+      final bloc = _bloc(userRepository: userRepository);
       const user = UserEntity(
         id: 'user-1',
         isNewUser: false,
@@ -933,38 +1191,112 @@ void main() {
 
       bloc.add(const AuthEvent.loginSucceeded(user));
       await Future<void>.delayed(Duration.zero);
-      expect(
-        bloc.state.isRefreshingEntitlement,
-        isFalse,
-        reason: 'no refresh has been requested yet',
-      );
+      bloc.add(const AuthEvent.deleteAccount());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
-      // The refresh stays pending until this test completes it, so the
-      // in-flight window is observable rather than a timing race.
-      bloc.add(const AuthEvent.entitlementRefreshRequested());
-      await Future<void>.delayed(Duration.zero);
-      expect(
-        bloc.state.isRefreshingEntitlement,
-        isTrue,
-        reason: 'the send action must stay disabled until the quota lands',
-      );
-
-      pending.complete(
-        const PaymentStateSnapshotEntity(
-          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.isRefreshingEntitlement, isFalse);
+      expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+      expect(bloc.state.deleteAccountStatus, isNot(AppBlocStatus.loading));
+      expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
       await bloc.close();
     });
+
+    test('clears a previous attempt\'s error so a later untyped failure is not '
+        'explained by a stale message', () async {
+      // The UI renders `deleteAccountError` whenever the status is failure,
+      // falling back to a generic message when it is null. A leftover error
+      // from a PREVIOUS attempt would therefore be shown as the reason for
+      // an unrelated socket/timeout failure — specific, and wrong.
+      //
+      // What protects against that is the `loading` emit at the top of the
+      // handler: Freezed's generated copyWith uses a sentinel default, so
+      // passing an explicit null genuinely clears the field. This test pins
+      // that behaviour, because the hand-written extension copyWith in
+      // auth_state.dart uses `??` semantics that could NOT clear it — if the
+      // generated one were ever shadowed by that extension, this goes red.
+      final userRepository = _SwitchableUserRepository(
+        const AppFailure(AppFailureReason.accessDenied),
+      );
+      final bloc = _bloc(userRepository: userRepository);
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+
+      // First attempt fails with a typed AppFailure.
+      bloc.add(const AuthEvent.deleteAccount());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.deleteAccountError, isNotNull);
+
+      // Second attempt fails with an untyped transport error.
+      userRepository.error = Exception('socket closed');
+      bloc.add(const AuthEvent.deleteAccount());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
+      expect(bloc.state.deleteAccountError, isNull);
+      expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+      await bloc.close();
+    });
+  });
+
+  group('isRefreshingEntitlement', () {
+    test(
+      'is set while a refresh is in flight and cleared when it lands',
+      () async {
+        final pending = Completer<PaymentStateSnapshotEntity>();
+        final bloc = _bloc(
+          paymentRepository: _QueuedPaymentRepository([pending.future]),
+        );
+        const user = UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          bloc.state.isRefreshingEntitlement,
+          isFalse,
+          reason: 'no refresh has been requested yet',
+        );
+
+        // The refresh stays pending until this test completes it, so the
+        // in-flight window is observable rather than a timing race.
+        bloc.add(const AuthEvent.entitlementRefreshRequested());
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          bloc.state.isRefreshingEntitlement,
+          isTrue,
+          reason: 'the send action must stay disabled until the quota lands',
+        );
+
+        pending.complete(
+          const PaymentStateSnapshotEntity(
+            entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.isRefreshingEntitlement, isFalse);
+        await bloc.close();
+      },
+    );
 
     test('clears the flag when the refresh fails', () async {
       final bloc = _bloc(
         paymentRepository: _PaymentRepository(
-          error: ApiException.error(Exception('offline')),
+          error: const AppFailure(AppFailureReason.network),
         ),
       );
       const user = UserEntity(
@@ -1099,25 +1431,28 @@ void main() {
       await bloc.close();
     });
 
-    test('keeps the success confirmation for a user-initiated logout', () async {
-      final bloc = AuthBloc(
-        _LogoutAuthRepository(),
-        LocalAuthSessionStore(_MutableSecureStore({})),
-        _UnusedUserRepository(),
-        _PaymentRepository(),
-      );
+    test(
+      'keeps the success confirmation for a user-initiated logout',
+      () async {
+        final bloc = AuthBloc(
+          _LogoutAuthRepository(),
+          LocalAuthSessionStore(_MutableSecureStore({})),
+          _UnusedUserRepository(),
+          _PaymentRepository(),
+        );
 
-      bloc.add(const AuthEvent.loggedOut());
-      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+        bloc.add(const AuthEvent.loggedOut());
+        await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
 
-      expect(
-        bloc.state,
-        const AuthState.unauthenticated(
-          reason: AppErrorCodeConstants.logoutReason,
-        ),
-      );
-      await bloc.close();
-    });
+        expect(
+          bloc.state,
+          const AuthState.unauthenticated(
+            reason: AppErrorCodeConstants.logoutReason,
+          ),
+        );
+        await bloc.close();
+      },
+    );
 
     test('stays silent when onboarding resets its own session', () async {
       final bloc = AuthBloc(
@@ -1145,23 +1480,40 @@ void main() {
   });
 }
 
-/// A 401 envelope carrying [code], as the backend actually returns it.
-ApiException _unauthorized(String code) => ApiException.error(
+/// The typed failure the data layer produces for a 401 envelope carrying
+/// [code], as the backend actually returns it. Built through the real mapper
+/// so the bloc is exercised against the same value production emits.
+AppFailure _unauthorized(String code) => ApiException.error(
   DioException(
     requestOptions: RequestOptions(path: '/user/me'),
     response: Response<Map<String, dynamic>>(
       requestOptions: RequestOptions(path: '/user/me'),
       statusCode: 401,
-      data: {'message': 'Session expired', 'error': {'code': code}},
+      data: {
+        'message': 'Session expired',
+        'error': {'code': code},
+      },
     ),
     type: DioExceptionType.badResponse,
   ),
-);
+).toAppFailure();
 
 final class _ExpiredSessionUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _ExpiredSessionUserRepository(this.error);
 
-  final ApiException error;
+  final AppFailure error;
 
   @override
   Future<UserEntity> fetchMe() async => throw error;
@@ -1175,6 +1527,8 @@ AuthBloc _bloc({
   IPaymentRepository? paymentRepository,
   IUserRepository? userRepository,
   IConversationCache? conversationCache,
+  IUpcomingTransitCache? upcomingTransitCache,
+  ILifeMapChartCache? lifeMapChartCache,
   PushNotificationService? pushNotificationService,
 }) => AuthBloc(
   _UnusedAuthRepository(),
@@ -1182,6 +1536,8 @@ AuthBloc _bloc({
   userRepository ?? _UnusedUserRepository(),
   paymentRepository ?? _PaymentRepository(),
   conversationCache: conversationCache,
+  upcomingTransitCache: upcomingTransitCache,
+  lifeMapChartCache: lifeMapChartCache,
   pushNotificationService: pushNotificationService,
 );
 
@@ -1195,11 +1551,17 @@ final class _RecordingPushNotificationService
 
   int registerCalls = 0;
   int unregisterCalls = 0;
+  int nativeTokenDeletions = 0;
   bool? sessionWasLiveOnUnregister;
 
   @override
   Future<void> registerCurrentToken() async {
     registerCalls++;
+  }
+
+  @override
+  Future<void> deleteCurrentToken() async {
+    nativeTokenDeletions++;
   }
 
   @override
@@ -1213,8 +1575,7 @@ final class _RecordingPushNotificationService
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _FailingPushNotificationService
-    implements PushNotificationService {
+final class _FailingPushNotificationService implements PushNotificationService {
   @override
   Future<void> registerCurrentToken() =>
       Future<void>.error(StateError('push backend down'));
@@ -1226,6 +1587,15 @@ final class _FailingPushNotificationService
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _TrackingLifeMapChartCache implements ILifeMapChartCache {
+  final clearedOwners = <String>[];
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    clearedOwners.add(ownerUserId);
+  }
 }
 
 final class _TrackingConversationCache implements IConversationCache {
@@ -1269,13 +1639,14 @@ final class _TrackingConversationCache implements IConversationCache {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
@@ -1284,15 +1655,39 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
+  @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
   @override
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _DeleteAccountUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _DeleteAccountUserRepository({this.error, this.onDelete});
 
-  final ApiException? error;
+  final AppFailure? error;
   final void Function()? onDelete;
   int deleteCalls = 0;
 
@@ -1308,6 +1703,18 @@ final class _DeleteAccountUserRepository implements IUserRepository {
 }
 
 final class _PendingDeleteAccountUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   final started = Completer<void>();
   final completed = Completer<void>();
   int deleteCalls = 0;
@@ -1324,6 +1731,18 @@ final class _PendingDeleteAccountUserRepository implements IUserRepository {
 }
 
 final class _ThrowingUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _ThrowingUserRepository(this.error);
 
   final Object error;
@@ -1338,6 +1757,18 @@ final class _ThrowingUserRepository implements IUserRepository {
 /// Throws a different error on each attempt, so a second failure can be shown
 /// not to inherit the first one's message.
 final class _SwitchableUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _SwitchableUserRepository(this.error);
 
   Object error;
@@ -1350,6 +1781,18 @@ final class _SwitchableUserRepository implements IUserRepository {
 }
 
 final class _StartupUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
+
   _StartupUserRepository(this.user);
 
   final UserEntity user;
@@ -1359,6 +1802,13 @@ final class _StartupUserRepository implements IUserRepository {
 
   @override
   Future<void> deleteAccount() async => throw UnimplementedError();
+}
+
+final class _FailingClearSessionStore extends LocalAuthSessionStore {
+  _FailingClearSessionStore() : super(_InMemorySecureStore());
+
+  @override
+  Future<void> clear() async => throw StateError('storage unavailable');
 }
 
 final class _RestoredSessionStore extends LocalAuthSessionStore {
@@ -1378,7 +1828,7 @@ final class _PaymentRepository implements IPaymentRepository {
   _PaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final ApiException? error;
+  final AppFailure? error;
   int calls = 0;
 
   @override
@@ -1435,12 +1885,6 @@ final class _TrackingLocalAuthSessionStore extends LocalAuthSessionStore {
   _TrackingLocalAuthSessionStore() : super(_InMemorySecureStore());
 
   final updatedUsers = <UserEntity>[];
-  AuthSessionEntity? savedSession;
-
-  @override
-  Future<void> save(AuthSessionEntity session) async {
-    savedSession = session;
-  }
 
   @override
   Future<void> updateCachedUser(UserEntity user) async {
@@ -1487,36 +1931,59 @@ final class _LogoutAuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
+  }) => throw UnimplementedError();
+}
+
+final class _PendingLogoutAuthRepository implements IAuthRepository {
+  final started = Completer<void>();
+  final completed = Completer<void>();
+
+  @override
+  Future<void> logout() async {
+    started.complete();
+    await completed.future;
+  }
+
+  @override
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
 final class _FailingLogoutAuthRepository implements IAuthRepository {
   @override
-  Future<void> logout() => Future<void>.error(
-    ApiException.customError(errorMessage: 'logout failed'),
-  );
+  Future<void> logout() =>
+      Future<void>.error(const AppFailure(AppFailureReason.network));
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
 final class _SocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async =>
       const SocialSignInResult(idToken: 'id-token');
 
   @override
@@ -1527,7 +1994,7 @@ final class _RecordingSocialAuthService implements ISocialAuthService {
   int signOutCalls = 0;
 
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override
@@ -1538,7 +2005,7 @@ final class _RecordingSocialAuthService implements ISocialAuthService {
 
 final class _FailingSignOutSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
       throw UnimplementedError();
 
   @override
@@ -1546,17 +2013,18 @@ final class _FailingSignOutSocialAuthService implements ISocialAuthService {
 }
 
 final class _SessionAuthRepository implements IAuthRepository {
-  _SessionAuthRepository(this.session);
-  final AuthSessionEntity session;
+  _SessionAuthRepository(this.user);
+  final UserEntity user;
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
-  }) async => session;
+    bool reactivateAccount = false,
+  }) async => user;
   @override
   Future<void> logout() async {}
 }

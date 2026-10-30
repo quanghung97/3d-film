@@ -9,19 +9,37 @@ part of 'synastry_result_response.dart';
 _SynastryKootaScoreResponse _$SynastryKootaScoreResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryKootaScoreResponse(
-  factor: json['factor'] as String,
+  vedicFactor: $enumDecode(
+    _$KootaFactorEnumEnumMap,
+    _readKootaFactor(json, 'vedicFactor'),
+    unknownValue: KootaFactorEnum.unknown,
+  ),
   score: json['score'] as num,
   maxScore: json['maxScore'] as num,
   detail: json['detail'] as String,
+  detailLabel: json['detailLabel'] as String?,
 );
 
 Map<String, dynamic> _$SynastryKootaScoreResponseToJson(
   _SynastryKootaScoreResponse instance,
 ) => <String, dynamic>{
-  'factor': instance.factor,
+  'vedicFactor': _$KootaFactorEnumEnumMap[instance.vedicFactor]!,
   'score': instance.score,
   'maxScore': instance.maxScore,
   'detail': instance.detail,
+  'detailLabel': instance.detailLabel,
+};
+
+const _$KootaFactorEnumEnumMap = {
+  KootaFactorEnum.varna: 'Varna',
+  KootaFactorEnum.vashya: 'Vashya',
+  KootaFactorEnum.tara: 'Tara',
+  KootaFactorEnum.yoni: 'Yoni',
+  KootaFactorEnum.grahaMaitri: 'Graha Maitri',
+  KootaFactorEnum.gana: 'Gana',
+  KootaFactorEnum.bhakoot: 'Bhakoot',
+  KootaFactorEnum.nadi: 'Nadi',
+  KootaFactorEnum.unknown: 'unknown',
 };
 
 _SynastryAshtaKootaResponse _$SynastryAshtaKootaResponseFromJson(
@@ -32,8 +50,8 @@ _SynastryAshtaKootaResponse _$SynastryAshtaKootaResponseFromJson(
         (e) => SynastryKootaScoreResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
-  total: (json['total'] as num).toInt(),
-  maxTotal: (json['maxTotal'] as num).toInt(),
+  total: json['total'] as num,
+  maxTotal: json['maxTotal'] as num,
 );
 
 Map<String, dynamic> _$SynastryAshtaKootaResponseToJson(
@@ -47,8 +65,16 @@ Map<String, dynamic> _$SynastryAshtaKootaResponseToJson(
 _SynastryLagnaComparisonResponse _$SynastryLagnaComparisonResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryLagnaComparisonResponse(
-  signA: json['signA'] as String,
-  signB: json['signB'] as String,
+  signA: $enumDecode(
+    _$ZodiacSignEnumMap,
+    json['signA'],
+    unknownValue: ZodiacSign.unknown,
+  ),
+  signB: $enumDecode(
+    _$ZodiacSignEnumMap,
+    json['signB'],
+    unknownValue: ZodiacSign.unknown,
+  ),
   sameSign: json['sameSign'] as bool,
   lordRelationship: $enumDecode(
     _$SynastryLordRelationshipEnumMap,
@@ -59,11 +85,28 @@ _SynastryLagnaComparisonResponse _$SynastryLagnaComparisonResponseFromJson(
 Map<String, dynamic> _$SynastryLagnaComparisonResponseToJson(
   _SynastryLagnaComparisonResponse instance,
 ) => <String, dynamic>{
-  'signA': instance.signA,
-  'signB': instance.signB,
+  'signA': _$ZodiacSignEnumMap[instance.signA]!,
+  'signB': _$ZodiacSignEnumMap[instance.signB]!,
   'sameSign': instance.sameSign,
   'lordRelationship':
       _$SynastryLordRelationshipEnumMap[instance.lordRelationship]!,
+};
+
+const _$ZodiacSignEnumMap = {
+  ZodiacSign.aries: 'Aries',
+  ZodiacSign.taurus: 'Taurus',
+  ZodiacSign.gemini: 'Gemini',
+  ZodiacSign.cancer: 'Cancer',
+  ZodiacSign.leo: 'Leo',
+  ZodiacSign.virgo: 'Virgo',
+  ZodiacSign.libra: 'Libra',
+  ZodiacSign.scorpio: 'Scorpio',
+  ZodiacSign.sagittarius: 'Sagittarius',
+  ZodiacSign.capricorn: 'Capricorn',
+  ZodiacSign.aquarius: 'Aquarius',
+  ZodiacSign.pisces: 'Pisces',
+  ZodiacSign.purvaBhadrapadaNakshatra: 'Purva Bhadrapada Nakshatra',
+  ZodiacSign.unknown: 'unknown',
 };
 
 const _$SynastryLordRelationshipEnumMap = {
@@ -76,7 +119,11 @@ const _$SynastryLordRelationshipEnumMap = {
 _SynastryHouseOverlayResponse _$SynastryHouseOverlayResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryHouseOverlayResponse(
-  planet: json['planet'] as String,
+  planet: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['planet'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
   ownerLabel: $enumDecode(_$SynastryPartnerLabelEnumMap, json['ownerLabel']),
   houseInPartnerChart: (json['houseInPartnerChart'] as num).toInt(),
 );
@@ -84,9 +131,25 @@ _SynastryHouseOverlayResponse _$SynastryHouseOverlayResponseFromJson(
 Map<String, dynamic> _$SynastryHouseOverlayResponseToJson(
   _SynastryHouseOverlayResponse instance,
 ) => <String, dynamic>{
-  'planet': instance.planet,
+  'planet': _$AstrologyPlanetEnumMap[instance.planet]!,
   'ownerLabel': _$SynastryPartnerLabelEnumMap[instance.ownerLabel]!,
   'houseInPartnerChart': instance.houseInPartnerChart,
+};
+
+const _$AstrologyPlanetEnumMap = {
+  AstrologyPlanet.sun: 'Sun',
+  AstrologyPlanet.moon: 'Moon',
+  AstrologyPlanet.mercury: 'Mercury',
+  AstrologyPlanet.venus: 'Venus',
+  AstrologyPlanet.mars: 'Mars',
+  AstrologyPlanet.jupiter: 'Jupiter',
+  AstrologyPlanet.saturn: 'Saturn',
+  AstrologyPlanet.rahu: 'Rahu',
+  AstrologyPlanet.ketu: 'Ketu',
+  AstrologyPlanet.uranus: 'Uranus',
+  AstrologyPlanet.neptune: 'Neptune',
+  AstrologyPlanet.pluto: 'Pluto',
+  AstrologyPlanet.unknown: 'unknown',
 };
 
 const _$SynastryPartnerLabelEnumMap = {
@@ -97,7 +160,11 @@ const _$SynastryPartnerLabelEnumMap = {
 _SynastryCrossAspectResponse _$SynastryCrossAspectResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryCrossAspectResponse(
-  fromPlanet: json['fromPlanet'] as String,
+  fromPlanet: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['fromPlanet'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
   fromOwner: $enumDecode(_$SynastryPartnerLabelEnumMap, json['fromOwner']),
   toHouseInOtherChart: (json['toHouseInOtherChart'] as num).toInt(),
   toOwner: $enumDecode(_$SynastryPartnerLabelEnumMap, json['toOwner']),
@@ -108,7 +175,7 @@ _SynastryCrossAspectResponse _$SynastryCrossAspectResponseFromJson(
 Map<String, dynamic> _$SynastryCrossAspectResponseToJson(
   _SynastryCrossAspectResponse instance,
 ) => <String, dynamic>{
-  'fromPlanet': instance.fromPlanet,
+  'fromPlanet': _$AstrologyPlanetEnumMap[instance.fromPlanet]!,
   'fromOwner': _$SynastryPartnerLabelEnumMap[instance.fromOwner]!,
   'toHouseInOtherChart': instance.toHouseInOtherChart,
   'toOwner': _$SynastryPartnerLabelEnumMap[instance.toOwner]!,
@@ -119,18 +186,30 @@ Map<String, dynamic> _$SynastryCrossAspectResponseToJson(
 _SynastryTightConjunctionResponse _$SynastryTightConjunctionResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryTightConjunctionResponse(
-  planetA: json['planetA'] as String,
-  planetB: json['planetB'] as String,
-  sign: json['sign'] as String,
+  planetA: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['planetA'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  planetB: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['planetB'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  sign: $enumDecode(
+    _$ZodiacSignEnumMap,
+    json['sign'],
+    unknownValue: ZodiacSign.unknown,
+  ),
   orbDegrees: (json['orbDegrees'] as num).toDouble(),
 );
 
 Map<String, dynamic> _$SynastryTightConjunctionResponseToJson(
   _SynastryTightConjunctionResponse instance,
 ) => <String, dynamic>{
-  'planetA': instance.planetA,
-  'planetB': instance.planetB,
-  'sign': instance.sign,
+  'planetA': _$AstrologyPlanetEnumMap[instance.planetA]!,
+  'planetB': _$AstrologyPlanetEnumMap[instance.planetB]!,
+  'sign': _$ZodiacSignEnumMap[instance.sign]!,
   'orbDegrees': instance.orbDegrees,
 };
 

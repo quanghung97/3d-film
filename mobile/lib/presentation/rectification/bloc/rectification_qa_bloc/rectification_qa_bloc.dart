@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
-import 'package:lifelight/domain/rectification/rectification_constants.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/rectification/rectification_constants.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 part 'rectification_qa_event.dart';
 part 'rectification_qa_state.dart';
@@ -20,7 +24,7 @@ part 'rectification_qa_bloc.freezed.dart';
 @injectable
 class RectificationQaBloc
     extends Bloc<RectificationQaEvent, RectificationQaState> {
-  RectificationQaBloc(this._repository)
+  RectificationQaBloc(this._repository, this._analytics)
     : super(const RectificationQaState(sessionId: '')) {
     on<RectificationQaStarted>(_onStarted);
     on<RectificationQaSessionRequested>(_onSessionRequested);
@@ -34,6 +38,10 @@ class RectificationQaBloc
   static const localScreeningPeriodNoteId = 'local-screening-period-note';
 
   final IRectificationRepository _repository;
+  final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   /// Synchronous guard because flutter_bloc processes events concurrently
   /// by default.
@@ -72,10 +80,8 @@ class RectificationQaBloc
         emit(
           state.copyWith(
             status: AppBlocStatus.failure,
-            error: ApiException.customError(
-              errorMessage:
-                  'Rectification session ${event.sessionId} not found',
-            ),
+            // The deep link named a session this account does not have.
+            error: const AppFailure(AppFailureReason.resourceNotFound),
           ),
         );
         return;
@@ -89,18 +95,15 @@ class RectificationQaBloc
           answeredCount: session.questionCount,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
-        state.copyWith(
-          status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
-        ),
+        state.copyWith(status: AppBlocStatus.failure, error: _asFailure(error)),
       );
     }
   }
@@ -132,6 +135,7 @@ class RectificationQaBloc
 
         switch (turnEvent) {
           case RectificationSessionStartedTurnEvent(:final sessionId):
+            _reportSessionStart(sessionId);
             emit(state.copyWith(sessionId: sessionId));
 
           case RectificationMessageTurnEvent(:final message):
@@ -143,6 +147,7 @@ class RectificationQaBloc
             );
 
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
+            _reportOptionsReady(proposedTimes.length);
             emit(
               state.copyWith(
                 proposedTimes: proposedTimes,
@@ -151,18 +156,15 @@ class RectificationQaBloc
             );
         }
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
-        state.copyWith(
-          status: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
-        ),
+        state.copyWith(status: AppBlocStatus.failure, error: _asFailure(error)),
       );
     } finally {
       if (!emit.isDone && state.status == AppBlocStatus.loading) {
@@ -334,6 +336,7 @@ class RectificationQaBloc
             );
 
           case RectificationProposedTimesTurnEvent(:final proposedTimes):
+            _reportOptionsReady(proposedTimes.length);
             emit(
               state.copyWith(
                 proposedTimes: proposedTimes,
@@ -346,7 +349,7 @@ class RectificationQaBloc
             break;
         }
       }
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       _emitSendFailure(
@@ -355,13 +358,13 @@ class RectificationQaBloc
         error: error,
         emit: emit,
       );
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       _emitSendFailure(
         messageId: messageId,
         accepted: accepted,
-        error: ApiException.error(error, stackTrace),
+        error: _asFailure(error),
         emit: emit,
       );
     } finally {
@@ -375,7 +378,7 @@ class RectificationQaBloc
   void _emitSendFailure({
     required String messageId,
     required bool accepted,
-    required ApiException error,
+    required AppFailure error,
     required Emitter<RectificationQaState> emit,
   }) {
     emit(
@@ -446,29 +449,91 @@ class RectificationQaBloc
     emit(state.copyWith(applyStatus: AppBlocStatus.loading, error: null));
 
     try {
-      await _repository.apply(
+      final session = await _repository.apply(
         sessionId: state.sessionId,
         proposedTimeId: event.proposedTimeId,
       );
 
+      _reportApplied(session);
+
       if (emit.isDone) return;
 
       emit(state.copyWith(applyStatus: AppBlocStatus.success));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone) return;
 
       emit(state.copyWith(applyStatus: AppBlocStatus.failure, error: error));
-    } catch (error, stackTrace) {
+    } catch (error) {
       if (emit.isDone) return;
 
       emit(
         state.copyWith(
           applyStatus: AppBlocStatus.failure,
-          error: ApiException.error(error, stackTrace),
+          error: _asFailure(error),
         ),
       );
     } finally {
       _isApplying = false;
     }
   }
+
+  /// Sheet 1 #14 `rectification_start`.
+  ///
+  /// `attempt` is `1` or `2+`, the spec's own bucketing. Only the backend's
+  /// `isFirst` can decide it — a client tally would reset on reinstall — and
+  /// the start stream carries just the id, so the session is read back for it.
+  /// That read is deliberately off the critical path: it must not delay The
+  /// Priest's opening turn, and losing the event to a failed read is the
+  /// ordinary analytics trade-off this seam already makes everywhere.
+  ///
+  /// `billed_by` is always `quota_only`: no rectification path in this phase
+  /// takes payment, on any plan.
+  void _reportSessionStart(String sessionId) {
+    unawaited(_logSessionStart(sessionId));
+  }
+
+  Future<void> _logSessionStart(String sessionId) async {
+    bool? isFirst;
+    try {
+      final session = await _repository.loadCurrentSession();
+      if (session?.id == sessionId) isFirst = session?.isFirst;
+    } catch (_) {
+      // Reported as unknown below rather than guessed at.
+    }
+    await _eventTracking.reportRectificationStart(
+      attempt: switch (isFirst) {
+        true => '1',
+        false => '2+',
+        null => 'unknown',
+      },
+    );
+  }
+
+  /// Sheet 1 #15 `rectification_options_ready`.
+  void _reportOptionsReady(int optionCount) {
+    unawaited(
+      _eventTracking.reportRectificationOptionsReady(
+        optionCount: optionCount,
+        sessionId: state.sessionId,
+      ),
+    );
+  }
+
+  /// Sheet 1 #16 `rectification_apply`, #18 `life_map_unlock`, and the Sheet 3
+  /// properties those trigger.
+  ///
+  /// Applying a verified birth time is exactly what moves an account from
+  /// Journal to Life map, so the unlock is reported from the same confirmed
+  /// result rather than guessed at from a later navigation.
+  void _reportApplied(RectificationSession session) {
+    unawaited(_eventTracking.reportRectificationApplied(session));
+  }
+
+  /// The typed failure for something raised inside a handler.
+  ///
+  /// A repository or stream call has already been classified at the data
+  /// boundary, so that verdict is kept; a fault raised locally has no
+  /// business reason to report.
+  static AppFailure _asFailure(Object error) =>
+      error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 }

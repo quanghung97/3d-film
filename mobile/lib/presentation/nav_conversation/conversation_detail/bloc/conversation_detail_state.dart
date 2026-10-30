@@ -56,13 +56,13 @@ abstract class ConversationDetailState with _$ConversationDetailState {
     ConversationSnapshotSource snapshotSource,
 
     /// Full-page load/reconciliation failure when no usable content exists.
-    ApiException? pageError,
+    AppFailure? pageError,
 
     /// Non-blocking stale, stream, or submission failure.
-    ApiException? nonBlockingError,
+    AppFailure? nonBlockingError,
 
     /// Inline failure for the older-page retry row.
-    ApiException? olderPageError,
+    AppFailure? olderPageError,
 
     /// Temporary accepted command data without invented timestamps.
     ConversationAcceptedSeed? acceptedSeed,
@@ -73,12 +73,25 @@ abstract class ConversationDetailState with _$ConversationDetailState {
     /// Whether the route opened as a draft with no server-side Conversation.
     @Default(false) bool isDraft,
 
-    /// Whether location access was permanently denied, so the route must point
-    /// the user at system settings instead of the suppressed OS prompt.
-    @Default(false) bool showLocationSettingsPrompt,
+    /// The Home transit the conversation was asked from, shown as its card
+    /// until the loaded detail carries its own.
+    ConversationTransit? transit,
+
+    /// The passage waiting in the draft's composer to be quoted.
+    String? draftQuote,
+
+    /// Latest foreground location authorization; null until checked.
+    LocationPermissionState? locationPermission,
+
+    /// Whether the native permission request is still awaiting a decision.
+    @Default(false) bool isRequestingLocation,
   }) = _ConversationDetailState;
 
   const ConversationDetailState._();
+
+  /// Whether foreground location access permits a user-authored message.
+  bool get hasLocationPermission =>
+      locationPermission?.isGranted == true && !isRequestingLocation;
 
   /// Whether the composer must wait for an active generation to finish.
   bool get hasActiveGeneration =>

@@ -22,6 +22,11 @@ _ConversationDetailResponse _$ConversationDetailResponseFromJson(
   lastReadAt: json['lastReadAt'] == null
       ? null
       : DateTime.parse(json['lastReadAt'] as String),
+  transit: json['transit'] == null
+      ? null
+      : ConversationTransitResponse.fromJson(
+          json['transit'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$ConversationDetailResponseToJson(
@@ -34,4 +39,5 @@ Map<String, dynamic> _$ConversationDetailResponseToJson(
   'lastMessageAt': instance.lastMessageAt.toIso8601String(),
   'createdAt': instance.createdAt.toIso8601String(),
   'lastReadAt': instance.lastReadAt?.toIso8601String(),
+  'transit': instance.transit,
 };

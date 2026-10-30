@@ -87,6 +87,17 @@ interface CacheEntry<T> {
   inFlight?: Promise<T>;
 }
 
+interface TransitReader {
+  timezone: string;
+  mode: ConversationMode;
+}
+
+interface TransitRange {
+  from: string;
+  to: string;
+  timezone: string;
+}
+
 /**
  * F10 transit-news (Wave-2). Reads panchanga Gochara facts DIRECTLY from the
  * vedic partner REST surface on every view — deliberately NO `transit_news`
@@ -94,10 +105,11 @@ interface CacheEntry<T> {
  * `getEvents` (planet Gochara events) and `getAspects` (transit-transit
  * Drishti cycles) — so the mobile client can hit the partner's split
  * `/partner/panchanga/{events,aspects}` surfaces with their own filter sets.
- * `getLatest` composes both for the home hero. The 14-day window
- * `[today-7d, today+7d]` is built in the user's own timezone (unless `from`/`to`
- * are supplied) so news lines up with their local day. A fully empty result is a
- * valid state (`empty: true`), never a thrown error.
+ * `getLatest` composes both for the home hero. Western latest reads only the
+ * current local day; Vedic latest keeps the existing 14-day window. Both use
+ * the user's timezone. The filterable reads keep their existing window unless
+ * `from`/`to` are supplied. A fully empty result is a valid state
+ * (`empty: true`), never a thrown error.
  *
  * Partner reads are memoized in-process (see `fetchCached`). There is still no
  * `transit_news` table — the original "no migration" decision stands — but the
@@ -128,37 +140,92 @@ export class TransitNewsService {
    * Combined read for the home hero: events + aspects in one payload. Journal
    * mode users still see news (no AUTH gate here). Never throws on an empty payload.
    *
-   * Each kind is limited to `TRANSIT_NEWS_LATEST_LIMIT` at the partner query
-   * itself, not sliced after the fact: the hero renders that many rows and
-   * discards the rest, so fetching a fortnight of them wastes partner quota
-   * and payload on every view. The filterable `getEvents`/`getAspects` reads
-   * are unaffected and keep their own `limit`.
+   * Each kind targets `TRANSIT_NEWS_LATEST_LIMIT` non-Moon rows. Moon events
+   * and Moon-involved aspects are excluded; sparse partner data stays sparse.
+   * The filterable `getEvents`/`getAspects` reads are unaffected and keep their
+   * own `limit`.
    */
   async getLatest(
     userId: string,
     mode?: ConversationMode,
   ): Promise<TransitNewsResponse> {
+    const reader = await this.resolveReader(userId);
+    const effectiveMode = mode ?? reader.mode;
+    const range = this.buildLatestRange(effectiveMode, reader.timezone);
     const [events, aspects] = await Promise.all([
-      this.getEvents(userId, {
-        limit: TRANSIT_NEWS_LATEST_LIMIT,
-        mode,
-        excludePlanets: ['Moon'],
-      }),
-      this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT, mode }),
+      this.readEvents(
+        userId,
+        {
+          limit: TRANSIT_NEWS_LATEST_LIMIT,
+          mode: effectiveMode,
+          excludePlanets: ['Moon'],
+        },
+        reader,
+        range,
+      ),
+      this.readAspects(
+        userId,
+        { limit: TRANSIT_NEWS_LATEST_LIMIT, mode: effectiveMode },
+        reader,
+        range,
+      ),
     ]);
-    // Keep the public latest feed Moon-free even when a partner fails to
-    // honor the exclusion or supplies Moon on either side of a Drishti pair.
-    const visibleEvents = events.events.filter((event) => event.planet !== 'Moon');
-    const visibleAspects = aspects.aspects.filter(
-      (aspect) =>
-        aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',
-    );
+
+    const visibleEvents = this.selectLatestEvents(events.events);
+    let visibleAspects = this.selectLatestAspects(aspects.aspects);
+    if (visibleAspects.length < TRANSIT_NEWS_LATEST_LIMIT) {
+      try {
+        const additionalAspects = await this.readAspects(
+          userId,
+          { limit: TRANSIT_NEWS_LATEST_LIMIT * 2, mode: effectiveMode },
+          reader,
+          range,
+        );
+        visibleAspects = this.selectLatestAspects([
+          ...aspects.aspects,
+          ...additionalAspects.aspects,
+        ]);
+      } catch (error) {
+        this.logger.warn(
+          { err: error },
+          'optional transit aspects unavailable; keeping available aspects',
+        );
+      }
+    }
+
     return {
       events: visibleEvents,
       aspects: visibleAspects,
       asOf: events.asOf,
       empty: visibleEvents.length === 0 && visibleAspects.length === 0,
     };
+  }
+
+  /** Exclude Moon events, then cap the remaining rows for the hero. */
+  private selectLatestEvents(events: PanchangaEvent[]): PanchangaEvent[] {
+    const unique = new Map<string, PanchangaEvent>();
+    for (const event of events) {
+      unique.set(event.id, event);
+    }
+    return Array.from(unique.values())
+      .filter((event) => event.planet !== 'Moon')
+      .slice(0, TRANSIT_NEWS_LATEST_LIMIT);
+  }
+
+  /** Exclude Moon-involved aspects, then cap the remaining rows for the hero. */
+  private selectLatestAspects(aspects: TransitAspectDto[]): TransitAspectDto[] {
+    const unique = new Map<string, TransitAspectDto>();
+    for (const aspect of aspects) {
+      unique.set(
+        `${aspect.pairKey}|${aspect.exactAtUtc}|${aspect.aspectingPlanet}|${aspect.aspectedPlanet}`,
+        aspect,
+      );
+    }
+    const isMoonAspect = (aspect: TransitAspectDto): boolean =>
+      aspect.aspectingPlanet === 'Moon' || aspect.aspectedPlanet === 'Moon';
+    return Array.from(unique.values())
+      .filter((aspect) => !isMoonAspect(aspect))
+      .slice(0, TRANSIT_NEWS_LATEST_LIMIT);
   }
 
   /**
@@ -174,15 +241,25 @@ export class TransitNewsService {
     userId: string,
     filters: TransitNewsEventFilters = {},
   ): Promise<TransitNewsEventsResponse> {
-    const { timezone: userTz, mode } = await this.resolveReader(userId);
-    const { from, to, timezone } = this.resolveRange(filters, userTz);
+    const reader = await this.resolveReader(userId);
+    return this.readEvents(userId, filters, reader);
+  }
+
+  private async readEvents(
+    userId: string,
+    filters: TransitNewsEventFilters,
+    reader: TransitReader,
+    range?: TransitRange,
+  ): Promise<TransitNewsEventsResponse> {
+    const { from, to, timezone } =
+      range ?? this.resolveRange(filters, reader.timezone);
     const asOf = new Date().toISOString();
 
     const query = {
       from,
       to,
       timezone,
-      mode: filters.mode ?? mode,
+      mode: filters.mode ?? reader.mode,
       planets: filters.planets,
       excludePlanets: filters.excludePlanets,
       eventTypes: filters.eventTypes,
@@ -206,15 +283,25 @@ export class TransitNewsService {
     userId: string,
     filters: TransitNewsAspectFilters = {},
   ): Promise<TransitNewsAspectsResponse> {
-    const { timezone: userTz, mode } = await this.resolveReader(userId);
-    const { from, to, timezone } = this.resolveRange(filters, userTz);
+    const reader = await this.resolveReader(userId);
+    return this.readAspects(userId, filters, reader);
+  }
+
+  private async readAspects(
+    userId: string,
+    filters: TransitNewsAspectFilters,
+    reader: TransitReader,
+    range?: TransitRange,
+  ): Promise<TransitNewsAspectsResponse> {
+    const { from, to, timezone } =
+      range ?? this.resolveRange(filters, reader.timezone);
     const asOf = new Date().toISOString();
 
     const query = {
       from,
       to,
       timezone,
-      mode: filters.mode ?? mode,
+      mode: filters.mode ?? reader.mode,
       aspectingPlanets: filters.aspectingPlanets,
       aspectedPlanets: filters.aspectedPlanets,
       aspectTypes: filters.aspectTypes,
@@ -373,9 +460,7 @@ export class TransitNewsService {
    * `mode` are read off the same row rather than costing a second query.
    * Missing user → UTC + western, matching the mobile default.
    */
-  private async resolveReader(
-    userId: string,
-  ): Promise<{ timezone: string; mode: ConversationMode }> {
+  private async resolveReader(userId: string): Promise<TransitReader> {
     const user = await this.em.findOne(User, { id: userId });
     return {
       timezone: user?.timezone ?? 'UTC',
@@ -391,7 +476,7 @@ export class TransitNewsService {
   private resolveRange(
     filters: { from?: string; to?: string; timezone?: string },
     userTz: string,
-  ): { from: string; to: string; timezone: string } {
+  ): TransitRange {
     const timezone = filters.timezone ?? userTz;
     if (filters.from && filters.to) {
       return { from: filters.from, to: filters.to, timezone };
@@ -401,7 +486,8 @@ export class TransitNewsService {
   }
 
   /**
-   * Builds `[today-7d, today+7d]` as two ISO timestamps in the user's timezone.
+   * Builds the existing `[today-7d, today+7d]` window as ISO timestamps in
+   * the user's timezone.
    * `Intl` (no external date lib) yields the user's wall-clock date, then each
    * wall-clock instant is converted to UTC. Does NOT assume `Date` is tz-aware.
    */
@@ -431,6 +517,40 @@ export class TransitNewsService {
     const from = new Date(startUtc.getTime() - 7 * 86_400_000).toISOString();
     const to = new Date(endUtc.getTime() + 7 * 86_400_000).toISOString();
     return { from, to };
+  }
+
+  /** Western latest is scoped to the current local day, with an exclusive end. */
+  private buildLatestRange(
+    mode: ConversationMode,
+    timezone: string,
+  ): TransitRange {
+    if (mode !== ConversationMode.WESTERN) {
+      return { ...this.buildWindow(timezone), timezone };
+    }
+
+    const local = this.wallClock(new Date(), timezone);
+    const nextDay = new Date(
+      Date.UTC(local.year, local.month - 1, local.day + 1),
+    );
+    const from = this.toUtc(
+      local.year,
+      local.month,
+      local.day,
+      0,
+      0,
+      0,
+      timezone,
+    );
+    const to = this.toUtc(
+      nextDay.getUTCFullYear(),
+      nextDay.getUTCMonth() + 1,
+      nextDay.getUTCDate(),
+      0,
+      0,
+      0,
+      timezone,
+    );
+    return { from: from.toISOString(), to: to.toISOString(), timezone };
   }
 
   /** Current wall-clock {year,month,day} in `timezone`, via Intl. */

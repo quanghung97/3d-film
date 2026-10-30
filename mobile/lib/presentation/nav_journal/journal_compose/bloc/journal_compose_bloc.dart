@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
 
 part 'journal_compose_event.dart';
 part 'journal_compose_state.dart';
@@ -39,6 +38,9 @@ class JournalComposeBloc
 
   final IJournalRepository _repository;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   void _onStarted(
     JournalComposeStarted event,
@@ -102,17 +104,14 @@ class JournalComposeBloc
       // Distinguishes a new entry from an edit by which call was made, not by
       // the response — the id is present either way.
       unawaited(
-        _analytics.logEvent(
-          isCreate
-              ? AnalyticsEvents.journalEntryCreate
-              : AnalyticsEvents.journalEntryUpdate,
-          parameters: {AnalyticsEvents.paramEntryId: saved.id},
-        ),
+        isCreate
+            ? _eventTracking.reportJournalEntryCreated(saved)
+            : _eventTracking.reportJournalEntryUpdated(saved),
       );
       emit(
         state.copyWith(saveStatus: AppBlocStatus.success, savedEntry: saved),
       );
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       if (emit.isDone) return;
       if (_requiresUnlock(e)) {
         emit(
@@ -145,14 +144,9 @@ class JournalComposeBloc
     try {
       await _repository.deleteEntry(id);
       if (emit.isDone) return;
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvents.journalEntryDelete,
-          parameters: {AnalyticsEvents.paramEntryId: id},
-        ),
-      );
+      unawaited(_eventTracking.reportJournalEntryDeleted(id));
       emit(state.copyWith(deleteStatus: AppBlocStatus.success));
-    } on ApiException catch (e) {
+    } on AppFailure catch (e) {
       if (emit.isDone) return;
       if (_requiresUnlock(e)) {
         emit(
@@ -175,5 +169,5 @@ class JournalComposeBloc
     emit(state.copyWith(unlockRequired: false));
   }
 
-  bool _requiresUnlock(ApiException e) => e.requiresJournalUnlock;
+  bool _requiresUnlock(AppFailure e) => e.requiresJournalUnlock;
 }

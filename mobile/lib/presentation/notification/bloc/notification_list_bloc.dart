@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
 part 'notification_list_bloc.freezed.dart';
 part 'notification_list_event.dart';
@@ -53,7 +53,7 @@ class NotificationListBloc
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
@@ -95,7 +95,7 @@ class NotificationListBloc
           error: null,
         ),
       );
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(
         state.copyWith(
@@ -121,7 +121,7 @@ class NotificationListBloc
 
     try {
       await _repository.markRead(event.notificationId);
-    } on ApiException {
+    } on AppFailure {
       return;
     }
     if (emit.isDone) return;

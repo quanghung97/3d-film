@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/app/app.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/wrapper/common_bloc_listener.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
-/// Screen E7's apply confirm sheet (Figma `323:2173` `Frame 35`, over
-/// backdrop `323:2148`): confirms [proposedTime] as the session's selected
+/// Screen E7's apply confirm sheet (Figma `2174:25159`): confirms
+/// [proposedTime] as the session's selected
 /// birth time. `Xác nhận áp dụng` dispatches `REQ-RECT-02`'s apply through
 /// the already-started `RectificationQaBloc`; `Quay lại` dismisses with no
 /// state change.
@@ -52,7 +52,10 @@ class RectificationApplySheet extends StatelessWidget {
           padding: EdgeInsets.all(AppSpacing.lg),
           child: Stack(
             children: [
-              const Positioned.fill(child: AppDialogBg()),
+              // `2174:25159` is the DARK DialogBg (gradient #363636 ->
+              // #161616 under a gold gradient border), not the cream variant
+              // that the older `2174:25045` whole-screen composite shows.
+              const Positioned.fill(child: AppDialogBg(isDark: true)),
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
@@ -66,27 +69,26 @@ class RectificationApplySheet extends StatelessWidget {
                     //* selected-time value (Figma `323:2175`).
                     Text(
                       l10n.rectificationApplySheetTimeLabel,
-                      style: body.text4.semibold.copyWith(
-                        color: colors.text.darkBlue.primary,
+                      style: body.text4Intrinsic.semibold.copyWith(
+                        color: colors.text.base.white,
                       ),
                     ),
                     SizedBox(height: AppSpacing.xs),
                     TextGradient(
-                      gradient: AppGradients.primaryBorder,
+                      gradient: AppGradients.subtleCardBorder,
                       child: Text(
                         proposedTime.formattedTime,
                         key: RectificationKey.applySheetTimeValue,
-                        style: body.text1.semibold,
+                        style: body.text1Intrinsic.semibold,
                       ),
                     ),
                     SizedBox(height: 20.r),
                     //* Warning Section: free-swap-window notice, with its
                     //* styled "2 ngày"/"2 days" run rendered through the
-                    //* same brand gradient (Figma `323:2178`,
-                    //* `HAS_RICH_RUNS=['5', '4']`).
+                    //* same brand gradient (Figma `2174:25183`).
                     DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.chip.defaultBackground,
+                        color: colors.bg.unactive,
                         borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                       child: Padding(
@@ -96,10 +98,8 @@ class RectificationApplySheet extends StatelessWidget {
                             text: l10n.rectificationApplySheetWarning,
                             highlight:
                                 l10n.rectificationApplySheetWarningHighlight,
-                            style: body.text4.copyWith(
-                              color: colors.text.darkBlue.primary,
-                              height: 1.3.h,
-                              letterSpacing: 0,
+                            style: body.text4Intrinsic.copyWith(
+                              color: colors.text.base.white,
                             ),
                           ),
                           key: RectificationKey.applySheetWarning,
@@ -109,7 +109,7 @@ class RectificationApplySheet extends StatelessWidget {
                     SizedBox(height: 20.r),
                     //* Actions Section: primary Confirm applies
                     //* `REQ-RECT-02`; tertiary Back dismisses with no state
-                    //* change (Figma `323:2180`).
+                    //* change (Figma `2174:25185`).
                     AppButton(
                       buttonKey: RectificationKey.applySheetConfirmButton,
                       label: l10n.rectificationApplySheetConfirmButton,
@@ -123,6 +123,10 @@ class RectificationApplySheet extends StatelessWidget {
                       buttonKey: RectificationKey.applySheetBackButton,
                       label: l10n.rectificationApplySheetBackButton,
                       variant: AppButtonVariant.tertiary,
+                      // `2174:25187` keeps the white label on the
+                      // `bg-button-secondary` tint; the tertiary default is
+                      // the muted brown used on light sheets.
+                      textColor: colors.text.base.white,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -135,23 +139,26 @@ class RectificationApplySheet extends StatelessWidget {
     );
   }
 
-  /// Success closes the sheet, surfaces `N-RECT-02`, and routes to the
-  /// recommendation/swap screen. Failure surfaces the error without closing
+  /// Success reloads the app at Home and surfaces `N-RECT-02` in its fresh
+  /// overlay. Failure surfaces the error without closing
   /// the sheet, so the user can retry.
   void _handleApplyStatus(
     BuildContext context,
     RectificationQaState state,
     AppLocalizations l10n,
   ) {
-    BlocLoadingDialog.handle(
+    CommonBlocListener.handle(
       context: context,
       status: state.applyStatus,
       onSuccess: () {
-        AppToast.show(message: l10n.updateSuccess);
-        context.pushReplacement(Routes.rectificationSwap);
+        context.read<AuthBloc>().add(const AuthEvent.userUpdated());
+        AstaraApp.restartUi(
+          context,
+          onRestarted: () => AppToast.show(message: l10n.updateSuccess),
+        );
       },
       onFailure: () =>
-          AppToast.error(message: state.error.displayErrorWithNull),
+          AppToast.error(message: state.error.displayMessageOrGeneric(l10n)),
     );
   }
 }
@@ -178,7 +185,7 @@ TextSpan _gradientHighlightedText({
         alignment: PlaceholderAlignment.baseline,
         baseline: TextBaseline.alphabetic,
         child: TextGradient(
-          gradient: AppGradients.primaryBorder,
+          gradient: AppGradients.subtleCardBorder,
           child: Text(highlight, style: style),
         ),
       ),

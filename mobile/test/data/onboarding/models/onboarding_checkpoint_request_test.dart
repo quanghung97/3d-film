@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test('serializes exactly the fields owned by each checkpoint', () {
@@ -12,7 +12,6 @@ void main() {
         'checkpoint': 'profile',
         'name': 'Linh',
         'gender': 'other',
-        'sexual_orientation': 'queer',
       },
       OnboardingCheckpoint.birthDate: {
         'checkpoint': 'birthDate',
@@ -44,6 +43,18 @@ void main() {
       },
       OnboardingCheckpoint.consent: {
         'checkpoint': 'consent',
+        'name': 'Linh',
+        'gender': 'other',
+        'birth_date': '1996-07-17',
+        'birth_city': 'Ho Chi Minh City',
+        'timezone': 'Asia/Ho_Chi_Minh',
+        'birth_latitude': 10.8231,
+        'birth_longitude': 106.6297,
+        'birth_time_knowledge': 'known',
+        'birth_time': '09:07:00',
+        'selected_interest': 'spiritual',
+        'reading_voice': 'beginner_friendly',
+        'reading_length': 'deep',
         'tos_accepted': true,
         'finance_disclaimer_shown': true,
       },
@@ -56,6 +67,14 @@ void main() {
 
       expect(request.toJson(), entry.value, reason: '${entry.key} request');
     }
+  });
+
+  test('consent omits orientation rather than emitting null or a value', () {
+    final json = OnboardingCheckpointRequest.fromSubmission(
+      _submission(OnboardingCheckpoint.consent),
+    ).toJson();
+    expect(json, isNot(contains('sexual_orientation')));
+    expect(json['gender'], 'other');
   });
 
   test('never exposes an independent interests checkpoint', () {
@@ -77,7 +96,7 @@ void main() {
     },
   );
 
-  test('emits null profile choices so the server can clear them', () {
+  test('emits null gender but never the removed orientation key', () {
     const submission = OnboardingCheckpointSubmission(
       checkpoint: OnboardingCheckpoint.profile,
       name: 'Linh',
@@ -87,7 +106,6 @@ void main() {
       'checkpoint': 'profile',
       'name': 'Linh',
       'gender': null,
-      'sexual_orientation': null,
     });
   });
 
@@ -109,7 +127,6 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     checkpoint: checkpoint,
     name: 'Linh',
     gender: Gender.other,
-    sexualOrientation: SexualOrientation.queer,
     birthDate: DateTime(1996, 7, 17),
     birthCity: 'Ho Chi Minh City',
     timezone: 'Asia/Ho_Chi_Minh',

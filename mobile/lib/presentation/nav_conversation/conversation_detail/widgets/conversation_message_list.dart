@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/pending_conversation_message.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_accepted_seed_preview.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_generation_retry_row.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_older_page_indicator.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/pending_conversation_message.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_accepted_seed_preview.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_generation_retry_row.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_older_page_indicator.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
 
 /// Chronological lazy message list with anchored older-page prepending.
 class ConversationMessageList extends StatefulWidget {
@@ -21,9 +21,12 @@ class ConversationMessageList extends StatefulWidget {
     required this.hasOlderMessages,
     required this.olderPageError,
     this.pendingUserMessage,
+    this.pendingUserMessageFailed = false,
+    this.onRetryPendingUserMessage,
     this.acceptedSeed,
     this.retryableUserMessageId,
     this.onRetryGeneration,
+    this.onAssistantRendered,
     super.key,
   });
 
@@ -53,10 +56,17 @@ class ConversationMessageList extends StatefulWidget {
 
   /// Re-runs the failed generation for [retryableUserMessageId].
   final VoidCallback? onRetryGeneration;
+  final ValueChanged<String>? onAssistantRendered;
 
   /// Optimistic user message shown immediately after Submit,
   /// before the server has accepted the conversation.
   final PendingConversationMessage? pendingUserMessage;
+
+  /// Whether the optimistic POST failed and can be retried.
+  final bool pendingUserMessageFailed;
+
+  /// Retries the optimistic message using the same client id.
+  final VoidCallback? onRetryPendingUserMessage;
 
   @override
   State<ConversationMessageList> createState() =>
@@ -127,7 +137,9 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
           key: ValueKey('pending-user-$pendingClientMessageId'),
           clientMessageId: pendingClientMessageId,
           content: pendingUserMessage.content,
-          createdAt: pendingUserMessage.createdAt,
+          quote: pendingUserMessage.quote,
+          hasFailed: widget.pendingUserMessageFailed,
+          onRetry: widget.onRetryPendingUserMessage,
         ),
 
       if (showSeed)
@@ -154,7 +166,7 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
           child: ListView.builder(
             key: ConversationDetailKey.scrollable,
             controller: widget.scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
             itemCount: itemCount,
             itemBuilder: (context, index) {
@@ -171,6 +183,18 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
                     ConversationAssistantMessageRow(
                       key: ConversationDetailKey.messageRow(message.id),
                       message: message,
+                      onRendered: () =>
+                          widget.onAssistantRendered?.call(message.id),
+                      retryUserMessageId:
+                          message.status == ConversationMessageStatus.failed
+                          ? message.replyToMessageId
+                          : null,
+                      onRetry:
+                          message.status == ConversationMessageStatus.failed &&
+                              message.replyToMessageId != null &&
+                              widget.onRetryGeneration != null
+                          ? widget.onRetryGeneration
+                          : null,
                     ),
                 };
               }

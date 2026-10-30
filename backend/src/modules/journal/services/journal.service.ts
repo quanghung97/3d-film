@@ -51,7 +51,11 @@ export class JournalService {
   // ── PIN management ────────────────────────────────────────────────────────
 
   /** POST /journal/pin — set a PIN for the first time (hashed, never plaintext). */
-  async setPin(userId: string, dto: SetPinDto, sid?: string): Promise<{ set: true; leaseId: string }> {
+  async setPin(
+    userId: string,
+    dto: SetPinDto,
+    sid?: string,
+  ): Promise<{ set: true; leaseId: string }> {
     const user = await this.requireUser(userId);
     if (user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
@@ -70,22 +74,30 @@ export class JournalService {
   }
 
   /** GET /journal/pin/status — report gate state without reading journal data. */
-  async getPinStatus(userId: string, sid?: string): Promise<JournalPinStatusDto> {
+  async getPinStatus(
+    userId: string,
+    sid?: string,
+  ): Promise<JournalPinStatusDto> {
     const user = await this.requireUser(userId);
     const set = Boolean(user.journalPinHash);
     const locked = set && this.isLocked(user);
     const lockedUntil = locked
       ? (user.journalPinLockedUntil?.toISOString() ?? null)
       : null;
-    const lease = set && !locked
-      ? await this.lease.status(userId, sid)
-      : { unlocked: false, leaseId: null, unlockedUntil: null };
+    const lease =
+      set && !locked
+        ? await this.lease.status(userId, sid)
+        : { unlocked: false, leaseId: null, unlockedUntil: null };
 
     return { set, ...lease, lockedUntil };
   }
 
   /** Reset consumes the proof and updates the PIN in one conditional write. */
-  async resetPin(userId: string, dto: ResetPinDto, sid?: string): Promise<{ reset: true; leaseId: string }> {
+  async resetPin(
+    userId: string,
+    dto: ResetPinDto,
+    sid?: string,
+  ): Promise<{ reset: true; leaseId: string }> {
     const user = await this.requireUser(userId);
     if (this.isLocked(user)) throw this.lockedException(user);
     const stamp = this.pinReauth.verify(dto.resetToken, userId);
@@ -118,7 +130,10 @@ export class JournalService {
     if (updated !== 1) {
       throw new AppException('AUTH-003', 403, { reason: 'reauth_required' });
     }
-    return { reset: true, ...(await this.lease.grantForFamily(userId, family)) };
+    return {
+      reset: true,
+      ...(await this.lease.grantForFamily(userId, family)),
+    };
   }
 
   /**
@@ -170,7 +185,11 @@ export class JournalService {
   }
 
   /** POST /journal/unlock — unlock the journal session with the PIN. */
-  async unlock(userId: string, dto: UnlockDto, sid?: string): Promise<{ unlocked: true; leaseId: string }> {
+  async unlock(
+    userId: string,
+    dto: UnlockDto,
+    sid?: string,
+  ): Promise<{ unlocked: true; leaseId: string }> {
     const user = await this.requireUser(userId);
     if (!user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
@@ -192,13 +211,18 @@ export class JournalService {
     const family = await this.lease.familyId(userId, sid);
     user.journalPinWrongAttempts = 0;
     await this.em.flush();
-    return { unlocked: true, ...(await this.lease.grantForFamily(userId, family)) };
+    return {
+      unlocked: true,
+      ...(await this.lease.grantForFamily(userId, family)),
+    };
   }
 
   async keepalive(userId: string, sid: string | undefined, leaseId: string) {
     const user = await this.requireUser(userId);
     if (!user.journalPinHash) {
-      throw new AppException('VAL-001', 400, { reason: 'journal_pin_required' });
+      throw new AppException('VAL-001', 400, {
+        reason: 'journal_pin_required',
+      });
     }
     if (this.isLocked(user)) throw this.lockedException(user);
     return this.lease.assertAndSlide(userId, sid, leaseId);
@@ -207,7 +231,9 @@ export class JournalService {
   async lock(userId: string, sid: string | undefined, leaseId: string) {
     const user = await this.requireUser(userId);
     if (!user.journalPinHash) {
-      throw new AppException('VAL-001', 400, { reason: 'journal_pin_required' });
+      throw new AppException('VAL-001', 400, {
+        reason: 'journal_pin_required',
+      });
     }
     if (this.isLocked(user)) throw this.lockedException(user);
     return this.lease.lock(userId, sid, leaseId);
@@ -377,7 +403,12 @@ export class JournalService {
   }
 
   /** DELETE /journal/entries/:id — HARD delete (no undo). */
-  async deleteEntry(userId: string, id: string, sid?: string, leaseId?: string): Promise<{ deleted: true }> {
+  async deleteEntry(
+    userId: string,
+    id: string,
+    sid?: string,
+    leaseId?: string,
+  ): Promise<{ deleted: true }> {
     const user = await this.requireUser(userId);
     await this.assertUnlocked(user, sid, leaseId);
 
@@ -494,7 +525,11 @@ export class JournalService {
   }
 
   /** Journal content requires the exact active family lease from the caller. */
-  private async assertUnlocked(user: User, sid?: string, leaseId?: string): Promise<void> {
+  private async assertUnlocked(
+    user: User,
+    sid?: string,
+    leaseId?: string,
+  ): Promise<void> {
     if (!user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
         reason: 'journal_pin_required',

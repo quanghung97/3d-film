@@ -6,7 +6,7 @@ export class NotificationDto {
   type!: NotificationType;
   title!: string;
   body!: string;
-  /** Client-facing extras plus the deep-link `turnId` when the notification has one. */
+  /** Client extras; synastry-answered notices add the current owner-scoped turn status. */
   data?: Record<string, unknown>;
   /** snake_case wire names for API contract */
   read_at!: Date | null;

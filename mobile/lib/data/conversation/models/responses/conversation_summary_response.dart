@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 
 part 'conversation_summary_response.freezed.dart';
 part 'conversation_summary_response.g.dart';
@@ -17,7 +17,8 @@ abstract class ConversationSummaryResponse with _$ConversationSummaryResponse {
     /// Latest message preview returned under `latestMessagePreview`.
     required String latestMessagePreview,
 
-    /// Latest generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+    /// Latest generation lifecycle (`queued`, `generating`, `completed`, or
+    /// `failed`); unknown state-machine values fail fast.
     required ConversationGenerationStatus latestGenerationStatus,
 
     /// Whether the latest assistant reply is unread under `hasUnreadReply`.

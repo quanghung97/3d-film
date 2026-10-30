@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/l10n/app_localizations_en.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/api_response.dart';
 
 void main() {
   test('parses a top-level error string and code', () {
@@ -119,10 +118,6 @@ void main() {
     );
 
     expect(exception.message, isEmpty);
-    expect(
-      exception.displayError(AppLocalizationsEn()),
-      'Something went wrong on our end.',
-    );
   });
 
   test(
@@ -136,21 +131,7 @@ void main() {
     },
   );
 
-  test('uses a localized message for a known backend code', () {
-    final exception = ApiException.error(
-      _dioException(
-        statusCode: 404,
-        data: {'error': 'Internal server error', 'code': 'SRV-001'},
-      ),
-    );
-
-    expect(
-      exception.displayError(AppLocalizationsEn()),
-      'Something went wrong on our end.',
-    );
-  });
-
-  test('uses the specific localized message for journal PIN reasons', () {
+  test('separates the journal PIN reasons a single VAL-001 carries', () {
     final wrongPin = ApiException.fromResponse(
       const ApiResponse<dynamic>(
         success: false,
@@ -172,17 +153,14 @@ void main() {
       ),
     );
 
-    expect(
-      wrongPin.displayError(AppLocalizationsEn()),
-      'Incorrect PIN. Please try again.',
-    );
-    expect(
-      mismatch.displayError(AppLocalizationsEn()),
-      'PINs don’t match. Please try again.',
-    );
+    // The copy for each now lives in `AppFailureDisplay`; this keeps the
+    // classification that tells them apart. See
+    // `test/common/failures/app_failure_display_test.dart` for the wording.
+    expect(wrongPin.meta['reason'], 'wrong_pin');
+    expect(mismatch.meta['reason'], 'pin_mismatch');
   });
 
-  test('uses the backend message when the code has no app mapping', () {
+  test('parses a backend message for a code this build does not map', () {
     final exception = ApiException.error(
       _dioException(
         statusCode: 400,
@@ -190,7 +168,11 @@ void main() {
       ),
     );
 
-    expect(exception.displayError(AppLocalizationsEn()), 'Invalid credentials');
+    // Parsed, but it no longer reaches a screen: `toAppFailure` maps an
+    // unmapped code to `unknown` and drops the sentence, so the user sees
+    // localized copy rather than backend English.
+    expect(exception.message, 'Invalid credentials');
+    expect(exception.code, 'AUTH-UNMAPPED');
   });
 
   test('uses the response message and code consistently', () {
@@ -203,7 +185,7 @@ void main() {
     );
 
     expect(exception.code, 'AUTH-UNMAPPED');
-    expect(exception.displayError(AppLocalizationsEn()), 'Invalid credentials');
+    expect(exception.message, 'Invalid credentials');
   });
 
   test('classifies known response codes and leaves unknown codes unknown', () {
@@ -224,7 +206,6 @@ void main() {
 
     expect(unauthorized.kind, ApiExceptionKind.unauthorized);
     expect(unknown.kind, ApiExceptionKind.unknown);
-    expect(unknown.displayError(AppLocalizationsEn()), 'Something went wrong.');
   });
 
   test('classifies approved Store claim codes by their contract status', () {
@@ -285,12 +266,12 @@ void main() {
     );
   });
 
-  test('keeps explicit client-side messages user-facing', () {
+  test('keeps an explicit client-side message on the exception', () {
     final exception = ApiException.customError(
       errorMessage: 'Sign-in canceled',
     );
 
-    expect(exception.displayError(AppLocalizationsEn()), 'Sign-in canceled');
+    expect(exception.message, 'Sign-in canceled');
   });
 
   test('isAiUnavailable is true only for AI-001, separating it from other '

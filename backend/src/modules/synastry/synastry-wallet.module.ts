@@ -5,6 +5,7 @@ import { SYNASTRY_ENTITLEMENT_TRANSITION } from '@common/security/synastry-entit
 import { synastryWalletSchema } from './entities/synastry-wallet.entity';
 import { synastryProfileSchema } from './entities/synastry-profile.entity';
 import { synastryTurnSchema } from './entities/synastry-turn.entity';
+import { synastryEntitlementBalanceSchema } from './entities/synastry-entitlement-balance.entity';
 import { SynastryWalletService } from './services/synastry-wallet.service';
 
 /**
@@ -23,6 +24,7 @@ import { SynastryWalletService } from './services/synastry-wallet.service';
       synastryWalletSchema,
       synastryProfileSchema,
       synastryTurnSchema,
+      synastryEntitlementBalanceSchema,
     ]),
   ],
   providers: [

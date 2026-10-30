@@ -3,6 +3,8 @@ import type { AppConfig } from '../../../config/app.config';
 import type {
   CreateChartDto,
   CreateChartResult,
+  ComputePratyantardashaInput,
+  PratyantardashaResult,
   CreateCompatibilityDto,
   CreateCompatibilityResult,
   FindOrCreateCustomerDto,
@@ -12,6 +14,10 @@ import type {
   PanchangaAspectsQuery,
   PanchangaEvent,
   PanchangaEventsQuery,
+  VedicTip,
+  BasicInfoMode,
+  CalculateNumerologyInput,
+  NumerologyResult,
 } from '../interfaces';
 
 /**
@@ -73,15 +79,66 @@ export class VedicRestClient {
     return this.post<CreateChartResult>('/partner/charts', dto);
   }
 
+  /** Compute localized numerology directly, with an optional name. */
+  async calculateNumerology(
+    dto: CalculateNumerologyInput,
+  ): Promise<NumerologyResult> {
+    return this.post<NumerologyResult>('/partner/numerology', dto);
+  }
+
+  /** GET /partner/charts/:id → the complete saved partner chart and signatures. */
+  async getChart(chartId: string): Promise<CreateChartResult> {
+    return this.get<CreateChartResult>(
+      `/partner/charts/${encodeURIComponent(chartId)}`,
+      {},
+    );
+  }
+
+  /** Recompose Core's saved signatures while preserving chart ID and mode. */
+  async refreshChartSignatures(chartId: string): Promise<CreateChartResult> {
+    return this.post<CreateChartResult>(
+      `/partner/charts/${encodeURIComponent(chartId)}/signatures/refresh`,
+      {},
+    );
+  }
+
+  /** Compute tier-3 periods on demand using an Antardasha from a saved chart. */
+  async computePratyantardasha(
+    dto: ComputePratyantardashaInput,
+  ): Promise<PratyantardashaResult> {
+    return this.post<PratyantardashaResult>(
+      '/partner/dasha/pratyantardasha',
+      dto,
+    );
+  }
+
+  /** Mode-specific partner catalog; omitted mode preserves the legacy Vedic call. */
+  async getVedicTips(
+    language: string,
+    mode?: BasicInfoMode,
+  ): Promise<VedicTip[]> {
+    const catalog = await this.get<{ tips: VedicTip[] }>(
+      '/partner/vedic-tips',
+      { mode },
+      language,
+    );
+    return catalog.tips;
+  }
+
   /** POST /partner/compatibility → { id, result } — two persisted chart ids. */
   async createCompatibility(
     dto: CreateCompatibilityDto,
   ): Promise<CreateCompatibilityResult> {
-    const json = await this.post<{ id: string; result: unknown }>(
-      '/partner/compatibility',
-      dto,
-    );
-    return { compatibilityId: json.id, result: json.result };
+    const json = await this.post<{
+      id: string;
+      partnerBChartId?: string;
+      result: unknown;
+    }>('/partner/compatibility', dto);
+    return {
+      compatibilityId: json.id,
+      partnerBChartId: json.partnerBChartId,
+      result: json.result,
+    };
   }
 
   /**
@@ -174,6 +231,7 @@ export class VedicRestClient {
   private async get<T>(
     path: string,
     query: Record<string, string | number | undefined>,
+    language?: string,
   ): Promise<T> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -182,9 +240,12 @@ export class VedicRestClient {
       }
     }
     const res = await this.doFetch(
-      `${this.baseUrl}${path}?${params.toString()}`,
+      `${this.baseUrl}${path}${params.size ? `?${params.toString()}` : ''}`,
       {
-        headers: { Authorization: `Bearer ${this.apiKey}` },
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          ...(language ? { 'Accept-Language': language } : {}),
+        },
       },
     );
     if (!res.ok) {

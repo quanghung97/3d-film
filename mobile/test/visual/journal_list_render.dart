@@ -1,11 +1,11 @@
-// Visual-capture harness for the Flow G list/calendar handoff (G-10..G-13).
+// Visual-capture harness for the Flow G list handoff (G-10/G-11). The Time
+// Wheel screens (G-12/G-13) moved into the Calendar tab's month grid.
 //
 //   flutter test test/visual/journal_list_render.dart --dart-define=listScreen=list
 //
 // Writes .ui-workspace/journal-flow-g/app_screenshots/<node>.png at the same
 // size as each Figma reference, so compare_screenshots.py can diff them
-// without rescaling either side. Note the calendar frames are NOT 844 tall:
-// 363:12018 is 906 and 341:10344 is 864.
+// without rescaling either side.
 //
 // The screen is driven through the REAL JournalListBloc with a stub
 // repository, so a capture cannot show a state the bloc would never produce.
@@ -21,34 +21,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart' show svg;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/common/scaffold/home_scaffold.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/common/scaffold/home_scaffold.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/journal_list_screen.dart';
 
 const _boundary = ValueKey<String>('journalList.captureBoundary');
 
-/// Figma node id + canvas height per screen (audit §1.2). The calendar frames
-/// are taller than the phone canvas the other screens use.
-const _nodeFor = <String, String>{
-  'list': '332_9769',
-  'listEmpty': '363_11819',
-  'calendarEmpty': '363_12018',
-  'calendar': '341_10344',
-};
-const _heightFor = <String, double>{
-  'list': 844,
-  'listEmpty': 844,
-  'calendarEmpty': 906,
-  'calendar': 864,
-};
+/// Figma node id + canvas height per screen (audit §1.2).
+const _nodeFor = <String, String>{'list': '332_9769', 'listEmpty': '363_11819'};
+const _heightFor = <String, double>{'list': 844, 'listEmpty': 844};
 
 /// A fixed date so captures are byte-stable across runs.
 final _fixedNow = DateTime(2026, 10, 19, 6, 45);
@@ -140,11 +129,11 @@ void main() {
           home: RepaintBoundary(
             key: _boundary,
             child: HomeScaffold(
-              selectedIndex: AppBottomNavDestination.journal.index,
+              selectedIndex: AppBottomNavDestination.calendar.index,
               onNavigationTap: (_) {},
               body: BlocProvider<JournalListBloc>.value(
                 value: bloc,
-                child: const JournalListScreen(),
+                child: JournalListScreen(month: _referenceMonth),
               ),
             ),
           ),
@@ -154,37 +143,6 @@ void main() {
 
     for (var frame = 0; frame < 8; frame++) {
       await tester.pump(const Duration(milliseconds: 32));
-    }
-
-    // The calendar screens live behind the Time Wheel tab.
-    if (screen == 'calendar' || screen == 'calendarEmpty') {
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-      for (var frame = 0; frame < 8; frame++) {
-        await tester.pump(const Duration(milliseconds: 32));
-      }
-
-      // The bloc opens on the real current month, but the references were
-      // exported showing October 2026. Step to it so the grid, the weekday
-      // offsets and the month label match what the capture is compared
-      // against — otherwise the diff reports a different calendar, not a
-      // layout difference.
-      final now = DateTime.now();
-      final delta =
-          (_referenceMonth.year - now.year) * 12 +
-          (_referenceMonth.month - now.month);
-      if (delta != 0) {
-        bloc.add(JournalListEvent.calendarMonthChanged(delta));
-        for (var frame = 0; frame < 8; frame++) {
-          await tester.pump(const Duration(milliseconds: 32));
-        }
-      }
-      if (screen == 'calendar') {
-        // Figma selects Oct 14 and labels the section `Oct 14, 2026`.
-        bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 10, 14)));
-        for (var frame = 0; frame < 8; frame++) {
-          await tester.pump(const Duration(milliseconds: 32));
-        }
-      }
     }
 
     // Image and SVG decoding resolve off the fake async zone; runAsync lets

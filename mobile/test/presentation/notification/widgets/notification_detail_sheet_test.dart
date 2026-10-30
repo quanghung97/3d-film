@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_detail_sheet.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/notification/keys/notification_key.dart';
+import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
 
 void main() {
   testWidgets('renders the notification title and body on the sheet', (
@@ -81,29 +83,51 @@ void main() {
 
     final scrollable = find.byKey(NotificationKey.detailScrollable);
     expect(scrollable, findsOneWidget);
+    expect(
+      tester.widget<SingleChildScrollView>(scrollable).physics,
+      isA<ClampingScrollPhysics>(),
+    );
+    final bannerTop = tester
+        .getTopLeft(find.byKey(NotificationKey.detailBanner))
+        .dy;
 
     final before = tester.getTopLeft(find.byKey(NotificationKey.detailBody)).dy;
     await tester.drag(scrollable, const Offset(0, -220));
     await tester.pumpAndSettle();
 
     expect(
+      tester.getTopLeft(find.byKey(NotificationKey.detailBanner)).dy,
+      moreOrLessEquals(bannerTop, epsilon: 1),
+    );
+    expect(
       tester.getTopLeft(find.byKey(NotificationKey.detailBody)).dy,
       lessThan(before),
     );
   });
 
-  testWidgets('reports a close request when the close button is tapped', (
+  testWidgets('close dismisses the sheet with no navigation intent', (
     tester,
   ) async {
     _setFigmaViewport(tester);
-    var closed = 0;
-    await tester.pumpWidget(_harness(_notification(), onClose: () => closed++));
-    await tester.pump();
-
+    await tester.pumpWidget(
+      _harness(
+        _notification(),
+        home: const Scaffold(key: NotificationKey.screen),
+      ),
+    );
+    Object? result = 'waiting';
+    unawaited(
+      showModalBottomSheet<Object?>(
+        context: tester.element(find.byKey(NotificationKey.screen)),
+        builder: (_) => NotificationDetailSheet(notification: _notification()),
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(NotificationKey.detailCloseButton));
-    await tester.pump();
-
-    expect(closed, 1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+    expect(find.byKey(NotificationKey.screen), findsOneWidget);
+    expect(result, isNull);
   });
 }
 
@@ -119,7 +143,7 @@ const _longBody =
 
 NotificationEntity _notification({String? body}) => NotificationEntity(
   id: 'notification-1',
-  type: NotificationType.inspirational,
+  type: NotificationType.unknown,
   title: 'Tử vi hôm nay: Sư Tử',
   body:
       body ?? 'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào.',
@@ -128,7 +152,7 @@ NotificationEntity _notification({String? body}) => NotificationEntity(
 
 Widget _harness(
   NotificationEntity notification, {
-  VoidCallback? onClose,
+  Widget? home,
   Locale locale = const Locale('en'),
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -137,12 +161,9 @@ Widget _harness(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: NotificationDetailSheet(
-        notification: notification,
-        onClose: onClose ?? () {},
-      ),
-    ),
+    home:
+        home ??
+        Scaffold(body: NotificationDetailSheet(notification: notification)),
   ),
 );
 

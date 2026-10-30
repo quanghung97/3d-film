@@ -3,15 +3,35 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/location/location_adapter.dart';
-import 'package:lifelight/data/location/location_local_data_source.dart';
-import 'package:lifelight/data/location/location_manager.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/location/location_adapter.dart';
+import 'package:astara/data/location/location_local_data_source.dart';
+import 'package:astara/data/location/location_manager.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final now = DateTime.utc(2026, 9, 16, 1, 2, 3);
+
+  for (final permission in LocationPermissionState.values) {
+    test(
+      'checks $permission without requesting permission or a position',
+      () async {
+        final adapter = _FakeLocationAdapter(permission: permission);
+        final manager = LocationManager.forTesting(
+          adapter,
+          _MemorySecureStore(),
+          () => now,
+        );
+        addTearDown(manager.dispose);
+
+        expect(await manager.checkLocationPermission(), permission);
+        expect(adapter.requestPermissionCalls, 0);
+        expect(adapter.currentPositionCalls, 0);
+        expect(adapter.lastKnownPositionCalls, 0);
+      },
+    );
+  }
 
   test('uses a fresh current position and persists it', () async {
     final current = _coordinate(now, latitude: 10, longitude: 20);
@@ -264,6 +284,21 @@ void main() {
   );
 
   group('ensureLocationPermission', () {
+    test('rechecks permission after the user revokes it in Settings', () async {
+      final adapter = _FakeLocationAdapter();
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+      expect((await manager.ensureLocationPermission()).isGranted, isTrue);
+      adapter.permission = LocationPermissionState.deniedForever;
+      expect(
+        await manager.ensureLocationPermission(),
+        LocationPermissionState.deniedForever,
+      );
+    });
     test('reports deniedForever without prompting again', () async {
       final adapter = _FakeLocationAdapter(
         permission: LocationPermissionState.deniedForever,

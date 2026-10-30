@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
+import 'package:astara/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 
 /// The Journal tab's gate state.
 ///

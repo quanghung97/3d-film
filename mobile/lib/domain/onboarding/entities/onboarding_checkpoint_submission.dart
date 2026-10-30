@@ -1,6 +1,6 @@
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 /// Values available when submitting one server-owned onboarding checkpoint.
 final class OnboardingCheckpointSubmission {
@@ -8,7 +8,6 @@ final class OnboardingCheckpointSubmission {
     required this.checkpoint,
     this.name,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.timezone,
@@ -31,9 +30,6 @@ final class OnboardingCheckpointSubmission {
 
   /// Optional profile gender submitted at the `profile` checkpoint.
   final Gender? gender;
-
-  /// Optional orientation submitted at the `profile` checkpoint.
-  final SexualOrientation? sexualOrientation;
 
   /// Calendar birth date submitted at the `birthDate` checkpoint.
   final DateTime? birthDate;

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
   testWidgets(
@@ -25,7 +25,7 @@ void main() {
           ),
           // Override with a different real asset so the test can prove the
           // rendered image came from the theme extension, not a hardcoded
-          // reference to Assets.images.imageOnboardingBackground.
+          // reference to Assets.images.transitOrbit.backgroundMoon.
           themeAssets: AppThemeAssets(
             mode: AstrologyMode.western,
             backgroundImage: Assets.images.imageWelcomeBackground,
@@ -42,6 +42,35 @@ void main() {
       );
     },
   );
+
+  testWidgets('allows a screen sky and restores the default when omitted', (
+    tester,
+  ) async {
+    const sky = ValueKey('app_scaffold.customSky');
+    final assets = AppThemeAssets.forMode(AstrologyMode.western);
+    await tester.pumpWidget(
+      _harness(
+        const AppScaffold(
+          title: 'Title',
+          body: SizedBox.shrink(),
+          background: ColoredBox(key: sky, color: Colors.black),
+        ),
+        themeAssets: assets,
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(sky)),
+      tester.view.physicalSize / tester.view.devicePixelRatio,
+    );
+    await tester.pumpWidget(
+      _harness(
+        const AppScaffold(title: 'Title', body: SizedBox.shrink()),
+        themeAssets: assets,
+      ),
+    );
+    expect(find.byKey(sky), findsNothing);
+    expect(find.byKey(AppBarWrapperKey.backButton), findsOneWidget);
+  });
 
   testWidgets('forwards trailing to the app bar', (tester) async {
     const trailingKey = ValueKey('app_scaffold.trailingProbe');

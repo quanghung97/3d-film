@@ -33,6 +33,9 @@ abstract class ConversationAcceptedSeed with _$ConversationAcceptedSeed {
 
     /// Watermark returned with the accepted command.
     required int latestEventSequence,
+
+    /// The passage the submitted question quotes, if any.
+    String? userQuote,
   }) = _ConversationAcceptedSeed;
 
   /// Creates a seed without inventing message timestamps.
@@ -40,6 +43,7 @@ abstract class ConversationAcceptedSeed with _$ConversationAcceptedSeed {
     required SendMessageResult result,
     required String clientMessageId,
     required String userMessage,
+    String? userQuote,
   }) => ConversationAcceptedSeed(
     conversationId: result.conversationId,
     userMessageId: result.userMessageId,
@@ -48,5 +52,6 @@ abstract class ConversationAcceptedSeed with _$ConversationAcceptedSeed {
     userMessage: userMessage,
     generationStatus: result.generationStatus,
     latestEventSequence: result.latestEventSequence,
+    userQuote: userQuote,
   );
 }

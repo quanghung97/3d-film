@@ -16,7 +16,11 @@ export class SynastryWalletDto {
   @ApiProperty()
   profileCap!: number;
 
-  @ApiProperty({ enum: SynastryTier })
+  @ApiProperty({
+    enum: SynastryTier,
+    description:
+      'Authorization-bearing wallet tier; clients reject unknown values instead of granting an allowance.',
+  })
   tier!: SynastryTier;
 
   @ApiProperty()
@@ -33,16 +37,18 @@ export class SynastryWalletDto {
     tier: SynastryTier,
     turnGrant: number,
     profileCap: number,
+    turnsRemaining: number,
+    lastTopupAt?: Date,
   ): SynastryWalletDto {
     const d = new SynastryWalletDto();
-    d.turnsRemaining = w.turnsRemaining;
+    d.turnsRemaining = turnsRemaining;
     d.turnGrant = turnGrant;
     d.profilesUsed = w.profilesUsed;
     d.profileCap = profileCap;
     d.tier = tier;
     d.canCreateProfile = !w.contentLocked && w.profilesUsed < profileCap;
     d.contentLocked = w.contentLocked;
-    d.lastTopupAt = w.lastTopupAt;
+    d.lastTopupAt = lastTopupAt;
     return d;
   }
 }

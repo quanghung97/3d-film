@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// Intro paragraph with one highlighted phrase from the rectification copy.
 class RectificationIntroParagraph extends StatelessWidget {

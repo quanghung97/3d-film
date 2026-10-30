@@ -1,0 +1,17 @@
+{
+  "scope-context": "Richte diese Deutung für den Zeitraum {scope} im Bereich {domain} auf die Zeit ab {date} aus.",
+  "scopes": {
+    "day": "Tag",
+    "week": "Woche",
+    "month": "Monat",
+    "year": "Jahr"
+  },
+  "domains": {
+    "health": "Gesundheit",
+    "career": "Beruf",
+    "finance": "Finanzen",
+    "love": "Liebe",
+    "spiritual": "Spiritualität",
+    "summary": "Zusammenfassung"
+  }
+}

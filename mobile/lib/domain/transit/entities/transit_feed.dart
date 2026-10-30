@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
 
 part 'transit_feed.freezed.dart';
 

@@ -3,10 +3,13 @@ import { Type } from '@mikro-orm/core';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12; // 96-bit IV recommended for GCM
+const ENVELOPE_VERSION = 'v1';
 
 /**
  * MikroORM column type that transparently encrypts string values at rest using
- * AES-256-GCM. The stored value is `iv:authTag:ciphertext`, each segment base64.
+ * AES-256-GCM. The stored value is `v1:iv:authTag:ciphertext`, with binary
+ * segments encoded as base64. The decoder also accepts the legacy unversioned
+ * three-segment envelope written before explicit versioning was introduced.
  *
  * The encryption key is read lazily from `process.env.ENCRYPTION_KEY` (64 hex
  * chars => 32 bytes) inside the convert methods, so it is available after env
@@ -39,6 +42,7 @@ export class EncryptedType extends Type<string | null, string | null> {
     const authTag = cipher.getAuthTag();
 
     return [
+      ENVELOPE_VERSION,
       iv.toString('base64'),
       authTag.toString('base64'),
       ciphertext.toString('base64'),
@@ -51,11 +55,15 @@ export class EncryptedType extends Type<string | null, string | null> {
     }
 
     const segments = value.split(':');
-    if (segments.length !== 3) {
+    const encryptedParts =
+      segments.length === 4 && segments[0] === ENVELOPE_VERSION
+        ? segments.slice(1)
+        : segments;
+    if (encryptedParts.length !== 3) {
       throw new Error('EncryptedType: malformed ciphertext');
     }
 
-    const [ivPart, authTagPart, ciphertextPart] = segments;
+    const [ivPart, authTagPart, ciphertextPart] = encryptedParts;
     const iv = Buffer.from(ivPart, 'base64');
     const authTag = Buffer.from(authTagPart, 'base64');
     const ciphertext = Buffer.from(ciphertextPart, 'base64');
@@ -69,6 +77,16 @@ export class EncryptedType extends Type<string | null, string | null> {
     ]);
 
     return plaintext.toString('utf8');
+  }
+
+  /** True only when the value is an authenticated envelope for the active key. */
+  isEncryptedDatabaseValue(value: string): boolean {
+    try {
+      this.convertToJSValue(value);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   getColumnType(): string {

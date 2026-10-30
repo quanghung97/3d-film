@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "đại vận",
+      "antar": "tiểu vận",
+      "pratyantar": "tiểu tiểu vận"
+    },
+    "western": {
+      "maha": "Giai đoạn",
+      "antar": "Giai đoạn phụ",
+      "pratyantar": "Giai đoạn nhỏ"
+    }
+  },
+  "planets": {
+    "Sun": "Mặt Trời",
+    "Moon": "Mặt Trăng",
+    "Mars": "sao Hỏa",
+    "Mercury": "sao Thủy",
+    "Jupiter": "sao Mộc",
+    "Venus": "sao Kim",
+    "Saturn": "sao Thổ",
+    "Rahu": "La Hầu",
+    "Ketu": "Kế Đô",
+    "NorthNode": "Nút Bắc",
+    "SouthNode": "Nút Nam"
+  },
+  "within": "trong {tier} {planet}",
+  "question": "{tier} {planet} ({startDate} – {endDate}) {ancestors} ảnh hưởng đến tôi thế nào?"
+}

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/presentation/onboarding/consent/widgets/onboarding_consent_acknowledgement_section.dart';
-import 'package:lifelight/presentation/onboarding/consent/widgets/onboarding_consent_intro_section.dart';
-import 'package:lifelight/presentation/onboarding/consent/widgets/onboarding_consent_terms_section.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/presentation/onboarding/consent/widgets/onboarding_consent_acknowledgement_section.dart';
+import 'package:astara/presentation/onboarding/consent/widgets/onboarding_consent_intro_section.dart';
+import 'package:astara/presentation/onboarding/consent/widgets/onboarding_consent_terms_section.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
 /// Card shell that composes the consent sections.
 class OnboardingConsentCard extends StatelessWidget {

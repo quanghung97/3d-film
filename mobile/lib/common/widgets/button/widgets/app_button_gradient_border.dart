@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_gradients.dart';
 
 class AppButtonGradientBorder extends StatelessWidget {
   const AppButtonGradientBorder({

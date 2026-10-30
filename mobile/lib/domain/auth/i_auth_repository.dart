@@ -1,6 +1,7 @@
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 
-/// Social login + token lifecycle. Methods throw `ApiException` on failure;
+/// Social login + token lifecycle. Methods throw `AppFailure` on failure;
 /// they never return null to signal an error.
 abstract interface class IAuthRepository {
   /// Verify a provider id token server-side and start a session.
@@ -14,15 +15,15 @@ abstract interface class IAuthRepository {
   /// only as a fallback for a provider that withholds the name from its
   /// verified token (Apple supplies it on the first authorization only). The
   /// backend prefers the provider-attested name whenever it has one.
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   });
-
 
   /// Ask the backend to acknowledge logout for the current session.
   ///

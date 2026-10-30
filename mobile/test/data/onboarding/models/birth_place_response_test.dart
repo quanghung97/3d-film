@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/onboarding/models/birth_place_response.dart';
+import 'package:astara/data/onboarding/models/birth_place_response.dart';
 
 void main() {
   test('parses the backend birthplace result and maps it to the domain', () {

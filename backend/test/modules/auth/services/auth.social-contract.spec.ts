@@ -92,9 +92,7 @@ describe('POST /auth/social contract — user.is_new_user', () => {
     ),
   };
   const sessions = {
-    replaceForLogin: jest.fn(() =>
-      Promise.resolve({ id: 'session-uuid' }),
-    ),
+    replaceForLogin: jest.fn(() => Promise.resolve({ id: 'session-uuid' })),
     issue: jest.fn(() =>
       Promise.resolve({
         id: 'session-uuid',
@@ -166,4 +164,24 @@ describe('POST /auth/social contract — user.is_new_user', () => {
 
     expect(result.user).toHaveProperty('is_new_user', false);
   });
+  it.each(['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi'])(
+    'persists %s on returning social login in the existing transaction',
+    async (language) => {
+      const existing = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'de',
+        timezone: 'Asia/Tokyo',
+        name: 'Existing',
+        deletionState: 'active',
+      };
+      const em = buildEm(existing);
+      const service = await buildService(em);
+      await service.social({ ...baseDto, language });
+      expect(existing.language).toBe(language);
+      expect(existing.timezone).toBe('Asia/Tokyo');
+      expect(existing.name).toBe('Existing');
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+    },
+  );
 });

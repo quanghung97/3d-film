@@ -1,40 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
-/// Header for the Conversation list with an affordance to compose a message.
+/// Compact History header from Figma node 2830:23771.
 class ConversationListHeader extends StatelessWidget {
-  const ConversationListHeader({required this.onCompose, super.key});
+  const ConversationListHeader({required this.onBack, super.key});
 
-  final VoidCallback onCompose;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      key: ConversationListKey.header,
+      padding: EdgeInsets.symmetric(horizontal: context.w(20)),
       child: AppBarWrapper(
-        hasLeading: false,
-        title: l10n.askLetterListTitle,
-        description: l10n.askLetterListSubtitle,
-        trailing: Semantics(
-          label: l10n.askLetterListComposeSemantics,
-          button: true,
-          child: InkWell(
-            key: ConversationListKey.composeButton,
-            onTap: onCompose,
-            child: Assets.images.askLetterCompose.image(
-              width: 30.w,
-              height: 39.h,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ),
+        title: l10n.conversationHistoryTitle,
+        titleStyle: context.textTheme.body.text2Intrinsic.medium,
+        padding: EdgeInsets.symmetric(vertical: context.h(16)),
+        onBack: onBack,
+        backButtonKey: ConversationListKey.backButton,
       ),
     );
   }

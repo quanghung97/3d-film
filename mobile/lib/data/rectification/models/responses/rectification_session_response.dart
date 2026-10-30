@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_event_response.dart';
-import 'package:lifelight/data/rectification/models/responses/time_window_response.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
+import 'package:astara/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_event_response.dart';
+import 'package:astara/data/rectification/models/responses/time_window_response.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_status.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 
 part 'rectification_session_response.freezed.dart';
 part 'rectification_session_response.g.dart';
@@ -21,7 +21,7 @@ abstract class RectificationSessionResponse
     /// Stable backend session identifier under `id`.
     required String id,
 
-    /// Current state-machine value under `status`.
+    /// Current state-machine value under `status`; unknown values fail fast.
     required RectificationStatus status,
 
     /// Whether this is the user's first-ever session, under `isFirst`.
@@ -34,8 +34,7 @@ abstract class RectificationSessionResponse
     required int questionCount,
 
     /// Proposed candidates under `proposedTimes`.
-    @Default(<ProposedTimeResponse>[])
-    List<ProposedTimeResponse> proposedTimes,
+    @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
 
     /// Full Q&A transcript under `events` — mapped into the domain's
     /// `messages` in [RectificationSessionResponseMapping.toEntity].
@@ -72,9 +71,7 @@ extension RectificationSessionResponseMapping on RectificationSessionResponse {
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),
-    messages: events
-        .map((event) => event.toEntity())
-        .toList(growable: false),
+    messages: events.map((event) => event.toEntity()).toList(growable: false),
     searchWindow: searchWindow?.toEntity(),
     selectedTimeId: selectedTimeId,
     firstAppliedAt: firstAppliedAt,

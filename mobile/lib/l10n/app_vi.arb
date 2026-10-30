@@ -1,13 +1,55 @@
 {
+  "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "vi",
-  "appTitle": "Lifelight",
+  "appTitle": "Astara",
   "homeTitle": "Trang chủ",
   "homeViewPaywall": "Xem gói Premium",
   "routeNotFound": "Không tìm thấy: {route}",
   "bottomNavHome": "Trang chủ",
   "bottomNavAsk": "Hỏi",
-  "bottomNavJournal": "Nhật ký",
-  "bottomNavSynastry": "Synastry",
+  "bottomNavCalendar": "Lịch",
+  "calendarTitle": "Lịch",
+  "calendarSubtitle": "Hộp thư tư vấn Vệ Đà",
+  "calendarTabPersonalized": "Lịch cá nhân hoá",
+  "calendarTabJournal": "Nhật ký",
+  "calendarWindowVeryLucky": "Giờ rất tốt",
+  "calendarWindowLucky": "Giờ tốt",
+  "calendarWindowNeutral": "Giờ trung tính",
+  "calendarWindowCaution": "Giờ cần thận trọng",
+  "calendarWindowBadLuck": "Giờ chưa phù hợp",
+  "calendarAskPriest": "Hỏi The Priest",
+  "calendarAskPriestCaption": "Hỏi về lịch cá nhân hoá của bạn và nhận lời khuyên từ The Priest",
+  "calendarStatusSupportive": "Thuận lợi",
+  "calendarStatusNeutral": "Trung tính",
+  "calendarStatusCaution": "Thận trọng",
+  "calendarMonthLoadFailed": "Không thể tải hướng dẫn từng ngày cho tháng này. Vui lòng thử lại.",
+  "calendarPurposeContract": "Hợp đồng",
+  "calendarPurposeConstruction": "Xây dựng",
+  "calendarPurposeBusiness": "Kinh doanh",
+  "calendarPurposeProperty": "Bất động sản",
+  "calendarPurposeWeddings": "Cưới hỏi",
+  "calendarPurposeGrandOpening": "Khai trương",
+  "calendarPurposeLongTravel": "Đi xa",
+  "calendarPurposeLitigation": "Kiện tụng",
+  "calendarPurposeMedicalTreatment": "Điều trị y tế",
+  "calendarPurposeStudy": "Học tập",
+  "calendarPurposeFinance": "Tài chính",
+  "calendarPurposeOther": "Khác",
+  "calendarMuhurtaLoadFailed": "Không thể tải các khung giờ của ngày này. Vui lòng thử lại.",
+  "calendarMuhurtaNoLocation": "Hãy bật định vị để tính khung giờ theo nơi bạn đang ở.",
+  "calendarMuhurtaEmpty": "Không có khung giờ nào cho ngày này.",
+  "journalWriteCta": "Viết nhật ký",
+  "bottomNavChart": "Chu kỳ",
+  "chartTitle": "Chu kỳ cuộc đời",
+  "chartSubtitle": "Khám phá lá số cuộc đời của bạn",
+  "chartRectificationHint": "Nếu muốn thông tin đúng hơn hãy cập nhật giờ sinh!",
+  "chartRectificationRequiredHint": "Cập nhật giờ sinh để xem Life Map, Life Aspects",
+  "chartSynastryTitle": "Synastry",
+  "chartSynastrySubtitle": "Biểu đồ cặp đôi",
+  "chartReadingWaitingFocus": "{domain, select, health {Đang khám phá các chủ đề về sức khỏe và sinh lực trong lá số} career {Đang khám phá thế mạnh và hướng phát triển sự nghiệp của bạn} finance {Đang khám phá cách bạn gắn kết với tiền bạc và các nguồn lực} love {Đang khám phá chủ đề cảm xúc và các mối quan hệ trong lá số} spiritual {Đang khám phá chủ đề về ý nghĩa và sự trưởng thành nội tâm} other {Đang khám phá bức tranh tổng thể trong bản đồ sao của bạn}}",
+  "chartReadingWaitingConnections": "{domain, select, health {Đang kết nối các yếu tố trong lá số với sự cân bằng hằng ngày} career {Đang kết nối các yếu tố trong lá số với cơ hội phát triển công việc} finance {Đang kết nối các yếu tố trong lá số với ưu tiên tài chính của bạn} love {Đang kết nối các yếu tố trong lá số với cách bạn xây dựng mối quan hệ} spiritual {Đang kết nối các yếu tố trong lá số với hành trình khám phá bản thân} other {Đang kết nối những chủ đề chính trong lá số của bạn}}",
+  "chartReadingWaitingPreparing": "{domain, select, health {Đang tổng hợp góc nhìn để bạn chăm sóc sức khỏe và nhịp sống} career {Đang tổng hợp góc nhìn cho hành trình sự nghiệp của bạn} finance {Đang tổng hợp góc nhìn về cách quản lý các nguồn lực của bạn} love {Đang tổng hợp góc nhìn về sự gắn kết và thấu hiểu} spiritual {Đang tổng hợp góc nhìn cho hành trình phát triển nội tâm} other {Đang tổng hợp góc nhìn cho phần luận giải của bạn}}",
+  "chartLifeAspectsTitle": "Life Aspects",
   "bottomNavProfile": "Hồ sơ",
   "askPriestTitle": "Hỏi The Priest",
   "askPriestRemainingToday": "Còn {remaining}/{limit} lượt trong hôm nay",
@@ -27,11 +69,17 @@
   "onboardingNext": "Tiếp theo",
   "onboardingGetStarted": "Bắt đầu",
   "onboardingSlide1Title": "Gặp gỡ The Priest",
-  "onboardingSlide1Description": "Nhà chiêm tinh đồng hành cùng bạn qua những lá thư luận giải cá nhân. Hỏi về tình yêu, sự nghiệp, mục đích sống hoặc điều bạn đang băn khoăn.",
+  "onboardingSlide1Description": "The Priest truyền tải trí tuệ cổ xưa bằng giọng văn gần gũi. Bạn không cần biết về chiêm tinh hay Vệ Đà để hiểu trọn vẹn những thông điệp.",
   "onboardingSlide2Title": "Khám phá định mệnh",
-  "onboardingSlide2Description": "Trải nghiệm chiêm tinh cá nhân giúp bạn khám phá bản thân và nhìn rõ hơn những chủ đề đang định hình hành trình của mình.",
-  "onboardingSlide3Title": "Những lá thư luận giải",
-  "onboardingSlide3Description": "Nhận những lá thư luận giải được cá nhân hóa từ The Priest về tình yêu, sự nghiệp và mục đích sống.",
+  "onboardingSlide2Description": "Nắm bắt chuyển động của vũ trụ để định hướng cuộc sống, sự nghiệp và tình yêu của bạn.",
+  "onboardingSlide3Title": "Những lá thư thiêng liêng",
+  "onboardingSlide3Description": "Câu trả lời dành riêng cho câu hỏi của bạn, theo giọng văn bạn yêu thích.",
+  "onboardingSlide4Title": "Tìm giờ sinh thật của bạn",
+  "onboardingSlide4Description": "\"Vì sao chiêm tinh có vẻ không đúng với mình?\"\nCó thể giờ sinh của bạn chưa chính xác — hãy khám phá!",
+  "onboardingSlide5Title": "Khám phá sự hòa hợp của hai bạn",
+  "onboardingSlide5Description": "Khám phá sức hút, sự đồng điệu cảm xúc và tiềm năng gắn bó lâu dài giữa bạn và một người đặc biệt.",
+  "onboardingSlide6Title": "Chọn thời điểm cùng các vì sao",
+  "onboardingSlide6Description": "Luôn tự tin hành động đúng lúc và nắm bắt cơ hội tốt nhất với sự dẫn lối của Vệ Đà.",
   "onboardingAstrologyAlignment": "Kết nối chiêm tinh",
   "onboardingStepOneOfEight": "Bước {step} trên {total}",
   "onboardingProfileTitle": "Hãy cho chúng tôi biết về bạn",
@@ -42,19 +90,12 @@
   "onboardingGenderMale": "Nam",
   "onboardingGenderOther": "Khác",
   "onboardingGenderPreferNotToSay": "Không muốn nêu",
-  "onboardingSexualOrientation": "Xu hướng tính dục *",
-  "onboardingOrientationHeterosexuality": "Dị tính",
-  "onboardingOrientationHomosexuality": "Đồng tính",
-  "onboardingOrientationBisexuality": "Song tính",
-  "onboardingOrientationQueer": "Queer",
-  "onboardingOrientationOther": "Khác",
-  "onboardingOrientationAsexuality": "Vô tính",
-  "onboardingOrientationPreferNotToSay": "Không muốn nêu",
   "onboardingContinue": "Tiếp tục",
+  "onboardingCreateBirthChart": "Tạo bản đồ sao của bạn",
   "onboardingCompleteFailed": "Không thể hoàn tất hồ sơ của bạn. Vui lòng kiểm tra kết nối và thử lại.",
   "onboardingConsentTitle": "Trước khi bắt đầu",
   "onboardingConsentCardTitle": "Trí tuệ và hướng dẫn Vệ Đà",
-  "onboardingConsentDescription": "Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.",
+  "onboardingConsentDescription": "Astara cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Sidereal Astrology.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.",
   "onboardingConsentAcknowledgement": "Tôi hiểu cách các phép tính được sử dụng và đồng ý với các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.",
   "onboardingConsentReadOur": "Đọc ",
   "onboardingTermsOfService": "Điều khoản dịch vụ",
@@ -62,6 +103,8 @@
   "onboardingPrivacyPolicy": "Chính sách bảo mật",
   "ahaMomentEyebrow": "Bài đọc vũ trụ miễn phí của bạn",
   "ahaMomentTitle": "Góc nhìn đầu tiên",
+  "ahaMomentQuestionPrefix": "Q:",
+  "ahaMomentEmpty": "Hiện chưa có góc nhìn đầu tiên dành cho bạn. Bạn có thể tiếp tục khám phá Astara.",
   "ahaMomentCardTitle": "Luận giải chiêm tinh",
   "ahaMomentContent": "Vào chính khoảnh khắc bạn chào đời, sự sắp đặt của vũ trụ đã mở ra một con đường tâm linh mạnh mẽ trong lĩnh vực các mối quan hệ và lòng tận tâm.\n\nTrí tuệ của The Priest nhắn nhủ: \"Điều bạn tìm kiếm cũng đang tìm kiếm bạn với tốc độ ánh sáng.\"",
   "onboardingBirthDateTitle": "Bạn sinh ngày nào?",
@@ -75,9 +118,9 @@
   "onboardingAddressSearchError": "Không thể tải danh sách thành phố",
   "onboardingBirthTimeTitle": "Bạn có biết chính xác giờ sinh của mình không?",
   "onboardingBirthTimeKnownTitle": "Có, tôi biết giờ sinh của mình",
-  "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc, các Nakshatra và mở khóa đầy đủ Life Map tương tác.",
+  "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc và các Nakshatra, đồng thời mở khóa đầy đủ Bản đồ cuộc đời tương tác.",
   "onboardingBirthTimeUnknownTitle": "Không, tôi không biết giờ sinh",
-  "onboardingBirthTimeUnknownDescription": "Chúng tôi sẽ tạm ước tính theo thời điểm bình minh để bạn có thể tiếp tục. Bạn có thể dò lại giờ sinh chính xác hơn sau.",
+  "onboardingBirthTimeUnknownDescription": "Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.",
   "onboardingBirthTimePickerTitle": "Bạn sinh lúc mấy giờ?",
   "onboardingBirthTimePickerEyebrow": "BƯỚC 1/2: SÀNG LỌC",
   "onboardingBirthTimePickerDescription": "Giờ sinh ảnh hưởng trực tiếp đến cung Mọc (Lagna) và các phép tính trên lá số. Dữ liệu càng chính xác, luận giải càng sát hơn.",
@@ -90,10 +133,10 @@
   "onboardingInterestCareer": "Sự nghiệp",
   "onboardingInterestFinance": "Tài chính",
   "onboardingInterestSpirituality": "Tâm linh",
-  "onboardingInterestLovePartnership": "Tình yêu/Đối tác",
+  "onboardingInterestLovePartnership": "Tình yêu / Mối quan hệ tình cảm",
   "onboardingInterestFamily": "Gia đình",
-  "onboardingInterestFengShuiLifestyle": "Phong thủy/Lifestyle",
-  "onboardingReadingVoiceTitle": "Chọn giọng đọc của bạn",
+  "onboardingInterestFengShuiLifestyle": "Phong thủy/Lối sống",
+  "onboardingReadingVoiceTitle": "Chọn giọng văn luận giải",
   "onboardingReadingVoiceDigitalSoulmateTitle": "Tri kỷ số",
   "onboardingReadingVoiceDigitalSoulmateDescription": "Trực giác, ấm áp & đồng cảm",
   "onboardingReadingVoiceWarmFriendTitle": "Người bạn ấm áp",
@@ -111,8 +154,8 @@
   "onboardingReadingLengthBriefDescription": "Tổng quan nhanh",
   "onboardingReadingLengthBalancedTitle": "Cân bằng",
   "onboardingReadingLengthBalancedDescription": "Ngữ cảnh sâu hơn",
-  "onboardingReadingLengthPracticalCoachTitle": "Người hướng dẫn thực tế",
-  "onboardingReadingLengthPracticalCoachDescription": "Hướng đến hành động & thẳng thắn",
+  "onboardingReadingLengthPracticalCoachTitle": "Luận giải chuyên sâu",
+  "onboardingReadingLengthPracticalCoachDescription": "Phân tích chi tiết và sâu hơn",
   "onboardingTimePickerHour": "Giờ",
   "onboardingTimePickerMinute": "Phút",
   "onboardingTimePickerPeriod": "Buổi",
@@ -154,9 +197,111 @@
   "@homeGreetingFallback": {
     "description": "Lời chào Trang chủ khi chưa có tên hồ sơ"
   },
+  "homeTransitEmpty": "Hiện chưa có vận trình nào. Hãy thử tải lại sau.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "Không thể tải tổng quan vận trình. Vui lòng thử lại.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "Không có vận trình lớn nào trong 3 tháng tới.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "Không thể tải các vận trình sắp tới. Vui lòng thử lại.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
   "homeTransitOverviewTitle": "Tổng quan vận trình",
   "@homeTransitOverviewTitle": {
     "description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"
+  },
+  "homeTransitOrbitLabel": "Dòng thời gian vận trình",
+  "@homeTransitOrbitLabel": {
+    "description": "Nhãn trợ năng cho quỹ đạo vận trình ở Trang chủ; vuốt lên hoặc xuống để chuyển giữa các vận trình"
+  },
+  "homeTransitOrbitToday": "Hôm nay",
+  "@homeTransitOrbitToday": {
+    "description": "Nhãn ngày hiển thị cho vận trình đang diễn ra trên quỹ đạo ở Trang chủ"
+  },
+  "homeTransitOrbitTimingPast": "Đã xảy ra",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Đang xảy ra",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Tương lai",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Nhãn cạnh thời gian hoặc tiêu đề item phía trên của vận trình có trạng thái future"
+  },
+  "homeTransitOrbitViewDetail": "Xem chi tiết",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, mở phần chi tiết"
+  },
+  "homeTransitOrbitAsk": "Hỏi về vận trình này",
+  "@homeTransitOrbitAsk": {
+    "description": "Liên kết gạch chân dưới vận trình đang được chọn trên quỹ đạo ở Trang chủ, bắt đầu đặt câu hỏi về vận trình đó"
+  },
+  "homeTransitHouseLabel": "Nhà {house}",
+  "@homeTransitHouseLabel": {"description": "Home transit detail house label", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitMilestoneEntry": "BẮT ĐẦU",
+  "@homeTransitMilestoneEntry": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExact": "CHÍNH XÁC",
+  "@homeTransitMilestoneExact": {"description": "Home transit detail milestone label"},
+  "homeTransitMilestoneExit": "KẾT THÚC",
+  "@homeTransitMilestoneExit": {"description": "Home transit detail milestone label"},
+  "homeTransitChartHeader": "Liên kết lá số · {mode, select, vedic {Lá số Vệ Đà} other {Lá số Sidereal Astrology}}",
+  "@homeTransitChartHeader": {"description": "Home transit detail structured chart connection: Header", "placeholders": {"mode": {"type": "String"}}},
+  "homeTransitChartFact": "{planet} ở {sign}, liên kết với nhà {house} qua {source, select, aspect {góc hợp} ingress {sự kiện} event {sự kiện} other {{source}}}.",
+  "@homeTransitChartFact": {"description": "Home transit detail structured chart connection: Fact", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}, "source": {"type": "String"}}},
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Giai đoạn}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} praty {Giai đoạn nhỏ} other {Giai đoạn}}}}",
+  "@homeTransitChartTier": {"description": "Home transit detail structured chart connection: Tier", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {"description": "Home transit detail structured chart connection: Period", "placeholders": {"tier": {"type": "String"}, "lord": {"type": "String"}}},
+  "homeTransitChartGovernedHouses": "{count, plural, other {cai quản nhà {houses}}}",
+  "@homeTransitChartGovernedHouses": {"description": "Home transit detail structured chart connection: GovernedHouses", "placeholders": {"count": {"type": "int"}, "houses": {"type": "String"}}},
+  "homeTransitChartNatalHouse": "vị trí trên lá số gốc: nhà {house}",
+  "@homeTransitChartNatalHouse": {"description": "Home transit detail structured chart connection: NatalHouse", "placeholders": {"house": {"type": "int"}}},
+  "homeTransitChartMatch": "Liên kết {relation, select, direct {trực tiếp} indirect {gián tiếp} other {lá số}} qua {lord} ({tier}) khi {planet} đi qua {sign}, nhà {house}.",
+  "@homeTransitChartMatch": {"description": "Home transit detail structured chart connection: Match", "placeholders": {"relation": {"type": "String"}, "lord": {"type": "String"}, "tier": {"type": "String"}, "planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "int"}}},
+  "homeTransitChartHouseTheme": "Nhà {house}: {theme}",
+  "@homeTransitChartHouseTheme": {"description": "Home transit detail structured chart connection: HouseTheme", "placeholders": {"house": {"type": "int"}, "theme": {"type": "String"}}},
+  "homeTransitOrbitDetailPeriod": "Giai đoạn",
+  "homeTransitOrbitDetailAstroNoteTitle": "Vì sao điều này quan trọng với bạn",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Tiêu đề phần ghi chú chiêm tinh bên dưới mô tả ở màn chi tiết vận trình Trang chủ"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Nhãn trên thanh đầu màn chi tiết vận trình ở Trang chủ, đánh dấu luận giải cho một giai đoạn"
+  },
+  "copy": "Sao chép",
+  "@copy": {
+    "description": "Sao chép đoạn đã chọn vào bộ nhớ tạm"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, other{Diễn ra sau {count} ngày}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Đếm ngược ở màn chi tiết vận trình khi thời điểm còn vài ngày nữa: còn bao nhiêu ngày lịch",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Hiệu lực lúc {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Hiện ở màn chi tiết vận trình khi đã tới ngày: vận trình xảy ra lúc nào, theo giờ địa phương (kèm ngày nếu đã qua)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Hỏi The Priest",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Hành động trên thanh công cụ khi chọn đoạn văn ở màn chi tiết vận trình: hỏi The Priest về đoạn đã chọn"
   },
   "homeTransitTitle": "{planet} ở {position}",
   "@homeTransitTitle": {
@@ -889,39 +1034,39 @@
   "@homeTransitTimingEnded": {
     "description": "Nhãn cuối thẻ vận trình khi khoảng hiệu lực đã đóng"
   },
-  "homeTransitAspectWesternConjunction": "{aspecting} trùng tụ {aspected}",
+  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}: Liên kết Drishti (kiểu giao hội)",
   "@homeTransitAspectWesternConjunction": {
     "description": "Tiêu đề thẻ góc chiếu ở chế độ western. Cách gọi western do backend suy ra từ nhà Drishti, không phải tính theo hoàng kinh"
   },
-  "homeTransitAspectWesternSextile": "{aspecting} lục hợp {aspected}",
+  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}: Liên kết Drishti (kiểu lục hợp)",
   "@homeTransitAspectWesternSextile": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 60 độ"
   },
-  "homeTransitAspectWesternSquare": "{aspecting} vuông góc {aspected}",
+  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}: Liên kết Drishti (kiểu vuông góc)",
   "@homeTransitAspectWesternSquare": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 90 độ"
   },
-  "homeTransitAspectWesternTrine": "{aspecting} tam hợp {aspected}",
+  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}: Liên kết Drishti (kiểu tam hợp)",
   "@homeTransitAspectWesternTrine": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 120 độ"
   },
-  "homeTransitAspectWesternOpposition": "{aspecting} đối đỉnh {aspected}",
+  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}: Liên kết Drishti (kiểu đối đỉnh)",
   "@homeTransitAspectWesternOpposition": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 180 độ"
   },
-  "homeTransitAspectWesternQuincunx": "{aspecting} bán xung {aspected}",
+  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}: Liên kết Drishti (kiểu bất đồng vị)",
   "@homeTransitAspectWesternQuincunx": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western cho Drishti nhà 8 — western không có góc chính tương ứng, họ quincunx 150 độ là gần nhất"
   },
-  "homeTransitAspectWesternUnknown": "{aspecting} chiếu {aspected}",
+  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}: Liên kết Drishti",
   "@homeTransitAspectWesternUnknown": {
     "description": "Tiêu đề thẻ góc chiếu chế độ western khi backend chưa quy được nhà Drishti sang góc western. Vẫn hiển thị được thay vì bỏ trống dòng"
   },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
   "@homeTransitAspectWesternSubtitle": {
     "description": "Dòng thứ hai của thẻ góc chiếu chế độ western: hai cung liên quan"
   },
-  "homeTransitAspectWesternPeak": "Mạnh nhất lúc {time}",
+  "homeTransitAspectWesternPeak": "Đỉnh Drishti: {time}",
   "@homeTransitAspectWesternPeak": {
     "description": "Nhãn cuối thẻ góc chiếu chế độ western. Cố ý không dùng chữ 'chính xác': mốc thời gian này là thời điểm Drishti chính xác của engine đối tác, không phải thời điểm chính xác của một góc chiếu western tính theo độ"
   },
@@ -989,6 +1134,20 @@
   "@astrologyPlanetUnknown": {
     "description": "Tên thay thế cho thiên thể bản dựng này chưa biết. Engine đối tác sở hữu tập giá trị đó nên thiên thể mới vẫn phải hiển thị được"
   },
+  "vedicZodiacSignMesha": "Mesha",
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "vedicZodiacSignMithuna": "Mithuna",
+  "vedicZodiacSignKarka": "Karka",
+  "vedicZodiacSignSimha": "Simha",
+  "vedicZodiacSignKanya": "Kanya",
+  "vedicZodiacSignTula": "Tula",
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "vedicZodiacSignDhanu": "Dhanu",
+  "vedicZodiacSignMakara": "Makara",
+  "vedicZodiacSignKumbha": "Kumbha",
+  "vedicZodiacSignMeena": "Meena",
+  "vedicZodiacSignUnknown": "cung của mình",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
   "zodiacSignAries": "Bạch Dương",
   "@zodiacSignAries": {
     "description": "Tên cung Bạch Dương"
@@ -1055,7 +1214,6 @@
   "@lifeMap": {
     "description": "Tiêu đề của Life Map"
   },
-  "lifeMapTableTitle": "Chi tiết lá số",
   "lifeMapHouseNumber": "Nhà {number}",
   "@lifeMapHouseNumber": {
     "placeholders": {
@@ -1064,31 +1222,90 @@
       }
     }
   },
-  "lifeMapHouseName1": "Cung Mọc (Lagna)",
-  "lifeMapHouseThemes1": "Bản sắc • Ngoại hình • Đường đời",
-  "lifeMapHouseName2": "Nhà Tài Lộc",
-  "lifeMapHouseThemes2": "Tiền bạc • Gia đình • Lời nói",
-  "lifeMapHouseName3": "Nhà Giao Tiếp",
-  "lifeMapHouseThemes3": "Anh chị em • Kỹ năng • Giao tiếp",
-  "lifeMapHouseName4": "Nhà Gia Đình",
-  "lifeMapHouseThemes4": "Mái ấm • Mẹ • Bình yên nội tâm",
-  "lifeMapHouseName5": "Nhà Sáng Tạo",
-  "lifeMapHouseThemes5": "Tình yêu • Con cái • Sáng tạo",
-  "lifeMapHouseName6": "Nhà Phục Vụ",
-  "lifeMapHouseThemes6": "Sức khỏe • Công việc • Nếp sống",
-  "lifeMapHouseName7": "Nhà Quan Hệ",
-  "lifeMapHouseThemes7": "Hôn nhân • Kinh doanh • Hợp tác",
-  "lifeMapHouseName8": "Nhà Chuyển Hóa",
-  "lifeMapHouseThemes8": "Bí mật • Tái sinh • Tài sản chung",
-  "lifeMapHouseName9": "Nhà May Mắn",
-  "lifeMapHouseThemes9": "Đạo lý • Du lịch • Tâm linh",
-  "lifeMapHouseName10": "Nhà Sự Nghiệp",
-  "lifeMapHouseThemes10": "Sự nghiệp • Vị thế • Danh tiếng",
-  "lifeMapHouseName11": "Nhà Thành Tựu",
-  "lifeMapHouseThemes11": "Bạn bè • Mục tiêu • Thành công",
-  "lifeMapHouseName12": "Nhà Giải Thoát",
-  "lifeMapHouseThemes12": "Một mình • Trưởng thành tâm linh • Buông bỏ",
-  "lifeMapTableClose": "Đóng",
+  "chartLifeCyclesTitle": "Chu kỳ cuộc đời",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} other {Giai đoạn nhỏ}}}}",
+  "@chartCycleLevel": {"description": "Tên cấp vận tiếng Việt; thuật ngữ tiếng Anh theo mode Vedic hoặc Western.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "chartCyclesUnavailable": "Chưa có dữ liệu chu kỳ cuộc đời.",
+  "chartCycleLevelUnavailable": "Chưa có dữ liệu cho cấp vận này.",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {"placeholders": {"planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleRemainingDuration": "Còn {duration}",
+  "@chartCycleRemainingDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleStartsInDuration": "Bắt đầu sau {duration}",
+  "@chartCycleStartsInDuration": {"description": "Calendar duration for the selected cycle; omit zero units.", "placeholders": {"duration": {"type": "String"}}},
+  "chartCycleYears": "{count} năm",
+  "@chartCycleYears": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleMonths": "{count} tháng",
+  "@chartCycleMonths": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleDays": "{count} ngày",
+  "@chartCycleDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleAskPriest": "Hỏi The Priest",
+  "@chartCycleAskPriest": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleAskPriestDescription": "Đặt câu hỏi về chu kỳ này và nhận lời giải đáp từ The Priest.",
+  "@chartCycleAskPriestDescription": {"description": "Life-cycle card action and editable chat draft copy."},
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Giai đoạn} antar {Giai đoạn phụ} other {Giai đoạn nhỏ}}}}",
+  "@chartCycleQuestionLevel": {"description": "Thuật ngữ cấp vận trong câu hỏi gửi The Priest, tùy theo mode chiêm tinh.", "placeholders": {"mode": {"type": "String"}, "tier": {"type": "String"}}},
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{level} {planet}}}",
+  "@chartCycleQuestionPeriodName": {"description": "Cụm tên hành tinh và cấp vận trong câu hỏi tự gửi.", "placeholders": {"mode": {"type": "String"}, "planet": {"type": "String"}, "level": {"type": "String"}}},
+  "chartCycleQuestionMajor": "{period} từ {dateRange} ảnh hưởng tới tôi thế nào?",
+  "@chartCycleQuestionMajor": {"description": "Câu hỏi tự gửi khi hỏi The Priest về đại vận.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}}},
+  "chartCycleQuestionSub": "{period} từ {dateRange} trong {majorPeriod} ảnh hưởng tới tôi thế nào?",
+  "@chartCycleQuestionSub": {"description": "Câu hỏi tự gửi khi hỏi The Priest về tiểu vận trong đại vận.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}, "majorPeriod": {"type": "String"}}},
+  "chartCycleQuestionMinor": "{period} từ {dateRange} trong {subPeriod}, trong {majorPeriod} ảnh hưởng tới tôi thế nào?",
+  "@chartCycleQuestionMinor": {"description": "Câu hỏi tự gửi khi hỏi The Priest về tiểu tiểu vận trong tiểu vận và đại vận.", "placeholders": {"period": {"type": "String"}, "dateRange": {"type": "String"}, "subPeriod": {"type": "String"}, "majorPeriod": {"type": "String"}}},
+  "chartCycleRemainingDays": "Còn {count} ngày",
+  "@chartCycleRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleStartsInDays": "Bắt đầu sau {count} ngày",
+  "@chartCycleStartsInDays": {"placeholders": {"count": {"type": "int"}}},
+  "chartCycleEnded": "Đã kết thúc",
+  "chartCycleElapsedPercent": "Đã qua {percent}%",
+  "@chartCycleElapsedPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartCycleRemainingPercent": "Còn {percent}%",
+  "@chartCycleRemainingPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "chartLifeMapHousesTab": "12 nhà",
+  "chartLifeMapPlanetsTab": "9 hành tinh",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {"placeholders": {"sign": {"type": "String"}, "degree": {"type": "String"}, "house": {"type": "String"}}},
+  "chartLifeMapNakshatra": "Nakshatra: {name} (Pada {pada})",
+  "@chartLifeMapNakshatra": {"placeholders": {"name": {"type": "String"}, "pada": {"type": "String"}}},
+  "chartLifeMapLunarMansion": "Cung trăng: {name} (Phân đoạn {quarter})",
+  "@chartLifeMapLunarMansion": {"placeholders": {"name": {"type": "String"}, "quarter": {"type": "String"}}},
+  "chartLifeMapPlanetsEmpty": "Chưa có dữ liệu vị trí hành tinh.",
+  "lifeMapChartEmpty": "Chưa có dữ liệu chi tiết lá số.",
+  "lifeMapChartFailure": "Không thể tải chi tiết lá số.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Giá trị thay thế khi một cung không có tên hoặc ý nghĩa."
+  },
+  "lifeMapBasicInfoFailure": "Chưa thể tải phần giải nghĩa. Vui lòng thử lại.",
+  "houseDetailEyebrow": "{house, select, 1 {NGÔI NHÀ THỨ 1 CỦA BẠN} 2 {NGÔI NHÀ THỨ 2 CỦA BẠN} 3 {NGÔI NHÀ THỨ 3 CỦA BẠN} 4 {NGÔI NHÀ THỨ 4 CỦA BẠN} 5 {NGÔI NHÀ THỨ 5 CỦA BẠN} 6 {NGÔI NHÀ THỨ 6 CỦA BẠN} 7 {NGÔI NHÀ THỨ 7 CỦA BẠN} 8 {NGÔI NHÀ THỨ 8 CỦA BẠN} 9 {NGÔI NHÀ THỨ 9 CỦA BẠN} 10 {NGÔI NHÀ THỨ 10 CỦA BẠN} 11 {NGÔI NHÀ THỨ 11 CỦA BẠN} 12 {NGÔI NHÀ THỨ 12 CỦA BẠN} other {NGÔI NHÀ CỦA BẠN}}",
+  "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
+  "houseDetailZodiacLabel": "Cung hoàng đạo",
+  "houseDetailPlanets": "Hành tinh cư ngụ",
+  "houseDetailAskPriestDescription": "Hỏi về {house} trong lá số của bạn và nhận lời khuyên từ The Priest",
+  "houseDetailKeywords": "{house, select, 1 {Bản thân · Ngoại hình · Đường đời} 2 {Giá trị · Nguồn lực · Sự an toàn} 3 {Giao tiếp · Học hỏi · Kết nối} 4 {Cội nguồn · Mái ấm · Sự gắn bó} 5 {Sáng tạo · Tình cảm · Niềm vui} 6 {Thói quen · Công việc · Sức khỏe} 7 {Đồng hành · Hợp tác · Cam kết} 8 {Biến đổi · Gắn kết · Nguồn lực chung} 9 {Niềm tin · Khám phá · Tri thức} 10 {Định hướng · Sự nghiệp · Trách nhiệm} 11 {Tình bạn · Cộng đồng · Ước vọng} 12 {Nội tâm · Khoảng lặng · Buông bỏ} other {Lá số cá nhân của bạn}}",
+  "houseDetailAskPriestQuestion": "{house} ở cung {sign} {occupancy, select, populated {có các hành tinh {planets}} empty {không có hành tinh cư ngụ} other {chưa có dữ liệu hành tinh}} đang làm nổi bật điều gì ở bản đồ sao của tôi?",
+  "houseDetailPlanetsEmpty": "Không có hành tinh trong nhà này.",
+  "houseDetailPlanetsUnavailable": "Chưa có dữ liệu hành tinh trong nhà này.",
+  "houseDetailUnknownHouse": "Chi tiết nhà",
+  "houseDetailDirect": "Thuận hành",
+  "houseDetailRetrograde": "Nghịch hành",
+  "houseDetailSubtitle": "{house, select, 1 {Bản sắc và cách bạn bước vào thế giới} 2 {Giá trị và những nguồn lực bạn xây dựng} 3 {Giao tiếp và kết nối thường ngày} 4 {Cội nguồn và mái ấm bên trong} 5 {Sáng tạo và niềm vui của bạn} 6 {Nhịp sống và chăm sóc bản thân} 7 {Đồng hành và những kết nối ý nghĩa} 8 {Biến đổi sâu sắc và những điều tiềm ẩn} 9 {Niềm tin và mở rộng tầm nhìn} 10 {Định hướng và vị trí trong cuộc sống} 11 {Cộng đồng và ước vọng tương lai} 12 {Đời sống nội tâm và sự buông bỏ} other {Khám phá sâu hơn lá số của bạn}}",
+  "houseDetailMockMeaning": "{house, select, 1 {Nhà 1 gắn với bản sắc, sự hiện diện và cách bạn bắt đầu. Đây là góc nhìn để bạn khám phá cách thể hiện bản thân và đón nhận những trải nghiệm mới.} 2 {Nhà 2 liên quan đến nguồn lực cá nhân, giá trị và cảm giác an toàn. Lĩnh vực này giúp bạn nhìn lại những gì mình xây dựng, gìn giữ và xem là đáng quý.} 3 {Nhà 3 gắn với việc học hỏi, giao tiếp và những kết nối gần gũi. Đây là nơi bạn khám phá cách trao đổi ý tưởng và tìm tiếng nói của mình trong đời sống thường ngày.} 4 {Nhà 4 liên quan đến mái ấm, cội nguồn và nền tảng cảm xúc. Lĩnh vực này mời bạn nhìn lại cảm giác thuộc về và không gian riêng giúp mình được nâng đỡ.} 5 {Nhà 5 gắn với sáng tạo, tình cảm và niềm vui. Đây là góc nhìn về cách bạn thể hiện mình, vui chơi và kết nối với những điều khiến trái tim rung động.} 6 {Nhà 6 liên quan đến nhịp sống, công việc và sự chăm sóc. Lĩnh vực này giúp bạn nhận ra cách những thói quen nhỏ nâng đỡ sức khỏe và trách nhiệm hằng ngày.} 7 {Nhà 7 gắn với quan hệ đồng hành và sự hợp tác. Đây là nơi bạn khám phá cách gặp gỡ người khác, xây dựng cam kết và cân bằng những nhu cầu khác nhau.} 8 {Nhà 8 liên quan đến sự biến đổi sâu sắc, những nguồn lực chung, tâm lý và những điều ẩn giấu. Đây là lĩnh vực giúp bạn đối diện với những chiều sâu nội tâm, khám phá sự tin cậy và tìm thấy sức mạnh trong quá trình chuyển hóa.} 9 {Nhà 9 gắn với niềm tin, việc học hỏi sâu hơn và những chân trời rộng mở. Lĩnh vực này mời bạn khám phá cách trải nghiệm định hình góc nhìn và ý nghĩa cuộc sống.} 10 {Nhà 10 liên quan đến định hướng, trách nhiệm và vai trò trong xã hội. Đây là góc nhìn về những gì bạn đóng góp và con đường muốn bền bỉ xây dựng.} 11 {Nhà 11 gắn với tình bạn, cộng đồng và những khát vọng chung. Lĩnh vực này giúp bạn nhìn lại những người và ước vọng kết nối mình với thế giới rộng lớn hơn.} 12 {Nhà 12 liên quan đến khoảng lặng, đời sống nội tâm và sự buông bỏ. Đây là không gian để bạn nhìn lại nhu cầu nghỉ ngơi, những cảm xúc còn dang dở và các khuôn mẫu khó nhận thấy.} other {—}}",
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {Cung này mang sắc thái chủ động, can đảm và thẳng thắn. Trong nhà này, bạn có thể khám phá cách mình bắt đầu và hành động vì những điều quan trọng.} taurus {Cung này mang sắc thái vững vàng, kiên nhẫn và coi trọng giá trị thực tế. Trong nhà này, bạn có thể nhìn lại những gì giúp mình cảm thấy an tâm và có điểm tựa.} gemini {Cung này mang sắc thái tò mò, linh hoạt và thích trao đổi. Trong nhà này, bạn có thể khám phá những ý tưởng và cuộc trò chuyện mở ra góc nhìn mới.} cancer {Cung này mang sắc thái chăm sóc, gắn bó và ghi nhớ cảm xúc. Trong nhà này, bạn có thể nhìn lại cách tạo dựng sự an toàn và kết nối thân thuộc.} leo {Cung này mang sắc thái sáng tạo, ấm áp và muốn thể hiện bản thân. Trong nhà này, bạn có thể khám phá những điều mình muốn chia sẻ bằng sự tự tin và chân thành.} virgo {Cung này mang sắc thái tinh tế, thực tế và chú tâm cải thiện. Trong nhà này, bạn có thể nhìn lại những chi tiết và thói quen giúp cuộc sống được nâng đỡ.} libra {Cung này mang sắc thái cân bằng, hợp tác và công bằng. Trong nhà này, bạn có thể khám phá cách lắng nghe và dành chỗ cho những góc nhìn khác nhau.} scorpio {Cung này mang sắc thái sâu sắc, tin cậy và chuyển hóa. Trong nhà này, bạn có thể nhìn lại những điều mình sẵn sàng thấu hiểu một cách chân thật hơn.} sagittarius {Cung này mang sắc thái khám phá, niềm tin và tầm nhìn rộng. Trong nhà này, bạn có thể khám phá điều gì giúp mình vượt ra khỏi những giới hạn quen thuộc.} capricorn {Ma Kết mang sắc thái trách nhiệm, kỷ luật và sự trưởng thành bền bỉ. Trong nhà này, bạn có thể khám phá cách xây dựng nền tảng lâu dài, từng bước vững vàng mà vẫn lắng nghe nhu cầu của bản thân.} aquarius {Cung này mang sắc thái độc lập, cộng đồng và những góc nhìn mới. Trong nhà này, bạn có thể nhìn lại cách nét riêng của mình kết nối với một tập thể lớn hơn.} pisces {Cung này mang sắc thái tưởng tượng, nhạy cảm và lòng trắc ẩn. Trong nhà này, bạn có thể khám phá cách lắng nghe cảm xúc tinh tế mà vẫn giữ những ranh giới lành mạnh.} other {—}}",
+  "planetDetailKeywords": "{planet, select, sun {Sinh lực • Bản ngã • Mục đích} moon {Cảm xúc • Bản năng • Nuôi dưỡng} mercury {Tư duy • Giao tiếp • Học hỏi} venus {Sự hài hòa • Tình yêu • Giá trị} mars {Động lực • Can đảm • Hành động} jupiter {Phát triển • Trí tuệ • Sung túc} saturn {Kỷ luật • Cấu trúc • Trách nhiệm} rahu {Khát khao • Tham vọng • Hướng đi mới} ketu {Buông bỏ • Thấu suốt • Bài học quá khứ} uranus {Đổi mới • Độc đáo • Thức tỉnh} neptune {Tưởng tượng • Trực giác • Mộng mơ} pluto {Chuyển hóa • Sức mạnh • Tái sinh} other {Lá số cá nhân của bạn}}",
+  "planetDetailAbout": "Về {planet}",
+  "planetDetailPlacements": "Vị trí của bạn",
+  "planetDetailSign": "Cung hoàng đạo",
+  "planetDetailDegree": "Độ số",
+  "planetDetailHouse": "Nhà",
+  "planetDetailNakshatra": "Nakshatra",
+  "planetDetailPada": "Pada",
+  "planetDetailLunarMansion": "Cung trăng",
+  "planetDetailQuarter": "Phân đoạn",
+  "planetDetailStatus": "Trạng thái",
+  "planetDetailAskPriestQuestion": "Vị trí của {planet} ở {sign}, {house}, {mansion}, {quarter} tác động thế nào đến lá số sinh của tôi?",
+  "planetDetailAskPriestDescription": "Khám phá vị trí của {planet} ảnh hưởng đến lá số của bạn như thế nào và nhận lời khuyên từ The Priest",
   "overview": "Tổng quan",
   "@overview": {
     "description": "Tab tổng quan của Life Map"
@@ -1177,6 +1394,7 @@
   "paywallBenefit4Title": "Truy cập sớm",
   "paywallBenefit4Description": "Trải nghiệm tính năng mới trước mọi người.",
   "paywallCta": "Đăng ký",
+  "paywallAnnualSavings": "Tiết kiệm {amount}",
   "paywallRestore": "Khôi phục",
   "paywallPurchaseSuccess": "Bạn đã sẵn sàng!",
   "paywallPurchaseFailed": "Giao dịch thất bại. Vui lòng thử lại.",
@@ -1215,14 +1433,14 @@
   "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn",
   "apiErrorConflict": "Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.",
   "apiErrorLocked": "Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.",
-  "apiErrorNoPurchases": "Bạn chưa có giao dịch nào.",
+  "apiErrorNoPurchases": "Bạn không có giao dịch mua nào để khôi phục.",
   "apiErrorAuthInvalidSession": "Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.",
   "apiErrorAuthIdentityConflict": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthAccessRestricted": "Tài khoản của bạn hiện không thể truy cập tính năng này.",
   "apiErrorAuthJournalLocked": "Nhật ký đang tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau.",
   "apiErrorAuthInvalidSocialCredential": "Không thể xác minh thông tin đăng nhập mạng xã hội. Vui lòng đăng nhập lại.",
   "apiErrorAuthSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-  "apiErrorAuthAccountUnavailable": "Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.",
+  "apiErrorAuthSessionUnavailable": "Phiên đăng nhập không còn khả dụng. Vui lòng đăng nhập lại.",
   "apiErrorAuthProviderAlreadyLinked": "Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthLastSignInMethod": "Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.",
   "apiErrorPaymentUnsupported": "Phương thức thanh toán này hiện chưa được hỗ trợ.",
@@ -1406,22 +1624,6 @@
   "@journalReauthExpiredError": {
     "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
   },
-  "journalListTitle": "Nhật ký",
-  "@journalListTitle": {
-    "description": "G-10 top-bar title"
-  },
-  "journalListSubtitle": "Những chiêm nghiệm riêng tư của bạn",
-  "@journalListSubtitle": {
-    "description": "G-10 top-bar subtitle"
-  },
-  "journalTabChronicleList": "Danh Sách Biên Niên",
-  "@journalTabChronicleList": {
-    "description": "G-10/G-13 segmented tab label for the entry list view"
-  },
-  "journalTabTimeWheel": "Bánh Xe Thời Gian",
-  "@journalTabTimeWheel": {
-    "description": "G-10/G-13 segmented tab label for the calendar view"
-  },
   "journalEmptyTitle": "Nhật ký của bạn đang chờ.",
   "@journalEmptyTitle": {
     "description": "G-11/G-12 empty-state title"
@@ -1578,6 +1780,18 @@
   "@deleteJournalLabel": {
     "description": "Nhãn cho hành động xoá nhật ký"
   },
+  "conversationAskTitle": "Hỏi The Priest",
+  "conversationAskDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem lá số của bạn để đưa ra góc nhìn và lời hướng dẫn.",
+  "conversationAskPlaceholder": "Nhập câu hỏi của bạn...",
+  "conversationAskQuotaExhausted": "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai.",
+  "conversationAskQuotaFreeExhausted": "Bạn đã hết lượt hỏi The Priest hôm nay",
+  "conversationAskQuotaUpgrade": "Nâng cấp Astara Pro để trò chuyện cùng The Priest và nhận lời dẫn dành riêng cho bạn.",
+  "conversationAskQuota": "Còn {remaining}/{total} lượt trong hôm nay",
+  "conversationAskSuggestions": "Bạn chưa biết nên hỏi gì?",
+  "conversationAskSendSemantics": "Gửi câu hỏi",
+  "conversationAskHistoryUnreadSemantics": "Lịch sử, có phản hồi chưa đọc",
+  "conversationHistoryTitle": "Lịch sử",
+  "conversationQuestionsTitle": "Câu hỏi",
   "askLetterListTitle": "Những lá thư của bạn",
   "@askLetterListTitle": {
     "description": "Tiêu đề hộp thư Ask"
@@ -1598,7 +1812,7 @@
   "@askLetterListEmpty": {
     "description": "Thông điệp hộp thư Ask trống"
   },
-  "askLetterListComposeSemantics": "Hỏi Linh mục",
+  "askLetterListComposeSemantics": "Hỏi The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"
   },
@@ -1614,6 +1828,111 @@
   "@conversationListStartAsking": {
     "description": "Thao tác chính mở màn hình soạn cuộc trò chuyện"
   },
+  "conversationSuggestionTopicGeneral": "Tổng quan",
+  "conversationSuggestionTopicSelf": "Bản thân",
+  "conversationSuggestionTopicLove": "Tình yêu",
+  "conversationSuggestionTopicSocial": "Xã hội",
+  "conversationSuggestionTopicWork": "Công việc",
+  "conversationSuggestionGeneralUnexpectedTurns": "Tuần này có thể xảy ra những chuyển biến bất ngờ nào, và mình nên chuẩn bị ra sao?",
+  "conversationSuggestionGeneralImportantDay": "Hôm nay mình có một việc quan trọng. Năng lượng nào đang ủng hộ mình?",
+  "conversationSuggestionGeneralPlanWeek": "Mình nên sắp xếp tuần này thế nào để tận dụng những ngày thuận lợi nhất?",
+  "conversationSuggestionGeneralTomorrowFocus": "Mình nên tập trung vào điều gì để ngày mai diễn ra suôn sẻ?",
+  "conversationSuggestionGeneralWeeklyTheme": "Tuần này xoay quanh chủ đề gì, và mình nên dồn sự chú ý vào đâu?",
+  "conversationSuggestionGeneralTurningPoints": "Nhìn vào phần còn lại của năm nay, đâu là những bước ngoặt của mình?",
+  "conversationSuggestionGeneralMajorChoice": "Mình đang cân nhắc một lựa chọn lớn. Khi nào mình sẽ đủ sáng suốt để quyết định?",
+  "conversationSuggestionGeneralGetaway": "Mình đang muốn đi đâu đó. Khoảng nào trong năm hợp để lên đường?",
+  "conversationSuggestionGeneralNewCity": "Mình đang nghĩ đến chuyện làm lại ở một thành phố mới. Thời điểm này đã phù hợp chưa?",
+  "conversationSuggestionGeneralOwnHome": "Mình nên cân nhắc điều gì trước khi mua một ngôi nhà để ổn định lâu dài?",
+  "conversationSuggestionGeneralBigPurchase": "Mình đang tính mua một thứ khá đắt tiền. Nên mua ngay hay chờ thêm?",
+  "conversationSuggestionGeneralRefreshLook": "Mình muốn làm mới vẻ ngoài. Đây có phải lúc hợp để thay đổi không?",
+  "conversationSuggestionGeneralGrowthChapter": "Chương nào trong cuộc đời sẽ mang lại cho mình nhiều trưởng thành và thành quả nhất?",
+  "conversationSuggestionGeneralRepeatingPattern": "Mình cứ gặp lại cùng một tình huống. Mình cần phá vỡ khuôn mẫu nào?",
+  "conversationSuggestionGeneralRoughPatch": "Mình đang trải qua giai đoạn khó khăn. Điều gì sẽ giúp mình vượt qua?",
+  "conversationSuggestionGeneralAnchor": "Rất nhiều thứ trong đời mình đang xáo trộn. Điều gì có thể giúp mình đứng vững?",
+  "conversationSuggestionGeneralGoodSeason": "Mọi thứ đang thuận lợi. Làm sao để mình giữ được giai đoạn tốt đẹp này?",
+  "conversationSuggestionGeneralDream": "Giấc mơ đêm qua cứ làm mình suy nghĩ. Nó có thể mang thông điệp gì?",
+  "conversationSuggestionGeneralRituals": "Những nghi thức nhỏ hay vật may mắn nào có thể nâng năng lượng của mình tuần này?",
+  "conversationSuggestionGeneralYearLesson": "Năm nay đang muốn mình học được điều gì?",
+  "conversationSuggestionSelfTrueSelf": "Bên dưới những vai trò hằng ngày, con người thật của mình là ai?",
+  "conversationSuggestionSelfNaturalGifts": "Mình đang chưa tận dụng hết thế mạnh tự nhiên nào, và thói quen nào đang kìm hãm mình?",
+  "conversationSuggestionSelfSelfTrust": "Điều gì giúp mình tin vào bản thân hơn và vững vàng với con người mình?",
+  "conversationSuggestionSelfSelfAcceptance": "Có những phần trong mình mà mình khó chấp nhận. Làm sao để làm hòa với chúng?",
+  "conversationSuggestionSelfNextGrowth": "Khía cạnh nào trong cuộc sống đang sẵn sàng để mình phát triển tiếp?",
+  "conversationSuggestionSelfJoy": "Điều gì thật sự mang lại niềm vui cho mình, và làm sao để có nhiều chỗ hơn cho nó?",
+  "conversationSuggestionSelfOverthinking": "Mình hay suy nghĩ quá nhiều trước khi chọn. Làm sao để quyết định nhẹ nhàng hơn?",
+  "conversationSuggestionSelfIntuition": "Làm sao để phân biệt đâu là trực giác, đâu là nỗi sợ của mình?",
+  "conversationSuggestionSelfQuietPractice": "Kiểu thực hành tĩnh lặng nào giúp tâm trí mình bình yên nhất?",
+  "conversationSuggestionSelfCenteredTime": "Vào lúc nào trong ngày mình thường cảm thấy cân bằng nhất?",
+  "conversationSuggestionSelfSteadyMood": "Tâm trạng mình lúc lên lúc xuống. Điều gì giúp mình ổn định mỗi ngày?",
+  "conversationSuggestionSelfMotivation": "Năng lượng làm việc của mình đang đi xuống. Điều gì có thể khơi lại động lực?",
+  "conversationSuggestionSelfLighterLoad": "Mình thấy nặng nề vì quá nhiều việc phải gánh. Làm sao để nhẹ bớt?",
+  "conversationSuggestionSelfDirection": "Dạo này mình mất phương hướng. Bước nhỏ nào giúp mình tìm lại được?",
+  "conversationSuggestionSelfUnwind": "Cách nào lành mạnh nhất để mình thả lỏng sau một ngày căng thẳng?",
+  "conversationSuggestionSelfDailyRoutine": "Nếp sinh hoạt hằng ngày nào giúp mình cảm thấy tốt nhất?",
+  "conversationSuggestionSelfMoneyRelationship": "Sâu bên trong, mối quan hệ của mình với tiền bạc thật ra phản ánh điều gì?",
+  "conversationSuggestionSelfEmotionalNeeds": "Lá số nói gì về nhu cầu cảm xúc của mình?",
+  "conversationSuggestionSelfSelfKindness": "Làm sao để mình bao dung với bản thân hơn khi mắc lỗi?",
+  "conversationSuggestionSelfSelfCare": "Thói quen chăm sóc bản thân nào hợp với lá số của mình nhất?",
+  "conversationSuggestionLoveDeepLove": "Giai đoạn nào trong đời mình rộng mở nhất để tìm thấy một tình yêu sâu sắc?",
+  "conversationSuggestionLoveComingLove": "Trong vài tháng tới, tình yêu có đang đến gần mình không?",
+  "conversationSuggestionLoveYearAhead": "Mười hai tháng tới, chuyện tình cảm của mình sẽ ra sao?",
+  "conversationSuggestionLoveRightPerson": "Điều gì có thể đang ngăn mình gặp đúng người?",
+  "conversationSuggestionLoveUnnoticedFeelings": "Có ai quanh mình đang có tình cảm mà mình chưa nhận ra không?",
+  "conversationSuggestionLoveNewConnection": "Mình vừa gặp một người khiến mình chú ý. Có nên tìm hiểu thêm không?",
+  "conversationSuggestionLoveFuturePartner": "Người bạn đời tương lai có thể đã ở ngay trong vòng quan hệ của mình không?",
+  "conversationSuggestionLoveOpenUp": "Mình đang giữ kín tình cảm với một người. Mình nên mở lời thế nào?",
+  "conversationSuggestionLoveDate": "Kiểu buổi hẹn nào giúp mình tạo được kết nối thật sự?",
+  "conversationSuggestionLovePartnerQualities": "Mình nên tìm những phẩm chất gì ở một người bạn đời?",
+  "conversationSuggestionLoveCompatibility": "Mình và người ấy hợp nhau ở điểm nào, dễ va chạm ở điểm nào?",
+  "conversationSuggestionLoveGrowCloser": "Làm sao để hai đứa gắn bó hơn và cùng xây dựng điều gì đó sâu sắc hơn?",
+  "conversationSuggestionLoveHarmfulHabits": "Những thói quen nào có thể âm thầm làm tổn thương mối quan hệ của mình?",
+  "conversationSuggestionLoveSharedFuture": "Mình và người ấy có cùng hướng về một tương lai mà cả hai mong muốn không?",
+  "conversationSuggestionLoveReconnect": "Dạo này giữa hai đứa có gì đó khác đi. Làm sao để mình kết nối lại với người ấy?",
+  "conversationSuggestionLovePushPull": "Sự gần gũi giữa hai đứa lúc có lúc không. Điều gì đứng sau sự đẩy kéo này?",
+  "conversationSuggestionLoveSharedHome": "Hai đứa đã sẵn sàng về chung một nhà chưa?",
+  "conversationSuggestionLoveMarriage": "Khi nào hôn nhân có thể đến trong hành trình của mình?",
+  "conversationSuggestionLovePastRelationship": "Mối tình trước dạy mình điều gì về những gì mình thật sự cần trong tình yêu?",
+  "conversationSuggestionLoveBreakupHealing": "Trái tim mình vẫn còn đau sau khi chia tay. Điều gì giúp mình lành lại?",
+  "conversationSuggestionSocialSupportiveRelationships": "Mối quan hệ nào nâng đỡ mình, mối quan hệ nào làm mình kiệt sức?",
+  "conversationSuggestionSocialExpectations": "Mình hay thấy thất vọng về người khác. Kỳ vọng của mình có thực tế không?",
+  "conversationSuggestionSocialFirstImpression": "Người khác nhìn nhận mình thế nào khi lần đầu gặp?",
+  "conversationSuggestionSocialGathering": "Mình được mời đến một buổi tụ tập. Có đáng để đi không?",
+  "conversationSuggestionSocialFriendMoney": "Làm sao để xử lý chuyện tiền bạc với bạn bè mà không ảnh hưởng đến tình bạn?",
+  "conversationSuggestionSocialAskSupport": "Mình cần được giúp nhưng ngại mở lời. Mình nên nhờ thế nào?",
+  "conversationSuggestionSocialFamilyExpectations": "Gia đình có kỳ vọng không hợp với con người mình. Làm sao để chia sẻ con đường riêng với họ?",
+  "conversationSuggestionSocialNewFriends": "Làm sao để mình dễ kết bạn mới hơn?",
+  "conversationSuggestionSocialCompatibleFriends": "Mình hợp làm bạn với kiểu người nào nhất?",
+  "conversationSuggestionSocialBetterFriend": "Làm sao để mình trở thành người bạn tốt hơn với những người mình quý?",
+  "conversationSuggestionSocialMakeAmends": "Mình và một người bạn thân vừa giận nhau. Làm sao để làm lành?",
+  "conversationSuggestionSocialFamilyRelationship": "Làm sao để mình cải thiện mối quan hệ với gia đình?",
+  "conversationSuggestionSocialRelatives": "Mình nên xử lý căng thẳng với họ hàng hoặc gia đình bên kia thế nào?",
+  "conversationSuggestionSocialBoundaries": "Làm sao để mình đặt ranh giới mà không làm tổn thương người thân?",
+  "conversationSuggestionSocialLoneliness": "Vì sao đôi khi mình thấy cô đơn dù xung quanh có nhiều người?",
+  "conversationSuggestionSocialExpression": "Làm sao để mình bày tỏ suy nghĩ và cảm xúc rõ ràng hơn với người khác?",
+  "conversationSuggestionSocialGentleRejection": "Có người cứ bày tỏ tình cảm nhưng mình không có cảm giác gì. Làm sao để từ chối nhẹ nhàng?",
+  "conversationSuggestionSocialCommunity": "Bây giờ có phải lúc tốt để mình tham gia một cộng đồng, câu lạc bộ hay nhóm mới không?",
+  "conversationSuggestionSocialReunion": "Khi nào là lúc tốt để tổ chức họp mặt gia đình hoặc gặp lại bạn cũ?",
+  "conversationSuggestionSocialGiveBack": "Mình có thể làm gì để đóng góp cho mọi người và cộng đồng xung quanh?",
+  "conversationSuggestionWorkCareerGrowth": "Năm nay mình nên làm gì để thăng tiến trong sự nghiệp?",
+  "conversationSuggestionWorkRaise": "Đây có phải lúc phù hợp để đề xuất tăng lương không?",
+  "conversationSuggestionWorkMeaningfulWork": "Công việc hiện tại không còn khiến mình hứng thú. Công việc nào sẽ mang lại ý nghĩa cho mình?",
+  "conversationSuggestionWorkStayOrLeave": "Mình đang phân vân nên ở lại hay rời công ty. Mình cần cân nhắc điều gì?",
+  "conversationSuggestionWorkJobSearch": "Làm sao để lần tìm việc tới diễn ra thuận lợi?",
+  "conversationSuggestionWorkBossRelationship": "Làm sao để mình cải thiện quan hệ làm việc với sếp?",
+  "conversationSuggestionWorkBiggerRole": "Mình được giao vai trò lớn hơn nhưng lo đồng nghiệp sẽ phản ứng. Mình nên đón nhận thế nào?",
+  "conversationSuggestionWorkLeadership": "Mình có phong cách lãnh đạo tự nhiên thế nào, và làm sao để phát huy tốt nhất đội nhóm?",
+  "conversationSuggestionWorkHeardIdeas": "Làm sao để ý kiến của mình được lắng nghe ở nơi làm việc?",
+  "conversationSuggestionWorkCareerDirection": "Sự nghiệp của mình năm nay đang đi theo hướng nào?",
+  "conversationSuggestionWorkNaturalTalents": "Loại công việc nào hợp với năng khiếu tự nhiên của mình?",
+  "conversationSuggestionWorkOwnBoss": "Mình có đủ tố chất để tự làm chủ không?",
+  "conversationSuggestionWorkBusinessLaunch": "Mình có một ý tưởng kinh doanh. Thời điểm này đã chín muồi để triển khai chưa?",
+  "conversationSuggestionWorkBusinessPartner": "Mình cần cân nhắc gì trước khi hợp tác làm ăn với người quen?",
+  "conversationSuggestionWorkBusinessRecovery": "Việc kinh doanh của mình đang chững lại. Điều gì giúp nó phục hồi?",
+  "conversationSuggestionWorkBackToSchool": "Quay lại đi học có giúp sự nghiệp của mình bứt phá như mình mong muốn không?",
+  "conversationSuggestionWorkStudyStyle": "Làm sao để mình học theo cách phù hợp với cách tư duy của mình?",
+  "conversationSuggestionWorkExam": "Sắp đến một kỳ thi lớn. Làm sao để mình bình tĩnh và làm bài tốt nhất?",
+  "conversationSuggestionWorkFinancialSecurity": "Những bước nào giúp mình cảm thấy vững vàng hơn về tài chính?",
+  "conversationSuggestionWorkGrowSavings": "Mình đã để dành được một khoản. Mình nên làm gì để khoản tiền đó sinh lời?",
   "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ dựa trên lá số của bạn để đưa ra góc nhìn và gợi ý phù hợp.",
   "@conversationComposeDescription": {
     "description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"
@@ -1621,6 +1940,23 @@
   "conversationComposePlaceholder": "Nhập câu hỏi...",
   "@conversationComposePlaceholder": {
     "description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"
+  },
+  "conversationComposeQuoteLabel": "Đang hỏi The Priest",
+  "@conversationComposeQuoteLabel": {
+    "description": "Tiêu đề phía trên ô câu hỏi khi câu hỏi trích một đoạn đã chọn trong luận giải vận trình ở Trang chủ"
+  },
+  "conversationComposeQuoteDismiss": "Bỏ trích dẫn",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Nhãn trợ năng của nút × bỏ đoạn trích phía trên ô câu hỏi"
+  },
+  "conversationDetailQuoteSemantics": "Trích dẫn: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Nhãn trợ năng của đoạn trích trong câu hỏi; chạm để xem toàn bộ đoạn",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
   },
   "conversationListErrorTitle": "Không thể tải cuộc trò chuyện.",
   "@conversationListErrorTitle": {
@@ -1646,7 +1982,7 @@
   "@conversationDetailPriestLabel": {
     "description": "Nhãn người gửi cho tin nhắn của trợ lý trong cuộc trò chuyện"
   },
-  "conversationDetailPriestReadingLabel": "The Priest đang đọc...",
+  "conversationDetailPriestReadingLabel": "The Priest đang đọc",
   "@conversationDetailPriestReadingLabel": {
     "description": "Nhãn người gửi cho tin nhắn của trợ lý khi đang chờ hoặc đang tạo phản hồi"
   },
@@ -1654,6 +1990,26 @@
   "@conversationDetailChartGuidanceLabel": {
     "description": "Nhãn trạng thái hiển thị cạnh animated dot trước khi phản hồi trợ lý có nội dung"
   },
+  "conversationWaitingReviewingShared": "Đang xem kỹ điều bạn vừa chia sẻ",
+  "conversationWaitingUnderstandingInterest": "Đang tìm hiểu điều bạn quan tâm",
+  "conversationWaitingConnectingInformation": "Đang kết nối những thông tin bạn cung cấp",
+  "conversationWaitingConsideringPerspectives": "Đang cân nhắc các góc nhìn cho câu hỏi của bạn",
+  "conversationWaitingGatheringHighlights": "Đang tổng hợp những điểm đáng chú ý",
+  "conversationWaitingPreparingAnswer": "Đang chuẩn bị câu trả lời dành cho bạn",
+  "conversationWaitingReadingChart": "Đang đọc bản đồ sao của bạn",
+  "conversationWaitingQuestionInChart": "Đang xem câu hỏi trong bối cảnh lá số",
+  "conversationWaitingConnectingChartElements": "Đang kết nối các yếu tố trong bản đồ sao",
+  "conversationWaitingFindingChartConnections": "Đang tìm những điểm liên quan trong lá số",
+  "conversationWaitingExploringChartThemes": "Đang khám phá các chủ đề nổi bật trong bản đồ sao",
+  "conversationWaitingChartAndInterest": "Đang kết nối lá số với điều bạn quan tâm",
+  "conversationWaitingChartPerspectives": "Đang tìm thêm góc nhìn từ bản đồ sao của bạn",
+  "conversationWaitingChartConsiderations": "Đang xem lá số để gợi mở những điều bạn có thể cân nhắc",
+  "conversationWaitingDistillingUseful": "Đang chắt lọc những điều hữu ích với bạn",
+  "conversationWaitingConnectingContext": "Đang kết nối các góc nhìn với bối cảnh của bạn",
+  "conversationWaitingClearExplanation": "Đang tìm cách diễn giải rõ ràng và gần gũi",
+  "conversationWaitingSummarizingGuidance": "Đang tổng hợp góc nhìn và gợi ý dành cho bạn",
+  "conversationWaitingConsideringSuggestions": "Đang cân nhắc những gợi ý phù hợp với điều bạn chia sẻ",
+  "conversationWaitingOrganizingAnswer": "Đang sắp xếp những ý chính cho câu trả lời",
   "conversationDetailIncomplete": "Phản hồi chưa hoàn tất",
   "@conversationDetailIncomplete": {
     "description": "Dòng hiển thị dưới phản hồi trợ lý kết thúc trước khi hoàn tất"
@@ -1666,10 +2022,6 @@
   "@conversationDetailRetryGeneration": {
     "description": "Nút chạy lại phần tạo câu trả lời đã thất bại cho tin nhắn phía trên"
   },
-  "conversationDetailConnecting": "Đang kết nối...",
-  "@conversationDetailConnecting": {
-    "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được mở"
-  },
   "conversationDetailReconnecting": "Đang thử kết nối lại...",
   "@conversationDetailReconnecting": {
     "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được thử lại"
@@ -1677,10 +2029,6 @@
   "conversationDetailOffline": "Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.",
   "@conversationDetailOffline": {
     "description": "Trạng thái khi cuộc trò chuyện từ cache không thể làm mới"
-  },
-  "conversationDetailStale": "Đang hiển thị tin nhắn đã lưu trong khi làm mới.",
-  "@conversationDetailStale": {
-    "description": "Trạng thái khi nội dung cuộc trò chuyện từ cache đang được kiểm tra lại"
   },
   "conversationDetailLoadingOlder": "Đang tải tin nhắn cũ hơn",
   "@conversationDetailLoadingOlder": {
@@ -1733,13 +2081,31 @@
       }
     }
   },
-  "settingsReadingVoiceTitle": "Giọng đọc",
+  "settingsAstrologySystemTitle": "Hệ thống chiêm tinh",
+  "@settingsAstrologySystemTitle": {
+    "description": "Tiêu đề cho phần chọn hệ thống chiêm tinh trong cài đặt"
+  },
+  "settingsNotificationsTitle": "Thông báo",
+  "@settingsNotificationsTitle": {
+    "description": "Tiêu đề cho cài đặt quyền thông báo trong phần tùy chọn hồ sơ"
+  },
+  "settingsNotificationsStatusChecking": "Đang kiểm tra…",
+  "settingsNotificationsStatusEnabled": "Đã bật",
+  "settingsNotificationsStatusProvisional": "Tạm thời",
+  "settingsNotificationsStatusNotDetermined": "Chưa thiết lập",
+  "settingsNotificationsStatusDisabled": "Đã tắt",
+  "settingsNotificationsStatusUnavailable": "Không khả dụng",
+  "westernDescription": "Chiêm tinh theo hệ hoàng đạo sao (Sidereal), được diễn giải từ góc nhìn phương Tây hiện đại. Tập trung vào tính cách cá nhân, chiều sâu cảm xúc, các mối quan hệ và sự tương tác giữa các hành tinh.",
+  "westernSystemName": "Sidereal Astrology",
+  "vedicDescription": "Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật",
+  "settingsReadingVoiceTitle": "Giọng văn luận giải",
   "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
   "onboardingReadingVoiceArchetypeDescription": "Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn",
   "settingsReadingDepthTitle": "Mức độ luận giải",
   "settingsReadingDepthBalanced": "Cân bằng",
   "onboardingLifeMapDetailLevelDescription": "Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn",
   "settingsJournalSecurityPinTitle": "Mã PIN bảo mật nhật ký",
+  "settingsJournalSecurityPinCreate": "Tạo mã PIN",
   "settingsJournalSecurityPinChange": "Đổi mã PIN",
   "settingsSubscriptionWalletSectionTitle": "GÓI ĐĂNG KÝ & VÍ",
   "settingsCurrentSubscriptionTitle": "Gói đăng ký hiện tại",
@@ -1760,18 +2126,33 @@
   "logoutConfirmDescription": "Bạn có thể đăng nhập lại bất cứ lúc nào. Nhật ký, các bài luận giải và hành trình của bạn vẫn sẽ được lưu giữ an toàn.",
   "logoutConfirmStay": "Ở lại",
   "deleteAccountConfirmTitle": "Xóa tài khoản của bạn?",
-  "deleteAccountConfirmDescription": "Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:",
+  "deleteAccountConfirmDescription": "Tài khoản sẽ ngừng hoạt động ngay và bị xóa vĩnh viễn sau 30 ngày. Trước thời hạn này, hãy đăng nhập và xác nhận kích hoạt lại để hủy xóa. Sau 30 ngày, bạn sẽ mất:",
   "deleteAccountJournalData": "Toàn bộ nhật ký và ghi chú cá nhân",
   "deleteAccountAskHistory": "Toàn bộ lịch sử hỏi đáp chiêm tinh",
   "deleteAccountSubscriptionData": "Dữ liệu gói đăng ký",
-  "deleteAccountPermanently": "Xóa tài khoản vĩnh viễn",
+  "deleteAccountPermanently": "Xóa tài khoản sau 30 ngày",
+  "reactivateAccountTitle": "Kích hoạt lại tài khoản?",
+  "reactivateAccountDescription": "Tài khoản đang chờ xóa. Tiếp tục sẽ kích hoạt lại tài khoản, hủy yêu cầu xóa và dừng đếm ngược 30 ngày. Nhật ký và các bài luận giải của bạn vẫn được giữ nguyên.",
+  "reactivateAccountConfirm": "Kích hoạt lại và đăng nhập",
+  "reactivateAccountCancel": "Tiếp tục chờ xóa",
   "commonCancel": "Hủy",
-  "deleteAccountSuccess": "Tài khoản của bạn đã được xóa thành công.",
+  "deleteAccountSuccess": "Tài khoản đã ngừng hoạt động và sẽ được xóa sau 30 ngày.",
   "logoutSuccess": "Bạn đã đăng xuất thành công.",
+  "conversationLocationPermissionTitle": "Cho phép vị trí để hỏi Priest",
+  "conversationLocationPermissionDescription": "Vị trí giúp Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.",
+  "conversationLocationPermissionAction": "Cho phép vị trí",
+  "conversationLocationSettingsDescription": "Quyền vị trí của Astara đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.",
+  "onboardingLocationTitle": "Trước khi bắt đầu",
+  "onboardingLocationDescription": "Đôi khi, chúng tôi sẽ xin quyền truy cập vị trí để nội dung dành cho bạn chính xác hơn. Chúng tôi không bao giờ chia sẻ hay bán vị trí của bạn cho bất kỳ bên thứ ba nào.",
+  "onboardingLocationAllow": "Cho phép",
+  "onboardingLocationSkip": "Bỏ qua lúc này",
   "locationPermissionSettingsTitle": "Bật quyền vị trí",
-  "locationPermissionSettingsDescription": "Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.",
+  "locationPermissionSettingsDescription": "Astara chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.",
   "locationPermissionSettingsOpenAction": "Mở Cài đặt",
   "locationPermissionSettingsDismiss": "Để sau",
+  "notificationPermissionSettingsTitle": "Bật thông báo",
+  "notificationPermissionSettingsDescription": "Thông báo của Astara đang tắt. Hãy bật trong Cài đặt để không bỏ lỡ cập nhật.",
+  "notificationPermissionSettingsOpenAction": "Mở Cài đặt",
   "rectificationScreenTitle": "Dò lại giờ sinh",
   "rectificationIntroParagraph1": "Giờ sinh chính xác giúp tăng độ chính xác của lá số và Bản đồ cuộc đời (Life Map).",
   "rectificationIntroParagraph2": "AI sẽ đối chiếu các mốc sự kiện quan trọng trong quá khứ để ước tính thời điểm sinh phù hợp nhất.",
@@ -1780,23 +2161,16 @@
   "rectificationScreeningStepLabel": "BƯỚC 1/2: SÀNG LỌC",
   "rectificationScreeningTitle": "Bạn có biết giờ sinh?",
   "rectificationScreeningSubtitle": "Thông tin này giúp AI xác định hướng phân tích phù hợp.",
-  "rectificationScreeningOptionKnownExactly": "Chỉ biết xấp xỉ thời gian",
-  "rectificationScreeningOptionApproximateWindow": "Chỉ biết khoảng giờ",
-  "rectificationScreeningOptionUnknown": "Không biết",
+  "rectificationScreeningRangeTitle": "Chỉ biết khoảng thời gian",
+  "rectificationScreeningRangeFromLabel": "Từ giờ",
+  "rectificationScreeningRangeToLabel": "Đến giờ",
+  "rectificationScreeningRangeError": "Khoảng thời gian phải lớn hơn 0 và tối đa 4 tiếng.",
   "rectificationScreeningNoteAdd": "Thêm ghi chú",
   "rectificationScreeningNoteHide": "Ẩn ghi chú",
   "rectificationScreeningNotePlaceholder": "Vd: Mẹ kể là sinh lúc chuẩn bị ăn cơm trưa, tầm khoảng 11h đến 1h chiều.",
-  "rectificationScreeningTimeEstimateTitle": "Bạn sinh vào buổi nào?",
-  "rectificationPeriodDawn": "Bình minh",
-  "rectificationPeriodMorning": "Sáng",
-  "rectificationPeriodNoon": "Trưa",
-  "rectificationPeriodAfternoon": "Chiều",
-  "rectificationPeriodEvening": "Tối",
-  "rectificationPeriodLateNight": "Đêm khuya",
   "rectificationScreeningContinueButton": "Tiếp tục",
   "rectificationQaStepLabel": "BƯỚC 2/2: THÔNG TIN",
-  "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
-  "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
   "rectificationQaPriestName": "The Priest",
   "rectificationQaPriestSubtitle": "Đang phân tích lá số của bạn",
   "rectificationQaComposerPlaceholder": "Nhập câu trả lời...",
@@ -1825,14 +2199,14 @@
   "currentSubscriptionPlanMonthly": "Pro hàng tháng",
   "currentSubscriptionPlanYearly": "Pro hàng năm",
   "currentSubscriptionStatusActive": "ĐANG DÙNG",
-  "currentSubscriptionStatusGracePeriod": "GIA HẠN TẠM",
-  "currentSubscriptionStatusBillingRetry": "ĐANG THỬ LẠI",
+  "currentSubscriptionStatusGracePeriod": "THỜI GIAN ÂN HẠN",
+  "currentSubscriptionStatusBillingRetry": "ĐANG THỬ THANH TOÁN LẠI",
   "currentSubscriptionStatusExpired": "HẾT HẠN",
   "currentSubscriptionNextRenewal": "Gia hạn tiếp theo: {date}",
   "currentSubscriptionExpiresOn": "Hết hạn vào: {date}",
   "currentSubscriptionPerMonth": "/ tháng",
   "currentSubscriptionPerYear": "/ năm",
-  "currentSubscriptionThanks": "Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Lifelight.",
+  "currentSubscriptionThanks": "Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Astara.",
   "currentSubscriptionIncludedFeatures": "TÍNH NĂNG PRO ĐÃ MỞ",
   "currentSubscriptionPurchased": "Bạn đã là Pro. Mọi tính năng cao cấp đã được mở khoá.",
   "vedicProUnlimitedAudioReadings": "Nghe luận giải Jyotishi không giới hạn",
@@ -1906,16 +2280,17 @@
   "synastryFeatureKarmicBonding": "Các chỉ số gắn kết tâm linh và nghiệp duyên",
   "synastryFeatureSealedRemedies": "Các gợi ý chiêm tinh được niêm phong từ The Priest",
   "synastryHistoryTitle": "Người đã xem tương hợp",
-  "synastryProfileCapFree": "Bạn đã đạt giới hạn {count} người của gói Free. Nâng cấp để thêm người mới.",
+  "synastryProfileCapFree": "Bạn đã đạt giới hạn {count} hồ sơ (Miễn phí).",
   "@synastryProfileCapFree": {
-    "description": "Free-tier saved-partner cap; tapping this opens the paywall",
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "synastryProfileCapPro": "Bạn đã đạt giới hạn {count} người của gói Pro.",
+  "synastryProfileCapUpgrade": "Nâng cấp Pro",
+  "synastryProfileCapPro": "Bạn đã đạt giới hạn {count} hồ sơ (Pro).",
   "@synastryProfileCapPro": {
     "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
     "placeholders": {
@@ -1934,15 +2309,26 @@
   "synastryBirthTimeLabel": "Giờ sinh",
   "synastrySaveProfile": "Lưu người này",
   "synastryPendingTitle": "Đang phân tích tương hợp...",
-  "synastryPendingSubtitle": "The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.",
-  "welcomeToPro": "Chào mừng bạn đến với Lifelight Pro",
+  "synastryPendingSubtitle": "The Priest đang đọc và kết nối các dữ liệu để chuẩn bị luận giải dành cho riêng bạn. Quá trình này có thể mất vài phút!",
+  "synastryPendingPreparationTitle": "Đang tổng hợp thông tin",
+  "synastryPendingPreparationDescription": "Đối chiếu các dữ liệu tương hợp",
+  "synastryPendingPreparationDescription2": "Đang sắp xếp thông tin của hai bạn",
+  "synastryPendingPreparationDescription3": "Tổng hợp dữ liệu từ hai bản đồ sao",
+  "synastryPendingPreparationDescription4": "Chuẩn bị dữ liệu cho bài luận giải",
+  "synastryPendingNarrativeTitle": "Luận giải tương hợp",
+  "synastryPendingNarrativeDescription": "Kết nối các yếu tố để đưa ra luận giải",
+  "synastryPendingNarrativeDescription2": "Tìm điểm hòa hợp giữa hai bạn",
+  "synastryPendingNarrativeDescription3": "Làm rõ điểm chung và khác biệt",
+  "synastryPendingNarrativeDescription4": "Xem cách hai bạn kết nối với nhau",
+  "synastryPendingFinalizationTitle": "Hoàn tất",
+  "synastryPendingFinalizationDescription": "Kết quả được lưu vào Thông báo",
+  "synastryPendingLeaveHint": "Bạn có thể rời trang và quay lại sau.",
+  "welcomeToPro": "Chào mừng bạn đến với Astara Pro",
   "@welcomeToPro": {
     "description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."
   },
-  "synastryLockedLeadIn": "Phần còn lại của lá thư vẫn đang niêm phong",
-  "synastryLockedMockFiller": "Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.",
-  "synastryLockedUnlockButton": "Mở toàn bộ lá thư",
-  "synastryLockedProSupportingLine": "Nâng cấp Pro để đọc trọn luận giải tương hợp",
+  "lifeAspectUnlockReadingButton": "Mở khóa toàn bộ bài đọc",
+  "synastryLockedUnlockButton": "Mở khoá toàn bộ lá thư",
   "synastryLettersScreenTitle": "Thư tương hợp",
   "synastryLettersEmpty": "Chưa có thư tương hợp. Hãy xem Synastry.",
   "synastryLettersErrorTitle": "Không thể tải thư của bạn.",
@@ -1951,34 +2337,59 @@
   "synastryLetterSealedPreview": "Thư tương hợp — {intent} với {name}",
   "synastryLetterStateSealed": "Niêm phong",
   "synastryLetterStateOpened": "Đã mở",
-  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.",
+  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Gia hạn hoặc kích hoạt lại gói có quyền xem thư để mở khóa lá thư này.",
   "synastryResultScreenTitle": "Kết quả Synastry",
   "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
   "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
   "synastryResultOpenErrorTitle": "Không thể mở thư này.",
-  "synastryReadingScreenTitle": "Lá thư tương hợp của bạn",
+  "synastryReadingScreenTitle": "Thư Tương hợp",
   "synastryReadingTabOverview": "Tổng quan",
   "synastryReadingTabScore": "Điểm tương hợp",
   "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
   "synastryReadingKootaHeading": "Chi tiết Ashta Koota (8 Kootas)",
   "synastryReadingLockedTitle": "Lá thư này đã bị khóa",
-  "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này.",
+  "synastryReadingLockedDescription": "Để đọc lại thư luận giải tương hợp này, hãy gia hạn hoặc kích hoạt lại gói đăng ký đủ điều kiện.",
   "synastryReadingTightConjunctionsHeading": "Hội tinh sát (tight conjunctions)",
-  "synastryReadingOverviewLabel": "Astrological Synastry Overview",
-  "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}; Cung Mọc của {partnerName} ở {signB}",
+  "synastryReadingOverviewLabel": "Tổng quan Tương hợp",
+  "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}\nCung Mọc của {partnerName} ở {signB}",
   "synastryReadingOverviewSupportingLine": "Quan hệ chủ tinh Cung Mọc với {partnerName}: {relationship}",
   "synastryLordRelationshipSame": "Cùng chủ tinh",
   "synastryLordRelationshipFriend": "Chủ tinh thân thiện",
   "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
   "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
   "synastryReadingLagnaSameSign": "Cùng cung Mọc",
-  "synastryReadingLunarMansionsHeading": "Lunar Mansions Path",
+  "synastryReadingLunarMansionsHeading": "Hành trình qua các cung trăng",
   "synastryDashaTagSupportive": "Thuận lợi",
   "synastryDashaTagNeutral": "Trung tính",
   "synastryDashaTagCaution": "Lưu ý",
+  "synastryDashaJourneyThisYear": "Hành trình tương hợp của bạn trong năm nay",
+  "@synastryDashaJourneyThisYear": {
+    "description": "Tiêu đề F-08 cho sheet chi tiết một năm hoặc một giai đoạn Mặt Trăng"
+  },
+  "synastryDashaLevelMajor": "Đại vận",
+  "@synastryDashaLevelMajor": {
+    "description": "Nhãn F-08 cho cấp maha dasha"
+  },
+  "synastryDashaLevelSub": "Tiểu vận",
+  "@synastryDashaLevelSub": {
+    "description": "Nhãn F-08 cho cấp antar dasha"
+  },
+  "synastryDashaLevelSubSub": "Tiểu tiểu vận",
+  "@synastryDashaLevelSubSub": {
+    "description": "Nhãn F-08 cho cấp pratyantar dasha"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 sự kiện} other {{count} sự kiện}}",
+  "@synastryDashaEventsCount": {
+    "description": "Số lượng giai đoạn trong một nhóm F-08",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryConjunctionStrengthExact": "Hấp lực cực mạnh",
-  "synastryConjunctionStrengthStrong": "Ngưỡng mộ sâu sắc",
-  "synastryConjunctionStrengthModerate": "Trợ lực hành động",
+  "synastryConjunctionStrengthStrong": "Sức hút mạnh",
+  "synastryConjunctionStrengthModerate": "Ảnh hưởng ổn định",
   "@transitDetailEventGuidanceUnknown": {
     "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
     "placeholders": {
@@ -1988,5 +2399,64 @@
     }
   },
 
-  "synastrySubmissionSuccess": "Tạo hồ sơ thành công"
+  "synastrySubmissionSuccess": "Tạo hồ sơ thành công",
+  "synastryKootaSocialArchetype": "Vai trò xã hội",
+  "@synastryKootaSocialArchetype": {
+    "description": "Tên hiển thị cho yếu tố Varna trong Ashta Koota"
+  },
+
+  "synastryKootaMutualAttractionType": "Kiểu thu hút lẫn nhau",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Tên hiển thị cho yếu tố Vashya trong Ashta Koota"
+  },
+
+  "synastryKootaLunarFortuneCycle": "Nhịp vận may",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Tên hiển thị cho yếu tố Tara trong Ashta Koota"
+  },
+
+  "synastryKootaInstinctiveCompatibilityType": "Kiểu tương hợp bản năng",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Tên hiển thị cho yếu tố Yoni trong Ashta Koota"
+  },
+
+  "synastryKootaMentalRapport": "Đồng điệu tinh thần",
+  "@synastryKootaMentalRapport": {
+    "description": "Tên hiển thị cho yếu tố Graha Maitri trong Ashta Koota"
+  },
+
+  "synastryKootaTemperamentGroup": "Khí chất",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Tên hiển thị cho yếu tố Gana trong Ashta Koota"
+  },
+
+  "synastryKootaMoonSignHarmony": "Hòa hợp cung Mặt Trăng",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Tên hiển thị cho yếu tố Bhakoot trong Ashta Koota"
+  },
+
+  "synastryKootaElementalChannel": "Kênh nguyên tố",
+  "@synastryKootaElementalChannel": {
+    "description": "Tên hiển thị cho yếu tố Nadi trong Ashta Koota"
+  },
+
+  "synastryKootaUnknown": "Yếu tố tương hợp",
+  "@synastryKootaUnknown": {
+    "description": "Tên dự phòng khi không nhận diện được yếu tố Ashta Koota"
+  },
+  "contentReadingLoadFailedTitle": "Không thể tải nội dung luận giải",
+  "contentReadingLoadFailedDescription": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "tryAgain": "Thử lại",
+  "calendarPersonalPhases": "Các giai đoạn cá nhân",
+  "calendarPersonalIntervals": "Các khoảng thời gian cá nhân gốc",
+  "calendarMuhurtaWindows": "Khung giờ theo mục đích",
+  "calendarQuoteOmittedHours": "{count} khung giờ được lược bớt khỏi trích dẫn.",
+  "@calendarQuoteOmittedHours": {"placeholders": {"count": {"type": "int"}}},
+  "calendarQuoteOmittedIntervals": "{count} khoảng thời gian được lược bớt khỏi trích dẫn.",
+  "@calendarQuoteOmittedIntervals": {"placeholders": {"count": {"type": "int"}}},
+  "onboardingUnknownTimeWarningTitle": "Tiếp tục khi chưa biết giờ sinh?",
+  "onboardingUnknownTimeWarningDescription": "Bạn vẫn có thể tiếp tục. Sau đó, hãy dò và áp dụng giờ sinh trong Chu kỳ để mở khóa Bản đồ cuộc đời.",
+  "onboardingUnknownTimeAgree": "Đồng ý",
+  "onboardingChooseLanguage": "Chọn ngôn ngữ của bạn",
+  "chartFindBirthTimeAction": "Dò giờ sinh"
 }

@@ -1,27 +1,40 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara_markdown/astara_markdown.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
 
 import '../../support/fake_transit_repository.dart';
+import '../../support/markdown_contrast.dart';
+import '../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('homeTransitOverview.capture');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
   testWidgets('shows placeholder rows while the feed is in flight, rather '
       'than an empty gap under the heading', (tester) async {
     _setViewport(tester);
@@ -52,8 +65,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('opens the selected event in a dismissible detail sheet with '
-      'a reading based on its event type and sign', (tester) async {
+  testWidgets('keeps cached cards visible while the feed refreshes', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository();
+    await tester.pumpWidget(_harness(repository));
+    await tester.pumpAndSettle();
+
+    final bloc = tester
+        .element(find.byKey(HomeKey.transitOverviewBanner))
+        .read<HomeTransitBloc>();
+    final gate = Completer<void>();
+    repository
+      ..events = [
+        FakeTransitRepository.defaultEvents.first.copyWith(id: 'evt-new'),
+      ]
+      ..aspects = const []
+      ..pendingLoad = gate.future;
+
+    final refreshing = bloc.stream.firstWhere(
+      (state) => state.status == AppBlocStatus.refreshing,
+    );
+    bloc.add(const HomeTransitEvent.refreshed(AstrologyMode.western));
+    await refreshing;
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCard('evt-new')), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-new')), findsOneWidget);
+  });
+
+  testWidgets('opens and dismisses the selected event detail sheet', (
+    tester,
+  ) async {
     _setViewport(tester);
     await tester.pumpWidget(
       _harness(FakeTransitRepository(), theme: AppTheme.western),
@@ -68,139 +119,28 @@ void main() {
       tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
       'Moon in Taurus',
     );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
-      contains('Moon'),
-    );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailGuidance)).data,
-      isNotEmpty,
-    );
-    await tester.tap(find.byKey(HomeKey.transitDetailClose));
+    expect(find.byKey(HomeKey.transitDetailDescription), findsNothing);
+    await tester.tap(find.byKey(AppParchmentSheetKey.closeButton));
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
     expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
   });
 
   testWidgets(
-    'a sign-only detail reads naturally without technical mode labels '
-    'or repeating the headline',
+    'renders the Saturn-Moon Markdown on a full-width parchment sheet',
     (tester) async {
       _setViewport(tester);
-      await tester.pumpWidget(
-        _harness(FakeTransitRepository(), theme: AppTheme.western),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
-      await tester.pumpAndSettle();
-
-      final summary = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailSummary))
-          .data!;
-      final reading = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-          .data!;
-      final guidance = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailGuidance))
-          .data!;
-      expect(summary, contains('Taurus'));
-      expect(summary, isNot(contains('recorded')));
-      // The Moon's focus phrase, read from the bundle rather than pinned to a
-      // literal: this spec is about the reading staying plain-spoken and not
-      // echoing the headline, so a copy reword should not fail it.
-      final l10n = AppLocalizations.of(
-        tester.element(find.byKey(HomeKey.transitDetailInterpretation)),
-      )!;
-      expect(reading, contains(l10n.transitDetailFocusMoon));
-      expect(reading, isNot(contains('Rohini')));
-      expect(reading.toLowerCase(), isNot(contains('western')));
-      expect(reading.toLowerCase(), isNot(contains('calculated')));
-      expect(reading, isNot(contains(summary)));
-      expect(guidance.toLowerCase(), contains('notice'));
-    },
-  );
-
-  testWidgets('Vedic detail uses reported nakshatra, ruler and pada without '
-      'inventing their meanings', (tester) async {
-    _setViewport(tester);
-    final event = FakeTransitRepository.defaultEvents.first.copyWith(
-      fromPosition: 'Krittika',
-      ruler: AstrologyPlanet.moon,
-      division: 2,
-    );
-    await tester.pumpWidget(
-      _harness(
-        FakeTransitRepository(events: [event], aspects: const []),
-        theme: AppTheme.vedic,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(HomeKey.transitCard(event.id)));
-    await tester.pumpAndSettle();
-
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading, contains('Rohini'));
-    expect(reading, contains('Krittika'));
-    expect(reading, contains('Pada 2'));
-    expect(reading, contains('Moon'));
-    expect(reading, isNot(contains('themes of Krittika')));
-    expect(reading, isNot(contains('themes of Rohini')));
-    expect(reading.toLowerCase(), isNot(contains('in a vedic reading')));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('reads the selected aspect as directional Drishti in Vedic '
-      'mode, without pretending it is a western longitude aspect', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    await tester.pumpWidget(
-      _harness(FakeTransitRepository(), theme: AppTheme.vedic),
-    );
-    await tester.pumpAndSettle();
-    final aspect = FakeTransitRepository.defaultAspects.first;
-
-    await tester.ensureVisible(
-      find.byKey(HomeKey.transitAspectCard(aspect.identityKey)),
-    );
-    await tester.tap(find.byKey(HomeKey.transitAspectCard(aspect.identityKey)));
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
-      "Moon's 7th Drishti to Mercury",
-    );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailSummary)).data,
-      contains('Aries'),
-    );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
-      contains('Mercury'),
-    );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailTiming)).data,
-      contains('Exact'),
-    );
-  });
-
-  testWidgets('aspect reading stays approachable in either mode', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    final aspect = FakeTransitRepository.defaultAspects.first;
-    for (final western in [true, false]) {
+      tester.view.physicalSize = const Size(1024, 844);
+      final aspect = FakeTransitRepository.saturnMoonAspect;
       await tester.pumpWidget(
         _harness(
-          FakeTransitRepository(events: const []),
-          theme: western ? AppTheme.western : AppTheme.vedic,
+          FakeTransitRepository(events: const [], aspects: [aspect]),
+          theme: AppTheme.vedic,
+          locale: const Locale('vi'),
         ),
       );
       await tester.pumpAndSettle();
+
       await tester.ensureVisible(
         find.byKey(HomeKey.transitAspectCard(aspect.identityKey)),
       );
@@ -209,237 +149,87 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final reading = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-          .data!;
-      final guidance = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailGuidance))
-          .data!;
-      if (western) {
-        expect(reading, contains('Moon'));
-        expect(reading, contains('Mercury'));
-        final l10n = AppLocalizations.of(
-          tester.element(find.byKey(HomeKey.transitDetailInterpretation)),
-        )!;
-        expect(reading, contains(l10n.transitDetailFocusMoon));
-        expect(reading, contains(l10n.transitDetailFocusMercury));
-        expect(reading, isNot(contains('This could be a chance to notice')));
-        expect(reading.toLowerCase(), isNot(contains('western')));
-        expect(reading.toLowerCase(), isNot(contains('drishti')));
-        expect(reading, isNot(contains('exact')));
-        expect(guidance.toLowerCase(), isNot(contains('western')));
-        expect(guidance, contains('Moon'));
-        expect(guidance, contains('Mercury'));
-        final method = tester
-            .widget<Text>(find.byKey(HomeKey.transitDetailMethodNote))
-            .data!;
-        expect(method, contains('Drishti'));
-        expect(method, contains('Western'));
-        expect(method, contains('longitude'));
-      } else {
-        expect(reading, contains('7th'));
-        expect(reading, contains('Moon'));
-        expect(guidance, contains('Moon'));
-        expect(guidance, contains('Mercury'));
-        expect(find.byKey(HomeKey.transitDetailMethodNote), findsNothing);
-      }
-      await tester.tap(find.byKey(HomeKey.transitDetailClose));
-      await tester.pumpAndSettle();
-    }
-  });
-
-  testWidgets(
-    'Jupiter casting the ninth Drishti on Moon reads as a relationship '
-    'between perspective and feelings, not generic balance',
-    (tester) async {
-      _setViewport(tester);
-      final aspect = FakeTransitRepository.defaultAspects.first.copyWith(
-        pairKey: 'Jupiter:Moon:9th House',
-        aspectingPlanet: AstrologyPlanet.jupiter,
-        aspectedPlanet: AstrologyPlanet.moon,
-        aspectHouse: 9,
-        westernEquivalentAspectType: WesternEquivalentAspectType.trine,
+      final expectedWidth =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(
+        tester.getSize(find.byKey(HomeKey.transitDetailSheet)).width,
+        expectedWidth,
       );
-      await tester.pumpWidget(
-        _harness(
-          FakeTransitRepository(events: const [], aspects: [aspect]),
-          theme: AppTheme.western,
-          locale: const Locale('vi'),
-        ),
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitDetailDescription),
+            )
+            .data,
+        FakeTransitRepository.saturnMoonAspectDescription,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(HomeKey.transitAspectCard(aspect.identityKey)),
+      expect(
+        tester.getSize(find.byKey(AppParchmentSheetKey.parchment)).width,
+        expectedWidth,
       );
-      await tester.pumpAndSettle();
-
-      final reading = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-          .data!;
-      final guidance = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailGuidance))
-          .data!;
-      expect(reading, contains('Sao Mộc'));
-      expect(reading, contains('Mặt Trăng'));
-      expect(reading, contains('góc nhìn'));
-      expect(reading, contains('cảm xúc'));
-      expect(reading, contains('Bạch Dương'));
-      expect(reading, contains('Thiên Bình'));
-      expect(guidance, contains('góc nhìn'));
-      expect(guidance, contains('cảm xúc'));
-      expect(guidance, isNot(contains('cân bằng hoặc điều chỉnh')));
-      expect(find.byKey(HomeKey.transitDetailMethodNote), findsOneWidget);
-    },
-  );
-
-  testWidgets('a missing nakshatra falls back instead of naming the sign as '
-      'the nakshatra', (tester) async {
-    _setViewport(tester);
-    final event = FakeTransitRepository.defaultEvents.first.copyWith(
-      nakshatra: '',
-      fromPosition: 'Krittika',
-    );
-    await tester.pumpWidget(
-      _harness(
-        FakeTransitRepository(events: [event], aspects: const []),
-        theme: AppTheme.vedic,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HomeKey.transitCard(event.id)));
-    await tester.pumpAndSettle();
-
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading, isNot(contains('nakshatra Taurus')));
-    expect(reading, isNot(contains('from Krittika to Taurus')));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the same planet pair with a different aspect does not reuse '
-      'the ninth-house Jupiter–Moon reading', (tester) async {
-    _setViewport(tester);
-    final aspect = FakeTransitRepository.defaultAspects.first.copyWith(
-      pairKey: 'Jupiter:Moon:5th House',
-      aspectingPlanet: AstrologyPlanet.jupiter,
-      aspectedPlanet: AstrologyPlanet.moon,
-      aspectHouse: 5,
-      westernEquivalentAspectType: WesternEquivalentAspectType.trine,
-    );
-    await tester.pumpWidget(
-      _harness(
-        FakeTransitRepository(events: const [], aspects: [aspect]),
-        theme: AppTheme.vedic,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HomeKey.transitAspectCard(aspect.identityKey)));
-    await tester.pumpAndSettle();
-
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading, contains('5th'));
-    expect(reading, isNot(contains('ninth')));
-    expect(find.byKey(HomeKey.transitDetailMethodNote), findsNothing);
-  });
-
-  testWidgets('does not explain an equivalent angle when the feed has none', (
-    tester,
-  ) async {
-    _setViewport(tester);
-    final aspect = FakeTransitRepository.defaultAspects.first.copyWith(
-      westernEquivalentAspectType: WesternEquivalentAspectType.unknown,
-    );
-    await tester.pumpWidget(
-      _harness(
-        FakeTransitRepository(events: const [], aspects: [aspect]),
-        theme: AppTheme.western,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HomeKey.transitAspectCard(aspect.identityKey)));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(HomeKey.transitDetailMethodNote), findsNothing);
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
-      isNot(contains('calculated')),
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('localizes the reading and keeps it scrollable at large text '
-      'scale on a short screen', (tester) async {
-    _setViewport(tester);
-    tester.view.physicalSize = const Size(390, 600);
-    await tester.pumpWidget(
-      _harness(
-        FakeTransitRepository(),
-        theme: AppTheme.western,
-        locale: const Locale('vi'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HomeKey.transitCard('evt-sun')));
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
-      'Mặt Trời ở Xử Nữ',
-    );
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
-      contains('Mặt Trời'),
-    );
-    final reading = tester
-        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-        .data!;
-    expect(reading.toLowerCase(), isNot(contains('phương tây')));
-    expect(reading.toLowerCase(), isNot(contains('quy đổi')));
-    expect(find.byKey(HomeKey.transitDetailScrollable), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'keeps Vietnamese aspect reading human and explains the method separately',
-    (tester) async {
-      _setViewport(tester);
-      final aspect = FakeTransitRepository.defaultAspects.first;
-      await tester.pumpWidget(
-        _harness(
-          FakeTransitRepository(events: const []),
-          theme: AppTheme.western,
-          locale: const Locale('vi'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(HomeKey.transitAspectCard(aspect.identityKey)),
-      );
-      await tester.pumpAndSettle();
-
-      final reading = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
-          .data!;
-      final guidance = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailGuidance))
-          .data!;
-      expect(reading, contains('Mặt Trăng'));
-      expect(reading.toLowerCase(), isNot(contains('phương tây')));
-      expect(reading.toLowerCase(), isNot(contains('tương đương')));
-      expect(guidance.toLowerCase(), isNot(contains('quy đổi')));
-      expect(guidance, contains('Mặt Trăng'));
-      expect(guidance, contains('Sao Thủy'));
-      final method = tester
-          .widget<Text>(find.byKey(HomeKey.transitDetailMethodNote))
-          .data!;
-      expect(method, contains('Drishti'));
-      expect(method, contains('phương Tây'));
+      expect(find.byKey(AppParchmentSheetKey.scrollable), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('parchment Markdown preserves uniform heading typography', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.western,
+          home: RepaintBoundary(
+            key: _captureBoundary,
+            child: Scaffold(
+              body: TransitDetailBottomSheet(
+                title: 'A steady rhythm',
+                timing: 'Today',
+                onClose: () {},
+                aspect: const TransitAspect(
+                  description: '# Firstheading\n\n#### Fourthheading',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final root = tester.element(find.byKey(HomeKey.transitDetailDescription));
+    final headings = markdownTextSamples(
+      tester,
+      HomeKey.transitDetailDescription,
+      background: const Color(0xFFF5E9D6),
+    ).where((sample) => sample.text.contains('heading'));
+    expect(headings, hasLength(2));
+    for (final sample in headings) {
+      expect(
+        sample.style.fontSize,
+        root.textTheme.body.text3.semibold.fontSize,
+      );
+    }
+    final heading = (root.widget as AstaraMarkdown).styleSheet!.heading!;
+    for (var level = 1; level <= 6; level++) {
+      expect(
+        heading.levelPaddings?[level] ?? heading.padding ?? EdgeInsets.zero,
+        EdgeInsets.zero,
+      );
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-parchment',
+        state: 'preserved-heading-metrics',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('names the planet and its position from the feed, not from '
       'placeholder copy', (tester) async {
@@ -457,7 +247,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-sun'))).data,
-      'Sun in Virgo',
+      'Sun in Kanya',
       reason: 'a sign change is placed by its sign',
     );
     expect(
@@ -536,47 +326,332 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitCardTiming('evt-soon')))
           .data,
-      '1:42\u202fPM',
+      '01:42 PM',
     );
   });
 
-  testWidgets('hides the whole section on an empty feed, so Home does not '
-      'carry a heading with nothing under it', (tester) async {
+  testWidgets('renders AM/PM for Vietnamese occurrence time', (tester) async {
     _setViewport(tester);
-
-    await tester.pumpWidget(
-      _harness(FakeTransitRepository(events: const [], aspects: const [])),
+    final repository = FakeTransitRepository(
+      events: [
+        TransitEvent(
+          id: 'evt-vietnamese-time',
+          planet: AstrologyPlanet.mercury,
+          type: TransitEventType.direct,
+          sign: ZodiacSign.leo,
+          nakshatra: 'Magha',
+          occursAt: DateTime(2026, 9, 21, 13, 42),
+        ),
+      ],
     );
+
+    await tester.pumpWidget(_harness(repository, locale: const Locale('vi')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
-    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
-    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitCardTiming('evt-vietnamese-time')),
+          )
+          .data,
+      '01:42 PM',
+    );
+    await captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'home-transit-overview',
+      state: 'vietnamese-time',
+      locale: 'vi',
+      theme: 'vedic',
+    );
   });
 
-  testWidgets('hides the section when the feed fails, rather than showing an '
-      'error where a reading belongs', (tester) async {
+  testWidgets('shows shimmer on the first frame before the request starts', (
+    tester,
+  ) async {
     _setViewport(tester);
-    final repository = FakeTransitRepository()
-      ..failure = ApiException.customError(errorMessage: 'boom');
+    final gate = Completer<void>();
+    final repository = FakeTransitRepository()..pendingLoad = gate.future;
 
     await tester.pumpWidget(_harness(repository));
-    // The placeholder shimmer repeats indefinitely until the async failure
-    // lands; pumpAndSettle can time out before that transition is observed.
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+
+    gate.complete();
+    await tester.pump();
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('empty feed shows a localized message and retry loads rows', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository(events: [], aspects: []);
+
+    await tester.pumpWidget(_harness(repository, locale: const Locale('vi')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      'Hiện chưa có vận trình nào. Hãy thử tải lại sau.',
+    );
+    expect(find.byKey(HomeKey.transitRetryButton), findsOneWidget);
+
+    repository.events = FakeTransitRepository.defaultEvents;
+    final gate = Completer<void>();
+    repository.pendingLoad = gate.future;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pump();
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.loadCallCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitRetryButton), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('retry uses the current Vedic mode and fits a narrow Vietnamese '
+      'screen at large text scale', (tester) async {
+    _setViewport(tester);
+    tester.view.physicalSize = const Size(320, 600);
+    final repository = FakeTransitRepository(events: [], aspects: []);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 600),
+          textScaler: TextScaler.linear(1.6),
+        ),
+        child: _harness(
+          repository,
+          theme: AppTheme.vedic,
+          locale: const Locale('vi'),
+          requestMode: AstrologyMode.vedic,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitStatusMessage), findsOneWidget);
+
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(repository.lastRequestedMode, AstrologyMode.vedic);
+    expect(repository.loadCallCount, 2);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  testWidgets('failure shows a message and retry replaces it with cards', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = FakeTransitRepository()
+      ..failure = const AppFailure(AppFailureReason.network);
+
+    await tester.pumpWidget(_harness(repository));
     for (var attempt = 0; attempt < 20; attempt++) {
       await tester.pump(const Duration(milliseconds: 50));
-      if (find.byKey(HomeKey.transitOverviewBanner).evaluate().isEmpty) break;
+      if (find.byKey(HomeKey.transitRetryButton).evaluate().isNotEmpty) break;
     }
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitStatusMessage)).data,
+      "We couldn't load the transit overview. Please try again.",
+    );
+    expect(find.byKey(HomeKey.transitRetryButton), findsOneWidget);
+
+    repository.failure = null;
+    final gate = Completer<void>();
+    repository.pendingLoad = gate.future;
+    await tester.tap(find.byKey(HomeKey.transitRetryButton));
+    await tester.pump();
+    expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.loadCallCount, 2);
+    expect(find.byKey(HomeKey.transitStatusMessage), findsNothing);
+    expect(find.byKey(HomeKey.transitRetryButton), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 10)));
 
   group('aspect rows', () {
     // The pair plus its exact moment, matching TransitAspect.identityKey —
     // pairKey alone would collide two windows of the same pair.
     const oppositionId = 'Moon:Mercury:7th House:2026-09-21T02:50:00.000Z';
     const sextileId = 'Mars:Venus:3rd House:2026-09-21T06:42:00.000Z';
+
+    testWidgets('qualifies Western card and detail labels as Drishti-derived', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.western),
+      );
+      await tester.pumpAndSettle();
+
+      final title = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+          )
+          .data!;
+      expect(title.toLowerCase(), contains('drishti'));
+      expect(title.indexOf('Moon'), lessThan(title.indexOf('Mercury')));
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Aries → Libra',
+      );
+      final timing = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+          )
+          .data!;
+      expect(timing.toLowerCase(), contains('drishti'));
+      expect(timing.toLowerCase(), contains('peak'));
+      expect(timing.toLowerCase(), isNot(contains('exact')));
+
+      await tester.tap(find.byKey(HomeKey.transitAspectCard(oppositionId)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
+        title,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps provenance timing readable after same-mounted resize', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          FakeTransitRepository(events: const []),
+          theme: AppTheme.western,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final initialBloc = tester
+          .element(find.byKey(HomeKey.transitOverviewBanner))
+          .read<HomeTransitBloc>();
+      for (final size in [
+        const Size(390, 844),
+        const Size(320, 844),
+        const Size(844, 390),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .element(find.byKey(HomeKey.transitOverviewBanner))
+              .read<HomeTransitBloc>(),
+          same(initialBloc),
+        );
+        expect(
+          tester
+              .getTopLeft(
+                find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+              )
+              .dy,
+          greaterThan(
+            tester
+                .getBottomLeft(
+                  find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+                )
+                .dy,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    for (final locale in ['en', 'fr', 'ja', 'ko']) {
+      testWidgets(
+        'keeps $locale Drishti qualification visible at narrow large text',
+        (tester) async {
+          _setViewport(tester);
+          tester.view.physicalSize = const Size(320, 844);
+          await tester.pumpWidget(
+            _harness(
+              FakeTransitRepository(events: const []),
+              theme: AppTheme.western,
+              locale: Locale(locale),
+              textScale: 1.6,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final titleFinder = find.byKey(
+            HomeKey.transitAspectCardTitle(oppositionId),
+          );
+          final title = tester.widget<Text>(titleFinder);
+          expect(title.maxLines, isNull);
+          expect(title.overflow, isNot(TextOverflow.ellipsis));
+          expect(
+            title.data,
+            contains(switch (locale) {
+              'ja' => 'ドリシュティ',
+              'ko' => '드리슈티',
+              _ => 'Drishti',
+            }),
+          );
+          final timing = tester.widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+          );
+          expect(timing.maxLines, isNull);
+          expect(timing.overflow, isNot(TextOverflow.ellipsis));
+          expect(
+            tester
+                .getTopLeft(
+                  find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+                )
+                .dy,
+            greaterThan(tester.getBottomLeft(titleFinder).dy),
+            reason:
+                'narrow large-text timing follows the full qualified headline',
+          );
+          expect(tester.takeException(), isNull);
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _captureBoundary,
+              screen: 'home-aspect-card',
+              state: 'qualified-large-text',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
+          await tester.tap(find.byKey(HomeKey.transitAspectCard(oppositionId)));
+          await tester.pumpAndSettle();
+          final detail = tester.widget<Text>(
+            find.byKey(HomeKey.transitDetailTitle),
+          );
+          expect(detail.data, title.data);
+          expect(detail.maxLines, isNull);
+          expect(detail.overflow, isNot(TextOverflow.ellipsis));
+          expect(tester.takeException(), isNull);
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              _captureBoundary,
+              screen: 'home-aspect-detail',
+              state: 'qualified-large-text',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
+        },
+      );
+    }
 
     testWidgets('names the aspect in western angular terms', (tester) async {
       _setViewport(tester);
@@ -592,7 +667,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        'Moon opposite Mercury',
+        'Moon → Mercury: Drishti link (opposition-style)',
       );
       expect(
         tester
@@ -600,7 +675,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Aries ↔ Libra',
+        'Aries → Libra',
       );
     });
 
@@ -620,7 +695,7 @@ void main() {
             find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
           )
           .data;
-      expect(timing, 'Peak at 9:50 AM');
+      expect(timing, 'Drishti peak: 09:50 AM');
       expect(timing, isNot(contains('Exact')));
     });
 
@@ -654,7 +729,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Moon in Aries · Mercury in Libra',
+        'Moon in Mesha · Mercury in Tula',
         reason: 'drishti is directional, so each planet gets its own sign',
       );
       expect(
@@ -663,7 +738,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
             )
             .data,
-        'Exact at 9:50 AM',
+        'Exact at 09:50 AM',
       );
     });
 
@@ -679,7 +754,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(sextileId)))
             .data,
-        'Mars sextile Venus ℞',
+        'Mars → Venus ℞: Drishti link (sextile-style)',
         reason: 'only the retrograde side of the pair is marked',
       );
     });
@@ -703,7 +778,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        'Mặt Trăng đối đỉnh Sao Thủy',
+        'Mặt Trăng → Sao Thủy: Liên kết Drishti (kiểu đối đỉnh)',
       );
       expect(
         tester
@@ -711,7 +786,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Bạch Dương ↔ Thiên Bình',
+        'Bạch Dương → Thiên Bình',
       );
       expect(
         tester
@@ -719,7 +794,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
             )
             .data,
-        startsWith('Mạnh nhất lúc'),
+        startsWith('Đỉnh Drishti:'),
       );
     });
 
@@ -750,7 +825,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
             )
             .data,
-        'Mặt Trăng ở Bạch Dương · Sao Thủy ở Thiên Bình',
+        'Mặt Trăng ở Mesha · Sao Thủy ở Tula',
       );
       expect(
         tester
@@ -848,20 +923,64 @@ Widget _harness(
   FakeTransitRepository repository, {
   ThemeData? theme,
   Locale? locale,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: theme ?? AppTheme.vedic,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
+  AstrologyMode requestMode = AstrologyMode.western,
+  double textScale = 1,
+}) {
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    home: Scaffold(
-      body: BlocProvider<HomeTransitBloc>(
-        create: (_) =>
-            HomeTransitBloc(repository)
-              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-        child: const SingleChildScrollView(child: HomeTransitOverview()),
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => _homeContent(repository, requestMode),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp.router(
+      theme: const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')
+          ? (theme ?? AppTheme.vedic).copyWith(
+              textTheme: (theme ?? AppTheme.vedic).textTheme.apply(
+                fontFamilyFallback: const ['UiEvidenceFallback'],
+              ),
+            )
+          : theme ?? AppTheme.vedic,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: RepaintBoundary(
+          key: _captureBoundary,
+          child: const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')
+              ? DefaultTextStyle.merge(
+                  style: const TextStyle(
+                    fontFamilyFallback: ['UiEvidenceFallback'],
+                  ),
+                  child: child!,
+                )
+              : child!,
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _homeContent(
+  FakeTransitRepository repository,
+  AstrologyMode requestMode,
+) => RepaintBoundary(
+  child: Scaffold(
+    body: BlocProvider<HomeTransitBloc>(
+      create: (_) =>
+          HomeTransitBloc(repository)
+            ..add(HomeTransitEvent.started(requestMode)),
+      child: SingleChildScrollView(
+        child: HomeTransitOverview(mode: requestMode),
       ),
     ),
   ),

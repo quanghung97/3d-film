@@ -1,0 +1,50 @@
+{
+  "ask-answered": {
+    "title": "Rehberden bir not",
+    "body": "Yanıtınız Soru Geçmişinde hazır. Konuşmalarınızı görmek için dokunun."
+  },
+  "ask-failed": {
+    "title": "Sorunuz yanıtlanamadı",
+    "body": "Bu kez “{{preview}}” için yanıt oluşturulamadı. Günlük soru hakkınız iade edildi."
+  },
+  "synastry-answered": {
+    "title": "Sinastri mektubunuz hazır",
+    "body": "Sinastride yeni bir uyum mektubu sizi bekliyor."
+  },
+  "synastry-failed": {
+    "title": "Sinastri yorumunuz oluşturulamadı",
+    "body": "Bu kez uyum yorumunuz oluşturulamadı. Sinastri hakkınız iade edildi.",
+    "body-no-refund": "Bu kez uyum yorumunuz oluşturulamadı."
+  },
+  "aha-moment-ready": {
+    "title": "İlk yorumunuz hazır",
+    "body": "Size özel yazılmış bir yorum sizi bekliyor. Şimdi açın."
+  },
+  "pro-upsell": {
+    "title": "Astara Pro ile daha fazlasını keşfedin",
+    "body": "Pro ile yorumunuzun tamamını keşfedin. Kapsamını görmek için dokunun."
+  },
+  "career-update": {
+    "title": "Kariyer ve finans görünümünüz",
+    "body": "Kariyer ve finans haritanızda okumaya değer yeni bir hareket var."
+  },
+  "vedic-tip": {
+    "title": "Biliyor muydunuz?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Yeni bir {tier} yaklaşıyor",
+    "body": "{planet} döneminiz 3 gün sonra başlıyor. Bu yeni dönemi keşfetmek için dokunun."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} yarın gerçekleşiyor",
+    "body": "Bu transitin sizin için ne anlama gelebileceğini keşfedin. Okumak için dokunun."
+  },
+  "daily-calendar": {
+    "title": "Bugün için küçük bir rehber",
+    "body": "Takviminizde, gününüzü kendi temponuzda planlamanıza yardımcı olacak birkaç öneri var.",
+    "body-both": "Bugün {supportiveWindows} saatleri elverişli; {cautionWindows} saatlerinde temkinli olun. Ayrıntılar için takviminizi açın.",
+    "body-supportive": "Bugün {supportiveWindows} saatleri elverişli. Ayrıntılar için takviminizi açın.",
+    "body-caution": "Bugün {cautionWindows} saatlerinde temkinli olun. Ayrıntılar için takviminizi açın."
+  }
+}

@@ -6,12 +6,13 @@ This file distinguishes current implementation from illustrative architecture in
 
 | Concern | Current source and usage |
 | --- | --- |
-| Feature presentation | `lib/presentation/<feature>/`, with screens, `bloc/`, and `widgets/` |
+| Feature presentation | `lib/presentation/<feature>/`; new screens own a screen folder and screen-only `widgets/`; existing `_screen.dart`/step entrypoints may retain their API. Feature-shared UI belongs in `shared/widgets/`; follow the local feature-folder-structure-rule |
 | Feature test keys | `lib/presentation/<feature>/keys/<feature>_key.dart`: one utility file/class per feature, shared by widgets and tests; see [testing policy](testing.md) |
 | Domain contracts/entities | `lib/domain/<feature>/`; follow neighboring contract placement |
 | Data | `lib/data/<feature>/apis/`, `datasources/`, `models/`, `repositories/` |
 | Shared widgets | `lib/common/widgets/`, scaffold in `lib/common/scaffold/` |
-| Theme | `lib/core/theme/`: `context.appColors`, `AppTypography.of(context)`, existing spacing/radius APIs |
+| Theme | `lib/core/theme/`: `context.appColors`, `context.textTheme` / `AppTypography.of(context)`, already-scaled `AppSpacing`/`AppRadius`; no `AppTextStyles` API |
+| Responsive sizing | `flutter_screenutil_plus`, root `ScreenUtilPlusInit` in `lib/app/app.dart`, 390×844, minTextAdapt true, autoRebuild false; apply local responsive-screenutil-rule plus constraints, metric subscription and resize tests |
 | Generated assets | `lib/gen/`; inspect generated asset API before use |
 | Localization | ARB and generated sources in `lib/l10n/`, config in `l10n.yaml`; use `AppLocalizations.of(context)!` in reactive widgets with current nullable getter |
 | Router | `lib/app/router/app_router.dart`, `buildAppRouter`, existing `rootNavigatorKey`; paths in `routes.dart` |

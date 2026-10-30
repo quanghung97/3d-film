@@ -42,9 +42,39 @@ Before planning or editing:
 - Read `.agents/rules/repository-context.md` to distinguish current paths/APIs
   from target architecture examples in skills.
 
+Mandatory UI sizing and structure:
+- Before adding/changing Flutter layout, dimensions, spacing, radii, typography,
+  or animated geometry, load the local `responsive-screenutil-rule` and
+  `flutter-build-responsive-layout` skills. `flutter_screenutil_plus` is this
+  project's required sizing convention, not optional legacy compatibility.
+  Use App* tokens directly (already scaled), `.w` for horizontal design values,
+  `.h` for vertical values, `.r` for square/symmetric values, and semantic
+  AppTypography variants with `.sp` applied centrally. Never double-scale tokens,
+  measured constraints, safe areas or keyboard insets. Document intentional raw
+  layout exceptions; Figma's reference viewport is not an exception by itself.
+- Before creating screens, extracting sections, or changing UI responsibilities,
+  load the local `feature-folder-structure-rule` and
+  `flutter-compose-ui-widgets` skills. Keep screen-only sections in that
+  screen's `widgets/`, feature-shared UI in `shared/widgets/`, and cross-feature
+  components in `lib/common/widgets/`. Preserve existing public entrypoint names
+  unless a move is needed; do not flatten multiple cohesive sections into a page
+  to save lines or migrate unrelated screens.
+- Discover local canonical policies in `.agents/skills/`; on Claude Code invoke
+  the synced local skills from `.claude/skills/`. If a same-name user skill has
+  generic/stale examples, inspect the local canonical file explicitly and use
+  the repository's actual APIs. Never edit generated mirrors to fix policy.
+- Constraints, ScreenUtil scaling, and file ownership must all be satisfied.
+  `LayoutBuilder`, matching Figma at 390×844, no overflow, or `skill loaded`
+  does not excuse unscaled design literals or the wrong widget structure.
+
 UI coverage contract:
 - Before UI implementation or visual edits, use [.agents/rules/ui-verification.md](.agents/rules/ui-verification.md). Record each concern as applicable with source evidence, or inapplicable with a reason; this selects relevant skills without loading everything. Reuse the same coverage check during final diff review.
 - Figma completion requires opening the generated 50/50 overlay and difference evidence, not merely producing screenshots or reporting a percentage.
+- Before completion, record changed-file evidence for sizing choices/scaling
+  exceptions and screen/widget ownership, alongside the applicable state,
+  localization, navigation and testing checks. Reuse the same matrix for
+  subagent review. Run same-mounted metric-change checks when responsive values
+  depend on resize/orientation; different initial viewport tests alone are insufficient.
 
 Testing contract:
 - Read `.agents/rules/testing.md` before mobile behavior work. Widget tests and integration journeys are required and written before UI implementation. Static analysis and screenshots supplement tests.

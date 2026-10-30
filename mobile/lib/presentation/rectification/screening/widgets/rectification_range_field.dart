@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:astara/common/widgets/input/app_input.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+
+/// One labelled, read-only time field of the screening range.
+///
+/// The value uses padded 12-hour AM/PM format while the sheet it opens works
+/// in 24 hours.
+class RectificationRangeField extends StatelessWidget {
+  const RectificationRangeField({
+    required this.label,
+    required this.value,
+    required this.fieldKey,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final TimeOfDay? value;
+  final Key fieldKey;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: context.textTheme.body.text4Intrinsic.medium.copyWith(
+            color: context.appColors.text.base.white,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        AppInput(
+          type: AppInputType.time,
+          tone: AppInputTone.dark,
+          fieldKey: fieldKey,
+          readOnly: true,
+          placeholder: '--:--',
+          initialValue: value?.toBirthTimeDisplay ?? '',
+          onTap: onTap,
+        ),
+      ],
+    );
+  }
+}

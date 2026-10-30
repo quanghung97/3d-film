@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
 
 class AppLoadingDialog {
   const AppLoadingDialog._();

@@ -17,8 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$RecommendedRectificationResponse {
 
 /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-/// backend emits.
- PaymentPlan get tier;/// Re-rectification slots left this period, under `quotaRemaining`.
+/// backend emits. An additive value maps to non-entitling `free`.
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan get tier;/// Re-rectification slots left this period, under `quotaRemaining`.
 /// Always `0` on a plan whose limit is `0`.
  int get quotaRemaining;/// The plan's monthly limit under `quotaLimit`: `0` free, `1` pro.
  int get quotaLimit;/// Whether any session exists for the caller, under `hasAnySession`.
@@ -35,7 +35,9 @@ mixin _$RecommendedRectificationResponse {
  String? get appliedSessionId;/// End of the free-swap window as a `YYYY-MM-DD` date under
 /// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
 /// instant for the swap screen countdown.
- String? get freeSwapUntil;/// Proposals for `appliedSessionId` under `proposedTimes`; empty when
+ String? get freeSwapUntil;/// The caller's current birth date under `birthDate`, as `YYYY-MM-DD`,
+/// or `null` when no birth date has been saved.
+ String? get birthDate;/// Proposals for `appliedSessionId` under `proposedTimes`; empty when
 /// no session has been applied.
  List<ProposedTimeResponse> get proposedTimes;
 /// Create a copy of RecommendedRectificationResponse
@@ -51,20 +53,20 @@ $RecommendedRectificationResponseCopyWith<RecommendedRectificationResponse> get 
 @override
 bool operator ==(Object other) {
   final _this = this as RecommendedRectificationResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecommendedRectificationResponse&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.quotaRemaining, _this.quotaRemaining) || other.quotaRemaining == _this.quotaRemaining)&&(identical(other.quotaLimit, _this.quotaLimit) || other.quotaLimit == _this.quotaLimit)&&(identical(other.hasAnySession, _this.hasAnySession) || other.hasAnySession == _this.hasAnySession)&&(identical(other.isWithinFreeSwapWindow, _this.isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == _this.isWithinFreeSwapWindow)&&(identical(other.proResetIn, _this.proResetIn) || other.proResetIn == _this.proResetIn)&&(identical(other.appliedSessionId, _this.appliedSessionId) || other.appliedSessionId == _this.appliedSessionId)&&(identical(other.freeSwapUntil, _this.freeSwapUntil) || other.freeSwapUntil == _this.freeSwapUntil)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecommendedRectificationResponse&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.quotaRemaining, _this.quotaRemaining) || other.quotaRemaining == _this.quotaRemaining)&&(identical(other.quotaLimit, _this.quotaLimit) || other.quotaLimit == _this.quotaLimit)&&(identical(other.hasAnySession, _this.hasAnySession) || other.hasAnySession == _this.hasAnySession)&&(identical(other.isWithinFreeSwapWindow, _this.isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == _this.isWithinFreeSwapWindow)&&(identical(other.proResetIn, _this.proResetIn) || other.proResetIn == _this.proResetIn)&&(identical(other.appliedSessionId, _this.appliedSessionId) || other.appliedSessionId == _this.appliedSessionId)&&(identical(other.freeSwapUntil, _this.freeSwapUntil) || other.freeSwapUntil == _this.freeSwapUntil)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RecommendedRectificationResponse;
-  return Object.hash(runtimeType,_this.tier,_this.quotaRemaining,_this.quotaLimit,_this.hasAnySession,_this.isWithinFreeSwapWindow,_this.proResetIn,_this.appliedSessionId,_this.freeSwapUntil,const DeepCollectionEquality().hash(_this.proposedTimes));
+  return Object.hash(runtimeType,_this.tier,_this.quotaRemaining,_this.quotaLimit,_this.hasAnySession,_this.isWithinFreeSwapWindow,_this.proResetIn,_this.appliedSessionId,_this.freeSwapUntil,_this.birthDate,const DeepCollectionEquality().hash(_this.proposedTimes));
 }
 
 @override
 String toString() {
   final _this = this as RecommendedRectificationResponse;
-  return 'RecommendedRectificationResponse(tier: ${_this.tier}, quotaRemaining: ${_this.quotaRemaining}, quotaLimit: ${_this.quotaLimit}, hasAnySession: ${_this.hasAnySession}, isWithinFreeSwapWindow: ${_this.isWithinFreeSwapWindow}, proResetIn: ${_this.proResetIn}, appliedSessionId: ${_this.appliedSessionId}, freeSwapUntil: ${_this.freeSwapUntil}, proposedTimes: ${_this.proposedTimes})';
+  return 'RecommendedRectificationResponse(tier: ${_this.tier}, quotaRemaining: ${_this.quotaRemaining}, quotaLimit: ${_this.quotaLimit}, hasAnySession: ${_this.hasAnySession}, isWithinFreeSwapWindow: ${_this.isWithinFreeSwapWindow}, proResetIn: ${_this.proResetIn}, appliedSessionId: ${_this.appliedSessionId}, freeSwapUntil: ${_this.freeSwapUntil}, birthDate: ${_this.birthDate}, proposedTimes: ${_this.proposedTimes})';
 }
 
 
@@ -75,7 +77,7 @@ abstract mixin class $RecommendedRectificationResponseCopyWith<$Res>  {
   factory $RecommendedRectificationResponseCopyWith(RecommendedRectificationResponse value, $Res Function(RecommendedRectificationResponse) _then) = _$RecommendedRectificationResponseCopyWithImpl;
 @useResult
 $Res call({
- PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, String? birthDate, List<ProposedTimeResponse> proposedTimes
 });
 
 
@@ -92,7 +94,7 @@ class _$RecommendedRectificationResponseCopyWithImpl<$Res>
 
 /// Create a copy of RecommendedRectificationResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tier = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? proposedTimes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tier = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? birthDate = freezed,Object? proposedTimes = null,}) {
   return _then(RecommendedRectificationResponse(
 tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,quotaRemaining: null == quotaRemaining ? _self.quotaRemaining : quotaRemaining // ignore: cast_nullable_to_non_nullable
@@ -102,6 +104,7 @@ as bool,isWithinFreeSwapWindow: null == isWithinFreeSwapWindow ? _self.isWithinF
 as bool,proResetIn: freezed == proResetIn ? _self.proResetIn : proResetIn // ignore: cast_nullable_to_non_nullable
 as String?,appliedSessionId: freezed == appliedSessionId ? _self.appliedSessionId : appliedSessionId // ignore: cast_nullable_to_non_nullable
 as String?,freeSwapUntil: freezed == freeSwapUntil ? _self.freeSwapUntil : freeSwapUntil // ignore: cast_nullable_to_non_nullable
+as String?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as String?,proposedTimes: null == proposedTimes ? _self.proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
 as List<ProposedTimeResponse>,
   ));
@@ -188,10 +191,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  String? birthDate,  List<ProposedTimeResponse> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse() when $default != null:
-return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
+return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.birthDate,_that.proposedTimes);case _:
   return orElse();
 
 }
@@ -209,10 +212,10 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  String? birthDate,  List<ProposedTimeResponse> proposedTimes)  $default,) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse():
-return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
+return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.birthDate,_that.proposedTimes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -229,10 +232,10 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  List<ProposedTimeResponse> proposedTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan tier,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  String? proResetIn,  String? appliedSessionId,  String? freeSwapUntil,  String? birthDate,  List<ProposedTimeResponse> proposedTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _RecommendedRectificationResponse() when $default != null:
-return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
+return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.birthDate,_that.proposedTimes);case _:
   return null;
 
 }
@@ -244,12 +247,12 @@ return $default(_that.tier,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 @JsonSerializable()
 
 class _RecommendedRectificationResponse implements RecommendedRectificationResponse {
-  const _RecommendedRectificationResponse({required this.tier, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId, this.freeSwapUntil,  List<ProposedTimeResponse> proposedTimes = const <ProposedTimeResponse>[]}): _proposedTimes = proposedTimes;
+  const _RecommendedRectificationResponse({@JsonKey(unknownEnumValue: PaymentPlan.free) required this.tier, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId, this.freeSwapUntil, this.birthDate,  List<ProposedTimeResponse> proposedTimes = const <ProposedTimeResponse>[]}): _proposedTimes = proposedTimes;
   factory _RecommendedRectificationResponse.fromJson(Map<String, dynamic> json) => _$RecommendedRectificationResponseFromJson(json);
 
 /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
-/// backend emits.
-@override final  PaymentPlan tier;
+/// backend emits. An additive value maps to non-entitling `free`.
+@override@JsonKey(unknownEnumValue: PaymentPlan.free) final  PaymentPlan tier;
 /// Re-rectification slots left this period, under `quotaRemaining`.
 /// Always `0` on a plan whose limit is `0`.
 @override final  int quotaRemaining;
@@ -274,6 +277,9 @@ class _RecommendedRectificationResponse implements RecommendedRectificationRespo
 /// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
 /// instant for the swap screen countdown.
 @override final  String? freeSwapUntil;
+/// The caller's current birth date under `birthDate`, as `YYYY-MM-DD`,
+/// or `null` when no birth date has been saved.
+@override final  String? birthDate;
 /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
 /// no session has been applied.
  final  List<ProposedTimeResponse> _proposedTimes;
@@ -299,18 +305,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecommendedRectificationResponse&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.quotaRemaining, quotaRemaining) || other.quotaRemaining == quotaRemaining)&&(identical(other.quotaLimit, quotaLimit) || other.quotaLimit == quotaLimit)&&(identical(other.hasAnySession, hasAnySession) || other.hasAnySession == hasAnySession)&&(identical(other.isWithinFreeSwapWindow, isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == isWithinFreeSwapWindow)&&(identical(other.proResetIn, proResetIn) || other.proResetIn == proResetIn)&&(identical(other.appliedSessionId, appliedSessionId) || other.appliedSessionId == appliedSessionId)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecommendedRectificationResponse&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.quotaRemaining, quotaRemaining) || other.quotaRemaining == quotaRemaining)&&(identical(other.quotaLimit, quotaLimit) || other.quotaLimit == quotaLimit)&&(identical(other.hasAnySession, hasAnySession) || other.hasAnySession == hasAnySession)&&(identical(other.isWithinFreeSwapWindow, isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == isWithinFreeSwapWindow)&&(identical(other.proResetIn, proResetIn) || other.proResetIn == proResetIn)&&(identical(other.appliedSessionId, appliedSessionId) || other.appliedSessionId == appliedSessionId)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,tier,quotaRemaining,quotaLimit,hasAnySession,isWithinFreeSwapWindow,proResetIn,appliedSessionId,freeSwapUntil,const DeepCollectionEquality().hash(_proposedTimes));
+    return Object.hash(runtimeType,tier,quotaRemaining,quotaLimit,hasAnySession,isWithinFreeSwapWindow,proResetIn,appliedSessionId,freeSwapUntil,birthDate,const DeepCollectionEquality().hash(_proposedTimes));
 }
 
 @override
 String toString() {
-    return 'RecommendedRectificationResponse(tier: $tier, quotaRemaining: $quotaRemaining, quotaLimit: $quotaLimit, hasAnySession: $hasAnySession, isWithinFreeSwapWindow: $isWithinFreeSwapWindow, proResetIn: $proResetIn, appliedSessionId: $appliedSessionId, freeSwapUntil: $freeSwapUntil, proposedTimes: $proposedTimes)';
+    return 'RecommendedRectificationResponse(tier: $tier, quotaRemaining: $quotaRemaining, quotaLimit: $quotaLimit, hasAnySession: $hasAnySession, isWithinFreeSwapWindow: $isWithinFreeSwapWindow, proResetIn: $proResetIn, appliedSessionId: $appliedSessionId, freeSwapUntil: $freeSwapUntil, birthDate: $birthDate, proposedTimes: $proposedTimes)';
 }
 
 
@@ -321,7 +327,7 @@ abstract mixin class _$RecommendedRectificationResponseCopyWith<$Res> implements
   factory _$RecommendedRectificationResponseCopyWith(_RecommendedRectificationResponse value, $Res Function(_RecommendedRectificationResponse) _then) = __$RecommendedRectificationResponseCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, List<ProposedTimeResponse> proposedTimes
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan tier, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, String? proResetIn, String? appliedSessionId, String? freeSwapUntil, String? birthDate, List<ProposedTimeResponse> proposedTimes
 });
 
 
@@ -338,7 +344,7 @@ class __$RecommendedRectificationResponseCopyWithImpl<$Res>
 
 /// Create a copy of RecommendedRectificationResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tier = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? proposedTimes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tier = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? birthDate = freezed,Object? proposedTimes = null,}) {
   return _then(_RecommendedRectificationResponse(
 tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,quotaRemaining: null == quotaRemaining ? _self.quotaRemaining : quotaRemaining // ignore: cast_nullable_to_non_nullable
@@ -348,6 +354,7 @@ as bool,isWithinFreeSwapWindow: null == isWithinFreeSwapWindow ? _self.isWithinF
 as bool,proResetIn: freezed == proResetIn ? _self.proResetIn : proResetIn // ignore: cast_nullable_to_non_nullable
 as String?,appliedSessionId: freezed == appliedSessionId ? _self.appliedSessionId : appliedSessionId // ignore: cast_nullable_to_non_nullable
 as String?,freeSwapUntil: freezed == freeSwapUntil ? _self.freeSwapUntil : freeSwapUntil // ignore: cast_nullable_to_non_nullable
+as String?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as String?,proposedTimes: null == proposedTimes ? _self._proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
 as List<ProposedTimeResponse>,
   ));

@@ -13,7 +13,24 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
+  /// Personalized Calendar tab, including arrival from the daily digest.
+  static const String calendarTab = '/calendar';
+
+  /// The chart's house and planetary-placement glossary.
+  static const String lifeMap = '/life-map';
+
+  static const String lifeMapHouseDetail = '/life-map/house-detail';
+
+  static const String lifeMapPlanetDetail = '/life-map/planet-detail';
+
+  /// Ask-tab entry retained as the parent of the existing chat routes.
   static const String conversationList = '/conversations';
+
+  /// Full-screen history reusing the existing conversation list.
+  static const String conversationHistory = '/conversation-history';
+
+  /// Suggested questions without a proactive chat composer.
+  static const String conversationQuestions = '/conversation-questions';
 
   /// Id segment that opens the detail route as an unsent draft.
   static const String draftConversationId = 'new';
@@ -71,6 +88,20 @@ abstract final class Routes {
   /// required `extra` — this screen never re-fetches, the same shape
   /// [journalDetail] uses for its entry.
   static const String synastryReading = '/synastry/reading';
+
+  /// Opens an already-opened Synastry turn directly from its notification id.
+  static const String synastryReadingLaunch = '/synastry/reading/open/:turnId';
+
+  static String synastryReadingLaunchPath(String turnId) =>
+      '/synastry/reading/open/${Uri.encodeComponent(turnId)}';
+
+  /// Whether [location] is a reading-launch path with one encoded turn id.
+  static bool isSynastryReadingLaunchPath(String location) {
+    const prefix = '$synastryReading/open/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
 
   static const String paywall = '/paywall';
 

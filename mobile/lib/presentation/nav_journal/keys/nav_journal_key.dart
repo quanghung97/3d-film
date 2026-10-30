@@ -53,27 +53,14 @@ abstract final class NavJournalKey {
   // -- list / calendar (G-10..G-13) -----------------------------------------
   static const listScreen = ValueKey<String>('journal.listScreen');
   static const listScrollable = ValueKey<String>('journal.listScrollable');
-  static const tabChronicle = ValueKey<String>('journal.tabChronicle');
-  static const tabTimeWheel = ValueKey<String>('journal.tabTimeWheel');
   static const emptyState = ValueKey<String>('journal.emptyState');
   static const emptyCta = ValueKey<String>('journal.emptyCta');
 
+  /// The button under the entries that writes a new one.
+  static const writeCta = ValueKey<String>('journal.writeCta');
+
   static ValueKey<String> entryCard(String id) =>
       ValueKey<String>('journal.entryCard.$id');
-
-  static const calendarMonth = ValueKey<String>('journal.calendarMonth');
-  static const calendarPrevMonth = ValueKey<String>(
-    'journal.calendarPrevMonth',
-  );
-  static const calendarNextMonth = ValueKey<String>(
-    'journal.calendarNextMonth',
-  );
-
-  static ValueKey<String> calendarDay(DateTime d) =>
-      ValueKey<String>('journal.calendarDay.${d.toIso8601String()}');
-
-  /// Label naming the selected day above its entry cards.
-  static const calendarDayLabel = ValueKey<String>('journal.calendarDayLabel');
 
   static const calendarDayEntriesEmpty = ValueKey<String>(
     'journal.calendarDayEntriesEmpty',
@@ -99,6 +86,11 @@ abstract final class NavJournalKey {
   static const composeBodyField = ValueKey<String>('journal.composeBodyField');
   static const composeSaveButton = ValueKey<String>(
     'journal.composeSaveButton',
+  );
+
+  /// Dims the Save action while the entry has no body yet.
+  static const composeSaveOpacity = ValueKey<String>(
+    'journal.composeSaveOpacity',
   );
   static const composeTimestamp = ValueKey<String>('journal.composeTimestamp');
 

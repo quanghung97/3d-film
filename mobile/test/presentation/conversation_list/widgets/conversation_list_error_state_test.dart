@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_error_state.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_error_state.dart';
 
 void main() {
   testWidgets('renders error copy and invokes retry when tapped', (

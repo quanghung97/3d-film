@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
-import 'package:lifelight/common/widgets/keys/app_parchment_sheet_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_parchment_sheet.dart';
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('renders its child content', (tester) async {
@@ -96,6 +96,43 @@ void main() {
     await tester.pump();
 
     expect(tester.getTopLeft(find.text('Row 0')).dy, lessThan(before));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps a fixed header outside the scrollable body', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        AppParchmentSheet(
+          onClose: _noop,
+          fixedHeader: const Text('Pinned header', key: Key('test.header')),
+          child: Column(
+            children: [
+              for (var i = 0; i < 40; i++)
+                SizedBox(height: 40, child: Text('Body row $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final headerTop = tester
+        .getTopLeft(find.byKey(const Key('test.header')))
+        .dy;
+    final bodyTop = tester.getTopLeft(find.text('Body row 0')).dy;
+    await tester.drag(
+      find.byKey(AppParchmentSheetKey.scrollable),
+      const Offset(0, -300),
+    );
+    await tester.pump();
+
+    expect(
+      tester.getTopLeft(find.byKey(const Key('test.header'))).dy,
+      headerTop,
+    );
+    expect(tester.getTopLeft(find.text('Body row 0')).dy, lessThan(bodyTop));
     expect(tester.takeException(), isNull);
   });
 

@@ -48,6 +48,7 @@ export class AccountAnonymizeTask {
              SELECT "id" FROM "users" u
              WHERE u."deleted_at" IS NOT NULL
                AND u."deleted_at" < ?
+               AND (u."deletion_state" = 'active' OR u."deletion_state" IS NULL)
                AND EXISTS (
                  SELECT 1 FROM "user_oauth_identities" oi
                  WHERE oi."user_id" = u."id"
@@ -66,6 +67,7 @@ export class AccountAnonymizeTask {
           `SELECT "id" FROM "users" u
              WHERE u."deleted_at" IS NOT NULL
                AND u."deleted_at" < ?
+               AND (u."deletion_state" = 'active' OR u."deletion_state" IS NULL)
                AND EXISTS (
                  SELECT 1 FROM "user_oauth_identities" oi
                  WHERE oi."user_id" = u."id"
@@ -104,6 +106,7 @@ export class AccountAnonymizeTask {
            WHERE oi."user_id" = u."id"
              AND u."deleted_at" IS NOT NULL
              AND u."deleted_at" < ?
+             AND (u."deletion_state" = 'active' OR u."deletion_state" IS NULL)
              AND oi."provider_user_id" NOT LIKE 'del_%'`,
           [cutoff],
           'run',
@@ -116,6 +119,7 @@ export class AccountAnonymizeTask {
              SET "email" = NULL
            WHERE "deleted_at" IS NOT NULL
              AND "deleted_at" < ?
+             AND ("deletion_state" = 'active' OR "deletion_state" IS NULL)
              AND "email" IS NOT NULL`,
           [cutoff],
           'run',

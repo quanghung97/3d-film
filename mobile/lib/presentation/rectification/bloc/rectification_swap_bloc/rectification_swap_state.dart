@@ -18,7 +18,7 @@ abstract class RectificationSwapState with _$RectificationSwapState {
     /// [status] so an apply failure never re-triggers the first-load
     /// loading UI.
     @Default(AppBlocStatus.initial) AppBlocStatus applyStatus,
-    ApiException? error,
+    AppFailure? error,
   }) = _RectificationSwapState;
 }
 

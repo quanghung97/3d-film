@@ -1,5 +1,5 @@
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Context-free entry point to the generated localizations.
 ///

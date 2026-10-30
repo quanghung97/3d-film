@@ -1,60 +1,42 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Checking-probe contract (`getPinStatus`), per
 /// `contracts/journal/wire-golden.json` / `journal.service.ts`.
-final _needUnlockError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _needUnlockError = AppFailure(AppFailureReason.journalUnlockRequired);
 
-/// 423 AUTH-004 with a deadline — the state that actually offers forgot-PIN.
-final _lockedError = ApiException.fromResponse(
-  ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(
-      code: 'AUTH-004',
-      meta: {
-        'lockedUntil': DateTime.now()
-            .toUtc()
-            .add(const Duration(hours: 2))
-            .toIso8601String(),
-      },
-    ),
-  ),
+/// A lockout with a deadline — the state that actually offers forgot-PIN.
+final _lockedError = AppFailure(
+  AppFailureReason.journalLockedOut,
+  lockedUntil: DateTime.now().toUtc().add(const Duration(hours: 2)),
 );
 
 void main() {
@@ -122,15 +104,9 @@ void main() {
       authBloc: authBloc,
       journalRepository: _FakeJournalRepository(
         getEntriesError: _needUnlockError,
-        unlockError: ApiException.fromResponse(
-          const ApiResponse<dynamic>(
-            success: false,
-            message: '',
-            error: ApiError(
-              code: 'VAL-001',
-              meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
-            ),
-          ),
+        unlockError: const AppFailure(
+          AppFailureReason.journalWrongPin,
+          attemptsLeft: 2,
         ),
       ),
     )..add(const JournalGateEvent.started());
@@ -205,15 +181,9 @@ void main() {
     );
     final journalRepository = _FakeJournalRepository(
       getEntriesError: _needUnlockError,
-      unlockError: ApiException.fromResponse(
-        ApiResponse<dynamic>(
-          success: false,
-          message: '',
-          error: ApiError(
-            code: 'AUTH-004',
-            meta: {'lockedUntil': lockedUntil.toIso8601String()},
-          ),
-        ),
+      unlockError: AppFailure(
+        AppFailureReason.journalLockedOut,
+        lockedUntil: lockedUntil,
       ),
     );
     final bloc = _bloc(authBloc: authBloc, journalRepository: journalRepository)
@@ -316,29 +286,16 @@ AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
 
 Future<AuthBloc> _authenticatedAuthBloc({String userId = 'user-1'}) async {
   final bloc = _unauthenticatedAuthBloc();
-  bloc.add(AuthEvent.sessionAdopted(_sessionFor(userId)));
+  bloc.add(AuthEvent.loginSucceeded(_userFor(userId)));
   await bloc.stream.firstWhere((s) => s.user?.id == userId);
   return bloc;
 }
 
-AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
-  accessToken: 'access-$userId',
-  refreshToken: 'refresh-$userId',
-  user: UserEntity(
-    id: userId,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-  ),
+UserEntity _userFor(String userId) => UserEntity(
+  id: userId,
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
-  entitlement: const EntitlementEntity(
-    plan: PaymentPlan.free,
-    preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-    preferredInterpretationLength: ReadingDepthEnum.brief,
-    ahaConsumed: false,
-  ),
 );
 
 final class _FakeJournalRepository implements IJournalRepository {
@@ -354,7 +311,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({this.unlockError, Object? getEntriesError = _unset})
     : getEntriesError = identical(getEntriesError, _unset)
           ? _defaultNeedSetPinError
-          : getEntriesError as ApiException?;
+          : getEntriesError as AppFailure?;
 
   /// Sentinel distinguishing "caller didn't pass `getEntriesError`" (defaults
   /// to the "no PIN set" contract) from "caller explicitly passed `null`"
@@ -363,19 +320,12 @@ final class _FakeJournalRepository implements IJournalRepository {
   /// [_defaultNeedSetPinError].
   static const Object _unset = Object();
 
-  static final ApiException _defaultNeedSetPinError = ApiException.fromResponse(
-    const ApiResponse<dynamic>(
-      success: false,
-      message: '',
-      error: ApiError(
-        code: 'VAL-001',
-        meta: {'reason': 'journal_pin_required'},
-      ),
-    ),
+  static const AppFailure _defaultNeedSetPinError = AppFailure(
+    AppFailureReason.journalPinRequired,
   );
 
-  final ApiException? unlockError;
-  final ApiException? getEntriesError;
+  final AppFailure? unlockError;
+  final AppFailure? getEntriesError;
 
   int setPinCalls = 0;
   int unlockCalls = 0;
@@ -386,14 +336,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     if (error == null) {
       return const JournalPinStatus(set: true, unlocked: true);
     }
-    if (error.code == 'VAL-001' &&
-        error.meta['reason'] == 'journal_pin_required') {
+    if (error.reason == AppFailureReason.journalPinRequired) {
       return const JournalPinStatus(set: false, unlocked: false);
     }
-    if (error.code == 'AUTH-013') {
+    if (error.reason == AppFailureReason.journalUnlockRequired) {
       return const JournalPinStatus(set: true, unlocked: false);
     }
-    if (error.code == 'AUTH-004') {
+    if (error.reason == AppFailureReason.journalLockedOut) {
       return JournalPinStatus(
         set: true,
         unlocked: false,
@@ -423,7 +372,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) async => 'reset-token';
 
@@ -477,7 +426,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
 final class _FakeSocialAuthService implements ISocialAuthService {
   @override
-  Future<SocialSignInResult> signIn(String provider) async =>
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async =>
       const SocialSignInResult(idToken: 'id-token');
 
   @override
@@ -489,22 +438,35 @@ final class _FakeAuthRepository implements IAuthRepository {
   Future<void> logout() async {}
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
-  }) async => _sessionFor('reauth-user');
+    bool reactivateAccount = false,
+  }) async => _userFor('reauth-user');
 }
 
 final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
   @override
   Future<void> deleteAccount() => throw UnimplementedError();
 
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

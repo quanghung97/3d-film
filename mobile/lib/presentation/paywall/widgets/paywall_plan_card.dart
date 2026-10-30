@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 
 /// A selectable plan card on the Paywall screen.
 class PaywallPlanCard extends StatelessWidget {

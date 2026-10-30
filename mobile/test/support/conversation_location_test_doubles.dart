@@ -1,7 +1,9 @@
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'dart:async';
+
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
 
 /// Builds a deterministic coordinate for message-creation assertions.
 LocationCoordinate testCoordinate({
@@ -31,6 +33,9 @@ final class FakeLocationManager implements ILocationManager {
   /// State returned by [ensureLocationPermission].
   LocationPermissionState permission;
 
+  /// Existing OS permission, separate from the result of requesting it.
+  LocationPermissionState checkedPermission = LocationPermissionState.denied;
+
   /// Failure raised instead of answering, mimicking a GPS/permission error.
   Object? error;
 
@@ -40,6 +45,9 @@ final class FakeLocationManager implements ILocationManager {
 
   /// Owners the bloc scoped its lookup to.
   final ownerUserIds = <String?>[];
+
+  /// Holds the native permission result until a test answers it.
+  Completer<LocationPermissionState>? pendingPermission;
 
   /// How many times the route asked for permission.
   int ensurePermissionCalls = 0;
@@ -57,10 +65,14 @@ final class FakeLocationManager implements ILocationManager {
   }
 
   @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      checkedPermission;
+
+  @override
   Future<LocationPermissionState> ensureLocationPermission() async {
     ensurePermissionCalls++;
     if (permissionError case final failure?) throw failure;
-    return permission;
+    return pendingPermission?.future ?? permission;
   }
 
   @override
@@ -88,6 +100,10 @@ final class DelayedLocationManager implements ILocationManager {
     await Future<void>.delayed(delay);
     return testCoordinate();
   }
+
+  @override
+  Future<LocationPermissionState> checkLocationPermission() async =>
+      LocationPermissionState.whileInUse;
 
   @override
   Future<LocationPermissionState> ensureLocationPermission() async =>

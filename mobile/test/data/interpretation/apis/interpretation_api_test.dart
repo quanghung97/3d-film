@@ -3,11 +3,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
-import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/data/interpretation/apis/interpretation_api.dart';
+import 'package:astara/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test('sends the backend interpretation query shape', () async {
@@ -17,7 +18,7 @@ void main() {
         'message': 'OK',
         'data': {
           'domain': 'career',
-          'timeScope': 'day',
+          'timeScope': 'all_time',
           'scopeDate': '2026-09-22',
           'mode': 'vedic',
           'interpretationStyle': 'beginner_friendly',
@@ -35,22 +36,22 @@ void main() {
     final response = await api.getInterpretation(
       InterpretationDeepDiveRequest.fromUser(
         InterpretationDomain.career,
+        language: ConversationLanguage.en,
         userEntity: const UserEntity(
           readingVoice: ReadingVoiceEnum.beginnerFriendly,
           readingLength: ReadingDepthEnum.brief,
           id: '',
           isNewUser: false,
           hasCompletedOnboarding: true,
-          language: '',
+          language: 'vi',
         ),
-        now: DateTime(2026, 9, 22),
       ),
     );
 
     expect(adapter.queryParameters, {
       'domain': 'career',
-      'scope': 'day',
-      'date': '2026-09-22',
+      'personaId': 'beginner-friendly',
+      'language': 'en',
     });
     expect(response.data?.content, 'Career reading');
   });

@@ -13,6 +13,11 @@ abstract final class AppBottomNavKey {
   static ValueKey<String> label(String name) =>
       ValueKey<String>('common.appBottomNav.label.$name');
 
+  /// The sparkle at the centre of the bar's top flourish.
+  static const flourishStar = ValueKey<String>(
+    'common.appBottomNav.flourishStar',
+  );
+
   /// The selection opacity applied to a destination tab.
   static ValueKey<String> tabOpacity(String name) =>
       ValueKey<String>('common.appBottomNav.tabOpacity.$name');

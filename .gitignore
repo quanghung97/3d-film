@@ -2,7 +2,7 @@
 # via the SessionStart hook). Edit canonical skills in .agents/skills/ instead.
 /.claude/skills/
 # infra is tracked by this root repo (not a submodule), so its skills mirror is
-# ignored here too. Submodules (frontend/backend/mobile/docs) ignore their own.
+# ignored here too. Nested repos ignore their own mirrors.
 /infra/.claude/skills/
 
 # Generated mirror of .agents/rules/ (rebuilt by .claude/scripts/sync-rules.sh
@@ -24,9 +24,13 @@
 
 /brainstorm/
 
+# Documentation is maintained separately from this repository.
+/docs/
+
 tmp
 
 .DS_Store
 
 # FVM Version Cache
 .fvm/
+.ui-workspace/

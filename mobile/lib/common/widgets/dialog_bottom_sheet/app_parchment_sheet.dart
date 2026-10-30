@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_parchment_sheet_key.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/keys/app_parchment_sheet_key.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// The reusable torn-parchment bottom-sheet shell (Figma `1154:11479`).
 ///
@@ -28,6 +28,7 @@ class AppParchmentSheet extends StatelessWidget {
   const AppParchmentSheet({
     required this.onClose,
     required this.child,
+    this.fixedHeader,
     super.key,
   });
 
@@ -39,8 +40,21 @@ class AppParchmentSheet extends StatelessWidget {
   /// exceeds the available height.
   final Widget child;
 
+  /// Optional content pinned above the scrollable [child].
+  ///
+  /// This is intended for sheet headers such as a ribbon that must remain
+  /// visible while the detail body scrolls.
+  final Widget? fixedHeader;
+
   @override
   Widget build(BuildContext context) {
+    final header = fixedHeader;
+    final scrollable = SingleChildScrollView(
+      key: AppParchmentSheetKey.scrollable,
+      padding: EdgeInsets.only(bottom: AppSpacing.xl),
+      child: child,
+    );
+
     return SizedBox.expand(
       child: Stack(
         clipBehavior: Clip.none,
@@ -71,11 +85,15 @@ class AppParchmentSheet extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: SizedBox.expand(
-                child: SingleChildScrollView(
-                  key: AppParchmentSheetKey.scrollable,
-                  padding: EdgeInsets.only(bottom: AppSpacing.xl),
-                  child: child,
-                ),
+                child: header == null
+                    ? scrollable
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          header,
+                          Expanded(child: scrollable),
+                        ],
+                      ),
               ),
             ),
           ),

@@ -1,16 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 
 /// F-06 → F-07: the one bloc that spans the envelope and the reading, so the
 /// narrative subscription survives the `pushReplacement` between them.
@@ -72,33 +73,10 @@ void main() {
     await bloc.close();
   });
 
-  test('a teaser opens a narrative stream', () async {
-    final repository = _SynastryRepository()
-      ..contentAccess = SynastryContentAccess.teaser
-      ..frames = [
-        const SynastryTextDeltaStreamEvent(
-          sequence: 1,
-          turnId: 't1',
-          content: 'streamed teaser',
-        ),
-        const SynastryDoneStreamEvent(sequence: 2, turnId: 't1'),
-      ];
-    final bloc = SynastryReadingFlowBloc(repository);
-
-    bloc.add(const SynastryReadingFlowEvent.openRequested('t1'));
-    final completed = await bloc.stream.firstWhere(
-      (state) => state.streamStatus == SynastryStreamStatus.completed,
-    );
-
-    expect(completed.turn?.contentAccess, SynastryContentAccess.teaser);
-    expect(repository.streamCalls, 1);
-    expect(completed.streamedText, 'streamed teaser');
-    await bloc.close();
-  });
-
   test('a locked turn opens without opening a stream', () async {
     final repository = _SynastryRepository()
-      ..contentAccess = SynastryContentAccess.locked;
+      ..contentAccess = SynastryContentAccess.locked
+      ..status = SynastryTurnStatus.answeredLocked;
     final bloc = SynastryReadingFlowBloc(repository);
 
     bloc.add(const SynastryReadingFlowEvent.openRequested('t1'));
@@ -214,6 +192,7 @@ final class _SynastryRepository implements ISynastryRepository {
   bool failAfterFrames = false;
   bool neverEnding = false;
   Future<SynastryTurn>? openFuture;
+  SynastryTurnStatus status = SynastryTurnStatus.answeredOpened;
   SynastryContentAccess contentAccess = SynastryContentAccess.full;
   List<SynastryStreamEvent> frames = const [];
 
@@ -223,7 +202,7 @@ final class _SynastryRepository implements ISynastryRepository {
     relationshipIntent: SynastryRelationshipIntent.love,
     astrologyMode: AstrologyMode.western,
     dashaWindowPreset: SynastryWindowPreset.threeYears,
-    status: SynastryTurnStatus.answeredOpened,
+    status: status,
     createdAt: DateTime.utc(2026, 9, 23),
     contentAccess: contentAccess,
     resultText: 'the whole settled reading',
@@ -232,7 +211,7 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurn> openTurn(String turnId) async {
     openCalls++;
-    if (openThrows) throw ApiException.customError(errorMessage: 'nope');
+    if (openThrows) throw const AppFailure(AppFailureReason.network);
     return openFuture ?? turn();
   }
 

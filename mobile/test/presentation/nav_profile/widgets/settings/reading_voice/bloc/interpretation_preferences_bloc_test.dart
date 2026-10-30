@@ -1,15 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 
 void main() {
   test('initial seeds readingVoice/readingDepth from the current user', () {
     final bloc = InterpretationPreferencesBloc(
       _FakeInterpretationPreferencesRepository(),
+      const NoopAnalyticsService(),
     );
     addTearDown(bloc.close);
 
@@ -17,6 +21,7 @@ void main() {
       InterpretationPreferencesInitial(
         readingVoice: ReadingVoiceEnum.classicJyotishi,
         readingDepth: ReadingDepthEnum.deep,
+        astrologyMode: AstrologyMode.vedic,
       ),
     );
 
@@ -26,7 +31,8 @@ void main() {
         predicate<InterpretationPreferencesState>(
           (state) =>
               state.readingVoice == ReadingVoiceEnum.classicJyotishi &&
-              state.readingDepth == ReadingDepthEnum.deep,
+              state.readingDepth == ReadingDepthEnum.deep &&
+              state.astrologyMode == AstrologyMode.vedic,
         ),
       ),
     );
@@ -34,7 +40,10 @@ void main() {
 
   test('submitting the reading voice only calls updateReadingVoice', () async {
     final repository = _FakeInterpretationPreferencesRepository();
-    final bloc = InterpretationPreferencesBloc(repository);
+    final bloc = InterpretationPreferencesBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     addTearDown(bloc.close);
 
     // Changing the value is the only thing the screen dispatches; the bloc
@@ -56,13 +65,14 @@ void main() {
 
   test('submitting the reading depth only calls updateReadingDepth', () async {
     final repository = _FakeInterpretationPreferencesRepository();
-    final bloc = InterpretationPreferencesBloc(repository);
+    final bloc = InterpretationPreferencesBloc(
+      repository,
+      const NoopAnalyticsService(),
+    );
     addTearDown(bloc.close);
 
     bloc.add(
-      const InterpretationPreferencesReadingDepthChanged(
-        ReadingDepthEnum.deep,
-      ),
+      const InterpretationPreferencesReadingDepthChanged(ReadingDepthEnum.deep),
     );
     await bloc.stream.firstWhere(
       (state) => state.status == AppBlocStatus.success,
@@ -74,11 +84,39 @@ void main() {
   });
 
   test(
-    'a failed submission surfaces the ApiException on the shared error field',
+    'changing the astrology mode persists it through the old preferences bloc',
     () async {
-      final error = ApiException.customError(errorMessage: 'boom');
+      final repository = _FakeInterpretationPreferencesRepository();
+      final bloc = InterpretationPreferencesBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(
+        const InterpretationPreferencesEvent.changeAstrologyMode(
+          mode: AstrologyMode.vedic,
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.status == AppBlocStatus.success,
+      );
+
+      expect(repository.updateAstrologyModeCallCount, 1);
+      expect(repository.lastAstrologyMode, AstrologyMode.vedic);
+      expect(bloc.state.user, repository.result);
+    },
+  );
+
+  test(
+    'a failed submission surfaces the typed failure on the shared error field',
+    () async {
+      const error = AppFailure(AppFailureReason.network);
       final repository = _FakeInterpretationPreferencesRepository(error: error);
-      final bloc = InterpretationPreferencesBloc(repository);
+      final bloc = InterpretationPreferencesBloc(
+        repository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const InterpretationPreferencesEvent.onReadingVoiceSubmitted());
@@ -95,11 +133,13 @@ final class _FakeInterpretationPreferencesRepository
     implements IInterpretationPreferencesRepository {
   _FakeInterpretationPreferencesRepository({this.error});
 
-  final ApiException? error;
+  final AppFailure? error;
   int updateReadingVoiceCallCount = 0;
   int updateReadingDepthCallCount = 0;
+  int updateAstrologyModeCallCount = 0;
   ReadingVoiceEnum? lastReadingVoice;
   ReadingDepthEnum? lastReadingDepth;
+  AstrologyMode? lastAstrologyMode;
   final UserEntity result = const UserEntity(
     id: 'user-1',
     isNewUser: false,
@@ -111,6 +151,16 @@ final class _FakeInterpretationPreferencesRepository
   Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) async {
     updateReadingVoiceCallCount++;
     lastReadingVoice = readingVoice;
+    if (error != null) {
+      throw error!;
+    }
+    return result;
+  }
+
+  @override
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async {
+    updateAstrologyModeCallCount++;
+    lastAstrologyMode = mode;
     if (error != null) {
       throw error!;
     }

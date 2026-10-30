@@ -11,14 +11,13 @@ import {
   SynastryTurnStatus,
   SynastryAstrologyMode,
 } from '@/modules/synastry/enums';
-import {
-  SYNASTRY_TEASER_LEAK_GUARD_MAX,
-  SYNASTRY_FREE_TURN_CAP,
-} from '@/modules/synastry/constants';
+import { SYNASTRY_FREE_TURN_CAP } from '@/modules/synastry/constants';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
   const em: any = {
     findOne: jest.fn().mockResolvedValue(null),
+    getConnection: () => ({ execute: async () => [] }),
+    getTransactionContext: () => ({}),
     find: jest.fn().mockResolvedValue([]),
     findAndCount: jest.fn().mockResolvedValue([[], 0]),
     create: jest.fn((_e: any, d: any) => ({ id: 't1', ...d })),
@@ -47,331 +46,146 @@ const PROFILE = {
 
 describe('SynastryService', () => {
   let em: any;
-  let identity: any;
-  let vedic: any;
   let wallet: any;
-  let jobDispatcher: any;
+  let outbox: any;
   let service: SynastryService;
 
   beforeEach(() => {
     jest.clearAllMocks();
     em = makeEm();
-    identity = {
-      getOrHeal: jest
-        .fn()
-        .mockResolvedValue({ customerId: 'c1', chartId: 'ch1' }),
-    };
-    vedic = {
-      createCompatibility: jest
-        .fn()
-        .mockResolvedValue({ compatibilityId: 'comp-1' }),
-      createChart: jest.fn().mockResolvedValue({ id: 'ch-b-1' }),
-      getDashaTimeline: jest.fn().mockResolvedValue({
-        windowPreset: '3y',
-        granularity: 'month',
-        anchorDate: '2026-08-22',
-        from: '2026-01-01',
-        to: '2028-12-31',
-        points: [{ startDate: '2026-01-01' }],
-      }),
-    };
     wallet = {
-      spend: jest.fn().mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
+      spendInTransaction: jest
+        .fn()
+        .mockResolvedValue({ wallet: { id: 'w1' }, paidTurn: false }),
       isPremiumTier: jest.fn().mockResolvedValue(true),
       reserveProfileSlot: jest.fn().mockResolvedValue(undefined),
       ensureWallet: jest.fn().mockResolvedValue({ id: 'w1' }),
       refund: jest.fn(),
+      refundSpend: jest.fn().mockResolvedValue(undefined),
     };
-    jobDispatcher = { dispatch: jest.fn().mockResolvedValue(undefined) };
-    service = new SynastryService(em, identity, vedic, wallet, jobDispatcher);
+    outbox = { enqueue: jest.fn() };
+    service = new SynastryService(em, wallet, outbox);
   });
 
   describe('sendTurn', () => {
     beforeEach(() => {
-      em.findOne.mockImplementation((e: any) =>
-        e === SynastryProfile
-          ? Promise.resolve(PROFILE)
-          : Promise.resolve(null),
+      em.findOne.mockImplementation(async (entity) =>
+        entity === SynastryProfile ? PROFILE : null,
       );
     });
-
-    it('QUOTA-001 before any external call when the pool is empty', async () => {
-      wallet.spend.mockRejectedValue(new AppException('QUOTA-001', 402));
-      await expect(
-        service.sendTurn('u1', { profileId: 'p1' }),
-      ).rejects.toMatchObject({ code: 'QUOTA-001' });
-      expect(vedic.createCompatibility).not.toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-    });
-
-    it('AUTH-003 before any external call when content is locked', async () => {
-      wallet.spend.mockRejectedValue(new AppException('AUTH-003', 401));
-      await expect(
-        service.sendTurn('u1', { profileId: 'p1' }),
-      ).rejects.toMatchObject({ code: 'AUTH-003' });
-      expect(vedic.createCompatibility).not.toHaveBeenCalled();
-    });
-
-    it('404 when the profile is not owned', async () => {
-      em.findOne.mockImplementation((e: any) =>
-        e === SynastryProfile ? Promise.resolve(null) : Promise.resolve(null),
-      );
+    it.each([
+      ['QUOTA-001', 402],
+      ['AUTH-003', 401],
+    ])(
+      'gates %s before a reservation or durable command',
+      async (code, status) => {
+        wallet.spendInTransaction.mockRejectedValue(
+          new AppException(code, status),
+        );
+        await expect(
+          service.sendTurn('u1', { profileId: 'p1' }),
+        ).rejects.toMatchObject({ code });
+        expect(em.persist).not.toHaveBeenCalled();
+        expect(outbox.enqueue).not.toHaveBeenCalled();
+      },
+    );
+    it('rejects a profile the user does not own', async () => {
+      em.findOne.mockResolvedValue(null);
       await expect(
         service.sendTurn('u1', { profileId: 'p1' }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
-
-    it('success: spends, computes compatibility, persists a pending turn, dispatches', async () => {
-      const dto = {
-        profileId: 'p1',
-        relationshipIntent: 'love',
-        astrologyMode: SynastryAstrologyMode.VEDIC,
-        dashaWindowPreset: '3y',
-      };
-      const result = await service.sendTurn('u1', dto);
-
-      expect(wallet.spend).toHaveBeenCalledWith('u1');
-      expect(identity.getOrHeal).toHaveBeenCalledWith('u1');
-      expect(vedic.createCompatibility).toHaveBeenCalledWith(
-        expect.objectContaining({
-          customerId: 'c1',
-          partnerA: { chartId: 'ch1' },
-          partnerB: expect.objectContaining({
-            date: '1992-04-18',
-            time: '07:30:00',
-            place: 'Hanoi',
-            latitude: 21.0285,
-            longitude: 105.8542,
-            timezone: 'Asia/Ho_Chi_Minh',
-            gender: 'female',
-          }),
-          mode: 'vedic',
-        }),
+    it('persists a charged reservation and snapshots shape, voice and locale for recovery', async () => {
+      wallet.spendInTransaction.mockResolvedValue({
+        wallet: { id: 'w1' },
+        paidTurn: true,
+      });
+      const result = await service.sendTurn(
+        'u1',
+        {
+          profileId: 'p1',
+          relationshipIntent: 'love',
+          astrologyMode: 'vedic',
+          dashaWindowPreset: '7y',
+          readingVoice: 'warm_friend',
+        },
+        'vi',
       );
-      expect(em.create).toHaveBeenCalledWith(
-        SynastryTurn,
+      expect(wallet.spendInTransaction).toHaveBeenCalledWith(em, 'u1');
+      expect(em.persist).toHaveBeenCalledWith(
         expect.objectContaining({
           userId: 'u1',
           profileId: 'p1',
-          compatibilityId: 'comp-1',
-          status: SynastryTurnStatus.PENDING,
-        }),
-        expect.anything(),
-      );
-      // HIGH-24: dispatched on the 'low' lane so this LLM-generation job
-      // never head-of-line-blocks the 'notification' push job's 'normal' lane.
-      expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
-        'synastry-reply',
-        { turnId: 't1' },
-        { lane: 'low' },
-      );
-      expect(result.status).toBe(SynastryTurnStatus.PENDING);
-    });
-
-    it('dispatch failure refunds the spent turn and drops the orphan', async () => {
-      jobDispatcher.dispatch.mockRejectedValue(new Error('SQS down'));
-      await expect(
-        service.sendTurn('u1', { profileId: 'p1' }),
-      ).rejects.toThrow();
-      expect(wallet.spend).toHaveBeenCalled();
-      // refund: turnsRemaining incremented back on the wallet returned by spend
-      expect(em.remove).toHaveBeenCalled();
-    });
-
-    it('HIGH-20: refunds the spent turn when getOrHeal (chart resolution) fails', async () => {
-      const spentWallet = { id: 'w1', turnsRemaining: 0 };
-      wallet.spend.mockResolvedValue(spentWallet);
-      identity.getOrHeal.mockRejectedValue(new Error('chart resolution down'));
-
-      await expect(service.sendTurn('u1', { profileId: 'p1' })).rejects.toThrow(
-        'chart resolution down',
-      );
-
-      expect(wallet.spend).toHaveBeenCalledWith('u1');
-      expect(spentWallet.turnsRemaining).toBe(1);
-      expect(em.flush).toHaveBeenCalled();
-      // No turn was ever persisted for the failed attempt.
-      expect(em.create).not.toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-    });
-
-    it('captures the ashtaKoota result + best-effort dasha timeline and returns them', async () => {
-      const ashtaKoota = {
-        scores: Array.from({ length: 8 }, (_, i) => ({
-          factor: `K${i}`,
-          score: i + 1,
-          maxScore: i + 1,
-          detail: 'x',
-        })),
-        total: 36,
-        maxTotal: 36,
-      };
-      vedic.createCompatibility.mockResolvedValue({
-        compatibilityId: 'comp-1',
-        result: {
-          mode: 'vedic',
-          ashtaKoota,
-          synastry: {
-            lagnaComparison: {},
-            crossAspects: [],
-            tightConjunctions: [],
-          },
-        },
-      });
-
-      const result = await service.sendTurn('u1', { profileId: 'p1' });
-
-      // createChart (partner B) then getDashaTimeline were both called.
-      expect(vedic.createChart).toHaveBeenCalledWith(
-        expect.objectContaining({ customerId: 'c1', date: '1992-04-18' }),
-      );
-      expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
-        expect.objectContaining({
-          partnerAChartId: 'ch1',
-          partnerBChartId: 'ch-b-1',
-          windowPreset: '3y',
-        }),
-      );
-      // Persisted, but not returned while pending.
-      expect(em.create).toHaveBeenCalledWith(
-        SynastryTurn,
-        expect.objectContaining({
-          compatibilityId: 'comp-1',
-          result: expect.objectContaining({ ashtaKoota }),
-        }),
-        expect.anything(),
-      );
-      const persisted = em.create.mock.calls.at(-1)[1];
-      expect(persisted.result.ashtaKoota.scores).toHaveLength(8);
-      expect(persisted.result.ashtaKoota.maxTotal).toBe(36);
-      expect(persisted.dashaTimeline).toBeDefined();
-      expect(result.result).toBeUndefined();
-      expect(result.dashaTimeline).toBeUndefined();
-    });
-
-    it('returns metadata only while the turn is pending', async () => {
-      vedic.createCompatibility.mockResolvedValue({
-        compatibilityId: 'comp-1',
-        result: { ashtaKoota: { total: 36 } },
-      });
-      const result = await service.sendTurn('u1', { profileId: 'p1' });
-
-      expect(result.status).toBe(SynastryTurnStatus.PENDING);
-      expect(result.result).toBeUndefined();
-      expect(result.dashaTimeline).toBeUndefined();
-      expect(result.resultText).toBeUndefined();
-    });
-
-    it('persists the selected relationship intent, current astrology mode, and reading range', async () => {
-      await service.sendTurn('u1', {
-        profileId: 'p1',
-        relationshipIntent: 'love',
-        astrologyMode: 'western',
-        dashaWindowPreset: '7y',
-      });
-
-      expect(vedic.createCompatibility).toHaveBeenCalledWith(
-        expect.objectContaining({ mode: 'western' }),
-      );
-      expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
-        expect.objectContaining({ windowPreset: '7y', mode: 'western' }),
-      );
-      expect(em.create).toHaveBeenCalledWith(
-        SynastryTurn,
-        expect.objectContaining({
-          relationshipIntent: 'love',
-          astrologyMode: 'western',
+          walletId: 'w1',
+          compatibilityId: '',
+          astrologyMode: 'vedic',
           dashaWindowPreset: '7y',
+          paidTurn: true,
         }),
-        expect.anything(),
       );
-    });
-
-    it('keeps the turn valid when dasha timeline fails (best-effort)', async () => {
-      vedic.getDashaTimeline.mockRejectedValue(new Error('dasha down'));
-      const result = await service.sendTurn('u1', { profileId: 'p1' });
-      // Turn still created and dispatched despite the dasha failure.
-      expect(em.create).toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).toHaveBeenCalled();
-      expect(result.dashaTimeline).toBeUndefined();
-    });
-
-    it('returns the partner existing matching turn without spending again', async () => {
-      const existing = {
-        id: 't-existing',
-        userId: 'u1',
-        profileId: 'p1',
-        relationshipIntent: 'love',
-        astrologyMode: SynastryAstrologyMode.WESTERN,
-        dashaWindowPreset: '3y',
-        status: SynastryTurnStatus.ANSWERED_SEALED,
-        resultText: 'secret',
-        createdAt: new Date(),
-      };
-      em.findOne.mockImplementation((e: any) =>
-        Promise.resolve(e === SynastryProfile ? PROFILE : existing),
+      expect(outbox.enqueue).toHaveBeenCalledWith(
+        em,
+        'synastry-reply',
+        {
+          turnId: 't1',
+          userId: 'u1',
+          readingVoice: 'warm_friend',
+          language: 'vi',
+        },
+        'u1',
       );
-
+      expect(result.status).toBe('pending');
+      expect(result.result).toBeUndefined();
+    });
+    it('reuses an existing matching turn without another charge or command', async () => {
+      em.findOne.mockImplementation(async (entity) =>
+        entity === SynastryProfile
+          ? PROFILE
+          : { id: 'existing', status: 'answered_opened', resultText: 'hidden' },
+      );
       const result = await service.sendTurn('u1', {
         profileId: 'p1',
         relationshipIntent: 'love',
       });
-
-      expect(result.id).toBe('t-existing');
-      expect(wallet.spend).not.toHaveBeenCalled();
-      expect(vedic.createCompatibility).not.toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-      expect(em.create).not.toHaveBeenCalled();
-      // Reuse must not widen access: content stays hidden until openTurn.
+      expect(result.id).toBe('existing');
       expect(result.resultText).toBeUndefined();
+      expect(wallet.spendInTransaction).not.toHaveBeenCalled();
+      expect(outbox.enqueue).not.toHaveBeenCalled();
     });
-
-    it('excludes a failed turn from reuse and computes a new one', async () => {
-      em.findOne.mockImplementation((e: any) =>
-        Promise.resolve(e === SynastryProfile ? PROFILE : null),
-      );
-
+    it('excludes failed turns and uses a deterministic matching order', async () => {
       await service.sendTurn('u1', {
         profileId: 'p1',
         relationshipIntent: 'love',
       });
-
       expect(em.findOne).toHaveBeenCalledWith(
         SynastryTurn,
         expect.objectContaining({
-          userId: 'u1',
-          profileId: 'p1',
+          status: { $ne: 'failed' },
           relationshipIntent: 'love',
-          status: { $ne: SynastryTurnStatus.FAILED },
+          astrologyMode: 'western',
+          dashaWindowPreset: '3y',
         }),
-        expect.objectContaining({ orderBy: { createdAt: 'desc' } }),
+        expect.objectContaining({
+          orderBy: { createdAt: 'desc', id: 'desc' },
+          refresh: true,
+        }),
       );
-      expect(wallet.spend).toHaveBeenCalledWith('u1');
-      expect(jobDispatcher.dispatch).toHaveBeenCalled();
-    });
-
-    it('a different request shape against the same partner spends a new turn', async () => {
-      em.findOne.mockImplementation((e: any, where: any) => {
-        if (e === SynastryProfile) return Promise.resolve(PROFILE);
-        // Only the 3y/western/love pairing exists.
-        const matches =
-          where.relationshipIntent === 'love' &&
-          where.astrologyMode === SynastryAstrologyMode.WESTERN &&
-          where.dashaWindowPreset === '3y';
-        return Promise.resolve(matches ? { id: 't-existing' } : null);
-      });
-
-      await service.sendTurn('u1', {
-        profileId: 'p1',
-        relationshipIntent: 'friendship',
-      });
-
-      expect(wallet.spend).toHaveBeenCalledWith('u1');
-      expect(vedic.createCompatibility).toHaveBeenCalled();
     });
   });
 
   describe('createProfile', () => {
+    it('persists and returns an other-gender profile without orientation', async () => {
+      const { id, userId, sexualOrientation, ...dto } = PROFILE;
+      dto.gender = 'other';
+
+      const result = await service.createProfile('u1', dto);
+
+      expect(em.create.mock.calls[0][1]).not.toHaveProperty(
+        'sexualOrientation',
+      );
+      expect(result).not.toHaveProperty('sexualOrientation');
+      expect(result.gender).toBe('other');
+    });
     it('QUOTA-001 when the saved-profile cap is reached', async () => {
       wallet.reserveProfileSlot.mockRejectedValue(
         new AppException('QUOTA-001', 402),
@@ -410,6 +224,81 @@ describe('SynastryService', () => {
       );
       expect(result.name).toBe('A');
     });
+
+    it('defaults astrologyMode to western when the caller omits it', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+      };
+      const result = await service.createProfile('u1', dto);
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({
+          astrologyMode: SynastryAstrologyMode.WESTERN,
+        }),
+        expect.anything(),
+      );
+      expect(result.astrologyMode).toBe(SynastryAstrologyMode.WESTERN);
+    });
+
+    it('persists and returns an explicit vedic astrologyMode', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+        astrologyMode: SynastryAstrologyMode.VEDIC,
+      };
+      const result = await service.createProfile('u1', dto);
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({
+          astrologyMode: SynastryAstrologyMode.VEDIC,
+        }),
+        expect.anything(),
+      );
+      expect(result.astrologyMode).toBe(SynastryAstrologyMode.VEDIC);
+    });
+
+    it('creating a profile records no reply command', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+        astrologyMode: SynastryAstrologyMode.VEDIC,
+      };
+      await service.createProfile('u1', dto);
+      expect(outbox.enqueue).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getProfiles', () => {
+    // `astrologyMode` is captured on POST and echoed back per profile; the
+    // list is deliberately never filtered by it, so a caller always sees
+    // every saved partner regardless of the mode it was created under.
+    it('lists every profile the user owns, never filtered by mode', async () => {
+      await service.getProfiles('u1');
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        { userId: 'u1' },
+        expect.anything(),
+      );
+    });
   });
 
   describe('getTurn', () => {
@@ -420,10 +309,16 @@ describe('SynastryService', () => {
         status: SynastryTurnStatus.PENDING,
       });
       const result = await service.getTurn('u1', 't1');
-      expect(em.findOne).toHaveBeenCalledWith(SynastryTurn, {
-        id: 't1',
-        userId: 'u1',
-      });
+      expect(em.findOne).toHaveBeenCalledWith(
+        SynastryTurn,
+        {
+          id: 't1',
+          userId: 'u1',
+        },
+        expect.objectContaining({
+          fields: expect.arrayContaining(['id', 'status']),
+        }),
+      );
       expect(result.id).toBe('t1');
       expect(result.status).toBe(SynastryTurnStatus.PENDING);
       expect(em.flush).not.toHaveBeenCalled();
@@ -462,7 +357,7 @@ describe('SynastryService', () => {
       resultText: text,
     });
 
-    it('free tier: records an opening but returns only a teaser cut at the second heading', async () => {
+    it('free tier: records an opening and returns the full reading', async () => {
       wallet.isPremiumTier.mockResolvedValue(false);
       const narrative =
         '## Part one\n' +
@@ -478,29 +373,10 @@ describe('SynastryService', () => {
       );
       const result = await service.openTurn('u1', 't1');
       expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
-      expect(result.contentAccess).toBe('teaser');
+      expect(result.contentAccess).toBe('full');
       expect(result.envelopeOpenedAt).toBeDefined();
-      expect(result.resultText).toBe(
-        '## Part one\n' + 'A'.repeat(50) + '\n\n## Part two…',
-      );
-      expect(result.resultText).not.toContain('Part three');
-    });
-
-    it('free tier: a single unbroken narrative blob is capped by the leak guard', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
-      const blob = 'x'.repeat(SYNASTRY_TEASER_LEAK_GUARD_MAX + 400);
-      em.findOne.mockImplementation((e: any) =>
-        e === SynastryTurn
-          ? Promise.resolve(sealedTurn(blob))
-          : Promise.resolve(null),
-      );
-      const result = await service.openTurn('u1', 't1');
-      expect(result.contentAccess).toBe('teaser');
-      expect(result.resultText!.length).toBeLessThanOrEqual(
-        SYNASTRY_TEASER_LEAK_GUARD_MAX + 1,
-      );
-      expect(result.resultText).not.toBe(blob);
-      expect(result.resultText!.endsWith('…')).toBe(true);
+      expect(result.resultText).toBe(narrative);
+      expect(wallet.isPremiumTier).not.toHaveBeenCalled();
     });
 
     it('paid tier: reveals the full text and marks opened', async () => {
@@ -585,27 +461,30 @@ describe('SynastryService', () => {
       );
       // Fresh free user → base of exactly 1 turn; spend decrements, then QUOTA-001.
       let remaining = SYNASTRY_FREE_TURN_CAP;
-      wallet.spend = jest.fn(async () => {
+      wallet.spendInTransaction = jest.fn(async () => {
         if (remaining <= 0) {
           throw new AppException('QUOTA-001', 402);
         }
         remaining -= 1;
-        return { id: 'w1', turnsRemaining: remaining };
+        return { wallet: { id: 'w1' }, paidTurn: false };
       });
     });
 
     it('succeeds for a fresh free user (exactly 1 turn)', async () => {
       const result = await service.sendTurn('u1', { profileId: 'p1' });
       expect(result.status).toBe(SynastryTurnStatus.PENDING);
-      expect(wallet.spend).toHaveBeenCalledWith('u1');
+      expect(wallet.spendInTransaction).toHaveBeenCalledWith(em, 'u1');
     });
 
     it('fails with QUOTA-001 once the single free turn is exhausted', async () => {
       await service.sendTurn('u1', { profileId: 'p1' });
       await expect(
-        service.sendTurn('u1', { profileId: 'p1' }),
+        service.sendTurn('u1', {
+          profileId: 'p1',
+          relationshipIntent: 'friendship',
+        }),
       ).rejects.toMatchObject({ code: 'QUOTA-001' });
-      expect(vedic.createCompatibility).toHaveBeenCalledTimes(1);
+      expect(outbox.enqueue).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -645,8 +524,7 @@ describe('SynastryService', () => {
       expect(openedDto!.resultText).toBe('revealed answer');
     });
 
-    it('never exposes an opened Free reading through the list endpoint', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
+    it('exposes an opened reading through the list endpoint', async () => {
       em.findAndCount.mockResolvedValue([[opened], 1]);
 
       const result = await service.getTurns('u1', {
@@ -655,10 +533,8 @@ describe('SynastryService', () => {
         offset: 0,
       });
 
-      expect(result.data[0].contentAccess).toBe('teaser');
-      expect(result.data[0].resultText).toBeUndefined();
-      expect(result.data[0].result).toBeUndefined();
-      expect(result.data[0].dashaTimeline).toBeUndefined();
+      expect(result.data[0].contentAccess).toBe('full');
+      expect(result.data[0].resultText).toBe('revealed answer');
     });
 
     it('redacts content for pending, failed, and locked historical turns', async () => {

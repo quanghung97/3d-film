@@ -358,8 +358,16 @@ safe-area-dependent, or typography-scaled -- this determines whether it
 should be a literal number, `Expanded`, a percentage-based layout, or
 `MediaQuery`-derived.
 
-Do not append `.r`, `.sp`, `.w`, or `.h` mechanically -- only where the
-existing codebase's responsive sizing convention actually calls for it.
+For this repository, apply
+[responsive-screenutil-rule](../responsive-screenutil-rule/SKILL.md): custom
+horizontal/vertical/symmetric design values use `.w`/`.h`/`.r`, typography uses
+semantic AppTypography with `.sp` centrally, and already-scaled tokens/measured
+constraints are not scaled again. A Figma reference dimension is not permission
+to leave raw design pixels in layout or animation endpoints. Record intentional
+unscaled exceptions. Apply
+[feature-folder-structure-rule](../feature-folder-structure-rule/SKILL.md) to
+screen-owned sections before composing them. Constraints and visual fidelity do
+not waive either repository contract.
 
 For fills, strokes, effects, blend modes, opacity, and text/auto-layout
 properties, use `references/figma-properties.md` as the mapping reference

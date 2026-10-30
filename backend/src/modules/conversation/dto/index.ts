@@ -1,4 +1,5 @@
 export * from './create-conversation.dto';
+export * from './conversation-transit.dto';
 export * from './create-message.dto';
 export * from './report-message.dto';
 export * from './conversation-id-param.dto';
@@ -14,3 +15,5 @@ export * from './message.dto';
 export * from './stream-event.dto';
 export * from './send-message-result.dto';
 export * from './message-report.dto';
+export * from './mark-conversation-read.dto';
+export * from './conversation-unread-status.dto';

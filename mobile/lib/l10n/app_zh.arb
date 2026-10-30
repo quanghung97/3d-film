@@ -1,0 +1,3805 @@
+{
+  "splashTagline": "Vedic wisdom, personally yours",
+  "@@locale": "zh",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "首页",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "查看订阅页面",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "你好，{name}！",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "你好！",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "暂无可显示的行运，请稍后重新加载。",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "无法加载行运概览，请重试。",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "未来 3 个月没有重要行运。",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "无法加载即将到来的行运，请重试。",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "行运概览",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "行运时间线",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "今天",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "过去",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "进行中",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "未来",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "查看详情",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "询问这次行运",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "第{house}宫",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "进入",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "精确时刻",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "离开",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "星盘关联 · {mode, select, vedic {吠陀星盘} other {恒星黄道星盘}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet}位于{sign}，通过{source, select, aspect {相位} ingress {事件} event {事件} other {{source}}}与第{house}宫相关联。",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {大运} antar {分运} praty {次分运} other {周期}}} other {{tier, select, maha {主周期} antar {子周期} praty {次级周期} other {周期}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}：{lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {掌管第{houses}宫} other {掌管第{houses}宫}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "本命位置：第{house}宫",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "{planet}行经{sign}、第{house}宫时，通过{lord}（{tier}）形成{relation, select, direct {直接} indirect {间接} other {星盘}}关联。",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "第{house}宫：{theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "周期",
+  "homeTransitOrbitDetailAstroNoteTitle": "这与你有什么关系",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "复制",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{1 天后发生} other{{count} 天后发生}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "发生于{time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "向祭司提问",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet}位于{position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "进入新的星座",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "进入新的月宿",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "进入新的宿足",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "开始逆行",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "恢复顺行",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "行运变化",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "进入{sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "行经{sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet}从{fromSign}进入了{toSign}。",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet}进入了{toSign}。",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet}在{sign}开始逆行。",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet}在{sign}恢复顺行。",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet}位于{sign}，行运进入了新阶段。",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet}目前位于{sign}，让{focus}的主题在这个星座的背景下展开。",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet}从{fromPosition}移至{toPosition}，行运的背景随之改变。",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet}正在行经{nakshatra}。这一位置让{focus}的主题有了更细致的表达。",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra}由{ruler}掌管，因此{ruler}的影响为{planet}的行运增添了另一层含义。",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet}位于{nakshatra}的第{division}宿足，进一步细化了这一影响在月宿中的表达。",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet}从{fromNakshatra}月宿进入了{toNakshatra}。",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet}进入了{toNakshatra}月宿。",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet}在{sign}内从{fromNakshatra}移至{toNakshatra}。行运仍在同一星座中，但{focus}的主题现在带有{toNakshatra}的特点。",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet}现在位于{sign}内的{toNakshatra}。因此，{focus}的主题会通过这个月宿的特点表达。",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra}由{ruler}掌管，因此{ruler}的影响让这次行运的表达多了一层含义。",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet}现在位于{toNakshatra}的第{pada}宿足，进一步细化了这个月宿的影响。",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet}从{nakshatra}的第{fromPada}宿足移至第{toPada}宿足。",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet}进入了{nakshatra}的第{toPada}宿足。",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet}在{nakshatra}内进入了新的宿足。",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet}在{sign}内，从{nakshatra}的第{fromPada}宿足移至第{toPada}宿足。这是同一月宿内更细微的变化，改变了{focus}主题的表达方式。",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet}现在位于{sign}内{nakshatra}的新宿足。月宿没有改变，但这一位置进一步细化了{focus}主题的表达。",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "可以借这次变化，想一想这颗行星所突出呈现的主题。",
+  "transitDetailAspectReadingVedic": "位于{aspectingSign}的{aspecting}，以自身所在星座为起点，对位于{aspectedSign}的{aspected}形成第{house}宫位照射（Drishti）。这使{aspecting}与{aspected}所代表的主题直接关联。",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "{count} 小时后发生",
+  "transitDetailClose": "关闭行运详情",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "北交点",
+  "transitDetailWesternSouthNode": "南交点",
+  "transitDetailFocusSun": "目标、生命力与自我表达",
+  "transitDetailFocusMoon": "情绪、安全感与回应方式",
+  "transitDetailFocusMercury": "思考、沟通与处理信息的方式",
+  "transitDetailFocusVenus": "关系、和谐与你重视的事物",
+  "transitDetailFocusMars": "动力、行动与运用精力的方式",
+  "transitDetailFocusJupiter": "成长、信念与寻找意义的方式",
+  "transitDetailFocusSaturn": "责任、界限与需要用心建立的事物",
+  "transitDetailFocusRahu": "抱负、关注点与你向往的经历",
+  "transitDetailFocusKetu": "放下、超脱与已经熟悉的事物",
+  "transitDetailFocusUranus": "改变、自由与尝试不同方式的需求",
+  "transitDetailFocusNeptune": "直觉、理想与尚未完全明朗的事物",
+  "transitDetailFocusPluto": "转化、力量与深层改变",
+  "transitDetailFocusUnknown": "这颗行星所突出呈现的主题",
+  "transitDetailEventMovementWesternWithinSign": "{planet}继续行经{sign}。",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet}已进入{sign}，让{focus}的主题进入新的背景。",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet}已进入{sign}，为{focus}的主题展开新的背景。",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet}已在{sign}开始逆行，提醒你重新细看{focus}的主题。",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet}已在{sign}开始逆行，让{focus}的主题再次成为值得细看的重点。",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet}已在{sign}恢复顺行，标志着{focus}的主题进入新阶段。",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet}已在{sign}恢复顺行，让{focus}的主题进入新阶段。",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet}仍在行经{sign}。{focus}的主题仍处于同一星座背景中，但行运的侧重点有所变化。",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "在这个主题中，现在有什么值得你重新认真审视？",
+  "transitDetailEventGuidanceDirect": "在这个主题中，有什么让你觉得已经可以向前推进？",
+  "transitDetailEventGuidanceWesternWithinSign": "在同一个整体主题中，你是否注意到了细微变化？",
+  "transitDetailEventGuidanceVedicNakshatra": "留意行星进入新月宿后，侧重点如何改变。",
+  "transitDetailEventGuidanceVedicPada": "这个主题中的哪个小细节值得多一点关注？",
+  "transitDetailEventGuidanceUnknown": "留意在这一阶段，{focus}的主题可能以哪些不同方式出现。",
+  "transitDetailAspectReadingWesternJupiterMoon": "位于{aspectingSign}的{aspecting}正与位于{aspectedSign}的{aspected}产生联系。{aspecting}所代表的成长、信念与意义，与{aspected}所代表的情绪和内在回应相遇。",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "位于{aspectingSign}的{aspecting}对位于{aspectedSign}的{aspected}形成第九位照射（Drishti）。{aspecting}所代表的成长、信念与意义，指向{aspected}所代表的情绪和内在回应。",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "{castingFocus}的主题正在与{receivingFocus}的主题相互作用。",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "更开阔的视角，能否帮你更清楚地理解自己的感受？",
+  "transitDetailAspectReadingWesternConjunction": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}汇聚了各自的影响，让两颗行星所代表的主题同时更加突出。",
+  "transitDetailAspectReadingWesternSextile": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}形成支持性的联系。两颗行星的主题倾向于相互配合，为积极进展留出空间。",
+  "transitDetailAspectReadingWesternSquare": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}形成较紧张的联系。两颗行星主题间的差异更明显，可能需要更主动地回应。",
+  "transitDetailAspectReadingWesternTrine": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}形成和谐的联系。两颗行星的主题倾向于更自然地相互支持。",
+  "transitDetailAspectReadingWesternOpposition": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}呈现相对的影响。这种联系提醒你看清双方，并在各自的主题之间寻找平衡。",
+  "transitDetailAspectReadingWesternQuincunx": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}形成不易协调的联系。两颗行星的主题可能需要调整，才能更好地配合。",
+  "transitDetailAspectReadingWesternUnknown": "位于{aspectingSign}的{aspecting}与位于{aspectedSign}的{aspected}产生联系，让两颗行星所代表的主题同时受到关注。",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "当{aspecting}的影响指向{aspected}时，你觉得哪个主题现在最突出？",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "当{aspecting}与{aspected}的主题同时浮现时，有什么值得你多关注？",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "这次行运意味着什么",
+  "transitDetailGuidanceLabel": "一个小建议",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "{count} 分钟后发生",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "刚刚结束",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}：Drishti 关系（合相式）",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}：Drishti 关系（六分相式）",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}：Drishti 关系（四分相式）",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}：Drishti 关系（三分相式）",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}：Drishti 关系（对分相式）",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}：Drishti 关系（梅花相式）",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}：Drishti 关系",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "Drishti 高峰时刻：{time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "{aspecting}对{aspected}形成从自身起算的第{ordinal}宫位照射（Drishti）",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting}位于{aspectingSign} · {aspected}位于{aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "精确时刻：{time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "太阳",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "月亮",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "水星",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "金星",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "火星",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "木星",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "土星",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "罗睺",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "计都",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "天王星",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "海王星",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "冥王星",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "天体",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "白羊座",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "金牛座",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "双子座",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "巨蟹座",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "狮子座",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "处女座",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "天秤座",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "天蝎座",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "射手座",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "摩羯座",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "水瓶座",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "双鱼座",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "其星座",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "室宿",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "白羊座",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "金牛座",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "双子座",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "巨蟹座",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "狮子座",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "处女座",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "天秤座",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "天蝎座",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "射手座",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "摩羯座",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "水瓶座",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "双鱼座",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "其星座",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "生时校正",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "更新你的出生时间",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "本月校正次数已用完",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "你已用完本月的校正次数。可于{date} {time}再次校正出生时间。",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "密封回信",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "暂无密封回信",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "新消息",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} 分钟",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} 小时",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} 天",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} 周",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} 个月",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} 年",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "通知详情",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "关闭",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "未找到：{route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "人生地图",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "第{number}宫",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "人生周期",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {大运} antar {分运} other {次分运}}} other {{tier, select, maha {主周期} antar {子周期} other {次级周期}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "暂无人生周期数据。",
+  "chartCycleLevelUnavailable": "暂无此层级的周期数据。",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "还剩{duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "{duration}后开始",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, =1{1 年} other{{count} 年}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, =1{1 个月} other{{count} 个月}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, =1{1 天} other{{count} 天}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "向祭司提问",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "询问这个人生周期，获取祭司的指引。",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {大运} antar {分运} other {次分运}}} other {{tier, select, maha {主周期} antar {子周期} other {次级周期}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "{dateRange}的{period}对我有什么影响？",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "{majorPeriod}中{dateRange}的{period}对我有什么影响？",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "{majorPeriod}的{subPeriod}中，{dateRange}的{period}对我有什么影响？",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, =1{还剩 1 天} other{还剩 {count} 天}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, =1{1 天后开始} other{{count} 天后开始}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "已结束",
+  "chartCycleElapsedPercent": "已过 {percent}%",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "剩余 {percent}%",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 宫位",
+  "chartLifeMapPlanetsTab": "9 颗行星",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "月宿：{name}（第{pada}宿足）",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "月宿：{name}（第{quarter}区段）",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "暂无行星位置数据。",
+  "lifeMapChartEmpty": "暂无星盘详情。",
+  "lifeMapChartFailure": "无法加载你的星盘详情。",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "无法加载此说明，请重试。",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {你的第一宫} 2 {你的第二宫} 3 {你的第三宫} 4 {你的第四宫} 5 {你的第五宫} 6 {你的第六宫} 7 {你的第七宫} 8 {你的第八宫} 9 {你的第九宫} 10 {你的第十宫} 11 {你的第十一宫} 12 {你的第十二宫} other {你的宫位}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "星座",
+  "houseDetailPlanets": "本宫行星",
+  "houseDetailAskPriestDescription": "询问你星盘中的{house}，获取祭司的指引",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {自我认同 · 外在形象 · 人生方向} 2 {价值观 · 资源 · 安全感} 3 {沟通 · 学习 · 联系} 4 {根源 · 家庭 · 归属感} 5 {创造力 · 恋爱 · 快乐} 6 {日常习惯 · 工作 · 身心健康} 7 {伴侣关系 · 合作 · 承诺} 8 {转化 · 亲密关系 · 共享资源} 9 {信念 · 探索 · 高等学习} 10 {方向 · 事业 · 责任} 11 {友谊 · 社群 · 理想} 12 {内心世界 · 独处 · 放下} other {你的本命星盘}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "我的本命星盘中，位于{sign}的{house}，{occupancy, select, populated {有{planets}落入} empty {没有行星落入} other {行星数据暂不可用}}，突出了哪些主题？",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "本宫没有行星。",
+  "houseDetailPlanetsUnavailable": "暂无本宫行星数据。",
+  "houseDetailUnknownHouse": "宫位详情",
+  "houseDetailDirect": "顺行",
+  "houseDetailRetrograde": "逆行",
+  "houseDetailSubtitle": "{house, select, 1 {自我认同与面对世界的方式} 2 {价值观与你积累的资源} 3 {沟通与日常联系} 4 {根源与内心的家} 5 {创造力与你的快乐来源} 6 {日常节奏与自我照顾} 7 {伴侣关系与有意义的联结} 8 {转化与表象之下的事物} 9 {信念与拓展视野} 10 {方向与你在世界中的位置} 11 {社群与对未来的期望} 12 {内心世界与放下} other {进一步了解你的本命星盘}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {第一宫关注自我认同、存在感和开始新事物的方式。你可以留意自己如何表达自我、面对新的经历。} 2 {第二宫关注个人资源、价值观和安全感。你可以思考自己积累和保留什么，以及什么对你有价值。} 3 {第三宫与学习、沟通和身边的联系有关。它关注你在日常生活中如何交流想法、表达自己的声音。} 4 {第四宫关注家庭、根源和情感基础。你可以思考归属感，以及让你感到被支持的私人空间。} 5 {第五宫关注创造力、情感和乐趣。它帮助你观察自己如何表达、玩乐，以及与有意义的事物建立联系。} 6 {第六宫关注日常习惯、工作和照顾。你可以留意小习惯如何支持身心健康和日常责任。} 7 {第七宫关注亲密的伴侣关系与合作。它关注你如何与他人相处、达成共识，以及平衡不同需求。} 8 {第八宫关注深层改变、共享资源和隐藏的事物。你可以思考信任、亲密关系，以及自己如何在转变中成长。} 9 {第九宫关注信念、高等学习和更广阔的视野。你可以思考经历如何塑造自己的观念和对意义的理解。} 10 {第十宫关注方向、责任和公共生活。它帮助你观察自己的贡献，以及希望长期发展的道路。} 11 {第十一宫关注友谊、社群和共同理想。你可以思考哪些人和期望让自己与更广阔的世界相连。} 12 {第十二宫关注独处、内心世界和放下。你可以静下来思考休息、未了的情绪，以及意识深处的模式。} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {这个星座强调主动、勇气和直接表达。在这个宫位中，你可以思考自己如何开始行动、投入重要的事。} taurus {这个星座强调稳定、耐心和切实的价值。在这个宫位中，你可以思考什么让自己感到踏实。} gemini {这个星座强调好奇、交流和适应力。在这个宫位中，你可以思考自己探索的想法和对话。} cancer {这个星座强调照顾、归属感和情感记忆。在这个宫位中，你可以思考自己如何建立安全感与联系。} leo {这个星座强调创造力、温暖和自我表达。在这个宫位中，你可以思考自己如何自信、真诚地分享。} virgo {这个星座强调分辨力、实际的照顾和改进。在这个宫位中，你可以思考哪些细节和习惯能支持自己。} libra {这个星座强调平衡、合作和公平。在这个宫位中，你可以思考如何容纳不同观点。} scorpio {这个星座强调深度、信任和转化。在这个宫位中，你可以思考自己准备更坦诚地理解什么。} sagittarius {这个星座强调探索、信念和更广阔的视角。在这个宫位中，你可以思考什么能帮助自己突破熟悉的界限。} capricorn {这个星座强调责任、结构和耐心成长。在这个宫位中，你可以思考如何在照顾自身需求的同时，建立稳固的基础。} aquarius {这个星座强调独立、社群和新视角。在这个宫位中，你可以思考自己的独特性如何与更大的群体相连。} pisces {这个星座强调想象力、敏感和同理心。在这个宫位中，你可以思考如何聆听细微的感受，同时保持健康的界限。} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {生命力 • 自我认同 • 目标} moon {情绪 • 本能 • 滋养} mercury {思维 • 沟通 • 学习} venus {和谐 • 爱 • 价值观} mars {动力 • 勇气 • 行动} jupiter {成长 • 智慧 • 丰盛} saturn {自律 • 结构 • 责任} rahu {欲望 • 抱负 • 新方向} ketu {放下 • 洞察 • 过往教训} uranus {改变 • 原创性 • 觉醒} neptune {想象力 • 直觉 • 梦想} pluto {转化 • 力量 • 重生} other {你的本命星盘}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "关于{planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "你的行星位置",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "星座",
+  "planetDetailDegree": "度数",
+  "planetDetailHouse": "宫位",
+  "planetDetailNakshatra": "月宿",
+  "planetDetailPada": "宿足",
+  "planetDetailLunarMansion": "月宿",
+  "planetDetailQuarter": "区段",
+  "planetDetailStatus": "状态",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "位于{sign}、{house}、{mansion}、{quarter}的{planet}，对我的本命星盘有什么影响？",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "了解{planet}的位置如何影响你的星盘，获取祭司的指引",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "概览",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "首页",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "提问",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "日历",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "日历",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "吠陀指引收件箱",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "专属日历",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "日记",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "大吉时段",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "吉利时段",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "平常时段",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "谨慎时段",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "较不适宜的时段",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "向祭司提问",
+  "calendarAskPriestCaption": "询问你的专属日历，获取祭司的指引",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "有利",
+  "calendarStatusNeutral": "平常",
+  "calendarStatusCaution": "谨慎",
+  "calendarMonthLoadFailed": "无法加载本月的每日指引，请重试。",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "签约",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "动工",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "商务",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "房产",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "婚礼",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "开业",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "远行",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "诉讼",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "就医",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "学习",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "财务",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "其他",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "无法加载当天的时段，请重试。",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "请开启定位，以便计算你所在地的适宜时段。",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "当天暂无可显示的时段。",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "写日记",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "周期",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "人生周期",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "探索你的人生星盘",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "更新出生时间，让解读更准确！",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "更新出生时间，查看人生地图与人生主题",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "合盘",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "双人星盘",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {正在探索星盘中与精力和身心健康有关的主题} career {正在探索你的优势与职业方向} finance {正在探索你与金钱和资源的关系} love {正在探索星盘中的情感与关系主题} spiritual {正在探索意义与内在成长的主题} other {正在探索本命星盘的整体情况}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {正在结合星盘模式，了解你的日常平衡} career {正在结合星盘模式，了解工作中的成长机会} finance {正在结合星盘模式，了解你的财务重点} love {正在结合星盘模式，了解你建立关系的方式} spiritual {正在结合星盘模式，了解你的自我探索之路} other {正在整合星盘中的主要主题}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {正在整理照顾身心健康的不同视角} career {正在整理职业发展方面的不同视角} finance {正在整理资源管理方面的不同视角} love {正在整理联结与理解方面的不同视角} spiritual {正在整理内在探索方面的不同视角} other {正在为你的个人解读整理不同视角}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "人生主题",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "我的",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "向祭司提问",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "今日剩余 {remaining} 次，共 {limit} 次",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} 字符",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "隐藏加载提示",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "周订阅",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "月订阅",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "年订阅",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "免费试用 3 天",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "欢迎",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "一个简单的应用，满足你的所需。",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "开始使用",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "已有账号？",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "登录",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "跳过",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "下一步",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "开始使用",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "认识祭司",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "祭司用亲切易懂的语言分享古老智慧。即使不了解占星或吠陀，你也能读懂这些解读。",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "探索你的命运",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "了解天体运行，为生活、事业和感情做好规划",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "神圣来信",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "根据你的问题和喜欢的语气，提供专属回答。",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "找到真实的出生时间",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "“为什么占星对我似乎不准？”\n也许是出生时间不准确，一起来找出答案！",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "了解你们的缘分",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "探索你与特别之人之间的吸引力、情感模式和长期发展潜力。",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "跟随星象，把握时机",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "借助吠陀指引，更有信心地在合适的时刻行动，把握最佳机会。",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "占星校准",
+  "onboardingStepOneOfEight": "第 {step} 步，共 {total} 步",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "介绍一下你自己",
+  "onboardingYourName": "你的姓名 *",
+  "onboardingNamePlaceholder": "输入姓名",
+  "onboardingGender": "性别 *",
+  "onboardingGenderFemale": "女",
+  "onboardingGenderMale": "男",
+  "onboardingGenderOther": "其他",
+  "onboardingGenderPreferNotToSay": "不愿透露",
+  "onboardingContinue": "继续",
+  "onboardingCreateBirthChart": "创建你的本命星盘",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "无法完成个人资料，请检查网络连接后重试。",
+  "onboardingConsentTitle": "开始之前",
+  "onboardingConsentCardTitle": "吠陀智慧与指引",
+  "onboardingConsentDescription": "Astara 基于恒星黄道占星体系提供占星计算和解读。\n\n这些内容仅供自我反思和个人探索。占星不能替代医疗、法律或财务建议。",
+  "onboardingConsentAcknowledgement": "我了解这些计算的用途，并同意个性化心灵指引的相关条款。",
+  "onboardingConsentReadOur": "阅读我们的",
+  "onboardingTermsOfService": "服务条款",
+  "onboardingConsentAnd": "和",
+  "onboardingPrivacyPolicy": "隐私政策",
+  "ahaMomentEyebrow": "你的免费星盘解读",
+  "ahaMomentTitle": "初次了解自己",
+  "ahaMomentQuestionPrefix": "问：",
+  "ahaMomentEmpty": "你的首次解读暂未就绪。你可以继续探索 Astara。",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "占星解读",
+  "ahaMomentContent": "在你出生的那一刻，天体的排列在关系与奉献的宫位中开启了一段重要的心灵旅程。\n\n祭司的智慧如是说：“你所追寻的，也正以光速奔向你。”",
+  "onboardingBirthDateTitle": "你的出生日期是？",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "生日之书",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "你出生在哪里？",
+  "onboardingAddressCityLabel": "出生城市",
+  "onboardingAddressSearchHint": "搜索城市",
+  "onboardingAddressSelect": "选择",
+  "onboardingAddressSearchLoading": "搜索中……",
+  "onboardingAddressSearchEmpty": "未找到城市",
+  "onboardingAddressSearchError": "无法加载城市",
+  "onboardingBirthTimeTitle": "你知道准确的出生时间吗？",
+  "onboardingBirthTimeKnownTitle": "是的，我知道出生时间",
+  "onboardingBirthTimeKnownDescription": "准确的出生时间有助于计算上升星座、月宿，并解锁完整的互动人生地图。",
+  "onboardingBirthTimeUnknownTitle": "不，我不知道出生时间",
+  "onboardingBirthTimeUnknownDescription": "你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。",
+  "onboardingBirthTimePickerTitle": "你几点出生？",
+  "onboardingBirthTimePickerEyebrow": "第 1/2 步：初步了解",
+  "onboardingBirthTimePickerDescription": "出生时间会影响上升星座（Lagna）及其他星盘计算。资料越准确，解读就越精准。",
+  "onboardingBirthTimePickerUnknownTitle": "我不知道出生时间",
+  "onboardingBirthTimePickerUnknownDescription": "你可以先继续，之后通过生时校正来调整出生时间。",
+  "onboardingInterestsTitle": "你最关注什么？",
+  "onboardingInterestsDescription": "选择你想重点了解的人生领域。这些选择将用于你的首次免费解读。",
+  "onboardingInterestsPrompt": "这将成为首页的主要关注主题。",
+  "onboardingInterestHealth": "健康",
+  "onboardingInterestCareer": "事业",
+  "onboardingInterestFinance": "财务",
+  "onboardingInterestSpirituality": "心灵成长",
+  "onboardingInterestLovePartnership": "爱情／伴侣关系",
+  "onboardingInterestFamily": "家庭",
+  "onboardingInterestFengShuiLifestyle": "风水／生活方式",
+  "onboardingReadingVoiceTitle": "选择解读风格",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "数字灵魂伴侣",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "直觉敏锐、温暖且富有同理心",
+  "onboardingReadingVoiceWarmFriendTitle": "暖心朋友",
+  "onboardingReadingVoiceWarmFriendDescription": "亲切交流，给予支持",
+  "onboardingReadingVoicePracticalCoachTitle": "务实教练",
+  "onboardingReadingVoicePracticalCoachDescription": "注重行动，直接明了",
+  "onboardingReadingVoiceClassicJyotishiTitle": "传统吠陀占星师",
+  "onboardingReadingVoiceClassicJyotishiDescription": "以传统吠陀占星解读为基础",
+  "onboardingReadingVoicePoeticStorytellerTitle": "诗意叙述者",
+  "onboardingReadingVoicePoeticStorytellerDescription": "叙事生动，富有象征意味",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "新手友好",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "解释清晰简单",
+  "onboardingReadingLengthTitle": "你希望解读有多详细？",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "简短",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "快速概览",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "适中",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "更深入的背景说明",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "深度解读",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "更深入、更细致的解读",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "时",
+  "onboardingTimePickerMinute": "分",
+  "onboardingTimePickerPeriod": "时段",
+  "onboardingTimePickerAm": "上午",
+  "onboardingTimePickerPm": "下午",
+  "onboardingMonthJanuary": "一月",
+  "onboardingMonthFebruary": "二月",
+  "onboardingMonthMarch": "三月",
+  "onboardingMonthApril": "四月",
+  "onboardingMonthMay": "五月",
+  "onboardingMonthJune": "六月",
+  "onboardingMonthJuly": "七月",
+  "onboardingMonthAugust": "八月",
+  "onboardingMonthSeptember": "九月",
+  "onboardingMonthOctober": "十月",
+  "onboardingMonthNovember": "十一月",
+  "onboardingMonthDecember": "十二月",
+  "onboardingDatePickerDay": "日",
+  "onboardingDatePickerMonth": "月",
+  "onboardingDatePickerYear": "年",
+  "loginTitle": "登录",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "选择一种方式继续。",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "使用 Google 继续",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "使用 Facebook 继续",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "使用 Apple 继续",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "我同意服务条款和隐私政策",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "请同意条款后继续",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "登录失败，请重试。",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "深入探索你的星象之旅",
+  "deepenYourCosmicJourneyDescription": "解锁深入的玄学计算与每日运势。",
+  "proAskPriestDaily": "每天向祭司提问 3 次",
+  "proExplorePersonalProfiles": "探索 5 份个人档案",
+  "proDiscoverSynastry": "通过合盘了解关系互动",
+  "proFreeBirthChartRectification": "通过免费生时校正完善本命星盘",
+  "lifetimeAskPriestDaily": "每天向祭司提问 10 次",
+  "lifetimeExploreProfiles": "探索最多 8 份档案",
+  "lifetimePayOnceForever": "一次付费，永久探索。",
+  "lifetimeDiscoverSynastry": "通过合盘探索更深的联结",
+  "lifetimeFreeBirthChartRectification": "通过免费生时校正完善本命星盘",
+  "planTypeMonthly": "月订阅",
+  "planTypeAnnual": "年订阅",
+  "billedMonthly": "按月计费",
+  "billedAnnual": "按年计费",
+  "proAstrologer": "专业占星师",
+  "startWithProTrial": "开启 Pro（试用 {days} 天）",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "无需承诺，可随时在设置中取消试用。",
+  "continueWithFree": "继续使用免费版",
+  "paywallTitle": "深入探索你的星象之旅",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "无限使用",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "不限次数使用全部功能。",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "无广告",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "享受不受打扰的体验。",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "优先支持",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "需要时更快获得帮助。",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "抢先体验",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "提前试用新功能。",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "订阅",
+  "paywallAnnualSavings": "节省 {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "恢复购买",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "一切就绪！",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "购买失败，请重试。",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "没有可恢复的购买记录。",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "无网络连接。",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "请求超时，请重试。",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "服务器出现问题。",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "请重新登录。",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "你没有执行此操作的权限。",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "未找到你要查找的内容。",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "请检查标出的字段。",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "请求过多，请稍后重试。",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "出现了问题。",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "开启你的奉献之旅",
+  "apiErrorConflict": "此操作与当前状态冲突，请刷新后重试。",
+  "apiErrorLocked": "此操作已暂时锁定，请稍后重试。",
+  "apiErrorAuthSessionRevoked": "登录会话已结束，请重新登录。",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "此账号正在删除中，请稍后重试。",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "此登录方式已关联其他账号。",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "登录会话已失效，请重试。",
+  "apiErrorAuthIdentityConflict": "此登录方式已关联其他账号。",
+  "apiErrorAuthAccessRestricted": "你的账号目前无法使用此功能。",
+  "apiErrorAuthJournalLocked": "错误尝试次数过多，日记已暂时锁定，请稍后重试。",
+  "apiErrorAuthInvalidSocialCredential": "无法验证你的社交账号登录，请重新登录。",
+  "apiErrorAuthSessionExpired": "登录会话已过期，请重新登录。",
+  "apiErrorAuthSessionUnavailable": "登录会话已不可用，请重新登录。",
+  "apiErrorAuthProviderAlreadyLinked": "此社交账号已关联其他账号。",
+  "apiErrorAuthLastSignInMethod": "无法移除唯一的登录方式，请先添加另一种登录方式。",
+  "apiErrorNoPurchases": "没有可恢复的购买记录。",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "不支持此付款方式。",
+  "apiErrorPaymentInvalidReceipt": "无法验证此次购买，请重试。",
+  "apiErrorPaymentExpiredReceipt": "此次购买已失效。",
+  "apiErrorPaymentProductMismatch": "购买的产品与所选方案不符。",
+  "apiErrorPaymentPlanNotFound": "未找到此次购买对应的订阅方案。",
+  "apiErrorPaymentVerificationLimit": "购买验证次数过多，请稍后重试。",
+  "apiErrorPaymentGatewayUnavailable": "支付服务暂不可用，请稍后重试。",
+  "apiErrorPaymentInvalid": "无法验证付款信息。",
+  "apiErrorPaymentPending": "购买仍在处理中，请稍后重试。",
+  "apiErrorPaymentEntitlementFailed": "无法激活此次购买，请重试。",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "此订阅已关联其他账号。",
+  "apiErrorAffirmationLimit": "今日肯定语重新生成次数已用完。",
+  "apiErrorPremiumRequired": "此功能需要 Premium 订阅。",
+  "apiErrorQuotaExceeded": "已达到当前使用上限，请稍后重试。",
+  "apiErrorStoryQuotaExceeded": "已达到故事数量上限。",
+  "apiErrorResourceNotFound": "未找到此内容，或内容已不可用。",
+  "apiErrorInvalidResourceState": "此内容的当前状态不支持该操作。",
+  "apiErrorTooManyGoals": "最多可选择 3 个目标。",
+  "apiErrorGoalTooLong": "目标内容过长，请缩短。",
+  "apiErrorContentTooShort": "请输入至少 50 个字符。",
+  "apiErrorStorage": "无法上传或访问此文件，请重试。",
+  "apiErrorAiUnavailable": "解读服务暂不可用，请稍后重试。",
+  "apiErrorJobDispatch": "无法发起此请求，请重试。",
+  "journalPinSetupTitle": "创建新 PIN 码",
+  "journalPinSetupDescription": "设置 6 位 PIN 码，保护你的日记隐私。",
+  "journalPinConfirmTitle": "确认 PIN 码",
+  "journalPinConfirmDescription": "再次输入 PIN 码，确认无误。",
+  "journalPinRequiredHint": "每次打开日记都需要输入 PIN 码。",
+  "journalPinMismatchError": "两次输入的 PIN 码不一致，请重试。",
+  "journalPinSetupFailedError": "无法设置 PIN 码，请重试。",
+  "journalPinDeleteSemantics": "删除一位数字",
+  "journalEnterPinTitle": "输入 PIN 码",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "输入 PIN 码，解锁日记",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "日记安全",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "你的日记已受保护",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "PIN 码已创建，你的私人记录现已受到保护。",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "查看日记",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "访问已暂停",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "日记已锁定",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "错误尝试次数过多，请等待：",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "为保障安全，日记访问已暂时锁定。",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "返回首页",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "忘记 PIN 码？",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "重置日记 PIN 码",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "重置 PIN 码",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "请重新登录以创建新 PIN 码。当前 PIN 码将被替换。",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "为保护隐私，旧 PIN 码一经替换便无法恢复。",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "PIN 码错误，请重试。",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "此登录属于其他账号。请使用你要解锁日记的账号登录。",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, =1{还可尝试 1 次} other{还可尝试 {count} 次}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "允许祭司阅读你的日记",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "根据你的记录提供个性化解读。",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "允许祭司阅读你的日记吗？",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "是否允许祭司阅读日记，为你提供个性化解读？你可以随时关闭。",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "允许",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "暂不",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "更改日记 PIN 码",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "输入当前 PIN 码",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "选择新 PIN 码前，请先确认身份。",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "日记 PIN 码已更新",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "你的日记现已由新 PIN 码保护。",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "完成",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "两次输入的 PIN 码不一致，请重新输入新 PIN 码。",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "当前 PIN 码错误。",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "日记 PIN 码已更改。",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "忘记 PIN 码？",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "此次登录确认耗时过长，请重新登录以重置 PIN 码。",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "你的日记，等你落笔。",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "记下想法、情绪、梦境或感悟。每篇记录都是你个人旅程的一部分。",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "写下第一篇日记",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "当天没有日记。",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "请输入 PIN 码以使用此功能。",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "输入 PIN 码",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "无法加载你的日记。",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "重试",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "日",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "一",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "二",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "三",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "四",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "五",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "六",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "当天没有日记。",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "写日记",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "编辑日记",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "保存",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "标题",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "写下此刻的想法……",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "查看日记",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "编辑日记",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "删除这篇日记？",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "这篇日记将被永久删除，此操作无法撤销。",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "取消",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "删除",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "日记已保存",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "想再回顾时，随时都可以回来阅读。",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "查看日记",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "返回列表",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "放弃这篇日记？",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "放弃后，未保存的修改将丢失。",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "继续写",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "放弃日记",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "日记已成功保存。",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "日记正文不能为空。",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "日记标题不能为空。",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "删除日记",
+  "conversationAskTitle": "向祭司提问",
+  "conversationAskDescription": "说说你的疑问。祭司会参考你的星盘，提供见解与指引。",
+  "conversationAskPlaceholder": "输入你的问题……",
+  "conversationAskQuotaExhausted": "今日提问次数已用完，请明天再来。",
+  "conversationAskQuotaFreeExhausted": "你今天向祭司提问的次数已用完",
+  "conversationAskQuotaUpgrade": "升级 Astara Pro，与祭司交流，获取专属指引。",
+  "conversationAskQuota": "今日剩余 {remaining}/{total} 次提问",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "不知道问什么？",
+  "conversationAskSendSemantics": "发送问题",
+  "conversationAskHistoryUnreadSemantics": "历史记录，有未读回信",
+  "conversationHistoryTitle": "历史记录",
+  "conversationQuestionsTitle": "问题",
+  "askLetterListTitle": "你的来信",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "吠陀指引收件箱",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "今天",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "昨天",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "你的来信将显示在这里。",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "向祭司提问",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "你的信箱暂时很安静。",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "发送第一个问题，获取祭司的回答。",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "开始提问",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "综合",
+  "conversationSuggestionTopicSelf": "自我",
+  "conversationSuggestionTopicLove": "爱情",
+  "conversationSuggestionTopicSocial": "社交",
+  "conversationSuggestionTopicWork": "工作",
+  "conversationSuggestionGeneralUnexpectedTurns": "这周可能有哪些意外变化，我该如何准备？",
+  "conversationSuggestionGeneralImportantDay": "今天有件重要的事要处理，有哪些有利于我的能量？",
+  "conversationSuggestionGeneralPlanWeek": "我该如何安排这一周，充分利用状态最好的日子？",
+  "conversationSuggestionGeneralTomorrowFocus": "为了让明天更顺利，我最该专注哪一件事？",
+  "conversationSuggestionGeneralWeeklyTheme": "这一周的主要主题是什么，我该把注意力放在哪里？",
+  "conversationSuggestionGeneralTurningPoints": "今年接下来的时间里，我的转折点在哪里？",
+  "conversationSuggestionGeneralMajorChoice": "我正在考虑一个重要的人生选择。什么时候我能最清醒地做决定？",
+  "conversationSuggestionGeneralGetaway": "我很想出去走走。今年哪个时段最适合旅行？",
+  "conversationSuggestionGeneralNewCity": "我想换个城市重新开始，现在时机合适吗？",
+  "conversationSuggestionGeneralOwnHome": "在拥有自己的家、安定下来之前，我该考虑什么？",
+  "conversationSuggestionGeneralBigPurchase": "我看中了一件大额商品，现在该买还是先等等？",
+  "conversationSuggestionGeneralRefreshLook": "我想换个形象，现在适合做改变吗？",
+  "conversationSuggestionGeneralGrowthChapter": "人生的哪个阶段最有成长和收获？",
+  "conversationSuggestionGeneralRepeatingPattern": "我总遇到相同的情况，有什么模式是我需要打破的？",
+  "conversationSuggestionGeneralRoughPatch": "我最近过得不太顺，什么能帮我走出低谷？",
+  "conversationSuggestionGeneralAnchor": "生活中有太多变化，什么能让我稳住自己？",
+  "conversationSuggestionGeneralGoodSeason": "最近一切顺利，我该如何维持这段好时光？",
+  "conversationSuggestionGeneralDream": "昨晚的梦让我一直在意，它可能有什么含义？",
+  "conversationSuggestionGeneralRituals": "这周有哪些小仪式或幸运象征能让我更有精神？",
+  "conversationSuggestionGeneralYearLesson": "今年我需要学会什么？",
+  "conversationSuggestionSelfTrueSelf": "抛开每天扮演的角色，真正的我是什么样的？",
+  "conversationSuggestionSelfNaturalGifts": "我有哪些天赋还没充分发挥，又有哪些习惯阻碍了我？",
+  "conversationSuggestionSelfSelfTrust": "什么能帮助我更相信自己，坚定地做自己？",
+  "conversationSuggestionSelfSelfAcceptance": "我有些不喜欢自己的地方，该如何与它们和解？",
+  "conversationSuggestionSelfNextGrowth": "我接下来最适合在哪个人生领域成长？",
+  "conversationSuggestionSelfJoy": "什么真正让我快乐，我该如何为它留出更多空间？",
+  "conversationSuggestionSelfOverthinking": "我做选择时总想太多，怎样才能更轻松地决定？",
+  "conversationSuggestionSelfIntuition": "我该如何分辨直觉和恐惧？",
+  "conversationSuggestionSelfQuietPractice": "哪种安静的练习最能让我平静下来？",
+  "conversationSuggestionSelfCenteredTime": "一天中什么时候，我最容易感到内心安定？",
+  "conversationSuggestionSelfSteadyMood": "我的情绪时高时低，什么能让我每天更稳定？",
+  "conversationSuggestionSelfMotivation": "最近做事没什么动力，怎样才能重新找回干劲？",
+  "conversationSuggestionSelfLighterLoad": "要处理的事情让我压力很大，怎样才能减轻负担？",
+  "conversationSuggestionSelfDirection": "最近我失去了方向感，迈出哪一小步能帮我找回来？",
+  "conversationSuggestionSelfUnwind": "紧张的一天过后，什么是最适合我的健康放松方式？",
+  "conversationSuggestionSelfDailyRoutine": "怎样的日常安排能让我状态最好？",
+  "conversationSuggestionSelfMoneyRelationship": "从更深层看，我与金钱的关系是什么？",
+  "conversationSuggestionSelfEmotionalNeeds": "我的本命星盘如何描述我的情感需求？",
+  "conversationSuggestionSelfSelfKindness": "犯错时，我该如何更善待自己？",
+  "conversationSuggestionSelfSelfCare": "哪些自我照顾的习惯最适合我的星盘？",
+  "conversationSuggestionLoveDeepLove": "人生的哪个阶段最容易遇到深刻的爱情？",
+  "conversationSuggestionLoveComingLove": "未来几个月，爱情会来到我身边吗？",
+  "conversationSuggestionLoveYearAhead": "未来一年，我的感情生活会怎样？",
+  "conversationSuggestionLoveRightPerson": "什么可能阻碍我遇见合适的人？",
+  "conversationSuggestionLoveUnnoticedFeelings": "身边是否有人对我有好感，只是我还没察觉？",
+  "conversationSuggestionLoveNewConnection": "我刚认识一个让我心动的人，值得进一步了解吗？",
+  "conversationSuggestionLoveFuturePartner": "未来的伴侣是否已经在我的社交圈里？",
+  "conversationSuggestionLoveOpenUp": "我一直没向喜欢的人表达感情，该如何开口？",
+  "conversationSuggestionLoveDate": "什么样的约会能帮我建立真正的联结？",
+  "conversationSuggestionLovePartnerQualities": "选择人生伴侣时，我该关注哪些品质？",
+  "conversationSuggestionLoveCompatibility": "我和伴侣在哪些方面合拍，在哪些方面容易冲突？",
+  "conversationSuggestionLoveGrowCloser": "我们怎样才能更亲近，一起建立更深的关系？",
+  "conversationSuggestionLoveHarmfulHabits": "哪些习惯可能在不知不觉中伤害我的感情？",
+  "conversationSuggestionLoveSharedFuture": "我和伴侣想要的是同一种未来吗？",
+  "conversationSuggestionLoveReconnect": "最近我们之间有些不同，我该如何重新拉近距离？",
+  "conversationSuggestionLovePushPull": "我们时而亲近、时而疏远，背后是什么原因？",
+  "conversationSuggestionLoveSharedHome": "我们准备好一起生活了吗？",
+  "conversationSuggestionLoveMarriage": "婚姻可能在什么时候进入我的人生？",
+  "conversationSuggestionLovePastRelationship": "上一段感情能让我了解自己在爱情中需要什么？",
+  "conversationSuggestionLoveBreakupHealing": "分手的伤痛还在，什么能帮我慢慢恢复？",
+  "conversationSuggestionSocialSupportiveRelationships": "哪些关系给我支持，哪些关系让我疲惫？",
+  "conversationSuggestionSocialExpectations": "我常对别人失望，是不是我的期待不太现实？",
+  "conversationSuggestionSocialFirstImpression": "别人初次见我时，会怎样看我？",
+  "conversationSuggestionSocialGathering": "我受邀参加一个聚会，值得去吗？",
+  "conversationSuggestionSocialFriendMoney": "我该如何处理与朋友的金钱往来，又不伤感情？",
+  "conversationSuggestionSocialAskSupport": "我需要支持，却很难开口，该如何求助？",
+  "conversationSuggestionSocialFamilyExpectations": "家人对我的安排不适合我，我该如何向他们表达自己的选择？",
+  "conversationSuggestionSocialNewFriends": "怎样才能更轻松地交到新朋友？",
+  "conversationSuggestionSocialCompatibleFriends": "什么样的人最适合与我成为朋友？",
+  "conversationSuggestionSocialBetterFriend": "我该如何成为更好的朋友，善待我在乎的人？",
+  "conversationSuggestionSocialMakeAmends": "我和一位好友闹翻了，该如何修复关系？",
+  "conversationSuggestionSocialFamilyRelationship": "我该如何改善与家人的关系？",
+  "conversationSuggestionSocialRelatives": "我该如何应对与亲戚或伴侣家人的紧张关系？",
+  "conversationSuggestionSocialBoundaries": "怎样设立界限，才不会伤害我爱的人？",
+  "conversationSuggestionSocialLoneliness": "为什么有时身边有很多人，我还是感到孤独？",
+  "conversationSuggestionSocialExpression": "我该如何向别人更清楚地表达想法和感受？",
+  "conversationSuggestionSocialGentleRejection": "有人一直向我示好，但我没有同样的感觉，该如何温和拒绝？",
+  "conversationSuggestionSocialCommunity": "现在适合加入新的社群、俱乐部或团体吗？",
+  "conversationSuggestionSocialReunion": "什么时候适合安排家庭聚会或与老友重聚？",
+  "conversationSuggestionSocialGiveBack": "我该如何回馈身边的人和社区？",
+  "conversationSuggestionWorkCareerGrowth": "今年我能做些什么来推动职业发展？",
+  "conversationSuggestionWorkRaise": "现在适合提出加薪吗？",
+  "conversationSuggestionWorkMeaningfulWork": "现在的工作已让我提不起兴趣，什么工作会更有意义？",
+  "conversationSuggestionWorkStayOrLeave": "我在留下和离职之间犹豫，该权衡什么？",
+  "conversationSuggestionWorkJobSearch": "怎样才能让下一次求职更顺利？",
+  "conversationSuggestionWorkBossRelationship": "我该如何与上司建立更好的工作关系？",
+  "conversationSuggestionWorkBiggerRole": "我获得了更重要的职位机会，却担心团队的反应，该如何应对？",
+  "conversationSuggestionWorkLeadership": "我天生是什么样的领导者，怎样才能激发团队的潜力？",
+  "conversationSuggestionWorkHeardIdeas": "怎样才能让我的想法在工作中被听见？",
+  "conversationSuggestionWorkCareerDirection": "今年我的职业发展整体会走向哪里？",
+  "conversationSuggestionWorkNaturalTalents": "什么工作适合我的天赋？",
+  "conversationSuggestionWorkOwnBoss": "我适合自己创业吗？",
+  "conversationSuggestionWorkBusinessLaunch": "我有一个创业想法，现在适合开始吗？",
+  "conversationSuggestionWorkBusinessPartner": "与熟人合伙做生意之前，我该想清楚什么？",
+  "conversationSuggestionWorkBusinessRecovery": "我的生意正处于低谷，什么能帮助它恢复？",
+  "conversationSuggestionWorkBackToSchool": "重新学习能为我的职业带来想要的提升吗？",
+  "conversationSuggestionWorkStudyStyle": "我该如何找到适合自己思维方式的学习方法？",
+  "conversationSuggestionWorkExam": "重要考试快到了，怎样才能保持冷静、发挥水平？",
+  "conversationSuggestionWorkFinancialSecurity": "采取哪些行动，能让我在金钱上更有安全感？",
+  "conversationSuggestionWorkGrowSavings": "我存下了一些钱，该如何看待让它增值这件事？",
+  "conversationComposeDescription": "说说你的想法。祭司会参考你的星盘，提供背景说明与指引。",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "输入你的问题……",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "向祭司提问",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "移除引用",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "引用：{quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "无法加载对话。",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "请检查网络连接后重试。",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "重试",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "无法获取你当前的位置，请开启定位权限后重试。",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "你",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "祭司",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "祭司正在阅读",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "正在查看星盘，整理背景与指引",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "正在仔细阅读你分享的内容",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "正在了解你关心的事",
+  "conversationWaitingConnectingInformation": "正在整合你提供的信息",
+  "conversationWaitingConsideringPerspectives": "正在从不同角度思考你的问题",
+  "conversationWaitingGatheringHighlights": "正在整理重点",
+  "conversationWaitingPreparingAnswer": "正在为你准备回答",
+  "conversationWaitingReadingChart": "正在阅读你的本命星盘",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "正在结合星盘理解你的问题",
+  "conversationWaitingConnectingChartElements": "正在联系本命星盘中的各个要素",
+  "conversationWaitingFindingChartConnections": "正在寻找星盘中的相关联系",
+  "conversationWaitingExploringChartThemes": "正在探索本命星盘中的突出主题",
+  "conversationWaitingChartAndInterest": "正在结合星盘了解你关心的事",
+  "conversationWaitingChartPerspectives": "正在从本命星盘寻找更多视角",
+  "conversationWaitingChartConsiderations": "正在探索星盘中值得你考虑的内容",
+  "conversationWaitingDistillingUseful": "正在提炼可能对你有帮助的信息",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "正在结合你的情况整理不同视角",
+  "conversationWaitingClearExplanation": "正在寻找清晰易懂的表达方式",
+  "conversationWaitingSummarizingGuidance": "正在为你汇总观点与建议",
+  "conversationWaitingConsideringSuggestions": "正在考虑适合你所述情况的建议",
+  "conversationWaitingOrganizingAnswer": "正在整理回答的重点",
+  "conversationDetailIncomplete": "回答未完成",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "无法生成回答。",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "重新提问",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "正在尝试重新连接……",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "当前显示的是已保存的消息。请重新连接网络，加载最新回答。",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "正在加载较早的消息",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "重试",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "跳至最新消息",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "无法加载此对话。",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "请检查网络连接后重试。",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "重试",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}，{time}：{content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}：{content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "占星体系",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "通知",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "检查中……",
+  "settingsNotificationsStatusEnabled": "已开启",
+  "settingsNotificationsStatusProvisional": "临时授权",
+  "settingsNotificationsStatusNotDetermined": "未设置",
+  "settingsNotificationsStatusDisabled": "已关闭",
+  "settingsNotificationsStatusUnavailable": "不可用",
+  "westernDescription": "以现代西方视角解读恒星黄道占星，关注个人性格、深层情感、人际关系与行星互动",
+  "westernSystemName": "恒星黄道占星",
+  "vedicDescription": "吠陀占星（Jyotish）着重于月宿、行星运期、人生周期和重要主题出现的时机",
+  "settingsReadingVoiceTitle": "解读风格",
+  "settingsReadingVoicePoeticStoryteller": "诗意叙述者",
+  "onboardingReadingVoiceArchetypeDescription": "选择引导星象解读的角色风格",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "解读深度",
+  "settingsReadingDepthBalanced": "适中",
+  "onboardingLifeMapDetailLevelDescription": "选择人生地图解读的详细程度",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "日记安全 PIN 码",
+  "settingsJournalSecurityPinCreate": "创建 PIN 码",
+  "settingsJournalSecurityPinChange": "更改 PIN 码",
+  "settingsSubscriptionWalletSectionTitle": "订阅与钱包",
+  "settingsCurrentSubscriptionTitle": "当前订阅",
+  "settingsCurrentSubscriptionFreeActive": "免费版（使用中）",
+  "settingsCurrentSubscriptionProActive": "PRO（使用中）",
+  "settingsRestorePurchasesTitle": "恢复购买",
+  "settingsLegalsSectionTitle": "法律信息",
+  "settingsTermsAndConditionsTitle": "条款与条件",
+  "settingsPrivacyPolicyTitle": "隐私政策",
+  "settingsLogoutTitle": "退出登录",
+  "settingsDeleteAccountTitle": "删除账号",
+  "settingsLanguageTitle": "语言",
+  "settingsLanguageOptionEnglish": "英语",
+  "settingsLanguageOptionVietnamese": "越南语",
+  "somethingWentWrong": "出现了问题，请重试。",
+  "updateSuccess": "更新成功。",
+  "logoutConfirmTitle": "暂时离开吗？",
+  "logoutConfirmDescription": "你可以随时重新登录。日记、解读和旅程记录都会安全保留。",
+  "logoutConfirmStay": "留下",
+  "deleteAccountConfirmTitle": "删除账号？",
+  "deleteAccountConfirmDescription": "账号将立即停用，并在 30 天后永久删除。在此之前登录并确认恢复账号，即可取消删除。30 天后，你将失去：",
+  "deleteAccountJournalData": "所有自定义日记与笔记",
+  "deleteAccountAskHistory": "全部占星问答历史记录",
+  "deleteAccountSubscriptionData": "订阅数据",
+  "deleteAccountPermanently": "30 天后删除账号",
+  "reactivateAccountTitle": "恢复账号？",
+  "reactivateAccountDescription": "你的账号已安排删除。继续将恢复账号、取消删除请求并停止 30 天倒计时。你的日记和解读仍可使用。",
+  "reactivateAccountConfirm": "恢复账号并登录",
+  "reactivateAccountCancel": "保留删除安排",
+  "commonCancel": "取消",
+  "deleteAccountSuccess": "账号已停用，并计划在 30 天后删除。",
+  "logoutSuccess": "已成功退出登录。",
+  "conversationLocationPermissionTitle": "允许定位以向祭司提问",
+  "conversationLocationPermissionDescription": "你的位置有助于祭司提供符合所在地的指引。你的问题和描述会保留在这里，获得定位权限后才会发送。",
+  "conversationLocationPermissionAction": "允许定位",
+  "conversationLocationSettingsDescription": "Astara 的定位权限已关闭。请在设置中开启后返回继续。你的问题和描述会保留在这里，直到获得权限。",
+  "onboardingLocationTitle": "开始之前",
+  "onboardingLocationDescription": "我们可能偶尔请求你的位置，让解读更准确。我们绝不会向任何第三方分享或出售你的位置。",
+  "onboardingLocationAllow": "允许",
+  "onboardingLocationSkip": "暂时跳过",
+  "locationPermissionSettingsTitle": "开启定位权限",
+  "locationPermissionSettingsDescription": "Astara 的定位已关闭。请在设置中开启，让解读与你的所在地相符。",
+  "locationPermissionSettingsOpenAction": "打开设置",
+  "locationPermissionSettingsDismiss": "暂不",
+  "notificationPermissionSettingsTitle": "开启通知",
+  "notificationPermissionSettingsDescription": "Astara 的通知已关闭。请在设置中开启，以便及时获取更新。",
+  "notificationPermissionSettingsOpenAction": "打开设置",
+  "rectificationScreenTitle": "出生时间校正",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "准确的出生时间有助于提高本命星盘和人生地图的精确度。",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "我们的 AI 会对照你过去的重要人生事件，估算最符合现有信息的出生时间。",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "首次生时校正完全免费。",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "开始",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "第 1/2 步：初步了解",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "你知道自己的出生时间吗？",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "这些信息有助于 AI 确定合适的分析方向。",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "只知道一个时间范围",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "从",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "到",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "时间范围须大于 0，且不超过 4 小时。",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "添加备注",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "隐藏备注",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "例如：妈妈说我大概在午饭前后出生，约上午 11 点到下午 1 点。",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "继续",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "第 2/2 步：收集信息",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "祭司",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "正在分析你的本命星盘",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "输入你的回答……",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "祭司正在阅读你的星盘",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "本月校正次数已用完，请下个月再来调整出生时间。",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "此账号的免费校正次数已用完。升级 Pro，即可再次校正出生时间。",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "初步结果",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "上升星座／Lagna：{ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "应用",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "跳过",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "选定的出生时间",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "你可在 2 天内更改所选时间。之后星盘将锁定，如需调整，须重新进行生时校正。",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 天",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "确认并应用",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "返回",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "人生地图已解锁！你可在 2 天内免费切换其他选项。",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "剩余修改时间",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} 天",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "你仍处于 2 天免费调整期内。如需进一步调整，请在下方选择其他选项：",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "置信度 {score}%",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "应用新选项",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "还是想重新开始？",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "重新校正",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "你的订阅",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "管理方案，查看所含权益",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro 月订阅",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro 年订阅",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "生效中",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "宽限期",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "正在重试扣款",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "已过期",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "下次续订：{date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "到期日期：{date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "／月",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "／年",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "你的 Pro 权限已全面生效。感谢你加入 Astara。",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "包含的 PRO 功能",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "你已成为 Pro 用户，全部高级功能已解锁。",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "不限次数的吠陀占星语音解读",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "深入的本命星盘解读",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "占星师优先支持与指引",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "无广告体验",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "加密的离线日记备份与同步",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "登录以重置",
+  "journalResetSuccessTitle": "PIN 码已重置",
+  "journalResetSuccessDescription": "新 PIN 码已设置好，现在可以用它打开日记。",
+  "journalResetSuccessSettingsDescription": "日记 PIN 码已更新，下次解锁时请使用新 PIN 码。",
+  "journalBackToSettings": "返回设置",
+  "userNotAuthenticated": "用户未验证身份",
+  "commonSendFailedRetry": "发送失败，重试",
+  "commonSending": "发送中",
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 天} other {{count} 天}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 小时} other {{count} 小时}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "恢复访问权限",
+  "recoverCosmicAccessDescription": "已在此 App Store 账号或以前的设备上购买 Pro？点击下方恢复并验证购买记录。",
+  "synastryWindowOneYear": "未来 1 年",
+  "synastryWindowThreeYears": "前后 3 年",
+  "synastryWindowSevenYears": "未来 7 年",
+  "synastryEmptyProfiles": "添加伴侣，探索你们的契合度。",
+  "synastryAddProfile": "添加伴侣",
+  "synastryIntentLabel": "关系意向",
+  "synastryIntentLove": "爱情",
+  "synastryIntentFriendship": "友谊",
+  "synastryIntentPartnership": "合作关系",
+  "synastrySubmit": "探索契合度",
+  "synastryRemaining": "剩余解读次数：{count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "星盘契合度",
+  "synastryScreenSubtitle": "按照印度合婚（Kundli Milan）原则比较两张本命星盘，探索你们的契合模式。",
+  "synastryOwnChartLabel": "你的星盘",
+  "synastryPartnerChartLabel": "对方的星盘",
+  "synastryAddChartAction": "添加",
+  "synastryFeatureCompatibilityPoints": "契合度评分",
+  "synastryFeaturePlanetaryConjunctions": "行星合相",
+  "synastryFeatureKarmicBonding": "心灵与业力联结指标",
+  "synastryFeatureSealedRemedies": "祭司密封的占星调和建议",
+  "synastryHistoryTitle": "已查看的伴侣",
+  "synastryProfileCapFree": "已达到免费版的 {count} 份档案上限。",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "升级 Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "已达到 Pro 的 {count} 份档案上限。",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "加载中",
+  "synastryBirthDateHint": "日／月／年",
+  "synastryBirthTimeHint": "时 : 分",
+  "synastryWindowLabel": "解读时间范围",
+  "synastrySheetTitle": "添加新对象",
+  "synastrySheetSubtitle": "请准确填写出生信息，以便进行精确的八项合婚（Ashtakoota）计算。",
+  "synastryBirthDateLabel": "出生日期",
+  "synastryBirthTimeLabel": "出生时间",
+  "synastrySaveProfile": "保存伴侣",
+  "synastryPendingTitle": "正在分析契合度……",
+  "synastryPendingSubtitle": "祭司正在阅读并整合信息，为你准备专属解读。这可能需要几分钟！",
+  "synastryPendingPreparationTitle": "正在收集信息",
+  "synastryPendingPreparationDescription": "正在比较你们的契合度数据",
+  "synastryPendingPreparationDescription2": "正在整理双方资料",
+  "synastryPendingPreparationDescription3": "正在结合两张星盘",
+  "synastryPendingPreparationDescription4": "正在准备解读所需数据",
+  "synastryPendingNarrativeTitle": "正在解读你们的契合度",
+  "synastryPendingNarrativeDescription": "正在串联解读中的各项要素",
+  "synastryPendingNarrativeDescription2": "正在探索你们的联结之处",
+  "synastryPendingNarrativeDescription3": "正在查看相似与不同之处",
+  "synastryPendingNarrativeDescription4": "正在分析你们的相处方式",
+  "synastryPendingFinalizationTitle": "即将完成",
+  "synastryPendingFinalizationDescription": "结果将保存在通知中",
+  "synastryPendingLeaveHint": "你可以先离开此页面，稍后再回来。",
+  "welcomeToPro": "欢迎加入 Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "查看合盘",
+  "lifeAspectUnlockReadingButton": "解锁完整解读",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "解锁完整来信",
+  "synastryLettersScreenTitle": "来信",
+  "synastryLettersEmpty": "暂无契合度来信，先进行一次合盘探索吧。",
+  "synastryLettersErrorTitle": "无法加载你的来信。",
+  "synastryLettersErrorDescription": "请检查网络连接后重试。",
+  "synastryLettersRetry": "重试",
+  "synastryLetterSealedPreview": "契合度来信——与{name}的{intent}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "未拆封",
+  "synastryLetterStateOpened": "已拆封",
+  "synastryLetterStateLocked": "你的阅读权限已到期。续订或重新开通支持此功能的套餐，即可再次阅读这封信。",
+  "synastryResultScreenTitle": "合盘结果",
+  "synastryResultSealedTitle": "点击打开你的解读",
+  "synastryResultSealedSubtitle": "了解星象如何描述你们的联结。",
+  "synastryResultOpenErrorTitle": "无法打开此信。",
+  "synastryReadingScreenTitle": "密封的契合度来信",
+  "synastryReadingTabOverview": "概览",
+  "synastryReadingTabScore": "契合度评分",
+  "synastryReadingHighlightsHeading": "解读要点",
+  "synastryReadingKootaHeading": "八项合婚详情（8 项）",
+  "synastryReadingLockedTitle": "此信已锁定",
+  "synastryReadingLockedDescription": "续订或重新激活符合条件的订阅后，可再次阅读这封契合度来信。",
+  "synastryReadingTightConjunctionsHeading": "紧密合相",
+  "synastryReadingOverviewLabel": "占星合盘概览",
+  "synastryReadingOverviewHeadline": "你的上升星座为{signA}\n{partnerName}的上升星座为{signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "你与{partnerName}的上升宫主星关系：{relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "同一宫主星",
+  "synastryLordRelationshipFriend": "友好宫主星",
+  "synastryLordRelationshipEnemy": "敌对宫主星",
+  "synastryLordRelationshipNeutral": "中立宫主星",
+  "synastryReadingLagnaSameSign": "相同上升星座",
+  "synastryReadingLunarMansionsHeading": "月宿轨迹",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "有利",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "平常",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "谨慎",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "你们今年的关系历程",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "大运",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "分运",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "次分运",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 个事件} other {{count} 个事件}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "格外强烈",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "强烈吸引",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "稳定影响",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "档案创建成功",
+  "synastryKootaSocialArchetype": "社会原型",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "相互吸引类型",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "月亮运势周期",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "本能契合类型",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "心智默契",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "气质类型",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "月亮星座和谐度",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "元素通道",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "契合因素",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "无法加载你的解读",
+  "contentReadingLoadFailedDescription": "出现了问题，请重试。",
+  "tryAgain": "重试",
+  "calendarPersonalPhases": "个人阶段",
+  "calendarPersonalIntervals": "原始个人区间",
+  "calendarMuhurtaWindows": "特定事项的适宜时段",
+  "calendarQuoteOmittedHours": "引用中已省略 {count} 个时段。",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "引用中已省略 {count} 个区间。",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "不填写出生时间，继续吗？",
+  "onboardingUnknownTimeWarningDescription": "你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。",
+  "onboardingUnknownTimeAgree": "同意",
+  "onboardingChooseLanguage": "选择你的语言",
+  "chartFindBirthTimeAction": "推算出生时间"
+}

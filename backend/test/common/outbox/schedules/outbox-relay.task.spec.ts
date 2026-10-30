@@ -12,9 +12,8 @@ import { mockPinoLoggers } from '../../../config/logger-stub';
 // Fixtures — a fake forked EM whose `find` returns the rows under test and whose
 // `flush`/`transactional` are spies that also record a shared `callOrder`, so
 // specs can assert the claim-commit happens BEFORE the SQS dispatch call and
-// the finalize-commit happens AFTER it (HIGH-43: the advisory lock + tx must be
-// released before any network I/O). The relay mutates the row objects in
-// place, so the spec asserts on the same references it hands to `find`.
+// the fenced finalize happens AFTER it (HIGH-43: the advisory lock + tx must
+// be released before network I/O). Native updates apply to matching rows.
 // ---------------------------------------------------------------------------
 const makeRow = (over = {}) => ({
   id: 'row-1',
@@ -53,7 +52,21 @@ describe('OutboxRelayTask', () => {
         execute: jest.fn().mockResolvedValue(undefined),
       }),
       getTransactionContext: jest.fn(),
+      nativeUpdate: jest.fn(async (_entity, where, data) => {
+        callOrder.push('update');
+        const row = rows.find(
+          (candidate) =>
+            candidate.id === where.id &&
+            candidate.relayOwnerId === where.relayOwnerId &&
+            candidate.status === where.status,
+        );
+        if (!row) return 0;
+        Object.assign(row, data);
+        return 1;
+      }),
     };
+
+    forkedEm.fork = () => forkedEm;
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -81,8 +94,8 @@ describe('OutboxRelayTask', () => {
     });
     expect(rows[0].status).toBe(OutboxStatus.SENT);
     expect(rows[0].sentAt).toBeInstanceOf(Date);
-    // Once to commit the claim, once to commit the dispatch outcome.
-    expect(flush).toHaveBeenCalledTimes(2);
+    // Claim commits once; the outcome uses a fenced atomic update.
+    expect(flush).toHaveBeenCalledTimes(1);
   });
 
   it('leaves a row PENDING and increments attempts on transient failure', async () => {
@@ -99,7 +112,7 @@ describe('OutboxRelayTask', () => {
     expect(rows[0].status).toBe(OutboxStatus.PENDING);
     expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 1);
     expect(rows[0].lastError).toContain('SQS unreachable');
-    expect(flush).toHaveBeenCalledTimes(2);
+    expect(flush).toHaveBeenCalledTimes(1);
   });
 
   it('parks a row as FAILED once attempts reach RELAY_MAX_ATTEMPTS', async () => {
@@ -115,7 +128,7 @@ describe('OutboxRelayTask', () => {
 
     expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS);
     expect(rows[0].status).toBe(OutboxStatus.FAILED);
-    expect(flush).toHaveBeenCalledTimes(2);
+    expect(flush).toHaveBeenCalledTimes(1);
   });
 
   it('claims a row as SENDING (committing/releasing the lock) before dispatching to SQS', async () => {
@@ -138,16 +151,15 @@ describe('OutboxRelayTask', () => {
 
     await relay.tick();
 
-    // First flush (claim commit) happens before the SQS call; a second flush
-    // (finalize commit) happens after — the lock/transaction is never held
-    // across the network call.
+    // Claim flush happens before SQS; the fenced finalize update happens
+    // after dispatch. No lock/transaction spans the network call.
     const firstFlush = callOrder.indexOf('flush');
     const dispatchAt = callOrder.indexOf('dispatch');
-    const lastFlush = callOrder.lastIndexOf('flush');
+    const lastFinalize = callOrder.lastIndexOf('update');
 
     expect(firstFlush).toBeGreaterThanOrEqual(0);
     expect(dispatchAt).toBeGreaterThan(firstFlush);
-    expect(lastFlush).toBeGreaterThan(dispatchAt);
+    expect(lastFinalize).toBeGreaterThan(dispatchAt);
   });
 
   it('does nothing when there are no PENDING rows to claim', async () => {

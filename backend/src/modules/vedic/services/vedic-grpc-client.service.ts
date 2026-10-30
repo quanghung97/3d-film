@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { JyotishClient } from 'public-vedic-sdk';
 import type { AppConfig } from '../../../config/app.config';
 import type {
+  JyotishCallOptions,
   ChatEvent,
   ChatRequest,
   CheckCuspRequest,
@@ -16,6 +17,8 @@ import type {
   PersonalizedCalendarResponse,
   RectificationEvent,
   RectifyBirthTimeRequest,
+  UpcomingTransitsRequest,
+  UpcomingTransitsResponse,
 } from 'public-vedic-sdk';
 
 /** DI token for the constructed `JyotishClient` — bound in `VedicModule` from
@@ -23,17 +26,11 @@ import type {
  *  the DI token (same pattern as `S3_GET_SIGNED_URL` in the storage module). */
 export const JYOTISH_CLIENT = Symbol('JYOTISH_CLIENT');
 
-/**
- * HIGH-25: thrown by `VedicGrpcClient` when a call exceeds its configured
- * deadline. `public-vedic-sdk`'s `JyotishClient` exposes no per-call
- * options/deadline parameter (confirmed against its `.d.ts` — neither the
- * unary methods nor `JyotishClientOptions` accept one), so this is an
- * application-level timeout, not a native gRPC deadline. Every existing
- * catch site around these calls (`life-map.service.ts`'s `generateDeepDive`,
- * `rectification.service.ts`'s `runTurn`) already treats an arbitrary thrown
- * error the same as a `JyotishError` transport failure, so no new call-site
- * handling is required.
- */
+function rejectionError(reason: unknown): Error {
+  return reason instanceof Error ? reason : new Error(String(reason));
+}
+
+/** The per-call unary deadline or streaming idle deadline expired. */
 export class VedicGrpcTimeoutError extends Error {
   constructor(timeoutMs: number) {
     super(`core-vedic gRPC call timed out after ${timeoutMs}ms`);
@@ -41,26 +38,7 @@ export class VedicGrpcTimeoutError extends Error {
   }
 }
 
-/**
- * Thin wrapper around `JyotishClient` (public-vedic-sdk) — the gRPC side of
- * the core-vedic partner integration (`InterpretationChatService`).
- *
- * Streaming RPCs remain consumed server-side; feature controllers may relay
- * sanitized text deltas through their own SSE contracts. A transport/auth
- * failure is left to **throw** the underlying `JyotishError` out of the
- * `for await…of` loop rather than being converted into a synthetic engine
- * event — callers wrap in try/catch and map to SRV-001/AI-001 themselves.
- * See backend/docs/vedic-sdk-integration.md §4/§6.
- *
- * HIGH-25 (report2.md §5.11): every call made on a synchronous request path
- * now carries an explicit application-level deadline. Unary calls race a
- * plain timer (`withUnaryTimeout`) — a flat deadline is safe since none of
- * them are LLM generation. Streaming calls use an IDLE timeout instead
- * (`withStreamIdleTimeout`, reset on every yielded event) rather than a
- * total-duration cap, so a legitimately long narrative generation is not cut
- * off — only a stalled/hung connection (no events at all within the window)
- * trips it.
- */
+/** Core RPC wrapper: native cancellation plus bounded unary/stream idle waits. */
 @Injectable()
 export class VedicGrpcClient {
   private readonly unaryTimeoutMs: number;
@@ -74,21 +52,37 @@ export class VedicGrpcClient {
     this.streamIdleTimeoutMs = config.vedic.grpcStreamIdleTimeoutMs;
   }
 
-  chat(request: ChatRequest): AsyncIterable<ChatEvent> {
-    return this.withStreamIdleTimeout(this.client.chat(request));
+  chat(
+    request: ChatRequest,
+    options: JyotishCallOptions = {},
+  ): AsyncIterable<ChatEvent> {
+    return this.withStreamIdleTimeout(
+      (callOptions) => this.client.chat(request, callOptions),
+      options,
+    );
   }
 
   rectifyBirthTime(
     request: RectifyBirthTimeRequest,
+    options: JyotishCallOptions = {},
   ): AsyncIterable<RectificationEvent> {
-    return this.withStreamIdleTimeout(this.client.rectifyBirthTime(request));
+    return this.withStreamIdleTimeout(
+      (callOptions) => this.client.rectifyBirthTime(request, callOptions),
+      options,
+    );
   }
 
   /** Stream a deep-dive (life-map) interpretation. Same throw-on-error
    *  contract as `chat` — a transport/auth failure surfaces as a `JyotishError`
    *  out of the `for await…of` loop, not a synthetic in-stream event. */
-  deepDive(request: DeepDiveRequest): AsyncIterable<DeepDiveEvent> {
-    return this.withStreamIdleTimeout(this.client.deepDive(request));
+  deepDive(
+    request: DeepDiveRequest,
+    options: JyotishCallOptions = {},
+  ): AsyncIterable<DeepDiveEvent> {
+    return this.withStreamIdleTimeout(
+      (callOptions) => this.client.deepDive(request, callOptions),
+      options,
+    );
   }
 
   /** Stream a couple-compatibility narrative. Reuses `DeepDiveEvent`; same
@@ -96,23 +90,34 @@ export class VedicGrpcClient {
    *  `compatibilityId` (gRPC-only — no REST narrative route exists). */
   compatibilityNarrative(
     request: CompatibilityNarrativeRequest,
+    options: JyotishCallOptions = {},
   ): AsyncIterable<DeepDiveEvent> {
     return this.withStreamIdleTimeout(
-      this.client.compatibilityNarrative(request),
+      (callOptions) => this.client.compatibilityNarrative(request, callOptions),
+      options,
     );
   }
 
   /** Unary — returns the catalog of available personas (`PersonaSummary[]`).
    *  No request args; the engine serves the full catalog. */
-  listPersonas(): Promise<PersonaSummary[]> {
-    return this.withUnaryTimeout(this.client.listPersonas());
+  listPersonas(options: JyotishCallOptions = {}): Promise<PersonaSummary[]> {
+    return this.withUnaryTimeout(
+      (callOptions) => this.client.listPersonas(callOptions),
+      options,
+    );
   }
 
   /** Unary — decides whether a given known birth time is ambiguous enough to
    *  warrant rectification QA. Returns `{ needsQa, ascSign, confidenceTier }`.
    *  Throws the underlying `JyotishError` on transport/auth failure. */
-  checkCusp(request: CheckCuspRequest): Promise<CheckCuspResponse> {
-    return this.withUnaryTimeout(this.client.checkCusp(request));
+  checkCusp(
+    request: CheckCuspRequest,
+    options: JyotishCallOptions = {},
+  ): Promise<CheckCuspResponse> {
+    return this.withUnaryTimeout(
+      (callOptions) => this.client.checkCusp(request, callOptions),
+      options,
+    );
   }
 
   /**
@@ -124,8 +129,28 @@ export class VedicGrpcClient {
    */
   personalizedCalendar(
     request: PersonalizedCalendarRequest,
+    options: JyotishCallOptions = {},
   ): Promise<PersonalizedCalendarResponse> {
-    return this.withUnaryTimeout(this.client.personalizedCalendar(request));
+    return this.withUnaryTimeout(
+      (callOptions) => this.client.personalizedCalendar(request, callOptions),
+      options,
+    );
+  }
+
+  /**
+   * Unary — LLM-free page of the chart's upcoming transit cards (planet
+   * ingresses + transit-transit aspects). The cursor is request-bound: a
+   * continuation must repeat `customerId`/`chartId`/`mode`/`horizonDays`/
+   * `currentTimezone` exactly. Same throw-on-error contract as `checkCusp`.
+   */
+  upcomingTransits(
+    request: UpcomingTransitsRequest,
+    options: JyotishCallOptions = {},
+  ): Promise<UpcomingTransitsResponse> {
+    return this.withUnaryTimeout(
+      (callOptions) => this.client.upcomingTransits(request, callOptions),
+      options,
+    );
   }
 
   /**
@@ -133,45 +158,147 @@ export class VedicGrpcClient {
    * (`MuhurtaRequest.purpose` keys the engine's purpose matrix). Same
    * throw-on-error contract as `checkCusp`/`personalizedCalendar`.
    */
-  muhurta(request: MuhurtaRequest): Promise<MuhurtaResponse> {
-    return this.withUnaryTimeout(this.client.muhurta(request));
+  muhurta(
+    request: MuhurtaRequest,
+    options: JyotishCallOptions = {},
+  ): Promise<MuhurtaResponse> {
+    return this.withUnaryTimeout(
+      (callOptions) => this.client.muhurta(request, callOptions),
+      options,
+    );
   }
 
-  /** Races a unary call against a flat deadline; rejects with
-   *  `VedicGrpcTimeoutError` if the call hasn't settled in time. */
-  private withUnaryTimeout<T>(promise: Promise<T>): Promise<T> {
-    let timer: ReturnType<typeof setTimeout>;
-    const timeout = new Promise<never>((_, reject) => {
+  private withUnaryTimeout<T>(
+    start: (options: JyotishCallOptions) => Promise<T>,
+    options: JyotishCallOptions,
+  ): Promise<T> {
+    const controller = new AbortController();
+    const relayAbort = () => controller.abort(options.signal?.reason);
+    options.signal?.addEventListener('abort', relayAbort, { once: true });
+    if (options.signal?.aborted) relayAbort();
+    const timeout = new VedicGrpcTimeoutError(this.unaryTimeoutMs);
+    const configuredDeadline = Date.now() + this.unaryTimeoutMs;
+    const requestedDeadline =
+      options.deadline instanceof Date
+        ? options.deadline.getTime()
+        : (options.deadline ?? Infinity);
+    const deadline = new Date(Math.min(configuredDeadline, requestedDeadline));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let abort: () => void;
+    return new Promise<T>((resolve, reject) => {
+      abort = () => reject(rejectionError(controller.signal.reason));
+      controller.signal.addEventListener('abort', abort, { once: true });
+      if (controller.signal.aborted) {
+        abort();
+        return;
+      }
       timer = setTimeout(
-        () => reject(new VedicGrpcTimeoutError(this.unaryTimeoutMs)),
-        this.unaryTimeoutMs,
+        () => controller.abort(timeout),
+        Math.max(0, deadline.getTime() - Date.now()),
       );
+      try {
+        start({ signal: controller.signal, deadline }).then(
+          resolve,
+          (error: unknown) => {
+            // Native gRPC can report its deadline before the JS timer runs.
+            if ((error as { code?: number })?.code === 4) reject(timeout);
+            else
+              reject(
+                rejectionError(
+                  controller.signal.aborted ? controller.signal.reason : error,
+                ),
+              );
+          },
+        );
+      } catch (error) {
+        reject(rejectionError(error));
+      }
+    }).finally(() => {
+      if (timer) clearTimeout(timer);
+      options.signal?.removeEventListener('abort', relayAbort);
+      controller.signal.removeEventListener('abort', abort!);
     });
-    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
   }
 
-  /** Wraps a streaming call so each `next()` is raced against an IDLE
-   *  timeout — the timer resets after every yielded event, so only a
-   *  connection that stalls (no event at all within the window) times out. */
-  private withStreamIdleTimeout<T>(source: AsyncIterable<T>): AsyncIterable<T> {
+  private withStreamIdleTimeout<T>(
+    start: (options: JyotishCallOptions) => AsyncIterable<T>,
+    options: JyotishCallOptions,
+  ): AsyncIterable<T> {
     const idleMs = this.streamIdleTimeoutMs;
     return {
       [Symbol.asyncIterator]() {
-        const it = source[Symbol.asyncIterator]();
+        const controller = new AbortController();
+        const relayAbort = () => controller.abort(options.signal?.reason);
+        options.signal?.addEventListener('abort', relayAbort, { once: true });
+        if (options.signal?.aborted) relayAbort();
+        let iterator: AsyncIterator<T> | undefined;
+        let ended = false;
+        let returned = false;
+        let sourceClosed = false;
+        const cleanup = () =>
+          options.signal?.removeEventListener('abort', relayAbort);
+        const close = (reason?: unknown) => {
+          ended = true;
+          controller.abort(reason);
+          cleanup();
+          if (!sourceClosed && iterator?.return) {
+            sourceClosed = true;
+            // The SDK cancels synchronously; a legacy iterator may be stuck in
+            // next(). Teardown must never wait for that orphaned operation.
+            void Promise.resolve(iterator.return()).catch(() => undefined);
+          }
+        };
         return {
           async next(): Promise<IteratorResult<T>> {
-            let timer: ReturnType<typeof setTimeout>;
-            const timeout = new Promise<never>((_, reject) => {
+            if (ended) return { value: undefined, done: true };
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            let onAbort: () => void;
+            try {
+              controller.signal.throwIfAborted();
+              iterator ??= start({ ...options, signal: controller.signal })[
+                Symbol.asyncIterator
+              ]();
+              const aborted = new Promise<never>((_, reject) => {
+                onAbort = () =>
+                  reject(rejectionError(controller.signal.reason));
+                controller.signal.addEventListener('abort', onAbort, {
+                  once: true,
+                });
+                if (controller.signal.aborted) onAbort();
+              });
               timer = setTimeout(
-                () => reject(new VedicGrpcTimeoutError(idleMs)),
+                () => controller.abort(new VedicGrpcTimeoutError(idleMs)),
                 idleMs,
               );
-            });
-            try {
-              return await Promise.race([it.next(), timeout]);
+              const result = await Promise.race([iterator.next(), aborted]);
+              if (returned) return { value: undefined, done: true };
+              controller.signal.throwIfAborted();
+              if (result.done) {
+                ended = true;
+                cleanup();
+              }
+              return result;
+            } catch (error) {
+              if (returned) return { value: undefined, done: true };
+              const cause = controller.signal.aborted
+                ? controller.signal.reason
+                : error;
+              close(cause);
+              throw cause;
             } finally {
-              clearTimeout(timer!);
+              if (timer) clearTimeout(timer);
+              controller.signal.removeEventListener('abort', onAbort!);
             }
+          },
+          async return(): Promise<IteratorResult<T>> {
+            returned = true;
+            close();
+            return { value: undefined, done: true };
+          },
+          async throw(error: unknown): Promise<IteratorResult<T>> {
+            returned = true;
+            close(error);
+            throw error;
           },
         };
       },

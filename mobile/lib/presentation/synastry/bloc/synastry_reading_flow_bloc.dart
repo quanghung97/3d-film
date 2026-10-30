@@ -1,13 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
 
 part 'synastry_reading_flow_bloc.freezed.dart';
 part 'synastry_reading_flow_event.dart';
@@ -31,10 +33,10 @@ part 'synastry_reading_flow_state.dart';
 /// different retry semantics from one turn's reveal.
 ///
 /// The stream is strictly a **presentation** of content the server already
-/// authorized: `open` decides Free-vs-Pro, and the backend refuses to stream a
-/// sealed, locked, or Free turn at all. So nothing here re-derives an
-/// entitlement — [SynastryTurn.contentAccess] stays the only thing F-07 reads
-/// to decide what to render.
+/// authorized to stream: `open` must have transitioned the turn to an opened
+/// state, while the backend still refuses sealed or locked turns. The client
+/// does not use [SynastryTurn.contentAccess] as a stream gate; that projection
+/// remains presentation metadata for the reading screen.
 @injectable
 class SynastryReadingFlowBloc
     extends Bloc<SynastryReadingFlowEvent, SynastryReadingFlowState> {
@@ -59,6 +61,10 @@ class SynastryReadingFlowBloc
   /// does not retract events already scheduled onto the event queue.
   var _streamVersion = 0;
 
+  void _debugLog(String message) {
+    if (kDebugMode) appTalker.debug('[Synastry Reading] $message');
+  }
+
   /// Opens [turnId]. The backend is idempotent for an already-opened turn
   /// (`SynastryService.openTurn` neither spends anything nor errors on a
   /// repeat call), so this guard only avoids a second in-flight request from
@@ -67,22 +73,53 @@ class SynastryReadingFlowBloc
     SynastryReadingFlowOpenRequested event,
     Emitter<SynastryReadingFlowState> emit,
   ) async {
-    if (_isOpening) return;
+    _debugLog('open requested turnId=${event.turnId}');
+    if (_isOpening) {
+      _debugLog('open ignored: another open request is already in flight');
+      return;
+    }
     _isOpening = true;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+    _debugLog('open state=loading turnId=${event.turnId}');
 
     try {
+      _debugLog('calling POST /synastry/${event.turnId}/open');
       final turn = await _repository.openTurn(event.turnId);
-      if (isClosed) return;
+      _debugLog(
+        'open response turnId=${turn.id} status=${turn.status.name} '
+        'contentAccess=${turn.contentAccess?.name} '
+        'resultTextLength=${turn.resultText?.length ?? 0} '
+        'hasStructuredResult=${turn.result != null}',
+      );
+      if (isClosed) {
+        _debugLog('open response ignored: bloc is closed');
+        return;
+      }
       emit(
         state.copyWith(status: AppBlocStatus.success, turn: turn, error: null),
       );
+      _debugLog('open state=success turnId=${turn.id}');
       _subscribeToNarrative(turn);
-    } on ApiException catch (error) {
-      if (isClosed) return;
+    } on AppFailure catch (error, stackTrace) {
+      if (kDebugMode) {
+        // The wire status/code are already logged by the repository's failure
+        // guard; this only adds which turn was being opened.
+        appTalker.error(
+          '[Synastry Reading] open failed turnId=${event.turnId} '
+          'reason=${error.reason.name}',
+          error,
+          stackTrace,
+        );
+      }
+      if (isClosed) {
+        _debugLog('open error ignored: bloc is closed');
+        return;
+      }
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+      _debugLog('open state=failure turnId=${event.turnId}');
     } finally {
       _isOpening = false;
+      _debugLog('open request finished turnId=${event.turnId}');
     }
   }
 
@@ -92,10 +129,21 @@ class SynastryReadingFlowBloc
   ) {
     final frame = event.event;
     // Out-of-order or replayed frames must not append text twice.
-    if (frame.sequence <= state.lastSequence) return;
+    if (frame.sequence <= state.lastSequence) {
+      _debugLog(
+        'frame ignored turnId=${frame.turnId} sequence=${frame.sequence} '
+        'lastSequence=${state.lastSequence}',
+      );
+      return;
+    }
 
     switch (frame) {
       case SynastryTextDeltaStreamEvent(:final content):
+        _debugLog(
+          'frame text_delta turnId=${frame.turnId} sequence=${frame.sequence} '
+          'deltaLength=${content.length} '
+          'totalLength=${state.streamedText.length + content.length}',
+        );
         emit(
           state.copyWith(
             streamedText: state.streamedText + content,
@@ -104,13 +152,20 @@ class SynastryReadingFlowBloc
           ),
         );
       case SynastryDoneStreamEvent():
+        _debugLog(
+          'frame done turnId=${frame.turnId} sequence=${frame.sequence}',
+        );
         emit(
           state.copyWith(
             lastSequence: frame.sequence,
             streamStatus: SynastryStreamStatus.completed,
           ),
         );
-      case SynastryErrorStreamEvent():
+      case SynastryErrorStreamEvent(:final code):
+        _debugLog(
+          'frame error turnId=${frame.turnId} sequence=${frame.sequence} '
+          'code=$code',
+        );
         emit(
           state.copyWith(
             lastSequence: frame.sequence,
@@ -126,42 +181,81 @@ class SynastryReadingFlowBloc
   void _onStreamFailed(
     SynastryReadingFlowStreamFailed event,
     Emitter<SynastryReadingFlowState> emit,
-  ) => emit(state.copyWith(streamStatus: SynastryStreamStatus.failed));
+  ) {
+    _debugLog('stream state=failed');
+    emit(state.copyWith(streamStatus: SynastryStreamStatus.failed));
+  }
 
   void _onStreamEnded(
     SynastryReadingFlowStreamEnded event,
     Emitter<SynastryReadingFlowState> emit,
   ) {
-    if (state.streamStatus != SynastryStreamStatus.streaming) return;
+    if (state.streamStatus != SynastryStreamStatus.streaming) {
+      _debugLog(
+        'stream ended ignored currentStatus=${state.streamStatus.name}',
+      );
+      return;
+    }
     // Closed without a terminal frame — treat it as a drop, not a completion.
+    _debugLog('stream ended without terminal frame; state=failed');
     emit(state.copyWith(streamStatus: SynastryStreamStatus.failed));
   }
 
-  /// Subscribes to the narrative, but only when there is one to stream.
+  /// Subscribes to the narrative after an opened turn is returned.
   ///
-  /// A teaser or locked projection carries no streamable content and the
-  /// backend would refuse the request anyway, so skipping it here avoids a
-  /// guaranteed 403 per opening rather than relying on the server to say no.
+  /// `contentAccess` is intentionally not consulted here: the opened turn's
+  /// narrative stream is available regardless of how the screen later lays
+  /// out its settled data. Lifecycle status remains the local guard so sealed,
+  /// pending, failed, and locked turns do not start a stream.
   void _subscribeToNarrative(SynastryTurn turn) {
-    if (turn.contentAccess != SynastryContentAccess.full) return;
+    if (turn.status != SynastryTurnStatus.answeredOpened) {
+      _debugLog(
+        'SSE skipped turnId=${turn.id} status=${turn.status.name} '
+        'contentAccess=${turn.contentAccess?.name}',
+      );
+      return;
+    }
 
     final version = ++_streamVersion;
     _streamSubscription?.cancel();
+    _debugLog(
+      'SSE subscribing turnId=${turn.id} after=${state.lastSequence} '
+      'version=$version',
+    );
     _streamSubscription = _repository
         .streamTurn(turn.id, after: state.lastSequence)
         .listen(
           (event) {
             if (version == _streamVersion && !isClosed) {
+              _debugLog(
+                'SSE event received turnId=${event.turnId} '
+                'sequence=${event.sequence} version=$version',
+              );
               add(SynastryReadingFlowEvent.streamEventReceived(event));
+            } else {
+              _debugLog(
+                'SSE event ignored: stale subscription or closed bloc '
+                'turnId=${event.turnId} sequence=${event.sequence} '
+                'version=$version currentVersion=$_streamVersion',
+              );
             }
           },
-          onError: (Object _, StackTrace _) {
+          onError: (Object error, StackTrace stackTrace) {
             if (version == _streamVersion && !isClosed) {
+              if (kDebugMode) {
+                appTalker.error(
+                  '[Synastry Reading] SSE error turnId=${turn.id} '
+                  'version=$version',
+                  error,
+                  stackTrace,
+                );
+              }
               add(const SynastryReadingFlowEvent.streamFailed());
             }
           },
           onDone: () {
             if (version == _streamVersion && !isClosed) {
+              _debugLog('SSE onDone turnId=${turn.id} version=$version');
               add(const SynastryReadingFlowEvent.streamEnded());
             }
           },
@@ -171,8 +265,10 @@ class SynastryReadingFlowBloc
 
   @override
   Future<void> close() async {
+    _debugLog('closing bloc; cancelling SSE subscription');
     _streamVersion++;
     await _streamSubscription?.cancel();
+    _debugLog('bloc closed');
     return super.close();
   }
 }

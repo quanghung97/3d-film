@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// One S-10-02 inbox row: metadata only. Never pass this widget
 /// [SynastryTurn.resultText], [SynastryTurn.result] or
@@ -65,6 +65,7 @@ class SynastryLetterRow extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTap(turn),
       child: Container(
+        width: double.infinity,
         key: SynastryKey.letter(turn.id),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -75,7 +76,7 @@ class SynastryLetterRow extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            const Positioned.fill(child: AppCardBg(isActive: true)),
+            const Positioned.fill(child: AppCardBg()),
             Padding(
               padding: EdgeInsets.all(AppSpacing.md),
               child: Column(

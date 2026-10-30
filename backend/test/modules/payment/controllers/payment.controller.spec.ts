@@ -9,6 +9,7 @@ import { PaymentController } from '@/modules/payment/controllers/payment.control
 import { VerifyPurchaseDto } from '@/modules/payment/dto/verify-purchase.dto';
 import { StoreClaimDto } from '@/modules/payment/dto/store-claim.dto';
 import {
+  PaymentEntitlementDto,
   PaymentSubscriptionSnapshotDto,
   PaymentStateSnapshotDto,
   StoreClaimResultDto,
@@ -45,14 +46,31 @@ describe('PaymentController', () => {
           expect.objectContaining({ enum: ['apple', 'google'] }),
           expect.objectContaining({
             enum: [
-              'com.geniport.lifelight.monthly',
-              'com.geniport.lifelight.annual',
+              'com.geniport.astara.monthly',
+              'com.geniport.astara.annual',
             ],
           }),
           expect.objectContaining({ type: String }),
           expect.objectContaining({ required: false }),
         ]),
       );
+    });
+
+    it('requires an Apple product but allows a Google token without a client-selected plan', async () => {
+      const apple = Object.assign(new VerifyPurchaseDto(), {
+        provider: 'apple',
+        receiptData: 'opaque-proof',
+      });
+      const google = Object.assign(new VerifyPurchaseDto(), {
+        provider: 'google',
+        receiptData: 'opaque-proof',
+      });
+      expect(await validate(apple)).not.toHaveLength(0);
+      expect(await validate(google)).toHaveLength(0);
+      await expect(
+        controller.verify('user-1', google),
+      ).resolves.toBeUndefined();
+      expect(storeClaim.claim).toHaveBeenCalledWith('user-1', google);
     });
 
     it('documents the canonical snapshot fields returned to mobile clients', () => {
@@ -87,6 +105,19 @@ describe('PaymentController', () => {
       expect(
         Reflect.getMetadata(
           DECORATORS.API_MODEL_PROPERTIES,
+          PaymentEntitlementDto.prototype,
+          'plan',
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          enum: ['free', 'pro'],
+          description: expect.stringContaining('fails closed'),
+        }),
+      );
+
+      expect(
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES,
           PaymentSubscriptionSnapshotDto.prototype,
           'pendingEffectiveAt',
         ),
@@ -100,10 +131,10 @@ describe('PaymentController', () => {
     });
 
     it.each([
-      ['stripe', 'com.geniport.lifelight.monthly'],
-      ['apple', 'com.geniport.lifelight.weekly'],
+      ['stripe', 'com.geniport.astara.monthly'],
+      ['apple', 'com.geniport.astara.weekly'],
       ['apple', 'mock_product'],
-      ['unknown', 'com.geniport.lifelight.monthly'],
+      ['unknown', 'com.geniport.astara.monthly'],
     ])(
       'rejects non-Store provider or unapproved SKU %s/%s',
       async (provider, productRef) => {
@@ -125,7 +156,7 @@ describe('PaymentController', () => {
     it('rejects an unknown claim-body field at the strict DTO boundary', async () => {
       const dto = Object.assign(new VerifyPurchaseDto(), {
         provider: 'apple',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
         receiptData: 'opaque-proof',
         forgedEntitlement: true,
       });
@@ -168,12 +199,12 @@ describe('PaymentController', () => {
         currentPeriodStart: new Date('2026-09-12T00:00:00.000Z'),
         currentPeriodEnd: new Date('2026-10-12T00:00:00.000Z'),
         autoRenewing: true,
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
         snapshot: {
           entitlement: { plan: 'pro' },
           subscription: {
             provider: 'apple',
-            currentProductId: 'com.geniport.lifelight.monthly',
+            currentProductId: 'com.geniport.astara.monthly',
             billingPeriod: 'monthly',
             status: 'active',
             currentPeriodStart: '2026-09-12T00:00:00.000Z',
@@ -188,7 +219,7 @@ describe('PaymentController', () => {
       const input = {
         provider: 'apple',
         receiptData: 'base64...',
-        productRef: 'com.geniport.lifelight.monthly',
+        productRef: 'com.geniport.astara.monthly',
         orderId: 'ord_1',
       };
 
@@ -202,7 +233,7 @@ describe('PaymentController', () => {
       await expect(
         controller.verify('user-1', {
           provider: 'stripe',
-          productRef: 'com.geniport.lifelight.monthly',
+          productRef: 'com.geniport.astara.monthly',
           receiptData: 'opaque-proof',
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
@@ -249,7 +280,7 @@ describe('PaymentController', () => {
 
       const input = {
         provider: 'google',
-        productRef: 'com.geniport.lifelight.annual',
+        productRef: 'com.geniport.astara.annual',
         receiptData: 'opaque-proof',
       };
       const result = await restore.call(controller, 'user-1', input);

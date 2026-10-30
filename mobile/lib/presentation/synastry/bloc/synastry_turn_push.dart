@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
+import 'package:astara/presentation/notification/notification_route_mapper.dart';
 
 /// Recognizes a foreground push that resolves a pending synastry turn.
 ///

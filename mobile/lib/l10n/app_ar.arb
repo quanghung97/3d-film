@@ -1,0 +1,3805 @@
+{
+  "splashTagline": "Vedic wisdom, personally yours",
+  "@@locale": "ar",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "الرئيسية",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "عرض الاشتراك",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "مرحبًا، {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "مرحبًا!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "لا توجد عبورات لعرضها الآن. حاول التحميل لاحقًا.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "تعذّر تحميل ملخص العبور. حاول مجددًا.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "لا توجد عبورات رئيسية خلال الأشهر الثلاثة المقبلة.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "تعذّر تحميل عبوراتك المقبلة. حاول مجددًا.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "ملخص العبور",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "الجدول الزمني للعبور",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "اليوم",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "سابق",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "جارٍ",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "قادم",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "عرض التفاصيل",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "اسأل عن هذا العبور",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "البيت {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "الدخول",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "الدقة التامة",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "الخروج",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "ارتباط الخريطة · {mode, select, vedic {الخريطة الفيدية} other {خريطة التنجيم النجمي}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet} في {sign}، ويرتبط بالبيت {house} عبر {source, select, aspect {اتصال فلكي} ingress {دخول إلى البرج} event {حدث فلكي} other {{source}}}.",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {ماهاداشا} antar {أنترداشا} praty {براتيانترداشا} other {فترة}}} other {{tier, select, maha {فترة} antar {فترة فرعية} praty {فترة صغرى} other {فترة}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {يحكم البيت {houses}} other {يحكم البيوت {houses}}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "الموضع عند الميلاد: البيت {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "ارتباط {relation, select, direct {مباشر} indirect {غير مباشر} other {بالخريطة}} عبر {lord} ({tier}) أثناء مرور {planet} في {sign}، البيت {house}.",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "البيت {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "الفترة",
+  "homeTransitOrbitDetailAstroNoteTitle": "ما أهمية هذا لك؟",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "نسخ",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, zero{غير نشط خلال الأيام المقبلة} =1{نشط خلال اليوم المقبل} two{نشط خلال اليومين المقبلين} few{نشط خلال {count} أيام مقبلة} many{نشط خلال {count} يومًا مقبلًا} other{نشط خلال {count} يوم مقبل}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "نشط في {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "اسأل المرشد",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet} في {position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "دخول برج جديد",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "دخول ناكشاترا جديدة",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "الانتقال إلى بادا جديدة",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "بدء الحركة التراجعية",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "استئناف الحركة المباشرة",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "تغيّر في العبور",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "الدخول إلى {sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "المرور في {sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "انتقل {planet} من {fromSign} إلى {toSign}.",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "دخل {planet} إلى {toSign}.",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "بدأ {planet} حركة تراجعية في {sign}.",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "استأنف {planet} حركته المباشرة في {sign}.",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "يوجد {planet} في {sign} ويمر بمرحلة جديدة من العبور.",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "يوجد {planet} حاليًا في {sign}، فتظهر موضوعات {focus} في سياق هذا البرج.",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "انتقل {planet} من {fromPosition} إلى {toPosition}، مما يشير إلى انتقال العبور من سياق إلى آخر.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "يمر {planet} الآن في {nakshatra}. ويضيف هذا الموضع بُعدًا آخر إلى كيفية ظهور موضوعات {focus}.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "يحكم {ruler} ناكشاترا {nakshatra}، فيضيف تأثيره بُعدًا آخر إلى عبور {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "يوجد {planet} في بادا {division} من {nakshatra}، مما يحدد بصورة أدق كيفية ظهور هذا التأثير داخل الناكشاترا.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "انتقل {planet} من ناكشاترا {fromNakshatra} إلى {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "دخل {planet} ناكشاترا {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "انتقل {planet} من {fromNakshatra} إلى {toNakshatra} في {sign}. ويبقى العبور في البرج نفسه، بينما تتخذ موضوعات {focus} طابع {toNakshatra}.",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "يوجد {planet} الآن في {toNakshatra} داخل {sign}، فتظهر موضوعات {focus} بطابع هذه الناكشاترا.",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "يحكم {ruler} ناكشاترا {toNakshatra}، فيضيف تأثيره بُعدًا آخر إلى كيفية ظهور هذا العبور.",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "يوجد {planet} الآن في بادا {pada} من {toNakshatra}، مما يحدد تأثير هذه الناكشاترا بصورة أدق.",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "انتقل {planet} من بادا {fromPada} إلى بادا {toPada} من {nakshatra}.",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "دخل {planet} بادا {toPada} من {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "غيّر {planet} البادا داخل {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "انتقل {planet} من بادا {fromPada} إلى بادا {toPada} من {nakshatra} في {sign}. إنه تغيّر أدق داخل الناكشاترا نفسها، يغيّر كيفية ظهور موضوعات {focus}.",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "يوجد {planet} الآن في بادا جديدة من {nakshatra} في {sign}. ويحدد هذا الموضع كيفية ظهور موضوعات {focus} دون تغيير الناكشاترا.",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "اتخذ هذا التغيّر فرصة للتأمل في الموضوعات التي يبرزها هذا الكوكب.",
+  "transitDetailAspectReadingVedic": "يُلقي {aspecting} في {aspectingSign} نظره «دريشتي» للبيت {house} على {aspected} في {aspectedSign}. ويربط هذا النظر موضوعات {aspecting} مباشرة بموضوعات {aspected}.",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "نشط خلال {count} س مقبلة",
+  "transitDetailClose": "إغلاق تفاصيل العبور",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "العقدة الشمالية",
+  "transitDetailWesternSouthNode": "العقدة الجنوبية",
+  "transitDetailFocusSun": "الغاية والحيوية والتعبير عن الذات",
+  "transitDetailFocusMoon": "المشاعر والأمان وطريقة استجابتك",
+  "transitDetailFocusMercury": "التفكير والتواصل وطريقة معالجة المعلومات",
+  "transitDetailFocusVenus": "العلاقات والانسجام وما تقدّره",
+  "transitDetailFocusMars": "الدافع والعمل وطريقة استخدام طاقتك",
+  "transitDetailFocusJupiter": "النمو والمعتقدات والبحث عن المعنى",
+  "transitDetailFocusSaturn": "المسؤولية والحدود وما يحتاج إلى بناء متأنٍ",
+  "transitDetailFocusRahu": "الطموح والانتباه والتجارب التي تنجذب إليها",
+  "transitDetailFocusKetu": "التخلّي وعدم التعلّق وما أصبح مألوفًا",
+  "transitDetailFocusUranus": "التغيير والحرية والحاجة إلى نهج مختلف",
+  "transitDetailFocusNeptune": "الحدس والمثل العليا وما لم يتضح بعد",
+  "transitDetailFocusPluto": "التحوّل والقوة والتغيير العميق",
+  "transitDetailFocusUnknown": "الموضوعات التي يبرزها هذا الكوكب",
+  "transitDetailEventMovementWesternWithinSign": "يواصل {planet} مروره في {sign}.",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "دخل {planet} إلى {sign}، واضعًا موضوعات {focus} في سياق جديد.",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "دخل {planet} إلى {sign}، فاتحًا سياقًا جديدًا لموضوعات {focus}.",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "بدأ {planet} حركة تراجعية في {sign}، مما يعيد موضوعات {focus} إلى مراجعة أدق.",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "بدأ {planet} حركة تراجعية في {sign}، فتعود موضوعات {focus} إلى الواجهة لمراجعتها بعناية.",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "استأنف {planet} حركته المباشرة في {sign}، معلنًا مرحلة جديدة لموضوعات {focus}.",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "استأنف {planet} حركته المباشرة في {sign}، فانتقلت موضوعات {focus} إلى مرحلة جديدة.",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "لا يزال {planet} يمر في {sign}. وتبقى موضوعات {focus} في سياق البرج نفسه، مع تغيّر ما يبرزه العبور.",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "هل هناك أمر في هذا الموضوع يستحق مراجعة أكثر عناية الآن؟",
+  "transitDetailEventGuidanceDirect": "هل هناك أمر في هذا الموضوع تشعر أنه بات جاهزًا للمضي قدمًا؟",
+  "transitDetailEventGuidanceWesternWithinSign": "هل تلاحظ تغيّرًا طفيفًا ضمن الموضوع العام نفسه؟",
+  "transitDetailEventGuidanceVedicNakshatra": "لاحظ كيف يتغيّر التركيز مع انتقال الكوكب إلى ناكشاترا جديدة.",
+  "transitDetailEventGuidanceVedicPada": "أي تفصيل صغير في هذا الموضوع يستحق مزيدًا من الانتباه؟",
+  "transitDetailEventGuidanceUnknown": "لاحظ كيف قد تظهر موضوعات {focus} بصورة مختلفة خلال هذه المرحلة.",
+  "transitDetailAspectReadingWesternJupiterMoon": "يمتد تأثير {aspecting} في {aspectingSign} نحو {aspected} في {aspectedSign}. فتلتقي موضوعات النمو والمعتقد والمعنى التي يحملها {aspecting} بالمشاعر والاستجابات الداخلية التي يمثلها {aspected}.",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "يُلقي {aspecting} في {aspectingSign} نظره التاسع «دريشتي» على {aspected} في {aspectedSign}. فتتجه موضوعات النمو والمعتقد والمعنى التي يحملها {aspecting} نحو المشاعر والاستجابات الداخلية التي يمثلها {aspected}.",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "تتفاعل موضوعات {castingFocus} مع موضوعات {receivingFocus}.",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "هل تساعدك رؤية أوسع على فهم مشاعرك بوضوح أكبر؟",
+  "transitDetailAspectReadingWesternConjunction": "يجمع {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} تأثيريهما. ويجعل هذا الاتصال موضوعات الكوكبين أكثر بروزًا في الوقت نفسه.",
+  "transitDetailAspectReadingWesternSextile": "يشكّل {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} اتصالًا داعمًا. وتميل موضوعات الكوكبين إلى التعاون وإتاحة مجال لتقدّم بنّاء.",
+  "transitDetailAspectReadingWesternSquare": "يشكّل {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} اتصالًا أكثر توترًا. وتبرز الاختلافات بين موضوعاتهما، وقد تتطلب استجابة أكثر فاعلية.",
+  "transitDetailAspectReadingWesternTrine": "يشكّل {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} اتصالًا منسجمًا. وتميل موضوعات الكوكبين إلى دعم بعضها بصورة طبيعية.",
+  "transitDetailAspectReadingWesternOpposition": "يضع {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} تأثيرين متقابلين. ويبرز هذا الاتصال الحاجة إلى رؤية الطرفين بوضوح وإيجاد توازن بين موضوعاتهما.",
+  "transitDetailAspectReadingWesternQuincunx": "يشكّل {aspecting} في {aspectingSign} و{aspected} في {aspectedSign} اتصالًا يصعب انسجامه. وقد تحتاج موضوعات الكوكبين إلى تعديل لتعمل معًا بصورة أفضل.",
+  "transitDetailAspectReadingWesternUnknown": "يرتبط {aspecting} في {aspectingSign} بـ{aspected} في {aspectedSign}. ويُبرز هذا الاتصال موضوعات الكوكبين في الوقت نفسه.",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "مع امتداد تأثير {aspecting} نحو {aspected}، أي موضوع يبدو الأبرز الآن؟",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "مع بروز موضوعات {aspecting} و{aspected} معًا، ما الذي يستحق مزيدًا من انتباهك؟",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "معنى هذا العبور",
+  "transitDetailGuidanceLabel": "اقتراح بسيط",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "نشط خلال {count} د مقبلة",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "انتهى للتو",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} مقترن بـ{aspected}",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} في تسديس مع {aspected}",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} في تربيع مع {aspected}",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} في تثليث مع {aspected}",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} في مقابلة مع {aspected}",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} في اتصال عدم توافق مع {aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} يتصل بـ{aspected}",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "الذروة في {time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "نظر {aspecting} «دريشتي» {ordinal} إلى {aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting} في {aspectingSign} · {aspected} في {aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "الدقة التامة في {time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "الشمس",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "القمر",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "عطارد",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "الزهرة",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "المريخ",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "المشتري",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "زحل",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "راهو",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "كيتو",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "أورانوس",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "نبتون",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "بلوتو",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "جرم سماوي",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "ميشا",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "فريشابها",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "ميثونا",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "كاركا",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "سيمها",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "كانيا",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "تولا",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "فريششيكا",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "دهانو",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "ماكارا",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "كومبها",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "مينا",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "الراشي",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "بورفا بهادرابادا",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "الحمل",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "الثور",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "الجوزاء",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "السرطان",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "الأسد",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "العذراء",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "الميزان",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "العقرب",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "القوس",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "الجدي",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "الدلو",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "الحوت",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "البرج",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "تصحيح وقت الميلاد",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "حدّث وقت ميلادك",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "لا تتبقى محاولات تصحيح هذا الشهر",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "استخدمت محاولة تصحيح وقت الميلاد لهذا الشهر. يمكنك تحسين وقت ميلادك مجددًا في {time} يوم {date}.",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "رد مختوم",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "لا توجد ردود مختومة بعد",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "جديد",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} د",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} س",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} يوم",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} أسبوع",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} شهر",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} سنة",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "تفاصيل الإشعار",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "إغلاق",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "غير موجود: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "خريطة الحياة",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "البيت {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "دورات الحياة",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {ماهاداشا} antar {أنترداشا} other {براتيانترداشا}}} other {{tier, select, maha {فترة} antar {فترة فرعية} other {فترة صغرى}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "لا تتوفر بيانات لدورات الحياة بعد.",
+  "chartCycleLevelUnavailable": "لا تتوفر بيانات لهذا المستوى من الدورة.",
+  "chartCycleTitle": "{level} {planet}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "المتبقي: {duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "تبدأ بعد {duration}",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, zero{0 سنوات} =1{سنة واحدة} two{سنتان} few{{count} سنوات} many{{count} سنة} other{{count} سنة}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, zero{0 أشهر} =1{شهر واحد} two{شهران} few{{count} أشهر} many{{count} شهرًا} other{{count} شهر}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, zero{0 أيام} =1{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "اسأل المرشد",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "اسأل عن دورة الحياة هذه واحصل على إرشاد من المرشد.",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {ماهاداشا} antar {أنترداشا} other {براتيانترداشا}}} other {{tier, select, maha {فترة} antar {فترة فرعية} other {فترة صغرى}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{level} {planet}} other {{level} {planet}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "كيف تؤثر فيّ {period} خلال {dateRange}؟",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "كيف تؤثر فيّ {period} خلال {dateRange} ضمن {majorPeriod}؟",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "كيف تؤثر فيّ {period} خلال {dateRange} ضمن {subPeriod}، داخل {majorPeriod}؟",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, zero{لم تتبقَّ أيام} =1{بقي يوم واحد} two{بقي يومان} few{بقي {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, zero{تبدأ اليوم} =1{تبدأ بعد يوم واحد} two{تبدأ بعد يومين} few{تبدأ بعد {count} أيام} many{تبدأ بعد {count} يومًا} other{تبدأ بعد {count} يوم}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "انتهت",
+  "chartCycleElapsedPercent": "انقضى {percent}%",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "المتبقي {percent}%",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 بيتًا",
+  "chartLifeMapPlanetsTab": "9 كواكب",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "الناكشاترا: {name} (بادا {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "المنزلة القمرية: {name} (الربع {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "لا تتوفر مواضع الكواكب بعد.",
+  "lifeMapChartEmpty": "لا تتوفر تفاصيل الخريطة بعد.",
+  "lifeMapChartFailure": "تعذّر تحميل تفاصيل خريطتك.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "تعذّر تحميل هذا الشرح. حاول مجددًا.",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {بيتك الأول} 2 {بيتك الثاني} 3 {بيتك الثالث} 4 {بيتك الرابع} 5 {بيتك الخامس} 6 {بيتك السادس} 7 {بيتك السابع} 8 {بيتك الثامن} 9 {بيتك التاسع} 10 {بيتك العاشر} 11 {بيتك الحادي عشر} 12 {بيتك الثاني عشر} other {بيتك}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "البرج",
+  "houseDetailPlanets": "الكواكب في هذا البيت",
+  "houseDetailAskPriestDescription": "اسأل عن {house} في خريطتك واحصل على إرشاد من المرشد",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {الهوية · المظهر · مسار الحياة} 2 {القيم · الموارد · الأمان} 3 {التواصل · التعلّم · الروابط} 4 {الجذور · المنزل · الانتماء} 5 {الإبداع · الرومانسية · الفرح} 6 {الروتين · العمل · العافية} 7 {الشراكات · التعاون · الالتزام} 8 {التحوّل · الحميمية · الموارد المشتركة} 9 {المعتقدات · الاستكشاف · التعليم العالي} 10 {الاتجاه · المهنة · المسؤولية} 11 {الصداقات · المجتمع · الطموحات} 12 {الحياة الداخلية · العزلة · التخلّي} other {خريطة ميلادك الشخصية}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "ماذا يُبرز {house} في {sign}، {occupancy, select, populated {وفيه الكواكب {planets}} empty {دون كواكب فيه} other {مع عدم توفر بيانات الكواكب}}، في خريطة ميلادي؟",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "لا توجد كواكب في هذا البيت.",
+  "houseDetailPlanetsUnavailable": "لا تتوفر بيانات كواكب هذا البيت بعد.",
+  "houseDetailUnknownHouse": "تفاصيل البيت",
+  "houseDetailDirect": "حركة مباشرة",
+  "houseDetailRetrograde": "حركة تراجعية",
+  "houseDetailSubtitle": "{house, select, 1 {الهوية وكيف تواجه العالم} 2 {القيم والموارد التي تبنيها} 3 {التواصل والروابط اليومية} 4 {الجذور وموطنك الداخلي} 5 {الإبداع وما يجلب لك الفرح} 6 {إيقاع يومك والعناية بنفسك} 7 {الشراكات والتواصل العميق} 8 {التحوّل وما وراء الظاهر} 9 {المعتقدات وتوسيع آفاقك} 10 {الاتجاه ومكانتك في العالم} 11 {المجتمع وآمال المستقبل} 12 {الحياة الداخلية والتخلّي} other {نظرة أقرب إلى خريطة ميلادك}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {يتناول البيت الأول الهوية والحضور وطريقتك في البدء. ويدعوك إلى ملاحظة كيف تعبّر عن نفسك وتخوض تجارب جديدة.} 2 {يتعلق البيت الثاني بالموارد الشخصية والقيم والشعور بالأمان. ويتيح التأمل فيما تبنيه وتحافظ عليه وتراه جديرًا بالاهتمام.} 3 {يرتبط البيت الثالث بالتعلّم والتواصل والروابط القريبة. ويلفت الانتباه إلى طريقة تبادل الأفكار والتعبير عن نفسك يوميًا.} 4 {يتعلق البيت الرابع بالمنزل والجذور والأسس العاطفية. ويدعوك إلى التأمل في الانتماء والمساحة الخاصة التي تشعر فيها بالدعم.} 5 {يتناول البيت الخامس الإبداع والمودة والمتعة. ويتيح فهم طريقتك في التعبير عن نفسك والمرح والتواصل مع ما يحمل لك معنى.} 6 {يتعلق البيت السادس بالروتين اليومي والعمل والرعاية. ويدعوك إلى ملاحظة كيف تدعم العادات الصغيرة عافيتك ومسؤولياتك.} 7 {يتناول البيت السابع الشراكات الوثيقة والتعاون. ويلفت الانتباه إلى تعاملك مع الآخرين واتفاقاتك وموازنتك بين الاحتياجات المختلفة.} 8 {يتعلق البيت الثامن بالتغيير العميق والموارد المشتركة والأمور الخفية. ويتيح التأمل في الثقة والحميمية والنمو عبر التحوّلات.} 9 {يتناول البيت التاسع المعتقدات والتعليم العالي والآفاق الأوسع. ويدعوك إلى النظر في أثر التجارب على رؤيتك وشعورك بالمعنى.} 10 {يتعلق البيت العاشر بالاتجاه والمسؤولية والحياة العامة. ويتيح فهم ما تقدّمه والمسار الذي تختار تطويره مع الوقت.} 11 {يتناول البيت الحادي عشر الصداقات والمجتمع والطموحات المشتركة. ويدعوك إلى التأمل في الأشخاص والآمال التي تربطك بعالم أوسع.} 12 {يتعلق البيت الثاني عشر بالعزلة والحياة الداخلية والتخلّي. ويتيح مساحة هادئة للتأمل في الراحة والمشاعر العالقة والأنماط الكامنة تحت الوعي.} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {يحمل هذا البرج موضوعات المبادرة والشجاعة والتعبير المباشر. ويدعوك في هذا البيت إلى التأمل في بداياتك وتحركك نحو ما يهمك.} taurus {يحمل هذا البرج موضوعات الثبات والصبر والقيم الملموسة. ويدعوك في هذا البيت إلى التأمل فيما يمنحك الاستقرار.} gemini {يحمل هذا البرج موضوعات الفضول والتبادل والمرونة. ويدعوك في هذا البيت إلى التأمل في الأفكار والحوارات التي تستكشفها.} cancer {يحمل هذا البرج موضوعات الرعاية والانتماء والذاكرة العاطفية. ويدعوك في هذا البيت إلى التأمل في كيفية بناء الأمان والروابط.} leo {يحمل هذا البرج موضوعات الإبداع والدفء والتعبير عن الذات. ويدعوك في هذا البيت إلى التأمل فيما تشاركه بثقة وصدق.} virgo {يحمل هذا البرج موضوعات التمييز والرعاية العملية والتحسين. ويدعوك في هذا البيت إلى التأمل في التفاصيل والعادات التي تدعمك.} libra {يحمل هذا البرج موضوعات التوازن والتعاون والإنصاف. ويدعوك في هذا البيت إلى التأمل في إتاحة المجال لوجهات نظر مختلفة.} scorpio {يحمل هذا البرج موضوعات العمق والثقة والتحوّل. ويدعوك في هذا البيت إلى التأمل فيما أنت مستعد لفهمه بصدق أكبر.} sagittarius {يحمل هذا البرج موضوعات الاستكشاف والمعتقد والرؤية الأوسع. ويدعوك في هذا البيت إلى التأمل فيما يساعدك على تجاوز الحدود المألوفة.} capricorn {يحمل هذا البرج موضوعات المسؤولية والتنظيم والنمو المتأني. ويدعوك في هذا البيت إلى التأمل في بناء أسس دائمة مع مراعاة احتياجاتك.} aquarius {يحمل هذا البرج موضوعات الاستقلال والمجتمع والرؤى الجديدة. ويدعوك في هذا البيت إلى التأمل في صلة تفردك بالكل الأوسع.} pisces {يحمل هذا البرج موضوعات الخيال والحساسية والتعاطف. ويدعوك في هذا البيت إلى التأمل في الإصغاء للمشاعر الدقيقة مع الحفاظ على حدود صحية.} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {الحيوية • الهوية • الغاية} moon {المشاعر • الغريزة • الرعاية} mercury {العقل • التواصل • التعلّم} venus {الانسجام • الحب • القيم} mars {الدافع • الشجاعة • العمل} jupiter {النمو • الحكمة • الوفرة} saturn {الانضباط • التنظيم • المسؤولية} rahu {الرغبة • الطموح • مسارات جديدة} ketu {التخلّي • البصيرة • دروس الماضي} uranus {التغيير • الأصالة • اليقظة} neptune {الخيال • الحدس • الأحلام} pluto {التحوّل • القوة • التجدد} other {خريطة ميلادك الشخصية}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "عن {planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "موضع الكوكب في خريطتك",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "البرج",
+  "planetDetailDegree": "الدرجة",
+  "planetDetailHouse": "البيت",
+  "planetDetailNakshatra": "الناكشاترا",
+  "planetDetailPada": "البادا",
+  "planetDetailLunarMansion": "المنزلة القمرية",
+  "planetDetailQuarter": "الربع",
+  "planetDetailStatus": "الحالة",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "كيف يؤثر {planet} في {sign} في {house}، عند {mansion}، {quarter}، على خريطة ميلادي؟",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "استكشف تأثير موضع {planet} في خريطتك واحصل على إرشاد من المرشد",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "نظرة عامة",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "الرئيسية",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "اسأل",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "التقويم",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "التقويم",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "صندوق الإرشاد الفيدي",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "تقويمك الشخصي",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "اليوميات",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "ساعة مواتية جدًا",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "ساعة مواتية",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "ساعة محايدة",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "ساعة تستدعي الحذر",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "ساعة أقل ملاءمة",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "اسأل المرشد",
+  "calendarAskPriestCaption": "اسأل عن تقويمك الشخصي واحصل على إرشاد من المرشد",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "داعم",
+  "calendarStatusNeutral": "محايد",
+  "calendarStatusCaution": "حذر",
+  "calendarMonthLoadFailed": "تعذّر تحميل الإرشاد اليومي لهذا الشهر. حاول مجددًا.",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "العقود",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "البناء",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "الأعمال",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "العقارات",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "الزواج",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "الافتتاح",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "السفر البعيد",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "التقاضي",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "العلاج الطبي",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "الدراسة",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "الشؤون المالية",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "أخرى",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "تعذّر تحميل ساعات هذا اليوم. حاول مجددًا.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "فعّل الموقع لنحسب الساعات المناسبة في مكانك.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "لا توجد ساعات لعرضها لهذا اليوم.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "اكتب يومياتك",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "الدورات",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "دورات الحياة",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "استكشف خريطة حياتك",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "لرؤى أدق، حدّث وقت ميلادك!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "حدّث وقت ميلادك لعرض خريطة الحياة وجوانب الحياة",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "التوافق الفلكي",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "خريطة الشريكين",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {نستكشف موضوعات الطاقة والعافية في خريطتك} career {نستكشف نقاط قوتك واتجاهك المهني} finance {نستكشف علاقتك بالمال والموارد} love {نستكشف الموضوعات العاطفية والعلاقات في خريطتك} spiritual {نستكشف موضوعات المعنى والنمو الداخلي} other {نستكشف الصورة العامة في خريطة ميلادك}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {نربط أنماط الخريطة بتوازنك اليومي} career {نربط أنماط الخريطة بفرص التطور في العمل} finance {نربط أنماط الخريطة بأولوياتك المالية} love {نربط أنماط الخريطة بطريقة بناء علاقاتك} spiritual {نربط أنماط الخريطة بمسار اكتشاف ذاتك} other {نجمع الموضوعات الرئيسية في خريطتك}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {نجمع رؤى للعناية بعافيتك} career {نجمع رؤى لمسارك المهني} finance {نجمع رؤى لإدارة مواردك} love {نجمع رؤى للتواصل والتفاهم} spiritual {نجمع رؤى لرحلتك الداخلية} other {نجمع رؤى لقراءتك الشخصية}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "جوانب الحياة",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "الملف الشخصي",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "اسأل المرشد",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "تبقى اليوم {remaining} من {limit}",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} حرفًا",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "إخفاء التحميل",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "أسبوعي",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "شهري",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "سنوي",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "تجربة مجانية لمدة 3 أيام",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "مرحبًا",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "كل ما تحتاج إليه في تطبيق بسيط واحد.",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "ابدأ",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "لديك حساب بالفعل؟",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "تسجيل الدخول",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "تخطَّ",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "التالي",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "ابدأ",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "تعرّف إلى المرشد",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "يقدّم المرشد رؤى قديمة بلغة قريبة وواضحة. لا تحتاج إلى معرفة بالتنجيم أو التقليد الفيدي لفهم الرسائل بالكامل.",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "اكتشف قدرك",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "تابع حركة الأجرام السماوية وخطط لحياتك وعملك وعلاقاتك العاطفية",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "رسائل روحية",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "إجابات تناسب أسئلتك والأسلوب الذي تفضّله.",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "اكتشف وقت ميلادك الحقيقي",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "«لماذا يبدو التنجيم غير دقيق بالنسبة إليّ؟»\nربما وقت ميلادك غير دقيق، اكتشف ذلك!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "اكتشف مدى توافق مساريكما",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "استكشف التوافق الفلكي والأنماط العاطفية والإمكانات طويلة الأمد مع شخص مميز.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "اختر توقيتك مع النجوم",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "تصرف بثقة في اللحظة المناسبة واغتنم الفرص الأفضل بإرشاد فيدي.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "اختيار نظام التنجيم",
+  "onboardingStepOneOfEight": "الخطوة {step} من {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "أخبرنا عن نفسك",
+  "onboardingYourName": "اسمك *",
+  "onboardingNamePlaceholder": "أدخل اسمك",
+  "onboardingGender": "الجنس *",
+  "onboardingGenderFemale": "أنثى",
+  "onboardingGenderMale": "ذكر",
+  "onboardingGenderOther": "آخر",
+  "onboardingGenderPreferNotToSay": "أفضل عدم الإفصاح",
+  "onboardingContinue": "متابعة",
+  "onboardingCreateBirthChart": "أنشئ خريطة ميلادك",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "تعذّر إكمال ملفك الشخصي. تحقق من اتصالك وحاول مجددًا.",
+  "onboardingConsentTitle": "قبل أن نبدأ",
+  "onboardingConsentCardTitle": "حكمة وإرشاد فيدي",
+  "onboardingConsentDescription": "يقدّم Astara حسابات وتفسيرات فلكية تستند إلى نظام التنجيم النجمي.\n\nهذا المحتوى مخصص للتأمل الذاتي والاستكشاف الشخصي فقط. ولا يغني التنجيم عن المشورة الطبية أو القانونية أو المالية.",
+  "onboardingConsentAcknowledgement": "أفهم كيفية استخدام هذه الحسابات وأوافق على شروط الإرشاد الروحي الشخصي.",
+  "onboardingConsentReadOur": "اقرأ",
+  "onboardingTermsOfService": "شروط الخدمة",
+  "onboardingConsentAnd": " و",
+  "onboardingPrivacyPolicy": "سياسة الخصوصية",
+  "ahaMomentEyebrow": "قراءتك الفلكية المجانية",
+  "ahaMomentTitle": "لمحتك الأولى",
+  "ahaMomentQuestionPrefix": "س:",
+  "ahaMomentEmpty": "رؤاك الأولى غير متاحة بعد. يمكنك المتابعة واستكشاف Astara.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "تفسير فلكي",
+  "ahaMomentContent": "في لحظة ميلادك الدقيقة، بدأت محاذاة الأجرام السماوية مسارًا روحيًا قويًا في بيت العلاقات والإخلاص.\n\nتقول حكمة المرشد: «ما تبحث عنه يبحث عنك أيضًا بسرعة الضوء».",
+  "onboardingBirthDateTitle": "متى وُلدت؟",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "كتاب أيام الميلاد",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "أين وُلدت؟",
+  "onboardingAddressCityLabel": "مدينة الميلاد",
+  "onboardingAddressSearchHint": "ابحث عن مدينة",
+  "onboardingAddressSelect": "اختيار",
+  "onboardingAddressSearchLoading": "جارٍ البحث...",
+  "onboardingAddressSearchEmpty": "لم يُعثر على مدن",
+  "onboardingAddressSearchError": "تعذّر تحميل المدن",
+  "onboardingBirthTimeTitle": "هل تعرف وقت ميلادك بدقة؟",
+  "onboardingBirthTimeKnownTitle": "نعم، أعرف وقت ميلادي",
+  "onboardingBirthTimeKnownDescription": "يساعد وقت الميلاد الدقيق على حساب طالعك والناكشاترا وإتاحة خريطة الحياة التفاعلية كاملة.",
+  "onboardingBirthTimeUnknownTitle": "لا، لا أعرف وقت ميلادي",
+  "onboardingBirthTimeUnknownDescription": "يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.",
+  "onboardingBirthTimePickerTitle": "في أي ساعة وُلدت؟",
+  "onboardingBirthTimePickerEyebrow": "الخطوة 1/2: التحقق الأولي",
+  "onboardingBirthTimePickerDescription": "يؤثر وقت ميلادك في الطالع «لاغنا» وحسابات الخريطة الأخرى. وكلما دقّت البيانات، دقّت القراءات.",
+  "onboardingBirthTimePickerUnknownTitle": "لا أعرف وقت ميلادي",
+  "onboardingBirthTimePickerUnknownDescription": "يمكنك المتابعة الآن وتحسين وقت ميلادك لاحقًا عبر التصحيح.",
+  "onboardingInterestsTitle": "ما الذي يجذبك أكثر؟",
+  "onboardingInterestsDescription": "اختر مجالات الحياة التي تريد التركيز عليها. ستوجّه هذه الاختيارات قراءتك المجانية الأولى.",
+  "onboardingInterestsPrompt": "سيكون هذا محور اهتمامك الرئيسي في الصفحة الرئيسية.",
+  "onboardingInterestHealth": "الصحة",
+  "onboardingInterestCareer": "المهنة",
+  "onboardingInterestFinance": "الشؤون المالية",
+  "onboardingInterestSpirituality": "الروحانية",
+  "onboardingInterestLovePartnership": "الحب/الشراكة",
+  "onboardingInterestFamily": "العائلة",
+  "onboardingInterestFengShuiLifestyle": "فنغ شوي/نمط الحياة",
+  "onboardingReadingVoiceTitle": "اختر أسلوب قراءتك",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "رفيق الروح الرقمي",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "حدسي ودافئ ومتعاطف",
+  "onboardingReadingVoiceWarmFriendTitle": "صديق ودود",
+  "onboardingReadingVoiceWarmFriendDescription": "حواري وداعم",
+  "onboardingReadingVoicePracticalCoachTitle": "مدرّب عملي",
+  "onboardingReadingVoicePracticalCoachDescription": "مباشر وموجّه للعمل",
+  "onboardingReadingVoiceClassicJyotishiTitle": "جيوتيشي تقليدي",
+  "onboardingReadingVoiceClassicJyotishiDescription": "يستند إلى التفسير الفيدي التقليدي",
+  "onboardingReadingVoicePoeticStorytellerTitle": "راوٍ شاعري",
+  "onboardingReadingVoicePoeticStorytellerDescription": "سردي وغني ورمزي",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "مناسب للمبتدئين",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "شرح واضح وبسيط",
+  "onboardingReadingLengthTitle": "ما مقدار التفاصيل الذي تريده؟",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "موجز",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "نظرة سريعة",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "متوازن",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "سياق أعمق",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "مدرّب عملي",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "مباشر وموجّه للعمل",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "الساعة",
+  "onboardingTimePickerMinute": "الدقيقة",
+  "onboardingTimePickerPeriod": "الفترة",
+  "onboardingTimePickerAm": "ص",
+  "onboardingTimePickerPm": "م",
+  "onboardingMonthJanuary": "يناير",
+  "onboardingMonthFebruary": "فبراير",
+  "onboardingMonthMarch": "مارس",
+  "onboardingMonthApril": "أبريل",
+  "onboardingMonthMay": "مايو",
+  "onboardingMonthJune": "يونيو",
+  "onboardingMonthJuly": "يوليو",
+  "onboardingMonthAugust": "أغسطس",
+  "onboardingMonthSeptember": "سبتمبر",
+  "onboardingMonthOctober": "أكتوبر",
+  "onboardingMonthNovember": "نوفمبر",
+  "onboardingMonthDecember": "ديسمبر",
+  "onboardingDatePickerDay": "اليوم",
+  "onboardingDatePickerMonth": "الشهر",
+  "onboardingDatePickerYear": "السنة",
+  "loginTitle": "تسجيل الدخول",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "اختر طريقة للمتابعة.",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "المتابعة باستخدام Google",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "المتابعة باستخدام Facebook",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "المتابعة باستخدام Apple",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "أوافق على شروط الخدمة وسياسة الخصوصية",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "يرجى قبول الشروط للمتابعة",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "تعذّر تسجيل الدخول. حاول مجددًا.",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "تعمّق في رحلتك الكونية",
+  "deepenYourCosmicJourneyDescription": "احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.",
+  "proAskPriestDaily": "اسأل المرشد 3 مرات يوميًا",
+  "proExplorePersonalProfiles": "استكشف 5 ملفات شخصية",
+  "proDiscoverSynastry": "اكتشف ديناميكيات العلاقات بالتوافق الفلكي",
+  "proFreeBirthChartRectification": "حسّن خريطة ميلادك بتصحيح مجاني",
+  "lifetimeAskPriestDaily": "اسأل المرشد 10 مرات يوميًا",
+  "lifetimeExploreProfiles": "استكشف حتى 8 ملفات شخصية",
+  "lifetimePayOnceForever": "ادفع مرة واحدة واستكشف دائمًا.",
+  "lifetimeDiscoverSynastry": "اكتشف روابط أعمق بالتوافق الفلكي",
+  "lifetimeFreeBirthChartRectification": "حسّن خريطة ميلادك بتصحيح مجاني",
+  "planTypeMonthly": "شهري",
+  "planTypeAnnual": "سنوي",
+  "billedMonthly": "تُحصّل الرسوم شهريًا",
+  "billedAnnual": "تُحصّل الرسوم سنويًا",
+  "proAstrologer": "منجّم محترف",
+  "startWithProTrial": "ابدأ مع Pro (تجربة {days} يومًا)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "دون التزام. ألغِ التجربة في أي وقت من الإعدادات.",
+  "continueWithFree": "المتابعة مجانًا",
+  "paywallTitle": "تعمّق في رحلتك الكونية",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "وصول غير محدود",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "استخدم جميع الميزات دون حدود.",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "دون إعلانات",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "استمتع بتجربة دون تشتيت.",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "دعم ذو أولوية",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "احصل على مساعدة أسرع عند الحاجة.",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "وصول مبكر",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "جرّب الميزات الجديدة قبل الجميع.",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "اشتراك",
+  "paywallAnnualSavings": "وفّر {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "استعادة",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "أصبح كل شيء جاهزًا!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "تعذّر الشراء. حاول مجددًا.",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "لا توجد مشتريات لاستعادتها.",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "لا يوجد اتصال بالإنترنت.",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "انتهت مهلة الطلب. حاول مجددًا.",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "حدث خطأ من جانبنا.",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "يرجى تسجيل الدخول مجددًا.",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "ليس لديك إذن للقيام بذلك.",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "لم نعثر على ما تبحث عنه.",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "يرجى التحقق من الحقول المحددة.",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "طلبات كثيرة جدًا. حاول بعد قليل.",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "حدث خطأ.",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "ابدأ رحلة العطاء",
+  "apiErrorConflict": "يتعارض هذا الإجراء مع الحالة الحالية. حدّث الصفحة وحاول مجددًا.",
+  "apiErrorLocked": "هذا الإجراء مقفل مؤقتًا. حاول لاحقًا.",
+  "apiErrorAuthSessionRevoked": "انتهت جلستك. يرجى تسجيل الدخول مجددًا.",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "جارٍ حذف هذا الحساب. حاول لاحقًا.",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "طريقة تسجيل الدخول هذه مرتبطة بحساب آخر بالفعل.",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "لم تعد هذه الجلسة صالحة. حاول مجددًا.",
+  "apiErrorAuthIdentityConflict": "طريقة تسجيل الدخول هذه مرتبطة بحساب آخر بالفعل.",
+  "apiErrorAuthAccessRestricted": "لا يمكن لحسابك الوصول إلى هذه الميزة حاليًا.",
+  "apiErrorAuthJournalLocked": "قُفلت يومياتك مؤقتًا بعد محاولات خاطئة كثيرة. حاول لاحقًا.",
+  "apiErrorAuthInvalidSocialCredential": "تعذّر التحقق من تسجيل دخولك عبر الحساب الاجتماعي. يرجى تسجيل الدخول مجددًا.",
+  "apiErrorAuthSessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.",
+  "apiErrorAuthSessionUnavailable": "لم تعد جلستك متاحة. يرجى تسجيل الدخول مجددًا.",
+  "apiErrorAuthProviderAlreadyLinked": "هذا الحساب الاجتماعي مرتبط بحساب آخر بالفعل.",
+  "apiErrorAuthLastSignInMethod": "لا يمكنك إزالة طريقة تسجيل الدخول الوحيدة. أضف طريقة أخرى أولًا.",
+  "apiErrorNoPurchases": "ليس لديك مشتريات لاستعادتها.",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "طريقة الدفع هذه غير مدعومة.",
+  "apiErrorPaymentInvalidReceipt": "تعذّر التحقق من هذا الشراء. حاول مجددًا.",
+  "apiErrorPaymentExpiredReceipt": "لم يعد هذا الشراء ساريًا.",
+  "apiErrorPaymentProductMismatch": "المنتج المشترى لا يطابق الخطة المحددة.",
+  "apiErrorPaymentPlanNotFound": "تعذّر العثور على خطة الاشتراك لهذا الشراء.",
+  "apiErrorPaymentVerificationLimit": "محاولات كثيرة جدًا للتحقق من الشراء. حاول لاحقًا.",
+  "apiErrorPaymentGatewayUnavailable": "خدمة الدفع غير متاحة مؤقتًا. حاول لاحقًا.",
+  "apiErrorPaymentInvalid": "تعذّر التحقق من معلومات الدفع.",
+  "apiErrorPaymentPending": "لا يزال شراؤك قيد المعالجة. حاول بعد قليل.",
+  "apiErrorPaymentEntitlementFailed": "تعذّر تفعيل شرائك. حاول مجددًا.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "هذا الاشتراك مرتبط بحساب آخر بالفعل.",
+  "apiErrorAffirmationLimit": "بلغت الحد اليومي لإعادة إنشاء التوكيدات.",
+  "apiErrorPremiumRequired": "تتطلب هذه الميزة اشتراك Premium.",
+  "apiErrorQuotaExceeded": "بلغت حد الاستخدام الحالي. حاول لاحقًا.",
+  "apiErrorStoryQuotaExceeded": "بلغت الحد المسموح للقصص.",
+  "apiErrorResourceNotFound": "تعذّر العثور على هذا العنصر أو لم يعد متاحًا.",
+  "apiErrorInvalidResourceState": "هذا الإجراء غير متاح في حالة العنصر الحالية.",
+  "apiErrorTooManyGoals": "يمكنك اختيار 3 أهداف كحد أقصى.",
+  "apiErrorGoalTooLong": "هذا الهدف طويل جدًا. يرجى اختصاره.",
+  "apiErrorContentTooShort": "يرجى إدخال 50 حرفًا على الأقل.",
+  "apiErrorStorage": "تعذّر رفع هذا الملف أو الوصول إليه. حاول مجددًا.",
+  "apiErrorAiUnavailable": "خدمة القراءات غير متاحة مؤقتًا. حاول لاحقًا.",
+  "apiErrorJobDispatch": "تعذّر بدء هذا الطلب. حاول مجددًا.",
+  "journalPinSetupTitle": "أنشئ رمز PIN جديدًا",
+  "journalPinSetupDescription": "اختر رمز PIN من 6 أرقام لحماية خصوصية يومياتك.",
+  "journalPinConfirmTitle": "تأكيد رمز PIN",
+  "journalPinConfirmDescription": "أدخل رمز PIN مجددًا للتأكد من صحته.",
+  "journalPinRequiredHint": "يلزم رمز PIN كلما فتحت اليوميات.",
+  "journalPinMismatchError": "رمزا PIN غير متطابقين. حاول مجددًا.",
+  "journalPinSetupFailedError": "تعذّر تعيين رمز PIN. حاول مجددًا.",
+  "journalPinDeleteSemantics": "حذف رقم",
+  "journalEnterPinTitle": "أدخل رمز PIN",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "أدخل رمز PIN لفتح يومياتك",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "أمان اليوميات",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "يومياتك محمية",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "تم إنشاء رمز PIN. تأملاتك الخاصة محمية الآن.",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "عرض اليوميات",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "الوصول معلّق",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "اليوميات مقفلة",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "محاولات خاطئة كثيرة جدًا. يرجى الانتظار:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "قُفل الوصول إلى اليوميات مؤقتًا لحمايتها.",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "العودة إلى الرئيسية",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "نسيت رمز PIN؟",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "إعادة تعيين رمز PIN لليوميات",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "أعد تعيين رمز PIN",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "سجّل الدخول مجددًا لإنشاء رمز PIN جديد. سيُستبدل الرمز الحالي.",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "لحماية خصوصيتك، لا يمكن استعادة رمز PIN القديم بعد استبداله.",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "رمز PIN غير صحيح. حاول مجددًا.",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "تسجيل الدخول هذا يخص حسابًا آخر. سجّل الدخول بالحساب الذي تريد فتح يومياته.",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, zero{لا توجد محاولات متبقية} =1{تبقت محاولة واحدة} two{تبقت محاولتان} few{تبقت {count} محاولات} many{تبقى {count} محاولة} other{تبقى {count} محاولة}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "اسمح للمرشد بقراءة يومياتك",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "يخصّص القراءات بناءً على ما تكتبه.",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "هل تسمح للمرشد بقراءة يومياتك؟",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "هل تسمح للمرشد بقراءة يومياتك لتخصيص قراءاتك؟ يمكنك إيقاف ذلك في أي وقت.",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "سماح",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "ليس الآن",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "تغيير رمز PIN لليوميات",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "أدخل رمز PIN الحالي",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "أكد هويتك قبل اختيار رمز جديد.",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "تم تحديث رمز PIN لليوميات",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "يومياتك محمية الآن برمز PIN الجديد.",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "تم",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "الرمزان غير متطابقين. أدخل رمز PIN الجديد مجددًا.",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "رمز PIN الحالي غير صحيح.",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "تم تغيير رمز PIN ليومياتك.",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "نسيت رمز PIN؟",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "استغرق تأكيد تسجيل الدخول وقتًا طويلًا. سجّل الدخول مجددًا لإعادة تعيين رمز PIN.",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "يومياتك بانتظارك.",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "دوّن أفكارك ومشاعرك وأحلامك وتأملاتك. تصبح كل تدوينة جزءًا من رحلتك الشخصية.",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "اكتب تدوينتك الأولى",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "لا توجد تدوينات في هذا اليوم.",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "أدخل رمز PIN للوصول إلى هذه الميزة.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "إدخال رمز PIN",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "تعذّر تحميل يومياتك.",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "حاول مجددًا",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "أحد",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "اثنين",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "ثلاثاء",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "أربعاء",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "خميس",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "جمعة",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "سبت",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "لا توجد تدوينات لهذا اليوم.",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "كتابة يوميات",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "تعديل اليوميات",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "حفظ",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "العنوان",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "اكتب ما يشغل بالك...",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "عرض اليوميات",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "تعديل اليوميات",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "حذف التدوينة؟",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "ستُحذف هذه التدوينة نهائيًا من يومياتك. لا يمكن التراجع عن ذلك.",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "إلغاء",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "حذف",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "تم حفظ التدوينة",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "تأملك متاح كلما أردت العودة إليه.",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "عرض اليوميات",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "العودة إلى القائمة",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "تجاهل هذه التدوينة؟",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "إذا تجاهلت هذه التدوينة، فستفقد التغييرات غير المحفوظة.",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "متابعة الكتابة",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "تجاهل التدوينة",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "تم حفظ يومياتك بنجاح.",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "لا يمكن أن يكون نص التدوينة فارغًا.",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "لا يمكن أن يكون عنوان التدوينة فارغًا.",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "حذف التدوينة",
+  "conversationAskTitle": "اسأل المرشد",
+  "conversationAskDescription": "شارك ما تتساءل عنه. سيستعين المرشد بخريطتك لتقديم رؤى وإرشاد.",
+  "conversationAskPlaceholder": "اكتب سؤالك...",
+  "conversationAskQuotaExhausted": "استخدمت جميع أسئلتك لهذا اليوم. عد غدًا.",
+  "conversationAskQuotaFreeExhausted": "استخدمت جميع أسئلتك للمرشد اليوم",
+  "conversationAskQuotaUpgrade": "رقِّ إلى Astara Pro للتحدث مع المرشد والحصول على إرشاد مخصص لك.",
+  "conversationAskQuota": "تبقى اليوم {remaining}/{total} سؤالًا",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "لا تعرف ماذا تسأل؟",
+  "conversationAskSendSemantics": "إرسال السؤال",
+  "conversationAskHistoryUnreadSemantics": "السجل، رد غير مقروء",
+  "conversationHistoryTitle": "السجل",
+  "conversationQuestionsTitle": "السؤال",
+  "askLetterListTitle": "رسائلك",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "صندوق الإرشاد الفيدي",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "اليوم",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "أمس",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "ستظهر رسائلك هنا.",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "اسأل المرشد",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "صندوق رسائلك هادئ.",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "أرسل سؤالك الأول لتتلقى ردًا من المرشد.",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "ابدأ بالسؤال",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "عام",
+  "conversationSuggestionTopicSelf": "الذات",
+  "conversationSuggestionTopicLove": "الحب",
+  "conversationSuggestionTopicSocial": "العلاقات الاجتماعية",
+  "conversationSuggestionTopicWork": "العمل",
+  "conversationSuggestionGeneralUnexpectedTurns": "ما التغيّرات غير المتوقعة التي قد تظهر هذا الأسبوع، وكيف أستعد لها؟",
+  "conversationSuggestionGeneralImportantDay": "لدي أمر مهم اليوم. ما الطاقة التي تدعمني؟",
+  "conversationSuggestionGeneralPlanWeek": "كيف أخطط لأسبوعي للاستفادة من أفضل أيامي؟",
+  "conversationSuggestionGeneralTomorrowFocus": "ما الأمر الواحد الذي أركز عليه ليكون الغد أفضل؟",
+  "conversationSuggestionGeneralWeeklyTheme": "ما الموضوع الأبرز في أسبوعي، وإلى أين أوجّه انتباهي؟",
+  "conversationSuggestionGeneralTurningPoints": "ما نقاط التحوّل فيما تبقى من هذا العام؟",
+  "conversationSuggestionGeneralMajorChoice": "أفاضل بين خيارات مصيرية. متى يكون ذهني أوضح لاتخاذ القرار؟",
+  "conversationSuggestionGeneralGetaway": "أحتاج إلى رحلة قصيرة. أي وقت من العام أنسب للسفر؟",
+  "conversationSuggestionGeneralNewCity": "أفكر في بداية جديدة في مدينة أخرى. هل التوقيت مناسب؟",
+  "conversationSuggestionGeneralOwnHome": "ما الذي أراعيه قبل الاستقرار في منزل أملكه؟",
+  "conversationSuggestionGeneralBigPurchase": "أفكر في شراء شيء باهظ. هل أمضي أم أنتظر؟",
+  "conversationSuggestionGeneralRefreshLook": "أريد تجديد مظهري. هل هذا وقت مناسب للتغيير؟",
+  "conversationSuggestionGeneralGrowthChapter": "أي مرحلة من حياتي تحمل أكبر فرص النمو والثمار؟",
+  "conversationSuggestionGeneralRepeatingPattern": "أجد نفسي في الموقف نفسه مرارًا. ما النمط الذي أحتاج إلى كسره؟",
+  "conversationSuggestionGeneralRoughPatch": "أمر بفترة صعبة. ما الذي يساعدني على تجاوزها؟",
+  "conversationSuggestionGeneralAnchor": "تتغيّر أمور كثيرة في حياتي الآن. ما الذي يمنحني الثبات؟",
+  "conversationSuggestionGeneralGoodSeason": "تسير أموري جيدًا. كيف أحافظ على هذه الفترة الطيبة؟",
+  "conversationSuggestionGeneralDream": "ما زال حلم الليلة الماضية يشغلني. ما الرسالة التي قد يحملها؟",
+  "conversationSuggestionGeneralRituals": "ما الممارسات الصغيرة أو رموز الحظ التي قد ترفع طاقتي هذا الأسبوع؟",
+  "conversationSuggestionGeneralYearLesson": "ماذا يدعوني هذا العام إلى تعلّمه؟",
+  "conversationSuggestionSelfTrueSelf": "من أنا في جوهري، بعيدًا عن أدواري اليومية؟",
+  "conversationSuggestionSelfNaturalGifts": "أي مواهبي الطبيعية لا أستفيد منها بما يكفي، وما العادات التي تعيقني؟",
+  "conversationSuggestionSelfSelfTrust": "ما الذي يساعدني على الثقة بنفسي والثبات على حقيقتي؟",
+  "conversationSuggestionSelfSelfAcceptance": "أجد صعوبة في تقبّل أجزاء من نفسي. كيف أتصالح معها؟",
+  "conversationSuggestionSelfNextGrowth": "أي مجال في حياتي جاهز لخطوة النمو التالية؟",
+  "conversationSuggestionSelfJoy": "ما الذي يمنحني الفرح حقًا، وكيف أفسح له مجالًا أكبر؟",
+  "conversationSuggestionSelfOverthinking": "أفرط في التفكير في خياراتي. كيف أقرر بسهولة أكبر؟",
+  "conversationSuggestionSelfIntuition": "كيف أميّز بين حدسي ومخاوفي؟",
+  "conversationSuggestionSelfQuietPractice": "أي ممارسة هادئة تساعد أكثر على تهدئة ذهني؟",
+  "conversationSuggestionSelfCenteredTime": "في أي وقت من اليوم أشعر بتوازني الطبيعي أكثر؟",
+  "conversationSuggestionSelfSteadyMood": "يتقلب مزاجي بين الارتفاع والانخفاض. ما الذي يمنحني الاستقرار يوميًا؟",
+  "conversationSuggestionSelfMotivation": "تراجعت طاقتي لإنجاز الأمور. كيف أستعيد دافعي؟",
+  "conversationSuggestionSelfLighterLoad": "أشعر بثقل كل ما عليّ تحمله. كيف أخفف العبء؟",
+  "conversationSuggestionSelfDirection": "فقدت إحساسي بالاتجاه مؤخرًا. أي خطوة صغيرة تساعدني على استعادته؟",
+  "conversationSuggestionSelfUnwind": "ما الطريقة الأكثر صحة للاسترخاء بعد يوم متوتر؟",
+  "conversationSuggestionSelfDailyRoutine": "أي روتين يومي يساعدني على الشعور بأفضل حال؟",
+  "conversationSuggestionSelfMoneyRelationship": "ما جوهر علاقتي بالمال؟",
+  "conversationSuggestionSelfEmotionalNeeds": "ماذا تقول خريطة ميلادي عن احتياجاتي العاطفية؟",
+  "conversationSuggestionSelfSelfKindness": "كيف أكون أرفق بنفسي عندما أخطئ؟",
+  "conversationSuggestionSelfSelfCare": "أي عادات العناية بالذات أنسب لخريطتي؟",
+  "conversationSuggestionLoveDeepLove": "أي مرحلة من حياتي أكثر انفتاحًا على إيجاد حب عميق؟",
+  "conversationSuggestionLoveComingLove": "هل يقترب الحب مني في الأشهر المقبلة؟",
+  "conversationSuggestionLoveYearAhead": "ماذا ينتظر قلبي خلال الأشهر الاثني عشر المقبلة؟",
+  "conversationSuggestionLoveRightPerson": "ما الذي قد يمنعني من العثور على الشخص المناسب؟",
+  "conversationSuggestionLoveUnnoticedFeelings": "هل يمكن أن يحمل أحد من حولي مشاعر لم ألاحظها؟",
+  "conversationSuggestionLoveNewConnection": "تعرّفت مؤخرًا إلى شخص لفت انتباهي. هل يستحق الأمر الاستكشاف؟",
+  "conversationSuggestionLoveFuturePartner": "هل يمكن أن يكون شريكي المستقبلي ضمن معارفي بالفعل؟",
+  "conversationSuggestionLoveOpenUp": "أكتم مشاعري تجاه شخص. كيف أبوح بها؟",
+  "conversationSuggestionLoveDate": "أي نوع من اللقاءات يساعدني على بناء تواصل حقيقي؟",
+  "conversationSuggestionLovePartnerQualities": "ما الصفات التي أبحث عنها في شريك الحياة؟",
+  "conversationSuggestionLoveCompatibility": "أين أنسجم أنا وشريكي بطبيعتنا، وأين نختلف؟",
+  "conversationSuggestionLoveGrowCloser": "كيف نتقارب ونبني علاقة أعمق معًا؟",
+  "conversationSuggestionLoveHarmfulHabits": "ما العادات التي قد تضر علاقتي بهدوء؟",
+  "conversationSuggestionLoveSharedFuture": "هل أشارك شريكي تصورًا للمستقبل يريده كلانا؟",
+  "conversationSuggestionLoveReconnect": "تغيّر شعورنا مؤخرًا. كيف أستعيد التواصل مع شريكي؟",
+  "conversationSuggestionLovePushPull": "يتفاوت قربنا من بعضنا. ما سبب هذا الشد والجذب؟",
+  "conversationSuggestionLoveSharedHome": "هل نحن مستعدان للسكن معًا؟",
+  "conversationSuggestionLoveMarriage": "متى قد يصبح الزواج جزءًا من مساري؟",
+  "conversationSuggestionLovePastRelationship": "ماذا تعلّمني علاقتي السابقة عن احتياجاتي في الحب؟",
+  "conversationSuggestionLoveBreakupHealing": "ما زال الانفصال يؤلمني. ما الذي يساعدني على التعافي؟",
+  "conversationSuggestionSocialSupportiveRelationships": "أي علاقات حياتي تدعمني، وأيها يستنزفني؟",
+  "conversationSuggestionSocialExpectations": "كثيرًا ما يخيّب الآخرون أملي. هل توقعاتي واقعية؟",
+  "conversationSuggestionSocialFirstImpression": "كيف يراني الآخرون عند لقائنا الأول؟",
+  "conversationSuggestionSocialGathering": "دُعيت إلى تجمع. هل يستحق الحضور؟",
+  "conversationSuggestionSocialFriendMoney": "كيف أتعامل مع المال بين الأصدقاء دون الإضرار بالصداقة؟",
+  "conversationSuggestionSocialAskSupport": "أحتاج إلى دعم لكن يصعب عليّ طلبه. كيف أتواصل لطلب المساعدة؟",
+  "conversationSuggestionSocialFamilyExpectations": "لدى عائلتي خطط لا تناسبني. كيف أشرح لهم مساري الخاص؟",
+  "conversationSuggestionSocialNewFriends": "كيف أكوّن صداقات جديدة بسهولة أكبر؟",
+  "conversationSuggestionSocialCompatibleFriends": "مع أي نوع من الأشخاص أنسجم أكثر في الصداقة؟",
+  "conversationSuggestionSocialBetterFriend": "كيف أكون صديقًا أفضل لمن أهتم بهم؟",
+  "conversationSuggestionSocialMakeAmends": "وقع خلاف بيني وبين صديق مقرّب. كيف نصلح العلاقة؟",
+  "conversationSuggestionSocialFamilyRelationship": "كيف أحسّن علاقتي بعائلتي؟",
+  "conversationSuggestionSocialRelatives": "كيف أتعامل مع التوتر مع الأقارب أو أهل الشريك؟",
+  "conversationSuggestionSocialBoundaries": "كيف أضع حدودًا دون إيذاء من أحب؟",
+  "conversationSuggestionSocialLoneliness": "لماذا أشعر بالوحدة أحيانًا رغم وجود الناس حولي؟",
+  "conversationSuggestionSocialExpression": "كيف أعبّر عن أفكاري ومشاعري بوضوح أكبر للآخرين؟",
+  "conversationSuggestionSocialGentleRejection": "هناك شخص يبدي اهتمامًا بي ولا أبادله الشعور. كيف أرفض بلطف؟",
+  "conversationSuggestionSocialCommunity": "هل هذا وقت مناسب للانضمام إلى مجتمع أو نادٍ أو مجموعة جديدة؟",
+  "conversationSuggestionSocialReunion": "متى يكون الوقت مناسبًا لتجمع عائلي أو لقاء أصدقاء قدامى؟",
+  "conversationSuggestionSocialGiveBack": "كيف أردّ الجميل للأشخاص والمجتمع من حولي؟",
+  "conversationSuggestionWorkCareerGrowth": "ماذا أفعل هذا العام للتقدّم في مسيرتي المهنية؟",
+  "conversationSuggestionWorkRaise": "هل هذا وقت مناسب لطلب زيادة في الراتب؟",
+  "conversationSuggestionWorkMeaningfulWork": "لم يعد دوري الحالي يحمسني. أي عمل قد يمنحني شعورًا بالمعنى؟",
+  "conversationSuggestionWorkStayOrLeave": "أنا متردد بين البقاء في عملي وتركه. ما الذي أضعه في الحسبان؟",
+  "conversationSuggestionWorkJobSearch": "كيف أجعل بحثي المقبل عن عمل أكثر سلاسة؟",
+  "conversationSuggestionWorkBossRelationship": "كيف أبني علاقة عمل أفضل مع مديري؟",
+  "conversationSuggestionWorkBiggerRole": "عُرض عليّ دور أكبر لكنني قلق من رد فعل فريقي. كيف أتعامل مع الأمر؟",
+  "conversationSuggestionWorkLeadership": "أي نوع من القادة أنا بطبيعتي، وكيف أُظهر أفضل ما لدى فريقي؟",
+  "conversationSuggestionWorkHeardIdeas": "كيف أجعل أفكاري مسموعة في العمل؟",
+  "conversationSuggestionWorkCareerDirection": "ما الاتجاه العام لمسيرتي المهنية هذا العام؟",
+  "conversationSuggestionWorkNaturalTalents": "أي عمل يناسب مواهبي الطبيعية؟",
+  "conversationSuggestionWorkOwnBoss": "هل لدي ما يلزم للعمل لحسابي الخاص؟",
+  "conversationSuggestionWorkBusinessLaunch": "لدي فكرة مشروع. هل التوقيت مناسب لإطلاقه؟",
+  "conversationSuggestionWorkBusinessPartner": "ما الذي أفكر فيه قبل بدء مشروع مع شخص أعرفه؟",
+  "conversationSuggestionWorkBusinessRecovery": "يمر مشروعي بفترة ركود. ما الذي يساعده على التعافي؟",
+  "conversationSuggestionWorkBackToSchool": "هل تمنح العودة إلى الدراسة مسيرتي المهنية الدفعة التي أبحث عنها؟",
+  "conversationSuggestionWorkStudyStyle": "كيف أدرس بطريقة تناسب أسلوب تفكيري؟",
+  "conversationSuggestionWorkExam": "لدي اختبار مهم قريبًا. كيف أحافظ على هدوئي وأقدّم أفضل ما عندي؟",
+  "conversationSuggestionWorkFinancialSecurity": "ما الخطوات التي تساعدني على الشعور بأمان مالي أكبر؟",
+  "conversationSuggestionWorkGrowSavings": "ادخرت بعض المال. كيف أتعامل مع تنميته؟",
+  "conversationComposeDescription": "شارك ما يشغل بالك. سيستعين المرشد بخريطتك لتقديم سياق وإرشاد.",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "أدخل سؤالك...",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "سؤال للمرشد",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "إزالة الاقتباس",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "اقتباس: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "تعذّر تحميل المحادثات.",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "تحقق من اتصالك وحاول مجددًا.",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "حاول مجددًا",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "تعذّر تحديد موقعك الحالي. فعّل إذن الموقع وحاول مجددًا.",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "أنت",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "المرشد",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "المرشد يقرأ",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "نراجع خريطتك لفهم السياق وتقديم الإرشاد",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "نتأمل ما شاركته بعناية",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "نستكشف ما يهمك",
+  "conversationWaitingConnectingInformation": "نربط المعلومات التي قدّمتها",
+  "conversationWaitingConsideringPerspectives": "ننظر في زوايا مختلفة لسؤالك",
+  "conversationWaitingGatheringHighlights": "نجمع النقاط الرئيسية",
+  "conversationWaitingPreparingAnswer": "نعدّ ردًا لك",
+  "conversationWaitingReadingChart": "نقرأ خريطة ميلادك",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "ننظر إلى سؤالك في سياق خريطتك",
+  "conversationWaitingConnectingChartElements": "نربط عناصر خريطة ميلادك",
+  "conversationWaitingFindingChartConnections": "نبحث عن الروابط ذات الصلة في خريطتك",
+  "conversationWaitingExploringChartThemes": "نستكشف الموضوعات البارزة في خريطة ميلادك",
+  "conversationWaitingChartAndInterest": "نربط خريطتك بما يهمك",
+  "conversationWaitingChartPerspectives": "نبحث عن رؤى إضافية في خريطة ميلادك",
+  "conversationWaitingChartConsiderations": "نستكشف خريطتك بحثًا عما قد يفيدك النظر فيه",
+  "conversationWaitingDistillingUseful": "نستخلص ما قد يفيدك",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "نربط الرؤى بظروفك",
+  "conversationWaitingClearExplanation": "نبحث عن شرح واضح وقريب",
+  "conversationWaitingSummarizingGuidance": "نجمع الرؤى والاقتراحات لك",
+  "conversationWaitingConsideringSuggestions": "ننظر في اقتراحات تناسب ما شاركته",
+  "conversationWaitingOrganizingAnswer": "نرتّب النقاط الرئيسية لإجابتك",
+  "conversationDetailIncomplete": "رد غير مكتمل",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "تعذّر إنشاء الإجابة.",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "اسأل مجددًا",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "نحاول إعادة الاتصال...",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "تعرض رسائل محفوظة. أعد الاتصال لتحميل أحدث رد.",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "جارٍ تحميل الرسائل الأقدم",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "حاول مجددًا",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "الانتقال إلى الأحدث",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "تعذّر تحميل هذه المحادثة.",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "تحقق من اتصالك وحاول مجددًا.",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "حاول مجددًا",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}، {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "نظام التنجيم",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "الإشعارات",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "جارٍ التحقق…",
+  "settingsNotificationsStatusEnabled": "مفعّلة",
+  "settingsNotificationsStatusProvisional": "إذن مؤقت",
+  "settingsNotificationsStatusNotDetermined": "غير محددة",
+  "settingsNotificationsStatusDisabled": "معطّلة",
+  "settingsNotificationsStatusUnavailable": "غير متاحة",
+  "westernDescription": "تنجيم نجمي بصياغة حديثة من منظور غربي، يركز على الشخصية والعمق العاطفي والعلاقات والتفاعلات الكوكبية",
+  "westernSystemName": "التنجيم النجمي",
+  "vedicDescription": "التنجيم الفيدي «جيوتيش»، يركز على الناكشاترا والداشا ودورات الحياة وتوقيت الموضوعات المهمة",
+  "settingsReadingVoiceTitle": "أسلوب القراءة",
+  "settingsReadingVoicePoeticStoryteller": "راوٍ شاعري",
+  "onboardingReadingVoiceArchetypeDescription": "اختر النمط الذي يوجّه تفسيرك الفلكي",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "عمق القراءة",
+  "settingsReadingDepthBalanced": "متوازن",
+  "onboardingLifeMapDetailLevelDescription": "حدد مستوى التفاصيل الروحية عند إنشاء خريطة حياتك",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "رمز PIN لحماية اليوميات",
+  "settingsJournalSecurityPinCreate": "إنشاء رمز PIN",
+  "settingsJournalSecurityPinChange": "تغيير رمز PIN",
+  "settingsSubscriptionWalletSectionTitle": "الاشتراك والمحفظة",
+  "settingsCurrentSubscriptionTitle": "الاشتراك الحالي",
+  "settingsCurrentSubscriptionFreeActive": "مجاني (نشط)",
+  "settingsCurrentSubscriptionProActive": "PRO (نشط)",
+  "settingsRestorePurchasesTitle": "استعادة المشتريات",
+  "settingsLegalsSectionTitle": "المعلومات القانونية",
+  "settingsTermsAndConditionsTitle": "الشروط والأحكام",
+  "settingsPrivacyPolicyTitle": "سياسة الخصوصية",
+  "settingsLogoutTitle": "تسجيل الخروج",
+  "settingsDeleteAccountTitle": "حذف الحساب",
+  "settingsLanguageTitle": "اللغة",
+  "settingsLanguageOptionEnglish": "الإنجليزية",
+  "settingsLanguageOptionVietnamese": "الفيتنامية",
+  "somethingWentWrong": "حدث خطأ، حاول مجددًا.",
+  "updateSuccess": "تم التحديث بنجاح.",
+  "logoutConfirmTitle": "هل تغادر الآن؟",
+  "logoutConfirmDescription": "يمكنك تسجيل الدخول في أي وقت. ستبقى يومياتك وقراءاتك ورحلتك محفوظة بأمان.",
+  "logoutConfirmStay": "البقاء",
+  "deleteAccountConfirmTitle": "حذف حسابك؟",
+  "deleteAccountConfirmDescription": "سيُعطّل حسابك الآن ويُحذف نهائيًا بعد 30 يومًا. سجّل الدخول قبل ذلك وأكد إعادة التفعيل لإلغاء الحذف. بعد 30 يومًا ستفقد:",
+  "deleteAccountJournalData": "جميع تدوينات اليوميات والملاحظات الشخصية",
+  "deleteAccountAskHistory": "سجل الأسئلة الفلكية بالكامل",
+  "deleteAccountSubscriptionData": "بيانات الاشتراك",
+  "deleteAccountPermanently": "حذف الحساب بعد 30 يومًا",
+  "reactivateAccountTitle": "إعادة تفعيل حسابك؟",
+  "reactivateAccountDescription": "حسابك مجدول للحذف. ستؤدي المتابعة إلى إعادة تفعيله وإلغاء طلب الحذف وإيقاف مهلة الثلاثين يومًا. ستبقى يومياتك وقراءاتك متاحة.",
+  "reactivateAccountConfirm": "إعادة التفعيل وتسجيل الدخول",
+  "reactivateAccountCancel": "الإبقاء على موعد الحذف",
+  "commonCancel": "إلغاء",
+  "deleteAccountSuccess": "تم تعطيل حسابك وجدولة حذفه بعد 30 يومًا.",
+  "logoutSuccess": "تم تسجيل خروجك بنجاح.",
+  "conversationLocationPermissionTitle": "اسمح بالموقع لسؤال المرشد",
+  "conversationLocationPermissionDescription": "يساعد موقعك المرشد على تقديم إرشاد يناسب مكانك. سيبقى سؤالك ووصفه محفوظين هنا، ولن يُرسلا حتى تسمح بالوصول إلى الموقع.",
+  "conversationLocationPermissionAction": "السماح بالموقع",
+  "conversationLocationSettingsDescription": "الوصول إلى الموقع معطّل لتطبيق Astara. فعّله في الإعدادات ثم عد للمتابعة. سيبقى سؤالك ووصفه هنا حتى تمنح الإذن.",
+  "onboardingLocationTitle": "قبل أن نبدأ",
+  "onboardingLocationDescription": "قد نطلب موقعك أحيانًا لتحسين دقة قراءاتك. لن نشارك موقعك أو نبيعه لأي طرف ثالث.",
+  "onboardingLocationAllow": "سماح",
+  "onboardingLocationSkip": "تخطَّ الآن",
+  "locationPermissionSettingsTitle": "تفعيل الوصول إلى الموقع",
+  "locationPermissionSettingsDescription": "الموقع معطّل لتطبيق Astara. فعّله في الإعدادات لتناسب قراءاتك مكانك.",
+  "locationPermissionSettingsOpenAction": "فتح الإعدادات",
+  "locationPermissionSettingsDismiss": "ليس الآن",
+  "notificationPermissionSettingsTitle": "تفعيل الإشعارات",
+  "notificationPermissionSettingsDescription": "الإشعارات معطّلة لتطبيق Astara. فعّلها في الإعدادات لتبقى على اطلاع.",
+  "notificationPermissionSettingsOpenAction": "فتح الإعدادات",
+  "rectificationScreenTitle": "تصحيح وقت الميلاد",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "يساعد وقت الميلاد الدقيق على تحسين دقة خريطة ميلادك وخريطة الحياة.",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "يقارن الذكاء الاصطناعي أحداث حياتك الماضية المهمة لتقدير وقت الميلاد الأنسب للمعلومات المتاحة.",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "أول تصحيح لوقت ميلادك مجاني بالكامل.",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "ابدأ",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "الخطوة 1/2: التحقق الأولي",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "هل تعرف وقت ميلادك؟",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "تساعد هذه المعلومات الذكاء الاصطناعي على تحديد اتجاه التحليل المناسب.",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "أعرف نطاقًا زمنيًا فقط",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "من",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "إلى",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "يجب أن تتجاوز المدة صفرًا وألا تزيد على 4 ساعات.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "إضافة ملاحظة",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "إخفاء الملاحظة",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "مثال: قالت أمي إنني وُلدت قرب الغداء، بين 11 صباحًا و1 ظهرًا تقريبًا.",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "متابعة",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "الخطوة 2/2: المعلومات",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "المرشد",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "نحلّل خريطة ميلادك",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "أدخل إجابتك...",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "المرشد يقرأ خريطتك",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "استخدمت محاولة تصحيح وقت الميلاد لهذا الشهر. عد الشهر المقبل لتحسين وقت ميلادك مجددًا.",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "استخدمت التصحيح المجاني لهذا الحساب بالفعل. رقِّ إلى Pro لتحسين وقت ميلادك مجددًا.",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "نتيجة أولية",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "الطالع / لاغنا: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "تطبيق",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "تخطَّ",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "وقت الميلاد المحدد",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "يمكنك تغيير الوقت المحدد خلال يومين. بعد ذلك ستُقفل خريطتك وستحتاج إلى بدء تصحيح جديد لتحسينها.",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "يومان",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "تأكيد وتطبيق",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "رجوع",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "أُتيحت خريطة الحياة! لديك يومان لاختيار بديل آخر مجانًا.",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "الوقت المتبقي للتعديل",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} يوم",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "ما زلت ضمن مهلة التبديل المجاني التي تستمر يومين. اختر بديلًا آخر أدناه إذا أردت مزيدًا من التعديل:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "درجة الثقة {score}%",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "تطبيق الخيار الجديد",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "أم تريد البدء من جديد؟",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "تصحيح مجددًا",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "اشتراكك",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "أدِر خطتك واطّلع على مزاياها",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro شهري",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro سنوي",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "نشط",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "فترة سماح",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "إعادة محاولة التحصيل",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "منتهٍ",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "التجديد المقبل: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "ينتهي في: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ شهر",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ سنة",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "وصولك إلى Pro مفعّل بالكامل. شكرًا لكونك جزءًا من Astara.",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "مزايا PRO المشمولة",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "أنت مشترك في Pro. جميع الميزات المدفوعة متاحة.",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "قراءات جيوتيشي صوتية غير محدودة",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "قراءات معمّقة لخريطة الميلاد",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "دعم وإرشاد ذو أولوية من المنجّم",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "تجربة دون إعلانات",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "نسخ احتياطي مشفّر لليوميات دون اتصال ومزامنتها",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "سجّل الدخول لإعادة التعيين",
+  "journalResetSuccessTitle": "تمت إعادة تعيين رمز PIN",
+  "journalResetSuccessDescription": "رمز PIN الجديد جاهز. يمكنك الآن فتح يومياتك به.",
+  "journalResetSuccessSettingsDescription": "تم تحديث رمز PIN ليومياتك. استخدم الرمز الجديد عند فتحها المرة المقبلة.",
+  "journalBackToSettings": "العودة إلى الإعدادات",
+  "userNotAuthenticated": "لم يتم التحقق من هوية المستخدم",
+  "commonSendFailedRetry": "تعذّر الإرسال، أعد المحاولة",
+  "commonSending": "جارٍ الإرسال",
+  "freeSwapRemainingDayCount": "{count, plural, zero{0 أيام} =1{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, zero{0 ساعات} =1{ساعة واحدة} two{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "استعادة الوصول الفلكي",
+  "recoverCosmicAccessDescription": "هل اشتريت Pro بهذا الحساب في App Store أو على جهاز سابق؟ اضغط أدناه لاستعادة مشترياتك والتحقق منها.",
+  "synastryWindowOneYear": "السنة المقبلة",
+  "synastryWindowThreeYears": "± 3 سنوات",
+  "synastryWindowSevenYears": "السنوات السبع المقبلة",
+  "synastryEmptyProfiles": "أضف شريكًا لاكتشاف توافقكما.",
+  "synastryAddProfile": "إضافة شريك",
+  "synastryIntentLabel": "نوع العلاقة المقصودة",
+  "synastryIntentLove": "الحب",
+  "synastryIntentFriendship": "الصداقة",
+  "synastryIntentPartnership": "الشراكة",
+  "synastrySubmit": "استكشاف التوافق",
+  "synastryRemaining": "القراءات المتبقية: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "توافق الخرائط",
+  "synastryScreenSubtitle": "قارن خريطتي ميلاد باستخدام مبادئ كوندلي ميلان لاستكشاف أنماط التوافق بينكما.",
+  "synastryOwnChartLabel": "خريطتك",
+  "synastryPartnerChartLabel": "خريطته",
+  "synastryAddChartAction": "إضافة",
+  "synastryFeatureCompatibilityPoints": "نقاط التوافق",
+  "synastryFeaturePlanetaryConjunctions": "اقترانات الكواكب",
+  "synastryFeatureKarmicBonding": "مؤشرات الارتباط الروحي والكارمي",
+  "synastryFeatureSealedRemedies": "معالجات فلكية مختومة من المرشد",
+  "synastryHistoryTitle": "شركاء تحققت من توافقك معهم",
+  "synastryProfileCapFree": "بلغت حد الملفات الشخصية البالغ {count} (مجاني).",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "الترقية إلى Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "بلغت حد الملفات الشخصية البالغ {count} (Pro).",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "جارٍ التحميل",
+  "synastryBirthDateHint": "يوم / شهر / سنة",
+  "synastryBirthTimeHint": "ساعة : دقيقة",
+  "synastryWindowLabel": "نطاق القراءة",
+  "synastrySheetTitle": "إضافة شخص جديد",
+  "synastrySheetSubtitle": "أدخل بيانات الميلاد بدقة لحساب توافق أشتاكوتا بدقة.",
+  "synastryBirthDateLabel": "تاريخ الميلاد",
+  "synastryBirthTimeLabel": "وقت الميلاد",
+  "synastrySaveProfile": "حفظ الشريك",
+  "synastryPendingTitle": "جارٍ تحليل التوافق...",
+  "synastryPendingSubtitle": "يقرأ المرشد التفاصيل ويربطها لإعداد قراءة شخصية لك. قد يستغرق ذلك بضع دقائق!",
+  "synastryPendingPreparationTitle": "نجمع التفاصيل",
+  "synastryPendingPreparationDescription": "نقارن بيانات توافقكما",
+  "synastryPendingPreparationDescription2": "نرتّب بياناتكما",
+  "synastryPendingPreparationDescription3": "نجمع الخريطتين",
+  "synastryPendingPreparationDescription4": "نجهّز بيانات القراءة",
+  "synastryPendingNarrativeTitle": "نقرأ توافقكما",
+  "synastryPendingNarrativeDescription": "نربط عناصر قراءتك",
+  "synastryPendingNarrativeDescription2": "نستكشف نقاط التواصل بينكما",
+  "synastryPendingNarrativeDescription3": "ننظر في أوجه التشابه والاختلاف",
+  "synastryPendingNarrativeDescription4": "نتأمل طريقة ارتباطكما",
+  "synastryPendingFinalizationTitle": "نضع اللمسات الأخيرة",
+  "synastryPendingFinalizationDescription": "ستُحفظ نتيجتك في الإشعارات",
+  "synastryPendingLeaveHint": "يمكنك مغادرة هذه الصفحة والعودة لاحقًا.",
+  "welcomeToPro": "مرحبًا بك في Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "عرض التوافق الفلكي",
+  "lifeAspectUnlockReadingButton": "إتاحة القراءة الكاملة",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "إتاحة الرسالة الكاملة",
+  "synastryLettersScreenTitle": "الرسائل",
+  "synastryLettersEmpty": "لا توجد رسائل توافق بعد. استكشف التوافق الفلكي لبدء واحدة.",
+  "synastryLettersErrorTitle": "تعذّر تحميل رسائلك.",
+  "synastryLettersErrorDescription": "تحقق من اتصالك وحاول مجددًا.",
+  "synastryLettersRetry": "حاول مجددًا",
+  "synastryLetterSealedPreview": "رسالة توافق — {intent} مع {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "مختومة",
+  "synastryLetterStateOpened": "مفتوحة",
+  "synastryLetterStateLocked": "انتهت خطتك. رقِّ مجددًا لإتاحة هذه الرسالة.",
+  "synastryResultScreenTitle": "نتيجة التوافق الفلكي",
+  "synastryResultSealedTitle": "اضغط لفتح قراءتك",
+  "synastryResultSealedSubtitle": "اكتشف ما تكشفه النجوم عن علاقتكما.",
+  "synastryResultOpenErrorTitle": "تعذّر فتح هذه الرسالة.",
+  "synastryReadingScreenTitle": "رسالة توافق مختومة",
+  "synastryReadingTabOverview": "نظرة عامة",
+  "synastryReadingTabScore": "درجة التوافق",
+  "synastryReadingHighlightsHeading": "أبرز ما في القراءة",
+  "synastryReadingKootaHeading": "تفاصيل أشتا كوتا (8 كوتا)",
+  "synastryReadingLockedTitle": "هذه الرسالة مقفلة",
+  "synastryReadingLockedDescription": "رقِّ إلى Pro لقراءة رسالة التوافق هذه مجددًا.",
+  "synastryReadingTightConjunctionsHeading": "الاقترانات الدقيقة",
+  "synastryReadingOverviewLabel": "نظرة عامة على التوافق الفلكي",
+  "synastryReadingOverviewHeadline": "طالعك في {signA}\nطالع {partnerName} في {signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "علاقة حاكم الطالع مع {partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "الحاكم نفسه",
+  "synastryLordRelationshipFriend": "حكّام متآلفون",
+  "synastryLordRelationshipEnemy": "حكّام متعادون",
+  "synastryLordRelationshipNeutral": "حكّام محايدون",
+  "synastryReadingLagnaSameSign": "برج الطالع نفسه",
+  "synastryReadingLunarMansionsHeading": "مسار المنازل القمرية",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "مواتٍ",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "محايد",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "حذر",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "رحلة علاقتكما هذا العام",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "رئيسية",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "فرعية",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "فرعية صغرى",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, zero{0 أحداث} =1{حدث واحد} two{حدثان} few{{count} أحداث} many{{count} حدثًا} other{{count} حدث}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "قوي بصورة استثنائية",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "جذب قوي",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "تأثير ثابت",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "تم إنشاء الملف الشخصي بنجاح",
+  "synastryKootaSocialArchetype": "النمط الاجتماعي",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "نوع الانجذاب المتبادل",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "دورة الحظ القمري",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "نوع التوافق الغريزي",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "التفاهم الفكري",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "مجموعة الطباع",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "انسجام برجَي القمر",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "قناة العناصر",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "عامل التوافق",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "تعذّر تحميل قراءتك",
+  "contentReadingLoadFailedDescription": "حدث خطأ. حاول مجددًا.",
+  "tryAgain": "حاول مجددًا",
+  "calendarPersonalPhases": "المراحل الشخصية",
+  "calendarPersonalIntervals": "الفترات الشخصية الأصلية",
+  "calendarMuhurtaWindows": "الساعات المناسبة للغرض",
+  "calendarQuoteOmittedHours": "حُذفت {count} نافذة زمنية من الاقتباس.",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "حُذفت {count} فترة من الاقتباس.",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "المتابعة دون وقت ميلادك؟",
+  "onboardingUnknownTimeWarningDescription": "يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.",
+  "onboardingUnknownTimeAgree": "أوافق",
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "تحديد وقت الميلاد"
+}

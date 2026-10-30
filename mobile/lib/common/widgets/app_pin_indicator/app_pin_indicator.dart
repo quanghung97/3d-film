@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:astara/core/constants/app_constants.dart';
 
 class AppPinIndicator extends StatefulWidget {
   const AppPinIndicator({

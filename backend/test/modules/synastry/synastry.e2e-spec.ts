@@ -15,6 +15,8 @@ import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
 import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
 import { JobDispatcher } from '../../../src/common/sqs/services';
+import { OutboxRelayTask } from '../../../src/common/outbox/schedules/outbox-relay.task';
+import { OutboxMessage } from '../../../src/common/outbox/entities/outbox-message.entity';
 import { SynastryReplyJob } from '../../../src/worker/jobs/handlers/synastry-reply.job';
 import { SynastryWalletService } from '../../../src/modules/synastry/services/synastry-wallet.service';
 import { type EntitlementReader } from '../../../src/common/security/entitlement-reader';
@@ -50,10 +52,11 @@ describe('Synastry (e2e, F11)', () => {
     getPanchangaAspects: jest.Mock;
   };
   let identityMock: { getOrHeal: jest.Mock };
-  let notifMock: { sendToUser: jest.Mock };
+  let notifMock: { recordIntent: jest.Mock; dispatchPending: jest.Mock };
   let entitlementMock: EntitlementReader;
   let outboxStub: { enqueue: jest.Mock };
   let replyJob: SynastryReplyJob;
+  let relay: OutboxRelayTask;
   const capturedDispatch = {
     type: undefined as string | undefined,
     payload: undefined as any,
@@ -88,6 +91,7 @@ describe('Synastry (e2e, F11)', () => {
   async function createProfileFor(
     userId: string,
     token: string,
+    options: Partial<{ astrologyMode: SynastryAstrologyMode }> = {},
   ): Promise<string> {
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry/profiles')
@@ -101,8 +105,12 @@ describe('Synastry (e2e, F11)', () => {
         latitude: 21.0285,
         longitude: 105.8542,
         gender: SynastryProfileGender.FEMALE,
+        ...(options.astrologyMode
+          ? { astrologyMode: options.astrologyMode }
+          : {}),
       })
       .expect(201);
+    expect(res.body.data).not.toHaveProperty('sexualOrientation');
     return res.body.data.id as string;
   }
 
@@ -115,13 +123,14 @@ describe('Synastry (e2e, F11)', () => {
       dashaWindowPreset: SynastryDashaWindowPreset;
     }> = {},
   ) {
-    return request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .post('/api/v1/synastry')
       .set('Authorization', `Bearer ${token}`)
       .send({
         profileId,
         relationshipIntent:
           options.relationshipIntent ?? SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
         ...(options.astrologyMode
           ? { astrologyMode: options.astrologyMode }
           : {}),
@@ -129,6 +138,8 @@ describe('Synastry (e2e, F11)', () => {
           ? { dashaWindowPreset: options.dashaWindowPreset }
           : {}),
       });
+    if (response.status === 202) await relay.tick();
+    return response;
   }
 
   beforeAll(async () => {
@@ -142,6 +153,7 @@ describe('Synastry (e2e, F11)', () => {
       createCompatibility: jest.fn(() =>
         Promise.resolve({
           compatibilityId: 'comp-e2e-1',
+          partnerBChartId: 'chart-b-e2e-1',
           result: {
             mode: 'vedic',
             ashtaKoota: {
@@ -206,7 +218,10 @@ describe('Synastry (e2e, F11)', () => {
         Promise.resolve({ customerId: 'cust-e2e-1', chartId: 'chart-e2e-1' }),
       ),
     };
-    notifMock = { sendToUser: jest.fn(() => Promise.resolve()) };
+    notifMock = {
+      recordIntent: jest.fn(() => Promise.resolve('notification-e2e')),
+      dispatchPending: jest.fn(() => Promise.resolve()),
+    };
     outboxStub = { enqueue: jest.fn(() => Promise.resolve()) };
     entitlementMock = {
       getTier: jest.fn((uid: string) =>
@@ -297,6 +312,8 @@ describe('Synastry (e2e, F11)', () => {
       notifMock,
       outboxStub,
       { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} },
+      identityMock,
+      restMock,
     );
     jest
       .spyOn(jobDispatcher, 'dispatch')
@@ -305,10 +322,18 @@ describe('Synastry (e2e, F11)', () => {
         capturedDispatch.payload = payload;
         await replyJob.handle(payload);
       });
+    relay = new OutboxRelayTask(
+      { error: () => {}, warn: () => {}, debug: () => {} } as any,
+      orm.em.fork(),
+      jobDispatcher,
+    );
   });
 
   afterAll(async () => {
     const em = orm.em.fork();
+    await em.nativeDelete(OutboxMessage, {
+      subjectUserId: { $in: seededUserIds },
+    });
     await em.nativeDelete(SynastryTurn, { userId: { $in: seededUserIds } });
     await em.nativeDelete(SynastryProfile, { userId: { $in: seededUserIds } });
     await em.nativeDelete(SynastryWallet, { userId: { $in: seededUserIds } });
@@ -316,21 +341,49 @@ describe('Synastry (e2e, F11)', () => {
     await app.close();
   });
 
-  it('POST /api/v1/synastry/profiles creates one, lists it, and caps at the free limit (402)', async () => {
-    // One profile already exists for the free user (seeded in beforeAll).
+  it('POST /api/v1/synastry/profiles creates profiles and caps at the free limit (5)', async () => {
+    // Use a fresh Free user so the cap test does not affect other cases.
+    const userId = await createUser(orm.em.fork(), 'profile-cap');
+    const token = (
+      await seedAuthSession(app, orm.em.fork(), {
+        userId,
+        email: `e2e-syn-profile-cap-${STAMP}@example.com`,
+        label: 'e2e-syn-profile-cap',
+      })
+    ).token;
+    const firstProfileId = await createProfileFor(userId, token);
+
     const list = await request(app.getHttpServer())
       .get('/api/v1/synastry/profiles')
-      .set('Authorization', `Bearer ${tokens.free}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(list.body.data).toHaveLength(1);
-    expect(list.body.data[0].id).toBe(profileIds.free);
+    expect(list.body.data[0].id).toBe(firstProfileId);
+    expect(list.body.data[0]).not.toHaveProperty('sexualOrientation');
 
-    // Second profile exceeds the free cap → 402 QUOTA-001.
+    // Profiles two through five are allowed; the sixth exceeds the free cap.
+    for (let i = 2; i <= 5; i += 1) {
+      await request(app.getHttpServer())
+        .post('/api/v1/synastry/profiles')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          name: `Partner ${i}`,
+          birthDate: '1990-01-01',
+          birthTime: '08:00:00',
+          birthCity: 'Hanoi',
+          timezone: 'Asia/Ho_Chi_Minh',
+          latitude: 21.0285,
+          longitude: 105.8542,
+          gender: SynastryProfileGender.OTHER,
+        })
+        .expect(201);
+    }
+
     const over = await request(app.getHttpServer())
       .post('/api/v1/synastry/profiles')
-      .set('Authorization', `Bearer ${tokens.free}`)
+      .set('Authorization', `Bearer ${token}`)
       .send({
-        name: 'Partner Two',
+        name: 'Partner Six',
         birthDate: '1990-01-01',
         birthTime: '08:00:00',
         birthCity: 'Hanoi',
@@ -341,6 +394,68 @@ describe('Synastry (e2e, F11)', () => {
       })
       .expect(402);
     expect(over.body.error.code).toBe('QUOTA-001');
+  });
+
+  it('defaults astrologyMode to western when omitted, and echoes an explicit vedic mode', async () => {
+    // The already-seeded free profile (beforeAll) omitted astrologyMode.
+    const list = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(200);
+    expect(list.body.data[0].astrologyMode).toBe(SynastryAstrologyMode.WESTERN);
+
+    const userId = await createUser(orm.em.fork(), 'astro-mode');
+    premiumUserIds.add(userId);
+    const token = (
+      await seedAuthSession(app, orm.em.fork(), {
+        userId,
+        email: `e2e-syn-astro-mode-${STAMP}@example.com`,
+        label: 'e2e-syn-astro-mode',
+      })
+    ).token;
+
+    const westernId = await createProfileFor(userId, token);
+    const vedicId = await createProfileFor(userId, token, {
+      astrologyMode: SynastryAstrologyMode.VEDIC,
+    });
+
+    const all = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(all.body.data.map((p: any) => p.id).sort()).toEqual(
+      [westernId, vedicId].sort(),
+    );
+
+    // ?astrologyMode= filters the list to profiles captured under that mode.
+    const filtered = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .query({ astrologyMode: SynastryAstrologyMode.VEDIC })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(filtered.body.data).toHaveLength(1);
+    expect(filtered.body.data[0].id).toBe(vedicId);
+    expect(filtered.body.data[0].astrologyMode).toBe(
+      SynastryAstrologyMode.VEDIC,
+    );
+  });
+
+  it('rejects removed orientation input for an other-gender profile', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${tokens.refund}`)
+      .send({
+        name: 'Partner',
+        birthDate: '1992-04-18',
+        birthTime: '07:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: SynastryProfileGender.OTHER,
+        sexualOrientation: 'other',
+      })
+      .expect(400);
   });
 
   it('requires relationshipIntent and validates profile birthTime', async () => {
@@ -381,8 +496,10 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.free,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(202);
+    await relay.tick();
     const turnId = res.body.data.id;
 
     expect(res.body.data.relationshipIntent).toBe(
@@ -402,6 +519,7 @@ describe('Synastry (e2e, F11)', () => {
     // Dispatched the reply job with the turn id.
     expect(capturedDispatch.type).toBe('synastry-reply');
     expect(capturedDispatch.payload.turnId).toBe(turnId);
+    expect(capturedDispatch.payload.readingVoice).toBe('beginner_friendly');
 
     // Wallet decremented by one.
     const walletAfter = await request(app.getHttpServer())
@@ -422,31 +540,29 @@ describe('Synastry (e2e, F11)', () => {
     expect(turn.dashaTimeline).toBeUndefined();
     expect(turn.contentAccess).toBe('sealed');
 
-    // Free tier opening persists opened state but returns only a teaser.
+    // Opening persists opened state and returns the complete reading.
     const open = await request(app.getHttpServer())
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(open.body.data.status).toBe('answered_opened');
-    expect(open.body.data.contentAccess).toBe('teaser');
+    expect(open.body.data.contentAccess).toBe('full');
     expect(open.body.data.resultText).toBeTruthy();
-    expect(open.body.data.result).toBeUndefined();
-    expect(open.body.data.dashaTimeline).toBeUndefined();
+    expect(open.body.data.result).toBeDefined();
     const firstEnvelopeOpenedAt = open.body.data.envelopeOpenedAt;
     expect(firstEnvelopeOpenedAt).toBeTruthy();
 
-    // Re-opening remains a teaser and never upgrades access.
+    // Re-opening remains full and preserves the original opening timestamp.
     const repeat = await request(app.getHttpServer())
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(repeat.body.data.status).toBe('answered_opened');
-    expect(repeat.body.data.contentAccess).toBe('teaser');
-    expect(repeat.body.data.result).toBeUndefined();
-    expect(repeat.body.data.dashaTimeline).toBeUndefined();
+    expect(repeat.body.data.contentAccess).toBe('full');
+    expect(repeat.body.data.result).toBeDefined();
     expect(repeat.body.data.envelopeOpenedAt).toBe(firstEnvelopeOpenedAt);
 
-    // Opening persists state, but the historical list remains redacted for Free.
+    // Opening persists state and the historical list exposes the opened reading.
     const afterOpenList = await request(app.getHttpServer())
       .get('/api/v1/synastry')
       .set('Authorization', `Bearer ${tokens.free}`)
@@ -455,9 +571,8 @@ describe('Synastry (e2e, F11)', () => {
       (t: any) => t.id === turnId,
     );
     expect(listedAfterOpen.status).toBe('answered_opened');
-    expect(listedAfterOpen.resultText).toBeUndefined();
-    expect(listedAfterOpen.result).toBeUndefined();
-    expect(listedAfterOpen.dashaTimeline).toBeUndefined();
+    expect(listedAfterOpen.resultText).toBeTruthy();
+    expect(listedAfterOpen.result).toBeDefined();
   });
 
   it('POST /api/v1/synastry with insufficient turns → 402 QUOTA-001', async () => {
@@ -468,6 +583,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.free,
         relationshipIntent: SynastryRelationshipIntent.FRIENDSHIP,
+        readingVoice: 'beginner_friendly',
       })
       .expect(402);
     expect(res.body.error.code).toBe('QUOTA-001');
@@ -549,9 +665,9 @@ describe('Synastry (e2e, F11)', () => {
     expect(free.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 1,
+      profileCap: 5,
       contentLocked: false,
-      canCreateProfile: false,
+      canCreateProfile: true,
     });
 
     const pro = await request(app.getHttpServer())
@@ -561,7 +677,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(pro.body.data).toMatchObject({
       tier: 'pro',
       turnGrant: 4,
-      profileCap: 4,
+      profileCap: 10,
       contentLocked: false,
       canCreateProfile: true,
     });
@@ -573,7 +689,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(locked.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 1,
+      profileCap: 5,
       contentLocked: true,
       canCreateProfile: false,
     });
@@ -586,6 +702,7 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.locked,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(401);
     expect(res.body.error.code).toBe('AUTH-003');
@@ -608,8 +725,10 @@ describe('Synastry (e2e, F11)', () => {
       .send({
         profileId: profileIds.refund,
         relationshipIntent: SynastryRelationshipIntent.LOVE,
+        readingVoice: 'beginner_friendly',
       })
       .expect(202);
+    await relay.tick();
     const turnId = res.body.data.id;
 
     // Turn is failed (engine error branch).
@@ -632,6 +751,7 @@ describe('Synastry (e2e, F11)', () => {
       expect.anything(),
       SYNASTRY_REPLY_FAILED_TYPE,
       expect.objectContaining({ turnId, userId: seededUserIds[3] }),
+      seededUserIds[3],
     );
   });
 
@@ -665,8 +785,8 @@ describe('Synastry (e2e, F11)', () => {
       .expect(401);
   });
 
-  it('drop-locks older profiles and answered content, then restores them on repurchase', async () => {
-    // Use a fresh Pro user so this case has its own four-turn/four-profile
+  it('keeps profiles within the Free cap and locks answered content, then restores them on repurchase', async () => {
+    // Use a fresh Pro user so this case has its own four-turn/ten-profile
     // allowance and does not consume the shared Pro fixture wallet.
     const userId = await createUser(orm.em.fork(), 'drop-lock');
     premiumUserIds.add(userId);
@@ -677,14 +797,12 @@ describe('Synastry (e2e, F11)', () => {
         label: 'e2e-syn-drop-lock',
       })
     ).token;
-    const createdProfiles = [
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-      await createProfileFor(userId, token),
-    ];
+    const createdProfiles: string[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      createdProfiles.push(await createProfileFor(userId, token));
+    }
 
-    // Make newest-first ordering deterministic for applyDropLock's free cap.
+    // Make oldest-first ordering deterministic for applyDropLock's free cap.
     const profileEm = orm.em.fork();
     const profiles = await profileEm.find(SynastryProfile, { userId });
     for (const profile of profiles) {
@@ -715,14 +833,14 @@ describe('Synastry (e2e, F11)', () => {
     const profileById = new Map(
       listedProfiles.body.data.map((profile: any) => [profile.id, profile]),
     );
-    expect(profileById.get(createdProfiles[3]).status).toBe(
-      SynastryProfileStatus.ACTIVE,
-    );
-    for (const profileId of createdProfiles.slice(0, 3)) {
+    for (const profileId of createdProfiles.slice(0, 5)) {
       expect(profileById.get(profileId).status).toBe(
-        SynastryProfileStatus.LOCKED,
+        SynastryProfileStatus.ACTIVE,
       );
     }
+    expect(profileById.get(createdProfiles[5]).status).toBe(
+      SynastryProfileStatus.LOCKED,
+    );
 
     const lockedList = await request(app.getHttpServer())
       .get('/api/v1/synastry')

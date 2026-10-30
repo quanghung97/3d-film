@@ -1,0 +1,17 @@
+{
+  "scope-context": "Tập trung vào diễn giải {scope} này cho lĩnh vực {domain} trong khoảng thời gian bắt đầu từ {date}.",
+  "scopes": {
+    "day": "ngày",
+    "week": "tuần",
+    "month": "tháng",
+    "year": "năm"
+  },
+  "domains": {
+    "health": "sức khỏe",
+    "career": "sự nghiệp",
+    "finance": "tài chính",
+    "love": "tình yêu",
+    "spiritual": "tâm linh",
+    "summary": "tổng quan"
+  }
+}

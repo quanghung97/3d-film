@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
+import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// F-07a tight-conjunctions section (Figma `471:9967`): one row per
-/// [SynastryTightConjunction], rendered on [AppDialogBg].
+/// [SynastryTightConjunction], rendered directly on the tab's dark ground.
 void main() {
   testWidgets('renders the heading and the fixture\'s real conjunction '
       'pair/sign/orb, not a hardcoded sample', (tester) async {
@@ -52,10 +57,51 @@ void main() {
     );
   });
 
-  testWidgets('the heading, pair and detail text stay dark on the light '
-      'DialogBg surface', (tester) async {
+  testWidgets('uses Vedic planet and Rashi labels when the mode is Vedic', (
+    tester,
+  ) async {
+    const conjunction = SynastryTightConjunction(
+      planetA: AstrologyPlanet.rahu,
+      planetB: AstrologyPlanet.ketu,
+      sign: ZodiacSign.capricorn,
+      orbDegrees: 1.3,
+    );
+    await _pump(tester, [conjunction], mode: AstrologyMode.vedic);
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(SynastryKey.readingTightConjunctionPair('Rahu-Ketu')),
+          )
+          .data,
+      'Rahu–Ketu',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(SynastryKey.readingTightConjunctionDetail('Rahu-Ketu')),
+          )
+          .data,
+      'Makara (1.3°)',
+    );
+  });
+
+  testWidgets('sits directly on the tab ground, with no card surface', (
+    tester,
+  ) async {
     await _pump(tester, [_venusSaturn]);
 
+    // Figma `2174:29774` carries no fill or stroke of its own: the section
+    // reads straight off the dark screen ground rather than the parchment
+    // card it used to be mounted on.
+    expect(find.byKey(AppDialogBgKey.surface), findsNothing);
+  });
+
+  testWidgets('the heading, pair, detail and strength bind to the '
+      'dark-surface tokens', (tester) async {
+    await _pump(tester, [_venusSaturn]);
+
+    final colors = AppTheme.western.extension<AppColors>()!;
     final heading = tester.widget<Text>(
       find.byKey(SynastryKey.readingTightConjunctionsHeading),
     );
@@ -65,16 +111,15 @@ void main() {
     final detail = tester.widget<Text>(
       find.byKey(SynastryKey.readingTightConjunctionDetail('Venus-Saturn')),
     );
+    final strength = tester.widget<Text>(
+      find.byKey(SynastryKey.readingTightConjunctionStrength('Venus-Saturn')),
+    );
 
-    // AppDialogBg, like AppBtnBg, is a light card surface, so its text must
-    // stay dark rather than the light text used directly on the tab ground.
-    for (final text in [heading, pair, detail]) {
-      expect(
-        text.style!.color!.computeLuminance(),
-        lessThan(0.3),
-        reason: 'DialogBg is a light surface, so its text has to be dark',
-      );
-    }
+    // Figma `2174:29775`/`2174:29779`/`2174:29780`/`2174:29781`.
+    expect(heading.style!.color, colors.text.base.white);
+    expect(pair.style!.color, colors.text.base.white);
+    expect(detail.style!.color, colors.text.base.whiteSecondary);
+    expect(strength.style!.color, colors.text.yellow.primary);
   });
 
   testWidgets(
@@ -82,9 +127,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
+          planetA: AstrologyPlanet.venus,
+          planetB: AstrologyPlanet.saturn,
+          sign: ZodiacSign.capricorn,
           orbDegrees: 0.99,
         ),
       ]);
@@ -102,30 +147,29 @@ void main() {
     },
   );
 
-  testWidgets(
-    'exactly 1.0 degree of orb is a strong (not exact) conjunction',
-    (tester) async {
-      await _pump(tester, [
-        const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
-          orbDegrees: 1,
-        ),
-      ]);
+  testWidgets('exactly 1.0 degree of orb is a strong (not exact) conjunction', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      const SynastryTightConjunction(
+        planetA: AstrologyPlanet.venus,
+        planetB: AstrologyPlanet.saturn,
+        sign: ZodiacSign.capricorn,
+        orbDegrees: 1,
+      ),
+    ]);
 
-      expect(
-        tester
-            .widget<Text>(
-              find.byKey(
-                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
-              ),
-            )
-            .data,
-        'Strong pull',
-      );
-    },
-  );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+            ),
+          )
+          .data,
+      'Strong pull',
+    );
+  });
 
   testWidgets(
     'an orb between 1.0 and 3.0 degrees shows the strong strength phrase',
@@ -150,9 +194,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
+          planetA: AstrologyPlanet.venus,
+          planetB: AstrologyPlanet.saturn,
+          sign: ZodiacSign.capricorn,
           orbDegrees: 3,
         ),
       ]);
@@ -175,9 +219,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Mars',
-          planetB: 'Moon',
-          sign: 'Aries',
+          planetA: AstrologyPlanet.mars,
+          planetB: AstrologyPlanet.moon,
+          sign: ZodiacSign.aries,
           orbDegrees: 4.2,
         ),
       ]);
@@ -204,11 +248,9 @@ void main() {
 
     final longList = [
       const SynastryTightConjunction(
-        planetA: 'North Node',
-        planetB: 'South Node',
-        sign:
-            'Sagittarius-Capricorn cusp, a very long descriptive sign '
-            'label meant to stress the row\'s width',
+        planetA: AstrologyPlanet.rahu,
+        planetB: AstrologyPlanet.ketu,
+        sign: ZodiacSign.scorpio,
         orbDegrees: 0.3,
       ),
       _venusSaturn,
@@ -221,23 +263,24 @@ void main() {
 }
 
 const _venusSaturn = SynastryTightConjunction(
-  planetA: 'Venus',
-  planetB: 'Saturn',
-  sign: 'Capricorn',
+  planetA: AstrologyPlanet.venus,
+  planetB: AstrologyPlanet.saturn,
+  sign: ZodiacSign.capricorn,
   orbDegrees: 2.56,
 );
 
 const _marsMoon = SynastryTightConjunction(
-  planetA: 'Mars',
-  planetB: 'Moon',
-  sign: 'Aries',
+  planetA: AstrologyPlanet.mars,
+  planetB: AstrologyPlanet.moon,
+  sign: ZodiacSign.aries,
   orbDegrees: 1.1,
 );
 
 Future<void> _pump(
   WidgetTester tester,
-  List<SynastryTightConjunction> conjunctions,
-) async {
+  List<SynastryTightConjunction> conjunctions, {
+  AstrologyMode mode = AstrologyMode.western,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -252,6 +295,7 @@ Future<void> _pump(
         home: Scaffold(
           body: SynastryReadingTightConjunctionsCard(
             conjunctions: conjunctions,
+            mode: mode,
           ),
         ),
       ),

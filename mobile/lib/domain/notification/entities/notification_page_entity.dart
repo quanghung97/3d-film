@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 
 /// One offset-paginated page of the notification feed returned by the
 /// repository.

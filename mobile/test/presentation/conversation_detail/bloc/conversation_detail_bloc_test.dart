@@ -1,36 +1,132 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
-import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
-import 'package:lifelight/domain/location/i_location_manager.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/identifiers/client_message_id_generator.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_message_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
+import '../../../core/analytics/fake_analytics_service.dart';
 import '../../../support/conversation_location_test_doubles.dart';
 import '../../../support/test_auth_bloc.dart';
 
 void main() {
+  group('analytics', () {
+    test('records an accepted question without its content', () async {
+      final analytics = FakeAnalyticsService();
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        eventTracking: EventTrackingManager(analytics),
+      );
+      addTearDown(bloc.close);
+
+      bloc
+        ..add(const ConversationDetailEvent.draftStarted())
+        ..add(const ConversationDetailEvent.messageSubmitted('Where next?'));
+      await _settle();
+
+      expect(analytics.parametersOf(AnalyticsEvent.askQuestionSubmit), {
+        'length': 11,
+        'structure_ok': 'true',
+      });
+    });
+
+    test('records a rejected malformed question without its content', () async {
+      final analytics = FakeAnalyticsService();
+      final repository = _FakeConversationRepository()
+        ..createError = const AppFailure(AppFailureReason.contentTooShort);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        eventTracking: EventTrackingManager(analytics),
+      );
+      addTearDown(bloc.close);
+
+      bloc
+        ..add(const ConversationDetailEvent.draftStarted())
+        ..add(const ConversationDetailEvent.messageSubmitted('No'));
+      await _settle();
+
+      expect(analytics.parametersOf(AnalyticsEvent.askQuestionRejected), {
+        'reason': 'contentTooShort',
+      });
+    });
+
+    test(
+      'records a quota rejection with the authoritative entitlement',
+      () async {
+        final analytics = FakeAnalyticsService();
+        final authBloc = TestAuthBloc(
+          user: const UserEntity(
+            id: 'user-1',
+            language: 'en',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+          ),
+          paymentState: const PaymentStateSnapshotEntity(
+            entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+            conversationQuota: ConversationQuotaEntity(remaining: 0, limit: 1),
+          ),
+        );
+        final repository = _FakeConversationRepository()
+          ..createError = const AppFailure(AppFailureReason.quotaExhausted);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          authBloc: authBloc,
+          eventTracking: EventTrackingManager(analytics),
+        );
+        addTearDown(() async {
+          await bloc.close();
+          await authBloc.close();
+        });
+
+        bloc
+          ..add(const ConversationDetailEvent.draftStarted())
+          ..add(const ConversationDetailEvent.messageSubmitted('Where next?'));
+        await _settle();
+
+        expect(analytics.parametersOf(AnalyticsEvent.askQuotaExhausted), {
+          'plan': 'free',
+          'quota': 1,
+        });
+      },
+    );
+  });
+
   test(
     'renders cache before network and opens SSE after snapshot watermark',
     () async {
@@ -79,7 +175,7 @@ void main() {
       expect(repository.detailCursors, [null]);
       expect(repository.streamAfter, [3]);
       expect(bloc.state.activeAssistantMessageId, 'assistant-1');
-      expect(repository.readConversationIds, ['conversation-1']);
+      expect(repository.readConversationIds, isEmpty);
     },
   );
 
@@ -87,7 +183,7 @@ void main() {
     final cached = _detail(
       messages: [_message('assistant-1', content: 'cached answer')],
     );
-    final error = ApiException.customError(errorMessage: 'offline');
+    const error = AppFailure(AppFailureReason.network);
     final cache = _FakeConversationCache()
       ..cached = ConversationCacheEntry(
         conversationId: 'conversation-1',
@@ -408,7 +504,7 @@ void main() {
   test('retries a failed follow-up with the same client id', () async {
     final repository = _FakeConversationRepository()
       ..detail = _detail(messages: [_message('assistant-1')])
-      ..sendErrors.add(ApiException.customError(errorMessage: 'offline'))
+      ..sendErrors.add(const AppFailure(AppFailureReason.network))
       ..sendResult = const SendMessageResult(
         conversationId: 'conversation-1',
         userMessageId: 'user-2',
@@ -489,6 +585,76 @@ void main() {
 
   group('draft', () {
     test(
+      'does not create a conversation while location permission is pending',
+      () async {
+        final permission = Completer<LocationPermissionState>();
+        final location = FakeLocationManager()..pendingPermission = permission;
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          location: location,
+        );
+        addTearDown(bloc.close);
+        bloc.add(
+          const ConversationDetailEvent.draftStarted(
+            quote: 'Selected description',
+          ),
+        );
+        bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+        await _settle();
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('Prepared question'),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Duplicate while native prompt is open',
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 550));
+        expect(repository.createdInputs, isEmpty);
+        expect(bloc.state.pendingUserMessage, isNull);
+        permission.complete(LocationPermissionState.whileInUse);
+        await _settle();
+        expect(repository.createdInputs, hasLength(1));
+        expect(repository.createdInputs.single.quote, 'Selected description');
+        expect(location.ensurePermissionCalls, 1);
+      },
+    );
+
+    for (final permission in [
+      LocationPermissionState.denied,
+      LocationPermissionState.deniedForever,
+    ]) {
+      test(
+        'does not send a first message after location $permission',
+        () async {
+          final repository = _FakeConversationRepository()
+            ..detail = _detail(messages: [_message('assistant-message-1')]);
+          final bloc = _createBloc(
+            repository,
+            _FakeConversationCache(),
+            location: FakeLocationManager(null, permission),
+          );
+          addTearDown(bloc.close);
+          bloc.add(
+            const ConversationDetailEvent.draftStarted(
+              quote: 'Keep this description',
+            ),
+          );
+          bloc.add(
+            const ConversationDetailEvent.messageSubmitted('Do not send yet'),
+          );
+          await _settle();
+          expect(repository.createdInputs, isEmpty);
+          expect(bloc.state.draftQuote, 'Keep this description');
+          expect(bloc.state.pendingUserMessage, isNull);
+        },
+      );
+    }
+
+    test(
       'forwards AuthBloc reading preferences in the first-turn request',
       () async {
         final authBloc = TestAuthBloc(
@@ -497,6 +663,7 @@ void main() {
             isNewUser: false,
             hasCompletedOnboarding: true,
             language: 'en',
+            mode: AstrologyMode.vedic,
             readingVoice: ReadingVoiceEnum.warmFriend,
             readingLength: ReadingDepthEnum.deep,
           ),
@@ -520,7 +687,7 @@ void main() {
         await _settle();
 
         final input = repository.createdInputs.single;
-        expect(input.mode, AstrologyMode.western);
+        expect(input.mode, AstrologyMode.vedic);
         expect(input.readingVoice, ReadingVoiceEnum.warmFriend);
         expect(input.readingLength, ReadingDepthEnum.deep);
       },
@@ -701,7 +868,7 @@ void main() {
       'reuses the logical client id when unchanged text is retried',
       () async {
         final repository = _FakeConversationRepository()
-          ..createError = ApiException.customError(errorMessage: 'offline');
+          ..createError = const AppFailure(AppFailureReason.network);
         final ids = _FakeClientMessageIdGenerator(
           '550e8400-e29b-41d4-a716-446655440000',
         );
@@ -733,7 +900,7 @@ void main() {
       'generates a new client id when the normalized text changes',
       () async {
         final repository = _FakeConversationRepository()
-          ..createError = ApiException.customError(errorMessage: 'offline');
+          ..createError = const AppFailure(AppFailureReason.network);
         final ids = _FakeClientMessageIdGenerator.sequence([
           '550e8400-e29b-41d4-a716-446655440000',
           '550e8400-e29b-41d4-a716-446655440001',
@@ -763,8 +930,8 @@ void main() {
       },
     );
 
-    test('retains the typed API exception after POST fails', () async {
-      final error = ApiException.customError(errorMessage: 'offline');
+    test('retains the typed failure after POST fails', () async {
+      const error = AppFailure(AppFailureReason.network);
       final repository = _FakeConversationRepository()..createError = error;
       final bloc = _createBloc(repository, _FakeConversationCache());
       addTearDown(bloc.close);
@@ -779,6 +946,139 @@ void main() {
       // The typed message stays on screen so the user can retry it.
       expect(bloc.state.pendingUserMessage?.content, 'Show the error');
       expect(bloc.state.conversationId, isNull);
+    });
+
+    group('asked from a transit', () {
+      final transit = ConversationTransit(
+        eventId: 'evt-mars-leo',
+        title: 'A changing rhythm around marriage',
+        planet: AstrologyPlanet.mars,
+        occursAt: DateTime.utc(2026, 3, 12, 2, 41),
+        description: 'Mars enters Leo.',
+      );
+      const quote = 'Năng lượng của Sao Hỏa';
+
+      test('opens on the transit with the quote waiting to be asked', () async {
+        final bloc = _createBloc(
+          _FakeConversationRepository(),
+          _FakeConversationCache(),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        await _settle();
+
+        expect(bloc.state.isDraft, isTrue);
+        expect(bloc.state.transit, transit);
+        expect(bloc.state.draftQuote, quote);
+      });
+
+      test(
+        'asks with the transit and the quote, then keeps the transit',
+        () async {
+          final repository = _FakeConversationRepository()
+            ..detail = _detail(messages: [_message('assistant-message-1')]);
+          final bloc = _createBloc(repository, _FakeConversationCache());
+          addTearDown(bloc.close);
+
+          bloc.add(
+            ConversationDetailEvent.draftStarted(
+              transit: transit,
+              quote: quote,
+            ),
+          );
+          bloc.add(
+            const ConversationDetailEvent.messageSubmitted(
+              'Is this a good time to start?',
+            ),
+          );
+          await _settle();
+
+          final input = repository.createdInputs.single;
+          expect(input.transit, transit);
+          expect(input.quote, quote);
+          expect(bloc.state.draftQuote, isNull);
+          expect(
+            bloc.state.transit,
+            transit,
+            reason: 'the card stays while the detail has no transit yet',
+          );
+        },
+      );
+
+      test('shows the quote on the question while it is sent', () async {
+        final repository = _FakeConversationRepository()
+          ..createError = const AppFailure(AppFailureReason.network);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Is this a good time to start?',
+          ),
+        );
+        await _settle();
+
+        expect(bloc.state.pendingUserMessage?.quote, quote);
+      });
+
+      test('asks without the quote once it is dismissed', () async {
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(const ConversationDetailEvent.quoteDismissed());
+        await _settle();
+        expect(bloc.state.draftQuote, isNull);
+
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('About this transit'),
+        );
+        await _settle();
+
+        final input = repository.createdInputs.single;
+        expect(input.transit, transit);
+        expect(input.quote, isNull);
+      });
+
+      test('retries a failed question with the same quote', () async {
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')])
+          ..createError = const AppFailure(AppFailureReason.network);
+        final bloc = _createBloc(repository, _FakeConversationCache());
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationDetailEvent.draftStarted(transit: transit, quote: quote),
+        );
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted(
+            'Is this a good time to start?',
+          ),
+        );
+        await _settle();
+        repository.createError = null;
+        bloc.add(const ConversationDetailEvent.retryRequested());
+        await _settle();
+
+        expect(repository.createdInputs, hasLength(2));
+        final retried = repository.createdInputs.last;
+        expect(retried.quote, quote);
+        expect(retried.transit, transit);
+        expect(
+          retried.clientMessageId,
+          repository.createdInputs.first.clientMessageId,
+        );
+      });
     });
   });
 
@@ -796,7 +1096,7 @@ void main() {
       await _settle();
 
       expect(location.ensurePermissionCalls, 1);
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
     });
 
     test('prompts for settings when access is denied forever', () async {
@@ -814,7 +1114,7 @@ void main() {
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
 
-      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isTrue);
     });
 
     test('never re-asks within the same route session', () async {
@@ -853,7 +1153,7 @@ void main() {
       await _settle();
 
       // The OS will still prompt next time, so settings would be misleading.
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
     });
 
     test('survives a permission channel failure', () async {
@@ -869,11 +1169,11 @@ void main() {
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
 
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isFalse);
       expect(bloc.state.pageError, isNull);
     });
 
-    test('clears the prompt once the route has shown it', () async {
+    test('rechecks location after returning from system settings', () async {
       final location = FakeLocationManager(
         null,
         LocationPermissionState.deniedForever,
@@ -887,12 +1187,19 @@ void main() {
 
       bloc.add(const ConversationDetailEvent.locationPermissionRequested());
       await _settle();
-      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+      expect(bloc.state.locationPermission?.requiresSettingsRedirect, isTrue);
 
-      bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
+      bloc.add(const ConversationDetailEvent.locationSettingsOpened());
       await _settle();
-
-      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      location.permission = LocationPermissionState.whileInUse;
+      bloc.add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await _settle();
+      expect(location.openSettingsCalls, 1);
+      expect(bloc.state.hasLocationPermission, isTrue);
     });
   });
 }
@@ -904,12 +1211,14 @@ ConversationDetailBloc _createBloc(
   AppLanguageManager? language,
   IClientMessageIdGenerator? ids,
   AuthBloc? authBloc,
+  EventTrackingManager? eventTracking,
 }) => ConversationDetailBloc(
   repository,
   cache,
   location ?? FakeLocationManager(),
   language ?? testLanguageManager(),
   ids ?? _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
+  eventTracking ?? EventTrackingManager(const NoopAnalyticsService()),
   'user-1',
   authBloc,
 );
@@ -926,9 +1235,9 @@ ConversationDetail _detail({
     id: 'conversation-1',
     title: 'Morning guidance',
     settings: const ConversationSettings(
-      mode: 'western',
-      personaId: 'digital-soulmate',
-      language: 'en',
+      mode: AstrologyMode.western,
+      personaId: ConversationPersona.digitalSoulmate,
+      language: ConversationLanguage.en,
     ),
     messages: ConversationMessagePage(
       messages: resolvedMessages,
@@ -1020,7 +1329,7 @@ final class _FakeConversationRepository
   final readConversationIds = <String>[];
   final sentInputs = <SendMessageInput>[];
   final createdInputs = <CreateConversationInput>[];
-  ApiException? createError;
+  AppFailure? createError;
   final sendErrors = <Object>[];
   final retriedUserMessageIds = <String>[];
   final retryErrors = <Object>[];
@@ -1049,7 +1358,10 @@ final class _FakeConversationRepository
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {
     readConversationIds.add(conversationId);
   }
 
@@ -1099,6 +1411,9 @@ final class _FakeConversationRepository
 }
 
 mixin _ConversationRepositoryTestStubs implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   @override
   Future<ConversationPage> getConversations({
     String? after,

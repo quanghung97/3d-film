@@ -1,14 +1,82 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 void main() {
+  test('a shared Android SKU restore without a plan fails closed', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.restored,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'restore-proof',
+    );
+    iap.restoreFuture = Future.value([purchase]);
+    final failure = bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.failure,
+    );
+    bloc.add(const PaywallEvent.restoreRequested());
+    await failure;
+    expect(payment.restoredProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
+  test('unprompted shared Android SKU never reaches the backend', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    bloc.add(const PaywallEvent.productsRequested());
+    await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.purchased,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'stale-proof',
+    );
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(payment.verifiedProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
+  test('a forged Android product marker cannot select a plan', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository();
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    bloc.add(const PaywallEvent.productsRequested());
+    await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+    bloc.add(const PaywallEvent.purchaseRequested());
+    await bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.loading,
+    );
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.purchased,
+      provider: StorePaymentProvider.google,
+      productId: null,
+      receiptData: 'unknown-product-proof',
+    );
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(payment.verifiedProduct, isNull);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
   test(
     'a stale Store-queued purchase arriving without a buy/restore is finished '
     'silently and never reaches the backend',
@@ -19,7 +87,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -63,7 +131,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -96,9 +164,9 @@ void main() {
     () async {
       final iap = _FakeIapService();
       final payment = _ConfigurablePaymentRepository(
-        error: ApiException.customError(code: 'PAY-001'),
+        error: const AppFailure(AppFailureReason.storeClaimInvalid),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -119,7 +187,10 @@ void main() {
       );
       iap.emitPurchase(purchase);
 
-      expect((await failure).error?.code, 'PAY-001');
+      expect(
+        (await failure).error,
+        const AppFailure(AppFailureReason.storeClaimInvalid),
+      );
       expect(iap.completedPurchases, [purchase]);
     },
   );
@@ -133,7 +204,7 @@ void main() {
           entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
         ),
       );
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -154,7 +225,10 @@ void main() {
       );
       iap.emitPurchase(purchase);
 
-      expect((await failure).error?.code, PaywallErrorCode.notEntitled);
+      expect(
+        (await failure).error,
+        const AppFailure(AppFailureReason.notEntitled),
+      );
       expect(iap.completedPurchases, [purchase]);
     },
   );
@@ -170,7 +244,7 @@ void main() {
       );
       final restore = Completer<List<IapPurchase>>();
       iap.restoreFuture = restore.future;
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -212,7 +286,7 @@ void main() {
         ),
       );
       final payment = _ConfigurablePaymentRepository(snapshot: currentSnapshot);
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -263,7 +337,7 @@ void main() {
         ),
       );
       final payment = _ConfigurablePaymentRepository(snapshot: currentSnapshot);
-      final bloc = PaywallBloc(iap, payment);
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -334,7 +408,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   _ConfigurablePaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final ApiException? error;
+  final AppFailure? error;
   StoreProductId? verifiedProduct;
   StoreProductId? restoredProduct;
 
@@ -363,4 +437,3 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> getEntitlement() async => snapshot!;
 }
-

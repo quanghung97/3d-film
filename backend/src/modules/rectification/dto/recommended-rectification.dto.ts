@@ -23,7 +23,11 @@ export class RecommendedRectificationDto {
    * The caller's entitlement tier. Only `free` and `pro` exist; the product
    * has no Lifetime tier despite permission-matrix row 8 naming one.
    */
-  @ApiProperty({ enum: ['free', 'pro'] })
+  @ApiProperty({
+    enum: ['free', 'pro'],
+    description:
+      'Authorization-bearing tier. Mobile maps additive unknown values to non-entitling free.',
+  })
   tier!: EntitlementTier;
 
   /**
@@ -65,6 +69,13 @@ export class RecommendedRectificationDto {
    */
   @ApiProperty({ nullable: true, example: '2026-09-22' })
   freeSwapUntil!: string | null;
+
+  /**
+   * The caller's current birth date from BirthData, `YYYY-MM-DD`, when one
+   * has been saved. This is returned independently of the applied session.
+   */
+  @ApiProperty({ nullable: true, example: '1990-01-01' })
+  birthDate!: string | null;
 
   /**
    * Whether the free-swap window is still open today, decided server-side

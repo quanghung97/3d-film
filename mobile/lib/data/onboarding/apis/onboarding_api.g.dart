@@ -21,6 +21,36 @@ class _OnboardingApi implements OnboardingApi {
   final ParseErrorLogger? errorLogger;
 
   @override
+  Future<ApiResponse<FirstGlimpseResponse>> getFirstGlimpse() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ApiResponse<FirstGlimpseResponse>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/onboarding/first-glimpse',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<FirstGlimpseResponse> _value;
+    try {
+      _value = ApiResponse<FirstGlimpseResponse>.fromJson(
+        _result.data!,
+        (json) => FirstGlimpseResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<ApiResponse<AuthUserResponse>> submitIntermediate(
     OnboardingCheckpointRequest request,
   ) async {

@@ -1,25 +1,29 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
-import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/presentation/login/widgets/reactivate_account_content.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:astara/presentation/login/keys/login_keys.dart';
+import 'package:astara/presentation/login/widgets/social_login_button.dart';
 
 /// Social login screen reached at [Routes.login].
 ///
@@ -38,8 +42,67 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  void _dispatch(BuildContext context, String provider) {
+class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
+  bool _trackingAttempted = false;
+  Future<void>? _trackingRequest;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _requestTrackingIfReady(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _requestTrackingIfReady();
+  }
+
+  void _requestTrackingIfReady() {
+    if (!mounted ||
+        _trackingAttempted ||
+        defaultTargetPlatform != TargetPlatform.iOS ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    _trackingAttempted = true;
+    _trackingRequest = _requestTracking();
+  }
+
+  Future<void> _requestTracking() async {
+    try {
+      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+      if (!mounted ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        _trackingAttempted = false;
+        return;
+      }
+      if (status == TrackingStatus.notDetermined) {
+        await AppTrackingTransparency.requestTrackingAuthorization();
+        // Allow the native permission sheet to dismiss before a sign-in sheet.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
+    } catch (_) {
+      // Permission availability must not prevent sign-in (including Limited Login).
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _dispatch(
+    BuildContext context,
+    SocialAuthProvider provider,
+  ) async {
+    await _trackingRequest;
+    if (!context.mounted) return;
     context.read<LoginBloc>().add(
       LoginEvent.socialRequested(
         provider: provider,
@@ -48,16 +111,32 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _loginListener(BuildContext context, LoginState state) {
+  Future<void> _loginListener(BuildContext context, LoginState state) async {
     if (state.status == AppBlocStatus.loading) {
       AppLoading.show();
       return;
     }
     AppLoading.dismiss(context);
     if (!context.mounted) return;
-    if (state.status == AppBlocStatus.success && state.session != null) {
+    if (state.requiresReactivation) {
+      final loginBloc = context.read<LoginBloc>();
+      final choice = await AppDialogWrapper.showOrnamentalDialog<bool>(
+        context: context,
+        fitContent: true,
+        content: (dialogContext) => ReactivateAccountContent(
+          onChoice: (reactivate) => Navigator.of(dialogContext).pop(reactivate),
+        ),
+      );
+      if (!loginBloc.isClosed) {
+        loginBloc.add(
+          LoginEvent.reactivationChosen(reactivate: choice == true),
+        );
+      }
+      return;
+    }
+    if (state.status == AppBlocStatus.success && state.user != null) {
       final authBloc = context.read<AuthBloc>();
-      authBloc.add(AuthEvent.sessionAdopted(state.session!));
+      authBloc.add(AuthEvent.loginSucceeded(state.user!));
       final returnLocation = widget.returnLocation;
       if (returnLocation != null) {
         // The paywall is an allowed pre-auth location. Move there before the
@@ -65,9 +144,10 @@ class _LoginScreenState extends State<LoginScreen> {
         context.go(returnLocation);
       }
     } else if (state.status == AppBlocStatus.failure &&
-        state.error?.kind != ApiExceptionKind.client) {
+        state.error?.isCancelled != true) {
+      final l10n = AppLocalizations.of(context)!;
       AppToast.show(
-        message: state.error?.displayError(l10n) ?? l10n.loginFailedGeneric,
+        message: state.error?.displayMessage(l10n) ?? l10n.loginFailedGeneric,
         type: AppToastType.error,
       );
     }
@@ -77,59 +157,74 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return OnboardingScaffold(
       safeArenaBottom: false,
-      safeArenaTop: false,
       padding: EdgeInsets.all(AppSpacing.xl),
       backgroundImage: Assets.images.imageWelcomeBackground.provider(),
       body: BlocConsumer<LoginBloc, LoginState>(
-        buildWhen: (previous, current) => previous.status != current.status,
-        listenWhen: (previous, current) => previous.status != current.status,
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.requiresReactivation != current.requiresReactivation,
+        listenWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.requiresReactivation != current.requiresReactivation,
         listener: _loginListener,
         builder: (context, state) {
-          final isLoading = state.status == AppBlocStatus.loading;
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Assets.images.imageWelcomeHero.image(
-                height: 404.h,
-                fit: BoxFit.contain,
-              ),
-              24.verticalSpace,
-              Text(
-                l10n.welcomeGivingJourneyTitle,
-                textAlign: TextAlign.center,
-                style: AppTypography.of(context).title.display.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: AppTokenFontFamilies.serif,
+          final l10n = AppLocalizations.of(context)!;
+          final isLoading =
+              state.status == AppBlocStatus.loading ||
+              state.requiresReactivation;
+          return LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: LoginKey.content,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Assets.images.imageWelcomeHero.image(
+                      key: LoginKey.welcomeHero,
+                      height: 404.h,
+                      fit: BoxFit.contain,
+                    ),
+                    24.verticalSpace,
+                    Text(
+                      l10n.welcomeGivingJourneyTitle,
+                      key: LoginKey.welcomeTitle,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.of(context).title.displayRegular
+                          .copyWith(color: context.appColors.text.onOverlay),
+                    ),
+                    24.verticalSpace,
+                    if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                      SocialLoginButton(
+                        label: l10n.loginContinueWithApple,
+                        icon: Assets.icons.iconApple,
+                        onPressed: isLoading
+                            ? null
+                            : () =>
+                                  _dispatch(context, SocialAuthProvider.apple),
+                      ),
+                      10.verticalSpace,
+                    ],
+                    SocialLoginButton(
+                      label: l10n.loginContinueWithGoogle,
+                      icon: Assets.icons.iconGoogle,
+                      onPressed: isLoading
+                          ? null
+                          : () => _dispatch(context, SocialAuthProvider.google),
+                    ),
+                    10.verticalSpace,
+                    SocialLoginButton(
+                      label: l10n.loginContinueWithFacebook,
+                      icon: Assets.icons.iconAppFacebook,
+                      onPressed: isLoading
+                          ? null
+                          : () =>
+                                _dispatch(context, SocialAuthProvider.facebook),
+                    ),
+                  ],
                 ),
               ),
-              24.verticalSpace,
-              if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                SocialLoginButton(
-                  label: l10n.loginContinueWithApple,
-                  icon: Assets.icons.iconApple,
-                  onPressed: isLoading
-                      ? null
-                      : () => _dispatch(context, SocialAuthProvider.apple),
-                ),
-                16.verticalSpace,
-              ],
-              SocialLoginButton(
-                label: l10n.loginContinueWithGoogle,
-                icon: Assets.icons.iconGoogle,
-                onPressed: isLoading
-                    ? null
-                    : () => _dispatch(context, SocialAuthProvider.google),
-              ),
-              16.verticalSpace,
-              SocialLoginButton(
-                label: l10n.loginContinueWithFacebook,
-                icon: Assets.icons.iconAppFacebook,
-                onPressed: isLoading
-                    ? null
-                    : () => _dispatch(context, SocialAuthProvider.facebook),
-              ),
-            ],
+            ),
           );
         },
       ),

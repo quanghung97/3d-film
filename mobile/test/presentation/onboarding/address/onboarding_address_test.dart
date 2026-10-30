@@ -1,18 +1,28 @@
 import 'dart:async';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/address/onboarding_address.dart';
+import 'package:astara/presentation/onboarding/address/widgets/onboarding_address_card.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import '../../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('onboardingAddress.evidence');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -22,6 +32,77 @@ void main() {
       view.resetPhysicalSize();
       view.resetDevicePixelRatio();
     });
+  });
+
+  testWidgets('styles suggestions inside the onboarding card', (tester) async {
+    final controller = TextEditingController(text: 'Var');
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    BirthPlaceEntity? selected;
+    final places = [
+      _place(42, 'Varanasi, Uttar Pradesh, India'),
+      _place(43, 'Vargarda, Sweden'),
+      _place(44, 'Varadero, Cuba'),
+    ];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RepaintBoundary(
+            key: _captureBoundary,
+            child: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 358,
+                  child: OnboardingAddressCard(
+                    controller: controller,
+                    focusNode: focus,
+                    searchState: AddressSearchState(
+                      status: AddressSearchStatus.success,
+                      query: 'Var',
+                      results: places,
+                    ),
+                    onQueryChanged: (_) {},
+                    onBirthPlaceSelected: (place) => selected = place,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final label = tester.widget<Text>(
+      find.byKey(OnboardingKey.addressResultLabel(42)),
+    );
+    expect(label.style!.height, closeTo(17.92 / 14, 0.001));
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.addressResultSelect(42)))
+          .data,
+      'Select',
+    );
+    expect(find.byKey(OnboardingKey.addressResultSelect(43)), findsNothing);
+    final card = tester.getRect(find.byKey(OnboardingKey.addressCard));
+    final results = tester.getRect(find.byKey(OnboardingKey.addressResults));
+    expect(results.top, greaterThan(card.top));
+    expect(results.bottom, lessThanOrEqualTo(card.bottom));
+    await captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'onboarding-address',
+      state: 'inline-results',
+      locale: 'en',
+      theme: 'western',
+    );
+    await tester.tap(find.byKey(OnboardingKey.addressResult(43)));
+    expect(selected, places[1]);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows loading while the city search is in flight', (
@@ -70,6 +151,15 @@ void main() {
       find.byKey(OnboardingKey.addressResult(place.placeId)),
       findsOneWidget,
     );
+    final select = find.byKey(OnboardingKey.addressResultSelect(place.placeId));
+    expect(select, findsOneWidget);
+    expect(tester.widget<Text>(select).data, 'Select');
+    final label = tester.widget<Text>(
+      find.byKey(OnboardingKey.addressResultLabel(place.placeId)),
+    );
+    expect(label.data, place.displayName);
+    expect(label.style!.height, closeTo(17.92 / 14, 0.001));
+    expect(label.overflow, TextOverflow.ellipsis);
     final resultsList = find.byKey(OnboardingKey.addressResultsList);
     expect(tester.getSize(resultsList).height, closeTo(46.h, 0.1));
     expect(
@@ -191,6 +281,19 @@ void main() {
     expect(resultsList, findsOneWidget);
     expect(tester.getSize(resultsList).height, closeTo(189.h, 0.1));
     expect(lastResult, findsNothing);
+    expect(find.byKey(OnboardingKey.addressResultSelect(2)), findsNothing);
+    final cardRect = tester.getRect(find.byKey(OnboardingKey.addressCard));
+    final resultsRect = tester.getRect(resultsList);
+    expect(resultsRect.top, greaterThan(cardRect.top));
+    expect(resultsRect.bottom, lessThanOrEqualTo(cardRect.bottom));
+    await captureUiEvidence(
+      tester,
+      _captureBoundary,
+      screen: 'onboarding-address',
+      state: 'inline-results',
+      locale: 'en',
+      theme: 'western',
+    );
 
     await tester.scrollUntilVisible(lastResult, 100, scrollable: resultsList);
 
@@ -209,11 +312,20 @@ Widget _harness(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
+    builder: (_, child) => RepaintBoundary(key: _captureBoundary, child: child),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: BlocProvider.value(
-        value: bloc,
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider<AddressSearchBloc>.value(value: bloc),
+          BlocProvider<OnboardingBloc>(
+            create: (_) => OnboardingBloc(
+              _UnusedOnboardingRepository(),
+              const NoopAnalyticsService(),
+            ),
+          ),
+        ],
         child: OnboardingAddress(
           step: 3,
           totalSteps: 8,
@@ -223,6 +335,13 @@ Widget _harness(
     ),
   ),
 );
+
+final class _UnusedOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) => throw UnimplementedError();
+}
 
 final class _CompletingRepository implements IBirthPlaceRepository {
   final responses = <String, List<BirthPlaceEntity>>{};

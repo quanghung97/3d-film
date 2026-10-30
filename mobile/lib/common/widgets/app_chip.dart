@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_chip_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/keys/app_chip_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// A pill-shaped filter chip matching Figma's `Chip` (default/select) component.
+///
+/// The three `unselected*`/`selected*` overrides exist because Figma ships
+/// this chip against two surfaces: the light dialog card (the defaults) and
+/// the dark app background used by rectification screening (Figma
+/// `2174:24906` selected / `2174:24907` unselected).
 class AppChip extends StatelessWidget {
   const AppChip({
     required this.label,
     required this.selected,
     this.onTap,
     this.unselectedLabelColor,
+    this.unselectedBackground,
+    this.selectedLabelColor,
     super.key,
   });
 
@@ -24,15 +31,22 @@ class AppChip extends StatelessWidget {
   /// colour that reads there.
   final Color? unselectedLabelColor;
 
+  /// Fill while unselected. Defaults to the light-sheet tint.
+  final Color? unselectedBackground;
+
+  /// Label colour while selected. Defaults to the light-sheet brown.
+  final Color? selectedLabelColor;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final borderRadius = BorderRadius.circular(AppRadius.xxs);
     final background = selected
         ? colors.chip.selectedBackground.withValues(alpha: 0.15)
-        : colors.chip.defaultBackground.withValues(alpha: 0.1);
+        : unselectedBackground ??
+              colors.chip.defaultBackground.withValues(alpha: 0.1);
     final textColor = selected
-        ? colors.chip.selectedText
+        ? selectedLabelColor ?? colors.chip.selectedText
         : unselectedLabelColor ?? colors.text.onPrimary;
 
     return Material(

@@ -22,7 +22,6 @@ const ConversationCacheRecordSchema = CollectionSchema(
       id: 0,
       name: r'acceptedSeed',
       type: IsarType.object,
-
       target: r'ConversationAcceptedSeedRecord',
     ),
     r'conversationId': PropertySchema(
@@ -65,70 +64,93 @@ const ConversationCacheRecordSchema = CollectionSchema(
       name: r'detailPersonaId',
       type: IsarType.string,
     ),
-    r'hasDetail': PropertySchema(
+    r'detailTransitDescription': PropertySchema(
       id: 9,
+      name: r'detailTransitDescription',
+      type: IsarType.string,
+    ),
+    r'detailTransitEventId': PropertySchema(
+      id: 10,
+      name: r'detailTransitEventId',
+      type: IsarType.string,
+    ),
+    r'detailTransitOccursAt': PropertySchema(
+      id: 11,
+      name: r'detailTransitOccursAt',
+      type: IsarType.dateTime,
+    ),
+    r'detailTransitPlanet': PropertySchema(
+      id: 12,
+      name: r'detailTransitPlanet',
+      type: IsarType.string,
+    ),
+    r'detailTransitTitle': PropertySchema(
+      id: 13,
+      name: r'detailTransitTitle',
+      type: IsarType.string,
+    ),
+    r'hasDetail': PropertySchema(
+      id: 14,
       name: r'hasDetail',
       type: IsarType.bool,
     ),
     r'hasOlderMessages': PropertySchema(
-      id: 10,
+      id: 15,
       name: r'hasOlderMessages',
       type: IsarType.bool,
     ),
     r'hasSummary': PropertySchema(
-      id: 11,
+      id: 16,
       name: r'hasSummary',
       type: IsarType.bool,
     ),
     r'lastMessageAt': PropertySchema(
-      id: 12,
+      id: 17,
       name: r'lastMessageAt',
       type: IsarType.dateTime,
     ),
     r'messages': PropertySchema(
-      id: 13,
+      id: 18,
       name: r'messages',
       type: IsarType.objectList,
-
       target: r'ConversationCacheMessageRecord',
     ),
     r'olderCursor': PropertySchema(
-      id: 14,
+      id: 19,
       name: r'olderCursor',
       type: IsarType.string,
     ),
     r'ownerUserId': PropertySchema(
-      id: 15,
+      id: 20,
       name: r'ownerUserId',
       type: IsarType.string,
     ),
     r'summaryGenerationStatus': PropertySchema(
-      id: 16,
+      id: 21,
       name: r'summaryGenerationStatus',
       type: IsarType.string,
     ),
     r'summaryHasUnreadReply': PropertySchema(
-      id: 17,
+      id: 22,
       name: r'summaryHasUnreadReply',
       type: IsarType.bool,
     ),
     r'summaryPreview': PropertySchema(
-      id: 18,
+      id: 23,
       name: r'summaryPreview',
       type: IsarType.string,
     ),
     r'summaryTitle': PropertySchema(
-      id: 19,
+      id: 24,
       name: r'summaryTitle',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 20,
+      id: 25,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
   },
-
   estimateSize: _conversationCacheRecordEstimateSize,
   serialize: _conversationCacheRecordSerialize,
   deserialize: _conversationCacheRecordDeserialize,
@@ -172,7 +194,6 @@ const ConversationCacheRecordSchema = CollectionSchema(
     r'ConversationCacheMessageRecord': ConversationCacheMessageRecordSchema,
     r'ConversationAcceptedSeedRecord': ConversationAcceptedSeedRecordSchema,
   },
-
   getId: _conversationCacheRecordGetId,
   getLinks: _conversationCacheRecordGetLinks,
   attach: _conversationCacheRecordAttach,
@@ -212,6 +233,30 @@ int _conversationCacheRecordEstimateSize(
   }
   {
     final value = object.detailPersonaId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.detailTransitDescription;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.detailTransitEventId;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.detailTransitPlanet;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.detailTransitTitle;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -276,23 +321,28 @@ void _conversationCacheRecordSerialize(
   writer.writeDateTime(offsets[6], object.detailLastReadAt);
   writer.writeString(offsets[7], object.detailMode);
   writer.writeString(offsets[8], object.detailPersonaId);
-  writer.writeBool(offsets[9], object.hasDetail);
-  writer.writeBool(offsets[10], object.hasOlderMessages);
-  writer.writeBool(offsets[11], object.hasSummary);
-  writer.writeDateTime(offsets[12], object.lastMessageAt);
+  writer.writeString(offsets[9], object.detailTransitDescription);
+  writer.writeString(offsets[10], object.detailTransitEventId);
+  writer.writeDateTime(offsets[11], object.detailTransitOccursAt);
+  writer.writeString(offsets[12], object.detailTransitPlanet);
+  writer.writeString(offsets[13], object.detailTransitTitle);
+  writer.writeBool(offsets[14], object.hasDetail);
+  writer.writeBool(offsets[15], object.hasOlderMessages);
+  writer.writeBool(offsets[16], object.hasSummary);
+  writer.writeDateTime(offsets[17], object.lastMessageAt);
   writer.writeObjectList<ConversationCacheMessageRecord>(
-    offsets[13],
+    offsets[18],
     allOffsets,
     ConversationCacheMessageRecordSchema.serialize,
     object.messages,
   );
-  writer.writeString(offsets[14], object.olderCursor);
-  writer.writeString(offsets[15], object.ownerUserId);
-  writer.writeString(offsets[16], object.summaryGenerationStatus);
-  writer.writeBool(offsets[17], object.summaryHasUnreadReply);
-  writer.writeString(offsets[18], object.summaryPreview);
-  writer.writeString(offsets[19], object.summaryTitle);
-  writer.writeDateTime(offsets[20], object.updatedAt);
+  writer.writeString(offsets[19], object.olderCursor);
+  writer.writeString(offsets[20], object.ownerUserId);
+  writer.writeString(offsets[21], object.summaryGenerationStatus);
+  writer.writeBool(offsets[22], object.summaryHasUnreadReply);
+  writer.writeString(offsets[23], object.summaryPreview);
+  writer.writeString(offsets[24], object.summaryTitle);
+  writer.writeDateTime(offsets[25], object.updatedAt);
 }
 
 ConversationCacheRecord _conversationCacheRecordDeserialize(
@@ -315,26 +365,31 @@ ConversationCacheRecord _conversationCacheRecordDeserialize(
   object.detailLastReadAt = reader.readDateTimeOrNull(offsets[6]);
   object.detailMode = reader.readStringOrNull(offsets[7]);
   object.detailPersonaId = reader.readStringOrNull(offsets[8]);
-  object.hasDetail = reader.readBool(offsets[9]);
-  object.hasOlderMessages = reader.readBool(offsets[10]);
-  object.hasSummary = reader.readBool(offsets[11]);
+  object.detailTransitDescription = reader.readStringOrNull(offsets[9]);
+  object.detailTransitEventId = reader.readStringOrNull(offsets[10]);
+  object.detailTransitOccursAt = reader.readDateTimeOrNull(offsets[11]);
+  object.detailTransitPlanet = reader.readStringOrNull(offsets[12]);
+  object.detailTransitTitle = reader.readStringOrNull(offsets[13]);
+  object.hasDetail = reader.readBool(offsets[14]);
+  object.hasOlderMessages = reader.readBool(offsets[15]);
+  object.hasSummary = reader.readBool(offsets[16]);
   object.id = id;
-  object.lastMessageAt = reader.readDateTimeOrNull(offsets[12]);
+  object.lastMessageAt = reader.readDateTimeOrNull(offsets[17]);
   object.messages =
       reader.readObjectList<ConversationCacheMessageRecord>(
-        offsets[13],
+        offsets[18],
         ConversationCacheMessageRecordSchema.deserialize,
         allOffsets,
         ConversationCacheMessageRecord(),
       ) ??
       [];
-  object.olderCursor = reader.readStringOrNull(offsets[14]);
-  object.ownerUserId = reader.readString(offsets[15]);
-  object.summaryGenerationStatus = reader.readStringOrNull(offsets[16]);
-  object.summaryHasUnreadReply = reader.readBoolOrNull(offsets[17]);
-  object.summaryPreview = reader.readStringOrNull(offsets[18]);
-  object.summaryTitle = reader.readStringOrNull(offsets[19]);
-  object.updatedAt = reader.readDateTime(offsets[20]);
+  object.olderCursor = reader.readStringOrNull(offsets[19]);
+  object.ownerUserId = reader.readString(offsets[20]);
+  object.summaryGenerationStatus = reader.readStringOrNull(offsets[21]);
+  object.summaryHasUnreadReply = reader.readBoolOrNull(offsets[22]);
+  object.summaryPreview = reader.readStringOrNull(offsets[23]);
+  object.summaryTitle = reader.readStringOrNull(offsets[24]);
+  object.updatedAt = reader.readDateTime(offsets[25]);
   return object;
 }
 
@@ -369,14 +424,24 @@ P _conversationCacheRecordDeserializeProp<P>(
     case 8:
       return (reader.readStringOrNull(offset)) as P;
     case 9:
-      return (reader.readBool(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 10:
-      return (reader.readBool(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 11:
-      return (reader.readBool(offset)) as P;
-    case 12:
       return (reader.readDateTimeOrNull(offset)) as P;
+    case 12:
+      return (reader.readStringOrNull(offset)) as P;
     case 13:
+      return (reader.readStringOrNull(offset)) as P;
+    case 14:
+      return (reader.readBool(offset)) as P;
+    case 15:
+      return (reader.readBool(offset)) as P;
+    case 16:
+      return (reader.readBool(offset)) as P;
+    case 17:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 18:
       return (reader.readObjectList<ConversationCacheMessageRecord>(
                 offset,
                 ConversationCacheMessageRecordSchema.deserialize,
@@ -385,19 +450,19 @@ P _conversationCacheRecordDeserializeProp<P>(
               ) ??
               [])
           as P;
-    case 14:
-      return (reader.readStringOrNull(offset)) as P;
-    case 15:
-      return (reader.readString(offset)) as P;
-    case 16:
-      return (reader.readStringOrNull(offset)) as P;
-    case 17:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 18:
-      return (reader.readStringOrNull(offset)) as P;
     case 19:
       return (reader.readStringOrNull(offset)) as P;
     case 20:
+      return (reader.readString(offset)) as P;
+    case 21:
+      return (reader.readStringOrNull(offset)) as P;
+    case 22:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 23:
+      return (reader.readStringOrNull(offset)) as P;
+    case 24:
+      return (reader.readStringOrNull(offset)) as P;
+    case 25:
       return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1313,7 +1378,6 @@ extension ConversationCacheRecordQueryFilter
         FilterCondition.equalTo(
           property: r'detailCurrentLatitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1336,7 +1400,6 @@ extension ConversationCacheRecordQueryFilter
           include: include,
           property: r'detailCurrentLatitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1359,7 +1422,6 @@ extension ConversationCacheRecordQueryFilter
           include: include,
           property: r'detailCurrentLatitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1386,7 +1448,6 @@ extension ConversationCacheRecordQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
-
           epsilon: epsilon,
         ),
       );
@@ -1433,7 +1494,6 @@ extension ConversationCacheRecordQueryFilter
         FilterCondition.equalTo(
           property: r'detailCurrentLongitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1456,7 +1516,6 @@ extension ConversationCacheRecordQueryFilter
           include: include,
           property: r'detailCurrentLongitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1479,7 +1538,6 @@ extension ConversationCacheRecordQueryFilter
           include: include,
           property: r'detailCurrentLongitude',
           value: value,
-
           epsilon: epsilon,
         ),
       );
@@ -1506,7 +1564,6 @@ extension ConversationCacheRecordQueryFilter
           includeLower: includeLower,
           upper: upper,
           includeUpper: includeUpper,
-
           epsilon: epsilon,
         ),
       );
@@ -2227,6 +2284,949 @@ extension ConversationCacheRecordQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'detailPersonaId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'detailTransitDescription'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'detailTransitDescription'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detailTransitDescription',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'detailTransitDescription',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'detailTransitDescription',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitDescription',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitDescriptionIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'detailTransitDescription',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'detailTransitEventId'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'detailTransitEventId'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detailTransitEventId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'detailTransitEventId',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'detailTransitEventId',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'detailTransitEventId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitEventIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'detailTransitEventId',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'detailTransitOccursAt'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'detailTransitOccursAt'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitOccursAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtGreaterThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detailTransitOccursAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtLessThan(DateTime? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detailTransitOccursAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitOccursAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detailTransitOccursAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'detailTransitPlanet'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'detailTransitPlanet'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detailTransitPlanet',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'detailTransitPlanet',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'detailTransitPlanet',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'detailTransitPlanet', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitPlanetIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          property: r'detailTransitPlanet',
+          value: '',
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'detailTransitTitle'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'detailTransitTitle'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'detailTransitTitle',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'detailTransitTitle',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'detailTransitTitle',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'detailTransitTitle', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheRecord,
+    ConversationCacheRecord,
+    QAfterFilterCondition
+  >
+  detailTransitTitleIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'detailTransitTitle', value: ''),
       );
     });
   }
@@ -3797,6 +4797,76 @@ extension ConversationCacheRecordQuerySortBy
   }
 
   QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitDescription() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitDescription', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitDescriptionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitDescription', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitEventId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitEventId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitEventIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitEventId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitOccursAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitOccursAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitOccursAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitOccursAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitPlanet() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitPlanet', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitPlanetDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitPlanet', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitTitle', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  sortByDetailTransitTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitTitle', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
   sortByHasDetail() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hasDetail', Sort.asc);
@@ -4071,6 +5141,76 @@ extension ConversationCacheRecordQuerySortThenBy
   }
 
   QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitDescription() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitDescription', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitDescriptionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitDescription', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitEventId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitEventId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitEventIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitEventId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitOccursAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitOccursAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitOccursAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitOccursAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitPlanet() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitPlanet', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitPlanetDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitPlanet', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitTitle', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
+  thenByDetailTransitTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'detailTransitTitle', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QAfterSortBy>
   thenByHasDetail() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'hasDetail', Sort.asc);
@@ -4312,6 +5452,53 @@ extension ConversationCacheRecordQueryWhereDistinct
   }
 
   QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
+  distinctByDetailTransitDescription({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'detailTransitDescription',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
+  distinctByDetailTransitEventId({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'detailTransitEventId',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
+  distinctByDetailTransitOccursAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'detailTransitOccursAt');
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
+  distinctByDetailTransitPlanet({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'detailTransitPlanet',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
+  distinctByDetailTransitTitle({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'detailTransitTitle',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, ConversationCacheRecord, QDistinct>
   distinctByHasDetail() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'hasDetail');
@@ -4475,6 +5662,41 @@ extension ConversationCacheRecordQueryProperty
     });
   }
 
+  QueryBuilder<ConversationCacheRecord, String?, QQueryOperations>
+  detailTransitDescriptionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'detailTransitDescription');
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, String?, QQueryOperations>
+  detailTransitEventIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'detailTransitEventId');
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, DateTime?, QQueryOperations>
+  detailTransitOccursAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'detailTransitOccursAt');
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, String?, QQueryOperations>
+  detailTransitPlanetProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'detailTransitPlanet');
+    });
+  }
+
+  QueryBuilder<ConversationCacheRecord, String?, QQueryOperations>
+  detailTransitTitleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'detailTransitTitle');
+    });
+  }
+
   QueryBuilder<ConversationCacheRecord, bool, QQueryOperations>
   hasDetailProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -4606,15 +5828,15 @@ const ConversationCacheMessageRecordSchema = Schema(
       name: r'messageId',
       type: IsarType.string,
     ),
+    r'quote': PropertySchema(id: 7, name: r'quote', type: IsarType.string),
     r'replyToMessageId': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'replyToMessageId',
       type: IsarType.string,
     ),
-    r'role': PropertySchema(id: 8, name: r'role', type: IsarType.string),
-    r'status': PropertySchema(id: 9, name: r'status', type: IsarType.string),
+    r'role': PropertySchema(id: 9, name: r'role', type: IsarType.string),
+    r'status': PropertySchema(id: 10, name: r'status', type: IsarType.string),
   },
-
   estimateSize: _conversationCacheMessageRecordEstimateSize,
   serialize: _conversationCacheMessageRecordSerialize,
   deserialize: _conversationCacheMessageRecordDeserialize,
@@ -4642,6 +5864,12 @@ int _conversationCacheMessageRecordEstimateSize(
   }
   bytesCount += 3 + object.messageId.length * 3;
   {
+    final value = object.quote;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.replyToMessageId;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -4665,9 +5893,10 @@ void _conversationCacheMessageRecordSerialize(
   writer.writeBool(offsets[4], object.isComplete);
   writer.writeLong(offsets[5], object.latestEventSequence);
   writer.writeString(offsets[6], object.messageId);
-  writer.writeString(offsets[7], object.replyToMessageId);
-  writer.writeString(offsets[8], object.role);
-  writer.writeString(offsets[9], object.status);
+  writer.writeString(offsets[7], object.quote);
+  writer.writeString(offsets[8], object.replyToMessageId);
+  writer.writeString(offsets[9], object.role);
+  writer.writeString(offsets[10], object.status);
 }
 
 ConversationCacheMessageRecord _conversationCacheMessageRecordDeserialize(
@@ -4684,9 +5913,10 @@ ConversationCacheMessageRecord _conversationCacheMessageRecordDeserialize(
   object.isComplete = reader.readBool(offsets[4]);
   object.latestEventSequence = reader.readLong(offsets[5]);
   object.messageId = reader.readString(offsets[6]);
-  object.replyToMessageId = reader.readStringOrNull(offsets[7]);
-  object.role = reader.readString(offsets[8]);
-  object.status = reader.readString(offsets[9]);
+  object.quote = reader.readStringOrNull(offsets[7]);
+  object.replyToMessageId = reader.readStringOrNull(offsets[8]);
+  object.role = reader.readString(offsets[9]);
+  object.status = reader.readString(offsets[10]);
   return object;
 }
 
@@ -4714,8 +5944,10 @@ P _conversationCacheMessageRecordDeserializeProp<P>(
     case 7:
       return (reader.readStringOrNull(offset)) as P;
     case 8:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 9:
+      return (reader.readString(offset)) as P;
+    case 10:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -5691,6 +6923,213 @@ extension ConversationCacheMessageRecordQueryFilter
     ConversationCacheMessageRecord,
     QAfterFilterCondition
   >
+  quoteIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'quote'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'quote'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'quote',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'quote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'quote',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'quote', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
+  quoteIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'quote', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationCacheMessageRecord,
+    ConversationCacheMessageRecord,
+    QAfterFilterCondition
+  >
   replyToMessageIdIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -6306,8 +7745,12 @@ const ConversationAcceptedSeedRecordSchema = Schema(
       name: r'userMessageId',
       type: IsarType.string,
     ),
+    r'userQuote': PropertySchema(
+      id: 7,
+      name: r'userQuote',
+      type: IsarType.string,
+    ),
   },
-
   estimateSize: _conversationAcceptedSeedRecordEstimateSize,
   serialize: _conversationAcceptedSeedRecordSerialize,
   deserialize: _conversationAcceptedSeedRecordDeserialize,
@@ -6326,6 +7769,12 @@ int _conversationAcceptedSeedRecordEstimateSize(
   bytesCount += 3 + object.generationStatus.length * 3;
   bytesCount += 3 + object.userMessage.length * 3;
   bytesCount += 3 + object.userMessageId.length * 3;
+  {
+    final value = object.userQuote;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -6342,6 +7791,7 @@ void _conversationAcceptedSeedRecordSerialize(
   writer.writeLong(offsets[4], object.latestEventSequence);
   writer.writeString(offsets[5], object.userMessage);
   writer.writeString(offsets[6], object.userMessageId);
+  writer.writeString(offsets[7], object.userQuote);
 }
 
 ConversationAcceptedSeedRecord _conversationAcceptedSeedRecordDeserialize(
@@ -6358,6 +7808,7 @@ ConversationAcceptedSeedRecord _conversationAcceptedSeedRecordDeserialize(
   object.latestEventSequence = reader.readLong(offsets[4]);
   object.userMessage = reader.readString(offsets[5]);
   object.userMessageId = reader.readString(offsets[6]);
+  object.userQuote = reader.readStringOrNull(offsets[7]);
   return object;
 }
 
@@ -6382,6 +7833,8 @@ P _conversationAcceptedSeedRecordDeserializeProp<P>(
       return (reader.readString(offset)) as P;
     case 6:
       return (reader.readString(offset)) as P;
+    case 7:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -7547,6 +9000,213 @@ extension ConversationAcceptedSeedRecordQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'userMessageId', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'userQuote'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'userQuote'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'userQuote',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'userQuote',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'userQuote',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'userQuote', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ConversationAcceptedSeedRecord,
+    ConversationAcceptedSeedRecord,
+    QAfterFilterCondition
+  >
+  userQuoteIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'userQuote', value: ''),
       );
     });
   }

@@ -3,12 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_status_code_constants.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_status_code_constants.dart';
+import 'package:astara/data/core/api_response.dart';
 
 /// Coarse category used to pick a UI-safe message and to drive UI branching
 /// (retry button, login prompt, field errors, ...). The UI must switch on
@@ -56,9 +53,10 @@ class ApiException implements Exception {
   /// status). `0` when no transport-level status is available.
   final int errorCode;
 
-  /// Localized/ready-for-toast message. Prefer [displayError] over reading
-  /// this directly — [displayError] falls back to a generic message when
-  /// [message] is empty.
+  /// The backend's own message, kept for diagnostics only.
+  ///
+  /// It must NOT be rendered: it is server-authored English regardless of the
+  /// user's locale. `AppFailureDisplay` produces the copy screens show.
   final String message;
 
   /// Symbolic backend error code (e.g. `VALIDATION_ERROR`).
@@ -173,53 +171,6 @@ class ApiException implements Exception {
     );
   }
 
-  /// Professional, UI-ready string. Falls back to a localized generic
-  /// per-category message when [message] is empty. Callers must have an
-  /// [AppLocalizations] instance in scope (e.g. `AppLocalizations.of(context)!`)
-  /// since this class has no [BuildContext] of its own.
-  String displayError(AppLocalizations l10n) {
-    if (code == AppErrorCodeConstants.storeClaimInvalid &&
-        kind == ApiExceptionKind.server) {
-      return l10n.apiErrorPaymentGatewayUnavailable;
-    }
-
-    final localizedJournalMessage = _localizedJournalMessageForMeta(l10n);
-    if (localizedJournalMessage != null) {
-      return localizedJournalMessage;
-    }
-
-    final localizedCodeMessage = _localizedMessageForCode(l10n, code);
-    if (localizedCodeMessage != null) {
-      return localizedCodeMessage;
-    }
-
-    final normalizedMessage = _normalizeMessage(message);
-    if (normalizedMessage != null) {
-      return normalizedMessage;
-    }
-
-    if (code == PaywallErrorCode.noPurchases) {
-      return l10n.apiErrorNoPurchases;
-    }
-
-    return switch (kind) {
-      ApiExceptionKind.network => l10n.apiErrorNetwork,
-      ApiExceptionKind.timeout => l10n.apiErrorTimeout,
-      ApiExceptionKind.server => l10n.apiErrorServer,
-      ApiExceptionKind.unauthorized => l10n.apiErrorUnauthorized,
-      ApiExceptionKind.forbidden => l10n.apiErrorForbidden,
-      ApiExceptionKind.notFound => l10n.apiErrorNotFound,
-      ApiExceptionKind.validation => l10n.apiErrorValidation,
-      ApiExceptionKind.rateLimited => l10n.apiErrorRateLimited,
-      ApiExceptionKind.conflict => l10n.apiErrorConflict,
-      ApiExceptionKind.locked => l10n.apiErrorLocked,
-      ApiExceptionKind.badRequest ||
-      ApiExceptionKind.client ||
-      ApiExceptionKind.cancelled ||
-      ApiExceptionKind.unknown => l10n.apiErrorGeneric,
-    };
-  }
-
   bool get isUnauthorized => kind == ApiExceptionKind.unauthorized;
   bool get isForbidden => kind == ApiExceptionKind.forbidden;
   bool get isNotFound => kind == ApiExceptionKind.notFound;
@@ -323,132 +274,6 @@ class ApiException implements Exception {
     if (value is! String) return null;
     final normalized = value.trim();
     return normalized.isEmpty ? null : normalized;
-  }
-
-  static String? _normalizeMessage(String value) {
-    final normalized = _usableString(value);
-    if (normalized == null) return null;
-    return normalized[0].toUpperCase() + normalized.substring(1);
-  }
-
-  static String? _localizedMessageForCode(AppLocalizations l10n, String? code) {
-    return switch (code) {
-      // Auth
-      AppErrorCodeConstants.invalidSession => l10n.apiErrorAuthInvalidSession,
-
-      AppErrorCodeConstants.identityConflict =>
-        l10n.apiErrorAuthIdentityConflict,
-
-      AppErrorCodeConstants.accessRestricted =>
-        l10n.apiErrorAuthAccessRestricted,
-
-      AppErrorCodeConstants.accessDenied => l10n.apiErrorForbidden,
-
-      // AUTH-009/010 both mean the credential is dead, not that the user did
-      // something wrong — say "sign in again", never "no permission".
-      AppErrorCodeConstants.sessionRevoked ||
-      AppErrorCodeConstants.refreshTokenReuse =>
-        l10n.apiErrorAuthSessionRevoked,
-
-      AppErrorCodeConstants.accountDeletionInProgress =>
-        l10n.apiErrorAuthDeletionInProgress,
-
-      AppErrorCodeConstants.quotaIdentityConflict =>
-        l10n.apiErrorAuthQuotaIdentityConflict,
-
-      AppErrorCodeConstants.journalTemporarilyLocked =>
-        l10n.apiErrorAuthJournalLocked,
-
-      AppErrorCodeConstants.invalidSocialCredential =>
-        l10n.apiErrorAuthInvalidSocialCredential,
-
-      AppErrorCodeConstants.invalidRefreshToken =>
-        l10n.apiErrorAuthSessionExpired,
-
-      AppErrorCodeConstants.providerAlreadyLinked =>
-        l10n.apiErrorAuthProviderAlreadyLinked,
-
-      AppErrorCodeConstants.lastSignInMethod =>
-        l10n.apiErrorAuthLastSignInMethod,
-
-      // Payment
-      AppErrorCodeConstants.storeClaimInvalid =>
-        l10n.apiErrorPaymentInvalidReceipt,
-
-      AppErrorCodeConstants.storeClaimOwnedByAnotherAccount =>
-        l10n.apiErrorSubscriptionOwnedByAnotherAccount,
-
-      AppErrorCodeConstants.storeClaimPending => l10n.apiErrorPaymentPending,
-
-      AppErrorCodeConstants.productMismatch =>
-        l10n.apiErrorPaymentProductMismatch,
-
-      AppErrorCodeConstants.planNotFound => l10n.apiErrorPaymentPlanNotFound,
-
-      AppErrorCodeConstants.paymentVerificationLimit =>
-        l10n.apiErrorPaymentVerificationLimit,
-
-      AppErrorCodeConstants.paymentGatewayUnavailable =>
-        l10n.apiErrorPaymentGatewayUnavailable,
-
-      AppErrorCodeConstants.invalidPaymentSignature =>
-        l10n.apiErrorPaymentInvalid,
-
-      AppErrorCodeConstants.subscriptionNotReady => l10n.apiErrorPaymentPending,
-
-      AppErrorCodeConstants.entitlementTicketFailed =>
-        l10n.apiErrorPaymentEntitlementFailed,
-
-      AppErrorCodeConstants.subscriptionOwnedByAnotherAccount =>
-        l10n.apiErrorSubscriptionOwnedByAnotherAccount,
-
-      // Premium / quota
-      AppErrorCodeConstants.affirmationRegenerationLimit =>
-        l10n.apiErrorAffirmationLimit,
-
-      AppErrorCodeConstants.premiumRequired => l10n.apiErrorPremiumRequired,
-
-      AppErrorCodeConstants.quotaExceeded => l10n.apiErrorQuotaExceeded,
-
-      AppErrorCodeConstants.storyQuotaExceeded =>
-        l10n.apiErrorStoryQuotaExceeded,
-
-      // Resource
-      AppErrorCodeConstants.resourceNotFound => l10n.apiErrorResourceNotFound,
-
-      AppErrorCodeConstants.invalidResourceState =>
-        l10n.apiErrorInvalidResourceState,
-
-      // Validation
-      AppErrorCodeConstants.validationFailed => l10n.apiErrorValidation,
-
-      AppErrorCodeConstants.tooManyGoals => l10n.apiErrorTooManyGoals,
-
-      AppErrorCodeConstants.goalTooLong => l10n.apiErrorGoalTooLong,
-
-      AppErrorCodeConstants.contentTooShort => l10n.apiErrorContentTooShort,
-
-      // Infrastructure
-      AppErrorCodeConstants.storageFailure => l10n.apiErrorStorage,
-
-      AppErrorCodeConstants.aiUnavailable => l10n.apiErrorAiUnavailable,
-
-      AppErrorCodeConstants.jobDispatchFailed => l10n.apiErrorJobDispatch,
-
-      AppErrorCodeConstants.internalServerError => l10n.apiErrorServer,
-
-      _ => null,
-    };
-  }
-
-  String? _localizedJournalMessageForMeta(AppLocalizations l10n) {
-    if (code != AppErrorCodeConstants.validationFailed) return null;
-
-    return switch (meta['reason']) {
-      'wrong_pin' => l10n.journalPinWrongError,
-      'pin_mismatch' => l10n.journalPinMismatchError,
-      _ => null,
-    };
   }
 
   static ApiExceptionKind _kindForDio(
@@ -628,11 +453,4 @@ class ApiException implements Exception {
   String toString() =>
       'ApiException(kind: $kind, code: $code, errorCode: $errorCode, '
       'message: $message)';
-}
-
-extension ApiExceptionExtension on ApiException? {
-  String get displayErrorWithNull {
-    if (this != null) return this!.displayError(l10n);
-    return l10n.somethingWentWrong;
-  }
 }

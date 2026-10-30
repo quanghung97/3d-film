@@ -1,0 +1,3805 @@
+{
+  "splashTagline": "Vedic wisdom, personally yours",
+  "@@locale": "ru",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "Главная",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "Посмотреть подписки",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "Здравствуйте, {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "Здравствуйте!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "Сейчас нет транзитов для отображения. Попробуйте загрузить их позже.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "Не удалось загрузить обзор транзитов. Попробуйте ещё раз.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "В ближайшие 3 месяца значимых транзитов нет.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "Не удалось загрузить предстоящие транзиты. Попробуйте ещё раз.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "Обзор транзитов",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "Хронология транзитов",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "Сегодня",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "Прошедшие",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Текущие",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Будущие",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "Подробнее",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "Спросить об этом транзите",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "Дом {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "ВХОД",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "ТОЧНЫЙ АСПЕКТ",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "ВЫХОД",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "Связь с картой · {mode, select, vedic {Ведическая карта} other {Карта сидерической астрологии}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet} — знак {sign}, связь с домом {house} через {source, select, aspect {аспект} ingress {ингрессию} event {событие} other {{source}}}.",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Махадаша} antar {Антардаша} praty {Пратьянтардаша} other {Период}}} other {{tier, select, maha {Период} antar {Подпериод} praty {Малый период} other {Период}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, one {управляет домом {houses}} few {управляет домами {houses}} many {управляет домами {houses}} other {управляет домами {houses}}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "положение в натальной карте: дом {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "{relation, select, direct {Прямая} indirect {Косвенная} other {Астрологическая}} связь через управителя {lord} ({tier}), пока {planet} проходит знак {sign}, дом {house}.",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "Дом {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "Период",
+  "homeTransitOrbitDetailAstroNoteTitle": "Почему это важно для вас",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "Копировать",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, one{Действует ещё {count} день} few{Действует ещё {count} дня} many{Действует ещё {count} дней} other{Действует ещё {count} дня}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Действует в {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Спросить Наставника",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet} — {position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "Переход в новый знак",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "Переход в новую накшатру",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "Переход в новую паду",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "Начало ретроградного движения",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "Возобновление прямого движения",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "Изменение транзита",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "Вход в знак {sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "Движение по знаку {sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet}: переход из знака {fromSign} в знак {toSign}.",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet}: вход в знак {toSign}.",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet}: начало ретроградного движения в знаке {sign}.",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet}: возобновление прямого движения в знаке {sign}.",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet} — знак {sign}. Начинается новая фаза транзита.",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet} сейчас проходит знак {sign}. Связанные с планетой темы — {focus} — проявляются через особенности этого знака.",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet}: переход из положения {fromPosition} в положение {toPosition}. Это меняет контекст транзита.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} сейчас проходит накшатру {nakshatra}. Она придаёт особый оттенок темам планеты: {focus}.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra}: управитель — {ruler}. Влияние управителя {ruler} дополняет транзит планеты {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet}: пада {division}, накшатра {nakshatra}. Пада уточняет проявление влияния этой накшатры.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet}: переход из накшатры {fromNakshatra} в накшатру {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet}: вход в накшатру {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet}: переход из накшатры {fromNakshatra} в накшатру {toNakshatra}, знак {sign}. Знак остаётся прежним, но темы планеты — {focus} — приобретают оттенок накшатры {toNakshatra}.",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} сейчас проходит накшатру {toNakshatra} в знаке {sign}. Темы планеты — {focus} — проявляются через особенности этой накшатры.",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra}: управитель — {ruler}. Влияние управителя {ruler} дополняет проявление этого транзита.",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet}: пада {pada}, накшатра {toNakshatra}. Это уточняет характер влияния накшатры.",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet}: переход из пады {fromPada} в паду {toPada} накшатры {nakshatra}.",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet}: вход в паду {toPada} накшатры {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet}: смена пады в накшатре {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet}: переход из пады {fromPada} в паду {toPada} накшатры {nakshatra}, знак {sign}. Это более тонкое изменение в пределах одной накшатры, которое меняет проявление тем планеты: {focus}.",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet}: новая пада накшатры {nakshatra}, знак {sign}. Накшатра остаётся прежней, а её пада уточняет проявление тем планеты: {focus}.",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "Попробуйте осмыслить это изменение через темы, на которые указывает планета.",
+  "transitDetailAspectReadingVedic": "{aspecting} в знаке {aspectingSign} направляет дришти на {house}-й дом, к планете {aspected} в знаке {aspectedSign}. Этот аспект напрямую связывает темы планеты {aspecting} с темами планеты {aspected}.",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "Действует ещё {count} ч",
+  "transitDetailClose": "Закрыть сведения о транзите",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "Северный лунный узел",
+  "transitDetailWesternSouthNode": "Южный лунный узел",
+  "transitDetailFocusSun": "цель, жизненная сила и самовыражение",
+  "transitDetailFocusMoon": "эмоции, безопасность и привычные реакции",
+  "transitDetailFocusMercury": "мышление, общение и восприятие информации",
+  "transitDetailFocusVenus": "отношения, гармония и личные ценности",
+  "transitDetailFocusMars": "стремления, действия и использование энергии",
+  "transitDetailFocusJupiter": "развитие, убеждения и поиск смысла",
+  "transitDetailFocusSaturn": "ответственность, ограничения и то, что требует вдумчивого труда",
+  "transitDetailFocusRahu": "амбиции, внимание и притягивающий вас опыт",
+  "transitDetailFocusKetu": "освобождение, непривязанность и привычный опыт",
+  "transitDetailFocusUranus": "перемены, свобода и потребность действовать иначе",
+  "transitDetailFocusNeptune": "интуиция, идеалы и то, что пока неясно",
+  "transitDetailFocusPluto": "трансформация, власть и глубокие перемены",
+  "transitDetailFocusUnknown": "темы, на которые указывает эта планета",
+  "transitDetailEventMovementWesternWithinSign": "{planet} продолжает движение по знаку {sign}.",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet}: вход в знак {sign}. Темы планеты — {focus} — получают новый контекст.",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet}: вход в знак {sign}. Темы планеты — {focus} — раскрываются в новом контексте.",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet}: начало ретроградного движения в знаке {sign}. Темы планеты — {focus} — вновь требуют внимательного рассмотрения.",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet}: начало ретроградного движения в знаке {sign}. Это повод внимательнее пересмотреть темы планеты: {focus}.",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet}: возобновление прямого движения в знаке {sign}. Для тем планеты — {focus} — начинается новая фаза.",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet}: возобновление прямого движения в знаке {sign}. Темы планеты — {focus} — переходят в новую фазу.",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} продолжает движение по знаку {sign}. Темы планеты — {focus} — остаются в контексте того же знака, но акценты транзита меняются.",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "Есть ли в этой теме что-то, что сейчас стоит пересмотреть внимательнее?",
+  "transitDetailEventGuidanceDirect": "Есть ли в этой теме что-то, что уже готово к движению вперёд?",
+  "transitDetailEventGuidanceWesternWithinSign": "Замечаете ли вы тонкие изменения в рамках той же общей темы?",
+  "transitDetailEventGuidanceVedicNakshatra": "Обратите внимание, как меняются акценты при переходе планеты в новую накшатру.",
+  "transitDetailEventGuidanceVedicPada": "Какая небольшая деталь в этой теме заслуживает большего внимания?",
+  "transitDetailEventGuidanceUnknown": "Обратите внимание, как в этой фазе могут иначе проявляться темы планеты: {focus}.",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} в знаке {aspectingSign} образует аспект к планете {aspected} в знаке {aspectedSign}. Рост, убеждения и поиск смысла, связанные с планетой {aspecting}, встречаются с эмоциями и внутренними реакциями, которые представляет {aspected}.",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} в знаке {aspectingSign} направляет девятый дришти к планете {aspected} в знаке {aspectedSign}. Рост, убеждения и поиск смысла, связанные с планетой {aspecting}, обращены к эмоциям и внутренним реакциям, которые представляет {aspected}.",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "Темы {castingFocus} взаимодействуют с темами {receivingFocus}.",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "Может ли более широкий взгляд помочь вам яснее понять свои чувства?",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} объединяют свои влияния. Это делает темы обеих планет одновременно более заметными.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} образуют поддерживающий аспект. Их темы могут дополнять друг друга и создавать возможности для конструктивных действий.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} образуют напряжённый аспект. Различия между их темами становятся заметнее и могут потребовать активного участия.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} образуют гармоничный аспект. Темы этих планет естественным образом поддерживают друг друга.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} представляют противоположные влияния. Этот аспект предлагает ясно увидеть обе стороны и найти равновесие между их темами.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} в знаке {aspectingSign} и {aspected} в знаке {aspectedSign} образуют аспект, в котором влияния трудно согласовать. Для более слаженного взаимодействия их тем может потребоваться корректировка.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} в знаке {aspectingSign} образует аспект к планете {aspected} в знаке {aspectedSign}. Эта связь одновременно выделяет темы обеих планет.",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "Когда влияние планеты {aspecting} направлено к планете {aspected}, какая тема ощущается наиболее заметно?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "Когда темы планет {aspecting} и {aspected} проявляются вместе, что заслуживает большего внимания?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "Значение этого транзита",
+  "transitDetailGuidanceLabel": "Небольшая подсказка",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "Действует ещё {count} мин",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "Только что завершился",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} — соединение — {aspected}",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} — секстиль — {aspected}",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} — квадратура — {aspected}",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} — трин — {aspected}",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} — оппозиция — {aspected}",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} — квиконс — {aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} — аспект — {aspected}",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "Пик в {time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "{aspecting}: дришти {ordinal} к планете {aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting}: знак {aspectingSign} · {aspected}: знак {aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "Точный аспект в {time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "Солнце",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "Луна",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "Меркурий",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "Венера",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "Марс",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "Юпитер",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "Сатурн",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "Раху",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "Кету",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "Уран",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "Нептун",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "Плутон",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "Небесное тело",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "Меша",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "Вришабха",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "Митхуна",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "Карка",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "Симха",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "Канья",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "Тула",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "Вришчика",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "Дхану",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "Макара",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "Кумбха",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "Мина",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "раши",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "Пурва-Бхадрапада",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "Овен",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "Телец",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "Близнецы",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "Рак",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "Лев",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "Дева",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "Весы",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "Скорпион",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "Стрелец",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "Козерог",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "Водолей",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "Рыбы",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "знак зодиака",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "Ректификация",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "Уточните время рождения",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "Ректификация в этом месяце уже использована",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "Вы уже использовали ректификацию в этом месяце. Уточнить время рождения снова можно будет {date} в {time}.",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "Запечатанный ответ",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "Запечатанных ответов пока нет",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "Новое",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} мин",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} ч",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} дн.",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} нед.",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} мес.",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} г.",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "Сведения об уведомлении",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "Закрыть",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "Не найдено: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "Карта жизни",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "Дом {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "Жизненные циклы",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Махадаша} antar {Антардаша} other {Пратьянтардаша}}} other {{tier, select, maha {Период} antar {Подпериод} other {Малый период}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "Данных о жизненных циклах пока нет.",
+  "chartCycleLevelUnavailable": "Для этого уровня цикла данных пока нет.",
+  "chartCycleTitle": "{planet} · {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "Осталось: {duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "Начнётся через {duration}",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} года}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "Спросить Наставника",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "Спросите об этом жизненном цикле и получите совет Наставника.",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {махадаша} antar {антардаша} other {пратьянтардаша}}} other {{tier, select, maha {Период} antar {Подпериод} other {Малый период}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} · {level}} other {{planet} · {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "Как период {period} ({dateRange}) влияет на меня?",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "Как период {period} ({dateRange}) в рамках периода {majorPeriod} влияет на меня?",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "Как период {period} ({dateRange}) в рамках подпериода {subPeriod} и периода {majorPeriod} влияет на меня?",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, one{Остался {count} день} few{Осталось {count} дня} many{Осталось {count} дней} other{Осталось {count} дня}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, one{Начнётся через {count} день} few{Начнётся через {count} дня} many{Начнётся через {count} дней} other{Начнётся через {count} дня}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "Завершён",
+  "chartCycleElapsedPercent": "Прошло {percent}%",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "Осталось {percent}%",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 домов",
+  "chartLifeMapPlanetsTab": "9 планет",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "Накшатра: {name} (пада {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "Лунная стоянка: {name} (четверть {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "Данных о положении планет пока нет.",
+  "lifeMapChartEmpty": "Подробных данных карты пока нет.",
+  "lifeMapChartFailure": "Не удалось загрузить подробные данные вашей карты.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "Не удалось загрузить это описание. Попробуйте ещё раз.",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {ВАШ ПЕРВЫЙ ДОМ} 2 {ВАШ ВТОРОЙ ДОМ} 3 {ВАШ ТРЕТИЙ ДОМ} 4 {ВАШ ЧЕТВЁРТЫЙ ДОМ} 5 {ВАШ ПЯТЫЙ ДОМ} 6 {ВАШ ШЕСТОЙ ДОМ} 7 {ВАШ СЕДЬМОЙ ДОМ} 8 {ВАШ ВОСЬМОЙ ДОМ} 9 {ВАШ ДЕВЯТЫЙ ДОМ} 10 {ВАШ ДЕСЯТЫЙ ДОМ} 11 {ВАШ ОДИННАДЦАТЫЙ ДОМ} 12 {ВАШ ДВЕНАДЦАТЫЙ ДОМ} other {ВАШ ДОМ}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "Знак зодиака",
+  "houseDetailPlanets": "Планеты в этом доме",
+  "houseDetailAskPriestDescription": "Спросите о доме {house} в вашей карте и получите совет Наставника",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {Личность · Внешность · Жизненный путь} 2 {Ценности · Ресурсы · Безопасность} 3 {Общение · Обучение · Связи} 4 {Корни · Дом · Принадлежность} 5 {Творчество · Романтика · Радость} 6 {Привычки · Работа · Благополучие} 7 {Партнёрство · Сотрудничество · Обязательства} 8 {Трансформация · Близость · Общие ресурсы} 9 {Убеждения · Познание · Высшее образование} 10 {Направление · Карьера · Ответственность} 11 {Дружба · Сообщество · Стремления} 12 {Внутренний мир · Уединение · Освобождение} other {Ваша натальная карта}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "Что подчёркивает в моей натальной карте дом {house} в знаке {sign}, {occupancy, select, populated {где находятся планеты {planets}} empty {где нет планет} other {для которого пока нет данных о планетах}}?",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "В этом доме нет планет.",
+  "houseDetailPlanetsUnavailable": "Данных о планетах в этом доме пока нет.",
+  "houseDetailUnknownHouse": "Сведения о доме",
+  "houseDetailDirect": "Прямое движение",
+  "houseDetailRetrograde": "Ретроградное движение",
+  "houseDetailSubtitle": "{house, select, 1 {Личность и ваше взаимодействие с миром} 2 {Ценности и ваши ресурсы} 3 {Общение и повседневные связи} 4 {Корни и внутренний дом} 5 {Творчество и источники радости} 6 {Повседневный ритм и забота о себе} 7 {Партнёрство и значимые связи} 8 {Трансформация и скрытые глубины} 9 {Убеждения и расширение горизонтов} 10 {Направление и ваше место в мире} 11 {Сообщество и надежды на будущее} 12 {Внутренний мир и умение отпускать} other {Более глубокий взгляд на вашу натальную карту}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {Первый дом связан с личностью, самопрезентацией и начинаниями. Он помогает заметить, как вы выражаете себя и подходите к новому опыту.} 2 {Второй дом связан с личными ресурсами, ценностями и чувством безопасности. Он предлагает задуматься о том, что вы создаёте, сохраняете и считаете ценным.} 3 {Третий дом связан с обучением, общением и ближайшим окружением. Он обращает внимание на то, как вы обмениваетесь идеями и находите свой голос в повседневной жизни.} 4 {Четвёртый дом связан с домом, корнями и эмоциональной опорой. Он предлагает задуматься о чувстве принадлежности и личном пространстве, где вы ощущаете поддержку.} 5 {Пятый дом связан с творчеством, привязанностью и удовольствием. Он помогает понять, как вы выражаете себя, играете и находите связь с тем, что для вас значимо.} 6 {Шестой дом связан с повседневными привычками, работой и заботой. Он помогает заметить, как небольшие привычки поддерживают ваше благополучие и выполнение обязанностей.} 7 {Седьмой дом связан с близким партнёрством и сотрудничеством. Он обращает внимание на то, как вы строите отношения, договариваетесь и уравновешиваете разные потребности.} 8 {Восьмой дом связан с глубокими переменами, общими ресурсами и скрытым. Он предлагает задуматься о доверии, близости и развитии в переходные периоды.} 9 {Девятый дом связан с убеждениями, высшим образованием и широким кругозором. Он предлагает подумать о том, как опыт формирует ваше мировоззрение и чувство смысла.} 10 {Десятый дом связан с направлением, ответственностью и общественной жизнью. Он помогает осмыслить ваш вклад и путь, который вы постепенно выстраиваете.} 11 {Одиннадцатый дом связан с дружбой, сообществом и общими стремлениями. Он предлагает задуматься о людях и надеждах, которые связывают вас с большим миром.} 12 {Двенадцатый дом связан с уединением, внутренним миром и умением отпускать. Он даёт возможность спокойно осмыслить отдых, неразрешённые чувства и неосознанные привычки.} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {Этот знак связан с инициативой, смелостью и прямотой. В этом доме он предлагает задуматься о том, как вы начинаете новое и действуете ради важного.} taurus {Этот знак связан с устойчивостью, терпением и осязаемыми ценностями. В этом доме он предлагает задуматься о том, что даёт вам опору.} gemini {Этот знак связан с любознательностью, обменом и гибкостью. В этом доме он предлагает задуматься об идеях и разговорах, которые вас увлекают.} cancer {Этот знак связан с заботой, принадлежностью и эмоциональной памятью. В этом доме он предлагает задуматься о том, как вы создаёте чувство безопасности и близости.} leo {Этот знак связан с творчеством, теплом и самовыражением. В этом доме он предлагает задуматься о том, чем вы делитесь уверенно и от всего сердца.} virgo {Этот знак связан с разборчивостью, практической заботой и улучшениями. В этом доме он предлагает задуматься о деталях и привычках, которые вас поддерживают.} libra {Этот знак связан с равновесием, сотрудничеством и справедливостью. В этом доме он предлагает задуматься о том, как вы учитываете разные точки зрения.} scorpio {Этот знак связан с глубиной, доверием и трансформацией. В этом доме он предлагает задуматься о том, что вы готовы понять честнее.} sagittarius {Этот знак связан с познанием, убеждениями и широким взглядом. В этом доме он предлагает задуматься о том, что помогает вам выйти за привычные рамки.} capricorn {Этот знак связан с ответственностью, порядком и постепенным развитием. В этом доме он предлагает задуматься о том, как создать прочную основу, не забывая о своих потребностях.} aquarius {Этот знак связан с независимостью, сообществом и новыми взглядами. В этом доме он предлагает задуматься о связи вашей индивидуальности с общим целым.} pisces {Этот знак связан с воображением, чувствительностью и состраданием. В этом доме он предлагает задуматься о том, как прислушиваться к тонким чувствам, сохраняя здоровые границы.} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {Жизненная сила • Личность • Цель} moon {Эмоции • Инстинкт • Забота} mercury {Ум • Общение • Обучение} venus {Гармония • Любовь • Ценности} mars {Стремление • Смелость • Действие} jupiter {Рост • Мудрость • Изобилие} saturn {Дисциплина • Структура • Ответственность} rahu {Желание • Амбиции • Новые пути} ketu {Освобождение • Прозрение • Уроки прошлого} uranus {Перемены • Оригинальность • Пробуждение} neptune {Воображение • Интуиция • Мечты} pluto {Трансформация • Власть • Возрождение} other {Ваша натальная карта}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "О планете {planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "Положение в вашей карте",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "Знак зодиака",
+  "planetDetailDegree": "Градус",
+  "planetDetailHouse": "Дом",
+  "planetDetailNakshatra": "Накшатра",
+  "planetDetailPada": "Пада",
+  "planetDetailLunarMansion": "Лунная стоянка",
+  "planetDetailQuarter": "Четверть",
+  "planetDetailStatus": "Статус",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "Как положение планеты {planet} в знаке {sign}, доме {house}, стоянке {mansion}, четверти {quarter} влияет на мою натальную карту?",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "Узнайте, как положение планеты {planet} влияет на вашу карту, и получите совет Наставника",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "Обзор",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "Главная",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "Спросить",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "Календарь",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "Календарь",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "Входящие ведические советы",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "Личный календарь",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "Дневник",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "Очень благоприятный час",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "Благоприятный час",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "Нейтральный час",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "Час осторожности",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "Менее подходящий час",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "Спросить Наставника",
+  "calendarAskPriestCaption": "Спросите о своём личном календаре и получите совет Наставника",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "Благоприятно",
+  "calendarStatusNeutral": "Нейтрально",
+  "calendarStatusCaution": "Осторожно",
+  "calendarMonthLoadFailed": "Не удалось загрузить ежедневные рекомендации на этот месяц. Попробуйте ещё раз.",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "Договор",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "Строительство",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "Бизнес",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "Недвижимость",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "Свадьба",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "Торжественное открытие",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "Дальняя поездка",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "Судебное разбирательство",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "Лечение",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "Учёба",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "Финансы",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "Другое",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "Не удалось загрузить часы на этот день. Попробуйте ещё раз.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "Включите геолокацию, чтобы рассчитать часы для вашего местоположения.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "На этот день нет часов для отображения.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "Сделать запись в дневнике",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "Циклы",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "Жизненные циклы",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "Изучите свою жизненную карту",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "Для более точных толкований уточните время рождения!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "Уточните время рождения, чтобы открыть Карту жизни и Сферы жизни",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "Синастрия",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "Карта пары",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {Изучаем темы энергии и благополучия в вашей карте} career {Изучаем ваши сильные стороны и карьерное направление} finance {Изучаем ваше отношение к деньгам и ресурсам} love {Изучаем эмоции и отношения в вашей карте} spiritual {Изучаем темы смысла и внутреннего развития} other {Изучаем общую картину вашей натальной карты}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {Соотносим особенности карты с вашим повседневным равновесием} career {Соотносим особенности карты с возможностями профессионального роста} finance {Соотносим особенности карты с вашими финансовыми приоритетами} love {Соотносим особенности карты с тем, как вы строите отношения} spiritual {Соотносим особенности карты с вашим путём самопознания} other {Объединяем основные темы вашей карты}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {Собираем рекомендации по заботе о благополучии} career {Собираем идеи для вашего карьерного пути} finance {Собираем идеи по управлению вашими ресурсами} love {Собираем идеи для близости и взаимопонимания} spiritual {Собираем идеи для вашего внутреннего пути} other {Собираем материал для вашего личного толкования}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "Сферы жизни",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "Профиль",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "Спросить Наставника",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "Сегодня осталось {remaining} из {limit}",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} символов",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "Скрыть загрузку",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "На неделю",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "На месяц",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "На год",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "3 дня бесплатно",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "Добро пожаловать",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "Всё необходимое в одном простом приложении.",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "Начать",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "Уже есть аккаунт?",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "Войти",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "Пропустить",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "Далее",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "Начать",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "Знакомьтесь: Наставник",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "Наставник объясняет древние знания понятным языком. Чтобы понять его ответы, не нужно разбираться в астрологии или ведической традиции.",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "Откройте свою судьбу",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "Следите за движением небесных тел и планируйте жизнь, карьеру и отношения",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "Сокровенные письма",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "Ответы на ваши вопросы в выбранном вами тоне.",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "Узнайте точное время рождения",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "«Почему астрология будто не про меня?»\nВозможно, время вашего рождения указано неточно. Давайте проверим!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "Узнайте, как сочетаются ваши судьбы",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "Исследуйте притяжение, эмоциональные особенности и долгосрочный потенциал отношений с близким человеком.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "Выбирайте время по звёздам",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "Действуйте в подходящий момент и используйте благоприятные возможности с помощью ведических рекомендаций.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "Астрологическая настройка",
+  "onboardingStepOneOfEight": "Шаг {step} из {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "Расскажите о себе",
+  "onboardingYourName": "Ваше имя *",
+  "onboardingNamePlaceholder": "Введите имя",
+  "onboardingGender": "Пол *",
+  "onboardingGenderFemale": "Женский",
+  "onboardingGenderMale": "Мужской",
+  "onboardingGenderOther": "Другой",
+  "onboardingGenderPreferNotToSay": "Предпочитаю не указывать",
+  "onboardingContinue": "Продолжить",
+  "onboardingCreateBirthChart": "Создать натальную карту",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "Не удалось завершить настройку профиля. Проверьте подключение и попробуйте ещё раз.",
+  "onboardingConsentTitle": "Прежде чем начать",
+  "onboardingConsentCardTitle": "Ведическая мудрость и советы",
+  "onboardingConsentDescription": "Astara выполняет астрологические расчёты и предлагает толкования на основе сидерической астрологии.\n\nЭтот материал предназначен только для самоанализа и самопознания. Астрология не заменяет медицинские, юридические или финансовые консультации.",
+  "onboardingConsentAcknowledgement": "Я понимаю, как используются эти расчёты, и принимаю условия персональных духовных рекомендаций.",
+  "onboardingConsentReadOur": "Ознакомьтесь с",
+  "onboardingTermsOfService": "Условиями использования",
+  "onboardingConsentAnd": " и",
+  "onboardingPrivacyPolicy": "Политикой конфиденциальности",
+  "ahaMomentEyebrow": "Ваше бесплатное астрологическое толкование",
+  "ahaMomentTitle": "Первый взгляд",
+  "ahaMomentQuestionPrefix": "Вопрос:",
+  "ahaMomentEmpty": "Первое толкование пока недоступно. Вы можете продолжить знакомство с Astara.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "Астрологическое толкование",
+  "ahaMomentContent": "В момент вашего рождения положение небесных тел обозначило важный духовный путь в сфере отношений и преданности.\n\nКак говорит Наставник: «То, что вы ищете, тоже ищет вас — со скоростью света».",
+  "onboardingBirthDateTitle": "Когда вы родились?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "Книга дней рождения",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "Где вы родились?",
+  "onboardingAddressCityLabel": "Город рождения",
+  "onboardingAddressSearchHint": "Найти город",
+  "onboardingAddressSelect": "Выбрать",
+  "onboardingAddressSearchLoading": "Поиск…",
+  "onboardingAddressSearchEmpty": "Города не найдены",
+  "onboardingAddressSearchError": "Не удалось загрузить города",
+  "onboardingBirthTimeTitle": "Знаете ли вы точное время рождения?",
+  "onboardingBirthTimeKnownTitle": "Да, я знаю время рождения",
+  "onboardingBirthTimeKnownDescription": "Точное время рождения помогает рассчитать асцендент и накшатры и открыть полную интерактивную Карту жизни.",
+  "onboardingBirthTimeUnknownTitle": "Нет, я не знаю время",
+  "onboardingBirthTimeUnknownDescription": "Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.",
+  "onboardingBirthTimePickerTitle": "В какое время вы родились?",
+  "onboardingBirthTimePickerEyebrow": "ШАГ 1/2: УТОЧНЕНИЕ",
+  "onboardingBirthTimePickerDescription": "Время рождения влияет на асцендент (лагну) и другие расчёты карты. Чем точнее данные, тем точнее толкование.",
+  "onboardingBirthTimePickerUnknownTitle": "Я не знаю время рождения",
+  "onboardingBirthTimePickerUnknownDescription": "Вы можете продолжить сейчас, а позже уточнить время рождения с помощью ректификации.",
+  "onboardingInterestsTitle": "Что вас больше всего интересует?",
+  "onboardingInterestsDescription": "Выберите сферы жизни, которым хотите уделить внимание. Они определят тему вашего первого бесплатного толкования.",
+  "onboardingInterestsPrompt": "Это станет вашей основной темой на главной странице.",
+  "onboardingInterestHealth": "Здоровье",
+  "onboardingInterestCareer": "Карьера",
+  "onboardingInterestFinance": "Финансы",
+  "onboardingInterestSpirituality": "Духовность",
+  "onboardingInterestLovePartnership": "Любовь и партнёрство",
+  "onboardingInterestFamily": "Семья",
+  "onboardingInterestFengShuiLifestyle": "Фэншуй и образ жизни",
+  "onboardingReadingVoiceTitle": "Выберите стиль толкования",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "Цифровая родственная душа",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "Чутко, тепло и с сочувствием",
+  "onboardingReadingVoiceWarmFriendTitle": "Тёплый друг",
+  "onboardingReadingVoiceWarmFriendDescription": "Непринуждённо и с поддержкой",
+  "onboardingReadingVoicePracticalCoachTitle": "Практичный наставник",
+  "onboardingReadingVoicePracticalCoachDescription": "По делу и с упором на действия",
+  "onboardingReadingVoiceClassicJyotishiTitle": "Традиционный джйотиши",
+  "onboardingReadingVoiceClassicJyotishiDescription": "На основе традиционной ведической астрологии",
+  "onboardingReadingVoicePoeticStorytellerTitle": "Поэтичный рассказчик",
+  "onboardingReadingVoicePoeticStorytellerDescription": "Образно, насыщенно и символично",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "Для начинающих",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "Просто и понятно",
+  "onboardingReadingLengthTitle": "Насколько подробные толкования вам нужны?",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "Кратко",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "Короткий обзор",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "Сбалансированно",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "Больше контекста",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "Практичный наставник",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "По делу и с упором на действия",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "Час",
+  "onboardingTimePickerMinute": "Минута",
+  "onboardingTimePickerPeriod": "Время суток",
+  "onboardingTimePickerAm": "ДП",
+  "onboardingTimePickerPm": "ПП",
+  "onboardingMonthJanuary": "Январь",
+  "onboardingMonthFebruary": "Февраль",
+  "onboardingMonthMarch": "Март",
+  "onboardingMonthApril": "Апрель",
+  "onboardingMonthMay": "Май",
+  "onboardingMonthJune": "Июнь",
+  "onboardingMonthJuly": "Июль",
+  "onboardingMonthAugust": "Август",
+  "onboardingMonthSeptember": "Сентябрь",
+  "onboardingMonthOctober": "Октябрь",
+  "onboardingMonthNovember": "Ноябрь",
+  "onboardingMonthDecember": "Декабрь",
+  "onboardingDatePickerDay": "День",
+  "onboardingDatePickerMonth": "Месяц",
+  "onboardingDatePickerYear": "Год",
+  "loginTitle": "Вход",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "Выберите способ входа.",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "Продолжить с Google",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "Продолжить с Facebook",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "Продолжить с Apple",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "Я принимаю Условия использования и Политику конфиденциальности",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "Чтобы продолжить, примите Условия использования",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "Не удалось войти. Попробуйте ещё раз.",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "Узнайте больше о своём пути",
+  "deepenYourCosmicJourneyDescription": "Откройте подробные метафизические расчёты и ежедневные гороскопы.",
+  "proAskPriestDaily": "Задавайте Наставнику 3 вопроса в день",
+  "proExplorePersonalProfiles": "Изучайте 5 личных профилей",
+  "proDiscoverSynastry": "Исследуйте динамику отношений с помощью синастрии",
+  "proFreeBirthChartRectification": "Уточняйте натальную карту с бесплатной ректификацией",
+  "lifetimeAskPriestDaily": "Задавайте Наставнику 10 вопросов в день",
+  "lifetimeExploreProfiles": "Изучайте до 8 профилей",
+  "lifetimePayOnceForever": "Один платёж — доступ навсегда.",
+  "lifetimeDiscoverSynastry": "Открывайте более глубокие связи с помощью синастрии",
+  "lifetimeFreeBirthChartRectification": "Уточняйте натальную карту с бесплатной ректификацией",
+  "planTypeMonthly": "На месяц",
+  "planTypeAnnual": "На год",
+  "billedMonthly": "Оплата ежемесячно",
+  "billedAnnual": "Оплата ежегодно",
+  "proAstrologer": "Профессиональный астролог",
+  "startWithProTrial": "Начать с Pro ({days} дн. пробного доступа)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "Без обязательств. Пробный период можно отменить в настройках в любое время.",
+  "continueWithFree": "Продолжить бесплатно",
+  "paywallTitle": "Узнайте больше о своём пути",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "Неограниченный доступ",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "Пользуйтесь всеми функциями без ограничений.",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "Без рекламы",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "Ничто не отвлекает от приложения.",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "Приоритетная поддержка",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "Получайте помощь быстрее, когда она нужна.",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "Ранний доступ",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "Пробуйте новые функции раньше других.",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "Подписаться",
+  "paywallAnnualSavings": "Экономия {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "Восстановить",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "Всё готово!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "Покупка не удалась. Попробуйте ещё раз.",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "Нет покупок для восстановления.",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "Нет подключения к интернету.",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "Время ожидания истекло. Попробуйте ещё раз.",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "На нашей стороне произошла ошибка.",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "Войдите снова.",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "У вас нет доступа к этому действию.",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "Не удалось найти то, что вы ищете.",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "Проверьте выделенные поля.",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "Слишком много запросов. Попробуйте немного позже.",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "Что-то пошло не так.",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "Начните свой путь добрых дел",
+  "apiErrorConflict": "Действие недоступно в текущем состоянии. Обновите данные и попробуйте ещё раз.",
+  "apiErrorLocked": "Это действие временно заблокировано. Попробуйте позже.",
+  "apiErrorAuthSessionRevoked": "Ваш сеанс завершён. Войдите снова.",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "Этот аккаунт удаляется. Попробуйте позже.",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "Этот способ входа уже привязан к другому аккаунту.",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "Этот сеанс больше недействителен. Попробуйте ещё раз.",
+  "apiErrorAuthIdentityConflict": "Этот способ входа уже связан с другим аккаунтом.",
+  "apiErrorAuthAccessRestricted": "Вашему аккаунту сейчас недоступна эта функция.",
+  "apiErrorAuthJournalLocked": "Дневник временно заблокирован из-за слишком большого числа неверных попыток. Попробуйте позже.",
+  "apiErrorAuthInvalidSocialCredential": "Не удалось подтвердить вход через сторонний сервис. Войдите снова.",
+  "apiErrorAuthSessionExpired": "Срок действия сеанса истёк. Войдите снова.",
+  "apiErrorAuthSessionUnavailable": "Ваш сеанс больше недоступен. Войдите снова.",
+  "apiErrorAuthProviderAlreadyLinked": "Этот аккаунт стороннего сервиса уже привязан к другому аккаунту.",
+  "apiErrorAuthLastSignInMethod": "Нельзя удалить единственный способ входа. Сначала добавьте другой.",
+  "apiErrorNoPurchases": "У вас нет покупок для восстановления.",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "Этот способ оплаты не поддерживается.",
+  "apiErrorPaymentInvalidReceipt": "Не удалось подтвердить покупку. Попробуйте ещё раз.",
+  "apiErrorPaymentExpiredReceipt": "Эта покупка больше не действует.",
+  "apiErrorPaymentProductMismatch": "Купленный продукт не соответствует выбранному тарифу.",
+  "apiErrorPaymentPlanNotFound": "Не удалось найти тариф подписки для этой покупки.",
+  "apiErrorPaymentVerificationLimit": "Слишком много попыток подтверждения покупки. Попробуйте позже.",
+  "apiErrorPaymentGatewayUnavailable": "Платёжный сервис временно недоступен. Попробуйте позже.",
+  "apiErrorPaymentInvalid": "Не удалось проверить платёжные данные.",
+  "apiErrorPaymentPending": "Ваша покупка ещё обрабатывается. Попробуйте немного позже.",
+  "apiErrorPaymentEntitlementFailed": "Не удалось активировать покупку. Попробуйте ещё раз.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "Эта подписка уже привязана к другому аккаунту.",
+  "apiErrorAffirmationLimit": "Вы достигли дневного лимита обновлений аффирмации.",
+  "apiErrorPremiumRequired": "Для этой функции нужна подписка Premium.",
+  "apiErrorQuotaExceeded": "Вы достигли текущего лимита использования. Попробуйте позже.",
+  "apiErrorStoryQuotaExceeded": "Вы достигли лимита историй.",
+  "apiErrorResourceNotFound": "Этот объект не найден или больше недоступен.",
+  "apiErrorInvalidResourceState": "Действие недоступно в текущем состоянии объекта.",
+  "apiErrorTooManyGoals": "Можно выбрать не более 3 целей.",
+  "apiErrorGoalTooLong": "Цель слишком длинная. Сократите её.",
+  "apiErrorContentTooShort": "Введите не менее 50 символов.",
+  "apiErrorStorage": "Не удалось загрузить или открыть файл. Попробуйте ещё раз.",
+  "apiErrorAiUnavailable": "Сервис толкований временно недоступен. Попробуйте позже.",
+  "apiErrorJobDispatch": "Не удалось запустить обработку запроса. Попробуйте ещё раз.",
+  "journalPinSetupTitle": "Создайте новый PIN-код",
+  "journalPinSetupDescription": "Выберите PIN-код из 6 цифр для защиты дневника.",
+  "journalPinConfirmTitle": "Подтвердите PIN-код",
+  "journalPinConfirmDescription": "Введите PIN-код ещё раз, чтобы проверить его.",
+  "journalPinRequiredHint": "PIN-код нужен при каждом открытии дневника.",
+  "journalPinMismatchError": "PIN-коды не совпадают. Попробуйте ещё раз.",
+  "journalPinSetupFailedError": "Не удалось установить PIN-код. Попробуйте ещё раз.",
+  "journalPinDeleteSemantics": "Удалить цифру",
+  "journalEnterPinTitle": "Введите PIN-код",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "Введите PIN-код, чтобы открыть дневник",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "Защита дневника",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "Ваш дневник защищён",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "PIN-код создан. Теперь ваши личные записи защищены.",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "Открыть дневник",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "Доступ приостановлен",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "Дневник заблокирован",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "Слишком много неверных попыток. Подождите:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "В целях безопасности доступ к дневнику временно заблокирован.",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "На главную",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "Забыли PIN-код?",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "Сброс PIN-кода дневника",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "Сбросьте PIN-код",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "Войдите снова, чтобы создать новый PIN-код. Он заменит текущий.",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "Для защиты вашей конфиденциальности старый PIN-код нельзя восстановить после замены.",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "Неверный PIN-код. Попробуйте ещё раз.",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "Вы вошли в другой аккаунт. Используйте аккаунт, дневник которого хотите открыть.",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, one{Осталась {count} попытка} few{Осталось {count} попытки} many{Осталось {count} попыток} other{Осталось {count} попытки}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "Разрешить Наставнику читать дневник",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "Ваши записи помогут сделать толкования более личными.",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "Разрешить Наставнику читать ваш дневник?",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "Разрешить Наставнику читать дневник для персонализации толкований? Это разрешение можно отключить в любое время.",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "Разрешить",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "Не сейчас",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "Изменить PIN-код дневника",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "Введите текущий PIN-код",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "Подтвердите, что это вы, прежде чем выбрать новый PIN-код.",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "PIN-код дневника обновлён",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "Теперь ваш дневник защищён новым PIN-кодом.",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "Готово",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "PIN-коды не совпадают. Введите новый PIN-код ещё раз.",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "Текущий PIN-код неверен.",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "PIN-код дневника изменён.",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "Забыли PIN-код?",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "Время подтверждения входа истекло. Войдите снова, чтобы сбросить PIN-код.",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "Ваш дневник ждёт.",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "Записывайте мысли, эмоции, сны и размышления. Каждая запись становится частью вашего личного пути.",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "Сделать первую запись",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "В этот день записей нет.",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "Введите PIN-код для доступа к этой функции.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "Ввести PIN-код",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "Не удалось загрузить дневник.",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "Попробовать снова",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "Вс",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "Пн",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "Вт",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "Ср",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "Чт",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "Пт",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "Сб",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "За этот день записей нет.",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "Новая запись",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "Редактировать запись",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "Сохранить",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "Заголовок",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "Напишите, что у вас на душе…",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "Просмотр записи",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "Редактировать запись",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "Удалить запись?",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "Эта запись будет удалена из дневника навсегда. Отменить удаление нельзя.",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "Отмена",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "Удалить",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "Запись сохранена",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "Вы сможете вернуться к своим размышлениям в любое время.",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "Открыть дневник",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "К списку",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "Отменить эту запись?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "Если отменить запись, несохранённые изменения будут потеряны.",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "Продолжить писать",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "Отменить запись",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "Ваша запись сохранена.",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "Текст записи не может быть пустым.",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "Заголовок записи не может быть пустым.",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "Удалить запись",
+  "conversationAskTitle": "Спросить Наставника",
+  "conversationAskDescription": "Расскажите, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.",
+  "conversationAskPlaceholder": "Задайте вопрос…",
+  "conversationAskQuotaExhausted": "Сегодня вы использовали все вопросы. Возвращайтесь завтра.",
+  "conversationAskQuotaFreeExhausted": "Сегодня вы использовали все вопросы к Наставнику",
+  "conversationAskQuotaUpgrade": "Перейдите на Astara Pro, чтобы общаться с Наставником и получать личные рекомендации.",
+  "conversationAskQuota": "Сегодня осталось {remaining}/{total} вопросов",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "Не знаете, что спросить?",
+  "conversationAskSendSemantics": "Отправить вопрос",
+  "conversationAskHistoryUnreadSemantics": "История, есть непрочитанный ответ",
+  "conversationHistoryTitle": "История",
+  "conversationQuestionsTitle": "Вопрос",
+  "askLetterListTitle": "Ваши письма",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "Входящие ведические советы",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "Сегодня",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "Вчера",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "Здесь появятся ваши письма.",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "Спросить Наставника",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "В вашем почтовом ящике пока тихо.",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "Задайте первый вопрос, чтобы получить ответ Наставника.",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "Задать вопрос",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "Общее",
+  "conversationSuggestionTopicSelf": "О себе",
+  "conversationSuggestionTopicLove": "Любовь",
+  "conversationSuggestionTopicSocial": "Общение",
+  "conversationSuggestionTopicWork": "Работа",
+  "conversationSuggestionGeneralUnexpectedTurns": "Какие неожиданные повороты могут ждать меня на этой неделе и как к ним подготовиться?",
+  "conversationSuggestionGeneralImportantDay": "Сегодня у меня важное дело. Какие влияния мне помогают?",
+  "conversationSuggestionGeneralPlanWeek": "Как спланировать неделю, чтобы использовать самые благоприятные дни?",
+  "conversationSuggestionGeneralTomorrowFocus": "На чём одном мне стоит сосредоточиться, чтобы завтрашний день прошёл хорошо?",
+  "conversationSuggestionGeneralWeeklyTheme": "Какая тема проходит через мою неделю и чему стоит уделить внимание?",
+  "conversationSuggestionGeneralTurningPoints": "Какие поворотные моменты ждут меня до конца этого года?",
+  "conversationSuggestionGeneralMajorChoice": "Я обдумываю важный жизненный выбор. Когда мне будет легче принять ясное решение?",
+  "conversationSuggestionGeneralGetaway": "Хочется куда-нибудь уехать. Какое время года лучше подходит для поездки?",
+  "conversationSuggestionGeneralNewCity": "Я думаю начать новую жизнь в другом городе. Подходящее ли сейчас время?",
+  "conversationSuggestionGeneralOwnHome": "Что стоит учесть, прежде чем обзавестись собственным домом?",
+  "conversationSuggestionGeneralBigPurchase": "Я присматриваюсь к крупной покупке. Стоит решиться или пока подождать?",
+  "conversationSuggestionGeneralRefreshLook": "Хочу обновить внешность. Подходит ли сейчас время для перемен?",
+  "conversationSuggestionGeneralGrowthChapter": "На каком этапе жизни меня ждут наибольший рост и отдача?",
+  "conversationSuggestionGeneralRepeatingPattern": "Я постоянно оказываюсь в похожих ситуациях. Какой повторяющийся сценарий мне стоит изменить?",
+  "conversationSuggestionGeneralRoughPatch": "Сейчас у меня непростой период. Что поможет его преодолеть?",
+  "conversationSuggestionGeneralAnchor": "В моей жизни сейчас многое меняется. Что может стать опорой?",
+  "conversationSuggestionGeneralGoodSeason": "Сейчас у меня всё хорошо. Как сохранить этот благоприятный период?",
+  "conversationSuggestionGeneralDream": "Мне не даёт покоя прошлой ночью приснившийся сон. Какой смысл в нём может быть?",
+  "conversationSuggestionGeneralRituals": "Какие небольшие ритуалы или счастливые символы могут поддержать меня на этой неделе?",
+  "conversationSuggestionGeneralYearLesson": "Чему этот год предлагает мне научиться?",
+  "conversationSuggestionSelfTrueSelf": "Кто я на самом деле, если отбросить повседневные роли?",
+  "conversationSuggestionSelfNaturalGifts": "Какие природные способности я использую недостаточно и какие привычки мне мешают?",
+  "conversationSuggestionSelfSelfTrust": "Что поможет мне больше доверять себе и увереннее оставаться собой?",
+  "conversationSuggestionSelfSelfAcceptance": "Некоторые стороны себя мне трудно принять. Как с ними примириться?",
+  "conversationSuggestionSelfNextGrowth": "В какой сфере жизни мне пора сделать следующий шаг в развитии?",
+  "conversationSuggestionSelfJoy": "Что приносит мне настоящую радость и как найти для этого больше места?",
+  "conversationSuggestionSelfOverthinking": "Я склоняюсь к бесконечным раздумьям над выбором. Как принимать решения легче?",
+  "conversationSuggestionSelfIntuition": "Как отличить интуицию от страхов?",
+  "conversationSuggestionSelfQuietPractice": "Какая спокойная практика лучше всего поможет успокоить мой ум?",
+  "conversationSuggestionSelfCenteredTime": "В какое время дня мне естественнее всего чувствовать внутреннее равновесие?",
+  "conversationSuggestionSelfSteadyMood": "Моё настроение то поднимается, то падает. Что поможет сохранять устойчивость каждый день?",
+  "conversationSuggestionSelfMotivation": "Мне стало не хватать сил на дела. Как вернуть желание действовать?",
+  "conversationSuggestionSelfLighterLoad": "Все обязанности кажутся непосильной ношей. Как облегчить её?",
+  "conversationSuggestionSelfDirection": "В последнее время я не понимаю, куда двигаться. Какой небольшой шаг поможет вернуть направление?",
+  "conversationSuggestionSelfUnwind": "Как мне лучше всего расслабляться после напряжённого дня без вреда для себя?",
+  "conversationSuggestionSelfDailyRoutine": "Какой распорядок дня поможет мне чувствовать себя лучше?",
+  "conversationSuggestionSelfMoneyRelationship": "Что в глубине стоит за моим отношением к деньгам?",
+  "conversationSuggestionSelfEmotionalNeeds": "Что моя натальная карта говорит о моих эмоциональных потребностях?",
+  "conversationSuggestionSelfSelfKindness": "Как быть добрее к себе, когда я ошибаюсь?",
+  "conversationSuggestionSelfSelfCare": "Какие способы заботы о себе лучше всего подходят моей карте?",
+  "conversationSuggestionLoveDeepLove": "Какой период моей жизни наиболее благоприятен для глубокой любви?",
+  "conversationSuggestionLoveComingLove": "Может ли любовь прийти в мою жизнь в ближайшие месяцы?",
+  "conversationSuggestionLoveYearAhead": "Что ждёт меня в любви в следующие двенадцать месяцев?",
+  "conversationSuggestionLoveRightPerson": "Что может мешать мне встретить подходящего человека?",
+  "conversationSuggestionLoveUnnoticedFeelings": "Может ли кто-то рядом испытывать ко мне чувства, которых я не замечаю?",
+  "conversationSuggestionLoveNewConnection": "Недавно в моей жизни появился интересный человек. Стоит ли развивать это знакомство?",
+  "conversationSuggestionLoveFuturePartner": "Может ли мой будущий партнёр уже быть среди знакомых?",
+  "conversationSuggestionLoveOpenUp": "Я скрываю свои чувства к одному человеку. Как лучше открыться?",
+  "conversationSuggestionLoveDate": "Какое свидание поможет нам по-настоящему сблизиться?",
+  "conversationSuggestionLovePartnerQualities": "Какие качества мне стоит искать в спутнике жизни?",
+  "conversationSuggestionLoveCompatibility": "В чём мы с партнёром естественно сходимся, а в чём сталкиваемся?",
+  "conversationSuggestionLoveGrowCloser": "Как нам стать ближе и построить более глубокие отношения?",
+  "conversationSuggestionLoveHarmfulHabits": "Какие привычки могут незаметно вредить моим отношениям?",
+  "conversationSuggestionLoveSharedFuture": "Совпадает ли наше с партнёром представление о желанном будущем?",
+  "conversationSuggestionLoveReconnect": "В последнее время между нами что-то изменилось. Как восстановить близость с партнёром?",
+  "conversationSuggestionLovePushPull": "Мы то сближаемся, то отдаляемся. Что стоит за этими колебаниями?",
+  "conversationSuggestionLoveSharedHome": "Готовы ли мы жить вместе?",
+  "conversationSuggestionLoveMarriage": "Когда в моей жизни может появиться брак?",
+  "conversationSuggestionLovePastRelationship": "Чему прошлые отношения могут научить меня о моих потребностях в любви?",
+  "conversationSuggestionLoveBreakupHealing": "После расставания мне всё ещё больно. Что поможет восстановиться?",
+  "conversationSuggestionSocialSupportiveRelationships": "Какие отношения меня поддерживают, а какие истощают?",
+  "conversationSuggestionSocialExpectations": "Другие часто меня разочаровывают. Реалистичны ли мои ожидания?",
+  "conversationSuggestionSocialFirstImpression": "Какое впечатление я произвожу при первой встрече?",
+  "conversationSuggestionSocialGathering": "Меня пригласили на встречу. Стоит ли идти?",
+  "conversationSuggestionSocialFriendMoney": "Как решать денежные вопросы с друзьями, не портя дружбу?",
+  "conversationSuggestionSocialAskSupport": "Мне нужна поддержка, но трудно попросить о ней. Как это сделать?",
+  "conversationSuggestionSocialFamilyExpectations": "У семьи есть планы на меня, которые мне не подходят. Как рассказать о собственном пути?",
+  "conversationSuggestionSocialNewFriends": "Как мне легче заводить новых друзей?",
+  "conversationSuggestionSocialCompatibleFriends": "С какими людьми мне проще всего дружить?",
+  "conversationSuggestionSocialBetterFriend": "Как мне лучше поддерживать дружбу с дорогими людьми?",
+  "conversationSuggestionSocialMakeAmends": "У нас с близким другом произошла ссора. Как всё исправить?",
+  "conversationSuggestionSocialFamilyRelationship": "Как улучшить отношения с семьёй?",
+  "conversationSuggestionSocialRelatives": "Как справиться с напряжением в отношениях с родственниками или семьёй партнёра?",
+  "conversationSuggestionSocialBoundaries": "Как обозначать границы, не обижая близких?",
+  "conversationSuggestionSocialLoneliness": "Почему иногда я чувствую одиночество даже среди людей?",
+  "conversationSuggestionSocialExpression": "Как яснее выражать другим свои мысли и чувства?",
+  "conversationSuggestionSocialGentleRejection": "Кто-то проявляет ко мне интерес, но я не испытываю того же. Как мягко сказать об этом?",
+  "conversationSuggestionSocialCommunity": "Подходит ли сейчас время, чтобы вступить в новое сообщество, клуб или группу?",
+  "conversationSuggestionSocialReunion": "Когда лучше устроить семейную встречу или собраться со старыми друзьями?",
+  "conversationSuggestionSocialGiveBack": "Как я могу принести пользу окружающим людям и своему сообществу?",
+  "conversationSuggestionWorkCareerGrowth": "Что я могу сделать в этом году для карьерного роста?",
+  "conversationSuggestionWorkRaise": "Подходящее ли сейчас время просить о повышении зарплаты?",
+  "conversationSuggestionWorkMeaningfulWork": "Текущая работа меня больше не увлекает. Какая деятельность могла бы дать мне чувство смысла?",
+  "conversationSuggestionWorkStayOrLeave": "Не могу решить, остаться на работе или уйти. Что стоит взвесить?",
+  "conversationSuggestionWorkJobSearch": "Как сделать следующий поиск работы более успешным?",
+  "conversationSuggestionWorkBossRelationship": "Как наладить рабочие отношения с руководителем?",
+  "conversationSuggestionWorkBiggerRole": "Мне предложили более высокую должность, но я переживаю о реакции команды. Как подойти к этому?",
+  "conversationSuggestionWorkLeadership": "Какой стиль руководства мне ближе и как раскрыть сильные стороны команды?",
+  "conversationSuggestionWorkHeardIdeas": "Как сделать так, чтобы на работе услышали мои идеи?",
+  "conversationSuggestionWorkCareerDirection": "В каком направлении в целом движется моя карьера в этом году?",
+  "conversationSuggestionWorkNaturalTalents": "Какая работа соответствует моим природным способностям?",
+  "conversationSuggestionWorkOwnBoss": "Есть ли у меня качества, необходимые для работы на себя?",
+  "conversationSuggestionWorkBusinessLaunch": "У меня есть бизнес-идея. Подходящее ли сейчас время для запуска?",
+  "conversationSuggestionWorkBusinessPartner": "Что стоит обдумать, прежде чем начинать бизнес со знакомым человеком?",
+  "conversationSuggestionWorkBusinessRecovery": "В моём бизнесе сейчас затишье. Что поможет ему восстановиться?",
+  "conversationSuggestionWorkBackToSchool": "Поможет ли возвращение к учёбе добиться желаемого карьерного роста?",
+  "conversationSuggestionWorkStudyStyle": "Как учиться с учётом особенностей моего мышления?",
+  "conversationSuggestionWorkExam": "Скоро важный экзамен. Как сохранить спокойствие и показать лучший результат?",
+  "conversationSuggestionWorkFinancialSecurity": "Какие шаги помогут мне чувствовать себя увереннее в финансовом плане?",
+  "conversationSuggestionWorkGrowSavings": "У меня есть сбережения. Как подойти к их приумножению?",
+  "conversationComposeDescription": "Поделитесь тем, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "Введите вопрос…",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "Вопрос Наставнику",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "Убрать цитату",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "Цитата: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "Не удалось загрузить беседы.",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "Проверьте подключение и попробуйте ещё раз.",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "Попробовать снова",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "Не удалось определить ваше местоположение. Разрешите доступ к геолокации и попробуйте ещё раз.",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "Вы",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "Наставник",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "Наставник читает",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "Изучаем вашу карту, чтобы предложить объяснение и совет",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "Внимательно изучаем то, чем вы поделились",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "Выясняем, что для вас важно",
+  "conversationWaitingConnectingInformation": "Сопоставляем предоставленные вами сведения",
+  "conversationWaitingConsideringPerspectives": "Рассматриваем ваш вопрос с разных сторон",
+  "conversationWaitingGatheringHighlights": "Собираем основные мысли",
+  "conversationWaitingPreparingAnswer": "Готовим ответ для вас",
+  "conversationWaitingReadingChart": "Изучаем вашу натальную карту",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "Рассматриваем ваш вопрос в контексте карты",
+  "conversationWaitingConnectingChartElements": "Связываем элементы вашей натальной карты",
+  "conversationWaitingFindingChartConnections": "Ищем значимые связи в вашей карте",
+  "conversationWaitingExploringChartThemes": "Изучаем основные темы вашей натальной карты",
+  "conversationWaitingChartAndInterest": "Соотносим вашу карту с тем, что для вас важно",
+  "conversationWaitingChartPerspectives": "Ищем дополнительные ракурсы в вашей натальной карте",
+  "conversationWaitingChartConsiderations": "Изучаем карту в поисках того, что стоит учесть",
+  "conversationWaitingDistillingUseful": "Выделяем то, что может быть вам полезно",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "Соотносим выводы с вашей ситуацией",
+  "conversationWaitingClearExplanation": "Подбираем ясное и понятное объяснение",
+  "conversationWaitingSummarizingGuidance": "Объединяем выводы и рекомендации для вас",
+  "conversationWaitingConsideringSuggestions": "Подбираем рекомендации с учётом вашего рассказа",
+  "conversationWaitingOrganizingAnswer": "Выстраиваем основные мысли ответа",
+  "conversationDetailIncomplete": "Неполный ответ",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "Не удалось подготовить ответ.",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "Спросить снова",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "Пытаемся восстановить соединение…",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "Вы просматриваете сохранённые сообщения. Подключитесь к интернету, чтобы загрузить последний ответ.",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "Загружаем предыдущие сообщения",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "Попробовать снова",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "К последним сообщениям",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "Не удалось загрузить эту беседу.",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "Проверьте подключение и попробуйте ещё раз.",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "Попробовать снова",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "Астрологическая система",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "Уведомления",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "Проверяем…",
+  "settingsNotificationsStatusEnabled": "Включены",
+  "settingsNotificationsStatusProvisional": "Предварительно разрешены",
+  "settingsNotificationsStatusNotDetermined": "Не настроены",
+  "settingsNotificationsStatusDisabled": "Выключены",
+  "settingsNotificationsStatusUnavailable": "Недоступны",
+  "westernDescription": "Сидерическая астрология в современном западном прочтении. В центре внимания — личность, глубина эмоций, отношения и взаимодействие планет",
+  "westernSystemName": "Сидерическая астрология",
+  "vedicDescription": "Ведическая астрология (джйотиш) с акцентом на накшатрах, дашах, жизненных циклах и времени проявления значимых тем",
+  "settingsReadingVoiceTitle": "Стиль толкования",
+  "settingsReadingVoicePoeticStoryteller": "Поэтичный рассказчик",
+  "onboardingReadingVoiceArchetypeDescription": "Выберите образ рассказчика для вашего астрологического толкования",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "Подробность толкования",
+  "settingsReadingDepthBalanced": "Сбалансированно",
+  "onboardingLifeMapDetailLevelDescription": "Выберите степень духовной детализации вашей Карты жизни",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "PIN-код защиты дневника",
+  "settingsJournalSecurityPinCreate": "Создать PIN-код",
+  "settingsJournalSecurityPinChange": "Изменить PIN-код",
+  "settingsSubscriptionWalletSectionTitle": "ПОДПИСКА И КОШЕЛЁК",
+  "settingsCurrentSubscriptionTitle": "Текущая подписка",
+  "settingsCurrentSubscriptionFreeActive": "Бесплатная (активна)",
+  "settingsCurrentSubscriptionProActive": "PRO (активна)",
+  "settingsRestorePurchasesTitle": "Восстановить покупки",
+  "settingsLegalsSectionTitle": "ПРАВОВАЯ ИНФОРМАЦИЯ",
+  "settingsTermsAndConditionsTitle": "Условия использования",
+  "settingsPrivacyPolicyTitle": "Политика конфиденциальности",
+  "settingsLogoutTitle": "Выйти",
+  "settingsDeleteAccountTitle": "Удалить аккаунт",
+  "settingsLanguageTitle": "Язык",
+  "settingsLanguageOptionEnglish": "Английский",
+  "settingsLanguageOptionVietnamese": "Вьетнамский",
+  "somethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз.",
+  "updateSuccess": "Обновлено.",
+  "logoutConfirmTitle": "Выйти из аккаунта?",
+  "logoutConfirmDescription": "Вы сможете войти снова в любое время. Ваш дневник и толкования сохранятся.",
+  "logoutConfirmStay": "Остаться",
+  "deleteAccountConfirmTitle": "Удалить аккаунт?",
+  "deleteAccountConfirmDescription": "Ваш аккаунт будет отключён сейчас и окончательно удалён через 30 дней. Чтобы отменить удаление, войдите до истечения этого срока и подтвердите восстановление. Через 30 дней вы потеряете:",
+  "deleteAccountJournalData": "Все личные записи и заметки в дневнике",
+  "deleteAccountAskHistory": "Всю историю астрологических вопросов",
+  "deleteAccountSubscriptionData": "Данные подписки",
+  "deleteAccountPermanently": "Удалить аккаунт через 30 дней",
+  "reactivateAccountTitle": "Восстановить аккаунт?",
+  "reactivateAccountDescription": "Ваш аккаунт ожидает удаления. Если продолжить, аккаунт будет восстановлен, запрос на удаление отменён, а 30-дневный отсчёт остановлен. Дневник и толкования останутся доступны.",
+  "reactivateAccountConfirm": "Восстановить и войти",
+  "reactivateAccountCancel": "Оставить удаление в силе",
+  "commonCancel": "Отмена",
+  "deleteAccountSuccess": "Ваш аккаунт отключён и будет удалён через 30 дней.",
+  "logoutSuccess": "Вы вышли из аккаунта.",
+  "conversationLocationPermissionTitle": "Разрешите геолокацию, чтобы спросить Наставника",
+  "conversationLocationPermissionDescription": "Ваше местоположение помогает Наставнику давать рекомендации с учётом того, где вы находитесь. Вопрос и его описание сохранены здесь и не будут отправлены, пока вы не разрешите доступ к геолокации.",
+  "conversationLocationPermissionAction": "Разрешить геолокацию",
+  "conversationLocationSettingsDescription": "Доступ к геолокации для Astara отключён. Включите его в настройках и вернитесь, чтобы продолжить. Вопрос и его описание останутся здесь до предоставления доступа.",
+  "onboardingLocationTitle": "Прежде чем начать",
+  "onboardingLocationDescription": "Иногда мы можем запрашивать ваше местоположение для более точных толкований. Мы никогда не передаём и не продаём данные о вашем местоположении третьим лицам.",
+  "onboardingLocationAllow": "Разрешить",
+  "onboardingLocationSkip": "Пока пропустить",
+  "locationPermissionSettingsTitle": "Включите доступ к геолокации",
+  "locationPermissionSettingsDescription": "Геолокация для Astara отключена. Включите её в настройках, чтобы толкования учитывали ваше местоположение.",
+  "locationPermissionSettingsOpenAction": "Открыть настройки",
+  "locationPermissionSettingsDismiss": "Не сейчас",
+  "notificationPermissionSettingsTitle": "Включите уведомления",
+  "notificationPermissionSettingsDescription": "Уведомления для Astara отключены. Включите их в настройках, чтобы оставаться в курсе.",
+  "notificationPermissionSettingsOpenAction": "Открыть настройки",
+  "rectificationScreenTitle": "Ректификация времени рождения",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "Точное время рождения помогает повысить точность натальной карты и Карты жизни.",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "Наш ИИ сопоставляет важные события вашей жизни, чтобы определить время рождения, которое лучше всего соответствует имеющимся данным.",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "Первая ректификация полностью бесплатна.",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "Начать",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "ШАГ 1/2: УТОЧНЕНИЕ",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "Знаете ли вы время рождения?",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "Эти сведения помогают ИИ выбрать подходящее направление анализа.",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "Знаю только примерный интервал",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "От",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "До",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "Интервал должен быть больше 0, но не превышать 4 часа.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "Добавить примечание",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "Скрыть примечание",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "Например: мама говорила, что я родился в обед, примерно с 11:00 до 13:00.",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "Продолжить",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "ШАГ 2/2: СВЕДЕНИЯ",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "Наставник",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "Анализируем вашу натальную карту",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "Введите ответ…",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "Наставник изучает вашу карту",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "Вы уже использовали ректификацию в этом месяце. Возвращайтесь в следующем месяце, чтобы снова уточнить время рождения.",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "Бесплатная ректификация для этого аккаунта уже использована. Перейдите на Pro, чтобы снова уточнить время рождения.",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "Предварительный результат",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "Асцендент / лагна: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "Применить",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "Пропустить",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "Выбранное время рождения",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "Вы можете изменить выбранное время в течение 2 дней. Затем карта будет зафиксирована, и для уточнения понадобится новая ректификация.",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 дня",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "Подтвердить и применить",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "Назад",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "Карта жизни открыта! В течение 2 дней можно бесплатно выбрать другой вариант.",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "Время до окончания редактирования",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} дн.",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "Двухдневный период бесплатной замены ещё не закончился. Если хотите уточнить время, выберите другой вариант ниже:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "Уверенность: {score}%",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "Применить новый вариант",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "Или хотите начать заново?",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "Повторить ректификацию",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "Ваша подписка",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "Управляйте тарифом и узнавайте, что в него входит",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro на месяц",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro на год",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "АКТИВНА",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "ЛЬГОТНЫЙ ПЕРИОД",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "ПОВТОРНАЯ ПОПЫТКА ОПЛАТЫ",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "ИСТЕКЛА",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "Следующее продление: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "Действует до: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ месяц",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ год",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "Ваш доступ Pro полностью активен. Спасибо, что вы с Astara.",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "ЧТО ВХОДИТ В PRO",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "У вас Pro. Все премиум-функции открыты.",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "Неограниченные аудиотолкования джйотиши",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "Подробные толкования натальной карты",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "Приоритетная поддержка и советы астролога",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "Без рекламы",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "Зашифрованные резервные копии и синхронизация офлайн-дневника",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "Войти для сброса",
+  "journalResetSuccessTitle": "Ваш PIN-код сброшен",
+  "journalResetSuccessDescription": "Новый PIN-код готов. Теперь вы можете открыть с ним дневник.",
+  "journalResetSuccessSettingsDescription": "PIN-код дневника обновлён. При следующем открытии используйте новый код.",
+  "journalBackToSettings": "К настройкам",
+  "userNotAuthenticated": "Пользователь не авторизован",
+  "commonSendFailedRetry": "Не удалось отправить. Повторить",
+  "commonSending": "Отправка",
+  "freeSwapRemainingDayCount": "{count, plural, one {{count} день} few {{count} дня} many {{count} дней} other {{count} дня}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, one {{count} час} few {{count} часа} many {{count} часов} other {{count} часа}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "Восстановите доступ",
+  "recoverCosmicAccessDescription": "Уже покупали Pro с этим аккаунтом App Store или на другом устройстве? Нажмите ниже, чтобы восстановить и подтвердить покупки.",
+  "synastryWindowOneYear": "Ближайший год",
+  "synastryWindowThreeYears": "± 3 года",
+  "synastryWindowSevenYears": "Ближайшие 7 лет",
+  "synastryEmptyProfiles": "Добавьте партнёра, чтобы узнать о вашей совместимости.",
+  "synastryAddProfile": "Добавить партнёра",
+  "synastryIntentLabel": "Цель отношений",
+  "synastryIntentLove": "Любовь",
+  "synastryIntentFriendship": "Дружба",
+  "synastryIntentPartnership": "Партнёрство",
+  "synastrySubmit": "Изучить совместимость",
+  "synastryRemaining": "Осталось толкований: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "Совместимость карт",
+  "synastryScreenSubtitle": "Сравните две натальные карты по принципам кундли-милан, чтобы изучить особенности вашей совместимости.",
+  "synastryOwnChartLabel": "Ваша карта",
+  "synastryPartnerChartLabel": "Карта партнёра",
+  "synastryAddChartAction": "Добавить",
+  "synastryFeatureCompatibilityPoints": "Баллы совместимости",
+  "synastryFeaturePlanetaryConjunctions": "Соединения планет",
+  "synastryFeatureKarmicBonding": "Показатели духовной и кармической связи",
+  "synastryFeatureSealedRemedies": "Запечатанные астрологические рекомендации Наставника",
+  "synastryHistoryTitle": "Проверенные партнёры",
+  "synastryProfileCapFree": "Достигнут лимит профилей: {count} (бесплатный тариф).",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "Перейти на Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "Достигнут лимит профилей: {count} (Pro).",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "Загрузка",
+  "synastryBirthDateHint": "ДД / ММ / ГГГГ",
+  "synastryBirthTimeHint": "ЧЧ : ММ",
+  "synastryWindowLabel": "Период толкования",
+  "synastrySheetTitle": "Добавить человека",
+  "synastrySheetSubtitle": "Точно укажите данные рождения для корректного расчёта совместимости по системе аштакута.",
+  "synastryBirthDateLabel": "Дата рождения",
+  "synastryBirthTimeLabel": "Время рождения",
+  "synastrySaveProfile": "Сохранить партнёра",
+  "synastryPendingTitle": "Анализируем совместимость…",
+  "synastryPendingSubtitle": "Наставник изучает и сопоставляет сведения, чтобы подготовить личное толкование для вас. Это может занять несколько минут!",
+  "synastryPendingPreparationTitle": "Собираем сведения",
+  "synastryPendingPreparationDescription": "Сравниваем данные совместимости",
+  "synastryPendingPreparationDescription2": "Упорядочиваем сведения о вас обоих",
+  "synastryPendingPreparationDescription3": "Сопоставляем обе карты",
+  "synastryPendingPreparationDescription4": "Готовим данные для толкования",
+  "synastryPendingNarrativeTitle": "Изучаем вашу совместимость",
+  "synastryPendingNarrativeDescription": "Связываем элементы толкования",
+  "synastryPendingNarrativeDescription2": "Изучаем, что вас связывает",
+  "synastryPendingNarrativeDescription3": "Рассматриваем сходства и различия",
+  "synastryPendingNarrativeDescription4": "Изучаем ваше взаимодействие",
+  "synastryPendingFinalizationTitle": "Завершаем",
+  "synastryPendingFinalizationDescription": "Результат сохранится в уведомлениях",
+  "synastryPendingLeaveHint": "Можно покинуть эту страницу и вернуться позже.",
+  "welcomeToPro": "Добро пожаловать в Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "Посмотреть синастрию",
+  "lifeAspectUnlockReadingButton": "Открыть полное толкование",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "Открыть полное письмо",
+  "synastryLettersScreenTitle": "Письма",
+  "synastryLettersEmpty": "Писем о совместимости пока нет. Начните с синастрии.",
+  "synastryLettersErrorTitle": "Не удалось загрузить письма.",
+  "synastryLettersErrorDescription": "Проверьте подключение и попробуйте ещё раз.",
+  "synastryLettersRetry": "Попробовать снова",
+  "synastryLetterSealedPreview": "Письмо о совместимости — {intent}, {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "Запечатано",
+  "synastryLetterStateOpened": "Открыто",
+  "synastryLetterStateLocked": "Срок вашего тарифа истёк. Обновите подписку, чтобы открыть письмо.",
+  "synastryResultScreenTitle": "Результат синастрии",
+  "synastryResultSealedTitle": "Нажмите, чтобы открыть толкование",
+  "synastryResultSealedSubtitle": "Узнайте, что звёзды говорят о вашей связи.",
+  "synastryResultOpenErrorTitle": "Не удалось открыть это письмо.",
+  "synastryReadingScreenTitle": "Запечатанное письмо о совместимости",
+  "synastryReadingTabOverview": "Обзор",
+  "synastryReadingTabScore": "Оценка совместимости",
+  "synastryReadingHighlightsHeading": "Главное в толковании",
+  "synastryReadingKootaHeading": "Подробности аштакуты (8 кут)",
+  "synastryReadingLockedTitle": "Это письмо заблокировано",
+  "synastryReadingLockedDescription": "Перейдите на Pro, чтобы снова прочитать это письмо о совместимости.",
+  "synastryReadingTightConjunctionsHeading": "Тесные соединения",
+  "synastryReadingOverviewLabel": "Астрологический обзор синастрии",
+  "synastryReadingOverviewHeadline": "Ваш асцендент — знак {signA}\nАсцендент партнёра {partnerName} — знак {signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "Отношения управителей асцендентов с партнёром {partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "Общий управитель",
+  "synastryLordRelationshipFriend": "Дружественные управители",
+  "synastryLordRelationshipEnemy": "Враждебные управители",
+  "synastryLordRelationshipNeutral": "Нейтральные управители",
+  "synastryReadingLagnaSameSign": "Одинаковый знак асцендента",
+  "synastryReadingLunarMansionsHeading": "Путь лунных стоянок",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "Благоприятно",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "Нейтрально",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "Осторожно",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "Путь ваших отношений в этом году",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "Основной период",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "Подпериод",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "Подподпериод",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, one {{count} событие} few {{count} события} many {{count} событий} other {{count} события}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "Исключительно сильное",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "Сильное притяжение",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "Устойчивое влияние",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "Профиль создан",
+  "synastryKootaSocialArchetype": "Социальный архетип",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "Тип взаимного притяжения",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "Лунный цикл удачи",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "Тип инстинктивной совместимости",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "Взаимопонимание",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "Группа темперамента",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "Гармония лунных знаков",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "Энергетический канал",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "Фактор совместимости",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "Не удалось загрузить толкование",
+  "contentReadingLoadFailedDescription": "Что-то пошло не так. Попробуйте ещё раз.",
+  "tryAgain": "Попробовать снова",
+  "calendarPersonalPhases": "Личные фазы",
+  "calendarPersonalIntervals": "Исходные личные интервалы",
+  "calendarMuhurtaWindows": "Часы для выбранной цели",
+  "calendarQuoteOmittedHours": "В цитату не вошли временные окна: {count}.",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "В цитату не вошли интервалы: {count}.",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "Продолжить без времени рождения?",
+  "onboardingUnknownTimeWarningDescription": "Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.",
+  "onboardingUnknownTimeAgree": "Согласен",
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Определить время рождения"
+}

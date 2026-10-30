@@ -1,4 +1,4 @@
-# Life Light — Backend
+# Astara — Backend
 
 NestJS 11 backend foundation for a multi-tenant (schema-per-tenant) platform. It ships the
 cross-cutting plumbing — config, auth, caching, queues, API docs — so feature modules can be
@@ -85,7 +85,7 @@ Key variables (full list in `.env.example`):
 | ----------------------------------- | ------------------------------------------- | ------------------------ |
 | `APP_PORT` / `APP_HOST`             | `3000` / `0.0.0.0`                          | Listen address           |
 | `API_PREFIX`                        | `/api/v1`                                   | Global route prefix      |
-| `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_NAME`   | `localhost` / `5432` / `life_light` | PostgreSQL connection    |
+| `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_NAME`   | `localhost` / `5432` / `astara` | PostgreSQL connection    |
 | `SCHEMA_PREFIX` / `PUBLIC_SCHEMA`   | `company_` / `public`                       | Schema-per-tenant naming |
 | `REDIS_HOST` / `REDIS_PORT`         | `localhost` / `6379`                        | Cache + queue backend    |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | — (**required**)                            | No default; must be set  |
@@ -172,8 +172,8 @@ A multi-stage `Dockerfile` builds with Node 24 Alpine and runs the compiled outp
 HTTP healthcheck on port 3000.
 
 ```bash
-docker build -t life-light-backend .
-docker run -p 3000:3000 --env-file .env life-light-backend
+docker build -t astara-backend .
+docker run -p 3000:3000 --env-file .env astara-backend
 ```
 
 ## Contributing

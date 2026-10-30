@@ -1,4 +1,4 @@
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Formats a sealed reply's relative timestamp for the notification card.
 class NotificationTurnTimestampMapper {

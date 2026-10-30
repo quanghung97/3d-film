@@ -631,8 +631,9 @@ as int,
 /// @nodoc
 mixin _$PaymentEntitlementModel {
 
-/// `plan` is the exact closed backend entitlement value: `free` or `pro`.
- PaymentPlan get plan;
+/// `plan` is `free` or `pro`. An additive value fails closed to `free`,
+/// so an older app can never grant paid access for an unknown tier.
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan get plan;
 /// Create a copy of PaymentEntitlementModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -668,7 +669,7 @@ abstract mixin class $PaymentEntitlementModelCopyWith<$Res>  {
   factory $PaymentEntitlementModelCopyWith(PaymentEntitlementModel value, $Res Function(PaymentEntitlementModel) _then) = _$PaymentEntitlementModelCopyWithImpl;
 @useResult
 $Res call({
- PaymentPlan plan
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan plan
 });
 
 
@@ -773,7 +774,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan plan)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentEntitlementModel() when $default != null:
 return $default(_that.plan);case _:
@@ -794,7 +795,7 @@ return $default(_that.plan);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan plan)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentEntitlementModel():
 return $default(_that.plan);case _:
@@ -814,7 +815,7 @@ return $default(_that.plan);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: PaymentPlan.free)  PaymentPlan plan)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentEntitlementModel() when $default != null:
 return $default(_that.plan);case _:
@@ -829,11 +830,12 @@ return $default(_that.plan);case _:
 @JsonSerializable(createToJson: false)
 
 class _PaymentEntitlementModel extends PaymentEntitlementModel {
-  const _PaymentEntitlementModel({required this.plan}): super._();
+  const _PaymentEntitlementModel({@JsonKey(unknownEnumValue: PaymentPlan.free) required this.plan}): super._();
   factory _PaymentEntitlementModel.fromJson(Map<String, dynamic> json) => _$PaymentEntitlementModelFromJson(json);
 
-/// `plan` is the exact closed backend entitlement value: `free` or `pro`.
-@override final  PaymentPlan plan;
+/// `plan` is `free` or `pro`. An additive value fails closed to `free`,
+/// so an older app can never grant paid access for an unknown tier.
+@override@JsonKey(unknownEnumValue: PaymentPlan.free) final  PaymentPlan plan;
 
 /// Create a copy of PaymentEntitlementModel
 /// with the given fields replaced by the non-null parameter values.
@@ -867,7 +869,7 @@ abstract mixin class _$PaymentEntitlementModelCopyWith<$Res> implements $Payment
   factory _$PaymentEntitlementModelCopyWith(_PaymentEntitlementModel value, $Res Function(_PaymentEntitlementModel) _then) = __$PaymentEntitlementModelCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentPlan plan
+@JsonKey(unknownEnumValue: PaymentPlan.free) PaymentPlan plan
 });
 
 
@@ -898,14 +900,16 @@ as PaymentPlan,
 /// @nodoc
 mixin _$PaymentSubscriptionSnapshotModel {
 
-/// `provider` is the Store that verified the current subscription snapshot.
- StorePaymentProvider get provider;/// `currentProductId` is one approved Store identifier, not a display label.
- StoreProductId get currentProductId;/// `billingPeriod` is the backend's explicit monthly or yearly mapping.
- StoreBillingPeriod get billingPeriod;/// `status` is a closed backend lifecycle value for display context only.
+/// `provider` is the verifying Store; unknown values fail fast.
+ StorePaymentProvider get provider;/// `currentProductId` is one approved Store identifier; unknown values
+/// fail fast rather than inventing a paid product.
+ StoreProductId get currentProductId;/// `billingPeriod` is monthly or yearly; unknown values fail fast.
+ StoreBillingPeriod get billingPeriod;/// `status` is a closed persisted lifecycle; unknown values fail fast.
  StoreSubscriptionStatus get status;/// `currentPeriodStart` is a UTC ISO-8601 timestamp retained as opaque wire text.
  String get currentPeriodStart;/// `currentPeriodEnd` is a UTC ISO-8601 timestamp retained as opaque wire text.
  String get currentPeriodEnd;/// `autoRenewing` is the Store-confirmed renewal preference.
- bool get autoRenewing;/// `pendingProductId` is null unless the Store has confirmed a next product.
+ bool get autoRenewing;/// `pendingProductId` is null unless the Store confirmed a next product;
+/// an unknown non-null identifier fails fast.
  StoreProductId? get pendingProductId;/// `pendingEffectiveAt` is null unless the Store has confirmed a pending product.
  String? get pendingEffectiveAt;
 /// Create a copy of PaymentSubscriptionSnapshotModel
@@ -1115,13 +1119,14 @@ class _PaymentSubscriptionSnapshotModel extends PaymentSubscriptionSnapshotModel
   const _PaymentSubscriptionSnapshotModel({required this.provider, required this.currentProductId, required this.billingPeriod, required this.status, required this.currentPeriodStart, required this.currentPeriodEnd, required this.autoRenewing, this.pendingProductId, this.pendingEffectiveAt}): super._();
   factory _PaymentSubscriptionSnapshotModel.fromJson(Map<String, dynamic> json) => _$PaymentSubscriptionSnapshotModelFromJson(json);
 
-/// `provider` is the Store that verified the current subscription snapshot.
+/// `provider` is the verifying Store; unknown values fail fast.
 @override final  StorePaymentProvider provider;
-/// `currentProductId` is one approved Store identifier, not a display label.
+/// `currentProductId` is one approved Store identifier; unknown values
+/// fail fast rather than inventing a paid product.
 @override final  StoreProductId currentProductId;
-/// `billingPeriod` is the backend's explicit monthly or yearly mapping.
+/// `billingPeriod` is monthly or yearly; unknown values fail fast.
 @override final  StoreBillingPeriod billingPeriod;
-/// `status` is a closed backend lifecycle value for display context only.
+/// `status` is a closed persisted lifecycle; unknown values fail fast.
 @override final  StoreSubscriptionStatus status;
 /// `currentPeriodStart` is a UTC ISO-8601 timestamp retained as opaque wire text.
 @override final  String currentPeriodStart;
@@ -1129,7 +1134,8 @@ class _PaymentSubscriptionSnapshotModel extends PaymentSubscriptionSnapshotModel
 @override final  String currentPeriodEnd;
 /// `autoRenewing` is the Store-confirmed renewal preference.
 @override final  bool autoRenewing;
-/// `pendingProductId` is null unless the Store has confirmed a next product.
+/// `pendingProductId` is null unless the Store confirmed a next product;
+/// an unknown non-null identifier fails fast.
 @override final  StoreProductId? pendingProductId;
 /// `pendingEffectiveAt` is null unless the Store has confirmed a pending product.
 @override final  String? pendingEffectiveAt;

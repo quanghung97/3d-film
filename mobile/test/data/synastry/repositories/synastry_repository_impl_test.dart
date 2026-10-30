@@ -1,24 +1,56 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/synastry/apis/synastry_api.dart';
-import 'package:lifelight/data/synastry/datasources/synastry_stream_data_source.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
-import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
-import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
-import 'package:lifelight/data/synastry/repositories/synastry_repository_impl.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/synastry/apis/synastry_api.dart';
+import 'package:astara/data/synastry/datasources/synastry_stream_data_source.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_profile_request.dart';
+import 'package:astara/data/synastry/models/requests/create_synastry_turn_request.dart';
+import 'package:astara/data/synastry/models/responses/synastry_profile_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_turn_response.dart';
+import 'package:astara/data/synastry/models/responses/synastry_wallet_response.dart';
+import 'package:astara/data/synastry/repositories/synastry_repository_impl.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 void main() {
+  test(
+    'submission snapshots the app locale instead of the saved user language',
+    () async {
+      final api = _SynastryApi();
+      final language = AppLanguageManager();
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+        language,
+      );
+      for (final code in ['vi', 'en', 'vi']) {
+        language.updateLanguage(code);
+        await repository.submitTurn(
+          profileId: 'p1',
+          relationshipIntent: SynastryRelationshipIntent.love,
+        );
+        expect(api.submitted?.toJson()['language'], code);
+      }
+    },
+  );
+
   test('loads partner records and the backend wallet controls', () async {
     final api = _SynastryApi();
-    final repository = SynastryRepositoryImpl(api, _streamSource);
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _sessionStore,
+      AppLanguageManager(),
+    );
 
     expect((await repository.getProfiles()).single.birthTime, '07:30:00');
     final wallet = await repository.getWallet();
@@ -27,33 +59,31 @@ void main() {
     expect(wallet.tier, SynastryTier.pro);
   });
 
-  test(
-    'creates a complete one-step profile, omitting inapplicable orientation',
-    () async {
-      final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
-      final profile = await repository.createProfile(
-        const CreateSynastryProfile(
-          name: 'Anjali',
-          birthDate: '1992-04-18',
-          birthTime: '07:30:00',
-          birthCity: 'Hanoi',
-          timezone: 'Asia/Ho_Chi_Minh',
-          latitude: 21.0285,
-          longitude: 105.8542,
-          gender: SynastryProfileGender.female,
-          sexualOrientation: SynastryProfileOrientation.other,
-          astrologyMode: AstrologyMode.vedic,
-        ),
-      );
-      expect(
-        api.createdProfile?.toJson(),
-        isNot(contains('sexualOrientation')),
-      );
-      expect(api.createdProfile?.astrologyMode, AstrologyMode.vedic);
-      expect(profile.id, 'p1');
-    },
-  );
+  test('creates a complete other-gender profile without orientation', () async {
+    final api = _SynastryApi();
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _sessionStore,
+      AppLanguageManager(),
+    );
+    final profile = await repository.createProfile(
+      const CreateSynastryProfile(
+        name: 'Anjali',
+        birthDate: '1992-04-18',
+        birthTime: '07:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: SynastryProfileGender.other,
+        astrologyMode: AstrologyMode.vedic,
+      ),
+    );
+    expect(api.createdProfile?.toJson(), isNot(contains('sexualOrientation')));
+    expect(api.createdProfile?.astrologyMode, AstrologyMode.vedic);
+    expect(profile.id, 'p1');
+  });
 
   test(
     'lists every profile without an astrology mode query parameter',
@@ -61,7 +91,12 @@ void main() {
       // The list endpoint always returns every partner, regardless of mode —
       // guards against silently reintroducing the removed filter.
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+        AppLanguageManager(),
+      );
 
       await repository.getProfiles();
 
@@ -73,7 +108,12 @@ void main() {
     'submits explicitly chosen intent, mode and range and opens the turn',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+        AppLanguageManager(),
+      );
 
       final pending = await repository.submitTurn(
         profileId: 'p1',
@@ -86,21 +126,45 @@ void main() {
         'relationshipIntent': 'partnership',
         'astrologyMode': 'vedic',
         'dashaWindowPreset': '7y',
+        'readingVoice': 'warm_friend',
+        'language': 'vi',
       });
       expect(pending.status, SynastryTurnStatus.pending);
 
       final opened = await repository.openTurn('t1');
       expect(api.openedId, 't1');
-      expect(opened.contentAccess, SynastryContentAccess.teaser);
+      expect(opened.contentAccess, SynastryContentAccess.full);
       expect(opened.result, isNull);
     },
   );
+
+  test('sends a reading voice when the local user has none', () async {
+    final api = _SynastryApi();
+    final repository = SynastryRepositoryImpl(
+      api,
+      _streamSource,
+      _EmptySessionStore(),
+      AppLanguageManager(),
+    );
+
+    await repository.submitTurn(
+      profileId: 'p1',
+      relationshipIntent: SynastryRelationshipIntent.love,
+    );
+
+    expect(api.submitted?.toJson()['readingVoice'], 'beginner_friendly');
+  });
 
   test(
     'lists paginated turns and preserves accumulated balance semantics',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api, _streamSource);
+      final repository = SynastryRepositoryImpl(
+        api,
+        _streamSource,
+        _sessionStore,
+        AppLanguageManager(),
+      );
       final page = await repository.getTurns(page: 2, limit: 10);
       expect(api.requestedPage, 2);
       expect(api.requestedLimit, 10);
@@ -113,9 +177,36 @@ void main() {
     final repository = SynastryRepositoryImpl(
       _FailingSynastryApi(),
       _streamSource,
+      _sessionStore,
+      AppLanguageManager(),
     );
-    await expectLater(repository.getWallet(), throwsA(isA<ApiException>()));
+    await expectLater(
+      repository.getWallet(),
+      throwsA(allOf(isA<AppFailure>(), isNot(isA<ApiException>()))),
+    );
   });
+}
+
+final _sessionStore = _FakeSessionStore();
+
+class _FakeSessionStore extends Fake implements LocalAuthSessionStore {
+  @override
+  Future<LocalAuthSession?> read() async => LocalAuthSession(
+    accessToken: 'test',
+    refreshToken: 'test',
+    cachedUser: const UserEntity(
+      id: 'u1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      readingVoice: ReadingVoiceEnum.warmFriend,
+    ),
+  );
+}
+
+class _EmptySessionStore extends Fake implements LocalAuthSessionStore {
+  @override
+  Future<LocalAuthSession?> read() async => null;
 }
 
 class _SynastryApi implements SynastryApi {
@@ -153,7 +244,7 @@ class _SynastryApi implements SynastryApi {
     status: status,
     createdAt: DateTime.utc(2026, 9, 23),
     contentAccess: access,
-    resultText: access == null ? null : 'teaser',
+    resultText: access == null ? null : 'full reading',
   );
 
   @override
@@ -231,7 +322,7 @@ class _SynastryApi implements SynastryApi {
       message: 'ok',
       data: turn(
         status: SynastryTurnStatus.answeredOpened,
-        access: SynastryContentAccess.teaser,
+        access: SynastryContentAccess.full,
       ),
     );
   }

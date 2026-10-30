@@ -321,7 +321,7 @@ mixin _$RectificationSwapState {
  String? get selectedTimeId;/// The `Áp dụng phương án mới` round-trip phase, independent of
 /// [status] so an apply failure never re-triggers the first-load
 /// loading UI.
- AppBlocStatus get applyStatus; ApiException? get error;
+ AppBlocStatus get applyStatus; AppFailure? get error;
 /// Create a copy of RectificationSwapState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -357,7 +357,7 @@ abstract mixin class $RectificationSwapStateCopyWith<$Res>  {
   factory $RectificationSwapStateCopyWith(RectificationSwapState value, $Res Function(RectificationSwapState) _then) = _$RectificationSwapStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, AppFailure? error
 });
 
 
@@ -381,7 +381,7 @@ as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendatio
 as RectificationRecommendation?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
 as String?,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 /// Create a copy of RectificationSwapState
@@ -478,7 +478,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationSwapState() when $default != null:
 return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
@@ -499,7 +499,7 @@ return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationSwapState():
 return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
@@ -519,7 +519,7 @@ return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationSwapState() when $default != null:
 return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
@@ -549,7 +549,7 @@ class _RectificationSwapState implements RectificationSwapState {
 /// [status] so an apply failure never re-triggers the first-load
 /// loading UI.
 @override@JsonKey() final  AppBlocStatus applyStatus;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of RectificationSwapState
 /// with the given fields replaced by the non-null parameter values.
@@ -583,7 +583,7 @@ abstract mixin class _$RectificationSwapStateCopyWith<$Res> implements $Rectific
   factory _$RectificationSwapStateCopyWith(_RectificationSwapState value, $Res Function(_RectificationSwapState) _then) = __$RectificationSwapStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, AppFailure? error
 });
 
 
@@ -607,7 +607,7 @@ as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendatio
 as RectificationRecommendation?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
 as String?,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

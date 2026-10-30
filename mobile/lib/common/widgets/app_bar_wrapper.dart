@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// Shared app bar with a back button, title, description, and optional trailing
 /// widget. The title follows the back button without a trailing widget and is
@@ -82,7 +82,6 @@ class AppBarWrapper extends StatelessWidget {
                       padding: EdgeInsets.only(left: hasLeading ? 44.w : 0),
                       child: _buildTitle(colors),
                     ),
-                    
             ),
           if (trailing != null)
             Positioned(

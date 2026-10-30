@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
 
 part 'conversation_message_response.freezed.dart';
 part 'conversation_message_response.g.dart';
@@ -12,13 +12,15 @@ abstract class ConversationMessageResponse with _$ConversationMessageResponse {
     /// Stable backend message identifier.
     required String id,
 
-    /// Message role from the Conversation wire contract.
+    /// Message role from the closed Conversation contract; unknown values
+    /// fail fast rather than changing authorship.
     required ConversationMessageRole role,
 
     /// Plain user text or markdown assistant content.
     required String content,
 
-    /// Assistant lifecycle status from the backend.
+    /// Assistant lifecycle status; unknown values fail fast rather than
+    /// inventing a terminal or retryable state.
     required ConversationMessageStatus status,
 
     /// Authoritative completion flag; never infer this from [content].
@@ -38,6 +40,10 @@ abstract class ConversationMessageResponse with _$ConversationMessageResponse {
 
     /// Optional client id used for idempotency reconciliation.
     String? clientMessageId,
+
+    /// The passage a user message quotes from a transit's reading, under
+    /// `quote`; null otherwise.
+    String? quote,
   }) = _ConversationMessageResponse;
 
   /// Decodes one message and fails on missing required fields or unknown enums.
@@ -59,5 +65,6 @@ extension ConversationMessageResponseMapping on ConversationMessageResponse {
     clientMessageId: clientMessageId,
     createdAt: createdAt,
     latestEventSequence: latestEventSequence,
+    quote: quote,
   );
 }

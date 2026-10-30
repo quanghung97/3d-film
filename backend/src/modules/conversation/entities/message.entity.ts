@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { EncryptedType } from '@common/database/encrypted.type';
 import { MessageRole, MessageStatus, MessageQuotaState } from '../enums';
 
 /**
@@ -12,6 +13,8 @@ export class Message extends BaseEntity {
   role!: MessageRole;
   ordinal!: number;
   content: string = '';
+  /** Passage the first user message quotes. Part of the question, so encrypted. */
+  quote?: string;
   status: MessageStatus = MessageStatus.QUEUED;
   replyToMessageId?: string;
   clientMessageId?: string;
@@ -69,7 +72,17 @@ export const messageSchema = new EntitySchema<Message, BaseEntity>({
     conversationId: { type: 'uuid', fieldName: 'conversation_id' },
     role: { type: 'string', fieldName: 'role' },
     ordinal: { type: 'integer', fieldName: 'ordinal' },
-    content: { type: 'text', fieldName: 'content', default: '' },
+    content: {
+      type: EncryptedType,
+      columnType: 'text',
+      fieldName: 'content',
+    },
+    quote: {
+      type: EncryptedType,
+      columnType: 'text',
+      nullable: true,
+      fieldName: 'quote',
+    },
     status: {
       type: 'string',
       fieldName: 'status',

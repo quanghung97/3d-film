@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/domain/rectification/entities/rectification_confidence_tier.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
 
 void main() {
   group('ProposedTimeDisplayX.formattedTime', () {

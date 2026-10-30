@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { validate } from 'class-validator';
+import { DECORATORS } from '@nestjs/swagger';
 
 import { CreateProfileDto } from '@/modules/synastry/dto/create-profile.dto';
 
@@ -22,8 +23,60 @@ function validProfile(): CreateProfileDto {
 }
 
 describe('CreateProfileDto', () => {
+  it('accepts other gender without orientation', async () => {
+    const dto = validProfile();
+    dto.gender = 'other';
+
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('omits orientation from the request schema and rejects it as unknown', async () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES_ARRAY,
+        CreateProfileDto.prototype,
+      ),
+    ).not.toContain(':sexualOrientation');
+    const dto = validProfile();
+    dto.gender = 'other';
+    dto.sexualOrientation = 'other';
+
+    const errors = await validate(dto, {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          property: 'sexualOrientation',
+          constraints: { whitelistValidation: expect.any(String) },
+        }),
+      ]),
+    );
+  });
   it('accepts a complete partner birth profile using the onboarding place shape', async () => {
     expect(await errorsFor(validProfile())).toEqual([]);
+  });
+
+  it('defaults astrologyMode to western when omitted', async () => {
+    const dto = validProfile();
+
+    expect(dto.astrologyMode).toBe('western');
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('accepts an explicit vedic astrologyMode', async () => {
+    const dto = validProfile();
+    dto.astrologyMode = 'vedic';
+
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('rejects an unknown astrologyMode', async () => {
+    const dto = validProfile();
+    dto.astrologyMode = 'sidereal';
+
+    expect(await errorsFor(dto)).not.toEqual([]);
   });
 
   it('requires a partner birth time for a complete Synastry chart', async () => {

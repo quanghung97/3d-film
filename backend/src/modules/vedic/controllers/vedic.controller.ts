@@ -19,6 +19,7 @@ import { CurrentUserId } from '@common/decorators';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 
 import { VedicGrpcClient } from '../services/vedic-grpc-client.service';
+import { CalendarMonthCacheService } from '../services/calendar-month-cache.service';
 import {
   CheckCuspDto,
   CheckCuspResponseDto,
@@ -30,8 +31,8 @@ import {
 } from '../dto';
 
 /**
- * Raw core-vedic capability pass-throughs (no lifelight business logic — these
- * proxy the engine 1:1). Home for the `listPersonas` catalog, the `checkCusp`
+ * Core-vedic capability pass-throughs with authenticated chart and location
+ * resolution. Home for the `listPersonas` catalog, the `checkCusp`
  * birth-time probe, and the LLM-free unary RPCs `personalizedCalendar` /
  * `muhurta` (the latter two resolve the subject's `customerId` from the
  * authenticated user via `CustomerChartResolverService`).
@@ -44,6 +45,7 @@ export class VedicController {
   constructor(
     private readonly vedic: VedicGrpcClient,
     private readonly identity: CustomerChartResolverService,
+    private readonly calendar: CalendarMonthCacheService,
   ) {}
 
   @Get('personas')
@@ -77,7 +79,6 @@ export class VedicController {
       longitude: dto.longitude,
       timezone: dto.timezone,
       gender: dto.gender,
-      sexualOrientation: dto.sexualOrientation,
       mode: dto.mode,
     });
   }
@@ -97,15 +98,8 @@ export class VedicController {
     @CurrentUserId() userId: string,
     @Body() dto: PersonalizedCalendarDto,
   ): Promise<PersonalizedCalendarResponseDto> {
-    const { customerId } = await this.identity.getOrHeal(userId);
-    return this.vedic.personalizedCalendar({
-      customerId,
-      from: dto.from,
-      to: dto.to,
-      mode: dto.mode ?? 'vedic',
-      language: dto.language ?? 'vi',
-      currentTimezone: dto.currentTimezone,
-    });
+    const response = await this.calendar.getRange(userId, dto);
+    return PersonalizedCalendarResponseDto.fromSdk(response);
   }
 
   @Post('muhurta')
@@ -123,16 +117,21 @@ export class VedicController {
     @CurrentUserId() userId: string,
     @Body() dto: MuhurtaDto,
   ): Promise<MuhurtaResponseDto> {
-    const { customerId } = await this.identity.getOrHeal(userId);
+    const { customerId, chartId } = await this.identity.getOrHeal(userId);
+    const location = await this.identity.resolveCurrentLocation(
+      userId,
+      dto.currentLatitude,
+      dto.currentLongitude,
+    );
     return this.vedic.muhurta({
       customerId,
+      chartId,
       date: dto.date,
       purpose: dto.purpose,
-      mode: dto.mode ?? 'vedic',
+      mode: dto.mode ?? 'western',
       language: dto.language ?? 'vi',
       currentTimezone: dto.currentTimezone,
-      currentLatitude: dto.currentLatitude,
-      currentLongitude: dto.currentLongitude,
+      ...location,
     });
   }
 }

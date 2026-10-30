@@ -25,7 +25,8 @@ mixin _$ConversationMessage {
  int get latestEventSequence;/// Localizable backend failure code for an incomplete assistant result.
  String? get failureCode;/// Message id that this assistant reply addresses, when present.
  String? get replyToMessageId;/// Client id used to reconcile an accepted user message.
- String? get clientMessageId;
+ String? get clientMessageId;/// The passage a user message quotes from a transit's reading, if any.
+ String? get quote;
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,20 +38,20 @@ $ConversationMessageCopyWith<ConversationMessage> get copyWith => _$Conversation
 @override
 bool operator ==(Object other) {
   final _this = this as ConversationMessage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isComplete, _this.isComplete) || other.isComplete == _this.isComplete)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.latestEventSequence, _this.latestEventSequence) || other.latestEventSequence == _this.latestEventSequence)&&(identical(other.failureCode, _this.failureCode) || other.failureCode == _this.failureCode)&&(identical(other.replyToMessageId, _this.replyToMessageId) || other.replyToMessageId == _this.replyToMessageId)&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isComplete, _this.isComplete) || other.isComplete == _this.isComplete)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.latestEventSequence, _this.latestEventSequence) || other.latestEventSequence == _this.latestEventSequence)&&(identical(other.failureCode, _this.failureCode) || other.failureCode == _this.failureCode)&&(identical(other.replyToMessageId, _this.replyToMessageId) || other.replyToMessageId == _this.replyToMessageId)&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.quote, _this.quote) || other.quote == _this.quote));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConversationMessage;
-  return Object.hash(runtimeType,_this.id,_this.role,_this.content,_this.status,_this.isComplete,_this.createdAt,_this.latestEventSequence,_this.failureCode,_this.replyToMessageId,_this.clientMessageId);
+  return Object.hash(runtimeType,_this.id,_this.role,_this.content,_this.status,_this.isComplete,_this.createdAt,_this.latestEventSequence,_this.failureCode,_this.replyToMessageId,_this.clientMessageId,_this.quote);
 }
 
 @override
 String toString() {
   final _this = this as ConversationMessage;
-  return 'ConversationMessage(id: ${_this.id}, role: ${_this.role}, content: ${_this.content}, status: ${_this.status}, isComplete: ${_this.isComplete}, createdAt: ${_this.createdAt}, latestEventSequence: ${_this.latestEventSequence}, failureCode: ${_this.failureCode}, replyToMessageId: ${_this.replyToMessageId}, clientMessageId: ${_this.clientMessageId})';
+  return 'ConversationMessage(id: ${_this.id}, role: ${_this.role}, content: ${_this.content}, status: ${_this.status}, isComplete: ${_this.isComplete}, createdAt: ${_this.createdAt}, latestEventSequence: ${_this.latestEventSequence}, failureCode: ${_this.failureCode}, replyToMessageId: ${_this.replyToMessageId}, clientMessageId: ${_this.clientMessageId}, quote: ${_this.quote})';
 }
 
 
@@ -61,7 +62,7 @@ abstract mixin class $ConversationMessageCopyWith<$Res>  {
   factory $ConversationMessageCopyWith(ConversationMessage value, $Res Function(ConversationMessage) _then) = _$ConversationMessageCopyWithImpl;
 @useResult
 $Res call({
- String id, ConversationMessageRole role, String content, ConversationMessageStatus status, bool isComplete, DateTime createdAt, int latestEventSequence, String? failureCode, String? replyToMessageId, String? clientMessageId
+ String id, ConversationMessageRole role, String content, ConversationMessageStatus status, bool isComplete, DateTime createdAt, int latestEventSequence, String? failureCode, String? replyToMessageId, String? clientMessageId, String? quote
 });
 
 
@@ -78,7 +79,7 @@ class _$ConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? content = null,Object? status = null,Object? isComplete = null,Object? createdAt = null,Object? latestEventSequence = null,Object? failureCode = freezed,Object? replyToMessageId = freezed,Object? clientMessageId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? content = null,Object? status = null,Object? isComplete = null,Object? createdAt = null,Object? latestEventSequence = null,Object? failureCode = freezed,Object? replyToMessageId = freezed,Object? clientMessageId = freezed,Object? quote = freezed,}) {
   return _then(ConversationMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -90,6 +91,7 @@ as DateTime,latestEventSequence: null == latestEventSequence ? _self.latestEvent
 as int,failureCode: freezed == failureCode ? _self.failureCode : failureCode // ignore: cast_nullable_to_non_nullable
 as String?,replyToMessageId: freezed == replyToMessageId ? _self.replyToMessageId : replyToMessageId // ignore: cast_nullable_to_non_nullable
 as String?,clientMessageId: freezed == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
+as String?,quote: freezed == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -175,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId,  String? quote)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationMessage() when $default != null:
-return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId);case _:
+return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId,_that.quote);case _:
   return orElse();
 
 }
@@ -196,10 +198,10 @@ return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId,  String? quote)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationMessage():
-return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId);case _:
+return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId,_that.quote);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +218,10 @@ return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ConversationMessageRole role,  String content,  ConversationMessageStatus status,  bool isComplete,  DateTime createdAt,  int latestEventSequence,  String? failureCode,  String? replyToMessageId,  String? clientMessageId,  String? quote)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationMessage() when $default != null:
-return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId);case _:
+return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,_that.createdAt,_that.latestEventSequence,_that.failureCode,_that.replyToMessageId,_that.clientMessageId,_that.quote);case _:
   return null;
 
 }
@@ -231,7 +233,7 @@ return $default(_that.id,_that.role,_that.content,_that.status,_that.isComplete,
 
 
 class _ConversationMessage implements ConversationMessage {
-  const _ConversationMessage({required this.id, required this.role, required this.content, required this.status, required this.isComplete, required this.createdAt, required this.latestEventSequence, this.failureCode, this.replyToMessageId, this.clientMessageId});
+  const _ConversationMessage({required this.id, required this.role, required this.content, required this.status, required this.isComplete, required this.createdAt, required this.latestEventSequence, this.failureCode, this.replyToMessageId, this.clientMessageId, this.quote});
   
 
 /// Stable backend message identifier.
@@ -254,6 +256,8 @@ class _ConversationMessage implements ConversationMessage {
 @override final  String? replyToMessageId;
 /// Client id used to reconcile an accepted user message.
 @override final  String? clientMessageId;
+/// The passage a user message quotes from a transit's reading, if any.
+@override final  String? quote;
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
@@ -265,18 +269,18 @@ _$ConversationMessageCopyWith<_ConversationMessage> get copyWith => __$Conversat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.content, content) || other.content == content)&&(identical(other.status, status) || other.status == status)&&(identical(other.isComplete, isComplete) || other.isComplete == isComplete)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.replyToMessageId, replyToMessageId) || other.replyToMessageId == replyToMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.content, content) || other.content == content)&&(identical(other.status, status) || other.status == status)&&(identical(other.isComplete, isComplete) || other.isComplete == isComplete)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.replyToMessageId, replyToMessageId) || other.replyToMessageId == replyToMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.quote, quote) || other.quote == quote));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,role,content,status,isComplete,createdAt,latestEventSequence,failureCode,replyToMessageId,clientMessageId);
+    return Object.hash(runtimeType,id,role,content,status,isComplete,createdAt,latestEventSequence,failureCode,replyToMessageId,clientMessageId,quote);
 }
 
 @override
 String toString() {
-    return 'ConversationMessage(id: $id, role: $role, content: $content, status: $status, isComplete: $isComplete, createdAt: $createdAt, latestEventSequence: $latestEventSequence, failureCode: $failureCode, replyToMessageId: $replyToMessageId, clientMessageId: $clientMessageId)';
+    return 'ConversationMessage(id: $id, role: $role, content: $content, status: $status, isComplete: $isComplete, createdAt: $createdAt, latestEventSequence: $latestEventSequence, failureCode: $failureCode, replyToMessageId: $replyToMessageId, clientMessageId: $clientMessageId, quote: $quote)';
 }
 
 
@@ -287,7 +291,7 @@ abstract mixin class _$ConversationMessageCopyWith<$Res> implements $Conversatio
   factory _$ConversationMessageCopyWith(_ConversationMessage value, $Res Function(_ConversationMessage) _then) = __$ConversationMessageCopyWithImpl;
 @override @useResult
 $Res call({
- String id, ConversationMessageRole role, String content, ConversationMessageStatus status, bool isComplete, DateTime createdAt, int latestEventSequence, String? failureCode, String? replyToMessageId, String? clientMessageId
+ String id, ConversationMessageRole role, String content, ConversationMessageStatus status, bool isComplete, DateTime createdAt, int latestEventSequence, String? failureCode, String? replyToMessageId, String? clientMessageId, String? quote
 });
 
 
@@ -304,7 +308,7 @@ class __$ConversationMessageCopyWithImpl<$Res>
 
 /// Create a copy of ConversationMessage
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? content = null,Object? status = null,Object? isComplete = null,Object? createdAt = null,Object? latestEventSequence = null,Object? failureCode = freezed,Object? replyToMessageId = freezed,Object? clientMessageId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? content = null,Object? status = null,Object? isComplete = null,Object? createdAt = null,Object? latestEventSequence = null,Object? failureCode = freezed,Object? replyToMessageId = freezed,Object? clientMessageId = freezed,Object? quote = freezed,}) {
   return _then(_ConversationMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -316,6 +320,7 @@ as DateTime,latestEventSequence: null == latestEventSequence ? _self.latestEvent
 as int,failureCode: freezed == failureCode ? _self.failureCode : failureCode // ignore: cast_nullable_to_non_nullable
 as String?,replyToMessageId: freezed == replyToMessageId ? _self.replyToMessageId : replyToMessageId // ignore: cast_nullable_to_non_nullable
 as String?,clientMessageId: freezed == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
+as String?,quote: freezed == quote ? _self.quote : quote // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

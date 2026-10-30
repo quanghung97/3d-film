@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/conversation/datasources/conversation_stream_data_source.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/data/conversation/datasources/conversation_stream_data_source.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
 
 void main() {
   test(

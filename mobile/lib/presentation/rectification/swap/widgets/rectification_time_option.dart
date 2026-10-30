@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/proposed_time.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// One row of Screen E8's `selectable-deck` (Figma `selectable-time`
-/// component set, `725:6309`), parameterised by the component's own
+/// component set, `2174:25300`), parameterised by the component's own
 /// properties (`Time`/`Description`/`Confidence` from [proposedTime],
 /// `State` from [selected]) rather than forked into two widget classes.
+///
+/// Both states share the `#363636` -> `#161616` fill; only the stroke, the
+/// selector dot, and the three text colours change.
 class RectificationTimeOption extends StatelessWidget {
   const RectificationTimeOption({
     required this.proposedTime,
@@ -25,12 +29,19 @@ class RectificationTimeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
 
+    // Figma `2174:24839` (selected) keeps the time in plain white and dims
+    // the description/confidence; `2174:24840` (unselected) raises the time
+    // to the yellow accent and keeps the rest at full white.
     final timeColor = selected
-        ? colors.text.darkBlue.primary
+        ? colors.text.base.white
         : colors.text.yellow.primary;
+    final secondaryColor = selected
+        ? colors.text.base.whiteSecondary
+        : colors.text.base.white;
 
     return GestureDetector(
       onTap: onTap,
@@ -43,21 +54,15 @@ class RectificationTimeOption extends StatelessWidget {
           // hard height forces an overflow whenever font metrics need a
           // touch more than that (long text-scale, a wide locale's
           // rationale copy) — grow instead of clipping.
-          constraints: BoxConstraints(minHeight: 50.r),
+          constraints: BoxConstraints(minHeight: 72.r),
           padding: EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            gradient: selected
-                ? AppGradients.cardBackground
-                : AppGradients.ctaCardBackground,
+            gradient: AppGradients.selectableRowBackground,
             borderRadius: BorderRadius.circular(AppRadius.xs),
             border: Border.all(
-              // Unselected uses Figma's own unbound `#FFFFFF@0.30` literal —
-              // no Figma variable binds this stroke (see the handoff
-              // report).
               color: selected
-                  ? colors.border.strong
-                  : Colors.white.withValues(alpha: 0.30),
-              width: (selected ? 1.5 : 1).r,
+                  ? colors.stroke.strokeColor3
+                  : colors.border.faint,
             ),
           ),
           child: Row(
@@ -71,23 +76,31 @@ class RectificationTimeOption extends StatelessWidget {
                   children: [
                     Text(
                       proposedTime.formattedTime,
-                      style: body.text3.medium.copyWith(color: timeColor),
+                      style: body.text3Intrinsic.medium.copyWith(
+                        color: timeColor,
+                      ),
                     ),
-                    // Text(
-                    //   proposedTime.rationale,
-                    //   overflow: TextOverflow.ellipsis,
-                    //   style: body.text4.copyWith(color: secondaryColor),
-                    // ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      proposedTime.rationale,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: body.text4Intrinsic.copyWith(
+                        color: secondaryColor,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              // SizedBox(width: AppSpacing.sm),
-              // Text(
-              //   l10n.rectificationSwapConfidenceLabel(
-              //     proposedTime.confidenceScore,
-              //   ),
-              //   style: body.text5.medium.copyWith(color: secondaryColor),
-              // ),
+              SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.rectificationSwapConfidenceLabel(
+                  proposedTime.confidenceScore,
+                ),
+                style: body.text5Intrinsic128.medium.copyWith(
+                  color: secondaryColor,
+                ),
+              ),
             ],
           ),
         ),
@@ -107,9 +120,7 @@ class _SelectorCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    // Unselected's `#6C769E` ring has no Figma variable binding either —
-    // an unbound literal, same as the unselected card stroke above.
-    final ringColor = selected ? colors.border.strong : const Color(0xFF6C769E);
+    final ringColor = selected ? colors.border.strong : colors.icon.secondary;
 
     return Container(
       width: 20.r,

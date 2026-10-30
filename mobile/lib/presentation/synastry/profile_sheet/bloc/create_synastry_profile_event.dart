@@ -12,10 +12,6 @@ sealed class CreateSynastryProfileEvent with _$CreateSynastryProfileEvent {
     SynastryProfileGender value,
   ) = CreateSynastryProfileGenderChanged;
 
-  const factory CreateSynastryProfileEvent.orientationChanged(
-    SynastryProfileOrientation value,
-  ) = CreateSynastryProfileOrientationChanged;
-
   const factory CreateSynastryProfileEvent.birthDateChanged(DateTime value) =
       CreateSynastryProfileBirthDateChanged;
 

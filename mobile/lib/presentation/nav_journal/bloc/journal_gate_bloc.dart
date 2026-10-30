@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:injectable/injectable.dart';
 
 part 'journal_gate_event.dart';
@@ -22,10 +23,10 @@ part 'journal_gate_state.dart';
 ///
 /// ## What "checking" actually does
 ///
-/// It reads the un-gated `GET /journal/pin/status` endpoint. The response
-/// explicitly carries whether a PIN exists, whether the sliding unlock window
-/// is active, and any lockout deadline, so checking the gate never fetches
-/// journal content or relies on error codes from a content endpoint.
+/// A canonical auth user snapshot tells the client whether the account has
+/// ever configured a PIN. For the first-time setup path that avoids an
+/// unnecessary status request. Older snapshots without that additive field
+/// still fall back to the un-gated `GET /journal/pin/status` endpoint.
 @injectable
 class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   JournalGateBloc(
@@ -47,6 +48,9 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   final ISocialAuthService _socialAuthService;
   final AuthBloc _authBloc;
   final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
 
   Timer? _lockTimer;
   String? _resetToken;
@@ -57,6 +61,10 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     JournalGateStarted event,
     Emitter<JournalGateState> emit,
   ) async {
+    if (_authBloc.state.user?.hasJournalPin == false) {
+      emit(const JournalGateNeedSetPin());
+      return;
+    }
     emit(const JournalGateChecking());
     try {
       final status = await _journalRepository.getPinStatus();
@@ -75,9 +83,9 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         return;
       }
       emit(const JournalGateUnlocked());
-    } on ApiException catch (e) {
+    } on AppFailure catch (failure) {
       if (emit.isDone) return;
-      emit(JournalGateNetworkError(error: e));
+      emit(JournalGateNetworkError(error: failure));
     }
   }
 
@@ -113,10 +121,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
           emit(
             JournalGateNeedSetPin(
               isReset: s.isReset,
-              error: ApiException.customError(
-                code: AppErrorCodeConstants.validationFailed,
-                meta: const {'reason': 'pin_mismatch'},
-              ),
+              error: const AppFailure(AppFailureReason.journalPinMismatch),
             ),
           );
           return;
@@ -168,36 +173,33 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       }
       if (emit.isDone) return;
       if (!isReset) {
+        _authBloc.add(const AuthEvent.userUpdated());
         // Activation KPI (`10-event-tracking.md`). A reset replaces an
         // existing PIN, so it is not an activation and deliberately does not
         // fire here.
-        unawaited(_analytics.logEvent(AnalyticsEvents.journalPinSet));
+        unawaited(_eventTracking.reportJournalPinSet());
       }
       emit(JournalGateSuccess(isReset: isReset));
-    } on ApiException catch (e) {
+    } on AppFailure catch (failure) {
       if (emit.isDone) return;
-      if (!isReset &&
-          e.code == AppErrorCodeConstants.validationFailed &&
-          e.meta['reason'] == 'journal_pin_already_set') {
+      if (!isReset && failure.reason == AppFailureReason.journalPinAlreadySet) {
         // The `checking` probe can be stale by the time this submits (e.g.
         // set on another device in between) — reconcile instead of
         // surfacing a confusing "already set" failure.
         emit(const JournalGateNeedUnlock());
         return;
       }
-      if (isReset &&
-          e.code == AppErrorCodeConstants.accessRestricted &&
-          e.meta['reason'] == 'reauth_required') {
+      if (isReset && failure.reason == AppFailureReason.journalReauthRequired) {
         // `resetPin` requires a re-auth stamped within the backend's 5-minute
         // window (`journal.service.ts` `hasFreshReauth`). Falling through to
         // needSetPin here would deadlock: nothing in that state can mint a new
         // stamp, so every retry would hit the same 403. Send the user back to
         // the one screen that can — re-auth.
         _resetToken = null;
-        emit(JournalGateReauth(error: e));
+        emit(JournalGateReauth(error: failure));
         return;
       }
-      emit(JournalGateNeedSetPin(isReset: isReset, error: e));
+      emit(JournalGateNeedSetPin(isReset: isReset, error: failure));
     }
   }
 
@@ -209,38 +211,31 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     try {
       await _journalRepository.unlock(pin: pin);
       if (emit.isDone) return;
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvents.journalUnlock,
-          parameters: {
-            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: true),
-          },
-        ),
-      );
+      unawaited(_eventTracking.reportJournalUnlock(success: true));
       emit(const JournalGateUnlocked());
-    } on ApiException catch (e) {
+    } on AppFailure catch (failure) {
       if (emit.isDone) return;
-      unawaited(
-        _analytics.logEvent(
-          AnalyticsEvents.journalUnlock,
-          parameters: {
-            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: false),
-            // Derived from the backend's countdown rather than tallied here:
-            // the counter is server-side and survives a restart, so a local
-            // tally would reset and under-report. Absent (e.g. on the locking
-            // response) means "unknown", not zero.
-            if (e.attemptsLeft case final left?)
-              AnalyticsEvents.paramFailCount:
-                  AppConstants.journalPinMaxWrongAttempts - left,
-          },
-        ),
-      );
-      if (e.isLocked) {
-        unawaited(_analytics.logEvent(AnalyticsEvents.journalLocked3h));
-        _startLockCountdown(e.lockedUntil ?? DateTime.now().toUtc(), emit);
+      if (failure.reason == AppFailureReason.journalWrongPin ||
+          failure.isJournalLockedOut) {
+        unawaited(
+          _eventTracking.reportJournalUnlock(
+            success: false,
+            failCount: failure.attemptsLeft == null
+                ? null
+                : AppConstants.journalPinMaxWrongAttempts -
+                      failure.attemptsLeft!,
+          ),
+        );
+      }
+      if (failure.isJournalLockedOut) {
+        unawaited(_eventTracking.reportJournalLocked());
+        _startLockCountdown(
+          failure.lockedUntil ?? DateTime.now().toUtc(),
+          emit,
+        );
         return;
       }
-      emit(JournalGateNeedUnlock(error: e));
+      emit(JournalGateNeedUnlock(error: failure));
     }
   }
 
@@ -362,8 +357,8 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       emit(const JournalGateNeedSetPin(isReset: true));
     } on SocialSignInCancelledException {
       if (!emit.isDone) emit(const JournalGateReauth());
-    } on ApiException catch (e) {
-      if (!emit.isDone) emit(JournalGateReauth(error: e));
+    } on AppFailure catch (failure) {
+      if (!emit.isDone) emit(JournalGateReauth(error: failure));
     }
   }
 

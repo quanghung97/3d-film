@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
-import 'package:lifelight/presentation/nav_journal/widgets/app_timestamp_indicator.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/presentation/nav_journal/widgets/app_timestamp_indicator.dart';
 
 Widget _wrap(Widget child) {
   return ScreenUtilPlusInit(

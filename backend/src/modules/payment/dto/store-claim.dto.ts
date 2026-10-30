@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { STORE_PRODUCT_IDS } from '../constants';
@@ -14,9 +15,18 @@ export class StoreClaimDto {
   @IsEnum(StorePaymentProvider)
   provider!: StorePaymentProvider;
 
-  @ApiProperty({ enum: STORE_PRODUCT_IDS })
+  @ApiPropertyOptional({
+    enum: STORE_PRODUCT_IDS,
+    description:
+      'Required for Apple; optional for Google (verified from the base plan)',
+  })
+  @ValidateIf(
+    (dto: StoreClaimDto) =>
+      dto.provider === StorePaymentProvider.APPLE ||
+      dto.productRef !== undefined,
+  )
   @IsIn(STORE_PRODUCT_IDS)
-  productRef!: (typeof STORE_PRODUCT_IDS)[number];
+  productRef?: (typeof STORE_PRODUCT_IDS)[number];
 
   @ApiProperty({ description: 'Opaque terminal Store verification proof' })
   @IsString()

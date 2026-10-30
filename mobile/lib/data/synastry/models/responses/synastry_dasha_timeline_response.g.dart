@@ -35,18 +35,18 @@ const _$SynastryDashaEventKindEnumMap = {
 _SynastryDashaSignalsResponse _$SynastryDashaSignalsResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryDashaSignalsResponse(
-  relationship: json['relationship'] as String,
-  strength: json['strength'] as String,
-  varga: json['varga'] as String,
+  relationship: _stringValue(json['relationship']),
+  strength: _stringValue(json['strength']),
+  varga: _stringValue(json['varga']),
   eventDensity: (json['eventDensity'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$SynastryDashaSignalsResponseToJson(
   _SynastryDashaSignalsResponse instance,
 ) => <String, dynamic>{
-  'relationship': instance.relationship,
-  'strength': instance.strength,
-  'varga': instance.varga,
+  'relationship': _stringValue(instance.relationship),
+  'strength': _stringValue(instance.strength),
+  'varga': _stringValue(instance.varga),
   'eventDensity': instance.eventDensity,
 };
 
@@ -56,17 +56,42 @@ _SynastryDashaPointResponse _$SynastryDashaPointResponseFromJson(
   startDate: json['startDate'] as String,
   endDate: json['endDate'] as String,
   representativeDate: json['representativeDate'] as String,
-  mahaLordA: json['mahaLordA'] as String,
-  antarLordA: json['antarLordA'] as String,
-  pratyantarLordA: json['pratyantarLordA'] as String,
-  mahaLordB: json['mahaLordB'] as String,
-  antarLordB: json['antarLordB'] as String,
-  pratyantarLordB: json['pratyantarLordB'] as String,
-  tag: $enumDecode(_$SynastryDashaTagEnumMap, json['tag']),
+  mahaLordA: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['mahaLordA'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  antarLordA: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['antarLordA'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  pratyantarLordA: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['pratyantarLordA'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  mahaLordB: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['mahaLordB'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  antarLordB: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['antarLordB'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  pratyantarLordB: $enumDecode(
+    _$AstrologyPlanetEnumMap,
+    json['pratyantarLordB'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  tag: $enumDecode(_$AstrologyTagEnumMap, json['tag']),
   score: json['score'] as num,
   signals: SynastryDashaSignalsResponse.fromJson(
     json['signals'] as Map<String, dynamic>,
   ),
+  meaning: json['meaning'] as String?,
   events: (json['events'] as List<dynamic>?)
       ?.map(
         (e) => SynastryDashaEventResponse.fromJson(e as Map<String, dynamic>),
@@ -80,22 +105,39 @@ Map<String, dynamic> _$SynastryDashaPointResponseToJson(
   'startDate': instance.startDate,
   'endDate': instance.endDate,
   'representativeDate': instance.representativeDate,
-  'mahaLordA': instance.mahaLordA,
-  'antarLordA': instance.antarLordA,
-  'pratyantarLordA': instance.pratyantarLordA,
-  'mahaLordB': instance.mahaLordB,
-  'antarLordB': instance.antarLordB,
-  'pratyantarLordB': instance.pratyantarLordB,
-  'tag': _$SynastryDashaTagEnumMap[instance.tag]!,
+  'mahaLordA': _$AstrologyPlanetEnumMap[instance.mahaLordA]!,
+  'antarLordA': _$AstrologyPlanetEnumMap[instance.antarLordA]!,
+  'pratyantarLordA': _$AstrologyPlanetEnumMap[instance.pratyantarLordA]!,
+  'mahaLordB': _$AstrologyPlanetEnumMap[instance.mahaLordB]!,
+  'antarLordB': _$AstrologyPlanetEnumMap[instance.antarLordB]!,
+  'pratyantarLordB': _$AstrologyPlanetEnumMap[instance.pratyantarLordB]!,
+  'tag': _$AstrologyTagEnumMap[instance.tag]!,
   'score': instance.score,
   'signals': instance.signals,
+  'meaning': instance.meaning,
   'events': instance.events,
 };
 
-const _$SynastryDashaTagEnumMap = {
-  SynastryDashaTag.supportive: 'supportive',
-  SynastryDashaTag.neutral: 'neutral',
-  SynastryDashaTag.caution: 'caution',
+const _$AstrologyPlanetEnumMap = {
+  AstrologyPlanet.sun: 'Sun',
+  AstrologyPlanet.moon: 'Moon',
+  AstrologyPlanet.mercury: 'Mercury',
+  AstrologyPlanet.venus: 'Venus',
+  AstrologyPlanet.mars: 'Mars',
+  AstrologyPlanet.jupiter: 'Jupiter',
+  AstrologyPlanet.saturn: 'Saturn',
+  AstrologyPlanet.rahu: 'Rahu',
+  AstrologyPlanet.ketu: 'Ketu',
+  AstrologyPlanet.uranus: 'Uranus',
+  AstrologyPlanet.neptune: 'Neptune',
+  AstrologyPlanet.pluto: 'Pluto',
+  AstrologyPlanet.unknown: 'unknown',
+};
+
+const _$AstrologyTagEnumMap = {
+  AstrologyTag.supportive: 'supportive',
+  AstrologyTag.neutral: 'neutral',
+  AstrologyTag.caution: 'caution',
 };
 
 _SynastryDashaTimelineResponse _$SynastryDashaTimelineResponseFromJson(

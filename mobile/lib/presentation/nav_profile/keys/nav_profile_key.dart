@@ -3,6 +3,102 @@ import 'package:flutter/foundation.dart';
 /// Widget test keys for the `nav_profile` feature. One key utility per
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
+  static const readingVoiceCapture = ValueKey<String>(
+    'profile.readingVoiceCapture',
+  );
+  static const readingVoiceScrollView = ValueKey<String>(
+    'profile.readingVoiceScrollView',
+  );
+  static ValueKey<String> readingVoiceOption(String voice) =>
+      ValueKey<String>('profile.readingVoiceOption.$voice');
+  static ValueKey<String> readingVoiceLock(String voice) =>
+      ValueKey<String>('profile.readingVoiceLock.$voice');
+
+  static const logoutTile = ValueKey<String>('profile.logoutTile');
+  static const logoutConfirm = ValueKey<String>('profile.logoutConfirm');
+  // -- language preference -------------------------------------------------
+  static const languagePreferenceTile = ValueKey<String>(
+    'profile.languagePreferenceTile',
+  );
+  static const languageSheet = ValueKey<String>('profile.languageSheet');
+  static const languageSheetTitle = ValueKey<String>(
+    'profile.languageSheetTitle',
+  );
+  static const languageScrollView = ValueKey<String>(
+    'profile.languageScrollView',
+  );
+
+  static ValueKey<String> languageOption(String code) =>
+      ValueKey<String>('profile.languageOption.$code');
+
+  static ValueKey<String> languageSurface(String code) =>
+      ValueKey<String>('profile.languageSurface.$code');
+
+  static ValueKey<String> languageFlag(String code) =>
+      ValueKey<String>('profile.languageFlag.$code');
+
+  static ValueKey<String> languageLabel(String code) =>
+      ValueKey<String>('profile.languageLabel.$code');
+
+  static ValueKey<String> languageSelectionIndicator(String code) =>
+      ValueKey<String>('profile.languageSelectionIndicator.$code');
+
+  // -- astrology system preference ------------------------------------------
+  static const astrologySystemTile = ValueKey<String>(
+    'profile.astrologySystemTile',
+  );
+  static const astrologySystemSubtitle = ValueKey<String>(
+    'profile.astrologySystemSubtitle',
+  );
+  static const astrologySystemSheet = ValueKey<String>(
+    'profile.astrologySystemSheet',
+  );
+  static const astrologyWesternOption = ValueKey<String>(
+    'profile.astrologyWesternOption',
+  );
+  static const astrologyWesternSurface = ValueKey<String>(
+    'profile.astrologyWesternSurface',
+  );
+  static const astrologyWesternTitle = ValueKey<String>(
+    'profile.astrologyWesternTitle',
+  );
+  static const astrologyVedicOption = ValueKey<String>(
+    'profile.astrologyVedicOption',
+  );
+  static const astrologyVedicSurface = ValueKey<String>(
+    'profile.astrologyVedicSurface',
+  );
+  static const astrologyVedicOverlay = ValueKey<String>(
+    'profile.astrologyVedicOverlay',
+  );
+  static const astrologyVedicLock = ValueKey<String>(
+    'profile.astrologyVedicLock',
+  );
+  static const astrologyVedicTitle = ValueKey<String>(
+    'profile.astrologyVedicTitle',
+  );
+
+  // -- notification permission ---------------------------------------------
+  static const notificationOption = ValueKey<String>(
+    'profile.notificationOption',
+  );
+  static const notificationSwitch = ValueKey<String>(
+    'profile.notificationSwitch',
+  );
+  static const notificationStatus = ValueKey<String>(
+    'profile.notificationStatus',
+  );
+  static const notificationSettingsDialog = ValueKey<String>(
+    'profile.notificationSettingsDialog',
+  );
+  static const notificationSettingsOpen = ValueKey<String>(
+    'profile.notificationSettingsOpen',
+  );
+  static const journalPinDescription = ValueKey<String>(
+    'profile.journalPinDescription',
+  );
+  static const journalPinTile = ValueKey<String>('profile.journalPinTile');
+
   // -- change journal PIN (UC-JOUR-W-03) ------------------------------------
   static const changePinScreen = ValueKey<String>('profile.changePinScreen');
   static const changePinBackButton = ValueKey<String>(
@@ -57,4 +153,47 @@ abstract final class NavProfileKey {
   static const aiOptinConsentDecline = ValueKey<String>(
     'profile.aiOptinConsentDecline',
   );
+
+  // -- settings list layout (Figma `2174:30437`) ----------------------------
+  static const username = ValueKey<String>('profile.username');
+  static const userEmail = ValueKey<String>('profile.userEmail');
+  static const journalPinTitle = ValueKey<String>('profile.journalPinTitle');
+  static const deleteAccountDialog = ValueKey<String>(
+    'profile.deleteAccountDialog',
+  );
+  static const deleteAccountDialogTitle = ValueKey<String>(
+    'profile.deleteAccountDialogTitle',
+  );
+  static const deleteAccountTitleViewport = ValueKey<String>(
+    'profile.deleteAccountTitleViewport',
+  );
+  static const deleteAccountBodyScroll = ValueKey<String>(
+    'profile.deleteAccountBodyScroll',
+  );
+  static const deleteAccountDescription = ValueKey<String>(
+    'profile.deleteAccountDescription',
+  );
+  static const deleteAccountConfirm = ValueKey<String>(
+    'profile.deleteAccountConfirm',
+  );
+  static const deleteAccountCancel = ValueKey<String>(
+    'profile.deleteAccountCancel',
+  );
+  static const deleteAccountCapture = ValueKey<String>(
+    'profile.deleteAccountCapture',
+  );
+
+  static const deleteAccountTitle = ValueKey<String>(
+    'profile.deleteAccountTitle',
+  );
+  static const subscriptionSectionTitle = ValueKey<String>(
+    'profile.subscriptionSectionTitle',
+  );
+  static const legalsSectionTitle = ValueKey<String>(
+    'profile.legalsSectionTitle',
+  );
+  static const subscriptionDivider = ValueKey<String>(
+    'profile.subscriptionDivider',
+  );
+  static const legalsDivider = ValueKey<String>('profile.legalsDivider');
 }

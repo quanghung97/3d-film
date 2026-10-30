@@ -3,22 +3,27 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/core/identifiers/client_message_id_generator.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_message_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
 import '../../../support/conversation_location_test_doubles.dart';
 
@@ -40,7 +45,7 @@ void main() {
       bloc.state.connectionState,
       ConversationConnectionState.reconnecting,
     );
-    expect(bloc.state.nonBlockingError, isA<ApiException>());
+    expect(bloc.state.nonBlockingError, isA<AppFailure>());
   });
 
   test('keeps the terminal outcome when EOF arrives after done', () async {
@@ -236,6 +241,7 @@ ConversationDetailBloc _createBloc(IConversationRepository repository) =>
       FakeLocationManager(),
       testLanguageManager(),
       _Ids(),
+      EventTrackingManager(const NoopAnalyticsService()),
       'user-1',
     );
 
@@ -246,6 +252,9 @@ Future<void> _settle() async {
 }
 
 final class _Repository implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   // Closed by the test tear-down after the EOF assertion.
   // ignore: close_sinks
   final controller = StreamController<ConversationStreamEvent>();
@@ -284,7 +293,10 @@ final class _Repository implements IConversationRepository {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {}
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
@@ -298,6 +310,9 @@ final class _Repository implements IConversationRepository {
 
 /// Yields a fresh stream per subscribe so reconnects can actually reopen.
 final class _ReopeningRepository implements IConversationRepository {
+  @override
+  Future<bool> hasUnreadReplies() async => false;
+
   int streamOpenCount = 0;
 
   /// Number of detail GETs served.
@@ -344,7 +359,10 @@ final class _ReopeningRepository implements IConversationRepository {
   }
 
   @override
-  Future<void> markConversationRead(String conversationId) async {}
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) async {}
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
@@ -400,9 +418,9 @@ ConversationDetail _detail() => ConversationDetail(
   id: 'conversation-1',
   title: 'Conversation',
   settings: const ConversationSettings(
-    mode: 'western',
-    personaId: 'digital-soulmate',
-    language: 'en',
+    mode: AstrologyMode.western,
+    personaId: ConversationPersona.digitalSoulmate,
+    language: ConversationLanguage.en,
   ),
   messages: ConversationMessagePage(
     messages: [

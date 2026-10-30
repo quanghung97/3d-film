@@ -175,7 +175,6 @@ function consentSnapshot(overrides: Record<string, unknown> = {}) {
     avatar_url: null,
     access_mode: null,
     gender: 'female',
-    sexual_orientation: null,
     birth_date: '1990-01-01',
     birth_city: 'Hanoi',
     birth_timezone: 'Asia/Ho_Chi_Minh',
@@ -204,7 +203,12 @@ describe('OnboardingService.update', () => {
       isPremium: jest.fn(() => Promise.resolve(false)),
     },
     auth: { issueSession: jest.Mock } = { issueSession: jest.fn() },
-    identity: { bootstrap: jest.Mock } = { bootstrap: jest.fn() },
+    identity: { bootstrap: jest.Mock } = {
+      bootstrap: jest.fn().mockResolvedValue({
+        customerId: 'customer-default',
+        chartId: 'chart-default',
+      }),
+    },
   ) => {
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -254,15 +258,14 @@ describe('OnboardingService.update', () => {
       checkpoint: 'profile',
       name: ' Alice ',
       gender: 'female',
-      sexual_orientation: 'queer',
     });
 
     expect(user).toMatchObject({
       name: 'Alice',
       nameSource: 'onboarding',
       gender: 'female',
-      sexualOrientation: 'queer',
     });
+    expect(user).not.toHaveProperty('sexualOrientation');
     expect(
       created.find((entry) => entry.entity === UserOnboarding)?.data,
     ).toMatchObject({
@@ -275,7 +278,7 @@ describe('OnboardingService.update', () => {
     expect(auth.issueSession).not.toHaveBeenCalled();
   });
 
-  it('rejects a Profile checkpoint when gender or orientation is missing', async () => {
+  it('rejects a Profile checkpoint when gender is missing', async () => {
     const user: Record<string, unknown> = {
       id: USER_ID,
       onboardingCompleted: false,
@@ -300,7 +303,6 @@ describe('OnboardingService.update', () => {
         checkpoint: 'profile',
         name: 'Alice',
         gender: null,
-        sexual_orientation: null,
       }),
     ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
 
@@ -347,7 +349,6 @@ describe('OnboardingService.update', () => {
       checkpoint: 'profile',
       name: 'Alice Updated',
       gender: 'other',
-      sexual_orientation: 'other',
       birth_date: '2001-02-03',
       birth_city: 'Da Nang',
       timezone: 'UTC',
@@ -366,7 +367,7 @@ describe('OnboardingService.update', () => {
       name: 'Alice Updated',
       nameSource: 'onboarding',
       gender: 'other',
-      sexualOrientation: 'other',
+      sexualOrientation: 'queer',
       preferredInterpretationStyle: 'warm_friend',
       preferredInterpretationLength: 'brief',
     });
@@ -812,7 +813,12 @@ describe('OnboardingService.update', () => {
       interests: [{ userId: USER_ID, interestKey: 'career' }],
     });
     const users = {
-      getCanonicalSnapshot: jest.fn(() => Promise.resolve(consentSnapshot())),
+      getCanonicalSnapshot: jest
+        .fn()
+        .mockResolvedValueOnce(consentSnapshot())
+        .mockResolvedValueOnce(
+          consentSnapshot({ next_required_checkpoint: null }),
+        ),
     };
     const session = {
       access_token: 'new-access-token',
@@ -823,7 +829,30 @@ describe('OnboardingService.update', () => {
       entitlement: { plan: 'free' },
     };
     const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
-    const service = await buildCheckpointService(em, users, undefined, auth);
+    const identity = {
+      bootstrap: jest.fn().mockResolvedValue({
+        customerId: 'midnight-customer',
+        chartId: 'midnight-chart',
+        chartResult: {
+          mode: 'western',
+          birthInfo: { time: '00:00:00' },
+          houses: [{ house: 1, sign: 'Aries' }],
+          signatures: [
+            {
+              id: 'must-not-leak',
+              content: { en: { insight: 'Personalized', question: 'Why?' } },
+            },
+          ],
+        },
+      }),
+    };
+    const service = await buildCheckpointService(
+      em,
+      users,
+      undefined,
+      auth,
+      identity,
+    );
 
     const result = await service.update(USER_ID, {
       checkpoint: 'consent',
@@ -831,7 +860,23 @@ describe('OnboardingService.update', () => {
       finance_disclaimer_shown: true,
     });
 
-    expect(result).toBe(session);
+    expect(identity.bootstrap).toHaveBeenCalledWith(
+      USER_ID,
+      expect.objectContaining({ birthTime: '00:00:00' }),
+    );
+    expect(lifeMapMock.generateAhaMoment).not.toHaveBeenCalled();
+    expect(birthData.birthTime).toBeUndefined();
+    expect(onboarding.birthTimeKnown).toBe(false);
+    expect(birthData.customerId).toBe('midnight-customer');
+    expect(birthData.chartId).toBe('midnight-chart');
+    expect(birthData.chartResult).toEqual({
+      mode: 'western',
+      birthInfo: { time: '00:00:00' },
+      houses: [{ house: 1, sign: 'Aries' }],
+      signatures: [],
+    });
+    expect(birthData.timeVerified).toBe(false);
+    expect(result).toEqual({ ...session, signatures: [] });
     expect(user).toMatchObject({
       onboardingCompleted: true,
       accessMode: 'journal',
@@ -854,6 +899,100 @@ describe('OnboardingService.update', () => {
     ).rejects.toMatchObject({ code: 'AUTH-003', status: 403 });
     expect(created.filter((entry) => entry.entity === Consent)).toHaveLength(2);
     expect(auth.issueSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('completes journal onboarding without latitude or longitude', async () => {
+    const user = {
+      id: USER_ID,
+      onboardingCompleted: false,
+      name: 'Alice',
+      gender: 'female',
+      preferredInterpretationStyle: 'warm_friend',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T00:00:00.000Z'),
+      birthTimeKnown: false,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T00:01:00.000Z'),
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: false,
+    };
+    const { em } = buildEm(user, {
+      onboarding,
+      birthData,
+      interests: [{ userId: USER_ID, interestKey: 'career' }],
+    });
+    const users = {
+      getCanonicalSnapshot: jest.fn(() =>
+        Promise.resolve(
+          consentSnapshot({
+            birth_latitude: null,
+            birth_longitude: null,
+          }),
+        ),
+      ),
+    };
+    const session = { user: { user_id: USER_ID } };
+    const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
+    const service = await buildCheckpointService(em, users, undefined, auth);
+
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'consent',
+        tos_accepted: true,
+        finance_disclaimer_shown: true,
+      }),
+    ).resolves.toEqual({ ...session, signatures: [] });
+
+    expect(user).toMatchObject({
+      onboardingCompleted: true,
+      accessMode: 'journal',
+    });
+  });
+
+  it('hydrates missing persisted steps from a full consent resume payload', async () => {
+    const user = { id: USER_ID, onboardingCompleted: false };
+    const { em } = buildEm(user);
+    const users = {
+      getCanonicalSnapshot: jest.fn(() => Promise.resolve(consentSnapshot())),
+    };
+    const session = { user: { user_id: USER_ID } };
+    const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
+    const service = await buildCheckpointService(em, users, undefined, auth);
+
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'consent',
+        name: 'Alice',
+        gender: 'female',
+        birth_date: '1990-01-01',
+        birth_city: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        birth_time_knowledge: 'unknown',
+        selected_interest: 'career',
+        reading_voice: 'warm_friend',
+        reading_length: 'brief',
+        tos_accepted: true,
+        finance_disclaimer_shown: true,
+      }),
+    ).resolves.toEqual({ ...session, signatures: [] });
+
+    expect(user).toMatchObject({
+      name: 'Alice',
+      gender: 'female',
+      preferredInterpretationStyle: 'warm_friend',
+      preferredInterpretationLength: 'brief',
+      onboardingCompleted: true,
+      accessMode: 'journal',
+    });
+    expect(user).not.toHaveProperty('sexualOrientation');
   });
 
   it('allows only one concurrent known-time consent completion to commit', async () => {
@@ -1099,7 +1238,12 @@ describe('OnboardingService.update', () => {
       chartId: 'chart-1',
       chartResult,
       timeVerified: true,
+      chartResultExpiresAt: expect.any(Date),
     });
+    expect(birthData.chartResultExpiresAt.getTime() - Date.now()).toBeCloseTo(
+      7 * 86_400_000,
+      -3,
+    );
     expect(onboarding.lastSubmittedCheckpoint).toBe('consent');
     expect(auth.issueSession).toHaveBeenCalledTimes(1);
   });
@@ -1109,6 +1253,7 @@ describe('OnboardingService.update', () => {
       id: USER_ID,
       onboardingCompleted: false,
       name: 'Alice',
+      gender: 'female',
       preferredInterpretationStyle: 'warm_friend',
       preferredInterpretationLength: 'brief',
     };
@@ -1154,6 +1299,7 @@ describe('OnboardingService.update', () => {
   it('completes a known-time life-map onboarding with verified time and saved coordinates', async () => {
     const user = {
       id: USER_ID,
+      language: 'vi',
       onboardingCompleted: false,
       name: 'Alice',
       gender: 'female',
@@ -1204,7 +1350,42 @@ describe('OnboardingService.update', () => {
       entitlement: { plan: 'free' },
     };
     const auth = { issueSession: jest.fn(() => Promise.resolve(session)) };
-    const chartResult = { planets: ['Sun', 'Moon'] };
+    const period = {
+      planet: 'Sun',
+      meaning: { en: '**Focus**', vi: '**Trọng tâm**' },
+    };
+    const chartResult = {
+      mode: 'vedic',
+      dasha: {
+        vimshottariDasha: {
+          currentDasha: period,
+          mahadashas: [{ ...period, antardasas: [period] }],
+        },
+      },
+      planets: ['Sun', 'Moon'],
+      signatures: [
+        {
+          id: 'house-cluster:10',
+          kind: 'house_cluster',
+          evidence: {
+            house: 10,
+            sign: 'Capricorn',
+            planets: ['Sun', 'Mars', 'Saturn'],
+            rulers: [],
+          },
+          content: {
+            en: {
+              insight: 'You may become a workaholic.',
+              question: 'Why might I become a workaholic?',
+            },
+            vi: {
+              insight: 'Bạn có thể là người cuồng công việc.',
+              question: 'Vì sao tôi có thể cuồng công việc?',
+            },
+          },
+        },
+      ],
+    };
     const identity = {
       bootstrap: jest.fn(() =>
         Promise.resolve({
@@ -1228,7 +1409,17 @@ describe('OnboardingService.update', () => {
       finance_disclaimer_shown: true,
     });
 
-    expect(result).toBe(session);
+    expect(result).toEqual({
+      ...session,
+      signatures: [
+        {
+          id: 'house-cluster:10',
+          kind: 'house_cluster',
+          evidence: chartResult.signatures[0].evidence,
+          ...chartResult.signatures[0].content.vi,
+        },
+      ],
+    });
     expect(identity.bootstrap).toHaveBeenCalledWith(
       USER_ID,
       expect.objectContaining({
@@ -1242,9 +1433,23 @@ describe('OnboardingService.update', () => {
     expect(birthData).toMatchObject({
       customerId: 'customer-1',
       chartId: 'chart-1',
-      chartResult,
+      chartResult: expect.objectContaining({
+        planets: chartResult.planets,
+        signatures: chartResult.signatures,
+      }),
+      chartResultLanguage: 'vi',
       timeVerified: true,
     });
+    const nav = birthData.chartResult.dasha.vimshottariDasha;
+    for (const item of [
+      nav.currentDasha,
+      nav.mahadashas[0],
+      nav.mahadashas[0].antardasas[0],
+    ])
+      expect(item.meaning).toEqual({ vi: period.meaning.vi });
+    expect(
+      chartResult.dasha.vimshottariDasha.currentDasha.meaning,
+    ).toHaveProperty('en');
   });
 
   it('rejects known-time consent when the source changes while bootstrap is running', async () => {
@@ -1285,6 +1490,90 @@ describe('OnboardingService.update', () => {
             birth_time_knowledge: 'known',
             birth_hour: 10,
             birth_minute: 30,
+            birth_latitude: 21.0285,
+            birth_longitude: 105.8542,
+          }),
+        ),
+      ),
+    };
+    const identity = {
+      bootstrap: jest.fn(() => {
+        onboarding.birthTimeKnown = false;
+        birthData.birthTime = undefined;
+        return Promise.resolve({
+          customerId: 'customer-1',
+          chartId: 'chart-1',
+          chartResult: { planets: ['Sun'] },
+        });
+      }),
+    };
+    const auth = { issueSession: jest.fn() };
+    const service = await buildCheckpointService(
+      em,
+      users,
+      undefined,
+      auth,
+      identity,
+    );
+
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'consent',
+        tos_accepted: true,
+        finance_disclaimer_shown: true,
+      }),
+    ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
+
+    expect(identity.bootstrap).toHaveBeenCalledTimes(1);
+    expect(user.onboardingCompleted).toBe(false);
+    expect(onboarding.birthTimeKnown).toBe(false);
+    expect(birthData.birthTime).toBeUndefined();
+    expect(birthData).not.toHaveProperty('customerId');
+    expect(birthData).not.toHaveProperty('chartId');
+    expect(birthData).not.toHaveProperty('chartResult');
+    expect(birthData.timeVerified).toBe(false);
+    expect(created.filter((entry) => entry.entity === Consent)).toHaveLength(0);
+    expect(auth.issueSession).not.toHaveBeenCalled();
+  });
+
+  it('rejects midnight consent when birth-time knowledge changes during bootstrap', async () => {
+    const user = {
+      id: USER_ID,
+      onboardingCompleted: false,
+      name: 'Alice',
+      gender: 'female',
+      preferredInterpretationStyle: 'warm_friend',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T00:00:00.000Z'),
+      birthTimeKnown: true,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T00:01:00.000Z'),
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
+      birthTime: '00:00:00',
+      timeVerified: false,
+    };
+    const { em, created } = buildEm(user, {
+      onboarding,
+      birthData,
+      interests: [{ userId: USER_ID, interestKey: 'career' }],
+    });
+    const users = {
+      getCanonicalSnapshot: jest.fn(() =>
+        Promise.resolve(
+          consentSnapshot({
+            birth_time_knowledge: 'known',
+            birth_hour: 0,
+            birth_minute: 0,
             birth_latitude: 21.0285,
             birth_longitude: 105.8542,
           }),

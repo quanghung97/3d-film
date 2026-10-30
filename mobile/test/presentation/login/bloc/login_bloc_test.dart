@@ -1,17 +1,68 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
 
 void main() {
+  for (final reactivate in [false, true]) {
+    test('pending deletion waits for choice: reactivate=$reactivate', () async {
+      final native = _StubSocialAuthService(
+        const SocialSignInResult(idToken: 'same-verified-provider-token'),
+      );
+      final repository = _RecordingAuthRepository()..needsReactivation = true;
+      final bloc = LoginBloc(native, repository, const NoopAnalyticsService());
+      addTearDown(bloc.close);
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.google,
+          language: 'vi',
+        ),
+      );
+      final pending = await bloc.stream.firstWhere(
+        (state) => state.status != AppBlocStatus.loading,
+      );
+      expect(pending.requiresReactivation, isTrue);
+      expect(pending.user, isNull);
+      expect(repository.reactivationChoices, [false]);
+      expect(
+        pending.toString(),
+        isNot(contains('same-verified-provider-token')),
+      );
+
+      bloc.add(LoginEvent.reactivationChosen(reactivate: reactivate));
+      final result = await bloc.stream.firstWhere(
+        (state) =>
+            !state.requiresReactivation &&
+            state.status != AppBlocStatus.loading,
+      );
+      expect(
+        repository.reactivationChoices,
+        reactivate ? [false, true] : [false],
+      );
+      expect(
+        result.status,
+        reactivate ? AppBlocStatus.success : AppBlocStatus.initial,
+      );
+      expect(native.signInCalls, 1);
+    });
+  }
+
+  test('redacts native provider credentials from diagnostics', () {
+    const result = SocialSignInResult(
+      idToken: 'provider-id-token-secret',
+      authorizationCode: 'authorization-code-secret',
+    );
+
+    expect(result.toString(), isNot(contains('provider-id-token-secret')));
+    expect(result.toString(), isNot(contains('authorization-code-secret')));
+  });
+
   test(
     'forwards the captured provider authorization code to the repository',
     () async {
@@ -25,7 +76,7 @@ void main() {
       final bloc = LoginBloc(
         socialAuthService,
         authRepository,
-        LocalAuthSessionStore(_InMemorySecureStore()),
+        const NoopAnalyticsService(),
       );
       addTearDown(bloc.close);
 
@@ -56,7 +107,7 @@ void main() {
       final bloc = LoginBloc(
         socialAuthService,
         authRepository,
-        LocalAuthSessionStore(_InMemorySecureStore()),
+        const NoopAnalyticsService(),
       );
       addTearDown(bloc.close);
 
@@ -72,38 +123,75 @@ void main() {
 
       expect(state.status, AppBlocStatus.success);
       expect(authRepository.receivedAuthorizationCode, isNull);
+      expect(state.toString(), isNot(contains('access-token-secret')));
+      expect(state.toString(), isNot(contains('refresh-token-secret')));
     },
   );
 
-  test('forwards the captured provider display name to the repository', () async {
-    // Apple exposes the name on the credential and only on the first
-    // authorization, so the bloc must pass it through or it is lost for good.
-    final socialAuthService = _StubSocialAuthService(
-      const SocialSignInResult(
-        idToken: 'provider-id-token',
-        fullName: 'Apple Alice',
-      ),
-    );
-    final authRepository = _RecordingAuthRepository();
-    final bloc = LoginBloc(
-      socialAuthService,
-      authRepository,
-      LocalAuthSessionStore(_InMemorySecureStore()),
-    );
-    addTearDown(bloc.close);
+  test(
+    'routes the chosen provider to the native service and the request',
+    () async {
+      // The provider the user tapped selects which native SDK runs AND which
+      // identity the backend verifies. If those two ever disagree the wrong
+      // account is signed in, so both hand-offs are asserted together.
+      final socialAuthService = _StubSocialAuthService(
+        const SocialSignInResult(idToken: 'provider-id-token'),
+      );
+      final authRepository = _RecordingAuthRepository();
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
 
-    bloc.add(
-      const LoginEvent.socialRequested(
-        provider: SocialAuthProvider.apple,
-        language: 'en',
-      ),
-    );
-    await bloc.stream.firstWhere(
-      (state) => state.status != AppBlocStatus.loading,
-    );
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.facebook,
+          language: 'en',
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.status != AppBlocStatus.loading,
+      );
 
-    expect(authRepository.receivedFullName, 'Apple Alice');
-  });
+      expect(socialAuthService.receivedProvider, SocialAuthProvider.facebook);
+      expect(authRepository.receivedProvider, SocialAuthProvider.facebook);
+    },
+  );
+
+  test(
+    'forwards the captured provider display name to the repository',
+    () async {
+      // Apple exposes the name on the credential and only on the first
+      // authorization, so the bloc must pass it through or it is lost for good.
+      final socialAuthService = _StubSocialAuthService(
+        const SocialSignInResult(
+          idToken: 'provider-id-token',
+          fullName: 'Apple Alice',
+        ),
+      );
+      final authRepository = _RecordingAuthRepository();
+      final bloc = LoginBloc(
+        socialAuthService,
+        authRepository,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(
+        const LoginEvent.socialRequested(
+          provider: SocialAuthProvider.apple,
+          language: 'en',
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.status != AppBlocStatus.loading,
+      );
+
+      expect(authRepository.receivedFullName, 'Apple Alice');
+    },
+  );
 }
 
 final class _StubSocialAuthService implements ISocialAuthService {
@@ -111,14 +199,24 @@ final class _StubSocialAuthService implements ISocialAuthService {
 
   final SocialSignInResult result;
 
+  SocialAuthProvider? receivedProvider;
+  int signInCalls = 0;
+
   @override
-  Future<SocialSignInResult> signIn(String provider) async => result;
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
+    signInCalls++;
+    receivedProvider = provider;
+    return result;
+  }
 
   @override
   Future<void> signOut() async {}
 }
 
 final class _RecordingAuthRepository implements IAuthRepository {
+  bool needsReactivation = false;
+  final reactivationChoices = <bool>[];
+  SocialAuthProvider? receivedProvider;
   String? receivedAuthorizationCode;
   String? receivedFullName;
 
@@ -126,45 +224,27 @@ final class _RecordingAuthRepository implements IAuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) async {
+    reactivationChoices.add(reactivateAccount);
+    if (needsReactivation && !reactivateAccount) {
+      throw const AppFailure(AppFailureReason.accountReactivationRequired);
+    }
+    receivedProvider = provider;
     receivedAuthorizationCode = authorizationCode;
     receivedFullName = fullName;
-    return const AuthSessionEntity(
-      accessToken: 'access',
-      refreshToken: 'refresh',
-      user: UserEntity(
-        id: 'user-1',
-        isNewUser: false,
-        hasCompletedOnboarding: true,
-        language: 'en',
-      ),
+    return const UserEntity(
+      id: 'user-1',
       isNewUser: false,
       hasCompletedOnboarding: true,
       language: 'en',
-      entitlement: EntitlementEntity(
-        plan: PaymentPlan.free,
-        preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-        preferredInterpretationLength: ReadingDepthEnum.brief,
-        ahaConsumed: false,
-      ),
     );
   }
-}
-
-final class _InMemorySecureStore implements SecureStore {
-  @override
-  Future<void> delete(String key) async {}
-
-  @override
-  Future<String?> read(String key) async => null;
-
-  @override
-  Future<void> write(String key, String value) async {}
 }

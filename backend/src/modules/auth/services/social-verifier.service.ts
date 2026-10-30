@@ -7,7 +7,8 @@ import { createHmac } from 'crypto';
 
 import type { AppConfig } from '@/config/app.config';
 import { AppException } from '@common/exceptions';
-import type { SocialProvider, SocialIdentity } from '../interfaces';
+import type { SocialIdentity } from '../interfaces';
+import { SocialProvider } from '../enums';
 import {
   APPLE_ISSUER,
   APPLE_JWKS_URI,
@@ -65,14 +66,14 @@ export class SocialVerifierService {
   ): Promise<SocialIdentity> {
     try {
       switch (provider) {
-        case 'apple':
+        case SocialProvider.APPLE:
           return await this.verifyApple(token);
-        case 'google':
+        case SocialProvider.GOOGLE:
           return await this.verifyGoogle(token);
-        case 'facebook':
+        case SocialProvider.FACEBOOK:
           return await this.verifyFacebook(token);
         default:
-          // Unknown provider — fail loud (DTO @IsIn guards input, but never
+          // Unknown provider — fail loud (DTO @IsEnum guards input, but never
           // resolve undefined from a non-exhaustive switch).
           throw new AppException('AUTH-005', 401);
       }

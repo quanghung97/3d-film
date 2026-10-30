@@ -20,6 +20,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { I18nLang } from 'nestjs-i18n';
+
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import {
   CurrentUser,
@@ -28,11 +30,15 @@ import {
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 import { DeviceTokenService } from '../services/device-token.service';
 import { NotificationService } from '../services/notification.service';
+import { NotificationPreferenceService } from '../services/notification-preference.service';
 import {
   NotificationDto,
+  NotificationIdParamDto,
   NotificationBadgeDto,
+  NotificationPreferencesDto,
   RegisterDeviceTokenDto,
   UnregisterDeviceTokenDto,
+  UpdateNotificationPreferencesDto,
 } from '../dto';
 
 @ApiTags('Notifications')
@@ -43,7 +49,34 @@ export class NotificationsController {
   constructor(
     private readonly deviceTokenService: DeviceTokenService,
     private readonly notificationService: NotificationService,
+    private readonly notificationPreferenceService: NotificationPreferenceService,
   ) {}
+
+  @Get('preferences')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get account-level push notification preferences' })
+  @ApiResponse({ status: 200, description: 'Push notification preferences' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getPreferences(
+    @CurrentUserId() userId: string,
+  ): Promise<NotificationPreferencesDto> {
+    return this.notificationPreferenceService.get(userId);
+  }
+
+  @Patch('preferences')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Update account-level push notification preferences',
+  })
+  @ApiResponse({ status: 200, description: 'Push notification preferences' })
+  @ApiResponse({ status: 400, description: 'Invalid request body' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  updatePreferences(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateNotificationPreferencesDto,
+  ): Promise<NotificationPreferencesDto> {
+    return this.notificationPreferenceService.update(userId, dto);
+  }
 
   @Post('device-tokens')
   @HttpCode(HttpStatus.CREATED)
@@ -81,10 +114,15 @@ export class NotificationsController {
   listFeed(
     @CurrentUser() user: { userId: string; language?: string },
     @Query() query: PaginationQueryDto,
+    @I18nLang() language?: string,
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     // The feed is localized at read time, so the caller's language travels with
     // the query rather than being frozen into the row at send time.
-    return this.notificationService.listFeed(user.userId, query, user.language);
+    return this.notificationService.listFeed(
+      user.userId,
+      query,
+      user.language ?? language,
+    );
   }
 
   @Get('badge')
@@ -94,6 +132,31 @@ export class NotificationsController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   badge(@CurrentUserId() userId: string): Promise<NotificationBadgeDto> {
     return this.notificationService.getUnreadCount(userId);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get one sent notification and its routing action' })
+  @ApiResponse({
+    status: 200,
+    description: 'Localized notification, without marking it read',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid notification identifier' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 404,
+    description: 'Notification not found or not owned by user',
+  })
+  getById(
+    @CurrentUser() user: { userId: string; language?: string },
+    @Param() params: NotificationIdParamDto,
+    @I18nLang() language?: string,
+  ): Promise<NotificationDto> {
+    return this.notificationService.getById(
+      user.userId,
+      params.id,
+      user.language ?? language,
+    );
   }
 
   @Patch(':id/read')

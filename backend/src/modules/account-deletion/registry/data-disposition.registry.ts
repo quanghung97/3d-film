@@ -313,6 +313,39 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     phase: PurgePhase.PROFILE_SETTINGS,
   },
   {
+    table: 'home_upcoming_transit_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Owned Home event snapshots; delete before certifying account erasure.',
+  },
+  {
+    table: 'calendar_month_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Owned personalized calendar snapshots and pending preparation requests.',
+  },
+  {
+    table: 'notification_upcoming_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Owned Core event snapshots; delete before certifying account erasure.',
+  },
+  {
+    table: 'notification_period_caches',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.PROFILE_SETTINGS,
+    notes:
+      'Delete owned natal period results before certifying account erasure; ' +
+      'shared calculations have a null owner and expire independently after seven days.',
+  },
+  {
     table: 'reminder_sends',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
@@ -497,6 +530,22 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     phase: PurgePhase.NOT_PURGED,
   },
   {
+    table: 'synastry_entitlement_balances',
+    disposition: DataDisposition.RETAIN,
+    locatedBy: {
+      kind: LocatedByKind.NOT_APPLICABLE,
+      detail: 'lineage_id only, no user_id',
+    },
+    phase: PurgePhase.NOT_PURGED,
+    notes:
+      'Paid-turn grants, consumption, and top-up history keyed to the entitlement ' +
+      '(subscription_lineages.id), not the user — two ints and two timestamps, no ' +
+      'personal data. RETAIN so a restored purchase never regains turns already ' +
+      'consumed and a new account cannot re-farm the paid grant by deleting and ' +
+      're-claiming the same lineage (C2). `synastry_wallets` above keeps the DELETE ' +
+      'disposition — it now holds only the user-scoped free turn.',
+  },
+  {
     table: 'webhook_events',
     disposition: DataDisposition.RETAIN,
     locatedBy: {
@@ -542,6 +591,22 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     phase: PurgePhase.NOT_PURGED,
     notes:
       'architecture §A.5 — expires naturally, deliberately not made targetable.',
+  },
+
+  {
+    table: 'life_map_generation_leases',
+    disposition: DataDisposition.RETAIN,
+    locatedBy: {
+      kind: LocatedByKind.NOT_APPLICABLE,
+      detail:
+        'SHA-256 generation key, random owner UUID and lease_until only; no source identity columns',
+    },
+    phase: PurgePhase.NOT_PURGED,
+    notes:
+      'Coordination metadata only: no source user/chart columns or narrative payload. ' +
+      'The owner removes its lease on normal completion or failure; an expired ' +
+      'crash lease is atomically reclaimed on reuse of the same key. There is no ' +
+      'global expiry sweep: abandoned keys remain inert metadata until reused.',
   },
 
   // ── RETAIN — quota subject/alias survive the account purge; swept independently ──

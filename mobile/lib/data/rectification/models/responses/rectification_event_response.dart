@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
 
 part 'rectification_event_response.freezed.dart';
 part 'rectification_event_response.g.dart';
@@ -24,10 +24,8 @@ abstract class RectificationEventResponse with _$RectificationEventResponse {
 
     /// Who authored this turn, under `author`. Backend field added by the
     /// A2 change; absent on rows written before it ships, so this defaults
-    /// to [RectificationMessageAuthor.user] until A2 is deployed.
-    ///
-    /// TODO(rectification-a2): flip to `required` once A2 ships and every
-    /// row carries `author`.
+    /// to [RectificationMessageAuthor.user]. Unknown values fail fast rather
+    /// than silently changing who authored a persisted turn.
     @Default(RectificationMessageAuthor.user) RectificationMessageAuthor author,
   }) = _RectificationEventResponse;
 

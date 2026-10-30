@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
-import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
-import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
+import 'package:astara/data/transit/models/responses/transit_news_response.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/western_equivalent_aspect_type.dart';
 
 void main() {
   Map<String, dynamic> eventJson({
@@ -89,6 +89,27 @@ void main() {
       event.occursAt,
       DateTime.parse('2026-09-21T02:00:00.000Z').toLocal(),
       reason: 'the event timing comes from occursAtUtc, not position values',
+    );
+    expect(
+      event.title,
+      isNull,
+      reason: 'the partner does not send a headline yet',
+    );
+  });
+
+  test('maps an optional headline when the feed supplies one', () {
+    final response = TransitNewsResponse.fromJson(<String, dynamic>{
+      'events': <dynamic>[
+        {...eventJson(), 'title': 'A changing rhythm around marriage'},
+      ],
+      'aspects': <dynamic>[],
+      'asOf': '2026-09-21T02:00:00.000Z',
+      'empty': false,
+    });
+
+    expect(
+      response.toEntities().single.title,
+      'A changing rhythm around marriage',
     );
   });
 
@@ -212,6 +233,52 @@ void main() {
   });
 
   group('aspects', () {
+    test('accepts an aspect with every field absent', () {
+      final aspect = parse(
+        aspects: <dynamic>[<String, dynamic>{}],
+      ).toAspects().single;
+
+      expect(aspect.pairKey, isNull);
+      expect(aspect.aspectingPlanet, isNull);
+      expect(aspect.aspectedPlanet, isNull);
+      expect(aspect.aspectingSign, isNull);
+      expect(aspect.aspectedSign, isNull);
+      expect(aspect.aspectHouse, isNull);
+      expect(aspect.westernEquivalentAspectType, isNull);
+      expect(aspect.aspectingRetrograde, isNull);
+      expect(aspect.aspectedRetrograde, isNull);
+      expect(aspect.entryAt, isNull);
+      expect(aspect.exactAt, isNull);
+      expect(aspect.exitAt, isNull);
+      expect(aspect.description, isNull);
+    });
+
+    test('keeps missing entry and exact times nullable in the entity', () {
+      final json = aspectJson()
+        ..['entryAtUtc'] = null
+        ..['exactAtUtc'] = null;
+
+      final aspect = parse(aspects: <dynamic>[json]).toAspects().single;
+
+      expect(aspect.entryAt, isNull);
+      expect(aspect.exactAt, isNull);
+      expect(aspect.identityKey, isNotEmpty);
+    });
+
+    test('maps an aspect with no known exit time', () {
+      final json = aspectJson()
+        ..['exitAtUtc'] = null
+        ..['exitAtLocal'] = null;
+
+      final aspect = parse(aspects: <dynamic>[json]).toAspects().single;
+
+      expect(aspect.exitAt, isNull);
+      expect(
+        aspect.exactAt,
+        DateTime.parse('2026-09-21T02:50:00.000Z').toLocal(),
+      );
+    });
+
     test('maps the aspect wire contract to domain aspects', () {
       final response = parse(aspects: <dynamic>[aspectJson()]);
 
@@ -232,8 +299,14 @@ void main() {
         DateTime.parse('2026-09-21T02:50:00.000Z').toLocal(),
         reason: 'timings come from the *Utc fields, converted for display',
       );
-      expect(aspect.entryAt, DateTime.parse('2026-09-21T00:56:00.000Z').toLocal());
-      expect(aspect.exitAt, DateTime.parse('2026-09-21T04:45:00.000Z').toLocal());
+      expect(
+        aspect.entryAt,
+        DateTime.parse('2026-09-21T00:56:00.000Z').toLocal(),
+      );
+      expect(
+        aspect.exitAt,
+        DateTime.parse('2026-09-21T04:45:00.000Z').toLocal(),
+      );
     });
 
     test('maps every western equivalent the backend derives', () {
@@ -251,7 +324,9 @@ void main() {
 
       for (final entry in cases.entries) {
         final response = parse(
-          aspects: <dynamic>[aspectJson(westernEquivalentAspectType: entry.key)],
+          aspects: <dynamic>[
+            aspectJson(westernEquivalentAspectType: entry.key),
+          ],
         );
         expect(
           response.toAspects().single.westernEquivalentAspectType,
@@ -294,14 +369,12 @@ void main() {
 
       expect(response.toEntities(), hasLength(1));
       final aspect = response.toAspects().single;
-      expect(
-        aspect.westernEquivalentAspectType,
-        WesternEquivalentAspectType.unknown,
-      );
+      expect(aspect.westernEquivalentAspectType, isNull);
       expect(
         aspect.aspectHouse,
         7,
-        reason: 'vedic wording still renders — it reads the house, not the '
+        reason:
+            'vedic wording still renders — it reads the house, not the '
             'derived western label',
       );
     });

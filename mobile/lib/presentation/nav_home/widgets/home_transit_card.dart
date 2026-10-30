@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 /// One transit row on Home (Figma `847:8514` → `Frame 20`/`21`/`22`).
 ///
@@ -50,6 +50,7 @@ class HomeTransitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ScreenUtilPlus.of(context);
     final colors = context.appColors;
     final body = context.textTheme.body;
 
@@ -58,54 +59,72 @@ class HomeTransitCard extends StatelessWidget {
       onTap: onTap,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppCardBg(isActive: true)),
+          const Positioned.fill(child: AppCardBg()),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
               vertical: 20.h,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        key: titleKey,
-                        style: body.text3.semibold.copyWith(
-                          color: colors.text.onPrimary,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final timingMetrics = TextPainter(
+                  text: TextSpan(text: timing, style: body.text5),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
+                )..layout();
+                // Measure actual localized copy instead of scaling a viewport
+                // breakpoint alongside the viewport itself.
+                final stacked = timingMetrics.width > 70.w;
+                timingMetrics.dispose();
+                final heading = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      key: titleKey,
+                      style: body.text3.semibold.copyWith(
+                        color: colors.text.onPrimary,
                       ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        subtitle,
-                        key: subtitleKey,
-                        style: body.text4.copyWith(color: colors.text.muted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppSpacing.md),
-                // Figma sizes this column to its own copy rather than sharing
-                // the row.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 70.w),
-                  child: Text(
-                    timing,
-                    key: timingKey,
-                    style: body.text5.copyWith(color: colors.text.muted),
-                    textAlign: TextAlign.right,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+                      softWrap: true,
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      subtitle,
+                      key: subtitleKey,
+                      style: body.text4.copyWith(color: colors.text.muted),
+                      softWrap: true,
+                    ),
+                  ],
+                );
+                final time = Text(
+                  timing,
+                  key: timingKey,
+                  style: body.text5.copyWith(color: colors.text.muted),
+                  textAlign: stacked ? TextAlign.left : TextAlign.right,
+                  softWrap: true,
+                );
+                return stacked
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          heading,
+                          SizedBox(height: AppSpacing.sm),
+                          time,
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: heading),
+                          SizedBox(width: AppSpacing.md),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: 70.w),
+                            child: time,
+                          ),
+                        ],
+                      );
+              },
             ),
           ),
         ],

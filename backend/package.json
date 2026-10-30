@@ -6,6 +6,8 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "certs:sync": "node scripts/sync-apple-certificates.cjs",
+    "prebuild": "npm run certs:sync",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -33,7 +35,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:e2e:store-schema": "STORE_SCHEMA_TEST_DATABASE=true jest --config ./test/jest-e2e.json test/modules/payment/payment-store.e2e-spec.ts",
     "deletion:discovery": "node scripts/deletion-targetability-discovery.mjs",
-    "quota:concurrency": "node scripts/quota-concurrency-check.mjs"
+    "quota:concurrency": "node scripts/quota-concurrency-check.mjs",
+    "perf:upcoming": "node scripts/upcoming-performance.mjs"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.1.0",
@@ -70,7 +73,7 @@
     "passport-jwt": "^4.0.1",
     "pino-http": "^11.0.0",
     "pino-pretty": "^13.1.3",
-    "public-vedic-sdk": "git+ssh://git@bitbucket.kaopiz.com:7999/ksopr/public-vedic-sdk.git#v0.1.1",
+    "public-vedic-sdk": "0.2.7",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "stripe": "^22.3.0",

@@ -1,5 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { QuotaService } from '@/common/quota/quota.service';
+import { User } from '@/modules/users/entities/user.entity';
 
 async function loadPaymentStateService() {
   try {
@@ -15,7 +17,7 @@ function canonicalSubscription(overrides = {}) {
     provider: 'apple',
     lineageId: 'lineage-1',
     userId: 'user-1',
-    currentProductId: 'com.geniport.lifelight.monthly',
+    currentProductId: 'com.geniport.astara.monthly',
     billingPeriod: 'monthly',
     status: 'active',
     currentPeriodStart: new Date('2026-09-01T00:00:00.000Z'),
@@ -41,6 +43,7 @@ describe('PaymentStateService', () => {
     if (!module) return;
 
     const em = {
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
       find: jest.fn().mockResolvedValue([
         canonicalSubscription({
           id: 'expired',
@@ -50,7 +53,7 @@ describe('PaymentStateService', () => {
         }),
         canonicalSubscription({
           id: 'active',
-          currentProductId: 'com.geniport.lifelight.annual',
+          currentProductId: 'com.geniport.astara.annual',
           billingPeriod: 'yearly',
           isEntitling: true,
           storeSnapshotAt: new Date('2026-09-11T00:00:00.000Z'),
@@ -65,7 +68,7 @@ describe('PaymentStateService', () => {
       entitlement: { plan: 'pro' },
       subscription: {
         provider: 'apple',
-        currentProductId: 'com.geniport.lifelight.monthly',
+        currentProductId: 'com.geniport.astara.monthly',
         billingPeriod: 'monthly',
         status: 'expired',
         currentPeriodStart: '2026-09-01T00:00:00.000Z',
@@ -86,6 +89,7 @@ describe('PaymentStateService', () => {
       if (!module) return;
 
       const em = {
+        findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
         find: jest.fn().mockResolvedValue([
           canonicalSubscription({
             status,
@@ -108,6 +112,7 @@ describe('PaymentStateService', () => {
     if (!module) return;
 
     const em = {
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
       find: jest.fn().mockResolvedValue([
         canonicalSubscription({ status: 'revoked', isEntitling: false }),
         canonicalSubscription({
@@ -130,6 +135,7 @@ describe('PaymentStateService', () => {
     if (!module) return;
 
     const em = {
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
       find: jest.fn().mockResolvedValue([
         canonicalSubscription({
           providerSubscriptionId: 'internal-provider-id',
@@ -156,7 +162,10 @@ describe('PaymentStateService', () => {
     expect(module).not.toBeNull();
     if (!module) return;
 
-    const em = { find: jest.fn().mockResolvedValue([]) };
+    const em = {
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
+    };
     const quota = {
       remaining: jest.fn().mockResolvedValue({ remaining: 0, limit: 1 }),
     };
@@ -167,7 +176,66 @@ describe('PaymentStateService', () => {
     expect(quota.remaining).toHaveBeenCalledWith(
       { userId: 'user-1' },
       'conversation-daily',
+      expect.any(Date),
+      'UTC',
     );
     expect(result.conversationQuota).toEqual({ remaining: 0, limit: 1 });
   });
+
+  it.each([
+    ['Asia/Ho_Chi_Minh', '2026-10-21T01:00:00+07:00'],
+    ['America/Los_Angeles', '2026-10-20T23:00:00-07:00'],
+  ])(
+    'reports a reserved chat from the same %s daily bucket across UTC midnight',
+    async (timezone, instant) => {
+      const module = await loadPaymentStateService();
+      expect(module).not.toBeNull();
+      if (!module) return;
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(instant));
+      try {
+        const counters = new Map<string, number>();
+        const store = {
+          incr: jest.fn(async (key) => {
+            const count = (counters.get(key) ?? 0) + 1;
+            counters.set(key, count);
+            return count;
+          }),
+          get: jest.fn(async (key) => counters.get(key) ?? 0),
+          expire: jest.fn().mockResolvedValue(undefined),
+        };
+        const quota = new QuotaService(store, {
+          getTier: jest.fn().mockResolvedValue('free'),
+        });
+        const before = await quota.remaining(
+          { userId: 'user-1' },
+          'conversation-daily',
+          new Date(),
+          timezone,
+        );
+        await quota.checkAndReserve(
+          { userId: 'user-1' },
+          'conversation-daily',
+          new Date(),
+          timezone,
+        );
+        const em = {
+          find: jest.fn().mockResolvedValue([]),
+          findOne: jest.fn().mockResolvedValue({ timezone }),
+        };
+        const service = new module.PaymentStateService(em, quota);
+
+        const result = await service.getSnapshot('user-1');
+
+        expect(result.conversationQuota.remaining).toBe(before.remaining - 1);
+        expect(em.findOne).toHaveBeenCalledWith(
+          User,
+          { id: 'user-1' },
+          { fields: ['timezone'] },
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
 });

@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
 
 part 'address_search_event.dart';
 part 'address_search_state.dart';
@@ -88,11 +89,12 @@ class AddressSearchBloc extends Bloc<AddressSearchEvent, AddressSearchState> {
   }
 
   AddressSearchFailure _mapFailure(Object error) {
-    final exception = error is ApiException ? error : ApiException.error(error);
-    return switch (exception.kind) {
-      ApiExceptionKind.network => AddressSearchFailure.network,
-      ApiExceptionKind.timeout => AddressSearchFailure.timeout,
-      ApiExceptionKind.rateLimited => AddressSearchFailure.rateLimited,
+    if (error is! AppFailure) return AddressSearchFailure.unknown;
+    return switch (error.reason) {
+      AppFailureReason.network => AddressSearchFailure.network,
+      AppFailureReason.timeout => AddressSearchFailure.timeout,
+      AppFailureReason.quotaExceeded ||
+      AppFailureReason.rateLimited => AddressSearchFailure.rateLimited,
       _ => AddressSearchFailure.unknown,
     };
   }

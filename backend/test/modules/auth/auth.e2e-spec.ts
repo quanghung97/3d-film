@@ -6,6 +6,13 @@ import { MikroORM } from '@mikro-orm/postgresql';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
+import { FirebaseService } from '@common/firebase/firebase.service';
+import { JobDispatcher } from '@common/sqs/services';
+import { SQS_CLIENT } from '@common/sqs/constants';
+import { JYOTISH_CLIENT } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
+
 import { AppModule } from '../../../src/app.module';
 import { configureApp } from '../../../src/app.setup';
 import { SocialVerifierService } from '../../../src/modules/auth/services/social-verifier.service';
@@ -23,12 +30,40 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
   const verifierMock = { verify: jest.fn() };
 
   beforeAll(async () => {
+    // This suite updates schemas and deletes fixture rows; require an isolated DB.
+    if (
+      !process.env.DATABASE_NAME?.startsWith('astara_notifications_planning_')
+    ) {
+      throw new Error(
+        'Auth e2e requires a disposable astara_notifications_planning_ database.',
+      );
+    }
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
       // No real provider network calls — return a fixed identity.
       .overrideProvider(SocialVerifierService)
       .useValue(verifierMock)
+      .overrideProvider(ProviderCredentialService)
+      .useValue({ exchange: jest.fn().mockResolvedValue(null) })
+      .overrideProvider(FirebaseService)
+      .useValue({
+        messaging: jest.fn(() => {
+          throw new Error('FCM is disabled in auth e2e');
+        }),
+      })
+      .overrideProvider(JobDispatcher)
+      .useValue({ dispatch: jest.fn().mockResolvedValue(undefined) })
+      .overrideProvider(SQS_CLIENT)
+      .useValue({
+        send: jest.fn(() => {
+          throw new Error('SQS is disabled in auth e2e');
+        }),
+      })
+      .overrideProvider(JYOTISH_CLIENT)
+      .useValue({})
+      .overrideProvider(VedicRestClient)
+      .useValue({})
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -40,6 +75,13 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
     // entity metadata, no legacy column shim required.
     orm = app.get(MikroORM);
     await orm.schema.update();
+    // Raw throttler table is migration-owned, outside the ORM schema metadata.
+    // Match Migration20260825060558 for this fresh disposable database only.
+    await orm.em
+      .getConnection()
+      .execute(
+        'create table if not exists "throttle_hits" ("key" varchar(255) not null primary key, "expires_at" timestamptz not null, "count" int not null default 1)',
+      );
   });
 
   beforeEach(async () => {
@@ -52,6 +94,10 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
   });
 
   afterAll(async () => {
+    if (!orm) {
+      await app?.close();
+      return;
+    }
     // Clean up rows created by these cases so reruns stay deterministic.
     // Social identity lives in user_oauth_identities, so resolve the fixed
     // subs to their USER ids via the identity table, then delete identities,
@@ -127,6 +173,9 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
     expect(first.body.data.user.is_new_user).toBe(true);
     expect(first.body.data.user.language).toBe('en');
     const userId = first.body.data.user.user_id as string;
+    const beforeLanguageChange = await orm.em
+      .fork()
+      .findOneOrFail(User, { id: userId });
 
     const [, payloadB64] = String(first.body.data.access_token).split('.');
     const payload = JSON.parse(
@@ -139,11 +188,18 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
     });
     const second = await request(app.getHttpServer())
       .post('/api/v1/auth/social')
-      .send({ provider: 'facebook', id_token: 'fake-token', language: 'en' })
+      .send({ provider: 'facebook', id_token: 'fake-token', language: 'fr' })
       .expect(200);
 
     expect(second.body.data.user.user_id).toBe(userId);
     expect(second.body.data.user.is_new_user).toBe(false);
+
+    expect(second.body.data.user.language).toBe('fr');
+    const persisted = await orm.em.fork().findOneOrFail(User, { id: userId });
+    expect(persisted.language).toBe('fr');
+    expect(persisted.notificationPlanVersion).toBe(
+      beforeLanguageChange.notificationPlanVersion + 1,
+    );
 
     verifierMock.verify.mockResolvedValueOnce({
       providerUserId: 'fixed-fb-no-email-2',

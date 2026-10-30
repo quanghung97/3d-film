@@ -1,9 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 part 'onboarding_checkpoint_request.g.dart';
 
@@ -13,7 +13,6 @@ final class OnboardingCheckpointRequest {
     required this.checkpoint,
     this.name,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.timezone,
@@ -36,9 +35,6 @@ final class OnboardingCheckpointRequest {
 
   /// Required for `profile`; omitted by other checkpoints.
   final Gender? gender;
-
-  /// Required for `profile`; omitted by other checkpoints.
-  final SexualOrientation? sexualOrientation;
 
   /// `birth_date` is an ISO calendar value for the `birthDate` checkpoint.
   final String? birthDate;
@@ -83,7 +79,6 @@ final class OnboardingCheckpointRequest {
     checkpoint: submission.checkpoint,
     name: submission.name,
     gender: submission.gender,
-    sexualOrientation: submission.sexualOrientation,
     birthDate: submission.birthDate?.toYYYYMMDD(),
     birthCity: submission.birthCity,
     timezone: submission.timezone,
@@ -98,13 +93,13 @@ final class OnboardingCheckpointRequest {
     financeDisclaimerShown: submission.financeDisclaimerShown,
   );
 
-  /// Serializes only the fields the declared checkpoint is allowed to mutate.
+  /// Serializes the final consent acknowledgement with every known onboarding
+  /// value, so the backend can persist a resumed user's missing checkpoints.
   Map<String, dynamic> toJson() {
     final wire = _OnboardingCheckpointRequestWire(
       checkpoint: checkpoint,
       name: name,
       gender: gender,
-      sexualOrientation: sexualOrientation,
       birthDate: birthDate,
       birthCity: birthCity,
       timezone: timezone,
@@ -124,7 +119,6 @@ final class OnboardingCheckpointRequest {
         'checkpoint': wire['checkpoint'],
         'name': wire['name'],
         'gender': wire['gender'],
-        'sexual_orientation': wire['sexual_orientation'],
       },
       OnboardingCheckpoint.birthDate => {
         'checkpoint': wire['checkpoint'],
@@ -156,6 +150,24 @@ final class OnboardingCheckpointRequest {
       },
       OnboardingCheckpoint.consent => {
         'checkpoint': wire['checkpoint'],
+        if (wire['name'] != null) 'name': wire['name'],
+        if (wire['gender'] != null) 'gender': wire['gender'],
+        if (wire['birth_date'] != null) 'birth_date': wire['birth_date'],
+        if (wire['birth_city'] != null) 'birth_city': wire['birth_city'],
+        if (wire['timezone'] != null) 'timezone': wire['timezone'],
+        if (wire['birth_latitude'] != null)
+          'birth_latitude': wire['birth_latitude'],
+        if (wire['birth_longitude'] != null)
+          'birth_longitude': wire['birth_longitude'],
+        if (wire['birth_time_knowledge'] != null)
+          'birth_time_knowledge': wire['birth_time_knowledge'],
+        if (wire['birth_time'] != null) 'birth_time': wire['birth_time'],
+        if (wire['selected_interest'] != null)
+          'selected_interest': wire['selected_interest'],
+        if (wire['reading_voice'] != null)
+          'reading_voice': wire['reading_voice'],
+        if (wire['reading_length'] != null)
+          'reading_length': wire['reading_length'],
         'tos_accepted': wire['tos_accepted'],
         'finance_disclaimer_shown': wire['finance_disclaimer_shown'],
       },
@@ -169,7 +181,6 @@ class _OnboardingCheckpointRequestWire {
     required this.checkpoint,
     this.name,
     this.gender,
-    this.sexualOrientation,
     this.birthDate,
     this.birthCity,
     this.timezone,
@@ -184,32 +195,59 @@ class _OnboardingCheckpointRequestWire {
     this.financeDisclaimerShown,
   });
 
+  /// Required `checkpoint` command using the backend's camel-case value.
   final OnboardingCheckpoint checkpoint;
+
+  /// `name` is required for `profile` and omitted by other checkpoints.
   final String? name;
+
+  /// `gender` is required for `profile` and omitted by other checkpoints.
   final Gender? gender;
-  @JsonKey(name: 'sexual_orientation')
-  final SexualOrientation? sexualOrientation;
+
+  /// ISO calendar date under `birth_date` for the `birthDate` checkpoint.
   @JsonKey(name: 'birth_date')
   final String? birthDate;
+
+  /// Non-empty city under `birth_city` for the `birthPlace` checkpoint.
   @JsonKey(name: 'birth_city')
   final String? birthCity;
+
+  /// IANA time-zone identifier for `birthPlace`; otherwise omitted.
   final String? timezone;
+
+  /// Decimal-degree latitude under `birth_latitude`, paired with longitude.
   @JsonKey(name: 'birth_latitude')
   final double? birthLatitude;
+
+  /// Decimal-degree longitude under `birth_longitude`, paired with latitude.
   @JsonKey(name: 'birth_longitude')
   final double? birthLongitude;
+
+  /// `known` or `unknown` under `birth_time_knowledge` for its checkpoint.
   @JsonKey(name: 'birth_time_knowledge')
   final BirthTimeKnowledge? birthTimeKnowledge;
+
+  /// Canonical `HH:mm:ss` wall-clock value under `birth_time`.
   @JsonKey(name: 'birth_time')
   final String? birthTime;
+
+  /// One allowed MVP interest under `selected_interest` for `preferences`.
   @JsonKey(name: 'selected_interest')
   final InterpretationDomain? selectedInterest;
+
+  /// Closed preference value under `reading_voice` for `preferences`.
   @JsonKey(name: 'reading_voice')
   final ReadingVoiceEnum? readingVoice;
+
+  /// Closed length preference under `reading_length` for `readingLength`.
   @JsonKey(name: 'reading_length')
   final ReadingDepthEnum? readingLength;
+
+  /// Must be true under `tos_accepted` on the final `consent` checkpoint.
   @JsonKey(name: 'tos_accepted')
   final bool? tosAccepted;
+
+  /// Must be true under `finance_disclaimer_shown` on final `consent`.
   @JsonKey(name: 'finance_disclaimer_shown')
   final bool? financeDisclaimerShown;
 

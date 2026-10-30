@@ -9,14 +9,17 @@ part of 'store_claim_request.dart';
 StoreClaimRequest _$StoreClaimRequestFromJson(Map<String, dynamic> json) =>
     StoreClaimRequest(
       provider: $enumDecode(_$StorePaymentProviderEnumMap, json['provider']),
-      productRef: $enumDecode(_$StoreProductIdEnumMap, json['productRef']),
       receiptData: json['receiptData'] as String,
+      productRef: $enumDecodeNullable(
+        _$StoreProductIdEnumMap,
+        json['productRef'],
+      ),
     );
 
 Map<String, dynamic> _$StoreClaimRequestToJson(StoreClaimRequest instance) =>
     <String, dynamic>{
       'provider': _$StorePaymentProviderEnumMap[instance.provider]!,
-      'productRef': _$StoreProductIdEnumMap[instance.productRef]!,
+      'productRef': ?_$StoreProductIdEnumMap[instance.productRef],
       'receiptData': instance.receiptData,
     };
 
@@ -26,6 +29,6 @@ const _$StorePaymentProviderEnumMap = {
 };
 
 const _$StoreProductIdEnumMap = {
-  StoreProductId.monthly: 'com.geniport.lifelight.monthly',
-  StoreProductId.annual: 'com.geniport.lifelight.annual',
+  StoreProductId.monthly: 'com.geniport.astara.monthly',
+  StoreProductId.annual: 'com.geniport.astara.annual',
 };

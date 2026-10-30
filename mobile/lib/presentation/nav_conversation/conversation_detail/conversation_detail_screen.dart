@@ -1,25 +1,48 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/entitlement_gate.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'dart:async';
 
-/// Route-level composition for a populated realtime Conversation.
+import 'package:flutter/material.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/entitlement_gate.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_suggested_questions.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+
+/// Route-level composition for a Conversation detail or draft.
 class ConversationDetailScreen extends StatefulWidget {
   /// Creates the detail screen.
-  const ConversationDetailScreen({super.key});
+  const ConversationDetailScreen({
+    this.initialMessage,
+    this.autoSubmitInitialMessage = false,
+    this.isDraft = false,
+    super.key,
+  });
+
+  /// Prefilled text for the composer. Null opens it empty; when
+  /// [autoSubmitInitialMessage] is true, this text is sent once the draft is
+  /// ready.
+  final String? initialMessage;
+
+  /// Whether to submit [initialMessage] once the draft, entitlement and
+  /// foreground-location permission are ready.
+  final bool autoSubmitInitialMessage;
+
+  /// Whether this route is a new draft with no server-side Conversation yet.
+  final bool isDraft;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -28,13 +51,111 @@ class ConversationDetailScreen extends StatefulWidget {
 
 class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     with WidgetsBindingObserver {
-  final _messageController = TextEditingController();
-  ApiException? _lastToastedError;
+  late final _messageController = TextEditingController(
+    text: widget.initialMessage,
+  );
+  AppFailure? _lastToastedError;
+  // Router refreshes can rebuild this route without its original extras.
+  late final _autoSubmitInitialMessage = widget.autoSubmitInitialMessage;
+  var _autoSubmitScheduled = false;
+  var _autoSubmitCompleted = false;
 
   /// Assistant message whose completion already refreshed the list. SSE can
   /// redeliver a terminal frame, and that must not spend another request.
   String? _listRefreshedForAssistantId;
   final _scrollController = ScrollController();
+  ConversationDetailVisibility? _visibility;
+  ModalRoute<dynamic>? _detailRoute;
+  ModalRoute<dynamic>? _rootRoute;
+  bool _active = true;
+  final _rendered = <String, Set<String>>{};
+  final _acknowledged = <String>{};
+
+  bool get _isVisible =>
+      mounted &&
+      _active &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      (_detailRoute?.isCurrent ?? true) &&
+      (_rootRoute?.isCurrent ?? true) &&
+      !context.read<AuthBloc>().isEndingSession &&
+      context.read<AuthBloc>().state.user != null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _detailRoute = ModalRoute.of(context);
+    ModalRoute.isCurrentOf(context);
+    _rootRoute = ConversationRootRouteScope.maybeOf(context)?.route;
+    final visibility = ConversationDetailVisibilityScope.maybeOf(context);
+    if (_visibility != visibility) _visibility?.unregister(this);
+    _visibility = visibility;
+    _visibility?.register(this, () => _isVisible);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isVisible) unawaited(_acknowledgeRendered());
+    });
+  }
+
+  @override
+  void deactivate() {
+    _active = false;
+    _visibility?.unregister(this);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+    _visibility?.register(this, () => _isVisible);
+  }
+
+  void _onRendered(String conversationId, String assistantId) {
+    _rendered.putIfAbsent(conversationId, () => <String>{}).add(assistantId);
+    if (_isVisible) unawaited(_acknowledgeRendered());
+  }
+
+  Future<void> _acknowledgeRendered() async {
+    if (!_isVisible) return;
+    final bloc = context.read<ConversationDetailBloc>();
+    final auth = context.read<AuthBloc>();
+    final owner = auth.state.user?.id;
+    if (owner == null) return;
+    final conversationId = bloc.state.conversationId;
+    if (conversationId == null) return;
+    for (final assistantId in List.of(
+      _rendered[conversationId] ?? <String>{},
+    )) {
+      final key = '$conversationId:$assistantId';
+      if (_acknowledged.contains(key) || !_isVisible) continue;
+      final success = await bloc.acknowledgeRendered(
+        conversationId,
+        assistantId,
+      );
+      if (!mounted || !_active || auth.state.user?.id != owner || !success) {
+        continue;
+      }
+      _acknowledged.add(key);
+      final detail = bloc.state.conversation;
+      if (detail == null ||
+          detail.id != conversationId ||
+          detail.messages.messages.lastOrNull?.id != assistantId) {
+        continue;
+      }
+      context.read<ConversationListBloc>().add(
+        ConversationListEvent.summaryUpdated(
+          ConversationSummary(
+            id: detail.id,
+            title: detail.title,
+            latestMessagePreview: detail.messages.messages.last.content,
+            latestGenerationStatus: ConversationGenerationStatus.completed,
+            hasUnreadReply: false,
+            lastMessageAt: detail.lastMessageAt,
+            createdAt: detail.createdAt,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -52,6 +173,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
 
   @override
   void dispose() {
+    _active = false;
+    _visibility?.unregister(this);
     WidgetsBinding.instance.removeObserver(this);
     _messageController.dispose();
     _scrollController.dispose();
@@ -64,64 +187,52 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     context.read<ConversationDetailBloc>().add(
       ConversationDetailEvent.appLifecycleChanged(state),
     );
-  }
-
-  /// Points the user at system settings once the OS has stopped prompting.
-  Future<void> _showLocationSettingsDialog(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) async {
-    final bloc = context.read<ConversationDetailBloc>();
-    final colors = context.appColors;
-    final typography = AppTypography.of(context);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: ConversationDetailKey.locationSettingsDialog,
-        backgroundColor: colors.surface.card,
-        title: Text(
-          l10n.locationPermissionSettingsTitle,
-          style: typography.body.text1.copyWith(color: colors.text.base.white),
-        ),
-        content: Text(
-          l10n.locationPermissionSettingsDescription,
-          style: typography.body.text4.copyWith(color: colors.text.secondary),
-        ),
-        actions: [
-          AppButton(
-            label: l10n.locationPermissionSettingsDismiss,
-            variant: AppButtonVariant.link,
-            buttonKey: ConversationDetailKey.locationSettingsDismiss,
-            onPressed: () => Navigator.of(dialogContext).pop(),
-          ),
-          AppButton(
-            label: l10n.locationPermissionSettingsOpenAction,
-            buttonKey: ConversationDetailKey.locationSettingsConfirm,
-            onPressed: () {
-              bloc.add(const ConversationDetailEvent.locationSettingsOpened());
-              Navigator.of(dialogContext).pop();
-            },
-          ),
-        ],
-      ),
-    );
-    // Clearing on close lets a later denial surface the dialog again. The
-    // route can be popped while the dialog is up, so the bloc may be gone.
-    if (bloc.isClosed) return;
-    bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
+    if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_isVisible) unawaited(_acknowledgeRendered());
+      });
+    }
   }
 
   /// Newest assistant message that just settled, used to de-duplicate the
   /// list refresh across redelivered frames and rebuilds.
   String? _terminalAssistantId(ConversationDetailState state) {
+    if (state.isRefreshing || state.acceptedSeed != null) return null;
     final messages = state.conversation?.messages.messages;
-    if (messages == null) return null;
-    for (final message in messages.reversed) {
-      if (message.role == ConversationMessageRole.assistant) {
-        return message.id;
-      }
+    if (messages == null || messages.isEmpty) return null;
+    final latest = messages.last;
+    if (latest.status.isActive) return null;
+    if (latest.role == ConversationMessageRole.user) {
+      return 'unanswered:${latest.id}';
     }
-    return null;
+    return '${latest.id}:${latest.latestEventSequence}:${latest.status.name}';
+  }
+
+  void _applyAcceptedSummary(
+    BuildContext context,
+    ConversationDetailState state,
+  ) {
+    final seed = state.acceptedSeed;
+    if (seed == null) return;
+    final list = context.read<ConversationListBloc>();
+    final existing = list.state.conversations
+        .where((summary) => summary.id == seed.conversationId)
+        .firstOrNull;
+    final detail = state.conversation;
+    final now = DateTime.now().toUtc();
+    list.add(
+      ConversationListEvent.summaryUpdated(
+        ConversationSummary(
+          id: seed.conversationId,
+          title: existing?.title ?? detail?.title ?? seed.userMessage,
+          latestMessagePreview: seed.userMessage,
+          latestGenerationStatus: seed.generationStatus,
+          hasUnreadReply: false,
+          lastMessageAt: now,
+          createdAt: existing?.createdAt ?? detail?.createdAt ?? now,
+        ),
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -136,11 +247,73 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     });
   }
 
+  void _submitInitialMessageWhenReady(BuildContext context) {
+    final bloc = context.read<ConversationDetailBloc>();
+    final state = bloc.state;
+    final auth = context.read<AuthBloc>().state;
+    if (!_autoSubmitInitialMessage ||
+        _autoSubmitScheduled ||
+        _autoSubmitCompleted ||
+        !state.isDraft ||
+        !state.canSubmit ||
+        !state.hasLocationPermission ||
+        state.isRefreshing ||
+        auth.paymentState == null ||
+        auth.isRefreshingEntitlement ||
+        _messageController.text.trim().isEmpty) {
+      return;
+    }
+
+    _autoSubmitScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _autoSubmitScheduled = false;
+      if (!mounted || _autoSubmitCompleted) return;
+
+      final current = bloc.state;
+      final currentAuth = context.read<AuthBloc>().state;
+      if (!current.isDraft ||
+          !current.canSubmit ||
+          !current.hasLocationPermission ||
+          current.isRefreshing ||
+          currentAuth.paymentState == null ||
+          currentAuth.isRefreshingEntitlement) {
+        return;
+      }
+
+      final message = _messageController.text;
+      if (message.trim().isEmpty) return;
+      _autoSubmitCompleted = true;
+      _messageController.clear();
+      bloc.add(ConversationDetailEvent.messageSubmitted(message));
+      _scrollToBottom();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return MultiBlocListener(
       listeners: [
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              current.acceptedSeed != null &&
+              previous.acceptedSeed != current.acceptedSeed,
+          listener: _applyAcceptedSummary,
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              previous.isDraft != current.isDraft ||
+              previous.hasLocationPermission != current.hasLocationPermission,
+          listener: (context, _) => _submitInitialMessageWhenReady(context),
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              current.paymentState != null &&
+              !current.isRefreshingEntitlement &&
+              (previous.paymentState == null ||
+                  previous.isRefreshingEntitlement),
+          listener: (context, _) => _submitInitialMessageWhenReady(context),
+        ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
           listenWhen: (previous, current) =>
               previous.nonBlockingError != current.nonBlockingError,
@@ -149,25 +322,20 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             if (error == null || error == _lastToastedError) return;
             _lastToastedError = error;
             AppToast.show(
-              message: error.displayError(l10n),
+              message: error.displayMessage(l10n),
               type: AppToastType.error,
               messageKey: ConversationDetailKey.sendFailureToast,
             );
           },
         ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
-          // Creating the Conversation consumed one entitlement.
+          // Every accepted question reserves quota, including follow-ups/retries.
           listenWhen: (previous, current) =>
-              previous.isDraft && !current.isDraft,
+              current.acceptedSeed != null &&
+              previous.acceptedSeed != current.acceptedSeed,
           listener: (context, state) => context.read<AuthBloc>().add(
             const AuthEvent.entitlementRefreshRequested(),
           ),
-        ),
-        BlocListener<ConversationDetailBloc, ConversationDetailState>(
-          listenWhen: (previous, current) =>
-              !previous.showLocationSettingsPrompt &&
-              current.showLocationSettingsPrompt,
-          listener: (context, _) => _showLocationSettingsDialog(context, l10n),
         ),
         BlocListener<ConversationDetailBloc, ConversationDetailState>(
           // A finished generation changes the list's preview and status, so
@@ -175,14 +343,47 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           // Failure counts too: otherwise the list keeps showing "generating"
           // for a reply that will never arrive.
           listenWhen: (previous, current) =>
-              previous.hasActiveGeneration && !current.hasActiveGeneration,
+              previous.hasActiveGeneration &&
+              !current.hasActiveGeneration &&
+              _terminalAssistantId(current) != null &&
+              (current.conversation?.messages.messages.lastOrNull?.role ==
+                      ConversationMessageRole.user ||
+                  current.conversation?.messages.messages.lastOrNull?.id ==
+                      (previous.activeAssistantMessageId ??
+                          previous.acceptedSeed?.assistantMessageId)),
           listener: (context, state) {
             final assistantId = _terminalAssistantId(state);
+            final detail = state.conversation;
+            if (detail != null && assistantId != null) {
+              final latest = detail.messages.messages.last;
+              final failed =
+                  latest.role == ConversationMessageRole.user ||
+                  latest.status == ConversationMessageStatus.failed;
+              context.read<ConversationListBloc>().add(
+                ConversationListEvent.summaryUpdated(
+                  ConversationSummary(
+                    id: detail.id,
+                    title: detail.title,
+                    latestMessagePreview: latest.content,
+                    latestGenerationStatus: failed
+                        ? ConversationGenerationStatus.failed
+                        : ConversationGenerationStatus.completed,
+                    hasUnreadReply: !failed,
+                    lastMessageAt: detail.lastMessageAt,
+                    createdAt: detail.createdAt,
+                  ),
+                ),
+              );
+            }
             if (assistantId == null ||
                 assistantId == _listRefreshedForAssistantId) {
               return;
             }
             _listRefreshedForAssistantId = assistantId;
+            // A failed generation refunds its reservation on the server.
+            context.read<AuthBloc>().add(
+              const AuthEvent.entitlementRefreshRequested(),
+            );
             context.read<ConversationListBloc>().add(
               const ConversationListEvent.refreshed(),
             );
@@ -190,65 +391,151 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
         ),
       ],
       child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(
-        buildWhen: (previous, current) => previous != current,
-        builder: (context, state) => Scaffold(
-          key: ConversationDetailKey.screen,
-          resizeToAvoidBottomInset: false,
-          body: Stack(
-            children: [
-              ConversationTranscript(
-                scrollController: _scrollController,
-                onOlderMessagesRequested: () =>
-                    context.read<ConversationDetailBloc>().add(
-                      const ConversationDetailEvent.olderMessagesRequested(),
+        buildWhen: (previous, current) =>
+            previous.isDraft != current.isDraft ||
+            previous.canSubmit != current.canSubmit ||
+            previous.hasActiveGeneration != current.hasActiveGeneration ||
+            previous.isSubmitting != current.isSubmitting ||
+            previous.isRefreshing != current.isRefreshing ||
+            previous.conversation != current.conversation ||
+            previous.acceptedSeed != current.acceptedSeed ||
+            previous.draftQuote != current.draftQuote ||
+            previous.locationPermission != current.locationPermission ||
+            previous.isRequestingLocation != current.isRequestingLocation,
+        builder: (context, state) {
+          final transcript = ConversationTranscript(
+            permissionGate: state.hasLocationPermission
+                ? null
+                : ConversationLocationPermission(
+                    permission: state.locationPermission,
+                    isRequesting: state.isRequestingLocation,
+                    onPressed: () => context.read<ConversationDetailBloc>().add(
+                      state.locationPermission?.requiresSettingsRedirect == true
+                          ? const ConversationDetailEvent.locationSettingsOpened()
+                          : const ConversationDetailEvent.locationPermissionRequested(
+                              retry: true,
+                            ),
                     ),
-                onRetry: () {
-                  final conversationId = state.conversationId;
-                  if (conversationId != null) {
-                    context.read<ConversationDetailBloc>().add(
-                      ConversationDetailEvent.started(conversationId),
-                    );
-                  }
-                },
-                onRetryGeneration: (userMessageId) =>
-                    context.read<ConversationDetailBloc>().add(
-                      ConversationDetailEvent.generationRetryRequested(
-                        userMessageId,
-                      ),
-                    ),
+                  ),
+            emptyState: BlocBuilder<AuthBloc, AuthState>(
+              buildWhen: (previous, current) =>
+                  previous.paymentState != current.paymentState ||
+                  previous.isRefreshingEntitlement !=
+                      current.isRefreshingEntitlement,
+              builder: (context, auth) => ConversationSuggestedQuestions(
+                onQuestionSelected:
+                    (widget.isDraft ||
+                            (auth.paymentState != null &&
+                                !auth.isRefreshingEntitlement)) &&
+                        state.canSubmit &&
+                        state.hasLocationPermission &&
+                        !state.isRefreshing
+                    ? (question) {
+                        final bloc = context.read<ConversationDetailBloc>();
+                        if (!bloc.state.isDraft ||
+                            !bloc.state.canSubmit ||
+                            !bloc.state.hasLocationPermission ||
+                            bloc.state.isRefreshing) {
+                          return;
+                        }
+                        _messageController.clear();
+                        bloc.add(
+                          ConversationDetailEvent.messageSubmitted(question),
+                        );
+                        _scrollToBottom();
+                      }
+                    : null,
               ),
-              Positioned(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 0,
-                right: 0,
-                child: EntitlementGate(
-                  // The composer also needs a thread to send into, so both the quota
-                  // and the conversation must have landed. A draft creates its own
-                  // thread on send, so it waits for the quota alone.
-                  alsoWaitFor:
-                      state.isDraft ||
-                      state.conversation != null ||
-                      state.acceptedSeed != null,
-                  builder: (context, isReady) => ConversationComposeInputBar(
-                    controller: _messageController,
-                    placeholder: l10n.conversationComposePlaceholder,
-                    isSending: state.isSubmitting || state.hasActiveGeneration,
-                    isLoading: !isReady,
-                    onSend: () {
-                      context.read<ConversationDetailBloc>().add(
-                        ConversationDetailEvent.messageSubmitted(
-                          _messageController.text,
-                        ),
-                      );
-                      // Jump to latest message after sending.
-                      _scrollToBottom();
-                    },
+            ),
+            scrollController: _scrollController,
+            onAssistantRendered: _onRendered,
+            onOlderMessagesRequested: () => context
+                .read<ConversationDetailBloc>()
+                .add(const ConversationDetailEvent.olderMessagesRequested()),
+            onRetry: () {
+              final conversationId = state.conversationId;
+              if (conversationId != null) {
+                context.read<ConversationDetailBloc>().add(
+                  ConversationDetailEvent.started(conversationId),
+                );
+              }
+            },
+            onRetryGeneration: (userMessageId) =>
+                context.read<ConversationDetailBloc>().add(
+                  ConversationDetailEvent.generationRetryRequested(
+                    userMessageId,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
+            onRetryPendingUserMessage: () => context
+                .read<ConversationDetailBloc>()
+                .add(const ConversationDetailEvent.retryRequested()),
+          );
+          final composer = EntitlementGate(
+            refreshOnEntry: !widget.isDraft,
+            // The composer waits for the conversation on existing chats.
+            // Drafts rely on the create endpoint to enforce quota.
+            alsoWaitFor:
+                widget.isDraft ||
+                state.isDraft ||
+                state.conversation != null ||
+                state.acceptedSeed != null,
+            builder: (context, isReady) => ConversationComposeInputBar(
+              controller: _messageController,
+              placeholder: l10n.conversationComposePlaceholder,
+              isSending: state.isSubmitting || state.hasActiveGeneration,
+              enabled: !state.isRefreshing && state.hasLocationPermission,
+              isLoading: !isReady,
+              quote: state.draftQuote,
+              onQuoteDismissed: () => context
+                  .read<ConversationDetailBloc>()
+                  .add(const ConversationDetailEvent.quoteDismissed()),
+              onSend: () {
+                context.read<ConversationDetailBloc>().add(
+                  ConversationDetailEvent.messageSubmitted(
+                    _messageController.text,
+                  ),
+                );
+                // Jump to latest message after sending.
+                _scrollToBottom();
+              },
+            ),
+          );
+          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+          return Scaffold(
+            key: ConversationDetailKey.screen,
+            resizeToAvoidBottomInset: false,
+            body: state.hasLocationPermission
+                ? Stack(
+                    children: [
+                      transcript,
+                      Positioned(
+                        bottom: keyboard,
+                        left: 0,
+                        right: 0,
+                        child: composer,
+                      ),
+                    ],
+                  )
+                : Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Assets.images.transitOrbit.backgroundMoon.image(
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: keyboard),
+                        child: Column(
+                          children: [
+                            Expanded(child: transcript),
+                            composer,
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

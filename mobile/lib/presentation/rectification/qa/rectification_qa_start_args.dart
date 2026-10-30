@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
 
 /// The screening selection handed to Screen E3 as `extra` when Continue
 /// navigates forward, before any session exists.

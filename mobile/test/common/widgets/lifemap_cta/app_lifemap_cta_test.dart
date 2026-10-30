@@ -1,10 +1,10 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_lifemap_cta_key.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/keys/app_lifemap_cta_key.dart';
+import 'package:astara/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('renders the title', (tester) async {

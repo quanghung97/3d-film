@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Animated, data-agnostic placeholder surface for loading layouts.
-import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
 
 class AppShimmerBox extends StatelessWidget {
   const AppShimmerBox({

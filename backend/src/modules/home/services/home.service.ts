@@ -5,19 +5,40 @@ import {
   Optional,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { LockMode } from '@mikro-orm/core';
 
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
+import { Language } from '@common/enums';
+import { AppException } from '@common/exceptions';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from './transit-news.service';
-import { TransitNewsEventsQueryDto, TransitNewsAspectsQueryDto } from '../dto';
-import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
+import { UpcomingTransitsService } from './upcoming-transits.service';
+import {
+  LifeMapChartResponseDto,
+  TransitNewsEventsQueryDto,
+  TransitNewsAspectsQueryDto,
+  UpcomingTransitsResponseDto,
+} from '../dto';
+import { InterpretationDomain } from '@/modules/life-map/enums';
 import { ConversationMode } from '@/modules/conversation/enums';
+import { localizeChartSignatures } from '@/modules/vedic/helpers/chart-signatures.helper';
+import { VEDIC_PERIOD_CACHE_TTL_MS } from '@/modules/vedic/constants';
+import {
+  localizeChartPeriodMeanings,
+  resolvePeriodLanguage,
+} from '@/modules/vedic/helpers/period-meanings.helper';
+import {
+  VedicRestClient,
+  VedicRestError,
+} from '@/modules/vedic/services/vedic-rest-client.service';
 
 export type HeroKind = 'summary' | 'transit-news';
 
@@ -36,7 +57,7 @@ export interface HomeTab {
 
 /**
  * F10 home hero (Wave-2). First visit returns the life-map `summary`
- * interpretation for `today` and flips `USER.life_map_home_visited = true`. Every
+ * all-time interpretation and flips `USER.life_map_home_visited = true`. Every
  * later visit returns transit-news instead (no re-flip). The flag is the only
  * persistent state the home module owns — written here, not in a table of its own.
  */
@@ -46,6 +67,9 @@ export class HomeService {
     private readonly em: EntityManager,
     private readonly lifeMap: LifeMapService,
     private readonly transitNews: TransitNewsService,
+    private readonly upcomingTransits: UpcomingTransitsService,
+    private readonly identity: CustomerChartResolverService,
+    private readonly vedic: VedicRestClient,
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
@@ -76,8 +100,6 @@ export class HomeService {
     if (!user.lifeMapHomeVisited) {
       const interpretation = await this.lifeMap.getOrGenerate(userId, {
         domain: InterpretationDomain.SUMMARY,
-        scope: TimeScope.DAY,
-        date: new Date(),
       });
       user.lifeMapHomeVisited = true;
       await this.em.flush();
@@ -101,6 +123,14 @@ export class HomeService {
   /** Aspect-only transit-news passthrough — forwards aspect-scoped filters. */
   getTransitNewsAspects(userId: string, query: TransitNewsAspectsQueryDto) {
     return this.transitNews.getAspects(userId, query);
+  }
+
+  /** The user's upcoming transits for the Home orbit (empty is OK). */
+  getUpcomingTransits(
+    userId: string,
+    language?: Language,
+  ): Promise<UpcomingTransitsResponseDto> {
+    return this.upcomingTransits.getUpcoming(userId, language);
   }
 
   /**
@@ -130,6 +160,148 @@ export class HomeService {
       key,
       locked: isFree ? !allowed.has(key) : false,
     }));
+  }
+
+  /** Reads the chart persisted by identity for the Life Map detail sheet. */
+  async getLifeMapChart(
+    userId: string,
+    requestedLanguage?: Language,
+    requestedMode?: 'vedic' | 'western',
+  ): Promise<LifeMapChartResponseDto> {
+    const [birthData, user] = await Promise.all([
+      this.em.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        {
+          fields: [
+            'customerId',
+            'chartId',
+            'chartResult',
+            'chartResultExpiresAt',
+            'chartResultLanguage',
+            'birthTime',
+            'timeVerified',
+          ],
+        },
+      ),
+      this.em.findOne(
+        User,
+        { id: userId },
+        { fields: ['language', 'accessMode'] },
+      ),
+    ]);
+    if (!user || !birthData) {
+      return { chartResult: null, signatures: [] };
+    }
+    const canReadSignatures =
+      user.accessMode === 'life_map' &&
+      birthData.timeVerified === true &&
+      Boolean(birthData.birthTime);
+    let language = requestedLanguage ?? resolvePeriodLanguage(user?.language);
+    let chartResult = birthData?.chartResult ?? null;
+    if (
+      requestedMode &&
+      chartResult?.mode &&
+      chartResult.mode !== requestedMode
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
+    if (birthData?.chartId && !this.isChartSnapshotFresh(birthData, language)) {
+      const { chartId, customerId } = birthData;
+      const chart = await this.vedic
+        .getChart(chartId)
+        .catch((error: unknown) => {
+          if (error instanceof VedicRestError)
+            throw new AppException('AI-001', 503);
+          throw error;
+        });
+      if (chart.id !== chartId) throw new AppException('AI-001', 503);
+      if (requestedMode && chart.result.mode !== requestedMode) {
+        throw new AppException('VAL-001', 400);
+      }
+      const projection = canReadSignatures
+        ? chart.result
+        : { ...chart.result, signatures: [] };
+      chartResult = await this.em.transactional(async (tx) => {
+        const current = await tx.findOne(
+          BirthData,
+          { ownerUserId: userId },
+          { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+        );
+        if (!current) throw new AppException('RES-001', 404);
+        if (current.chartId !== chartId || current.customerId !== customerId) {
+          throw new AppException('RES-002', 409);
+        }
+        const currentUser = await tx.findOne(
+          User,
+          { id: userId },
+          { fields: ['language'], refresh: true },
+        );
+        language =
+          requestedLanguage ?? resolvePeriodLanguage(currentUser?.language);
+        // A concurrent read or explicit sync may have already saved a newer snapshot.
+        if (this.isChartSnapshotFresh(current, language)) {
+          if (requestedMode && current.chartResult!.mode !== requestedMode) {
+            throw new AppException('VAL-001', 400);
+          }
+          return current.chartResult!;
+        }
+        current.chartResult = localizeChartPeriodMeanings(projection, language);
+        current.chartResultLanguage = language;
+        current.chartResultExpiresAt = new Date(
+          Date.now() + VEDIC_PERIOD_CACHE_TTL_MS,
+        );
+        await tx.flush();
+        return current.chartResult;
+      });
+    }
+    if (chartResult && !canReadSignatures) {
+      chartResult = { ...chartResult, signatures: [] };
+    }
+    return {
+      chartResult,
+      signatures: localizeChartSignatures(chartResult?.signatures, language),
+    };
+  }
+
+  private isChartSnapshotFresh(
+    birthData: Pick<
+      BirthData,
+      'chartResult' | 'chartResultExpiresAt' | 'chartResultLanguage'
+    >,
+    language: Language,
+  ): boolean {
+    return Boolean(
+      birthData.chartResult?.mode &&
+      birthData.chartResultExpiresAt &&
+      birthData.chartResultLanguage === language &&
+      birthData.chartResultExpiresAt.getTime() > Date.now(),
+    );
+  }
+
+  /** Explicitly refresh Core's chart before returning the localized saved cards. */
+  async syncLifeMapChart(
+    userId: string,
+    requestedLanguage?: Language,
+    requestedMode?: 'vedic' | 'western',
+  ): Promise<LifeMapChartResponseDto> {
+    const { chartResult } = await this.identity.syncChart(
+      userId,
+      requestedLanguage,
+      requestedMode,
+    );
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { fields: ['language'] },
+    );
+    return {
+      chartResult,
+      signatures: localizeChartSignatures(
+        chartResult.signatures,
+        requestedLanguage ?? user?.language,
+      ),
+    };
   }
 
   /** Resolve the tier through the entitlement reader; fails safe to 'free' when

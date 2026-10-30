@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/data/payment/apis/payment_api.dart';
-import 'package:lifelight/data/payment/models/requests/store_claim_request.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/data/core/api_response.dart';
+import 'package:astara/data/payment/apis/payment_api.dart';
+import 'package:astara/data/payment/models/requests/store_claim_request.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
   test('posts the exact Store claim body to the verify route', () async {
@@ -30,7 +30,7 @@ void main() {
     expect(adapter.request?.path, '/payments/verify');
     expect(adapter.requestBody, {
       'provider': 'google',
-      'productRef': 'com.geniport.lifelight.annual',
+      'productRef': 'com.geniport.astara.annual',
       'receiptData': 'opaque-store-proof',
     });
     expect(response.data?.snapshot.entitlement.plan, PaymentPlan.pro);

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_message_bubble_key.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/keys/app_message_bubble_key.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('renders the arbitrary child it is given', (tester) async {
@@ -26,7 +26,7 @@ void main() {
   });
 
   testWidgets(
-    'assistant bubble has a flat top-left corner and the white-alpha fill',
+    'assistant bubble has a flat top-left corner, the dark fill and a stroke',
     (tester) async {
       await tester.pumpWidget(
         _harness(
@@ -45,13 +45,17 @@ void main() {
       expect(radius.topRight, Radius.circular(AppRadius.lg));
       expect(radius.bottomRight, Radius.circular(AppRadius.lg));
       expect(radius.bottomLeft, Radius.circular(AppRadius.lg));
-      expect(decoration.color, Colors.white.withValues(alpha: 0.5));
+      // Figma `2174:25039` moved this bubble onto the dark app background:
+      // an opaque `#242428` fill behind a 30% `bt-primary` stroke, replacing
+      // the 50%-white wash it carried on the old light card.
+      expect(decoration.color, AppColors.rectificationBubbleFill);
+      expect(decoration.border, isNotNull);
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'user bubble has a flat top-right corner and the chip token fill',
+    'user bubble has a flat top-right corner and the opaque cream fill',
     (tester) async {
       await tester.pumpWidget(
         _harness(
@@ -73,7 +77,9 @@ void main() {
       expect(radius.topRight, Radius.circular(AppRadius.xs));
       expect(radius.bottomRight, Radius.circular(AppRadius.lg));
       expect(radius.bottomLeft, Radius.circular(AppRadius.lg));
-      expect(decoration.color, colors.chip.selectedBackground);
+      // Figma `2174:25276`: the opaque `bg-card2` cream, with no stroke.
+      expect(decoration.color, colors.surface.frame);
+      expect(decoration.border, isNull);
       expect(tester.takeException(), isNull);
     },
   );

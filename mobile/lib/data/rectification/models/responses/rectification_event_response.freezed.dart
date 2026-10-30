@@ -22,10 +22,8 @@ mixin _$RectificationEventResponse {
 @JsonKey(name: 'eventText') String get content;/// Turn timestamp under `createdAt`.
  DateTime get createdAt;/// Who authored this turn, under `author`. Backend field added by the
 /// A2 change; absent on rows written before it ships, so this defaults
-/// to [RectificationMessageAuthor.user] until A2 is deployed.
-///
-/// TODO(rectification-a2): flip to `required` once A2 ships and every
-/// row carries `author`.
+/// to [RectificationMessageAuthor.user]. Unknown values fail fast rather
+/// than silently changing who authored a persisted turn.
  RectificationMessageAuthor get author;
 /// Create a copy of RectificationEventResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -240,10 +238,8 @@ class _RectificationEventResponse implements RectificationEventResponse {
 @override final  DateTime createdAt;
 /// Who authored this turn, under `author`. Backend field added by the
 /// A2 change; absent on rows written before it ships, so this defaults
-/// to [RectificationMessageAuthor.user] until A2 is deployed.
-///
-/// TODO(rectification-a2): flip to `required` once A2 ships and every
-/// row carries `author`.
+/// to [RectificationMessageAuthor.user]. Unknown values fail fast rather
+/// than silently changing who authored a persisted turn.
 @override@JsonKey() final  RectificationMessageAuthor author;
 
 /// Create a copy of RectificationEventResponse

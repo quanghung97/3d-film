@@ -1,12 +1,14 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
-import 'package:lifelight/domain/transit/i_transit_repository.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/domain/transit/entities/transit_aspect.dart';
+import 'package:astara/domain/transit/i_transit_repository.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 
 import '../../../support/fake_transit_repository.dart';
 
@@ -162,10 +164,9 @@ void main() {
       await bloc.close();
     });
 
-    test('reports a failure without events, so Home hides the section rather '
-        'than showing a half-built list', () async {
+    test('reports a failure without events for Home to show retry', () async {
       final repository = FakeTransitRepository()
-        ..failure = ApiException.customError(errorMessage: 'boom');
+        ..failure = const AppFailure(AppFailureReason.network);
       final bloc = HomeTransitBloc(repository);
 
       await _dispatchAndWait(
@@ -175,6 +176,22 @@ void main() {
 
       expect(bloc.state.status, AppBlocStatus.failure);
       expect(bloc.state.events, isEmpty);
+      await bloc.close();
+    });
+
+    test('does not log a request cancelled during session teardown', () async {
+      appTalker.cleanHistory();
+      final repository = FakeTransitRepository()
+        ..failure = const AppFailure(AppFailureReason.cancelled);
+      final bloc = HomeTransitBloc(repository);
+
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
+
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(appTalker.history, isEmpty);
       await bloc.close();
     });
 
@@ -213,6 +230,46 @@ void main() {
         );
 
         expect(repository.loadCallCount, 2);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'keeps cached rows during refresh and replaces them after success',
+      () async {
+        final repository = FakeTransitRepository();
+        final bloc = HomeTransitBloc(repository);
+
+        await _dispatchAndWait(
+          bloc,
+          const HomeTransitEvent.started(AstrologyMode.western),
+        );
+        final cachedEventIds = bloc.state.events
+            .map((event) => event.id)
+            .toList();
+        final gate = Completer<void>();
+        repository
+          ..events = [
+            FakeTransitRepository.defaultEvents.first.copyWith(id: 'evt-new'),
+          ]
+          ..aspects = const []
+          ..pendingLoad = gate.future;
+
+        final refreshing = bloc.stream.firstWhere(
+          (state) => state.status == AppBlocStatus.refreshing,
+        );
+        bloc.add(const HomeTransitEvent.refreshed(AstrologyMode.western));
+        final refreshingState = await refreshing;
+
+        expect(refreshingState.events.map((event) => event.id), cachedEventIds);
+        expect(refreshingState.isLoading, isFalse);
+
+        final completed = bloc.stream.firstWhere(
+          (state) => state.status == AppBlocStatus.success,
+        );
+        gate.complete();
+        final completedState = await completed;
+        expect(completedState.events.map((event) => event.id), ['evt-new']);
         await bloc.close();
       },
     );

@@ -2,6 +2,28 @@ import 'package:flutter/material.dart';
 
 /// Application-wide values shared by more than one feature.
 abstract final class AppConstants {
+  /// Languages currently enabled in the app, in picker order.
+  static const supportedLanguageCodes = [
+    'en',
+    'es',
+    'fr',
+    'zh',
+    'ja',
+    'ko',
+    'vi',
+  ];
+
+  /// English uses US conventions; Chinese uses the simplified Mandarin catalog.
+  static const supportedLocales = [
+    Locale('en', 'US'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('zh'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('vi'),
+  ];
+
   /// Number of steps in the astrology onboarding flow.
   static const int onboardingTotalSteps = 8;
 
@@ -95,9 +117,19 @@ abstract final class AppConstants {
   /// Default IANA timezone used until platform timezone detection is wired.
   static const String onboardingDefaultTimezone = 'Asia/Ho_Chi_Minh';
 
-  static const String privacyPolicyLink = 'https://geniport.com/lifelight/privacy/';
+  static const String privacyPolicyLink =
+      'https://geniport.com/astara/privacy/';
   static const String termsOfServiceLink = 'https://geniport.com/terms/';
 
+  /// Version of the terms and calculation-disclaimer text the onboarding
+  /// consent page presents, reported as `consent_version`
+  /// (`10-event-tracking.md` Sheet 1 #5 / Sheet 3).
+  ///
+  /// The backend's consent submission carries only the two acknowledgement
+  /// flags, so no server-issued version exists to echo. Bump this whenever the
+  /// displayed consent copy changes materially, so analytics can tell which
+  /// wording a cohort accepted.
+  static const String consentVersion = '1.0.0';
 
   //* PIN SETUP
   /// Max number of the PIN setup
@@ -119,7 +151,7 @@ abstract final class AppConstants {
   /// server window so a single dropped renewal cannot expire the lease.
   static const Duration journalKeepaliveInterval = Duration(minutes: 5);
 
-  //* PROFILE 
+  //* PROFILE
   // Profile avtar size
   static const double profileAvatarSize = 48;
 

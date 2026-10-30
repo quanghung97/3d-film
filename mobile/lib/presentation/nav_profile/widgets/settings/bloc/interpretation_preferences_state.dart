@@ -6,10 +6,11 @@ abstract class InterpretationPreferencesState
   const factory InterpretationPreferencesState({
     @Default(ReadingVoiceEnum.beginnerFriendly) ReadingVoiceEnum readingVoice,
     @Default(ReadingDepthEnum.balanced) ReadingDepthEnum readingDepth,
+    @Default(AstrologyMode.western) AstrologyMode astrologyMode,
 
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    ApiException? error,
+    AppFailure? error,
 
     UserEntity? user,
   }) = _InterpretationPreferencesState;

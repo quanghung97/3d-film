@@ -1,0 +1,50 @@
+{
+  "ask-answered": {
+    "title": "Uma mensagem do Sacerdote",
+    "body": "A sua resposta está pronta no Histórico de perguntas. Toque para ver as suas conversas."
+  },
+  "ask-failed": {
+    "title": "Não foi possível responder à sua pergunta",
+    "body": "Não foi possível gerar uma resposta para \"{{preview}}\" desta vez. A pergunta foi devolvida à sua quota diária."
+  },
+  "synastry-answered": {
+    "title": "A sua carta de Sinastria está pronta",
+    "body": "Uma nova carta de compatibilidade espera por si na Sinastria."
+  },
+  "synastry-failed": {
+    "title": "Não foi possível gerar a sua leitura de Sinastria",
+    "body": "Não foi possível gerar a sua leitura de compatibilidade desta vez. A utilização de sinastria foi devolvida ao seu saldo.",
+    "body-no-refund": "Não foi possível gerar a sua leitura de compatibilidade desta vez."
+  },
+  "aha-moment-ready": {
+    "title": "A sua primeira interpretação está pronta",
+    "body": "Uma leitura escrita só para si está à sua espera. Abra-a agora."
+  },
+  "pro-upsell": {
+    "title": "Descubra mais com Astara Pro",
+    "body": "Explore a sua leitura completa com Pro. Toque para ver o que está incluído."
+  },
+  "career-update": {
+    "title": "Perspetivas para a sua carreira e finanças",
+    "body": "Há um novo movimento no seu mapa de carreira e finanças que vale a pena conhecer."
+  },
+  "vedic-tip": {
+    "title": "🔭 Sabia que?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "Aproxima-se um novo {tier}",
+    "body": "O seu período de {planet} começa dentro de 3 dias. Toque para explorar este novo capítulo."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} acontece amanhã",
+    "body": "Explore o que este trânsito pode significar para si. Toque para saber mais."
+  },
+  "daily-calendar": {
+    "title": "Uma sugestão para o seu dia",
+    "body": "O seu calendário tem algumas sugestões para ajudar a planear o dia ao seu ritmo.",
+    "body-both": "Hoje, os horários {supportiveWindows} são favoráveis; tenha cautela durante {cautionWindows}. Abra o calendário para ver os detalhes.",
+    "body-supportive": "Hoje, os horários {supportiveWindows} são favoráveis. Abra o calendário para ver os detalhes.",
+    "body-caution": "Hoje, tenha cautela durante {cautionWindows}. Abra o calendário para ver os detalhes."
+  }
+}

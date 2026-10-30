@@ -1,4 +1,8 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'dart:io';
+import 'package:flutter/services.dart' show FontLoader;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
@@ -6,44 +10,68 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
-import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/keys/app_loading_key.dart';
+import 'package:astara/common/widgets/keys/app_segmented_progress_key.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/constants/app_error_code_constants.dart';
+import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
+import '../../support/conversation_location_test_doubles.dart';
+import '../../visual/ui_evidence_capture.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/onboarding_screen.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/presentation/paywall/keys/paywall_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 
-void main() {
+void main() => onboardingScreenTests();
+
+void onboardingScreenTests({bool locationJourneyOnly = false}) {
   late BlocObserver originalBlocObserver;
+  setUpAll(() async {
+    await loadUiEvidenceFonts();
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final systemFont = File('/System/Library/Fonts/SFNS.ttf');
+      if (systemFont.existsSync()) {
+        await (FontLoader('CupertinoSystemText')..addFont(
+              systemFont.readAsBytes().then(
+                (bytes) => bytes.buffer.asByteData(),
+              ),
+            ))
+            .load();
+      }
+    }
+  });
 
   setUp(() {
     originalBlocObserver = Bloc.observer;
@@ -53,8 +81,7 @@ void main() {
     view.physicalSize = const Size(390, 844);
     addTearDown(() {
       Bloc.observer = originalBlocObserver;
-      view.resetPhysicalSize();
-      view.resetDevicePixelRatio();
+      view.reset();
     });
   });
 
@@ -74,7 +101,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(OnboardingKey.carouselDescription(0)))
           .data,
-      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.',
+      "The Priest delivers ancient insights in an approachable voice. You don't need to know about astrology or Vedic to fully understand the messages.",
     );
     expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
     expect(
@@ -86,19 +113,80 @@ void main() {
     expect(find.byKey(OnboardingKey.nameField), findsNothing);
   });
 
-  testWidgets('enters the onboarding steps after the final carousel slide', (
+  for (final permission in [
+    LocationPermissionState.whileInUse,
+    LocationPermissionState.always,
+  ]) {
+    for (final skip in [true, false]) {
+      testWidgets(
+        'already granted $permission bypasses location gate on skip=$skip',
+        (tester) async {
+          final location = FakeLocationManager()
+            ..checkedPermission = permission;
+          await tester.pumpWidget(_harness(locationManager: location));
+          await tester.pumpAndSettle();
+          if (skip) {
+            await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+          } else {
+            for (var index = 0; index < 4; index++) {
+              await tester.tap(
+                find.byKey(OnboardingKey.carouselContinueButton),
+              );
+              await tester.pumpAndSettle();
+            }
+          }
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(OnboardingKey.languageContinue));
+          await tester.pumpAndSettle();
+          expect(find.byKey(OnboardingKey.locationPermission), findsNothing);
+          expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+          expect(location.ensurePermissionCalls, 0);
+        },
+      );
+    }
+  }
+
+  testWidgets('shows location permission after the final carousel slide', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    for (var index = 0; index < 3; index++) {
+    const titles = [
+      'Meet The Priest',
+      'Find Your True Birth Time',
+      'See How Your Fate Aligns',
+      'Time It With the Stars',
+    ];
+    for (var index = 0; index < titles.length; index++) {
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      expect(
+        tester
+            .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
+            .data,
+        titles[index],
+      );
+      expect(find.byKey(OnboardingKey.carouselArtwork(index)), findsOneWidget);
+      expect(
+        tester
+            .widget<InkWell>(find.byKey(OnboardingKey.carouselContinueButton))
+            .onTap,
+        isNotNull,
+      );
       await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
       await tester.pumpAndSettle();
     }
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
     expect(find.byKey(OnboardingKey.carouselContinueButton), findsNothing);
+    expect(find.byKey(OnboardingKey.languageScreen), findsOneWidget);
+    await tester.tap(find.byKey(OnboardingKey.languageContinue));
+    await tester.pumpAndSettle();
+    expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+    expect(find.byKey(OnboardingKey.nameField), findsNothing);
+    await tester.tap(find.byKey(OnboardingKey.locationSkip));
+    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
@@ -106,7 +194,7 @@ void main() {
     );
   });
 
-  testWidgets('skipping the carousel enters the first onboarding step', (
+  testWidgets('skipping the carousel offers location before Profile', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -114,10 +202,204 @@ void main() {
 
     await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.languageContinue));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
+    expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+    expect(find.byKey(OnboardingKey.nameField), findsNothing);
+    await tester.tap(find.byKey(OnboardingKey.locationSkip));
+    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
   });
+
+  testWidgets(
+    'location permission is requested only on Allow and grants advance',
+    (tester) async {
+      final location = FakeLocationManager();
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
+      expect(location.ensurePermissionCalls, 0);
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pumpAndSettle();
+      expect(location.ensurePermissionCalls, 1);
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+    },
+  );
+
+  for (final permission in [
+    LocationPermissionState.deniedForever,
+    LocationPermissionState.unableToDetermine,
+  ]) {
+    testWidgets(
+      'location $permission offers ornamental Settings and rechecks on return',
+      (tester) async {
+        final location = FakeLocationManager(null, permission);
+        await tester.pumpWidget(_harness(locationManager: location));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.languageContinue));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.locationAllow));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(OnboardingKey.locationSettingsDialog),
+          findsOneWidget,
+        );
+        expect(location.openSettingsCalls, 0);
+        await tester.runAsync(
+          () => precacheImage(
+            Assets.images.ornamentalDialogBackground.provider(),
+            tester.element(find.byKey(OnboardingKey.locationSettingsDialog)),
+          ),
+        );
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            OnboardingKey.captureBoundary,
+            screen: 'onboarding-location',
+            state: 'settings-$permission',
+            locale: 'en',
+            theme: 'western',
+          ),
+        );
+        await tester.tap(find.byKey(OnboardingKey.locationSettingsOpen));
+        await tester.pumpAndSettle();
+        expect(location.openSettingsCalls, 1);
+        location.permission = LocationPermissionState.whileInUse;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'ordinary location denial stays skippable without forcing Settings',
+    (tester) async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.denied,
+      );
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+      expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(location.openSettingsCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'duplicate Allow and stale permission completion do not advance twice',
+    (tester) async {
+      final pending = Completer<LocationPermissionState>();
+      final location = FakeLocationManager()..pendingPermission = pending;
+      await tester.pumpWidget(_harness(locationManager: location));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.locationAllow));
+      await tester.pump();
+      expect(location.ensurePermissionCalls, 1);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
+      pending.complete(LocationPermissionState.deniedForever);
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+      expect(find.byKey(OnboardingKey.locationSettingsDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final (size, locale, scale) in [
+    (const Size(390, 844), const Locale('en'), 1.0),
+    (const Size(320, 700), const Locale('vi'), 1.3),
+    (const Size(844, 390), const Locale('en'), 1.0),
+    (const Size(768, 1024), const Locale('vi'), 1.0),
+  ]) {
+    testWidgets(
+      'location layout fits $size ${locale.languageCode} text $scale',
+      (tester) async {
+        tester.view
+          ..padding = const FakeViewPadding(top: 44, bottom: 34)
+          ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
+        final location = FakeLocationManager();
+        await tester.pumpWidget(
+          _harness(
+            locationManager: location,
+            locale: locale,
+            textScaler: TextScaler.linear(scale),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingKey.languageContinue));
+        await tester.pumpAndSettle();
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(
+          tester.getTopLeft(find.byKey(OnboardingKey.locationTitle)).dy,
+          greaterThanOrEqualTo(44),
+        );
+        expect(
+          tester.getBottomLeft(find.byKey(OnboardingKey.locationSkip)).dy,
+          lessThanOrEqualTo(size.height - 34),
+        );
+        await tester.runAsync(() async {
+          final root = tester.element(
+            find.byKey(OnboardingKey.locationPermission),
+          );
+          for (final image in [
+            Assets.images.onboardingLocationBackground.provider(),
+            Assets.images.onboardingLocationIllustration.provider(),
+          ]) {
+            await precacheImage(image, root);
+          }
+        });
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            OnboardingKey.captureBoundary,
+            screen: 'onboarding-location',
+            state: 'permission-text${scale}x',
+            locale: locale.languageCode,
+            theme: 'western',
+          ),
+        );
+        expect(location.ensurePermissionCalls, 0);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  if (locationJourneyOnly) return;
 
   testWidgets(
     'renders the completed prefix and first incomplete checkpoint only',
@@ -129,7 +411,6 @@ void main() {
         language: 'en',
         name: 'Linh',
         gender: Gender.female,
-        sexualOrientation: SexualOrientation.queer,
       );
       final resumedUser = user.copyWith(
         profileSubmittedAt: DateTime.utc(2026, 9, 14),
@@ -161,6 +442,89 @@ void main() {
       expect(find.byKey(OnboardingKey.consentCard), findsNothing);
     },
   );
+
+  testWidgets(
+    'resumes at the backend-required checkpoint over locally filled defaults',
+    (tester) async {
+      final user = UserEntity(
+        id: 'resumed-user',
+        isNewUser: false,
+        hasCompletedOnboarding: false,
+        language: 'en',
+        name: 'Linh',
+        gender: Gender.female,
+        profileSubmittedAt: DateTime.utc(2026, 9, 14),
+        birthDate: DateTime.utc(1996, 7, 17),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        interests: const [InterpretationDomain.health],
+        readingVoice: ReadingVoiceEnum.practicalCoach,
+        // This may be an app default even though the server has not persisted
+        // its reading-length checkpoint yet.
+        readingLength: ReadingDepthEnum.brief,
+        nextRequiredCheckpoint: OnboardingCheckpoint.readingLength,
+      );
+      final authBloc = _TestAuthBloc(
+        initialState: AuthState.onboardingRequired(user),
+      );
+      addTearDown(authBloc.close);
+
+      await tester.pumpWidget(_harness(authBloc: authBloc));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      expect(find.byKey(OnboardingKey.consentCard), findsNothing);
+    },
+  );
+
+  testWidgets('deactivates later segments after the first missing step', (
+    tester,
+  ) async {
+    final user = UserEntity(
+      id: 'resumed-user',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'en',
+      name: 'Linh',
+      gender: Gender.female,
+      profileSubmittedAt: DateTime.utc(2026, 9, 14),
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      // These values exist in a stale local snapshot but must not light later
+      // segments after the missing birth date.
+      interests: const [InterpretationDomain.health],
+      readingVoice: ReadingVoiceEnum.practicalCoach,
+      readingLength: ReadingDepthEnum.brief,
+    );
+    final authBloc = _TestAuthBloc(
+      initialState: AuthState.onboardingRequired(user),
+    );
+    addTearDown(authBloc.close);
+
+    await tester.pumpWidget(_harness(authBloc: authBloc));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<GestureDetector>(
+            find.byKey(AppSegmentedProgressKey.segment(5)),
+          )
+          .onTap,
+      isNull,
+    );
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .currentPage,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingBirthDatePhysicalPage,
+      ),
+    );
+  });
 
   testWidgets(
     'does not render onboarding while an incomplete Profile is logging out',
@@ -217,223 +581,121 @@ void main() {
     await tester.pumpWidget(_harness(authBloc: authBloc));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+    expect(find.byKey(OnboardingKey.pageView), findsNothing);
+
+    await _skipCarousel(tester);
+
     expect(find.byKey(OnboardingKey.pageView), findsOneWidget);
     expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
     expect(logoutRepository.logoutCalls, 0);
     expect(authBloc.state, isA<AuthOnboardingRequired>());
   });
 
-  testWidgets('renders the profile step and updates selected options', (
+  testWidgets(
+    'shows the carousel when an account without a Profile logs in again',
+    (tester) async {
+      final authBloc = _TestAuthBloc(
+        initialState: const AuthState.onboardingRequired(
+          UserEntity(
+            id: 'returning-user',
+            isNewUser: false,
+            hasCompletedOnboarding: false,
+            language: 'en',
+          ),
+        ),
+      );
+      addTearDown(authBloc.close);
+
+      await tester.pumpWidget(_harness(authBloc: authBloc));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.pageView), findsNothing);
+    },
+  );
+
+  testWidgets('name and any gender enable Continue without orientation', (
     tester,
   ) async {
-    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
-    addTearDown(onboardingBloc.close);
-    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+    final repository = _FakeOnboardingRepository();
+    final bloc = _newOnboardingBloc(repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: bloc));
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
-    expect(find.byKey(OnboardingKey.screen), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
-      'Tell us about yourself',
-    );
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 1 of ${AppConstants.onboardingTotalSteps}',
-    );
-    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
-    expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
-    expect(find.byKey(OnboardingKey.continueButton), findsOneWidget);
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNull,
     );
-
-    final male = find.byKey(OnboardingKey.genderOption('male'));
-    final female = find.byKey(OnboardingKey.genderOption('female'));
-    final heterosexual = find.byKey(
-      OnboardingKey.orientationOption('heterosexual'),
-    );
-    final homosexual = find.byKey(
-      OnboardingKey.orientationOption('homosexual'),
-    );
-    final preferNotToSayGender = find.byKey(
-      OnboardingKey.genderOption('prefer_not_to_say'),
-    );
-    final genderOptions = [
-      male,
-      female,
-      find.byKey(OnboardingKey.genderOption('other')),
-      preferNotToSayGender,
-    ];
-    for (final option in [
-      ...genderOptions,
-      heterosexual,
-      homosexual,
-      find.byKey(OnboardingKey.orientationOption('bisexual')),
-      find.byKey(OnboardingKey.orientationOption('queer')),
-      find.byKey(OnboardingKey.orientationOption('other')),
-      find.byKey(OnboardingKey.orientationOption('prefer_not_to_say')),
-    ]) {
-      expect(option, findsOneWidget);
-    }
-    expect(tester.widget<InkWell>(male).onTap, isNotNull);
-    expect(
-      tester
-          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.genderOptionSemantics('female')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(tester.widget<InkWell>(heterosexual).onTap, isNotNull);
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(
-              OnboardingKey.orientationOptionSemantics('heterosexual'),
-            ),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-
-    await tester.tap(female);
-    await tester.pump();
-
-    expect(onboardingBloc.state.gender, Gender.female);
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.genderOptionSemantics('female')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
-          .flagsCollection
-          .isSelected,
-      Tristate.isFalse,
-    );
-
-    await tester.tap(homosexual);
-    await tester.pump();
-
-    expect(
-      onboardingBloc.state.sexualOrientation,
-      SexualOrientation.homosexual,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-
-    for (final option in [
-      (
-        finder: preferNotToSayGender,
-        semantics: find.byKey(
-          OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
-        ),
-        gender: Gender.preferNotToSay,
-      ),
-      (
-        finder: male,
-        semantics: find.byKey(OnboardingKey.genderOptionSemantics('male')),
-        gender: Gender.male,
-      ),
-    ]) {
-      await tester.tap(option.finder);
+    for (final gender in Gender.values) {
+      final option = find.byKey(OnboardingKey.genderOption(gender.optionKey));
+      await tester.tap(option);
       await tester.pump();
-
-      expect(onboardingBloc.state.gender, option.gender);
+      expect(bloc.state.gender, gender);
       expect(
-        tester.getSemantics(option.semantics).flagsCollection.isSelected,
-        Tristate.isTrue,
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.gender, isNull);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNull,
       );
     }
-
-    for (final option in [
-      (
-        finder: find.byKey(OnboardingKey.orientationOption('bisexual')),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('bisexual'),
-        ),
-        orientation: SexualOrientation.bisexual,
-      ),
-      (
-        finder: find.byKey(OnboardingKey.orientationOption('queer')),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('queer'),
-        ),
-        orientation: SexualOrientation.queer,
-      ),
-      (
-        finder: find.byKey(
-          OnboardingKey.orientationOption('prefer_not_to_say'),
-        ),
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('prefer_not_to_say'),
-        ),
-        orientation: SexualOrientation.preferNotToSay,
-      ),
-      (
-        finder: heterosexual,
-        semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('heterosexual'),
-        ),
-        orientation: SexualOrientation.heterosexual,
-      ),
-    ]) {
-      await tester.tap(option.finder);
-      await tester.pump();
-
-      expect(onboardingBloc.state.sexualOrientation, option.orientation);
-      expect(
-        tester.getSemantics(option.semantics).flagsCollection.isSelected,
-        Tristate.isTrue,
-      );
-    }
-
-    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
-    expect(
-      tester
-          .widget<TextField>(find.byKey(OnboardingKey.nameField))
-          .controller
-          ?.text,
-      'Linh',
-    );
-    expect(onboardingBloc.state.name, 'Linh');
+    await tester.tap(find.byKey(OnboardingKey.genderOption('other')));
+    await tester.enterText(find.byKey(OnboardingKey.nameField), '   ');
     await tester.pump();
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-      isNotNull,
+      isNull,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('profile card no longer reserves the removed section height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+    expect(
+      tester.getSize(find.byKey(OnboardingKey.profileCard)).height,
+      lessThan(400),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders and updates all retained gender choices', (
+    tester,
+  ) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: bloc));
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    for (final gender in Gender.values) {
+      final option = find.byKey(OnboardingKey.genderOption(gender.optionKey));
+      expect(option, findsOneWidget);
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.gender, gender);
+      expect(
+        tester
+            .getSemantics(
+              find.byKey(OnboardingKey.genderOptionSemantics(gender.optionKey)),
+            )
+            .flagsCollection
+            .isSelected,
+        Tristate.isTrue,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -450,7 +712,6 @@ void main() {
     await tester.tap(
       find.byKey(OnboardingKey.genderOption('prefer_not_to_say')),
     );
-    await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -471,22 +732,12 @@ void main() {
       isNotNull,
     );
     expect(onboardingBloc.state.gender, Gender.preferNotToSay);
-    expect(onboardingBloc.state.sexualOrientation, SexualOrientation.queer);
     expect(
       tester
           .getSemantics(
             find.byKey(
               OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
             ),
-          )
-          .flagsCollection
-          .isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('queer')),
           )
           .flagsCollection
           .isSelected,
@@ -700,16 +951,12 @@ void main() {
     );
 
     await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+    await tester.pumpAndSettle();
 
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -758,7 +1005,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(OnboardingKey.birthTimePickerHourValue))
           .data,
-      '04',
+      '16',
     );
     expect(
       tester
@@ -771,13 +1018,89 @@ void main() {
         .read<OnboardingBloc>()
         .state;
     expect(onboardingState.birthTime, const TimeOfDay(hour: 16, minute: 0));
-    expect(onboardingState.birthTimePeriod, AppTimePickerPeriod.pm);
+    expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
+    expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
+    await tester.drag(
+      find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      const Offset(0, -36),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthTime,
+      const TimeOfDay(hour: 17, minute: 0),
+    );
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNotNull,
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'advances from unknown birth time to interests and swipes back to step four',
+    (tester) async {
+      const place = BirthPlaceEntity(
+        placeId: 99,
+        displayName: 'Ho Chi Minh, Vietnam',
+        latitude: 10.8231,
+        longitude: 106.6297,
+        city: 'Ho Chi Minh City',
+        country: 'Vietnam',
+      );
+      await tester.pumpWidget(
+        _harness(repository: _FakeBirthPlaceRepository(place)),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await _fillValidProfile(tester);
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(OnboardingKey.addressSearchField),
+        'Var',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
+      expect(
+        tester
+            .element(find.byKey(OnboardingKey.screen))
+            .read<OnboardingBloc>()
+            .state
+            .currentPage,
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingBirthTimePhysicalPage,
+        ),
+      );
+    },
+  );
 
   testWidgets('renders step six with one selected interest', (tester) async {
     await _openInterests(tester);
@@ -854,7 +1177,6 @@ void main() {
             _initialCanonicalUser.copyWith(
               name: 'Linh',
               gender: Gender.female,
-              sexualOrientation: SexualOrientation.heterosexual,
               profileSubmittedAt: DateTime.utc(2026, 9, 11),
               birthDate: DateTime.utc(1990),
               birthCity: 'Hanoi',
@@ -875,6 +1197,8 @@ void main() {
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
 
       await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
       await tester.pump();
 
       expect(onboardingRepository.submissions, isEmpty);
@@ -890,18 +1214,22 @@ void main() {
       expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
       expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
     },
   );
 
   testWidgets(
-    'fans one canonical intermediate result to cache, onboarding state, and AuthBloc',
+    'fans one canonical intermediate result to onboarding state and AuthBloc',
     (tester) async {
-      final sessionStore = _TrackingScreenSessionStore();
       final onboardingRepository = _DeferredOnboardingRepository();
-      final onboardingBloc = _newOnboardingBloc(
-        onboardingRepository,
-        sessionStore: sessionStore,
-      );
+      final onboardingBloc = _newOnboardingBloc(onboardingRepository);
       final authBloc = _TestAuthBloc();
       addTearDown(authBloc.close);
       addTearDown(onboardingBloc.close);
@@ -929,8 +1257,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(sessionStore.updatedUsers, hasLength(1));
-      expect(sessionStore.updatedUsers.single, same(canonical));
       expect(onboardingBloc.state.name, canonical.name);
       expect(onboardingBloc.state.birthCity, canonical.birthCity);
       expect(onboardingBloc.state.interests, canonical.interests);
@@ -944,7 +1270,7 @@ void main() {
 
       final authState = authBloc.state;
       expect(authState, isA<AuthOnboardingRequired>());
-      expect((authState as AuthOnboardingRequired).user, same(canonical));
+      expect((authState as AuthOnboardingRequired).user, canonical);
     },
   );
 
@@ -953,8 +1279,6 @@ void main() {
   ) async {
     await _openInterests(tester);
 
-    await tester.drag(find.byKey(OnboardingKey.title), const Offset(-350, 0));
-    await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
 
     for (var visit = 0; visit < 3; visit++) {
@@ -969,7 +1293,7 @@ void main() {
         isNotNull,
       );
       await tester.tap(
-        find.byKey(OnboardingKey.readingVoiceOption('practicalCoach')),
+        find.byKey(OnboardingKey.readingVoiceOption('beginnerFriendly')),
       );
       await tester.pump();
 
@@ -986,6 +1310,85 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reading voice free and Pro visual states', (tester) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await _openInterests(tester, onboardingBloc: bloc);
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    for (final pro in [false, true]) {
+      bloc.add(OnboardingEvent.proStatusChanged(pro));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('digitalSoulmate')),
+        pro ? findsNothing : findsOneWidget,
+      );
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          OnboardingKey.captureBoundary,
+          screen: 'onboarding-reading-voice',
+          state: pro ? 'pro-unlocked' : 'free-locked',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
+    }
+  });
+
+  for (final voice in ReadingVoiceEnum.values.where(
+    (voice) => voice != ReadingVoiceEnum.beginnerFriendly,
+  )) {
+    for (final purchased in [false, true]) {
+      testWidgets('voice ${voice.name} requires verified Pro ($purchased)', (
+        tester,
+      ) async {
+        final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+        addTearDown(bloc.close);
+        await _openInterests(
+          tester,
+          onboardingBloc: bloc,
+          paywallResult: purchased,
+        );
+        await tester.tap(find.byKey(OnboardingKey.continueButton));
+        await tester.pumpAndSettle();
+        final option = find.byKey(OnboardingKey.readingVoiceOption(voice.name));
+        await tester.ensureVisible(option);
+        await tester.tap(option);
+        await tester.pumpAndSettle();
+        expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
+        expect(bloc.state.readingVoice, ReadingVoiceEnum.beginnerFriendly);
+        await tester.tap(find.byKey(PaywallKey.planTitle('test')));
+        await tester.pumpAndSettle();
+        expect(bloc.state.isPro, purchased);
+        expect(
+          bloc.state.readingVoice,
+          purchased ? voice : ReadingVoiceEnum.beginnerFriendly,
+        );
+      });
+    }
+  }
+
+  testWidgets('Pro can select any reading voice without a paywall', (
+    tester,
+  ) async {
+    final bloc = _newOnboardingBloc(_FakeOnboardingRepository());
+    addTearDown(bloc.close);
+    await _openInterests(tester, onboardingBloc: bloc);
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    bloc.add(const OnboardingEvent.proStatusChanged(true));
+    await tester.pump();
+    for (final voice in ReadingVoiceEnum.values) {
+      final option = find.byKey(OnboardingKey.readingVoiceOption(voice.name));
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pump();
+      expect(bloc.state.readingVoice, voice);
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+    }
   });
 
   testWidgets('reaches reading length after reading voice', (tester) async {
@@ -1186,8 +1589,83 @@ void main() {
     );
     expect(authBloc.state.isAuthenticated, isTrue);
     expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
+    // Signatures from the final response survive the auth redirect.
+    expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-1')), findsNothing);
+    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
+    expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
   });
+
+  testWidgets(
+    'unknown birth time completes directly at Home without Aha or paywall',
+    (tester) async {
+      final pendingUser = _initialCanonicalUser.copyWith(
+        name: 'Linh',
+        gender: Gender.female,
+        profileSubmittedAt: DateTime.utc(2026, 9, 14),
+        birthDate: DateTime.utc(1996, 7, 17),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        interests: const [InterpretationDomain.health],
+        readingVoice: ReadingVoiceEnum.practicalCoach,
+        readingLength: ReadingDepthEnum.brief,
+        nextRequiredCheckpoint: OnboardingCheckpoint.consent,
+      );
+      final authBloc = _TestAuthBloc(
+        initialState: AuthState.onboardingRequired(pendingUser),
+      );
+      final repository = _DeferredOnboardingRepository();
+      final onboardingBloc = _newOnboardingBloc(repository);
+      addTearDown(authBloc.close);
+      addTearDown(onboardingBloc.close);
+      await tester.pumpWidget(
+        _harness(authBloc: authBloc, onboardingBloc: onboardingBloc),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.consentCard), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pump();
+      repository.complete(
+        OnboardingSubmitResult.finalSession(
+          pendingUser.copyWith(
+            hasCompletedOnboarding: true,
+            nextRequiredCheckpoint: null,
+            accessMode: AccessMode.lifeMap,
+            birthHour: 0,
+            birthMinute: 0,
+          ),
+          signatures: _signatures,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.submissions.single.checkpoint,
+        OnboardingCheckpoint.consent,
+      );
+      expect(authBloc.state.isAuthenticated, isTrue);
+      expect(authBloc.state.user?.accessMode, AccessMode.journal);
+      expect(authBloc.state.user?.birthHour, isNull);
+      expect(authBloc.state.user?.birthMinute, isNull);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+      expect(
+        GoRouter.of(
+          tester.element(find.byKey(HomeKey.screen)),
+        ).routeInformationProvider.value.uri.path,
+        Routes.home,
+      );
+    },
+  );
 
   testWidgets('locks the page and the continue button while submitting', (
     tester,
@@ -1292,7 +1770,6 @@ void main() {
 
       await _fillValidProfile(tester);
       final genderBeforeSubmit = onboardingBloc.state.gender;
-      final orientationBeforeSubmit = onboardingBloc.state.sexualOrientation;
       await tester.tap(find.byKey(OnboardingKey.continueButton));
       await tester.pump();
 
@@ -1301,14 +1778,9 @@ void main() {
         find.byKey(OnboardingKey.genderOption('female')),
         warnIfMissed: false,
       );
-      await tester.tap(
-        find.byKey(OnboardingKey.orientationOption('homosexual')),
-        warnIfMissed: false,
-      );
       await tester.pump();
 
       expect(onboardingBloc.state.gender, genderBeforeSubmit);
-      expect(onboardingBloc.state.sexualOrientation, orientationBeforeSubmit);
 
       onboardingRepository.complete(
         const OnboardingSubmitResult.intermediate(
@@ -1325,7 +1797,7 @@ void main() {
     },
   );
 
-  testWidgets('rejects an idle forward swipe without sending a checkpoint', (
+  testWidgets('bounds an idle forward swipe without sending a checkpoint', (
     tester,
   ) async {
     final onboardingRepository = _FakeOnboardingRepository();
@@ -1344,6 +1816,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthDateCard), findsNothing);
     expect(onboardingRepository.submissions, isEmpty);
   });
 
@@ -1409,88 +1882,97 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('skips the picker after the server accepts an unknown time', (
-    tester,
-  ) async {
-    final onboardingRepository = _FakeOnboardingRepository();
-    const place = BirthPlaceEntity(
-      placeId: 99,
-      displayName: 'Ho Chi Minh, Vietnam',
-      latitude: 10.8231,
-      longitude: 106.6297,
-      city: 'Ho Chi Minh City',
-      country: 'Vietnam',
-    );
-    await tester.pumpWidget(
-      _harness(
-        repository: _FakeBirthPlaceRepository(place),
-        onboardingRepository: onboardingRepository,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _skipCarousel(tester);
+  testWidgets(
+    'submits an unknown birth time and skips the picker immediately',
+    (tester) async {
+      const locale = Locale(
+        String.fromEnvironment('UI_EVIDENCE_LOCALE', defaultValue: 'en'),
+      );
+      final onboardingRepository = _FakeOnboardingRepository();
+      const place = BirthPlaceEntity(
+        placeId: 99,
+        displayName: 'Ho Chi Minh, Vietnam',
+        latitude: 10.8231,
+        longitude: 106.6297,
+        city: 'Ho Chi Minh City',
+        country: 'Vietnam',
+      );
+      await tester.pumpWidget(
+        _harness(
+          repository: _FakeBirthPlaceRepository(place),
+          onboardingRepository: onboardingRepository,
+          // Capture runs can override the default with UI_EVIDENCE_LOCALE.
+          // ignore: avoid_redundant_argument_values
+          locale: locale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
 
-    await _fillValidProfile(tester);
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-    await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pump();
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .currentPage,
-      AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePhysicalPage,
-      ),
-    );
-    expect(
-      tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
+      await _fillValidProfile(tester);
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(OnboardingKey.addressSearchField),
+        'Var',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => precacheImage(
+          Assets.images.ornamentalDialogBackground.provider(),
+          tester.element(find.byKey(OnboardingKey.unknownTimeDialog)),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          OnboardingKey.captureBoundary,
+          screen: 'onboarding-unknown-birth-time',
+          state: 'after-warning-no-generated-reading',
+          locale: locale.languageCode,
+          theme: 'western',
+        ),
+      );
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
 
-    final bloc = tester
-        .element(find.byKey(OnboardingKey.screen))
-        .read<OnboardingBloc>();
-    expect(
-      onboardingRepository.submission?.checkpoint,
-      OnboardingCheckpoint.birthTimeKnowledge,
-    );
-    expect(
-      onboardingRepository.submission?.birthTimeKnowledge,
-      BirthTimeKnowledge.unknown,
-    );
-    expect(
-      bloc.state.currentPage,
-      AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingInterestsPhysicalPage,
-      ),
-    );
-    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-    expect(bloc.state.birthTime, isNull);
-    expect(
-      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-      isNotNull,
-    );
-    expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-    expect(tester.takeException(), isNull);
-  });
+      final bloc = tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>();
+      expect(
+        onboardingRepository.submission?.checkpoint,
+        OnboardingCheckpoint.birthTimeKnowledge,
+      );
+      expect(
+        onboardingRepository.submission?.birthTimeKnowledge,
+        BirthTimeKnowledge.unknown,
+      );
+      expect(
+        bloc.state.currentPage,
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingInterestsPhysicalPage,
+        ),
+      );
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(bloc.state.birthTime, isNull);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+      expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 void _expectPaidReadingLengthsLocked() {
@@ -1514,12 +1996,15 @@ void _expectPaidReadingLengthsUnlocked() {
 Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.languageContinue));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.locationSkip));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _fillValidProfile(WidgetTester tester) async {
   await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
   await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
-  await tester.tap(find.byKey(OnboardingKey.orientationOption('heterosexual')));
   await tester.pump();
 }
 
@@ -1589,21 +2074,36 @@ Widget _harness({
   AuthBloc? authBloc,
   IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
+  ILocationManager? locationManager,
+  Locale locale = const Locale('en'),
+  TextScaler textScaler = TextScaler.noScaling,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
     theme: AppTheme.western,
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => RepaintBoundary(
+      key: OnboardingKey.captureBoundary,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: child!,
+      ),
+    ),
     routerConfig: GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: Routes.onboarding,
       routes: [
         GoRoute(
+          path: Routes.home,
+          builder: (context, state) => const Scaffold(key: HomeKey.screen),
+        ),
+        GoRoute(
           path: Routes.onboarding,
           builder: (context, state) => MultiBlocProvider(
             providers: [
+              BlocProvider(create: (_) => AppLanguageBloc(_NoopSecureStore())),
               if (authBloc case final bloc?)
                 BlocProvider<AuthBloc>.value(value: bloc)
               else
@@ -1622,7 +2122,9 @@ Widget _harness({
                 ),
               ),
             ],
-            child: const OnboardingScreen(),
+            child: OnboardingScreen(
+              locationManager: locationManager ?? FakeLocationManager(),
+            ),
           ),
         ),
         GoRoute(
@@ -1632,7 +2134,13 @@ Widget _harness({
         ),
         GoRoute(
           path: Routes.ahaMoment,
-          builder: (context, state) => const AhaMomentScreen(),
+          builder: (context, state) {
+            final args = state.extra as AhaMomentRouteArgs?;
+            return AhaMomentScreen(
+              signatures: args?.signatures ?? const [],
+              onContinue: () async {},
+            );
+          },
         ),
       ],
     ),
@@ -1696,7 +2204,7 @@ final class _FakeOnboardingRepository implements IOnboardingRepository {
     final result = _resultFor(value, previousUser: _canonicalUser);
     result.when(
       intermediate: (user) => _canonicalUser = user,
-      finalSession: (_) {},
+      finalSession: (_, _) {},
     );
     return result;
   }
@@ -1728,10 +2236,8 @@ final class _FailingOnboardingRepository implements IOnboardingRepository {
   }
 }
 
-OnboardingBloc _newOnboardingBloc(
-  IOnboardingRepository repository, {
-  LocalAuthSessionStore? sessionStore,
-}) => OnboardingBloc(repository, sessionStore ?? _ScreenSessionStore());
+OnboardingBloc _newOnboardingBloc(IOnboardingRepository repository) =>
+    OnboardingBloc(repository, const NoopAnalyticsService());
 
 OnboardingSubmitResult _resultFor(
   OnboardingCheckpointSubmission submission, {
@@ -1767,9 +2273,6 @@ OnboardingSubmitResult _resultFor(
           ? submission.name ?? previousUser.name
           : previousUser.name,
       gender: isProfile ? submission.gender : previousUser.gender,
-      sexualOrientation: isProfile
-          ? submission.sexualOrientation
-          : previousUser.sexualOrientation,
       birthDate: isBirthDate ? submission.birthDate : previousUser.birthDate,
       birthCity: isBirthPlace ? submission.birthCity : previousUser.birthCity,
       birthTimezone: isBirthPlace
@@ -1845,21 +2348,22 @@ const _finalUser = UserEntity(
   language: 'vi',
 );
 
-const _finalSessionResult = OnboardingSubmitResult.finalSession(
-  AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: _finalUser,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'vi',
-    entitlement: EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
+const _signatures = [
+  OnboardingSignature(
+    id: 'sig-1',
+    insight: '# First\n\nInsight one',
+    question: 'Question one?',
   ),
+  OnboardingSignature(
+    id: 'sig-2',
+    insight: '# Second\n\nInsight two',
+    question: 'Question two?',
+  ),
+];
+
+const _finalSessionResult = OnboardingSubmitResult.finalSession(
+  _finalUser,
+  signatures: _signatures,
 );
 
 final class _TestAuthBloc extends AuthBloc {
@@ -1906,21 +2410,6 @@ final class _AuthEventObserver extends BlocObserver {
   }
 }
 
-final class _ScreenSessionStore extends LocalAuthSessionStore {
-  _ScreenSessionStore() : super(_NoopSecureStore());
-}
-
-final class _TrackingScreenSessionStore extends LocalAuthSessionStore {
-  _TrackingScreenSessionStore() : super(_NoopSecureStore());
-
-  final updatedUsers = <UserEntity>[];
-
-  @override
-  Future<void> updateCachedUser(UserEntity user) async {
-    updatedUsers.add(user);
-  }
-}
-
 final class _NoopSecureStore implements SecureStore {
   @override
   Future<void> delete(String key) async {}
@@ -1934,13 +2423,14 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
@@ -1956,19 +2446,32 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteAccount() => throw UnimplementedError();

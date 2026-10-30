@@ -1,10 +1,10 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/access_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 part 'user_entity.freezed.dart';
 
@@ -24,6 +24,10 @@ abstract class UserEntity with _$UserEntity {
     /// Preferred language stored for the user.
     required String language,
 
+    /// Account notification IANA zone last confirmed by the server, independent
+    /// of [birthTimezone]; null means unknown in an older snapshot or cache.
+    String? timezone,
+
     /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
     AccessMode? accessMode,
 
@@ -40,8 +44,6 @@ abstract class UserEntity with _$UserEntity {
     // Onboarding profile
     // -------------------------------------------------------------------------
     Gender? gender,
-
-    SexualOrientation? sexualOrientation,
 
     DateTime? birthDate,
 
@@ -79,6 +81,11 @@ abstract class UserEntity with _$UserEntity {
     /// reinstall instead of defaulting to off for a user who opted in.
     @Default(false) bool journalAiOptin,
 
+    /// Whether the account has configured a journal PIN. Null means the
+    /// snapshot predates this additive field, so callers should fall back to
+    /// the journal status endpoint.
+    bool? hasJournalPin,
+
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
 
@@ -109,10 +116,15 @@ abstract class UserEntity with _$UserEntity {
 }
 
 extension UserEntityDefaults on UserEntity {
+  /// Rectification can verify a real time while retaining the original unknown
+  /// onboarding answer, so eligibility follows saved time and server access.
+  bool get hasVerifiedBirthTime =>
+      accessMode == AccessMode.lifeMap &&
+      birthHour != null &&
+      birthMinute != null;
+
   bool get isCompleteProfileStep =>
-      name?.trim().isNotEmpty == true &&
-      gender != null &&
-      sexualOrientation != null;
+      name?.trim().isNotEmpty == true && gender != null;
 
   bool get isCompleteBirthDateStep => birthDate != null;
 
@@ -132,12 +144,11 @@ extension UserEntityDefaults on UserEntity {
   bool get isCompletePreferencesStep =>
       interests?.length == 1 && readingVoice != null;
 
-  /// Computes the resume checkpoint from canonical user data.
-  ///
-  /// [nextRequiredCheckpoint] is a server hint and may be stale while a
-  /// profile is being corrected. This getter is the mobile source of truth.
+  /// Returns the server-owned resume checkpoint when present. The local data
+  /// fallback is only for older cached snapshots that predate this field.
   OnboardingCheckpoint? get computedNextRequiredCheckpoint {
     if (hasCompletedOnboarding) return null;
+    if (nextRequiredCheckpoint != null) return nextRequiredCheckpoint;
     if (profileSubmittedAt == null || !isCompleteProfileStep) {
       return OnboardingCheckpoint.profile;
     }
@@ -154,6 +165,8 @@ extension UserEntityDefaults on UserEntity {
   }
 
   bool get isPro => plan == PaymentPlan.pro;
+
+  AstrologyMode get astrologyMode => mode ?? AstrologyMode.western;
 }
 
 /// Source of the canonical profile name supplied by the backend.

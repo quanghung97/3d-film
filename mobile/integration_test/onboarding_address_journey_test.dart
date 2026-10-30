@@ -1,40 +1,48 @@
+import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
-import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara/app/router/go_router_refresh_stream.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/storage/secure_store.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/i_auth_repository.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
+import 'package:astara/domain/user/i_user_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import '../test/support/conversation_location_test_doubles.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:astara/presentation/onboarding/onboarding_screen.dart';
+import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'submits an unknown exact-time picker choice only on Continue and reaches interests',
@@ -65,7 +73,10 @@ void main() {
               ),
             ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository, sessionStore);
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
+      );
       addTearDown(() async {
         await onboardingBloc.close();
         await authBloc.close();
@@ -84,7 +95,32 @@ void main() {
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
 
       await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
+      if (const bool.fromEnvironment('CAPTURE_ONBOARDING_WARNING')) {
+        await binding.convertFlutterSurfaceToImage();
+        await tester.pump();
+        final bytes = await binding.takeScreenshot(
+          'onboarding-unknown-time-warning',
+        );
+        final stamp = DateTime.now().toIso8601String().replaceAll(
+          RegExp(r'[:.]'),
+          '-',
+        );
+        final file = File(
+          '${Directory.systemTemp.path}/unknown-time--warning--android-emulator--en--western--$stamp.png',
+        );
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes);
+      }
+      expect(onboardingRepository.submissions, isEmpty);
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeCancel));
+      await tester.pumpAndSettle();
+      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
 
       expect(onboardingRepository.submissions, isEmpty);
       expect(
@@ -112,6 +148,69 @@ void main() {
       expect(onboardingRepository.submissions, hasLength(1));
       expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'selecting an unknown birth time advances without tapping Continue',
+    (tester) async {
+      final resumedUser = _incompleteUser(
+        name: 'Linh',
+        birthDate: DateTime(1996, 9, 14),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
+      );
+      final authBloc = _JourneyAuthBloc(
+        sessionStore: _TrackingLocalAuthSessionStore(),
+        initialUser: resumedUser,
+        isColdStartSession: true,
+      );
+      final onboardingRepository = _ScriptedOnboardingRepository({
+        OnboardingCheckpoint.birthTimeKnowledge:
+            OnboardingSubmitResult.intermediate(
+              _incompleteUser(
+                name: 'Linh',
+                birthDate: DateTime(1996, 9, 14),
+                birthCity: 'Hanoi',
+                birthTimezone: 'Asia/Ho_Chi_Minh',
+                birthTimeKnowledge: BirthTimeKnowledge.unknown,
+                nextRequiredCheckpoint: OnboardingCheckpoint.preferences,
+              ),
+            ),
+      });
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(() async {
+        await onboardingBloc.close();
+        await authBloc.close();
+      });
+
+      await tester.pumpWidget(
+        _harness(
+          authBloc: authBloc,
+          onboardingBloc: onboardingBloc,
+          birthPlaceRepository: const _FakeBirthPlaceRepository([]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+      await tester.pumpAndSettle();
+      expect(onboardingRepository.submissions, isEmpty);
+      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
+      await tester.pumpAndSettle();
+
+      expect(onboardingRepository.submissions, hasLength(1));
+      expect(
+        onboardingRepository.submissions.single.birthTimeKnowledge,
+        BirthTimeKnowledge.unknown,
+      );
+      expect(onboardingRepository.submissions.single.birthTime, isNull);
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
     },
   );
 
@@ -223,21 +322,67 @@ void main() {
           ),
         ),
         OnboardingCheckpoint.consent: OnboardingSubmitResult.finalSession(
-          _completedSession(),
+          _completedUser(),
+          signatures: const [
+            OnboardingSignature(
+              id: 'sig-1',
+              insight: '# First\n\nInsight one',
+              question: 'Question one?',
+            ),
+            OnboardingSignature(
+              id: 'sig-2',
+              insight: '# Second\n\nInsight two',
+              question: 'Question two?',
+            ),
+          ],
         ),
       });
-      final onboardingBloc = OnboardingBloc(onboardingRepository, sessionStore);
-      const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
-      await sl.reset();
-      sl.registerFactory<OnboardingBloc>(() => onboardingBloc);
-      sl.registerFactory<AddressSearchBloc>(
-        () => AddressSearchBloc(birthPlaceRepository),
+      final onboardingBloc = OnboardingBloc(
+        onboardingRepository,
+        const NoopAnalyticsService(),
       );
-      final router = buildAppRouter(authBloc);
+      const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
+      final router = GoRouter(
+        navigatorKey: rootNavigatorKey,
+        initialLocation: Routes.onboarding,
+        refreshListenable: GoRouterRefreshStream(authBloc.stream),
+        redirect: (_, state) =>
+            authBloc.state.isAuthenticated &&
+                state.uri.path == Routes.onboarding
+            ? Routes.home
+            : null,
+        routes: [
+          GoRoute(
+            path: Routes.onboarding,
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider<OnboardingBloc>.value(value: onboardingBloc),
+                BlocProvider<AddressSearchBloc>(
+                  create: (_) => AddressSearchBloc(birthPlaceRepository),
+                ),
+              ],
+              child: OnboardingScreen(locationManager: FakeLocationManager()),
+            ),
+          ),
+          // The journey ends at authentication; Home's unrelated repositories
+          // are outside this onboarding fixture.
+          GoRoute(
+            path: Routes.home,
+            builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: Routes.ahaMoment,
+            builder: (_, state) => AhaMomentScreen(
+              signatures:
+                  (state.extra as AhaMomentRouteArgs?)?.signatures ?? const [],
+              onContinue: () async {},
+            ),
+          ),
+        ],
+      );
       addTearDown(() async {
         router.dispose();
         await onboardingBloc.close();
-        await sl.reset();
         await authBloc.close();
       });
 
@@ -246,12 +391,179 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // A login without a submitted Profile starts at the intro carousel.
+      expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      final skip = find.byKey(OnboardingKey.carouselSkipButton);
+      expect(
+        tester.widget<TextButton>(skip).style!.backgroundColor?.resolve({}),
+        Colors.transparent,
+      );
+      expect(
+        tester.widget<TextButton>(skip).style!.padding!.resolve({}),
+        EdgeInsets.symmetric(
+          horizontal: tester.element(skip).w(12),
+          vertical: tester.element(skip).h(6),
+        ),
+      );
+      final skipRect = tester.getRect(skip);
+      final continueRect = tester.getRect(
+        find.byKey(OnboardingKey.carouselContinueButton),
+      );
+      final swipe = await tester.startGesture(
+        tester.getCenter(find.byKey(OnboardingKey.carousel)),
+      );
+      await swipe.moveBy(const Offset(-120, 0));
+      await tester.pump();
+      await swipe.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(
+        tester.getSize(find.byKey(OnboardingKey.carouselIndicatorDot(0))).width,
+        inExclusiveRange(
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(6),
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(24),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(OnboardingKey.carouselIndicatorDot(1))).width,
+        inExclusiveRange(
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(6),
+          tester.element(find.byKey(OnboardingKey.carouselIndicator)).w(24),
+        ),
+      );
+      if (const bool.fromEnvironment('CAPTURE_ONBOARDING_INDICATOR_UI')) {
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'onboarding-indicator--mid-swipe--iphone-14-pro-max--en--western--$timestamp',
+        );
+      }
+      expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
+      expect(find.byKey(OnboardingKey.carouselContinueButton), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(OnboardingKey.carouselSkipButton)),
+        skipRect,
+      );
+      expect(
+        tester.getRect(find.byKey(OnboardingKey.carouselContinueButton)),
+        continueRect,
+      );
+      await swipe.moveBy(const Offset(160, 0));
+      await swipe.up();
+      await tester.pumpAndSettle();
+      const carouselTitles = [
+        'Meet The Priest',
+        'Find Your True Birth Time',
+        'See How Your Fate Aligns',
+        'Time It With the Stars',
+      ];
+      for (var index = 0; index < carouselTitles.length; index++) {
+        expect(find.byKey(OnboardingKey.nameField), findsNothing);
+        expect(
+          tester
+              .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
+              .data,
+          carouselTitles[index],
+        );
+        final fade = tester.widget<DecoratedBox>(
+          find.byKey(OnboardingKey.carouselArtworkFade(index)),
+        );
+        expect(
+          ((fade.decoration as BoxDecoration).gradient! as LinearGradient)
+              .colors,
+          const [Color(0x000A0A0A), Color(0xFF0A0A0A)],
+        );
+        expect(
+          tester
+              .getSemantics(find.byKey(OnboardingKey.carouselContinueButton))
+              .label,
+          endsWith('Continue'),
+        );
+        final ready = find.byKey(OnboardingKey.carouselVideoReady(index));
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (ready.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        expect(ready, findsOneWidget);
+        if (const bool.fromEnvironment('CAPTURE_ONBOARDING_CAROUSEL_UI')) {
+          // Native texture presentation can lag the initialized Dart controller.
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 300)),
+          );
+          await tester.pump();
+          if (Platform.isAndroid && index == 0) {
+            await binding.convertFlutterSurfaceToImage();
+            await tester.pump();
+          }
+          final timestamp = DateTime.now()
+              .toUtc()
+              .toIso8601String()
+              .substring(0, 19)
+              .replaceAll('-', '')
+              .replaceAll(':', '')
+              .replaceAll('T', '-');
+          await binding.takeScreenshot(
+            'onboarding-carousel--after-slide-${index + 1}--iphone-14-pro-max--en--western--$timestamp',
+          );
+        }
+        await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(OnboardingKey.carousel), findsNothing);
+      expect(find.byKey(OnboardingKey.languageScreen), findsOneWidget);
+      await tester.tap(find.byKey(OnboardingKey.languageOption('en')));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.languageContinue));
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
+      expect(find.byKey(OnboardingKey.nameField), findsNothing);
+      await tester.tap(find.byKey(OnboardingKey.locationSkip));
+      await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
       await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
-      await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
       await tester.pump();
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+        reason: 'Name and gender are the complete profile input',
+      );
+      if (const bool.fromEnvironment('CAPTURE_ORIENTATION_UI')) {
+        FocusScope.of(
+          tester.element(find.byKey(OnboardingKey.nameField)),
+        ).unfocus();
+        await tester.pumpAndSettle();
+        final viewport = MediaQuery.sizeOf(
+          tester.element(find.byKey(OnboardingKey.profileCard)),
+        );
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        final titleRect = tester.getRect(find.byKey(OnboardingKey.title));
+        final cardRect = tester.getRect(find.byKey(OnboardingKey.profileCard));
+        expect(
+          cardRect.top - titleRect.bottom,
+          greaterThan(60),
+          reason:
+              'The compact card is centered in the body rather than stuck under the title',
+        );
+        await binding.takeScreenshot(
+          'onboarding-profile--after-centered-name-gender--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+        );
+      }
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
 
@@ -269,6 +581,14 @@ void main() {
         find.byKey(OnboardingKey.addressResult(hanoi.placeId)),
         findsOneWidget,
       );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(OnboardingKey.addressResultSelect(hanoi.placeId)),
+            )
+            .data,
+        'Select',
+      );
       await tester.tap(find.byKey(OnboardingKey.addressResult(hanoi.placeId)));
       await tester.pump();
       expect(onboardingBloc.state.birthPlace, hanoi);
@@ -279,6 +599,38 @@ void main() {
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      final hourWheel = tester.widget<CupertinoPicker>(
+        find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      );
+      expect(
+        (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
+        24,
+      );
+      expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
+      expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
+      final selectedHour = tester.widget<Text>(
+        find.byKey(OnboardingKey.birthTimePickerHourValue),
+      );
+      expect(
+        int.parse(selectedHour.data!),
+        onboardingBloc.state.birthTime!.hour,
+      );
+      if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
+        await tester.pumpAndSettle();
+        final viewport = MediaQuery.sizeOf(
+          tester.element(find.byKey(OnboardingKey.birthTimePickerCard)),
+        );
+        final timestamp = DateTime.now()
+            .toUtc()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'onboarding-birth-time--after-24h-wheel--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+        );
+      }
 
       await _continue(tester);
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
@@ -294,23 +646,60 @@ void main() {
       );
       expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
 
-      final practicalCoach = find.byKey(
-        OnboardingKey.readingVoiceOption('practicalCoach'),
+      final beginnerFriendly = find.byKey(
+        OnboardingKey.readingVoiceOption('beginnerFriendly'),
       );
-      await tester.ensureVisible(practicalCoach);
-      await tester.tap(practicalCoach);
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('digitalSoulmate')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(OnboardingKey.readingVoiceLock('beginnerFriendly')),
+        findsNothing,
+      );
+      await tester.ensureVisible(beginnerFriendly);
+      await tester.tap(beginnerFriendly);
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(-350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
+      expect(find.byKey(OnboardingKey.readingLengthList), findsNothing);
+      await _continue(tester);
+      expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(OnboardingKey.readingLengthDescription('deep')),
+      );
+      final deepDescription = tester.widget<Text>(
+        find.byKey(OnboardingKey.readingLengthDescription('deep')),
+      );
+      expect(deepDescription.maxLines, isNull);
+      expect(deepDescription.overflow, isNot(TextOverflow.ellipsis));
+      await tester.ensureVisible(
+        find.byKey(OnboardingKey.readingLengthOption('brief')),
+      );
       final preferencesSubmission = onboardingRepository.submissions.last;
       expect(
         preferencesSubmission.checkpoint,
         OnboardingCheckpoint.preferences,
       );
-      expect(preferencesSubmission.selectedInterest, InterpretationDomain.health);
+      expect(
+        preferencesSubmission.selectedInterest,
+        InterpretationDomain.health,
+      );
       expect(
         preferencesSubmission.readingVoice,
-        ReadingVoiceEnum.practicalCoach,
+        ReadingVoiceEnum.beginnerFriendly,
       );
 
       await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
@@ -339,7 +728,6 @@ void main() {
           OnboardingCheckpoint.consent,
         ],
       );
-      expect(sessionStore.savedSessions, hasLength(1));
       expect(authBloc.state.isAuthenticated, isTrue);
       // The one-time Aha moment is pushed over the authenticated destination
       // after the redirect settles (F02: phát aha moment một lần). An
@@ -348,6 +736,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
       expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.ahaMoment,
+      );
+      await tester.drag(
+        find.byKey(AhaMomentKey.carousel),
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
+      expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -378,7 +780,7 @@ Widget _harness({
           create: (_) => AddressSearchBloc(birthPlaceRepository),
         ),
       ],
-      child: const OnboardingScreen(),
+      child: OnboardingScreen(locationManager: FakeLocationManager()),
     ),
   ),
 );
@@ -386,8 +788,15 @@ Widget _harness({
 Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
-      builder: (context, _) => BlocProvider<AuthBloc>.value(
-        value: authBloc,
+      builder: (context, _) => MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<AppLanguageBloc>(
+            create: (_) =>
+                AppLanguageBloc(_NoopSecureStore())
+                  ..add(const AppLanguageEvent.initialRequested()),
+          ),
+        ],
         child: MaterialApp.router(
           theme: AppTheme.western,
           locale: const Locale('en'),
@@ -421,7 +830,6 @@ UserEntity _incompleteUser({
     language: 'en',
     name: name ?? (isProfile ? null : 'Linh'),
     gender: isProfile ? null : Gender.female,
-    sexualOrientation: isProfile ? null : SexualOrientation.queer,
     profileSubmittedAt: isProfile ? null : DateTime.utc(2026, 9, 14),
     birthDate: birthDate,
     birthCity: birthCity,
@@ -438,29 +846,14 @@ UserEntity _incompleteUser({
   );
 }
 
-AuthSessionEntity _completedSession() {
-  const completedUser = UserEntity(
+UserEntity _completedUser() {
+  return const UserEntity(
     id: 'user-1',
     isNewUser: false,
     hasCompletedOnboarding: true,
     language: 'en',
     name: 'Linh',
     consentAccepted: true,
-  );
-
-  return const AuthSessionEntity(
-    accessToken: 'access',
-    refreshToken: 'refresh',
-    user: completedUser,
-    isNewUser: false,
-    hasCompletedOnboarding: true,
-    language: 'en',
-    entitlement: EntitlementEntity(
-      plan: PaymentPlan.free,
-      preferredInterpretationStyle: ReadingVoiceEnum.practicalCoach,
-      preferredInterpretationLength: ReadingDepthEnum.brief,
-      ahaConsumed: false,
-    ),
   );
 }
 
@@ -519,13 +912,6 @@ final class _JourneyAuthBloc extends AuthBloc {
 
 final class _TrackingLocalAuthSessionStore extends LocalAuthSessionStore {
   _TrackingLocalAuthSessionStore() : super(_NoopSecureStore());
-
-  final savedSessions = <AuthSessionEntity>[];
-
-  @override
-  Future<void> save(AuthSessionEntity session) async {
-    savedSessions.add(session);
-  }
 }
 
 final class _NoopSecureStore implements SecureStore {
@@ -541,13 +927,14 @@ final class _NoopSecureStore implements SecureStore {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
+  Future<UserEntity> loginWithSocial({
+    required SocialAuthProvider provider,
     required String idToken,
     required String language,
     String? timezone,
     String? authorizationCode,
     String? fullName,
+    bool reactivateAccount = false,
   }) => throw UnimplementedError();
 
   @override
@@ -556,7 +943,19 @@ final class _UnusedAuthRepository implements IAuthRepository {
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
+  Future<UserEntity> updateLanguage(
+    AppLanguageChoice language, {
+    bool Function()? isSessionCurrent,
+  }) async => (await fetchMe()).copyWith(language: language.code);
+
+  @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> updateTimezone(
+    String timezone, {
+    bool Function()? isSessionCurrent,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteAccount() => throw UnimplementedError();

@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 
 /// Accepted partner gender values (not interchangeable with onboarding's set).
 enum SynastryProfileGender {
@@ -7,22 +7,6 @@ enum SynastryProfileGender {
   male,
   @JsonValue('female')
   female,
-  @JsonValue('other')
-  other,
-}
-
-/// Partner orientation is only sent when gender is [SynastryProfileGender.other].
-enum SynastryProfileOrientation {
-  @JsonValue('gay')
-  gay,
-  @JsonValue('lesbian')
-  lesbian,
-  @JsonValue('bisexual')
-  bisexual,
-  @JsonValue('pansexual')
-  pansexual,
-  @JsonValue('asexual')
-  asexual,
   @JsonValue('other')
   other,
 }
@@ -50,7 +34,6 @@ final class SynastryProfile {
     required this.gender,
     required this.status,
     required this.createdAt,
-    this.sexualOrientation,
     this.astrologyMode = AstrologyMode.western,
   });
 
@@ -63,7 +46,6 @@ final class SynastryProfile {
   final double latitude;
   final double longitude;
   final SynastryProfileGender gender;
-  final SynastryProfileOrientation? sexualOrientation;
   final SynastryProfileStatus status;
   final DateTime createdAt;
 
@@ -71,6 +53,22 @@ final class SynastryProfile {
   /// an absent wire value to `western`, the server's own default, so this is
   /// never left ambiguous for consumers.
   final AstrologyMode astrologyMode;
+
+  factory SynastryProfile.empty() {
+    return SynastryProfile(
+      id: '',
+      name: '',
+      birthDate: '',
+      birthTime: '',
+      birthCity: '',
+      timezone: '',
+      latitude: 0.0,
+      longitude: 0.0,
+      gender: SynastryProfileGender.other,
+      status: SynastryProfileStatus.draft,
+      createdAt: DateTime.now(),
+    );
+  }
 }
 
 /// Data collected by the one-step creation form.
@@ -84,7 +82,6 @@ final class CreateSynastryProfile {
     required this.latitude,
     required this.longitude,
     required this.gender,
-    this.sexualOrientation,
     this.astrologyMode = AstrologyMode.western,
   });
 
@@ -96,7 +93,6 @@ final class CreateSynastryProfile {
   final double latitude;
   final double longitude;
   final SynastryProfileGender gender;
-  final SynastryProfileOrientation? sexualOrientation;
 
   /// Engine system the reading uses; matches the server's own default when
   /// the caller does not have a more specific choice to send.

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/common/widgets/loading/widgets/app_circular_progress_painter.dart';
+import 'package:astara/common/widgets/keys/app_loading_key.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/loading/widgets/app_circular_progress_painter.dart';
 
 void main() {
   testWidgets('renders the circular progress indicator', (tester) async {

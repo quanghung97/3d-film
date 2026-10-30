@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
 import '../../../support/notification_repository_test_stubs.dart';
 
 void main() {
@@ -29,10 +30,10 @@ final class _NotificationRepository with NoopDeviceTokenRegistration implements 
   _NotificationRepository(this._count) : _error = null;
   _NotificationRepository.error()
     : _count = null,
-      _error = ApiException.customError(errorMessage: 'offline');
+      _error = const AppFailure(AppFailureReason.network);
 
   final int? _count;
-  final ApiException? _error;
+  final AppFailure? _error;
 
   @override
   Future<int> getUnreadCount() async {

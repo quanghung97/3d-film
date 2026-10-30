@@ -3,9 +3,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Key surface fill variant (audit §4.2): `subtle` (@0.04) is used by
 /// set-pin, `elevated` (@0.06) by enter-pin/confirm-pin.

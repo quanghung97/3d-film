@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
+import 'package:astara/data/journal/models/requests/create_journal_entry_request.dart';
 
 import '../../../../support/journal_wire_golden.dart';
 

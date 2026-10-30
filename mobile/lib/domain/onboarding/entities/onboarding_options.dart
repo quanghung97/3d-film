@@ -12,22 +12,6 @@ enum Gender {
   preferNotToSay,
 }
 
-/// Sexual-orientation values collected by the onboarding profile step.
-enum SexualOrientation {
-  @JsonValue('heterosexual')
-  heterosexual,
-  @JsonValue('homosexual')
-  homosexual,
-  @JsonValue('bisexual')
-  bisexual,
-  @JsonValue('queer')
-  queer,
-  @JsonValue('other')
-  other,
-  @JsonValue('prefer_not_to_say')
-  preferNotToSay,
-}
-
 /// Life domains available for the onboarding interests step.
 enum InterpretationDomain {
   @JsonValue('summary')

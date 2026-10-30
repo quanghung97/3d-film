@@ -15,10 +15,6 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.genderChanged(Gender? gender) =
       OnboardingGenderChanged;
 
-  const factory OnboardingEvent.orientationChanged(
-    SexualOrientation? orientation,
-  ) = OnboardingOrientationChanged;
-
   const factory OnboardingEvent.birthDateChanged(DateTime birthDate) =
       OnboardingBirthDateChanged;
 
@@ -32,22 +28,16 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.birthTimeChanged(TimeOfDay birthTime) =
       OnboardingBirthTimeChanged;
 
-  const factory OnboardingEvent.birthTimePeriodChanged(
-    AppTimePickerPeriod period,
-  ) = OnboardingBirthTimePeriodChanged;
-
   const factory OnboardingEvent.interestToggled({
     InterpretationDomain? interest,
     List<InterpretationDomain>? interests,
   }) = OnboardingInterestToggled;
 
-  const factory OnboardingEvent.readingVoiceChanged(
-    ReadingVoiceEnum voice,
-  ) = OnboardingReadingVoiceChanged;
+  const factory OnboardingEvent.readingVoiceChanged(ReadingVoiceEnum voice) =
+      OnboardingReadingVoiceChanged;
 
-  const factory OnboardingEvent.readingLengthChanged(
-    ReadingDepthEnum length,
-  ) = OnboardingReadingLengthChanged;
+  const factory OnboardingEvent.readingLengthChanged(ReadingDepthEnum length) =
+      OnboardingReadingLengthChanged;
 
   const factory OnboardingEvent.proStatusChanged(bool isPro) =
       OnboardingProStatusChanged;

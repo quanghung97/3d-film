@@ -1,0 +1,17 @@
+{
+  "scope-context": "Concentre esta interpretação de {scope} para a área de {domain} no período que começa em {date}.",
+  "scopes": {
+    "day": "dia",
+    "week": "semana",
+    "month": "mês",
+    "year": "ano"
+  },
+  "domains": {
+    "health": "saúde",
+    "career": "carreira",
+    "finance": "finanças",
+    "love": "amor",
+    "spiritual": "espiritualidade",
+    "summary": "resumo"
+  }
+}

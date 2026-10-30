@@ -85,13 +85,14 @@ function canonicalSnapshot(
     is_new_user: false,
     has_completed_onboarding: false,
     language: 'vi',
+    timezone: 'Asia/Ho_Chi_Minh',
     email: 'a@example.com',
     name: null,
     name_source: null,
     avatar_url: null,
+    mode: 'western',
     access_mode: null,
     gender: null,
-    sexual_orientation: null,
     birth_date: null,
     birth_city: null,
     birth_timezone: null,
@@ -108,6 +109,7 @@ function canonicalSnapshot(
     last_submitted_checkpoint: null,
     next_required_checkpoint: 'profile',
     is_pro: false,
+    has_journal_pin: false,
     ...overrides,
   };
 }
@@ -221,7 +223,7 @@ describe('AuthService.social', () => {
   });
 
   describe('social()', () => {
-    it('creates a USER, its first identity row, + 2 NOTIFICATION_SETTING rows for a new user and returns is_new_user=true', async () => {
+    it('creates a USER and its first identity and returns is_new_user=true', async () => {
       const { em, txEm, created } = buildEm(() => null);
       const service = await buildService(em);
 
@@ -248,11 +250,7 @@ describe('AuthService.social', () => {
         providerUserId: 'g-123',
       });
       const settings = created.filter((c) => c.entity === NotificationSetting);
-      expect(settings).toHaveLength(2);
-      const types = settings
-        .map((s) => (s.data as { type: string }).type)
-        .sort();
-      expect(types).toEqual(['inspirational', 'practice_reminder']);
+      expect(settings).toHaveLength(0);
 
       expect(txEm.persist).toHaveBeenCalled();
       expect(tokenService.generateToken).toHaveBeenCalledWith(
@@ -430,6 +428,41 @@ describe('AuthService.social', () => {
       expect(result.user.user_id).toBe('user-uuid');
       expect(result.user.is_new_user).toBe(false);
       expect(result.user.has_completed_onboarding).toBe(false);
+    });
+
+    it('persists returning-login language before issuing the session and token', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'en',
+        timezone: 'UTC',
+        name: 'Existing',
+        deletionState: 'active',
+      };
+      const { em, txEm, created } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity && where.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && where.id === user.id) return user;
+        return null;
+      });
+      txEm.flush.mockImplementation(async () => {
+        expect(user.language).toBe('fr');
+      });
+      const service = await buildService(em);
+      await service.social({ ...baseDto, language: Language.FR });
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(txEm.flush).toHaveBeenCalled();
+      expect(tokenService.generateToken).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'fr', sub: user.id }),
+      );
+      expect(user.timezone).toBe('UTC');
+      expect(user.name).toBe('Existing');
+      expect(created.filter((c) => c.entity === User)).toHaveLength(0);
     });
 
     it('updates an existing user timezone when the client sends a new one', async () => {
@@ -1218,6 +1251,8 @@ describe('AuthService.social', () => {
         sub: user.id,
       });
       expect(result.user).toEqual({ ...canonical, is_new_user: false });
+      expect(result.user.timezone).toBe('Asia/Ho_Chi_Minh');
+      expect(result.user.birth_timezone).toBeNull();
       expect(result.entitlement).toMatchObject({ plan: 'free' });
       // Consent grants full scope on the existing login; it is not a new login.
       expect(sessions.replaceForLogin).not.toHaveBeenCalled();

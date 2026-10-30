@@ -14,12 +14,27 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class KootaScoreDto {
   @ApiProperty({ example: 'Varna' })
   factor!: string;
+  @ApiPropertyOptional({
+    example: 'Varna',
+    description: 'Stable factor identity used by mobile localization.',
+  })
+  vedicFactor?: string;
+  @ApiPropertyOptional({
+    example: 'Vai trò xã hội',
+    description: 'Localized display label; canonical factor remains unchanged.',
+  })
+  factorLabel?: string;
   @ApiProperty({ example: 1 })
   score!: number;
   @ApiProperty({ example: 1 })
   maxScore!: number;
   @ApiProperty({ example: 'Same varna' })
   detail!: string;
+  @ApiPropertyOptional({
+    example: 'Cùng nhóm vai trò xã hội',
+    description: 'Localized explanation; absent on saved legacy reports.',
+  })
+  detailLabel?: string;
 }
 
 export class AshtaKootaDto {
@@ -113,6 +128,21 @@ export class SynastryFactsDto {
   tightConjunctions!: TightConjunctionFactDto[];
 }
 
+export class CompatibilityPresentationDto {
+  @ApiProperty({ example: 'vi' })
+  language!: string;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
+  labels!: Record<string, string>;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
+  planets!: Record<string, string>;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
+  signs!: Record<string, string>;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
+  lordRelationships!: Record<string, string>;
+  @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
+  strengths!: Record<string, string>;
+}
+
 export class SynastryCompatibilityResultDto {
   @ApiProperty({ example: 'vedic' })
   mode!: string;
@@ -124,6 +154,11 @@ export class SynastryCompatibilityResultDto {
   ashtaKoota!: AshtaKootaDto;
   @ApiProperty({ type: SynastryFactsDto })
   synastry!: SynastryFactsDto;
+  @ApiPropertyOptional({
+    type: CompatibilityPresentationDto,
+    description: 'Localized display catalog; absent on saved legacy reports.',
+  })
+  presentation?: CompatibilityPresentationDto;
 }
 
 // ---- Dasha timeline ----
@@ -172,6 +207,13 @@ export class DashaTimelinePointDto {
   tag!: 'supportive' | 'neutral' | 'caution';
   @ApiProperty({ example: 72 })
   score!: number;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Localized explanation from core-vedic; may be absent on saved legacy reports.',
+  })
+  meaning?: string | null;
   @ApiProperty({ type: DashaTimelineSignalsDto })
   signals!: DashaTimelineSignalsDto;
   @ApiPropertyOptional({ type: [DashaTimelineEventDto] })

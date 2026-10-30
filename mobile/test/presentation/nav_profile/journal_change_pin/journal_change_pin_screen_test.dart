@@ -3,37 +3,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 
-final _wrongCurrentPin = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'wrong_current_pin'}),
-  ),
-);
+const _wrongCurrentPin = AppFailure(AppFailureReason.journalWrongCurrentPin);
 
-final _locked = ApiException.fromResponse(
-  ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(
-      code: 'AUTH-004',
-      meta: {'lockedUntil': DateTime.utc(2026, 9, 22, 18).toIso8601String()},
-    ),
-  ),
+final _locked = AppFailure(
+  AppFailureReason.journalLockedOut,
+  lockedUntil: DateTime.utc(2026, 9, 22, 18),
 );
 
 /// Taps a full 6-digit PIN on the rendered keypad.
@@ -359,13 +348,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     this.statusError,
   });
 
-  final ApiException? changePinError;
+  final AppFailure? changePinError;
   final JournalPinStatus? pinStatus;
-  ApiException? statusError;
+  AppFailure? statusError;
   int statusCalls = 0;
 
   /// Answers the screen's opening PIN-status probe.
-  final ApiException? getEntriesError;
+  final AppFailure? getEntriesError;
 
   final changePinCalls = <(String, String, String)>[];
 
@@ -375,7 +364,7 @@ final class _FakeJournalRepository implements IJournalRepository {
     if (statusError != null) throw statusError!;
     if (pinStatus != null) return pinStatus!;
     final error = getEntriesError;
-    if (error?.code == 'AUTH-004') {
+    if (error?.reason == AppFailureReason.journalLockedOut) {
       return JournalPinStatus(
         set: true,
         unlocked: false,
@@ -420,7 +409,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) => throw UnimplementedError();
 

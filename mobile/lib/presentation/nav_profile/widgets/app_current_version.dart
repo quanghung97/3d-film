@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/shared/utils/app_utils.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/shared/utils/app_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AppCurrentVersion extends StatelessWidget {

@@ -7,6 +7,7 @@ sealed class InterpretationPreferencesEvent
   factory InterpretationPreferencesEvent.initial({
     ReadingVoiceEnum? readingVoice,
     ReadingDepthEnum? readingDepth,
+    AstrologyMode? astrologyMode,
   }) = InterpretationPreferencesInitial;
 
   const factory InterpretationPreferencesEvent.readingVoiceChanged(
@@ -22,4 +23,11 @@ sealed class InterpretationPreferencesEvent
 
   const factory InterpretationPreferencesEvent.onReadingDepthSubmitted() =
       InterpretationPreferencesReadingDepthSubmitted;
+
+  const factory InterpretationPreferencesEvent.changeAstrologyMode({
+    required AstrologyMode mode,
+  }) = InterpretationPreferencesAstrologyModeChanged;
+
+  const factory InterpretationPreferencesEvent.onAstrologyModeSubmitted() =
+      InterpretationPreferencesAstrologyModeSubmitted;
 }

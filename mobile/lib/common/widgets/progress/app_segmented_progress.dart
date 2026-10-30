@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/keys/app_segmented_progress_key.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:astara/common/widgets/keys/app_segmented_progress_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
 
-/// A row of gradient-filled segment bars marking step progress (Figma
-/// `Frame 26` / `297:1269`), e.g. rectification's screening step indicator.
+/// A row of segment bars marking step progress.
 class AppSegmentedProgress extends StatelessWidget {
   const AppSegmentedProgress({
     required this.total,
     required this.current,
+    this.completedSegments,
+    this.onSegmentTap,
     super.key,
   });
 
@@ -21,27 +22,73 @@ class AppSegmentedProgress extends StatelessWidget {
   /// nothing, above [total] activates every segment.
   final int current;
 
+  /// Saved 0-based segment indexes. When omitted, the component retains its
+  /// standard cumulative-progress appearance.
+  final Set<int>? completedSegments;
+
+  /// Called for a reachable segment's 0-based index.
+  final ValueChanged<int>? onSegmentTap;
+
   @override
   Widget build(BuildContext context) {
     final activeCount = current.clamp(0, total);
+    final currentIndex = activeCount - 1;
+    final savedSegments = completedSegments;
+    final hasTapTarget = onSegmentTap != null;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 0; index < total; index++) ...[
-          if (index > 0) SizedBox(width: 2.w),
-          Opacity(
-            key: AppSegmentedProgressKey.segment(index),
-            opacity: index < activeCount ? 1 : 0.4,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: AppGradients.subtleCardBorder,
+    return SizedBox(
+      key: AppSegmentedProgressKey.progress,
+      width: double.infinity,
+      height: hasTapTarget ? 24.h : 4.h,
+      child: Row(
+        children: [
+          for (var index = 0; index < total; index++) ...[
+            if (index > 0) SizedBox(width: 4.w),
+            Expanded(
+              child: GestureDetector(
+                key: AppSegmentedProgressKey.segment(index),
+                behavior: HitTestBehavior.opaque,
+                onTap:
+                    onSegmentTap != null &&
+                        (savedSegments == null
+                            ? index < activeCount
+                            : index == currentIndex ||
+                                  savedSegments.contains(index))
+                    ? () => onSegmentTap?.call(index)
+                    : null,
+                child: Align(
+                  child: SizedBox(
+                    height: 4.h,
+                    width: double.infinity,
+                    child: Opacity(
+                      key: AppSegmentedProgressKey.segmentVisual(index),
+                      opacity: savedSegments == null
+                          ? index < activeCount
+                                ? 1
+                                : 0.28
+                          : index == currentIndex
+                          ? 1
+                          : savedSegments.contains(index)
+                          ? 0.55
+                          : 0.18,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color:
+                              index == currentIndex ||
+                                  savedSegments?.contains(index) == true
+                              ? context.appColors.text.accent
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              child: SizedBox(width: 30.w, height: 4.h),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

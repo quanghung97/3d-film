@@ -41,8 +41,6 @@ Map<String, dynamic> _$NotificationResponseToJson(
 };
 
 const _$NotificationTypeEnumMap = {
-  NotificationType.inspirational: 'inspirational',
-  NotificationType.practiceReminder: 'practice_reminder',
   NotificationType.askAnswered: 'ask-answered',
   NotificationType.askFailed: 'ask-failed',
   NotificationType.ahaMomentReady: 'aha-moment-ready',
@@ -51,5 +49,8 @@ const _$NotificationTypeEnumMap = {
   NotificationType.proUpsell: 'pro-upsell',
   NotificationType.vedicTip: 'vedic-tip',
   NotificationType.careerUpdate: 'career-update',
+  NotificationType.dashaUpcoming: 'dasha-upcoming',
+  NotificationType.upcomingEvent: 'upcoming-event',
+  NotificationType.dailyCalendar: 'daily-calendar',
   NotificationType.unknown: 'unknown',
 };

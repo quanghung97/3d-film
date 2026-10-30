@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
+import 'package:astara/common/widgets/text_gradient.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Header actions for the journal write/edit screen.
 class JournalComposeHeader extends StatelessWidget {
@@ -38,19 +38,34 @@ class JournalComposeHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: context.textTheme.body.text2Intrinsic.semibold.copyWith(
+            // Figma Bodytext 2/Medium.
+            style: context.textTheme.body.text2Intrinsic.medium.copyWith(
               color: context.appColors.text.base.white,
             ),
           ),
         ),
         //* Save Action Section: follows the draft body state supplied by the
         //* screen and remains disabled for an empty body.
-        TextButton(
-          key: NavJournalKey.composeSaveButton,
-          onPressed: isSaveEnabled ? onSavePressed : null,
-          child: TextGradient(
-            gradient: AppGradients.subtleCardBorder,
-            child: Text(saveLabel, style: context.textTheme.body.text3.bold),
+        // Figma `action-trigger`: Bodytext 3/Bold in the gradient fill, at
+        // half opacity until there is something to save.
+        Opacity(
+          key: NavJournalKey.composeSaveOpacity,
+          opacity: isSaveEnabled ? 1 : 0.5,
+          child: TextButton(
+            key: NavJournalKey.composeSaveButton,
+            onPressed: isSaveEnabled ? onSavePressed : null,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: TextGradient(
+              gradient: AppGradients.subtleCardBorder,
+              child: Text(
+                saveLabel,
+                style: context.textTheme.body.text3Intrinsic.bold,
+              ),
+            ),
           ),
         ),
       ],

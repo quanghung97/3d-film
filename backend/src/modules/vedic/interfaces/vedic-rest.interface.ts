@@ -1,3 +1,5 @@
+import type { PartnerChartResult } from './partner-chart-result.interface';
+
 /** Mirrors the partner REST `PersonGender` enum (backend/docs/vedic-partner-rest-api.md §3). */
 export type PartnerGender = 'male' | 'female' | 'other';
 
@@ -29,13 +31,14 @@ export interface CreateChartDto {
   timezone?: string;
   gender: PartnerGender;
   sexualOrientation?: PartnerSexualOrientation;
-  mode?: 'vedic' | 'western';
+  /** Required so the partner never falls back to its default Vedic mode. */
+  mode: 'vedic' | 'western';
 }
 
-/** POST /partner/charts response. */
+/** POST /partner/charts and GET /partner/charts/:id response. */
 export interface CreateChartResult {
   id: string;
-  result: unknown;
+  result: PartnerChartResult;
 }
 
 /** Reference to an already-persisted chart, used by createCompatibility. */
@@ -72,11 +75,15 @@ export interface CreateCompatibilityDto {
   partnerA: PartnerChartRef;
   partnerB: PartnerChartRef | PartnerBirthData;
   mode?: 'vedic' | 'western';
+  /** Locale for display labels; canonical factors and calculation stay stable. */
+  language?: string;
 }
 
 /** POST /partner/compatibility response. */
 export interface CreateCompatibilityResult {
   compatibilityId: string;
+  /** Core persists inline B once; older responses can omit the chart ID. */
+  partnerBChartId?: string;
   result: unknown;
 }
 
@@ -101,6 +108,8 @@ export interface DashaTimelinePoint {
   pratyantarLordB: string;
   tag: 'supportive' | 'neutral' | 'caution';
   score: number;
+  /** Localized explanation; older engine responses and saved reports may omit it. */
+  meaning?: string | null;
   signals: {
     relationship: string;
     strength: string;
@@ -126,6 +135,7 @@ export interface GetDashaTimelineDto {
   partnerAChartId: string;
   partnerBChartId: string;
   mode?: 'vedic' | 'western';
+  language?: string;
   windowPreset: '1y' | '3y' | '7y';
   anchorDate?: string;
 }
@@ -191,6 +201,10 @@ export interface PanchangaEvent {
   lunarMansion?: string;
   mansionLord?: string;
   mansionQuarter?: number;
+  /** Optional editorial headline supplied with this transit event. */
+  title?: string;
+  /** Optional Markdown explanation supplied with this transit event. */
+  description?: string;
 }
 
 /**
@@ -216,4 +230,6 @@ export interface PanchangaAspect {
   aspectedRetrograde: boolean;
   aspectingSign: string;
   aspectedSign: string;
+  /** Optional Markdown explanation supplied with this transit aspect. */
+  description?: string;
 }

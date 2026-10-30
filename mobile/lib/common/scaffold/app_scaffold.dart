@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a
@@ -97,9 +97,11 @@ class AppScaffold extends StatelessWidget {
     this.subtitle,
     this.titleTextStyle,
     this.backgroundKey,
+    this.background,
     this.trailing,
     this.paddingAll,
     this.paddingAppBar,
+    this.appBarContentPadding,
     this.onBack,
     this.hasAppBar = true,
     this.showGlowSpot = false,
@@ -113,8 +115,14 @@ class AppScaffold extends StatelessWidget {
   final EdgeInsets? paddingAll;
   final EdgeInsets? paddingAppBar;
 
+  /// Optional content inset for screens with a compact design app bar.
+  final EdgeInsetsGeometry? appBarContentPadding;
+
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
+
+  /// Screen-specific decoration; the theme background remains the default.
+  final Widget? background;
 
   /// Optional trailing widget forwarded to [AppBarWrapper] (e.g.
   /// rectification's step-progress indicator).
@@ -132,10 +140,11 @@ class AppScaffold extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          context.appThemeAssets.backgroundImage.image(
-            key: backgroundKey,
-            fit: BoxFit.cover,
-          ),
+          background ??
+              context.appThemeAssets.backgroundImage.image(
+                key: backgroundKey,
+                fit: BoxFit.cover,
+              ),
           if (showGlowSpot)
             Positioned(
               top: 0,
@@ -157,6 +166,7 @@ class AppScaffold extends StatelessWidget {
                     Padding(
                       padding: paddingAppBar ?? EdgeInsets.zero,
                       child: AppBarWrapper(
+                        padding: appBarContentPadding,
                         title: title,
                         description: subtitle,
                         trailing: trailing,

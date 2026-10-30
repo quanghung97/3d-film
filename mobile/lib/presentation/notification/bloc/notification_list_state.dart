@@ -8,6 +8,6 @@ abstract class NotificationListState with _$NotificationListState {
     @Default(1) int page,
     @Default(false) bool hasNextPage,
     @Default(false) bool isLoadingMore,
-    ApiException? error,
+    AppFailure? error,
   }) = _NotificationListState;
 }

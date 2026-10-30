@@ -1,13 +1,20 @@
 import 'package:isar_community/isar.dart';
-import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
-import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/owner_write_fence.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/data/conversation/datasources/conversation_list_local_data_source.dart';
+import 'package:astara/data/conversation/models/local/conversation_cache_record.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/conversation/entities/conversation_message.dart';
+import 'package:astara/domain/conversation/entities/conversation_message_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_persona.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
 
 /// Isar-backed owner-scoped Conversation cache.
 ///
@@ -17,6 +24,7 @@ final class ConversationIsarDataSource implements IConversationCache {
   /// Creates a cache using an already-open Isar instance.
   ConversationIsarDataSource(
     this._isar, {
+    required this._cipher,
     DateTime Function()? clock,
     this._legacyReader,
   }) : _clock = clock ?? DateTime.now;
@@ -28,8 +36,10 @@ final class ConversationIsarDataSource implements IConversationCache {
   static const maxCachedMessages = 20;
 
   final Isar _isar;
+  final ConversationCacheCipher _cipher;
   final DateTime Function() _clock;
   final ConversationListLocalDataSource? _legacyReader;
+  final _fence = OwnerWriteFence();
 
   @override
   Future<ConversationCacheEntry?> readConversation({
@@ -50,8 +60,8 @@ final class ConversationIsarDataSource implements IConversationCache {
     if (record == null) return null;
 
     try {
-      return _toEntry(record);
-    } on FormatException {
+      return await _toEntry(record, ownerUserId);
+    } on Object {
       await _deleteRecord(record.id);
       return null;
     }
@@ -74,9 +84,9 @@ final class ConversationIsarDataSource implements IConversationCache {
     final entries = <ConversationCacheEntry>[];
     for (final record in records) {
       try {
-        final entry = _toEntry(record);
+        final entry = await _toEntry(record, ownerUserId);
         if (entry.summary != null) entries.add(entry);
-      } on FormatException {
+      } on Object {
         invalidIds.add(record.id);
       }
     }
@@ -97,6 +107,14 @@ final class ConversationIsarDataSource implements IConversationCache {
   Future<void> upsert({
     required String ownerUserId,
     required ConversationCacheEntry entry,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsert(ownerUserId: ownerUserId, entry: entry),
+  );
+
+  Future<void> _upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
   }) async {
     final normalized = _normalizeEntry(entry);
     try {
@@ -107,7 +125,7 @@ final class ConversationIsarDataSource implements IConversationCache {
               record.ownerUserId == ownerUserId &&
               record.conversationId == entry.conversationId,
         );
-        final record = _toRecord(ownerUserId, normalized, existing?.id);
+        final record = await _toRecord(ownerUserId, normalized, existing?.id);
         await _isar.conversationCacheRecords.put(record);
 
         final ownerRecords =
@@ -137,6 +155,14 @@ final class ConversationIsarDataSource implements IConversationCache {
   Future<void> upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsertSummaries(ownerUserId: ownerUserId, summaries: summaries),
+  );
+
+  Future<void> _upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   }) async {
     if (summaries.isEmpty) return;
     try {
@@ -148,7 +174,9 @@ final class ConversationIsarDataSource implements IConversationCache {
                 record.ownerUserId == ownerUserId &&
                 record.conversationId == summary.id,
           );
-          final existingEntry = existing == null ? null : _toEntry(existing);
+          final existingEntry = existing == null
+              ? null
+              : await _toEntry(existing, ownerUserId);
           final entry = ConversationCacheEntry(
             conversationId: summary.id,
             updatedAt: _clock().toUtc(),
@@ -160,7 +188,7 @@ final class ConversationIsarDataSource implements IConversationCache {
             acceptedSeed: existingEntry?.acceptedSeed,
           );
           await _isar.conversationCacheRecords.put(
-            _toRecord(ownerUserId, entry, existing?.id),
+            await _toRecord(ownerUserId, entry, existing?.id),
           );
         }
 
@@ -196,6 +224,19 @@ final class ConversationIsarDataSource implements IConversationCache {
     required String ownerUserId,
     required ConversationAcceptedSeed seed,
     required DateTime updatedAt,
+  }) => _fence.write(
+    ownerUserId,
+    () => _upsertAcceptedSeed(
+      ownerUserId: ownerUserId,
+      seed: seed,
+      updatedAt: updatedAt,
+    ),
+  );
+
+  Future<void> _upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
   }) async {
     try {
       await _isar.writeTxn(() async {
@@ -205,7 +246,9 @@ final class ConversationIsarDataSource implements IConversationCache {
               record.ownerUserId == ownerUserId &&
               record.conversationId == seed.conversationId,
         );
-        final existingEntry = existing == null ? null : _toEntry(existing);
+        final existingEntry = existing == null
+            ? null
+            : await _toEntry(existing, ownerUserId);
         final entry = ConversationCacheEntry(
           conversationId: seed.conversationId,
           updatedAt: updatedAt.toUtc(),
@@ -217,7 +260,7 @@ final class ConversationIsarDataSource implements IConversationCache {
           acceptedSeed: seed,
         );
         await _isar.conversationCacheRecords.put(
-          _toRecord(ownerUserId, _normalizeEntry(entry), existing?.id),
+          await _toRecord(ownerUserId, _normalizeEntry(entry), existing?.id),
         );
         await _evictOwnerRecords(ownerUserId);
       });
@@ -227,7 +270,21 @@ final class ConversationIsarDataSource implements IConversationCache {
   }
 
   @override
-  Future<void> clearOwner({required String ownerUserId}) async {
+  Future<void> clearOwner({required String ownerUserId}) =>
+      _fence.clear(ownerUserId, () => _clearOwner(ownerUserId));
+
+  Future<void> _clearOwner(String ownerUserId) async {
+    try {
+      // The old unencrypted summary payload is not owner-keyed.
+      await _legacyReader?.clear();
+    } on Object {
+      // Independent of the encrypted records below.
+    }
+    try {
+      await _cipher.deleteKey(ownerUserId: ownerUserId);
+    } on Object {
+      // Record deletion below still removes the sensitive material itself.
+    }
     try {
       await _isar.writeTxn(() async {
         final ids = (await _isar.conversationCacheRecords.where().findAll())
@@ -239,13 +296,16 @@ final class ConversationIsarDataSource implements IConversationCache {
         }
       });
     } on Object {
-      // Cache cleanup is best effort.
+      // Missing-key ciphertext is unreadable and will be purged on next read.
     }
   }
 
   /// Imports the old SecureStore summary payload once, then removes it only
   /// after the Isar transaction succeeds.
-  Future<void> importLegacySummaries({required String ownerUserId}) async {
+  Future<void> importLegacySummaries({required String ownerUserId}) =>
+      _fence.write(ownerUserId, () => _importLegacySummaries(ownerUserId));
+
+  Future<void> _importLegacySummaries(String ownerUserId) async {
     final reader = _legacyReader;
     if (reader == null) return;
     final page = await reader.read(ownerUserId: ownerUserId);
@@ -270,7 +330,7 @@ final class ConversationIsarDataSource implements IConversationCache {
                 record.conversationId == entry.conversationId,
           );
           await _isar.conversationCacheRecords.put(
-            _toRecord(ownerUserId, entry, current?.id),
+            await _toRecord(ownerUserId, entry, current?.id),
           );
         }
         final ownerRecords =
@@ -317,15 +377,34 @@ final class ConversationIsarDataSource implements IConversationCache {
     }
   }
 
-  ConversationCacheEntry _toEntry(ConversationCacheRecord record) {
+  Future<ConversationCacheEntry> _toEntry(
+    ConversationCacheRecord record,
+    String ownerUserId,
+  ) async {
+    final title = record.summaryTitle == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: record.summaryTitle!,
+          );
+    final preview = record.summaryPreview == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: record.summaryPreview!,
+          );
+    final messages = <ConversationMessage>[];
+    for (final message in record.messages) {
+      messages.add(await _messageFromRecord(message, ownerUserId));
+    }
+    final acceptedSeed = record.acceptedSeed == null
+        ? null
+        : await _seedFromRecord(record.acceptedSeed!, ownerUserId);
     final summary = record.hasSummary
         ? ConversationSummary(
             id: record.conversationId,
-            title: _required(record.summaryTitle, 'summaryTitle'),
-            latestMessagePreview: _required(
-              record.summaryPreview,
-              'summaryPreview',
-            ),
+            title: _required(title, 'summaryTitle'),
+            latestMessagePreview: _required(preview, 'summaryPreview'),
             latestGenerationStatus: _generationStatus(
               record.summaryGenerationStatus,
             ),
@@ -337,18 +416,22 @@ final class ConversationIsarDataSource implements IConversationCache {
     final detail = record.hasDetail
         ? ConversationDetail(
             id: record.conversationId,
-            title: summary?.title ?? _required(record.summaryTitle, 'title'),
+            title: summary?.title ?? _required(title, 'title'),
             settings: ConversationSettings(
-              mode: _required(record.detailMode, 'detailMode'),
-              personaId: _required(record.detailPersonaId, 'detailPersonaId'),
-              language: _required(record.detailLanguage, 'detailLanguage'),
+              mode: AstrologyMode.fromWireValue(
+                _required(record.detailMode, 'detailMode'),
+              ),
+              personaId: ConversationPersona.fromWireValue(
+                _required(record.detailPersonaId, 'detailPersonaId'),
+              ),
+              language: ConversationLanguage.fromWireValue(
+                _required(record.detailLanguage, 'detailLanguage'),
+              ),
               currentLatitude: record.detailCurrentLatitude,
               currentLongitude: record.detailCurrentLongitude,
             ),
             messages: ConversationMessagePage(
-              messages: record.messages
-                  .map(_messageFromRecord)
-                  .toList(growable: false),
+              messages: messages,
               startCursor: null,
               endCursor: record.olderCursor,
               hasNextPage: record.hasOlderMessages,
@@ -357,18 +440,17 @@ final class ConversationIsarDataSource implements IConversationCache {
             lastMessageAt: _required(record.lastMessageAt, 'lastMessageAt'),
             lastReadAt: record.detailLastReadAt,
             createdAt: _required(record.createdAt, 'createdAt'),
+            transit: _transitFromRecord(record),
           )
         : null;
     return ConversationCacheEntry(
       conversationId: record.conversationId,
       summary: summary,
       detail: detail,
-      messages: record.messages.map(_messageFromRecord).toList(growable: false),
+      messages: messages,
       olderCursor: record.olderCursor,
       hasOlderMessages: record.hasOlderMessages,
-      acceptedSeed: record.acceptedSeed == null
-          ? null
-          : _seedFromRecord(record.acceptedSeed!),
+      acceptedSeed: acceptedSeed,
       updatedAt: record.updatedAt.toUtc(),
     );
   }
@@ -384,19 +466,25 @@ final class ConversationIsarDataSource implements IConversationCache {
     );
   }
 
-  ConversationCacheRecord _toRecord(
+  Future<ConversationCacheRecord> _toRecord(
     String ownerUserId,
     ConversationCacheEntry entry,
     int? existingId,
-  ) {
+  ) async {
     final summary = entry.summary;
     final detail = entry.detail;
     final record = ConversationCacheRecord()
       ..id = existingId ?? Isar.autoIncrement
       ..ownerUserId = ownerUserId
       ..conversationId = entry.conversationId
-      ..summaryTitle = summary?.title ?? detail?.title
-      ..summaryPreview = summary?.latestMessagePreview
+      ..summaryTitle = await _encryptNullable(
+        ownerUserId,
+        summary?.title ?? detail?.title,
+      )
+      ..summaryPreview = await _encryptNullable(
+        ownerUserId,
+        summary?.latestMessagePreview,
+      )
       ..summaryGenerationStatus = summary == null
           ? null
           : _generationStatusName(summary.latestGenerationStatus)
@@ -405,42 +493,58 @@ final class ConversationIsarDataSource implements IConversationCache {
       ..createdAt = summary?.createdAt ?? detail?.createdAt
       ..hasSummary = summary != null
       ..hasDetail = detail != null
-      ..detailMode = detail?.settings.mode
-      ..detailPersonaId = detail?.settings.personaId
-      ..detailLanguage = detail?.settings.language
+      ..detailMode = detail?.settings.mode.wireValue
+      ..detailPersonaId = detail?.settings.personaId.wireValue
+      ..detailLanguage = detail?.settings.language.wireValue
       ..detailCurrentLatitude = detail?.settings.currentLatitude
       ..detailCurrentLongitude = detail?.settings.currentLongitude
       ..detailLastReadAt = detail?.lastReadAt
+      ..detailTransitEventId = detail?.transit?.eventId
+      ..detailTransitTitle = detail?.transit?.title
+      ..detailTransitPlanet = detail?.transit?.planet.wireValue
+      ..detailTransitOccursAt = detail?.transit?.occursAt.toUtc()
+      ..detailTransitDescription = detail?.transit?.description
       ..olderCursor = entry.olderCursor
       ..hasOlderMessages = entry.hasOlderMessages
-      ..messages = entry.messages.map(_messageToRecord).toList(growable: false)
+      ..messages = await Future.wait(
+        entry.messages.map((message) => _messageToRecord(message, ownerUserId)),
+      )
       ..acceptedSeed = entry.acceptedSeed == null
           ? null
-          : _seedToRecord(entry.acceptedSeed!)
+          : await _seedToRecord(entry.acceptedSeed!, ownerUserId)
       ..updatedAt = entry.updatedAt.toUtc();
     return record;
   }
 
-  ConversationCacheMessageRecord _messageToRecord(
+  Future<ConversationCacheMessageRecord> _messageToRecord(
     ConversationMessage message,
-  ) => ConversationCacheMessageRecord()
+    String ownerUserId,
+  ) async => ConversationCacheMessageRecord()
     ..messageId = message.id
     ..role = _roleName(message.role)
-    ..content = message.content
+    ..content = await _cipher.encrypt(
+      ownerUserId: ownerUserId,
+      plaintext: message.content,
+    )
     ..status = _messageStatusName(message.status)
     ..isComplete = message.isComplete
     ..failureCode = message.failureCode
     ..replyToMessageId = message.replyToMessageId
     ..clientMessageId = message.clientMessageId
     ..createdAt = message.createdAt.toUtc()
-    ..latestEventSequence = message.latestEventSequence;
+    ..latestEventSequence = message.latestEventSequence
+    ..quote = await _encryptNullable(ownerUserId, message.quote);
 
-  ConversationMessage _messageFromRecord(
+  Future<ConversationMessage> _messageFromRecord(
     ConversationCacheMessageRecord message,
-  ) => ConversationMessage(
+    String ownerUserId,
+  ) async => ConversationMessage(
     id: message.messageId,
     role: _role(message.role),
-    content: message.content,
+    content: await _decryptSensitive(
+      ownerUserId: ownerUserId,
+      value: message.content,
+    ),
     status: _messageStatus(message.status),
     isComplete: message.isComplete,
     failureCode: message.failureCode,
@@ -448,28 +552,50 @@ final class ConversationIsarDataSource implements IConversationCache {
     clientMessageId: message.clientMessageId,
     createdAt: _required(message.createdAt, 'message.createdAt'),
     latestEventSequence: message.latestEventSequence,
+    quote: message.quote == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: message.quote!,
+          ),
   );
 
-  ConversationAcceptedSeedRecord _seedToRecord(ConversationAcceptedSeed seed) =>
-      ConversationAcceptedSeedRecord()
-        ..conversationId = seed.conversationId
-        ..userMessageId = seed.userMessageId
-        ..assistantMessageId = seed.assistantMessageId
-        ..clientMessageId = seed.clientMessageId
-        ..userMessage = seed.userMessage
-        ..generationStatus = _generationStatusName(seed.generationStatus)
-        ..latestEventSequence = seed.latestEventSequence;
+  Future<ConversationAcceptedSeedRecord> _seedToRecord(
+    ConversationAcceptedSeed seed,
+    String ownerUserId,
+  ) async => ConversationAcceptedSeedRecord()
+    ..conversationId = seed.conversationId
+    ..userMessageId = seed.userMessageId
+    ..assistantMessageId = seed.assistantMessageId
+    ..clientMessageId = seed.clientMessageId
+    ..userMessage = await _cipher.encrypt(
+      ownerUserId: ownerUserId,
+      plaintext: seed.userMessage,
+    )
+    ..generationStatus = _generationStatusName(seed.generationStatus)
+    ..latestEventSequence = seed.latestEventSequence
+    ..userQuote = await _encryptNullable(ownerUserId, seed.userQuote);
 
-  ConversationAcceptedSeed _seedFromRecord(
+  Future<ConversationAcceptedSeed> _seedFromRecord(
     ConversationAcceptedSeedRecord seed,
-  ) => ConversationAcceptedSeed(
+    String ownerUserId,
+  ) async => ConversationAcceptedSeed(
     conversationId: seed.conversationId,
     userMessageId: seed.userMessageId,
     assistantMessageId: seed.assistantMessageId,
     clientMessageId: seed.clientMessageId,
-    userMessage: seed.userMessage,
+    userMessage: await _decryptSensitive(
+      ownerUserId: ownerUserId,
+      value: seed.userMessage,
+    ),
     generationStatus: _generationStatus(seed.generationStatus),
     latestEventSequence: seed.latestEventSequence,
+    userQuote: seed.userQuote == null
+        ? null
+        : await _decryptSensitive(
+            ownerUserId: ownerUserId,
+            value: seed.userQuote!,
+          ),
   );
 
   int _compareEntries(
@@ -548,6 +674,37 @@ final class ConversationIsarDataSource implements IConversationCache {
     ConversationMessageStatus.completed => 'completed',
     ConversationMessageStatus.failed => 'failed',
   };
+
+  /// The cached transit, or null when the conversation has none. A record
+  /// missing part of it is corrupt, like any other required detail field.
+  ConversationTransit? _transitFromRecord(ConversationCacheRecord record) {
+    final eventId = record.detailTransitEventId;
+    if (eventId == null) return null;
+    final planet = _required(record.detailTransitPlanet, 'detailTransitPlanet');
+    return ConversationTransit(
+      eventId: eventId,
+      title: _required(record.detailTransitTitle, 'detailTransitTitle'),
+      planet: AstrologyPlanet.values.firstWhere(
+        (value) => value.wireValue == planet,
+        orElse: () => AstrologyPlanet.unknown,
+      ),
+      occursAt: _required(
+        record.detailTransitOccursAt,
+        'detailTransitOccursAt',
+      ).toUtc(),
+      description: record.detailTransitDescription,
+    );
+  }
+
+  Future<String?> _encryptNullable(String ownerUserId, String? value) async =>
+      value == null
+      ? null
+      : _cipher.encrypt(ownerUserId: ownerUserId, plaintext: value);
+
+  Future<String> _decryptSensitive({
+    required String ownerUserId,
+    required String value,
+  }) => _cipher.decrypt(ownerUserId: ownerUserId, envelope: value);
 
   T _required<T>(T? value, String field) {
     if (value == null) throw FormatException('Missing $field');

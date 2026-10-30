@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$RectificationSessionResponse {
 
 /// Stable backend session identifier under `id`.
- String get id;/// Current state-machine value under `status`.
+ String get id;/// Current state-machine value under `status`; unknown values fail fast.
  RectificationStatus get status;/// Whether this is the user's first-ever session, under `isFirst`.
  bool get isFirst;/// The outer search range under `timeRangeLimit`.
  TimeWindowResponse get timeRangeLimit;/// Follow-up turns forwarded so far, under `questionCount`.
@@ -266,7 +266,7 @@ class _RectificationSessionResponse implements RectificationSessionResponse {
 
 /// Stable backend session identifier under `id`.
 @override final  String id;
-/// Current state-machine value under `status`.
+/// Current state-machine value under `status`; unknown values fail fast.
 @override final  RectificationStatus status;
 /// Whether this is the user's first-ever session, under `isFirst`.
 @override final  bool isFirst;

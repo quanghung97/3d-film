@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
-import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/data/interpretation/datasources/interpretation_stream_data_source.dart';
+import 'package:astara/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/conversation/entities/conversation_language.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
   test('parses text deltas and terminal interpretation frames', () async {
@@ -24,7 +25,7 @@ void main() {
         Uint8List.fromList(
           utf8.encode(
             'id: 2\ndata: {"sequence":2,"kind":"done","interpretation":{'
-            '"domain":"summary","timeScope":"day","scopeDate":"2026-09-22",'
+            '"domain":"summary","timeScope":"all_time","scopeDate":"2026-09-22",'
             '"mode":"western","interpretationStyle":"beginner_friendly",'
             '"interpretationLength":"brief","content":"first","generatedAt":"2026-09-22T08:00:00Z"}}\n\n',
           ),
@@ -43,9 +44,9 @@ void main() {
     expect(events.last, isA<InterpretationDoneStreamEvent>());
     expect(adapter.request?.queryParameters, {
       'domain': 'summary',
-      'scope': 'day',
-      'date': '2026-09-22',
+      'personaId': 'digital-soulmate',
       'mode': 'western',
+      'language': 'vi',
     });
     expect(adapter.request?.headers['Accept'], 'text/event-stream');
   });
@@ -143,14 +144,14 @@ void main() {
 InterpretationDeepDiveRequest _request() =>
     InterpretationDeepDiveRequest.fromUser(
       InterpretationDomain.summary,
+      language: ConversationLanguage.vi,
       userEntity: const UserEntity(
         mode: AstrologyMode.western,
         id: '',
         isNewUser: false,
         hasCompletedOnboarding: true,
-        language: '',
+        language: 'en',
       ),
-      now: DateTime(2026, 9, 22),
     );
 
 Dio _dio(_StreamAdapter adapter) =>

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 class AppJournalPaperSheet extends StatefulWidget {
   const AppJournalPaperSheet({required this.child, super.key});

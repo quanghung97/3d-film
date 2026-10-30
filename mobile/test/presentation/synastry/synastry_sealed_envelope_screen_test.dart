@@ -4,20 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
 
 /// S-10-02 slice 2 (F-06): the sealed envelope never leaks reading content,
 /// opens exactly once per deliberate tap, and stays sealed/retryable on
@@ -153,6 +154,37 @@ void main() {
     expect(openedTurnId, 't1');
   });
 
+  testWidgets('repeated successful opens consume the handoff only once', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    var openedCount = 0;
+    await _mount(tester, repository, onOpened: (_) => openedCount++);
+
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    expect(openedCount, 1);
+  });
+
+  testWidgets('a failed open does not consume the successful retry handoff', (
+    tester,
+  ) async {
+    final repository = _Repository.error();
+    var openedCount = 0;
+    await _mount(tester, repository, onOpened: (_) => openedCount++);
+    await tester.tap(find.byKey(SynastryKey.sealedEnvelope));
+    await tester.pumpAndSettle();
+    expect(openedCount, 0);
+
+    repository.stopFailing();
+    await tester.tap(find.byKey(SynastryKey.sealedRetryButton));
+    await tester.pumpAndSettle();
+    expect(openedCount, 1);
+    expect(repository.openCalls, ['t1', 't1']);
+  });
+
   testWidgets(
     'exposes the partner/intent metadata via the envelope semantics, not '
     'a visible text row (Figma 424:8023 has none)',
@@ -248,18 +280,18 @@ final class _Repository implements ISynastryRepository {
   _Repository.error()
     : resultText = null,
       gate = null,
-      _error = ApiException.customError(errorMessage: 'offline');
+      _error = const AppFailure(AppFailureReason.network);
 
   final String? resultText;
   final Completer<SynastryTurn>? gate;
-  ApiException? _error;
+  AppFailure? _error;
   final openCalls = <String>[];
 
   void stopFailing() => _error = null;
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
-      throw UnimplementedError();
+      const Stream.empty();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

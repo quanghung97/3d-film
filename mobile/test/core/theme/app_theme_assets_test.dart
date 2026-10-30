@@ -1,29 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 void main() {
-  test('western mode resolves to the shared onboarding starfield', () {
+  test('western mode resolves to the Home transit orbit moon sky', () {
     final assets = AppThemeAssets.forMode(AstrologyMode.western);
 
+    // The darker night sky Home shows while the Moon is focused, so every
+    // scaffold matches Home instead of the brighter onboarding starfield.
     expect(
       assets.backgroundImage.path,
-      Assets.images.imageOnboardingBackground.path,
+      Assets.images.transitOrbit.backgroundMoon.path,
     );
   });
 
-  test('vedic mode shares the onboarding starfield background', () {
+  test('vedic mode shares the moon sky background', () {
     final assets = AppThemeAssets.forMode(AstrologyMode.vedic);
 
-    // Both Figma columns now bind the same full-bleed background; the modes
+    // Both Figma columns bind the same full-bleed background; the modes
     // diverge on the rectification illustration below, not on this. The
     // separate `image_vedic_background` asset is consequently unreferenced.
     expect(
       assets.backgroundImage.path,
-      Assets.images.imageOnboardingBackground.path,
+      Assets.images.transitOrbit.backgroundMoon.path,
     );
   });
 
@@ -94,7 +96,7 @@ void main() {
 
     expect(
       resolved.backgroundImage.path,
-      Assets.images.imageOnboardingBackground.path,
+      Assets.images.transitOrbit.backgroundMoon.path,
     );
   });
 }

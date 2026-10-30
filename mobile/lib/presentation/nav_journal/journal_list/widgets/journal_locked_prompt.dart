@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Shown on the Journal tab once the PIN popup has been dismissed without
 /// unlocking.
@@ -29,6 +29,7 @@ class JournalLockedPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
 
     return Stack(
@@ -91,14 +92,16 @@ class _PlaceholderEntries extends StatelessWidget {
         AppSpacing.lg,
         0,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var row = 0; row < 4; row++) ...[
-            _PlaceholderCard(colors: colors, lines: row.isEven ? 3 : 2),
-            SizedBox(height: AppSpacing.md),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var row = 0; row < 6; row++) ...[
+              _PlaceholderCard(colors: colors, lines: row.isEven ? 3 : 2),
+              SizedBox(height: AppSpacing.md),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

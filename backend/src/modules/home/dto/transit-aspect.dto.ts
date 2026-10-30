@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { WesternEquivalentAspectType } from '../enums';
 
@@ -93,4 +93,10 @@ export class TransitAspectDto {
 
   @ApiProperty({ example: 'Libra' })
   aspectedSign!: string;
+
+  @ApiPropertyOptional({
+    example: '### Transit\n\nA **Markdown** description of this aspect.',
+    description: 'Partner-provided Markdown description of the transit',
+  })
+  description?: string;
 }

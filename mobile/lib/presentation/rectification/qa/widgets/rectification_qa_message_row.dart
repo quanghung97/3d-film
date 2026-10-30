@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
-import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/widgets/markdown/app_streaming_markdown_v2.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:astara/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/rectification/entities/rectification_message.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 /// One [RectificationMessage] rendered as a keyed conversation bubble.
 class RectificationQaMessageRow extends StatelessWidget {
@@ -32,12 +33,17 @@ class RectificationQaMessageRow extends StatelessWidget {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.end,
       children: [
+        //* Author Section: the per-row `The Priest` / `You` caption
+        //* (Figma `2174:25038` / `2174:25275`). The redesign moved this out
+        //* of the old standalone `center-profile` header and onto every
+        //* row, so the assistant rows carry `qaPriestName`.
         Text(
           isAssistant
               ? l10n.conversationDetailPriestLabel
               : l10n.conversationDetailYourLabel,
-          style: context.textTheme.body.text4Medium.copyWith(
-            color: context.appColors.text.darkBlue.primary,
+          key: RectificationKey.qaMessageAuthorLabel(message.id),
+          style: context.textTheme.body.text4Intrinsic.medium.copyWith(
+            color: context.appColors.text.base.white,
           ),
         ),
         SizedBox(height: 4.h),
@@ -51,7 +57,7 @@ class RectificationQaMessageRow extends StatelessWidget {
               ? _AssistantBubbleContent(message: message)
               : Text(
                   message.content,
-                  style: context.textTheme.body.text4.medium.copyWith(
+                  style: context.textTheme.body.text4Intrinsic.copyWith(
                     color: context.appColors.text.darkBlue.primary,
                   ),
                 ),
@@ -87,8 +93,8 @@ class _UserDeliveryStatus extends StatelessWidget {
 
       MessageDeliveryStatus.sending => Text(
         l10n.commonSending,
-        style: context.textTheme.body.text5.medium.copyWith(
-          color: context.appColors.text.placeholder,
+        style: context.textTheme.body.text5Intrinsic128.medium.copyWith(
+          color: context.appColors.text.base.whiteSecondary,
         ),
       ),
 
@@ -98,7 +104,7 @@ class _UserDeliveryStatus extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 2.h),
           child: Text(
             l10n.commonSendFailedRetry,
-            style: context.textTheme.body.text5.medium.copyWith(
+            style: context.textTheme.body.text5Intrinsic128.medium.copyWith(
               color: context.appColors.status.error,
             ),
           ),
@@ -108,7 +114,7 @@ class _UserDeliveryStatus extends StatelessWidget {
   }
 }
 
-/// Assistant content rendered through [AppStreamingMarkdown].
+/// Assistant content rendered through [AppStreamingMarkdownV2].
 class _AssistantBubbleContent extends StatelessWidget {
   const _AssistantBubbleContent({required this.message});
 
@@ -122,16 +128,20 @@ class _AssistantBubbleContent extends StatelessWidget {
     final styleSheet = _markdownStyle(context);
 
     if (parts.length < 2) {
-      return AppStreamingMarkdown(
+      return AppStreamingMarkdownV2(
+        surface: AppMarkdownSurface.dark,
         text: message.content,
         revealText: false,
         isStreaming: message.isStreaming,
+        bodyStyle: _markdownBodyStyle(context),
         styleSheet: styleSheet,
-        indicatorColor: context.appColors.text.darkBlue.primary,
+        indicatorColor: context.appColors.text.base.white,
       );
     }
 
-    final dividerColor = context.appColors.border.strong.withValues(alpha: 0.3);
+    final dividerColor = context.appColors.action.primary.withValues(
+      alpha: 0.3,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,9 +159,11 @@ class _AssistantBubbleContent extends StatelessWidget {
                 child: const SizedBox(height: 0, width: double.infinity),
               ),
             ),
-          AppStreamingMarkdown(
+          AppStreamingMarkdownV2(
+            surface: AppMarkdownSurface.dark,
             text: parts[i],
             revealText: false,
+            bodyStyle: _markdownBodyStyle(context),
             styleSheet: styleSheet,
           ),
         ],
@@ -159,58 +171,64 @@ class _AssistantBubbleContent extends StatelessWidget {
     );
   }
 
-  MarkdownStyleSheet _markdownStyle(BuildContext context) {
+  TextStyle _markdownBodyStyle(BuildContext context) {
     final colors = context.appColors;
     final typography = context.textTheme;
-    final textColor = colors.text.darkBlue.primary;
 
-    final body = typography.body.text4.medium.copyWith(
-      color: textColor,
-      height: 1.4,
+    // Figma `2174:25039` renders the assistant bubble's body in
+    // `tx-base-white` on the dark fill, at Lora 400/14 with a 171.43% line.
+    return typography.body.text4Bubble171.copyWith(
+      color: colors.text.base.white,
     );
+  }
 
-    final strong = typography.body.text4.bold.copyWith(
-      color: textColor,
-      height: 1.4,
-    );
+  AstaraMarkdownStyleSheet _markdownStyle(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.textTheme;
+    final textColor = colors.text.base.white;
+    final body = _markdownBodyStyle(context);
 
-    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-      p: body,
-      pPadding: EdgeInsets.only(bottom: AppSpacing.xs),
-      strong: strong,
-      listBullet: body,
-      listIndent: AppSpacing.lg,
-      listBulletPadding: EdgeInsets.only(right: AppSpacing.xs),
-      h1: typography.body.text2.bold.copyWith(color: textColor, height: 1.3),
-      h2: typography.body.text3.bold.copyWith(color: textColor, height: 1.35),
-      h3: strong,
-      h1Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      h2Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      h3Padding: EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
-      blockquote: body,
-      blockquotePadding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
+    final strong = body.bold;
+
+    return AstaraMarkdownStyleSheet(
+      blockSpacing: AppSpacing.xs,
+      strongStyle: strong,
+      emphasisStyle: body.copyWith(fontStyle: FontStyle.italic),
+      heading: HeadingStyle(
+        showDivider: false,
+        levelTextStyles: {
+          1: typography.body.text2Intrinsic.bold.copyWith(color: textColor),
+          2: typography.body.text3Intrinsic.bold.copyWith(color: textColor),
+          3: strong,
+        },
+        levelPaddings: {
+          1: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+          2: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+          3: EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
+        },
       ),
-      blockquoteDecoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            color: colors.border.strong.withValues(alpha: 0.35),
-            width: 2,
-          ),
+      blockQuote: BlockQuoteStyle(
+        barColor: colors.border.strong.withValues(alpha: 0.35),
+        barWidth: 2,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
+        textStyle: body,
       ),
-      tableHead: strong,
-      tableBody: body,
-      tableCellsPadding: EdgeInsets.all(AppSpacing.xs),
-      tableBorder: TableBorder.all(
-        color: colors.border.strong.withValues(alpha: 0.2),
+      list: ListStyle(
+        bulletColor: body.color,
+        markerTextStyle: body,
+        indent: AppSpacing.lg,
+        gapAfterMarker: AppSpacing.xs,
       ),
-      horizontalRuleDecoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: colors.border.strong.withValues(alpha: 0.3)),
-        ),
+      table: TableStyle(
+        borderColor: colors.border.strong.withValues(alpha: 0.2),
+        cellPadding: EdgeInsets.all(AppSpacing.xs),
+        headerTextStyle: strong,
       ),
+      hr: HrStyle(color: colors.border.strong.withValues(alpha: 0.3)),
+      link: LinkStyle(color: textColor, decoration: TextDecoration.underline),
     );
   }
 }

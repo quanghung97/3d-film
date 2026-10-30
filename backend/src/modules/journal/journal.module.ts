@@ -32,7 +32,12 @@ import { JournalService } from './services/journal.service';
     SecurityModule,
   ],
   controllers: [JournalController],
-  providers: [JournalService, JournalLeaseService, JournalPinReauthService, SocialVerifierService],
+  providers: [
+    JournalService,
+    JournalLeaseService,
+    JournalPinReauthService,
+    SocialVerifierService,
+  ],
   exports: [JournalService],
 })
 export class JournalModule {}

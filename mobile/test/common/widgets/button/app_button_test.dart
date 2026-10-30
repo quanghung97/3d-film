@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/keys/app_button_key.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/keys/app_button_key.dart';
+import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('renders the label', (tester) async {
@@ -107,6 +107,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(taps, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wrapped localized action grows without truncating large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _harness(
+        Center(
+          child: SizedBox(
+            width: 224,
+            child: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: AppButton(
+                label: 'Kích hoạt lại và đăng nhập',
+                wrapLabel: true,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final label = tester.widget<Text>(find.byKey(AppButtonKey.label));
+    expect(label.maxLines, isNull);
+    expect(label.overflow, isNot(TextOverflow.ellipsis));
+    expect(
+      tester.getSize(find.byKey(AppButtonKey.button)).height,
+      greaterThan(48),
+    );
     expect(tester.takeException(), isNull);
   });
 

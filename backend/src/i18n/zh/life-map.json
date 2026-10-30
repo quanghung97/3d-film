@@ -1,0 +1,17 @@
+{
+  "scope-context": "请将这份{scope}的{domain}领域解读，聚焦于从{date}开始的时段。",
+  "scopes": {
+    "day": "每日",
+    "week": "每周",
+    "month": "每月",
+    "year": "每年"
+  },
+  "domains": {
+    "health": "健康",
+    "career": "事业",
+    "finance": "财务",
+    "love": "爱情",
+    "spiritual": "心灵成长",
+    "summary": "综合"
+  }
+}

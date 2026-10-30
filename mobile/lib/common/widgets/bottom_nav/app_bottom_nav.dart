@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
-import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_tab.dart';
-import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_top_flourish.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
+import 'package:astara/common/widgets/bottom_nav/widgets/app_bottom_nav_tab.dart';
+import 'package:astara/common/widgets/bottom_nav/widgets/app_bottom_nav_top_flourish.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/core/theme/app_gradients.dart';
 
 export 'app_bottom_nav_destination.dart';
 
@@ -13,7 +13,7 @@ export 'app_bottom_nav_destination.dart';
 /// Presentational only — it reports taps and leaves destination behavior to the
 /// parent screen and router.
 ///
-/// Selection is expressed purely by opacity (1.0 selected, 0.3 otherwise);
+/// Selection is expressed purely by opacity (1.0 selected, 0.55 otherwise);
 /// Figma uses one tint for both states with no pill or color change.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -33,6 +33,9 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const destinations = AppBottomNavDestination.values;
+    ScreenUtilPlus.of(context);
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomPadding = (12.h + bottomInset).clamp(33.h, double.infinity);
 
     return DecoratedBox(
       key: AppBottomNavKey.bar,
@@ -45,7 +48,8 @@ class AppBottomNav extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 40.h),
+                // Preserve the design minimum while clearing system navigation.
+                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, bottomPadding),
                 child: Row(
                   children: [
                     // Figma lays the five tabs edge to edge across the bar, so

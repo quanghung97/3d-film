@@ -6,23 +6,27 @@ import { ConfigService } from '@nestjs/config';
 
 import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
+import { I18nModule } from './i18n/i18n.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { NotificationPlanningModule } from './modules/notifications/notification-planning.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
-import { notificationSettingSchema } from '@/modules/users/entities/notification-setting.entity';
 import { subscriptionSchema } from '@/modules/payment/entities/subscription.entity';
 import { reminderSendSchema } from '@/modules/notifications/entities/reminder-send.entity';
 
-import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
+import { NotificationDispatchTask } from './modules/notifications/schedules/notification-dispatch.task';
+import { ScheduledNotificationPlannerTask } from './modules/notifications/schedules/scheduled-notification-planner.task';
+import { CalendarCacheRefreshTask } from './modules/notifications/schedules/calendar-cache-refresh.task';
 import { TransitNewsService } from './modules/home/services/transit-news.service';
-import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
 import { ProviderRevocationTask } from '@/modules/account-deletion/schedules/provider-revocation.task';
+import { AccountDeletionTask } from '@/modules/account-deletion/schedules/account-deletion.task';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
 import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
 import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
 import { QuotaSubjectRetentionTask } from './common/quota/schedules/quota-subject-retention.task';
@@ -49,13 +53,12 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *
  * Booted by `schedule.ts`. Centralises the periodic sweeps that previously lived
  * as uninstantiated classes under each feature module's `schedules/` folder:
- *   - ReminderTask             — per-minute notification reminder sweep
  *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip, career digest)
- *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
  *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
  *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
+ * Terminal SQS failures stay in the DLQ; no scheduled automatic redelivery runs here.
  *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
  *   - QuotaCleanupTask         — daily deletion of expired quota_counters rows
  *   - QuotaSubjectRetentionTask — daily deletion of expired quota_subjects/quota_subject_merges rows
@@ -66,7 +69,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *                           (JobDispatcher, SqsFailedJobService, SqsQueueUrlResolver, SQS_CLIENT)
  *   - MikroOrmModule      — EntityManager; entity schemas needed by tasks are
  *                           registered via forFeature (autoLoadEntities is on)
- *   - NotificationsModule — exports NotificationService (ReminderTask dep)
+ *   - NotificationsModule — exports NotificationService for notification sweeps
  *   - ScheduleModule      — @Cron discovery/registration
  */
 @Module({
@@ -86,7 +89,6 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     // autoLoadEntities is on, but forFeature makes the intent explicit here.
     MikroOrmModule.forFeature([
       userSchema,
-      notificationSettingSchema,
       subscriptionSchema,
       planSchema,
       outboxMessageSchema,
@@ -99,6 +101,8 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
       lifeEventSchema,
     ]),
     NotificationsModule,
+    NotificationPlanningModule,
+    I18nModule,
     PaymentModule,
     // Conversation generation is a worker-owned service, but the scheduler needs its
     // short reconciliation/refund methods. Import only its concrete partner
@@ -107,24 +111,27 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     VedicModule,
     QuotaModule,
     SynastryWalletModule,
+    AccountDeletionModule,
     ScheduleModule.forRoot(),
   ],
   providers: [
-    ReminderTask,
     EngagementPushTask,
+    NotificationDispatchTask,
+    ScheduledNotificationPlannerTask,
+    CalendarCacheRefreshTask,
     // EngagementPushTask's collaborator for the career/finance audience check.
     // HomeModule does not export it and the scheduler has no use for the rest
     // of HomeModule, so provide it directly (same shape as
     // ProviderCredentialService below). Its own deps — EntityManager and
     // VedicRestClient — are already available via MikroOrmModule + VedicModule.
     TransitNewsService,
-    SqsDlqWorkerTask,
     StoreReconciliationTask,
     WebhookCleanupTask,
     OutboxRelayTask,
     OutboxCleanupTask,
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
+    AccountDeletionTask,
     QuotaCleanupTask,
     // Calls Apple to revoke grants collected during account deletion.
     ProviderRevocationTask,

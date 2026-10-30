@@ -5,17 +5,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
-import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
-import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/presentation/paywall/keys/paywall_key.dart';
+import 'package:astara/presentation/paywall/paywall_screen.dart';
 
 void main() {
   late Size originalSize;
@@ -34,9 +35,68 @@ void main() {
     });
   });
 
+  testWidgets('calculates annual savings from Store prices', (tester) async {
+    final iap = _FakeIapService();
+    final bloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, bloc);
+    expect(
+      tester.widget<Text>(find.byKey(PaywallKey.annualSavings)).data,
+      r'Save $15.89',
+    );
+  });
+
+  testWidgets('localizes annual savings in Vietnamese', (tester) async {
+    final iap = _FakeIapService();
+    final bloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, bloc, locale: const Locale('vi'));
+
+    expect(
+      tester.widget<Text>(find.byKey(PaywallKey.annualSavings)).data,
+      'Tiết kiệm 15,89 \$',
+    );
+  });
+
+  testWidgets('uses changed Store prices instead of fixed annual savings', (
+    tester,
+  ) async {
+    final iap = _FakeIapService(
+      annualPriceDisplay: r'$89.99',
+      annualRawPrice: 89.99,
+    );
+    final bloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, bloc);
+
+    expect(
+      tester.widget<Text>(find.byKey(PaywallKey.annualSavings)).data,
+      r'Save $5.89',
+    );
+  });
+
   testWidgets('returns true after a successful purchase', (tester) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     final purchaseResult = await _pumpPaywall(tester, paywallBloc);
@@ -66,7 +126,11 @@ void main() {
     tester,
   ) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     await _pumpPaywall(tester, paywallBloc);
@@ -91,7 +155,11 @@ void main() {
     tester,
   ) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    final paywallBloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     await _pumpPaywall(tester, paywallBloc);
@@ -115,7 +183,11 @@ void main() {
     'renders each Store-localized price inside a vertically scrollable paywall',
     (tester) async {
       final iap = _FakeIapService();
-      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      final paywallBloc = PaywallBloc(
+        iap,
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(paywallBloc.close);
       addTearDown(iap.dispose);
       await _pumpPaywall(tester, paywallBloc);
@@ -128,7 +200,7 @@ void main() {
               ),
             )
             .data,
-        r'$9.99',
+        r'$7.99',
       );
       expect(
         tester
@@ -136,7 +208,7 @@ void main() {
               find.byKey(PaywallKey.planPrice(StoreProductId.annual.wireValue)),
             )
             .data,
-        r'$99.99',
+        r'$79.99',
       );
       expect(
         tester
@@ -155,7 +227,11 @@ void main() {
       final iap = _FakeIapService(
         annualPriceDisplay: r'$1,999,999.00 billed once per year total',
       );
-      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      final paywallBloc = PaywallBloc(
+        iap,
+        _ProPaymentRepository(),
+        const NoopAnalyticsService(),
+      );
       addTearDown(paywallBloc.close);
       addTearDown(iap.dispose);
       await _pumpPaywall(tester, paywallBloc);
@@ -185,20 +261,23 @@ void main() {
 const _product = IapProduct(
   productId: StoreProductId.monthly,
   title: 'Monthly',
-  priceDisplay: r'$9.99',
+  priceDisplay: r'$7.99',
+  rawPrice: 7.99,
+  currencyCode: 'USD',
 );
 
 Future<Future<PaywallResult?>> _pumpPaywall(
   WidgetTester tester,
-  PaywallBloc paywallBloc,
-) async {
+  PaywallBloc paywallBloc, {
+  Locale locale = const Locale('en'),
+}) async {
   final purchaseResult = Completer<PaywallResult?>();
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp.router(
         theme: AppTheme.western,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: GoRouter(
@@ -251,9 +330,13 @@ class _PaywallLauncherState extends State<_PaywallLauncher> {
 }
 
 final class _FakeIapService implements IIapService {
-  _FakeIapService({this.annualPriceDisplay = r'$99.99'});
+  _FakeIapService({
+    this.annualPriceDisplay = r'$79.99',
+    this.annualRawPrice = 79.99,
+  });
 
   final String annualPriceDisplay;
+  final double annualRawPrice;
   final _purchaseController = StreamController<IapPurchase>.broadcast();
 
   @override
@@ -276,6 +359,8 @@ final class _FakeIapService implements IIapService {
       productId: StoreProductId.annual,
       title: 'Yearly',
       priceDisplay: annualPriceDisplay,
+      rawPrice: annualRawPrice,
+      currencyCode: 'USD',
     ),
   ];
 

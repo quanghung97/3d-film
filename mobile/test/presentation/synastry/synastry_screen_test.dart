@@ -1,23 +1,26 @@
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+import 'package:go_router/go_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn_page.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/synastry_screen.dart';
 
 import 'support/synastry_auth_bloc.dart';
 
@@ -63,9 +66,7 @@ void main() {
     expect(find.byKey(SynastryKey.submit), findsNothing);
   });
 
-  testWidgets('tapping a saved partner sends their reading and opens pending', (
-    tester,
-  ) async {
+  testWidgets('returning from a reading keeps Add available', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -90,7 +91,98 @@ void main() {
     expect(repository.lastIntent, SynastryRelationshipIntent.love);
 
     bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.screen), findsOneWidget);
+    await tester.drag(find.byKey(SynastryKey.screen), const Offset(0, 600));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.addProfile), findsOneWidget);
+    expect(find.byKey(SynastryKey.partnerChart), findsNothing);
+    await tester.tap(find.byKey(SynastryKey.addProfile));
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
+    expect(repository.submitCount, 1);
+  });
+
+  testWidgets('only the current profile route handles a shared submission', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()..profiles.add(_profile);
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    final auth = SynastryAuthBloc();
+    final observer = _PendingObserver();
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.home,
+      observers: [observer],
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (_, _) => const Scaffold(body: SynastryScreen()),
+        ),
+      ],
+    );
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    addTearDown(auth.close);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      router.dispose();
+    });
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<SynastryWorkflowBloc>.value(value: bloc),
+            BlocProvider<AddressSearchBloc>.value(value: search),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      ),
+    );
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byKey(SynastryKey.screen))).push<void>(
+      SynastryScreen.route(
+        workflow: bloc,
+        createAddressSearch: () => AddressSearchBloc(_BirthPlaces()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(SynastryKey.screen, skipOffstage: false),
+      findsNWidgets(2),
+    );
+    final pushesBeforeSubmission = observer.pushes;
+    await tester.tap(find.byKey(SynastryKey.profile('p1')));
     await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final submissionPushes = observer.pushes - pushesBeforeSubmission;
+    final pendingRoutes = find
+        .byKey(SynastryKey.pendingScreen, skipOffstage: false)
+        .evaluate()
+        .length;
+    // Capture effects before cleanup, but stop polling even in the RED run.
+    bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pumpAndSettle();
+    expect(repository.submitCount, 1);
+    // One loading dialog and one pending route, not two pending routes.
+    expect(submissionPushes, 2);
+    expect(pendingRoutes, 1);
   });
 
   testWidgets('a locked saved profile cannot be opened', (tester) async {
@@ -217,6 +309,13 @@ class _SynastryRepository implements ISynastryRepository {
 
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+}
+
+class _PendingObserver extends NavigatorObserver {
+  int pushes = 0;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => pushes++;
 }
 
 final class _BirthPlaces implements IBirthPlaceRepository {

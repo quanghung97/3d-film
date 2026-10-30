@@ -1,7 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { EntityManager, LockMode } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode, sql } from '@mikro-orm/postgresql';
 import { randomUUID } from 'node:crypto';
 
+import { EncryptedType } from '@common/database/encrypted.type';
 import { CursorMeta, PaginatedResponseDto } from '@common/dto';
 import { AppException } from '@common/exceptions';
 import { paginateByCursor } from '@common/helpers';
@@ -28,6 +29,7 @@ import {
 import {
   ConversationDetailDto,
   ConversationSummaryDto,
+  ConversationUnreadStatusDto,
   MessageDto,
   MessageReportDto,
   ConversationDetailQueryDto,
@@ -54,6 +56,7 @@ type LatestMessageRow = {
 @Injectable()
 export class ConversationService {
   private readonly logger = new Logger(ConversationService.name);
+  private readonly encrypted = new EncryptedType();
 
   private previewFor(content: string): string {
     const compact = content.trim().replace(/\s+/g, ' ');
@@ -138,6 +141,7 @@ export class ConversationService {
           lastMessageAt: now,
           nextOrdinal: 3,
           initialClientMessageId: dto.clientMessageId,
+          transitContext: dto.transit,
         },
         { partial: true },
       );
@@ -149,6 +153,7 @@ export class ConversationService {
           role: MessageRole.USER,
           ordinal: 1,
           content: dto.message,
+          quote: dto.quote,
           status: MessageStatus.COMPLETED,
           clientMessageId: dto.clientMessageId,
           quotaState: MessageQuotaState.RESERVED,
@@ -397,6 +402,44 @@ export class ConversationService {
     );
   }
 
+  async getUnreadStatus(userId: string): Promise<ConversationUnreadStatusDto> {
+    const since = new Date(Date.now() - CONVERSATIONS_LIST_WINDOW_MS);
+    // Match latestMessages: latest USER ordinal, including soft-deleted message
+    // rows (that existing raw list query does not apply message filters).
+    const latestUser = this.em
+      .createQueryBuilder(Message, 'u')
+      .select('u.id')
+      .where({ conversationId: sql.ref('c.id'), role: MessageRole.USER })
+      .orderBy({ ordinal: 'DESC' })
+      .limit(1);
+    const unreadReply = this.em
+      .createQueryBuilder(Message, 'a')
+      .select('a.conversationId')
+      .where({
+        conversationId: sql.ref('c.id'),
+        replyToMessageId: { $in: latestUser },
+        role: MessageRole.ASSISTANT,
+        status: MessageStatus.COMPLETED,
+        $or: [
+          { [sql.ref('c.last_read_at')]: null },
+          { completedAt: { $gt: sql.ref('c.last_read_at') } },
+        ],
+      });
+    const query = this.em
+      .createQueryBuilder(Conversation, 'c')
+      .select('c.id')
+      .where({
+        userId,
+        lastMessageAt: { $gte: since },
+        id: { $in: unreadReply },
+      })
+      .limit(1);
+    // QueryBuilder does not automatically apply the list's inherited filter.
+    await query.applyFilters();
+    const row = await query.execute<{ id: string } | undefined>('get');
+    return { hasUnreadReply: !!row };
+  }
+
   async getConversation(
     userId: string,
     conversationId: string,
@@ -432,7 +475,17 @@ export class ConversationService {
     );
   }
 
-  async markRead(userId: string, conversationId: string): Promise<void> {
+  /**
+   * Without `assistantMessageId` (legacy) the whole conversation is marked
+   * read now. With it, the marker only advances to that completed answer's
+   * persisted `completedAt`, in one conditional UPDATE, so a delayed or
+   * duplicate ack can neither regress it nor swallow a later unseen answer.
+   */
+  async markRead(
+    userId: string,
+    conversationId: string,
+    assistantMessageId?: string,
+  ): Promise<void> {
     const conversation = await this.em.findOne(Conversation, {
       id: conversationId,
       userId,
@@ -440,8 +493,38 @@ export class ConversationService {
     if (!conversation) {
       throw new NotFoundException(`Conversation ${conversationId} not found`);
     }
-    conversation.lastReadAt = new Date();
-    await this.em.flush();
+    if (!assistantMessageId) {
+      conversation.lastReadAt = new Date();
+      await this.em.flush();
+      return;
+    }
+
+    const assistant = await this.em.findOne(Message, {
+      id: assistantMessageId,
+      conversationId,
+      role: MessageRole.ASSISTANT,
+    });
+    if (!assistant) {
+      throw new NotFoundException(`Message ${assistantMessageId} not found`);
+    }
+    if (
+      assistant.status !== MessageStatus.COMPLETED ||
+      !assistant.completedAt
+    ) {
+      throw new AppException('RES-002', 409);
+    }
+    const completedAt = assistant.completedAt;
+    // Zero rows updated means the marker is already at/after this answer:
+    // an idempotent success, not an error.
+    await this.em.nativeUpdate(
+      Conversation,
+      {
+        id: conversationId,
+        userId,
+        $or: [{ lastReadAt: null }, { lastReadAt: { $lt: completedAt } }],
+      },
+      { lastReadAt: completedAt },
+    );
   }
 
   /**
@@ -515,6 +598,8 @@ export class ConversationService {
       // UNIQUE (assistant_message_id, sequence), and the client resubscribes
       // with this value as its `after` watermark.
       assistant.status = MessageStatus.QUEUED;
+      // Drop the failed attempt's partial text so the new answer is not appended to it.
+      assistant.content = '';
       assistant.attemptCount = 0;
       assistant.failureCode = undefined;
       assistant.failedAt = undefined;
@@ -548,18 +633,18 @@ export class ConversationService {
       });
       if (!assistant)
         throw new NotFoundException(`Conversation message not found`);
-      if (
-        assistant.status !== MessageStatus.COMPLETED &&
-        assistant.status !== MessageStatus.FAILED
-      ) {
-        throw new AppException('RES-002', 409);
-      }
       const conversation = await tx.findOne(Conversation, {
         id: assistant.conversationId,
         userId,
       });
       if (!conversation)
         throw new NotFoundException(`Conversation message not found`);
+      if (
+        assistant.status !== MessageStatus.COMPLETED &&
+        assistant.status !== MessageStatus.FAILED
+      ) {
+        throw new AppException('RES-002', 409);
+      }
       const report = tx.create(
         MessageReport,
         { assistantMessageId, reason: dto.reason },
@@ -678,7 +763,11 @@ export class ConversationService {
 
     const placeholders = conversationIds.map(() => '?').join(', ');
 
-    const rows = await this.em.getConnection().execute<LatestMessageRow[]>(
+    const rows = await this.em.getConnection().execute<
+      (Omit<LatestMessageRow, 'assistantCompletedAt'> & {
+        assistantCompletedAt: Date | string | null;
+      })[]
+    >(
       `
       select distinct on (u.conversation_id)
         u.conversation_id as "conversationId",
@@ -699,6 +788,27 @@ export class ConversationService {
       conversationIds,
     );
 
-    return new Map(rows.map((row) => [row.conversationId, row]));
+    return new Map(
+      rows.map((row) => [
+        row.conversationId,
+        {
+          ...row,
+          // Raw PostgreSQL timestamps are strings; compare Dates to lastReadAt.
+          assistantCompletedAt:
+            row.assistantCompletedAt == null
+              ? null
+              : new Date(row.assistantCompletedAt),
+          userContent: this.decryptRawText(row.userContent),
+          assistantContent:
+            row.assistantContent == null
+              ? null
+              : this.decryptRawText(row.assistantContent),
+        },
+      ]),
+    );
+  }
+
+  private decryptRawText(value: string): string {
+    return this.encrypted.convertToJSValue(value) ?? '';
   }
 }

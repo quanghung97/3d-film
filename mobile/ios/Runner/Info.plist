@@ -6,8 +6,13 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>en</string>
+			<string>vi</string>
+		</array>
 		<key>CFBundleDisplayName</key>
-		<string>Lifelight</string>
+		<string>Astara</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -15,7 +20,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>lifelight</string>
+		<string>astara</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -29,7 +34,7 @@
 				<string>Editor</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>com.googleusercontent.apps.641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm</string>
+					<string>com.googleusercontent.apps.312131097121-02r9fhebvo2lhd1i0g0ltoj2ed776oie</string>
 				</array>
 			</dict>
 			<dict>
@@ -39,24 +44,26 @@
 				<string>facebook</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>fb1461003242180393</string>
+					<string>fb1997602474286615</string>
 				</array>
 			</dict>
 		</array>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>FacebookAppID</key>
-		<string>1461003242180393</string>
+		<string>1997602474286615</string>
+		<key>FacebookClientToken</key>
+		<string>ccbf67cde8c3bc3588e11ef12e49d7f5</string>
 		<key>FacebookDisplayName</key>
-		<string>Lifelight</string>
+		<string>Astara</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Lifelight uses your current location to personalize conversation guidance.</string>
+		<string>Astara uses your current location to personalize conversation guidance.</string>
 		<key>NSUserTrackingUsageDescription</key>
-		<string>Lifelight uses this to sign you in with Facebook and keep your account connected across sessions.</string>
+		<string>Astara uses this to sign you in with Facebook and keep your account connected across sessions.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>
@@ -89,8 +96,6 @@
 		<key>UISupportedInterfaceOrientations</key>
 		<array>
 			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
 		<key>UISupportedInterfaceOrientations~ipad</key>
 		<array>

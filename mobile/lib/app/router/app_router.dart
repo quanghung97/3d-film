@@ -1,62 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/go_router_refresh_stream.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
-import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/notification/notification_screen.dart';
-import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
-import 'package:lifelight/presentation/login/login_screen.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
-import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
-import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
-import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
-import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_reauth_screen.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
-import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
-import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
-import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
-import 'package:lifelight/presentation/splash/splash_screen.dart';
-import 'package:lifelight/presentation/current_subscription/current_subscription_screen.dart';
-import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:lifelight/presentation/paywall/paywall_screen.dart';
-import 'package:lifelight/presentation/paywall/restore_purchase_confirm_screen.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:astara/app/di/injection.dart';
+import 'package:astara/app/router/go_router_refresh_stream.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/domain/location/i_location_manager.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_questions/conversation_questions_page.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/presentation/component_audit/component_audit_screen.dart';
+import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/presentation/aha_moment/cubit/first_glimpse_cubit.dart';
+import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/presentation/home_dependencies.dart';
+import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/nav_chart/life_map_screen.dart';
+import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
+import 'package:astara/presentation/nav_chart/life_map_house_detail_screen.dart';
+import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
+import 'package:astara/domain/astrology/entities/life_map_planet_detail.dart';
+import 'package:astara/presentation/nav_chart/life_map_planet_detail/life_map_planet_detail_screen.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
+import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
+import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:astara/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
+import 'package:astara/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
+import 'package:astara/presentation/notification/notification_screen.dart';
+import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:astara/presentation/login/login_screen.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:astara/presentation/onboarding/onboarding_screen.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+import 'package:astara/presentation/synastry/synastry_letters_screen.dart';
+import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
+import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
+import 'package:astara/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_reauth_screen.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:astara/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/presentation/rectification/screening/rectification_screening_screen.dart';
+import 'package:astara/presentation/rectification/swap/rectification_swap_screen.dart';
+import 'package:astara/presentation/splash/splash_screen.dart';
+import 'package:astara/presentation/current_subscription/current_subscription_screen.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/presentation/paywall/paywall_screen.dart';
+import 'package:astara/presentation/paywall/restore_purchase_confirm_screen.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
 /// Root navigator key shared across the app.
 ///
@@ -82,7 +115,13 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.calendarTab,
+  Routes.lifeMap,
+  Routes.lifeMapHouseDetail,
+  Routes.lifeMapPlanetDetail,
   Routes.conversationList,
+  Routes.conversationHistory,
+  Routes.conversationQuestions,
   Routes.notifications,
   Routes.synastryLetters,
   Routes.synastryReading,
@@ -110,6 +149,7 @@ const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
   Routes.restorePurchaseConfirm,
+  Routes.componentAudit,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -117,7 +157,19 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.splash,
-    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    // Redirects depend on session phase, not profile/language/entitlement
+    // updates. Reparsing a platform report for those updates discards transient
+    // route extras (including onboarding's Continue-to-paywall contract).
+    refreshListenable: GoRouterRefreshStream(
+      Stream<AuthState>.multi((controller) {
+        controller.add(authBloc.state);
+        final subscription = authBloc.stream.listen(controller.add);
+        controller.onCancel = subscription.cancel;
+      }).distinct(
+        (previous, current) =>
+            _redirectPhase(previous) == _redirectPhase(current),
+      ),
+    ),
     redirect: (context, state) => _resolveRedirect(authBloc, state.uri.path),
     routes: <RouteBase>[
       GoRoute(
@@ -135,7 +187,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               create: (_) => sl<AddressSearchBloc>(),
             ),
           ],
-          child: const OnboardingScreen(),
+          child: OnboardingScreen(locationManager: sl<ILocationManager>()),
         ),
       ),
       GoRoute(
@@ -162,6 +214,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<ConversationListBloc>(
               create: (_) => sl<ConversationListBloc>(
                 param1: authBloc.state.user?.id ?? '',
+                param2: authBloc,
               )..add(const ConversationListEvent.started()),
             ),
             BlocProvider<NotificationBadgeCubit>(
@@ -169,65 +222,141 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             ),
             BlocProvider<JournalGateBloc>(create: (_) => sl<JournalGateBloc>()),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
-            BlocProvider<InterpretationDeepDiveBloc>(
-              create: (_) => sl<InterpretationDeepDiveBloc>(),
-            ),
           ],
-          child: child,
+          child: ConversationRootRouteScope(
+            route: ModalRoute.of(context),
+            isCurrent: ModalRoute.isCurrentOf(context) ?? true,
+            child: child,
+          ),
         ),
         routes: <RouteBase>[
+          ShellRoute(
+            builder: (_, state, child) => BlocProvider(
+              create: (_) => sl<LifeMapBasicInfoCubit>(),
+              child: child,
+            ),
+            routes: [
+              GoRoute(
+                path: Routes.lifeMap,
+                name: Routes.lifeMap,
+                builder: (context, state) => BlocProvider<LifeMapChartBloc>(
+                  create: (_) =>
+                      sl<LifeMapChartBloc>()
+                        ..add(const LifeMapChartEvent.started()),
+                  child: const LifeMapScreen(),
+                ),
+              ),
+              GoRoute(
+                path: Routes.lifeMapHouseDetail,
+                name: Routes.lifeMapHouseDetail,
+                builder: (context, state) {
+                  final detail = state.extra;
+                  if (detail is! LifeMapHouseDetail) {
+                    return _PlaceholderScreen(
+                      AppLocalizations.of(
+                        context,
+                      )!.routeNotFound(state.uri.toString()),
+                    );
+                  }
+                  return LifeMapHouseDetailScreen(detail: detail);
+                },
+              ),
+              GoRoute(
+                path: Routes.lifeMapPlanetDetail,
+                name: Routes.lifeMapPlanetDetail,
+                builder: (context, state) {
+                  final detail = state.extra;
+                  if (detail is! LifeMapPlanetDetail) {
+                    return _PlaceholderScreen(
+                      AppLocalizations.of(
+                        context,
+                      )!.routeNotFound(state.uri.toString()),
+                    );
+                  }
+                  return LifeMapPlanetDetailScreen(detail: detail);
+                },
+              ),
+            ],
+          ),
           GoRoute(
             path: Routes.home,
             name: Routes.home,
-            builder: (context, state) => _homeRoute(user: authBloc.state.user),
+            builder: (context, state) =>
+                _homeRoute(authBloc: authBloc, user: authBloc.state.user),
           ),
           GoRoute(
             path: Routes.conversationList,
             name: Routes.conversationList,
+            builder: (context, state) => RefreshConversationListOnArrival(
+              arrival: state.extra is ConversationListArrival
+                  ? state.extra! as ConversationListArrival
+                  : null,
+              child: _homeRoute(
+                authBloc: authBloc,
+                initialIndex: AppBottomNavDestination.ask.index,
+                user: authBloc.state.user,
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: ':conversationId',
+                name: Routes.conversationDetail,
+                builder: _conversationDetailRoute,
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.conversationHistory,
+            name: Routes.conversationHistory,
+            builder: (context, state) => RefreshConversationListOnArrival(
+              arrival: state.extra is ConversationListArrival
+                  ? state.extra! as ConversationListArrival
+                  : null,
+              child: ConversationListScreen(
+                onBack: () => context.canPop()
+                    ? context.pop()
+                    : context.go(Routes.conversationList),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.conversationQuestions,
+            name: Routes.conversationQuestions,
+            builder: (context, state) => ConversationQuestionsPage(
+              onBack: () =>
+                  context.canPop() ? context.pop() : context.go(Routes.home),
+              onQuestionSelected: (question) async {
+                if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+                await context.push<void>(
+                  Routes.conversationDraft,
+                  extra: ConversationDraftArgs(
+                    question: question,
+                    submitImmediately: true,
+                  ),
+                );
+              },
+            ),
+          ),
+          GoRoute(
+            path: Routes.calendarTab,
+            name: Routes.calendarTab,
             builder: (context, state) => _homeRoute(
-              initialIndex: AppBottomNavDestination.ask.index,
+              authBloc: authBloc,
+              initialIndex: AppBottomNavDestination.calendar.index,
               user: authBloc.state.user,
             ),
           ),
           GoRoute(
             path: Routes.journalTab,
             name: Routes.journalTab,
+            // Practice reminders land on the journal: the Calendar tab,
+            // opened on its PIN-locked Journal sub-tab.
             builder: (context, state) => _homeRoute(
-              initialIndex: AppBottomNavDestination.journal.index,
+              authBloc: authBloc,
+              initialIndex: AppBottomNavDestination.calendar.index,
+              initialCalendarTab: CalendarTab.journal,
               user: authBloc.state.user,
             ),
-          ),
-          GoRoute(
-            path: Routes.conversationDetail,
-            name: Routes.conversationDetail,
-            builder: (context, state) {
-              final conversationId = state.pathParameters['conversationId'];
-              if (conversationId == null || conversationId.trim().isEmpty) {
-                return _PlaceholderScreen(
-                  AppLocalizations.of(
-                    context,
-                  )!.routeNotFound(state.uri.toString()),
-                );
-              }
-              final acceptedSeed = state.extra is ConversationAcceptedSeed
-                  ? state.extra! as ConversationAcceptedSeed
-                  : null;
-              // The draft id has no server-side Conversation to load: the
-              // screen opens empty and creates one on its first send.
-              final startEvent = conversationId == Routes.draftConversationId
-                  ? const ConversationDetailEvent.draftStarted()
-                  : ConversationDetailEvent.started(
-                      conversationId,
-                      acceptedSeed: acceptedSeed,
-                    );
-              return BlocProvider<ConversationDetailBloc>(
-                create: (_) => sl<ConversationDetailBloc>(
-                  param1: authBloc.state.user?.id ?? '',
-                  param2: authBloc,
-                )..add(startEvent),
-                child: const ConversationDetailScreen(),
-              );
-            },
           ),
           GoRoute(
             path: Routes.journalCompose,
@@ -267,7 +396,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           create: (_) =>
               sl<NotificationListBloc>()
                 ..add(const NotificationListEvent.started()),
-          child: const NotificationScreen(),
+          child: NotificationScreen(
+            navigationService: sl<NotificationNavigationService>(),
+          ),
         ),
       ),
       // S-10-02: the letters inbox. `turnId` focuses a notified turn, once
@@ -323,13 +454,34 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 // Replace rather than push: the envelope has been opened, so
                 // going "back" to an unopened seal would be a lie, and the
                 // shared bloc survives the replacement.
-                onOpened: (turn) => context.pushReplacement(
-                  Routes.synastryReading,
-                  extra: SynastryReadingArgs(
-                    turn: turn,
-                    partnerName: args?.partnerName,
-                  ),
-                ),
+                onOpened: (turn) {
+                  args?.onOpened?.call(turn);
+                  context.pushReplacement(
+                    Routes.synastryReading,
+                    extra: SynastryReadingArgs(
+                      turn: turn,
+                      partnerName: args?.partnerName,
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.synastryReadingLaunch,
+            name: Routes.synastryReadingLaunch,
+            builder: (context, state) {
+              final turnId = state.pathParameters['turnId'];
+              if (turnId == null || turnId.trim().isEmpty) {
+                return _PlaceholderScreen(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(state.uri.toString()),
+                );
+              }
+              return SynastryReadingLaunchScreen(
+                turnId: turnId,
+                loadTurn: sl<ISynastryRepository>().getTurn,
               );
             },
           ),
@@ -395,19 +547,62 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           final args = state.extra is AhaMomentRouteArgs
               ? state.extra! as AhaMomentRouteArgs
               : null;
-          if (args == null) return const AhaMomentScreen();
+          // Notification/deep-link entry has no transient onboarding extras.
+          // Continue returns Home when nothing sits below this route.
+          Future<void> leave() async {
+            if (!context.mounted) return;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Routes.home);
+            }
+          }
+
+          if (args == null) {
+            final repository = sl<IFirstGlimpseRepository>();
+            final tracking = sl<EventTrackingManager>();
+            return BlocBuilder<AuthBloc, AuthState>(
+              buildWhen: (previous, current) =>
+                  previous.user?.id != current.user?.id ||
+                  previous.user?.language != current.user?.language,
+              builder: (context, authState) => BlocProvider(
+                key: ValueKey((authState.user?.id, authState.user?.language)),
+                create: (_) => FirstGlimpseCubit(repository)..load(),
+                child: BlocBuilder<FirstGlimpseCubit, FirstGlimpseState>(
+                  buildWhen: (previous, current) =>
+                      previous.status != current.status ||
+                      previous.signatures != current.signatures,
+                  builder: (context, reading) => AhaMomentScreen(
+                    eventTracking: tracking,
+                    signatures: reading.signatures,
+                    loading: reading.status == AppBlocStatus.loading,
+                    onRetry: context.read<FirstGlimpseCubit>().load,
+                    onContinue: leave,
+                  ),
+                ),
+              ),
+            );
+          }
 
           return AhaMomentScreen(
-            onDelayComplete: () async {
-              if (!args.openPaywallAfterDelay) {
-                if (context.mounted) context.pop();
+            eventTracking: sl<EventTrackingManager>(),
+            firstFreeView: args.firstFreeView,
+            signatures: args.signatures,
+            onContinue: () async {
+              if (!args.openPaywallOnContinue) {
+                await leave();
                 return;
               }
               final result = await context.push<PaywallResult>(
                 Routes.paywall,
                 extra: PaywallTrigger.onboarding,
               );
-              if (context.mounted) context.pop(result);
+              if (!context.mounted) return;
+              if (context.canPop()) {
+                context.pop(result);
+              } else {
+                context.go(Routes.home);
+              }
             },
           );
         },
@@ -458,12 +653,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.settingReadingVoice,
         name: Routes.settingReadingVoice,
-        builder: (context, state) => const SettingReadingVoiceScreen(),
+        builder: (context, state) => SettingReadingVoiceScreen(
+          createPreferences: sl.call<InterpretationPreferencesBloc>,
+        ),
       ),
       GoRoute(
         path: Routes.settingReadingDepth,
         name: Routes.settingReadingDepth,
-        builder: (context, state) => const SettingReadingDepthScreen(),
+        builder: (context, state) => SettingReadingDepthScreen(
+          createPreferences: sl.call<InterpretationPreferencesBloc>,
+        ),
       ),
       GoRoute(
         path: Routes.rectification,
@@ -533,11 +732,110 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
   );
 }
 
+Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
+  final authBloc = context.read<AuthBloc>();
+  final conversationId = state.pathParameters['conversationId'];
+  if (conversationId == null || conversationId.trim().isEmpty) {
+    return _PlaceholderScreen(
+      AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+    );
+  }
+  final acceptedSeed = state.extra is ConversationAcceptedSeed
+      ? state.extra! as ConversationAcceptedSeed
+      : null;
+  final startEvent = conversationId == Routes.draftConversationId
+      ? switch (state.extra) {
+          ConversationDraftArgs(:final transit, :final quote, :final mode) =>
+            ConversationDetailEvent.draftStarted(
+              transit: transit,
+              quote: quote,
+              mode: mode,
+            ),
+          _ => const ConversationDetailEvent.draftStarted(),
+        }
+      : ConversationDetailEvent.started(
+          conversationId,
+          acceptedSeed: acceptedSeed,
+        );
+  return BlocProvider<ConversationDetailBloc>(
+    create: (_) => sl<ConversationDetailBloc>(
+      param1: authBloc.state.user?.id ?? '',
+      param2: authBloc,
+    )..add(startEvent),
+    child: ConversationDetailScreen(
+      initialMessage: switch (state.extra) {
+        ConversationDraftArgs(:final question) => question,
+        _ => null,
+      },
+      isDraft: conversationId == Routes.draftConversationId,
+      autoSubmitInitialMessage: switch (state.extra) {
+        ConversationDraftArgs(:final submitImmediately) => submitImmediately,
+        _ => false,
+      },
+    ),
+  );
+}
+
 /// Builds the home shell. `ConversationListBloc` and `NotificationBadgeCubit`
 /// are provided by the enclosing [ShellRoute], which also covers the detail
-/// route.
-Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
-    HomePageView(initialIndex: initialIndex, user: user);
+/// route; everything the five tabs own is resolved here, in [_homeDependencies],
+/// so nothing below this boundary touches the container.
+Widget _homeRoute({
+  required AuthBloc authBloc,
+  int initialIndex = 0,
+  CalendarTab initialCalendarTab = CalendarTab.personalized,
+  UserEntity? user,
+}) => HomePageView(
+  dependencies: _homeDependencies(authBloc),
+  notificationNavigation: sl.isRegistered<NotificationNavigationService>()
+      ? sl<NotificationNavigationService>()
+      : null,
+  initialIndex: initialIndex,
+  initialCalendarTab: initialCalendarTab,
+  user: user,
+);
+
+/// The single place Home's dependencies are resolved from the container.
+///
+/// Factories rather than instances: the tabs own controllers with different
+/// lifetimes, and each provider still decides when to create and close what it
+/// owns. `IJournalRepository` is the exception — a lazy singleton holding the
+/// session's lease, which the journal tab renews rather than re-creates.
+HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
+  createNotificationStatus: sl.call<NotificationStatusCubit>,
+  createConversationAsk: () {
+    final owner = auth.state.user?.id;
+    final revision = auth.cacheSessionRevision;
+    return ConversationAskCubit(
+      sl<IConversationRepository>(),
+      sl<ILocationManager>(),
+      isSessionCurrent: () =>
+          !auth.isEndingSession &&
+          auth.state.user?.id == owner &&
+          auth.cacheSessionRevision == revision,
+    );
+  },
+  createHomeTransit: sl.call<HomeTransitBloc>,
+  createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
+  createCalendarMuhurta: sl.call<CalendarMuhurtaCubit>,
+  createCalendarMonth: sl.call<CalendarMonthCubit>,
+  createDeepDive: (domain) => sl<InterpretationDeepDiveBloc>(param1: domain),
+  createRectificationEntry: sl.call<RectificationEntryCubit>,
+  createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
+  createAddressSearch: sl.call<AddressSearchBloc>,
+  createInterpretationPreferences: sl.call<InterpretationPreferencesBloc>,
+  createLifeMapChart: sl.call<LifeMapChartBloc>,
+  createUserProfile: sl.call<UserProfileBloc>,
+  journalRepository: sl<IJournalRepository>(),
+  forceLocalizedRefresh: sl<AppLanguageManager>().contentRevision > 0,
+);
+
+int _redirectPhase(AuthState state) => switch (state) {
+  AuthInitial() || AuthLoading() => 0,
+  AuthAuthenticated() => 1,
+  AuthUnauthenticated() => 2,
+  AuthOnboardingRequired() => 3,
+};
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {
@@ -548,7 +846,6 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
     }(),
     AuthUnauthenticated() => () {
       if (_unauthenticatedPaths.contains(location)) {
-        appTalker.error('Unauthenticated path accessed: $location');
         return null;
       }
       return Routes.login;
@@ -563,6 +860,7 @@ bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
     Routes.isSynastryResultPath(location) ||
+    Routes.isSynastryReadingLaunchPath(location) ||
     Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.

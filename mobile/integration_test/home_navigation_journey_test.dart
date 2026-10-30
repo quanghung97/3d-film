@@ -1,43 +1,87 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
-import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/presentation/nav_home/home_screen.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
-import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/auth/i_social_auth_service.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/domain/notification/entities/notification_page_entity.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_chart/chart_screen.dart';
+import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
+import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
+import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
-import '../test/presentation/home/home_life_map_domain_content_test.dart'
+import '../test/presentation/nav_chart/widgets/life_aspects/chart_life_aspect_content_test.dart'
     as life_map;
+import '../test/presentation/home/transit_orbit_detail_test.dart'
+    show nodeDetailMotionTests;
+import '../test/presentation/home/transit_detail_rahu_art_test.dart'
+    show rahuSphereRasterTests;
+import '../test/presentation/home/support/home_markdown_fixture.dart';
+import '../test/support/markdown_contrast.dart';
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/fake_rectification_repository.dart';
+import '../test/support/fake_lifemap_chart_repository.dart';
+import '../test/support/home_dependencies_fixture.dart';
+import '../test/support/fake_transit_repository.dart';
+import '../test/support/upcoming_transit_fixtures.dart';
 import '../test/support/notification_repository_test_stubs.dart';
+import '../test/core/analytics/fake_analytics_service.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   life_map.main();
+  nodeDetailMotionTests();
+  rahuSphereRasterTests();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
     await tester.pumpWidget(_harness());
@@ -51,7 +95,627 @@ void main() {
         tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
         closeTo(destination.index, 0.01),
       );
+      if (destination == AppBottomNavDestination.chart) {
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerTitle)).data,
+          'Life Cycles',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(ChartKey.headerSubtitle)).data,
+          'Explore Your Life Chart',
+        );
+        expect(
+          tester.widget<Text>(find.byKey(AppBottomNavKey.label('chart'))).data,
+          'Cycles',
+        );
+      }
+      if (destination == AppBottomNavDestination.profile) {
+        expect(find.byKey(NavProfileKey.notificationOption), findsOneWidget);
+        expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
+      }
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('root swipes stay put and Calendar opens by tab tap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    final pages = find.byKey(HomeKey.content);
+    final pageWidth = tester.getSize(pages).width;
+    await tester.drag(pages, Offset(-pageWidth * 0.8, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageView>(pages).controller!.page, 0);
+
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await tester.drag(pages, Offset(pageWidth * 0.8, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PageView>(pages).controller!.page,
+      closeTo(AppBottomNavDestination.calendar.index, 0.01),
+    );
+    expect(find.byKey(CalendarKey.screen), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(AppBarWrapperKey.title)).data,
+      'Calendar',
+    );
+    expect(find.byKey(AppBarWrapperKey.description), findsNothing);
+    expect(find.byKey(CalendarKey.personalizedTab), findsOneWidget);
+    expect(find.byKey(CalendarKey.journalTab), findsOneWidget);
+    await binding.takeScreenshot('calendar-tap-only-navigation');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'fetches ongoing focus, navigates manually and returns from detail',
+    (tester) async {
+      final sections = UpcomingTransitFixtures.transits;
+      final gate = Completer<void>();
+      final repository = FakeTransitRepository()
+        ..pendingUpcoming = gate.future
+        ..upcoming = [
+          sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+          sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+          sections[2].copyWith(timing: UpcomingTransitTiming.ongoing),
+        ];
+      await tester.pumpWidget(_harness(transitRepository: repository));
+      await tester.pump();
+      expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[1].id)),
+        findsOneWidget,
+      );
+      await tester.drag(
+        find.byKey(HomeKey.transitOrbit),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[2].id)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+        sections[2].title,
+      );
+      expect(find.byKey(HomeKey.transitOrbitDetailPeriod), findsNothing);
+      expect(find.byKey(HomeKey.transitOrbitDetailDate), findsOneWidget);
+      expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[2].id)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('shows timing badges and opens any orbit item directly', (
+    tester,
+  ) async {
+    final sections = UpcomingTransitFixtures.transits.take(3).toList();
+    final repository = FakeTransitRepository()
+      ..upcoming = [
+        sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+        sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+        sections[2].copyWith(timing: UpcomingTransitTiming.future),
+      ];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+
+    const labels = ['Đã xảy ra', 'Đang xảy ra', 'Tương lai'];
+    for (final (index, section) in sections.indexed) {
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+            )
+            .data,
+        labels[index],
+      );
+      final tag = tester.widget<Container>(
+        find.byKey(HomeKey.transitOrbitSectionTimingBackground(section.id)),
+      );
+      final fill = (tag.decoration! as BoxDecoration).color!;
+      expect(fill.r, 1);
+      expect(fill.g, 1);
+      expect(fill.b, 1);
+      expect(fill.a, closeTo([0.05, 0.1, 0.075][index], 0.000001));
+      expect(
+        tester
+            .getRect(
+              find.byKey(
+                HomeKey.transitOrbitSectionTimingBackground(section.id),
+              ),
+            )
+            .right,
+        closeTo(
+          tester.getRect(find.byKey(HomeKey.transitOrbit)).right - 11.r,
+          0.5,
+        ),
+      );
+      final badge = tester.getRect(
+        find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+      );
+      final anchor = tester.getRect(
+        find.byKey(
+          index == 0
+              ? HomeKey.transitOrbitSectionTitle(section.id)
+              : HomeKey.transitOrbitSectionMonth(section.id),
+        ),
+      );
+      expect(badge.left, greaterThan(anchor.right));
+      expect(badge.top, lessThan(anchor.bottom));
+      if (index == 1) {
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(HomeKey.transitOrbitSectionMonth(section.id)),
+              )
+              .data,
+          'Hôm nay',
+        );
+        expect(badge.center.dy, closeTo(anchor.center.dy, 0.5));
+      }
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitSectionTiming(section.id)),
+            )
+            .maxLines,
+        1,
+      );
+      await tester.tap(find.byKey(HomeKey.transitOrbitSection(section.id)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+        section.title,
+      );
+      expect(
+        tester
+            .widget<RotatedBox>(find.byKey(HomeKey.transitOrbitDetailChevron))
+            .quarterTurns,
+        3,
+      );
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[1].id)),
+        findsOneWidget,
+      );
+    }
+    if (const bool.fromEnvironment('CAPTURE_ORBIT_LABEL_ALIGNMENT_UI')) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      await binding.takeScreenshot(
+        'home-transit-orbit--ongoing-labels-aligned--'
+        '${size.width.round()}x${size.height.round()}--vi--western--$stamp',
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('changes Home upcoming content from English to Vietnamese', (
+    tester,
+  ) async {
+    final repository = FakeTransitRepository();
+    await tester.pumpWidget(_harness(transitRepository: repository));
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['en']);
+    final vietnamese = UpcomingTransitFixtures.transits.first.copyWith(
+      title: 'Vận trình tiếng Việt',
+    );
+    repository.upcoming = [vietnamese];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+    expect(repository.upcomingLanguages, ['en', 'vi']);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitOrbitSectionTitle(vietnamese.id)),
+          )
+          .data,
+      vietnamese.title,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(vietnamese.id)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+      vietnamese.title,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lower orbit Markdown is dim until its item becomes focused', (
+    tester,
+  ) async {
+    final sections = UpcomingTransitFixtures.transits.take(3).toList();
+    final previewSection = sections[2].copyWith(
+      description:
+          'From **6 to 8 October**, you might have seen *more clearly* '
+          'how to agree on what each person needs and contributes.',
+      timing: UpcomingTransitTiming.future,
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()
+          ..upcoming = [
+            sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+            sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+            previewSection,
+          ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final key = HomeKey.transitOrbitSectionDescription(previewSection.id);
+    final background = tester.element(find.byKey(key)).appColors.bg.scaffold;
+    final preview = markdownTextSamples(tester, key, background: background);
+    expect(preview, isNotEmpty);
+    for (final sample in preview) {
+      expect(
+        sample.foreground.toARGB32(),
+        Color.alphaBlend(
+          sample.style.color!.withValues(alpha: sample.style.color!.a * 0.3),
+          background,
+        ).toARGB32(),
+      );
+    }
+    await tester.drag(find.byKey(HomeKey.transitOrbit), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final focused = markdownTextSamples(tester, key, background: background);
+    expect(focused, isNotEmpty);
+    for (final sample in focused) {
+      expect(
+        sample.foreground,
+        Color.alphaBlend(sample.style.color!, background),
+      );
+    }
+    await tester.tap(
+      find.byKey(HomeKey.transitOrbitViewDetail(previewSection.id)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitDetailDescription),
+          )
+          .data,
+      previewSection.description,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(previewSection.id)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turns the transit orbit through every section and back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    // The orbit opens on the soonest of the user's upcoming transits.
+    final sections = UpcomingTransitFixtures.transits;
+    const first = 0;
+    final orbit = find.byKey(HomeKey.transitOrbit);
+    expect(find.byKey(HomeKey.transitOrbitBackdrop), findsOneWidget);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(sections[first].id)),
+      findsOneWidget,
+    );
+
+    for (var index = first + 1; index < sections.length; index++) {
+      await tester.drag(orbit, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[index].id)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitPlanet(sections[index].planet.name)),
+        findsOneWidget,
+      );
+    }
+
+    // There is nothing past the last transit; the orbit stays put.
+    await tester.drag(orbit, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(sections.last.id)),
+      findsOneWidget,
+    );
+
+    for (var index = sections.length - 2; index >= 0; index--) {
+      await tester.drag(orbit, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(HomeKey.transitOrbitViewDetail(sections[index].id)),
+        findsOneWidget,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('retries the upcoming transits after a failed load', (
+    tester,
+  ) async {
+    final transitRepository = FakeTransitRepository()
+      ..upcomingFailure = const AppFailure(AppFailureReason.network);
+    await tester.pumpWidget(_harness(transitRepository: transitRepository));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbit), findsNothing);
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsOneWidget);
+
+    transitRepository.upcomingFailure = null;
+    await tester.tap(find.byKey(HomeKey.transitOrbitRetryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitStatusMessage), findsNothing);
+    expect(
+      find.byKey(
+        HomeKey.transitOrbitViewDetail(
+          UpcomingTransitFixtures.transits.first.id,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('effective time prioritizes entry before exact and exit', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final section = UpcomingTransitFixtures.transits.first.copyWith(
+      occursAt: DateTime(now.year, now.month, now.day, 20),
+      entryAt: DateTime(now.year, now.month, now.day, 8, 15),
+      exactAt: DateTime(now.year, now.month, now.day, 10, 30),
+      exitAt: DateTime(now.year, now.month, now.day, 18, 45),
+    );
+    final repository = FakeTransitRepository()..upcoming = [section];
+    await tester.pumpWidget(
+      _harness(transitRepository: repository, locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
+      'Hiệu lực lúc 08:15 AM',
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens a transit detail from the orbit and comes back', (
+    tester,
+  ) async {
+    final section = UpcomingTransitFixtures.transits.first.copyWith(
+      description: homeContrastMarkdown,
+      astroNote: homeContrastMarkdown,
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()..upcoming = [section],
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final orbitDescription = tester.widget<AstaraMarkdown>(
+      find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+    );
+    expect(orbitDescription.data, section.description);
+    expect(orbitDescription.styleSheet!.blockQuote!.barWidth, 0);
+    expectMarkdownContrast(
+      tester,
+      HomeKey.transitOrbitSectionDescription(section.id),
+      background: tester
+          .element(find.byKey(HomeKey.transitOrbit))
+          .appColors
+          .bg
+          .scaffold,
+      expectedTokens: ['A steadier rhythm', 'Transit link'],
+    );
+    final sourceDateHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitSectionDateHero(section.id)),
+    );
+    expect(sourceDateHero.tag, TransitOrbitHero.date(section.id));
+    final sourceCountdownHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitSectionCountdownHero(section.id)),
+    );
+    expect(sourceCountdownHero.tag, TransitOrbitHero.countdown(section.id));
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitDetail), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+      section.title,
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailPlanet(section.planet.name)),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitDetailCountdown), findsOneWidget);
+    final detailDateHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitDetailDateHero),
+    );
+    expect(detailDateHero.tag, sourceDateHero.tag);
+    final detailCountdownHero = tester.widget<Hero>(
+      find.byKey(HomeKey.transitOrbitDetailCountdownHero),
+    );
+    expect(detailCountdownHero.tag, sourceCountdownHero.tag);
+    for (final question in section.chatQuestions) {
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitOrbitDetailSuggestionText(question)),
+            )
+            .data,
+        question,
+      );
+    }
+
+    for (final (key, content) in [
+      (HomeKey.transitOrbitDetailDescription, section.description),
+      (HomeKey.transitOrbitDetailAstroNote, section.astroNote?.trim()),
+    ]) {
+      final finder = find.byKey(key);
+      final markdown = tester.widget<AstaraMarkdown>(finder);
+      final colors = tester.element(finder).appColors;
+      expect(markdown.data, content);
+      expectMarkdownContrast(
+        tester,
+        key,
+        background: colors.bg.scaffold,
+        expectedTokens: homeContrastVisibleText,
+      );
+      expect(markdown.style!.color, colors.text.base.whiteSecondary);
+      expect(markdown.styleSheet!.heading!.showDivider, isFalse);
+      expect(
+        markdown.styleSheet!.table!.headerBackground,
+        colors.surface.assistantBubble,
+      );
+    }
+
+    final lastQuestion = find.byKey(
+      HomeKey.transitOrbitDetailSuggestion(section.chatQuestions.last),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailAskTitle)).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailDescription))
+            .dy,
+      ),
+    );
+    final ornament = find.byKey(HomeKey.transitOrbitDetailAskOrnament);
+    expect(
+      tester.getTopLeft(ornament).dy,
+      greaterThan(tester.getBottomLeft(lastQuestion).dy),
+    );
+    expect(
+      tester
+          .getTopLeft(find.byKey(HomeKey.transitOrbitDetailAstroNoteTitle))
+          .dy,
+      greaterThan(tester.getBottomLeft(ornament).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.transitOrbitDetailEntry)).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(HomeKey.transitOrbitDetailAstroNote))
+            .dy,
+      ),
+    );
+
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      final stamp = DateTime.now().toIso8601String().replaceAll(
+        RegExp(r'[^0-9]'),
+        '',
+      );
+      await binding.takeScreenshot(
+        'markdown-contrast--home-detail--iphone-14-pro-max--vi--western--$stamp',
+      );
+    }
+    final reading = find.byKey(HomeKey.transitOrbitDetailDescription);
+    final capturedAt = DateTime.now().toIso8601String().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+    const capturePrefix = String.fromEnvironment(
+      'TRANSIT_DETAIL_CAPTURE_PREFIX',
+    );
+    if (capturePrefix.isNotEmpty) {
+      await binding.takeScreenshot(
+        '$capturePrefix--reading--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      await tester.ensureVisible(lastQuestion);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(
+        '$capturePrefix--questions-before-astrology--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      await tester.ensureVisible(find.byKey(HomeKey.transitOrbitDetailEntry));
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(
+        '$capturePrefix--astrology-and-milestones--iphone-14-pro-max--en--western--$capturedAt',
+      );
+      Scrollable.of(tester.element(reading)).position.jumpTo(0);
+      await tester.pumpAndSettle();
+    }
+
+    // Selecting a word of the reading offers the transit's own toolbar.
+    await tester.longPressAt(tester.getTopLeft(reading) + const Offset(12, 8));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      findsOneWidget,
+    );
+    expect(find.byKey(HomeKey.transitOrbitDetailSelectionAsk), findsOneWidget);
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailSelectionCopy));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailSelectionToolbar),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOrbitDetail), findsNothing);
+    expect(
+      find.byKey(HomeKey.transitOrbitViewDetail(section.id)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows AM/PM in Vietnamese transit detail time', (tester) async {
+    final now = DateTime.now();
+    final timeToday = DateTime(now.year, now.month, now.day, 13, 42);
+    final event = UpcomingTransitFixtures.transits.first.copyWith(
+      occursAt: timeToday,
+      entryAt: timeToday,
+    );
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: FakeTransitRepository()..upcoming = [event],
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailCountdown)).data,
+      'Hiệu lực lúc 01:42 PM',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -77,7 +741,7 @@ void main() {
         tester
             .widget<Opacity>(find.byKey(AppBottomNavKey.tabOpacity(other.name)))
             .opacity,
-        0.3,
+        0.55,
       );
     }
     expect(
@@ -87,15 +751,114 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reaches the rectification flow from the Home CTA', (
+  testWidgets('opens the language selector from Profile settings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
+    );
+    await tester.pumpAndSettle();
+
+    final languagePreference = find.byKey(NavProfileKey.languagePreferenceTile);
+    await tester.ensureVisible(languagePreference);
+    await tester.tap(languagePreference);
+    await tester.pumpAndSettle();
+
+    final languageSheet = find.byKey(NavProfileKey.languageSheet);
+    expect(languageSheet, findsOneWidget);
+    final viewportHeight = MediaQuery.sizeOf(
+      tester.element(languageSheet),
+    ).height;
+    expect(
+      tester.getSize(languageSheet).height,
+      greaterThan(viewportHeight * 9 / 16),
+    );
+    expect(
+      tester.getSize(languageSheet).height,
+      lessThanOrEqualTo(viewportHeight * 0.8),
+    );
+    final titleBeforeScroll = tester.getRect(
+      find.byKey(NavProfileKey.languageSheetTitle),
+    );
+    for (final code in AppLanguageManager.supportedLanguages) {
+      final option = find.byKey(NavProfileKey.languageOption(code));
+      expect(option, findsOneWidget);
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      final flag = find.byKey(NavProfileKey.languageFlag(code));
+      final label = find.byKey(NavProfileKey.languageLabel(code));
+      expect(tester.getSize(flag), Size.square(24.r));
+      expect(
+        tester.getCenter(flag).dy,
+        closeTo(tester.getCenter(label).dy, 0.5),
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await tester.ensureVisible(
+      find.byKey(
+        NavProfileKey.languageOption(AppLanguageManager.defaultLanguageCode),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(NavProfileKey.languageSheetTitle)),
+      titleBeforeScroll,
+    );
+    expect(
+      tester.getRect(find.byKey(NavProfileKey.languageScrollView)).top,
+      greaterThanOrEqualTo(titleBeforeScroll.bottom),
+    );
+    expect(
+      find.byKey(
+        NavProfileKey.languageSelectionIndicator(
+          AppLanguageManager.defaultLanguageCode,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'opens the astrology-system sheet from Profile on the bloc the Home '
+    'composition supplied',
+    (tester) async {
+      // The sheet's bloc used to be resolved inside this screen callback.
+      // Reaching it through the tab proves the instance now travelling down
+      // from the Home composition boundary arrives seeded and usable.
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
+      );
+      await tester.pumpAndSettle();
+
+      final astrologyTile = find.byKey(NavProfileKey.astrologySystemTile);
+      await tester.ensureVisible(astrologyTile);
+      await tester.tap(astrologyTile);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavProfileKey.astrologySystemSheet), findsOneWidget);
+      expect(find.byKey(NavProfileKey.astrologyWesternOption), findsOneWidget);
+      expect(find.byKey(NavProfileKey.astrologyVedicOption), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('reaches the rectification flow from the Chart card', (
     tester,
   ) async {
     final router = GoRouter(
-      initialLocation: '/home',
+      navigatorKey: rootNavigatorKey,
+      initialLocation: '/chart',
       routes: [
         GoRoute(
-          path: '/home',
-          builder: (context, state) => const Scaffold(body: HomeScreen()),
+          path: '/chart',
+          builder: (context, state) => Scaffold(body: _testChartScreen()),
         ),
         GoRoute(
           path: Routes.rectification,
@@ -108,8 +871,7 @@ void main() {
     await tester.pumpWidget(_routedHarness(router));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
-    final cta = find.byKey(HomeKey.rectificationCta);
+    final cta = find.byKey(ChartKey.rectificationCard);
     await tester.ensureVisible(cta);
     await tester.tap(cta);
     await tester.pumpAndSettle();
@@ -119,53 +881,114 @@ void main() {
   });
 }
 
-Widget _routedHarness(GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
-    builder: (context, child) => BlocProvider<AuthBloc>(
-      create: (_) => TestAuthBloc(),
-      child: BlocProvider<NotificationBadgeCubit>(
-        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
-        child: child ?? const SizedBox.shrink(),
-      ),
-    ),
-  ),
-);
-
-Widget _harness() => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<ConversationListBloc>(
-      create: (_) => ConversationListBloc(
-        _EmptyConversationRepository(),
-        _EmptyConversationListCache(),
-        'test-user',
-      )..add(const ConversationListEvent.started()),
-      child: BlocProvider<AuthBloc>(
+Widget _routedHarness(GoRouter router) {
+  return ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp.router(
+      theme: AppTheme.western,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+      builder: (context, child) => BlocProvider<AuthBloc>(
         create: (_) => TestAuthBloc(),
-        // The profile tab listens to the language bloc, so every tab the
-        // page view can reach needs it in scope.
-        child: BlocProvider<AppLanguageBloc>(
-          create: (_) => testAppLanguageBloc(),
-          child: BlocProvider<NotificationBadgeCubit>(
-            create: (_) =>
-                NotificationBadgeCubit(_EmptyNotificationRepository()),
-            child: const HomePageView(),
+        child: BlocProvider<NotificationBadgeCubit>(
+          create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
+          child: BlocProvider<HomeTransitBloc>(
+            create: (_) => HomeTransitBloc(FakeTransitRepository()),
+            child: child ?? const SizedBox.shrink(),
           ),
         ),
       ),
     ),
-  ),
-);
+  );
+}
+
+/// Stands in for `app_router.dart`'s Home composition boundary: the journey
+/// resolves the shell's dependencies once, here, exactly as the route does.
+Widget _harness({
+  FakeTransitRepository? transitRepository,
+  Locale locale = const Locale('en'),
+}) {
+  final journalRepository = _EmptyJournalRepository();
+  // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
+  // places them: the profile sheets open on the root navigator, so a provider
+  // below the app would be out of their scope.
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+      BlocProvider<AppLanguageBloc>(
+        create: (_) =>
+            testAppLanguageBloc()
+              ..add(const AppLanguageEvent.initialRequested()),
+      ),
+    ],
+    child: ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        navigatorKey: rootNavigatorKey,
+        theme: AppTheme.western,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ConversationListBloc>(
+              create: (_) => ConversationListBloc(
+                _EmptyConversationRepository(),
+                _EmptyConversationListCache(),
+                'test-user',
+              )..add(const ConversationListEvent.started()),
+            ),
+            BlocProvider<NotificationBadgeCubit>(
+              create: (_) =>
+                  NotificationBadgeCubit(_EmptyNotificationRepository()),
+            ),
+            BlocProvider<JournalGateBloc>(
+              create: (_) => JournalGateBloc(
+                journalRepository,
+                _UnusedSocialAuthService(),
+                TestAuthBloc(),
+                FakeAnalyticsService(),
+              ),
+            ),
+            BlocProvider<JournalListBloc>(
+              create: (_) => JournalListBloc(journalRepository),
+            ),
+          ],
+          child: HomePageView(
+            dependencies: homeDependenciesFixture(
+              journalRepository: journalRepository,
+              transitRepository: transitRepository ?? FakeTransitRepository(),
+              rectificationRepository: FakeRectificationRepository(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _testChartScreen() {
+  final repository = _EmptyInterpretationRepository();
+  final blocs = {
+    for (final domain in InterpretationDomain.values)
+      domain: InterpretationDeepDiveBloc(
+        repository,
+        domain,
+        const NoopAnalyticsService(),
+      ),
+  };
+
+  return ChartScreen(
+    deepDiveBlocs: blocs,
+    currentDomainNotifier: ValueNotifier(InterpretationDomain.summary),
+    createRectificationEntry: () =>
+        RectificationEntryCubit(FakeRectificationRepository()),
+    createLifeMapChart: () => LifeMapChartBloc(FakeLifeMapChartRepository()),
+    onSynastryTap: () {},
+  );
+}
 
 final class _EmptyConversationRepository
     with ConversationRepositoryTestStubs
@@ -220,7 +1043,9 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _EmptyNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 
@@ -232,4 +1057,43 @@ final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implem
 
   @override
   Future<void> markRead(String notificationId) => throw UnimplementedError();
+}
+
+final class _EmptyInterpretationRepository
+    implements IInterpretationRepository {
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => throw UnimplementedError();
+
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => const Stream<InterpretationStreamEvent>.empty();
+}
+
+final class _EmptyJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<void> lock() async {}
+
+  @override
+  Future<JournalPinStatus> getPinStatus() async =>
+      const JournalPinStatus(set: true, unlocked: true);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+final class _UnusedSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(SocialAuthProvider provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() => throw UnimplementedError();
 }

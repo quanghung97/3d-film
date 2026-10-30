@@ -1,10 +1,13 @@
-import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/entities/conversation_detail.dart';
+import 'package:astara/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:astara/domain/conversation/entities/send_message_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
 
 /// Unused realtime operations for tests that exercise list/compose only.
 mixin ConversationRepositoryTestStubs {
+  /// Defaults unrelated consumers to an empty/read conversation history.
+  Future<bool> hasUnreadReplies() async => false;
+
   /// Fails loudly if a test unexpectedly requests detail.
   Future<ConversationDetail> getConversation(
     String conversationId, {
@@ -25,8 +28,10 @@ mixin ConversationRepositoryTestStubs {
   }) => throw UnimplementedError();
 
   /// Fails loudly if a test unexpectedly marks a Conversation as read.
-  Future<void> markConversationRead(String conversationId) =>
-      throw UnimplementedError();
+  Future<void> markConversationRead(
+    String conversationId,
+    String assistantMessageId,
+  ) => throw UnimplementedError();
 
   /// Fails loudly if a test unexpectedly reports a message.
   Future<void> reportMessage(String assistantMessageId, String reason) =>

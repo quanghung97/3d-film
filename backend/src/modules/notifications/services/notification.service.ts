@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { EntityManager, LockMode, QueryOrder } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
+import { isUUID } from 'class-validator';
 
 /**
  * How many notifications to dispatch concurrently per batch. Mirrors
@@ -16,11 +18,20 @@ import {
 } from '@common/dto';
 import { JobDispatcher } from '@common/sqs/services';
 import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import { notificationDeliveryIsStale } from '../helpers/notification-delivery.helper';
 import { Notification } from '../entities/notification.entity';
 import { NotificationStatus } from '../enums';
-import { NotifyUserPayload } from '../interfaces';
+import type {
+  NotifyUserPayload,
+  NotificationIntentInput,
+  NotificationScheduleContext,
+  NotificationPlanningCommand,
+} from '../interfaces';
+import { NotificationType } from '@common/enums';
 import { NotificationBadgeDto, NotificationDto } from '../dto';
-import { SendNotificationCommand } from '@/worker/jobs/handlers/send-notification.job';
+import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 
 @Injectable()
 export class NotificationService {
@@ -28,107 +39,371 @@ export class NotificationService {
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
     private readonly i18n: I18nService,
+    @InjectPinoLogger(NotificationService.name)
+    private readonly logger: PinoLogger,
   ) {}
 
-  /**
-   * Batched fire-and-forget push: persist every notification in ONE
-   * transactional insert (a single fork + a single tx flush) and commit, then
-   * dispatch each command to SQS in parallel with bounded concurrency. Replaces
-   * the per-candidate fork + transaction + sequential await the reminder sweep
-   * used to issue (up to 200 round-trips per page), so the sweep no longer holds
-   * a DB connection open for the duration of the fan-out.
-   *
-   * Ordering is preserved: the SENT rows commit before dispatch (dispatching
-   * inside the tx would publish a ghost job on rollback). The worker relies on
-   * the job being queued; it does not touch status, so setting SENT up front is
-   * correct (matches lumina, where enqueueing is the end of the producer's
-   * responsibility).
-   */
+  /** Persist feed items before one best-effort SQS publication. */
   async sendBatchToUsers(payloads: NotifyUserPayload[]): Promise<void> {
     if (payloads.length === 0) return;
-
-    // Fork so this method is safe to call outside an HTTP request context
-    // (e.g. from the @Cron reminder sweep), where using the global EM for
-    // context-specific actions is disallowed.
-    const em = this.em.fork();
-
-    // Resolve each recipient's language up front so the worker handler never
-    // has to read the User row — the command carries everything needed to send.
-    // Callers that already loaded the User (the reminder sweep) pass `lang`
-    // directly to skip a redundant lookup.
-    const langs = await Promise.all(
-      payloads.map(
-        async (p) =>
-          p.lang ??
-          (await em.findOne(User, { id: p.userId }))?.language ??
-          'en',
-      ),
-    );
-
-    const sentAt = new Date();
-
-    // One transaction, one flush: all Notification rows inserted together.
-    const notifications = await em.transactional(async (tx) => {
-      const created = payloads.map((p) =>
+    const now = new Date();
+    const notifications = await this.em.fork().transactional(async (tx) => {
+      const rows = payloads.map((payload) =>
         tx.create(
           Notification,
           {
-            userId: p.userId,
-            type: p.type,
-            title: p.titleKey,
-            body: p.bodyKey,
-            data: {
-              ...(p.data ?? {}),
-              titleKey: p.titleKey,
-              bodyKey: p.bodyKey,
-              args: p.args ?? {},
-            },
+            userId: payload.userId,
+            type: payload.type,
+            title: payload.titleKey,
+            body: payload.bodyKey,
+            data: this.snapshot(payload),
             status: NotificationStatus.SENT,
-            sentAt,
+            sentAt: now,
+            dueAt: now,
+            nextDispatchAt: null,
           },
           { partial: true },
         ),
       );
-      created.forEach((n) => tx.persist(n));
-      // Flush so DB-generated ids (gen_random_uuid via RETURNING) are populated
-      // before we dispatch. The commit at the callback's end makes them durable.
+      rows.forEach((row) => tx.persist(row));
       await tx.flush();
-      return created;
+      return rows;
     });
+    await this.publish(notifications);
+  }
 
-    // After commit: dispatch each command in parallel (bounded concurrency) so a
-    // slow/failing send does not block the rest of the batch. allSettled absorbs
-    // individual failures; the worker is idempotent on notificationId.
-    for (let i = 0; i < notifications.length; i += DISPATCH_CONCURRENCY) {
-      const end = Math.min(i + DISPATCH_CONCURRENCY, notifications.length);
-      const batch = notifications.slice(i, end);
-      await Promise.allSettled(
-        batch.map((n, j) => {
-          const p = payloads[i + j];
-          const command: SendNotificationCommand = {
-            notificationId: n.id,
-            userId: p.userId,
-            lang: langs[i + j],
-            titleKey: p.titleKey,
-            bodyKey: p.bodyKey,
-            args: p.args ?? {},
-            data: this.toPushData(n.id, p),
-          };
-          return this.jobDispatcher.dispatch('notification', command, {
-            lane: 'normal',
-          });
-        }),
+  async sendToUser(payload: NotifyUserPayload): Promise<void> {
+    return this.sendBatchToUsers([payload]);
+  }
+
+  /** The business mutation and this intent commit or roll back together. */
+  async recordIntent(
+    tx: EntityManager,
+    userId: string,
+    input: NotificationIntentInput,
+  ): Promise<string | null> {
+    // Serializes upserts for an account, including a concurrent reconciliation.
+    const user = await tx.findOne(
+      User,
+      { id: userId },
+      {
+        lockMode: LockMode.PESSIMISTIC_WRITE,
+        fields: ['id'],
+      },
+    );
+    if (!user) return null;
+    const existing = await tx.findOne(Notification, {
+      userId,
+      dedupKey: input.dedupKey,
+    });
+    const row = this.upsertIntent(tx, userId, input, existing);
+    if (!row) return null;
+    await tx.flush();
+    return row.id;
+  }
+
+  /** Replace an account's future schedule; legacy rows have no scheduling keys. */
+  async reconcileScheduled(
+    userId: string,
+    types: NotificationType[],
+    intents: NotificationIntentInput[],
+    expectedContext?: NotificationScheduleContext,
+    lease?: NotificationPlanningCommand,
+  ): Promise<boolean> {
+    if (types.length === 0) return true;
+    return this.em.fork().transactional(async (tx) => {
+      const user = await tx.findOne(
+        User,
+        { id: userId },
+        {
+          lockMode: LockMode.PESSIMISTIC_WRITE,
+          fields: [
+            'id',
+            'timezone',
+            'language',
+            'conversationMode',
+            'deletionState',
+            'notificationPlanVersion',
+            'notificationPlanLeaseToken',
+            'notificationPlanLeaseUntil',
+            'notificationPlanStartedAt',
+          ],
+          refresh: true,
+        },
       );
+      if (!user || user.deletionState !== AccountDeletionState.ACTIVE)
+        return false;
+      if (
+        lease &&
+        (lease.userId !== userId ||
+          user.notificationPlanVersion !== lease.version ||
+          user.notificationPlanLeaseToken !== lease.leaseToken ||
+          !user.notificationPlanStartedAt ||
+          !user.notificationPlanLeaseUntil ||
+          user.notificationPlanLeaseUntil.getTime() <= Date.now())
+      )
+        return false;
+      if (expectedContext) {
+        const birth = await tx.findOne(
+          BirthData,
+          { ownerUserId: userId },
+          { fields: ['chartId'], refresh: true },
+        );
+        if (
+          (birth?.chartId ?? null) !== expectedContext.chartId ||
+          notificationDeliveryIsStale(
+            {
+              delivery: {
+                context: {
+                  timezone: expectedContext.timezone,
+                  mode: expectedContext.mode,
+                  language: expectedContext.language,
+                  planningVersion: expectedContext.planningVersion,
+                },
+              },
+            },
+            user,
+          )
+        )
+          return false;
+      }
+      const desired = intents.filter((input) =>
+        types.includes(input.payload.type),
+      );
+      const keys = [...new Set(desired.map((input) => input.dedupKey))];
+      const rows =
+        keys.length === 0
+          ? []
+          : await tx.find(
+              Notification,
+              {
+                userId,
+                dedupKey: { $in: keys },
+              },
+              { limit: keys.length },
+            );
+      const byKey = new Map(rows.map((row) => [row.dedupKey, row]));
+      await tx.nativeUpdate(
+        Notification,
+        {
+          userId,
+          type: { $in: types },
+          status: NotificationStatus.PENDING,
+          dueAt: { $gt: new Date() },
+          dedupKey: { $ne: null, ...(keys.length ? { $nin: keys } : {}) },
+        },
+        { status: NotificationStatus.CANCELLED, nextDispatchAt: null },
+      );
+      for (const input of desired) {
+        const row = this.upsertIntent(
+          tx,
+          userId,
+          input,
+          byKey.get(input.dedupKey),
+        );
+        if (row) byKey.set(input.dedupKey, row);
+      }
+      await tx.flush();
+      return true;
+    });
+  }
+
+  /** Commit each due release once; completions can target their own IDs. */
+  async dispatchPending(notificationIds?: string[]): Promise<void> {
+    if (notificationIds?.length === 0) return;
+    const cutoff = new Date();
+    let claimed: number;
+    do {
+      const now = new Date();
+      const batch = await this.em.fork().transactional(async (tx) => {
+        const due = await tx.find(
+          Notification,
+          {
+            ...(notificationIds ? { id: { $in: notificationIds } } : {}),
+            status: NotificationStatus.PENDING,
+            dueAt: { $lte: cutoff },
+            pushDispatchedAt: null,
+          },
+          {
+            limit: 100,
+            fields: [
+              'id',
+              'userId',
+              'status',
+              'sentAt',
+              'nextDispatchAt',
+              'data',
+            ],
+            orderBy: { dueAt: 'ASC', id: 'ASC' },
+            lockMode: LockMode.PESSIMISTIC_PARTIAL_WRITE,
+          },
+        );
+        if (!due.length) return { ready: [], claimed: 0 };
+        const userIds = [...new Set(due.map((row) => row.userId))];
+        const users = await tx.find(
+          User,
+          { id: { $in: userIds } },
+          {
+            fields: [
+              'id',
+              'timezone',
+              'language',
+              'conversationMode',
+              'deletionState',
+              'notificationPlanVersion',
+            ],
+            limit: userIds.length,
+          },
+        );
+        const usersById = new Map(users.map((user) => [user.id, user]));
+        const chartUserIds = [
+          ...new Set(
+            due
+              .filter((row) => {
+                const data: Record<string, unknown> | undefined = row.data;
+                const delivery = data?.delivery as
+                  | { context?: { chartId?: string } }
+                  | undefined;
+                return !!delivery?.context?.chartId;
+              })
+              .map((row) => row.userId),
+          ),
+        ];
+        const births = chartUserIds.length
+          ? await tx.find(
+              BirthData,
+              { ownerUserId: { $in: chartUserIds } },
+              {
+                fields: ['ownerUserId', 'chartId'],
+                limit: chartUserIds.length,
+              },
+            )
+          : [];
+        const chartsByUser = new Map(
+          births.map((birth) => [birth.ownerUserId, birth.chartId]),
+        );
+        const ready: Pick<Notification, 'id' | 'userId'>[] = [];
+        for (const row of due) {
+          const user = usersById.get(row.userId);
+          if (
+            !user ||
+            (user.deletionState &&
+              user.deletionState !== AccountDeletionState.ACTIVE) ||
+            notificationDeliveryIsStale(
+              row.data,
+              user,
+              chartsByUser.get(row.userId),
+              now.getTime(),
+            )
+          ) {
+            row.status = NotificationStatus.CANCELLED;
+            row.nextDispatchAt = null;
+            continue;
+          }
+          row.status = NotificationStatus.SENT;
+          row.sentAt ??= now;
+          row.nextDispatchAt = null;
+          ready.push(row);
+        }
+        await tx.flush();
+        return { ready, claimed: due.length };
+      });
+      claimed = batch.claimed;
+      // No queue write can escape a rolled-back business/sweep transaction.
+      await this.publish(batch.ready);
+    } while (claimed === 100);
+  }
+
+  private upsertIntent(
+    tx: EntityManager,
+    userId: string,
+    input: NotificationIntentInput,
+    existing?: Notification | null,
+  ): Notification | null {
+    if (
+      existing?.status === NotificationStatus.SENT ||
+      existing?.pushDispatchedAt
+    )
+      return null;
+    const data = this.snapshot(input.payload);
+    if (input.expiresAt) {
+      data.delivery = {
+        ...(data.delivery ?? {}),
+        expiresAt: input.expiresAt.toISOString(),
+      };
+    }
+    const values = {
+      userId,
+      type: input.payload.type,
+      dedupKey: input.dedupKey,
+      dueAt: input.dueAt,
+      nextDispatchAt: null,
+      title: input.payload.titleKey,
+      body: input.payload.bodyKey,
+      data,
+      status: NotificationStatus.PENDING,
+    };
+    if (existing) {
+      Object.assign(existing, values);
+      return existing;
+    }
+    const row = tx.create(Notification, values, { partial: true });
+    tx.persist(row);
+    return row;
+  }
+
+  private snapshot(payload: NotifyUserPayload): Record<string, unknown> {
+    return {
+      ...(payload.data ?? {}),
+      titleKey: payload.titleKey,
+      bodyKey: payload.bodyKey,
+      args: payload.args ?? {},
+    };
+  }
+
+  private async publish(
+    rows: Pick<Notification, 'id' | 'userId'>[],
+  ): Promise<void> {
+    for (let i = 0; i < rows.length; i += DISPATCH_CONCURRENCY) {
+      const batch = rows.slice(i, i + DISPATCH_CONCURRENCY);
+      const results = await Promise.allSettled(
+        batch.map((row) =>
+          this.jobDispatcher.dispatch(
+            'notification',
+            { notificationId: row.id },
+            { lane: 'normal' },
+          ),
+        ),
+      );
+      results.forEach((result, j) => {
+        if (result.status === 'rejected')
+          this.logger.error(
+            {
+              err: result.reason,
+              notificationId: batch[j].id,
+              userId: batch[j].userId,
+            },
+            'Notification dispatch rejected',
+          );
+      });
     }
   }
 
-  /**
-   * Single-recipient fire-and-forget push (see {@link sendBatchToUsers} for the
-   * full contract and ordering guarantees). Kept as a thin convenience that
-   * batches one payload.
-   */
-  async sendToUser(payload: NotifyUserPayload): Promise<void> {
-    return this.sendBatchToUsers([payload]);
+  async getById(
+    userId: string,
+    id: string,
+    lang?: string,
+  ): Promise<NotificationDto> {
+    const row = await this.em.findOne(Notification, {
+      id,
+      userId,
+      status: NotificationStatus.SENT,
+    });
+    if (!row) throw new NotFoundException();
+    const [dto] = await this.withCurrentSynastryStatus(userId, [
+      this.toNotificationDto(row, lang),
+    ]);
+    return dto;
   }
 
   /**
@@ -148,18 +423,85 @@ export class NotificationService {
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     const [rows, total] = await this.em.findAndCount(
       Notification,
-      { userId, status: NotificationStatus.SENT },
+      {
+        userId,
+        status: NotificationStatus.SENT,
+      },
       {
         limit: query.limit,
         offset: query.offset,
-        orderBy: { createdAt: 'DESC', id: 'ASC' },
+        orderBy: {
+          sentAt: QueryOrder.DESC_NULLS_LAST,
+          createdAt: 'DESC',
+          id: 'ASC',
+        },
       },
     );
 
-    return new PaginatedResponseDto<NotificationDto>(
+    const notifications = await this.withCurrentSynastryStatus(
+      userId,
       rows.map((n) => this.toNotificationDto(n, lang)),
+    );
+
+    return new PaginatedResponseDto<NotificationDto>(
+      notifications,
       new PaginationMeta(query.page, query.limit, total),
     );
+  }
+
+  /**
+   * Adds the current, owner-scoped Synastry lifecycle to synastry-answered notices.
+   * The id is read from `data.action.turnId`, falling back to the legacy
+   * `data.turnId` (also where `args.turnId` is merged). Any stored status is
+   * dropped; it is only re-added from a SynastryTurn owned by the caller.
+   */
+  private async withCurrentSynastryStatus(
+    userId: string,
+    notifications: NotificationDto[],
+  ): Promise<NotificationDto[]> {
+    const turnIdOf = (n: NotificationDto): string | undefined => {
+      if (!this.isSynastryNotice(n)) return undefined;
+      const action = n.data?.action;
+      const fromAction =
+        action && typeof action === 'object'
+          ? (action as { turnId?: unknown }).turnId
+          : undefined;
+      for (const id of [fromAction, n.data?.turnId]) {
+        if (typeof id === 'string' && isUUID(id)) return id.toLowerCase();
+      }
+      return undefined;
+    };
+    const turnIds = [
+      ...new Set(
+        notifications
+          .map(turnIdOf)
+          .filter((id): id is string => id !== undefined),
+      ),
+    ];
+    const statusByTurnId = new Map<string, string>();
+    if (turnIds.length > 0) {
+      const turns = await this.em.find(
+        SynastryTurn,
+        { id: { $in: turnIds }, userId },
+        { fields: ['id', 'status'] },
+      );
+      for (const turn of turns) statusByTurnId.set(turn.id, turn.status);
+    }
+
+    return notifications.map((notification) => {
+      if (!this.isSynastryNotice(notification)) return notification;
+      const data = { ...(notification.data ?? {}) };
+      delete data.status;
+      const turnId = turnIdOf(notification);
+      const status = turnId ? statusByTurnId.get(turnId) : undefined;
+      if (status != null) data.status = status;
+      notification.data = Object.keys(data).length > 0 ? data : undefined;
+      return notification;
+    });
+  }
+
+  private isSynastryNotice(notification: NotificationDto): boolean {
+    return notification.type === NotificationType.SYNASTRY_ANSWERED;
   }
 
   async getUnreadCount(userId: string): Promise<NotificationBadgeDto> {
@@ -174,7 +516,7 @@ export class NotificationService {
   async markRead(userId: string, id: string): Promise<void> {
     const n = await this.em.findOne(Notification, { id, userId });
     if (!n) {
-      throw new NotFoundException(`Notification ${id} not found`);
+      throw new NotFoundException();
     }
     n.readAt = new Date();
     await this.em.flush();
@@ -194,7 +536,13 @@ export class NotificationService {
     // identifier the client needs to route with, so it's merged into the
     // extras (an explicit caller-set `data.turnId` wins). Omit `data` entirely
     // when nothing remains.
-    const { titleKey, bodyKey, args, ...extras } = entity.data ?? {};
+    const {
+      titleKey,
+      bodyKey,
+      args,
+      delivery: _delivery,
+      ...extras
+    } = entity.data ?? {};
     const i18nArgs =
       args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
 
@@ -216,37 +564,6 @@ export class NotificationService {
     dto.sent_at = entity.sentAt ?? null;
     dto.created_at = entity.createdAt;
     return dto;
-  }
-
-  /**
-   * The FCM `data` block for one outgoing push — what the client routes on
-   * when the user taps the notification. Without it a tapped push has no way
-   * to know where to go.
-   *
-   * IDENTIFIERS ONLY. This is durable (SQS) and is copied verbatim into the
-   * unencrypted `worker_failed_jobs.payload` on terminal failure, so it must
-   * never carry AI/user-generated content — the same rule the `args` doc on
-   * {@link SendNotificationCommand} spells out. Only string values survive
-   * FCM, and only recognized keys are forwarded: an arbitrary caller `data`
-   * bag could otherwise smuggle content into the queue.
-   */
-  private toPushData(
-    notificationId: string,
-    payload: NotifyUserPayload,
-  ): Record<string, string> {
-    const data: Record<string, string> = {
-      type: payload.type,
-      notificationId,
-    };
-
-    // The deep-link id, wherever the producer put it. Mirrors the precedence
-    // toNotificationDto applies for the in-app feed: explicit `data` wins.
-    const turnId = payload.data?.turnId ?? payload.args?.turnId;
-    if (typeof turnId === 'string' && turnId.length > 0) {
-      data.turnId = turnId;
-    }
-
-    return data;
   }
 
   /**

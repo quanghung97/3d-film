@@ -1,5 +1,5 @@
-import 'package:lifelight/domain/location/entities/location_coordinate.dart';
-import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:astara/domain/location/entities/location_coordinate.dart';
+import 'package:astara/domain/location/entities/location_permission_state.dart';
 
 /// Provides the current device coordinate for a user-authored message.
 ///
@@ -8,6 +8,9 @@ import 'package:lifelight/domain/location/entities/location_permission_state.dar
 abstract interface class ILocationManager {
   /// Returns a recent coordinate or obtains one bounded fresh reading.
   Future<LocationCoordinate?> getLocationForMessage({String? ownerUserId});
+
+  /// Reads current foreground permission without prompting or starting tracking.
+  Future<LocationPermissionState> checkLocationPermission();
 
   /// Resolves foreground permission, prompting when the OS still allows it.
   ///

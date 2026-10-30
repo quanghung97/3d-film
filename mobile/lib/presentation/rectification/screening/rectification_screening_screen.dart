@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
-import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
-import 'package:lifelight/presentation/rectification/screening/rectification_screening_options.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_card.dart';
-import 'package:lifelight/presentation/rectification/screening/widgets/rectification_screening_step_indicator.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/presentation/rectification/qa/rectification_qa_start_args.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_time_sheet.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_screening_card.dart';
+import 'package:astara/presentation/rectification/screening/widgets/rectification_screening_step_indicator.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
-/// Screen E2 of the rectification flow: the SRS `V-01`/`V-03`/`V-05`
-/// screening question, rendered as one screen with two states (Figma
-/// `268:1356` collapsed / `736:9674` time-picker expanded — the only
-/// difference is the inline `AppTimePicker` under case 1).
+/// Screen E2 of the rectification flow: the screening question, answered as a
+/// From / To birth-time window of at most 4 hours plus an optional note.
 class RectificationScreeningScreen extends StatelessWidget {
   const RectificationScreeningScreen({super.key});
 
@@ -34,14 +33,22 @@ class RectificationScreeningScreen extends StatelessWidget {
         return AppScaffold(
           key: RectificationKey.screeningScreen,
           title: '',
-          // Figma `268:1383` is 16px, not AppScaffold's default 24px — at 24
-          // the title runs under the step indicator (`297:1276`).
-          titleTextStyle: context.textTheme.body.text3.semibold.copyWith(
-            color: context.appColors.text.base.white,
-          ),
+          // Figma `2174:24876` is 16px, not AppScaffold's default 24px — at
+          // 24 the title runs under the step indicator (`2174:24877`).
+          titleTextStyle: context.textTheme.body.text3Intrinsic.semibold
+              .copyWith(color: context.appColors.text.base.white),
           trailing: RectificationScreeningStepIndicator(
             label: l10n.rectificationScreeningStepLabel,
           ),
+          onBack: () {
+            if (context.canPop()) {
+              context.pop();
+              return;
+            }
+
+            // GO HOME
+            context.goNamed(Routes.home);
+          },
           body: Column(
             children: [
               Expanded(
@@ -49,31 +56,35 @@ class RectificationScreeningScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: AppSpacing.lg),
-                      //* Screening Card Section: heading, case selection,
-                      //* inline picker, and the period-chip section.
+                      SizedBox(height: AppSpacing.xxl),
+                      //* Screening Card Section: heading, From/To range and note.
                       RectificationScreeningCard(
                         state: state,
-                        onCaseSelected: (value) => bloc.add(
-                          RectificationScreeningEvent.caseSelected(value),
+                        onRangeStartTap: () => RectificationTimeSheet.show(
+                          context,
+                          title: l10n.rectificationScreeningRangeFromLabel,
+                          initial:
+                              state.rangeStart ??
+                              const TimeOfDay(hour: 6, minute: 0),
+                          onSaved: (time) => bloc.add(
+                            RectificationScreeningEvent.rangeStartChanged(time),
+                          ),
                         ),
-                        onTimeChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.timeChanged(value),
+                        onRangeEndTap: () => RectificationTimeSheet.show(
+                          context,
+                          title: l10n.rectificationScreeningRangeToLabel,
+                          initial:
+                              state.rangeEnd ??
+                              const TimeOfDay(hour: 9, minute: 0),
+                          onSaved: (time) => bloc.add(
+                            RectificationScreeningEvent.rangeEndChanged(time),
+                          ),
                         ),
-                        onPeriodSelected: (value) => bloc.add(
-                          RectificationScreeningEvent.periodSelected(value),
+                        onNoteToggled: () => bloc.add(
+                          const RectificationScreeningEvent.noteToggled(),
                         ),
-                        onCaseNoteToggled: () => bloc.add(
-                          const RectificationScreeningEvent.caseNoteToggled(),
-                        ),
-                        onCaseNoteChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.caseNoteChanged(value),
-                        ),
-                        onPeriodNoteToggled: () => bloc.add(
-                          const RectificationScreeningEvent.periodNoteToggled(),
-                        ),
-                        onPeriodNoteChanged: (value) => bloc.add(
-                          RectificationScreeningEvent.periodNoteChanged(value),
+                        onNoteChanged: (value) => bloc.add(
+                          RectificationScreeningEvent.noteChanged(value),
                         ),
                       ),
                     ],
@@ -81,13 +92,14 @@ class RectificationScreeningScreen extends StatelessWidget {
                 ),
               ),
               //* Bottom CTA Section: primary Continue button, disabled until
-              //* the active case has a resolved range (SRS `V-05`). Routing
+              //* the range is valid (From/To set, 0 < length <= 4h). Routing
               //* is synchronous — the session itself starts on Screen E3.
               Padding(
                 padding: EdgeInsets.only(top: AppSpacing.xl),
                 child: AppButton(
                   buttonKey: RectificationKey.screeningContinueButton,
                   label: l10n.rectificationScreeningContinueButton,
+                  size: AppButtonSize.l,
                   enabled: state.canContinue,
                   onPressed: () => context.push(
                     Routes.rectificationQaStart,
@@ -102,40 +114,26 @@ class RectificationScreeningScreen extends StatelessWidget {
     );
   }
 
-  /// Packs the resolved selection for Screen E3, composing the localized
-  /// recap here (this widget holds the `AppLocalizations` the `displayName`
-  /// extensions need; `RectificationQaBloc` has no `BuildContext`).
+  /// Packs the resolved range for Screen E3, composing the localized recap
+  /// here (this widget holds the `AppLocalizations`; `RectificationQaBloc`
+  /// has no `BuildContext`).
   ///
-  /// Only ever called behind `state.canContinue`, so the case and its range
-  /// are both resolved.
+  /// Only ever called behind `state.canContinue`, so both bounds are set.
   RectificationQaStartArgs _startArgs(
     RectificationScreeningState state,
     AppLocalizations l10n,
   ) {
-    final caseLabel = state.selectedCase!.displayName(l10n);
+    final start = state.rangeStart!.toHHMM();
+    final end = state.rangeEnd!.toHHMM();
 
-    if (state.selectedCase == BirthTimeKnowledgeCase.knownTime) {
-      final time = state.pickedTime!;
-      return RectificationQaStartArgs(
-        summary: l10n.rectificationQaScreeningSummaryKnownTime(
-          caseLabel,
-          time.toHHMM(),
-        ),
-        knownTime: time.toHHMM(),
-        caseNote: state.caseNote,
-        periodNote: state.periodNote,
-      );
-    }
-
-    final period = state.selectedPeriod!;
     return RectificationQaStartArgs(
-      summary: l10n.rectificationQaScreeningSummaryPeriod(
-        caseLabel,
-        period.displayName(l10n),
+      summary: l10n.rectificationQaScreeningSummaryRange(
+        l10n.rectificationScreeningRangeTitle,
+        start,
+        end,
       ),
-      estimatedWindow: period.window,
-      caseNote: state.caseNote,
-      periodNote: state.periodNote,
+      estimatedWindow: TimeWindow(start: start, end: end),
+      caseNote: state.note,
     );
   }
 }

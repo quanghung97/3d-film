@@ -18,21 +18,16 @@ abstract class HomeTransitState with _$HomeTransitState {
 }
 
 extension HomeTransitStateX on HomeTransitState {
-  /// Whether to render placeholder rows. Covers `initial` as well as
-  /// `loading`: the first frame is built before the started event has emitted.
-  /// A blank gap there would flash before the shimmer appeared.
+  /// Whether the feed has an in-flight operation, including pull-to-refresh.
   bool get isBusy =>
+      status == AppBlocStatus.initial ||
       status == AppBlocStatus.loading ||
       status == AppBlocStatus.refreshing;
 
-  /// Whether the section has nothing to show and should be hidden entirely —
-  /// an empty feed is a valid state (REQ-NEWS-001 `empty-state`), and a
-  /// failed read is not worth an error banner on Home. Either kind of row is
-  /// enough to keep the section, since they render under one heading.
-  bool get isHidden => !isBusy && events.isEmpty && aspects.isEmpty;
+  /// Show placeholders only when there is no settled feed to keep visible.
+  bool get isLoading =>
+      status == AppBlocStatus.initial || status == AppBlocStatus.loading;
 
   /// Whether the section has successfully loaded data at least once.
-  bool get hasData =>
-      status == AppBlocStatus.success &&
-      (events.isNotEmpty || aspects.isNotEmpty);
+  bool get hasData => events.isNotEmpty || aspects.isNotEmpty;
 }

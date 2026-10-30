@@ -1,7 +1,11 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_user_property.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
 
 /// Firebase-backed [IAnalyticsService].
 ///
@@ -14,16 +18,71 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
 
   @override
-  Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {
+  Future<void> logEvent(
+    AnalyticsEvent event, {
+    Map<AnalyticsParam, AnalyticsValue>? parameters,
+  }) async {
     try {
-      await _analytics.logEvent(name: name, parameters: parameters);
+      await _analytics.logEvent(
+        name: event.wireName,
+        parameters: parameters?.map(
+          (param, value) => MapEntry(param.wireName, value.wireValue),
+        ),
+      );
     } catch (error, stackTrace) {
-      // Measurement must never break the thing being measured: a failed log
-      // would otherwise propagate into a PIN unlock or an entry save. Report
-      // in debug so a broken event name is still noticed during development.
-      if (kDebugMode) {
-        debugPrint('analytics: failed to log "$name": $error\n$stackTrace');
+      _report('log "${event.wireName}"', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> logPurchase({
+    required String productId,
+    required String plan,
+    required double value,
+    required String currency,
+  }) async {
+    try {
+      await _analytics.logPurchase(
+        value: value,
+        currency: currency,
+        items: [AnalyticsEventItem(itemId: productId, itemName: plan)],
+        parameters: {
+          AnalyticsParam.productId.wireName: productId,
+          AnalyticsParam.plan.wireName: plan,
+        },
+      );
+    } catch (error, stackTrace) {
+      _report('log purchase "$productId"', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> setUserProperty(
+    AnalyticsUserProperty property,
+    AnalyticsValue? value,
+  ) async {
+    try {
+      final wireValue = value?.wireValue.toString();
+      // Firebase reserves the user id and rejects it as an ordinary property.
+      if (property == AnalyticsUserProperty.userId) {
+        await _analytics.setUserId(id: wireValue);
+        return;
       }
+      await _analytics.setUserProperty(
+        name: property.wireName,
+        value: wireValue,
+      );
+    } catch (error, stackTrace) {
+      _report('set property "${property.wireName}"', error, stackTrace);
+    }
+  }
+
+  /// Measurement must never break the thing being measured: a failed log would
+  /// otherwise propagate into a PIN unlock or an entry save. Report in debug so
+  /// a broken event name is still noticed during development.
+  void _report(String action, Object error, StackTrace stackTrace) {
+    if (kDebugMode) {
+      debugPrint('analytics: failed to $action: $error\n$stackTrace');
     }
   }
 }

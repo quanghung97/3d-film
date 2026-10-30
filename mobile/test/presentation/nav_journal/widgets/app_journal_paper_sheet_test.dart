@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/nav_journal/widgets/app_journal_paper_sheet.dart';
+import 'package:astara/presentation/nav_journal/widgets/app_journal_paper_sheet.dart';
 
 Widget _wrap(Widget child) {
   return ScreenUtilPlusInit(

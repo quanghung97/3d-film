@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "Haus 1",
+      "meaning": "Das erste Haus betrifft Identität, Selbstbild, Körper, Aussehen und dein Auftreten. Dazu gehören körperliche Gesundheit, Vitalität, Ausdauer und Erholung sowie Temperament und deine natürliche Haltung zum Leben. Initiative, Neuanfänge, Entscheidungen, Selbstvertrauen und das Äußern deiner Meinung zählen ebenso dazu wie Erfahrungen, die dein Erscheinungsbild oder deine Ausrichtung unmittelbar verändern."
+    },
+    "2": {
+      "name": "Haus 2",
+      "meaning": "Das zweite Haus betrifft Geld, Ersparnisse, angesammeltes Einkommen, Besitz und die Ressourcen für den täglichen Bedarf. Es umfasst deine Herkunftsfamilie, das familiäre Umfeld deiner Kindheit und Familienbindungen ebenso wie Sprache, Stimme, Ausdruck und Überzeugungskraft. Essen, Essgewohnheiten und Ernährung stehen neben Werten, Prioritäten, Selbstwert und materieller Sicherheit. Sparen und das Bewahren von Ressourcen helfen, eine stabile Grundlage zu schaffen."
+    },
+    "3": {
+      "name": "Haus 3",
+      "meaning": "Das dritte Haus betrifft Gespräche, Nachrichten, Schreiben und Informationsaustausch. Es umfasst Nachbarn, Bekannte, regelmäßige Kontakte, die nähere Gemeinschaft und kurze Reisen. Auch Geschwister gehören dazu; traditionelle Deutungen betonen jüngere Geschwister. Praktisches Lernen, Sprachkenntnisse, Mut, Initiative und eigener Einsatz beschreiben, wie du alltägliche Vorhaben beginnst und umsetzt."
+    },
+    "4": {
+      "name": "Haus 4",
+      "meaning": "Das vierte Haus betrifft Zuhause, Wohnen, Umzüge, Reparaturen, Grundstücke und Immobilien. Dazu gehören Mutter, Bezugspersonen, Fürsorge und Familienleben sowie private Routinen, persönlicher Raum und Zeit zu Hause. Wurzeln, Heimat und der Ort deiner Kindheit prägen die Themen emotionale Sicherheit, Schutz, innere Zufriedenheit und Frieden. Manche traditionellen Deutungen beziehen auch Grundbildung und das Lernumfeld der Kindheit ein."
+    },
+    "5": {
+      "name": "Haus 5",
+      "meaning": "Das fünfte Haus betrifft Kreativität in Kunst, Schreiben, Musik, Gestaltung und neuen Ideen. Es umfasst Romantik, Verabredungen, Anziehung, Kinder und Elternschaft sowie Freizeit, Hobbys und persönliche Freude. Denken, Urteilsvermögen, kreative Ideen und angewandtes Wissen fördern das Lernen aus Interesse und die Entwicklung von Talenten. Auch Spekulation, Glücksspiel und finanzielle Risiken gehören dazu. Die vedische Tradition nennt frühere Verdienste und die als lebensfördernd angesehenen Segnungen Purva Punya."
+    },
+    "6": {
+      "name": "Haus 6",
+      "meaning": "Das sechste Haus betrifft tägliche Arbeit, praktische Aufgaben, Abläufe und das Einhalten von Zeitplänen. Routinen, Gesundheitsfürsorge, Ernährung und Bewegung stehen neben Hindernissen, Rückständen und zu lösenden Problemen. Kredite, Schulden und Zahlungsverpflichtungen zählen ebenso dazu wie Konkurrenz am Arbeitsplatz, Rivalen, Interessenkonflikte, Beschwerden und Streitbeilegung. Es umfasst Dienst, Pflege, Pflichterfüllung, Beschäftigte und Unterstützung im Arbeitsalltag. Disziplin und bessere Gewohnheiten helfen, diese Aufgaben Schritt für Schritt anzugehen."
+    },
+    "7": {
+      "name": "Haus 7",
+      "meaning": "Das siebte Haus betrifft Ehe, Ehepartner und langfristige Bindung sowie geschäftliche Partnerschaften und gemeinsame Ziele und Interessen. Es umfasst direkte Kunden, Auftraggeber, Mitwirkende und Menschen, die mit dir arbeiten. Verhandlungen, Verträge, vereinbarte Bedingungen und Verpflichtungen zwischen zwei Parteien gehören dazu. Auf andere einzugehen, Unterschiede auszugleichen und Balance zu finden prägt seine öffentlichen Beziehungen und die Zusammenarbeit außerhalb des engsten Umfelds."
+    },
+    "8": {
+      "name": "Haus 8",
+      "meaning": "Das achte Haus betrifft tiefgreifende Veränderung, Abschlüsse, Übergänge und die Neuordnung des Lebens. Es umfasst gemeinsame Finanzen, Vermögen des Partners, Kredite, langfristige Schulden, Erbschaften, Versicherungsleistungen, übertragene Vermögenswerte und finanzielle Ansprüche aus besonderen Ereignissen. Geheimnisse und nicht offengelegte Informationen stehen neben vertiefter Forschung, Nachforschungen, komplexer Analyse und der Suche nach Ursachen. Krisen, Erholung und Wiederaufbau verbinden sich mit Intimität, Vertrauen und Verletzlichkeit. Auch Astrologie und esoterische Traditionen gehören dazu sowie Unsicherheit und die Abhängigkeit von Ressourcen oder Entscheidungen außerhalb der eigenen Kontrolle."
+    },
+    "9": {
+      "name": "Haus 9",
+      "meaning": "Das neunte Haus betrifft Überzeugungen, Lebensphilosophie, Werte und Weltanschauung, darunter Religion, Rituale, spirituelle Praxis und die Suche nach Sinn. Die vedische Tradition bezeichnet Pflicht, Ethik und ein sinngeleitetes Leben als Dharma und bezieht Glück, Segnungen, Unterstützung und günstige Gelegenheiten ein. Höhere Bildung, Lehrer, Mentoren und Gurus stehen neben weiten Reisen, Auslandsstudien und dem Kennenlernen anderer Kulturen, Traditionen, Sprachen und Denksysteme. Auch Vater oder wegweisende Bezugspersonen zählen dazu, wobei die Deutungen je nach astrologischer Schule variieren."
+    },
+    "10": {
+      "name": "Haus 10",
+      "meaning": "Das zehnte Haus betrifft Beruf, Haupttätigkeit, berufliche Entwicklung und langfristige Ambitionen. Es umfasst die Stellung in Organisationen, gesellschaftliche Rollen, öffentliche Verantwortung, Ansehen und Anerkennung. Arbeitsergebnisse, Leistungen und berufliche Meilensteine stehen neben Autorität, Führung, Entscheidungen und Rechenschaft. Geschäftsabläufe, der Aufbau von Organisationen, die Verwaltung von Ressourcen und Teams sowie Beziehungen zu Vorgesetzten und Entscheidungsträgern gehören dazu, ebenso der Beitrag deiner Arbeit zu einer Organisation oder Gemeinschaft."
+    },
+    "11": {
+      "name": "Haus 11",
+      "meaning": "Das elfte Haus betrifft Erwerbseinkommen, Geschäftsgewinne, Prämien und andere Erträge sowie langfristige Wünsche und Ziele. Es umfasst Ergebnisse von Anstrengungen, Chancen und Vorteile aus früheren Aktivitäten. Freunde, Bekannte, soziale Netzwerke, Vereine, berufliche Gemeinschaften, Organisationen und Onlinegruppen zählen dazu. Unterstützer und Förderer können Zugang zu Chancen oder Ressourcen eröffnen. Publikum, Follower, Nutzergemeinschaften und Kundengruppen teilen sich dieses Haus mit Gemeinschaftsprojekten, Gruppenarbeit und der Zusammenarbeit für gemeinsame Erfolge."
+    },
+    "12": {
+      "name": "Haus 12",
+      "meaning": "Das zwölfte Haus betrifft Ausgaben, Lebenshaltungskosten, Verluste und Ressourcen ohne unmittelbaren materiellen Ertrag. Dazu gehören Schlaf, Ruhe, Erholung, privater Raum, Alleinsein, innere Reflexion und nicht geteilte Gedanken oder Gefühle. Leben fern der Heimat, Auslandsaufenthalte, Arbeit im Hintergrund, private Forschung und Vorbereitungen vor der Veröffentlichung von Ergebnissen zählen dazu. Auch Krankenhäuser, Langzeitpflege, Klöster und Einrichtungen, die die Bewegungsfreiheit einschränken, gehören zu seinen Bedeutungen. Meditation, Abschlüsse und das Loslassen von Bindungen stehen neben diskreten Tätigkeiten und persönlichen Geheimnissen. Die vedische Tradition nennt spirituelle Befreiung Moksha."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Widder",
+      "meaning": "Widder steht für Unabhängigkeit, Initiative und den Funken eines Neuanfangs. Sein Ausdruck ist direkt und energiegeladen; Wachstum entsteht durch Geduld und Rücksicht."
+    },
+    "2": {
+      "name": "Stier",
+      "meaning": "Stier steht für Stabilität, sinnlichen Genuss und verlässlichen Einsatz. Es fragt, wie sich Beständiges aufbauen lässt, ohne notwendige Veränderungen auszuschließen."
+    },
+    "3": {
+      "name": "Zwillinge",
+      "meaning": "Zwillinge steht für Neugier, Kommunikation und geistige Vielfalt. Es lernt, indem es Informationen verknüpft und entdeckt, wie unterschiedliche Sichtweisen zusammenpassen."
+    },
+    "4": {
+      "name": "Krebs",
+      "meaning": "Krebs steht für emotionale Verbundenheit, Zuhause und den Instinkt, für andere zu sorgen. Es erkundet, wie Fürsorge mit Achtung vor den eigenen Bedürfnissen und Grenzen vereinbar ist."
+    },
+    "5": {
+      "name": "Löwe",
+      "meaning": "Löwe steht für kreativen Selbstausdruck, Wärme und den Wunsch, gesehen zu werden. Es entwickelt sich, indem es eigene Gaben teilt, ohne Anerkennung zum einzigen Wertmaßstab zu machen."
+    },
+    "6": {
+      "name": "Jungfrau",
+      "meaning": "Jungfrau steht für Analyse, handwerkliches Können und aufmerksame Unterstützung. Es sucht nützliche Verbesserungen und lernt, hohe Ansprüche mit der Akzeptanz alltäglicher Unvollkommenheit auszugleichen."
+    },
+    "7": {
+      "name": "Waage",
+      "meaning": "Waage steht für Partnerschaft, Harmonie und die Fähigkeit, die andere Seite zu sehen. Es entwickelt sich durch klare Entscheidungen, die Beziehungen und Fairness achten."
+    },
+    "8": {
+      "name": "Skorpion",
+      "meaning": "Skorpion steht für emotionale Tiefe, Privatsphäre und Wandlung. Es fragt, wie Vertrauen und der Umgang mit starken Gefühlen gelingen, ohne in Kontrolle oder Misstrauen stecken zu bleiben."
+    },
+    "9": {
+      "name": "Schütze",
+      "meaning": "Schütze steht für Entdeckung, Überzeugung und einen weiten Blick aufs Leben. Es wächst durch Erfahrung und lernt, Begeisterung mit Genauigkeit und Verantwortung zu verbinden."
+    },
+    "10": {
+      "name": "Steinbock",
+      "meaning": "Steinbock steht für Verantwortung, Ehrgeiz und beständigen Fortschritt. Es erkundet, wie sinnvolle Ziele erreichbar sind und zugleich Raum für Ruhe, Nähe und veränderte Prioritäten bleibt."
+    },
+    "11": {
+      "name": "Wassermann",
+      "meaning": "Wassermann steht für eigenständiges Denken, Freundschaft und gesellschaftliche Möglichkeiten. Es betrachtet neue Formen des Zusammenlebens und lernt, unmittelbare Gefühle der Menschen nicht aus dem Blick zu verlieren."
+    },
+    "12": {
+      "name": "Fische",
+      "meaning": "Fische steht für Fantasie, Empathie und Sensibilität für das größere Ganze. Es entwickelt sich, indem es Inspiration einen praktischen Rahmen gibt und behutsame, klare Grenzen wahrt."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Sonne",
+      "meaning": "Die Sonne steht für Identität, bewusste Lebensziele und schöpferische Vitalität. Sie beschreibt Eigenschaften, die ein Mensch entwickeln und selbstbewusst ausdrücken möchte."
+    },
+    "moon": {
+      "name": "Mond",
+      "meaning": "Der Mond steht für Gefühle, instinktive Reaktionen und emotionale Sicherheit. Er beschreibt, was Geborgenheit vermittelt und wie ein Mensch Fürsorge und Verständnis sucht."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars steht für Handeln, Verlangen und die Fähigkeit, Grenzen zu vertreten. Er beschreibt, wie jemand Ziele verfolgt, mit Reibung umgeht und Motivation in Bewegung verwandelt."
+    },
+    "mercury": {
+      "name": "Merkur",
+      "meaning": "Merkur steht für Denken, Lernen und Kommunikation. Er beschreibt, wie ein Mensch Details wahrnimmt, Ideen ordnet und sein Verständnis weitergibt."
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "meaning": "Jupiter steht für Ausweitung, Vertrauen und die Suche nach Sinn. Er beschreibt, wie Überzeugungen und Chancen Wachstum fördern, wobei ein weiter Blick Übermaß ausgleichen hilft."
+    },
+    "venus": {
+      "name": "Venus",
+      "meaning": "Venus steht für Zuneigung, Verfeinerung und Harmonie. Sie beschreibt, was jemand schätzt und wie Nähe und gemeinsamer Genuss gesucht werden."
+    },
+    "saturn": {
+      "name": "Saturn",
+      "meaning": "Saturn steht für Struktur, Grenzen und langfristige Verbindlichkeit. Er beschreibt, wo Übung, Realismus und Geduld einem Menschen helfen, verlässliche Stärke zu entwickeln."
+    },
+    "rahu": {
+      "name": "Aufsteigender Mondknoten",
+      "meaning": "Der aufsteigende Mondknoten ist ein symbolischer Punkt, an dem die Mondbahn die scheinbare Sonnenbahn kreuzt. Er steht für eine ungewohnte Wachstumsrichtung, die bewusste Auseinandersetzung verlangt."
+    },
+    "ketu": {
+      "name": "Absteigender Mondknoten",
+      "meaning": "Der absteigende Mondknoten liegt dem aufsteigenden Mondknoten gegenüber. Er steht für vertraute Muster und entwickelte Fähigkeiten, die Wachstum unterstützen können, solange sie nicht zur Zuflucht vor Veränderung werden."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "Der Pionier",
+      "meaning": "Der Pionier steht für Neuanfänge und die Bereitschaft, voranzugehen. Er betont das Gleichgewicht zwischen raschem Handeln und genügend Zeit, um das Nötige zu verstehen.",
+      "segments": {
+        "1": "Viertel 1: Schnelle Initiative bringt einen Neuanfang in Bewegung. Erst zuzuhören und dann zu handeln hilft, Begeisterung in nützliche Unterstützung zu verwandeln.",
+        "2": "Viertel 2: Ein gleichmäßiges Tempo gibt neuen Vorhaben eine verlässliche Grundlage. Geduld hilft, aus einem vielversprechenden Anfang praktischen Nutzen zu entwickeln.",
+        "3": "Viertel 3: Neugier erleichtert es, einen hilfreichen Ansatz zu finden. Klare Kommunikation macht aus schnellen Ideen Schritte, denen andere folgen können.",
+        "4": "Viertel 4: Eine fürsorgliche Reaktion gibt einem Neuanfang Sicherheit. Emotionales Bewusstsein hilft, Initiative an den Bedürfnissen der Beteiligten auszurichten."
+      }
+    },
+    "2": {
+      "name": "Der Schöpfer",
+      "meaning": "Der Schöpfer steht für den Einsatz, eine neue Möglichkeit zu halten und zu entwickeln. Er fragt, wie Freiheit mit Verantwortung, Grenzen und Achtsamkeit für Folgen zusammenwirken kann.",
+      "segments": {
+        "1": "Viertel 1: Schöpferisches Selbstvertrauen hilft, einer Idee sichtbaren Ausdruck zu geben. Verantwortung für ihre Wirkung hält persönlichen Stolz konstruktiv.",
+        "2": "Viertel 2: Sorgfältige Arbeit unterstützt die geduldige Entwicklung von Neuem. Realistische Erwartungen machen anspruchsvolle Verantwortung leichter tragbar.",
+        "3": "Viertel 3: Fairer Austausch gibt dem Verlangen einen bewussten Rahmen. Die Bedürfnisse anderer zu berücksichtigen hilft, Bindung durch gegenseitiges Einverständnis wachsen zu lassen.",
+        "4": "Viertel 4: Starke Gefühle zeigen, was eine Verpflichtung wirklich verlangt. Ehrliche Selbstprüfung hilft, Intensität in Widerstandskraft statt Kontrolle zu verwandeln."
+      }
+    },
+    "3": {
+      "name": "Der Reiniger",
+      "meaning": "Der Reiniger steht für Klarheit durch Vereinfachung und Verfeinerung. Er betont ehrliche Bewertung, die eine Situation verbessert, ohne aus jeder Unvollkommenheit einen Kampf zu machen.",
+      "segments": {
+        "1": "Viertel 1: Klare Grundsätze helfen, Nützliches von Ablenkendem zu unterscheiden. Bescheidenheit hält ein direktes Urteil offen für einen weiteren Blick.",
+        "2": "Viertel 2: Disziplin macht aus dem Wunsch nach Verbesserung einen verlässlichen Ablauf. Prioritäten verhindern, dass hohe Ansprüche zu unablässigem Druck werden.",
+        "3": "Viertel 3: Eigenständiges Denken kann zeigen, wo ein gemeinsames System verfeinert werden muss. Respektvoller Dialog macht Reformen hilfreicher als bloße Kritik.",
+        "4": "Viertel 4: Mitgefühl mildert die Schärfe des Urteilsvermögens. Menschliche Grenzen anzuerkennen lässt Klarheit und Freundlichkeit zusammenwirken."
+      }
+    },
+    "4": {
+      "name": "Der Fruchtbare",
+      "meaning": "Der Fruchtbare steht für Wachstum durch Aufmerksamkeit und ein einladendes Umfeld. Er erkundet, wie Kreativität und Wohlbefinden das Leben bereichern, ohne es auf Besitz zu verengen.",
+      "segments": {
+        "1": "Viertel 1: Initiative setzt einen kreativen Prozess in Gang. Beständige Aufmerksamkeit hilft, aus erster Begeisterung etwas dauerhaft Wachsendes zu machen.",
+        "2": "Viertel 2: Beständige Pflege gibt Schönheit und Wohlbefinden eine dauerhafte Grundlage. Das Vorhandene wertzuschätzen hilft, Genuss von übermäßiger Bindung freizuhalten.",
+        "3": "Viertel 3: Ideen und Gespräche regen neue Formen des Wachstums an. Einige Entscheidungen konsequent umzusetzen verhindert, dass Neugier nützlichen Einsatz zerstreut.",
+        "4": "Viertel 4: Ein fürsorgliches Umfeld unterstützt emotionale und kreative Entwicklung. Fürsorge wirkt am besten, wenn sie der anderen Person Raum für Eigenständigkeit lässt."
+      }
+    },
+    "5": {
+      "name": "Der Suchende",
+      "meaning": "Der Suchende steht für den Impuls, zu erkunden statt sich vorschnell festzulegen. Er fragt, wie Neugier zu Verständnis werden kann statt zu einer endlosen Suche nach etwas anderswo.",
+      "segments": {
+        "1": "Viertel 1: Selbstbewusster Ausdruck macht Entdeckungsfreude sichtbar und ansprechend. Andere einzubeziehen verhindert, dass die Suche nur um einen selbst kreist.",
+        "2": "Viertel 2: Genaue Beobachtung macht aus Neugier eine praktische Untersuchung. Details zu prüfen hilft, eine hilfreiche Entdeckung von einer reizvollen Annahme zu unterscheiden.",
+        "3": "Viertel 3: Gespräche eröffnen Möglichkeiten, die bei einer Suche allein übersehen werden könnten. Fair zuzuhören macht den Ideenaustausch lohnender, als bloß Zustimmung zu gewinnen.",
+        "4": "Viertel 4: Eine tiefere Frage lenkt den Blick unter die Oberfläche. Vertrauen und Geduld verhindern, dass Nachforschung jede Unsicherheit in Misstrauen verwandelt."
+      }
+    },
+    "6": {
+      "name": "Der Sturmmacher",
+      "meaning": "Der Sturmmacher steht für Phasen emotionaler Entladung und scharfer Einsicht. Er erkundet, wie schwierige Gefühle so ausgedrückt werden können, dass Verständnis statt bleibender Verletzung entsteht.",
+      "segments": {
+        "1": "Viertel 1: Die Suche nach Sinn kann schwierige Erfahrungen in einen größeren Zusammenhang stellen. Bei den Fakten zu bleiben verhindert, dass starke Überzeugungen dem Verständnis vorauseilen.",
+        "2": "Viertel 2: Praktische Struktur hilft, Gefühle während einer Erschütterung zu stabilisieren. Kleine Aufgaben bieten einen hilfreichen Weg zurück zu Klarheit und Halt.",
+        "3": "Viertel 3: Eine eigenständige Sicht kann ein altes Muster ehrlich hinterfragen. Die beteiligten Menschen im Blick zu behalten macht notwendige Veränderung menschlicher.",
+        "4": "Viertel 4: Sensibilität ermöglicht, schwierige Gefühle anzuerkennen statt zu verleugnen. Behutsame Grenzen helfen, mitfühlend zu bleiben, ohne überwältigt zu werden."
+      }
+    },
+    "7": {
+      "name": "Der Wiederkehrende",
+      "meaning": "Der Wiederkehrende steht dafür, nach Unsicherheit wieder einen hilfreichen Weg zu finden. Er betont Widerstandskraft, Offenheit und die Fähigkeit, Hoffnung zu bewahren, ohne Erfahrungen zu übergehen.",
+      "segments": {
+        "1": "Viertel 1: Mut ermöglicht einen Neuanfang nach einem Rückschlag. Aus dem früheren Versuch zu lernen gibt dem erneuten Einsatz eine klarere Richtung.",
+        "2": "Viertel 2: Einfache Routinen geben Beständigkeit und das Gefühl, genug zu haben. Geduldiger Wiederaufbau macht Erneuerung verlässlicher als ein kurzer Optimismusschub.",
+        "3": "Viertel 3: Ein neues Gespräch kann scheinbar verschlossene Möglichkeiten wieder öffnen. Neugier hilft, aus einer früheren Enttäuschung etwas Nützliches zu lernen.",
+        "4": "Viertel 4: Die Rückkehr zu einer fürsorglichen Mitte gibt Erholung mehr Sicherheit. Zugehörigkeit unterstützt Erneuerung, wenn sie Raum für persönliches Wachstum lässt."
+      }
+    },
+    "8": {
+      "name": "Der Nährende",
+      "meaning": "Der Nährende steht für beständige Unterstützung und den Aufbau von Vertrauen. Er erkundet, wie Fürsorge tragfähig bleibt, wenn Großzügigkeit gesunde Grenzen einschließt.",
+      "segments": {
+        "1": "Viertel 1: Herzliche Führung ermutigt Menschen, ihre Fähigkeiten zu entwickeln. Großzügigkeit wirkt stärker, wenn Anerkennung geteilt statt beansprucht wird.",
+        "2": "Viertel 2: Hilfreiche Fürsorge zeigt sich oft in sorgfältiger Alltagsarbeit. Klare Grenzen halten Unterstützung verlässlich und verhindern Selbstvernachlässigung.",
+        "3": "Viertel 3: Unterstützung wächst durch ausgewogene Beziehungen und bewussten Austausch. Hilfe anzunehmen ist ebenso wichtig wie sie anzubieten.",
+        "4": "Viertel 4: Tiefe Anteilnahme hilft, unausgesprochene Bedürfnisse zu erkennen. Die Privatsphäre zu achten verhindert, dass Schutz besitzergreifend wird."
+      }
+    },
+    "9": {
+      "name": "Die Schlangenwindung",
+      "meaning": "Die Schlangenwindung steht für enge Bindung und Sensibilität für Unausgesprochenes. Sie erkundet den Unterschied zwischen echter Verbundenheit und zu starkem Festhalten an Menschen oder Ergebnissen.",
+      "segments": {
+        "1": "Viertel 1: Die Suche nach Sinn macht verborgene Annahmen sichtbar. Ehrliches Hinterfragen hilft, überzeugende Worte mit klaren Grundsätzen in Einklang zu halten.",
+        "2": "Viertel 2: Praktische Grenzen machen enge Bindungen verständlicher. Verantwortung für eigene Entscheidungen mindert den Wunsch, andere zu steuern.",
+        "3": "Viertel 3: Ein weiterer Blick kann ein zu enges Beziehungsmuster lockern. Eigenständigkeit gelingt am besten mit direkter, respektvoller Kommunikation.",
+        "4": "Viertel 4: Sensibilität zeigt die Gefühle hinter einer Bindung. Mitfühlender Abstand hält Nähe fürsorglich, ohne die eigene Klarheit zu verlieren."
+      }
+    },
+    "10": {
+      "name": "Der Thron",
+      "meaning": "Der Thron steht für die Zugehörigkeit zu einer Ahnenlinie und das Erkennen eigener Autorität. Er fragt, wie ererbte Erwartungen zu einem sinnvollen Beitrag statt zu einer festen Rolle werden können.",
+      "segments": {
+        "1": "Viertel 1: Eigene Initiative setzt ererbte Stärken aktiv ein. Eine sinnvolle Richtung zu wählen macht Führung zu mehr als einem Statusanspruch.",
+        "2": "Viertel 2: Beständige, verantwortungsvolle Verwaltung erhält ein Erbe im Alltag. Ressourcen zu pflegen ist wichtiger, als ihre Bedeutung zur Schau zu stellen.",
+        "3": "Viertel 3: Lernen und Gespräche verbinden Tradition mit heutigen Bedürfnissen. Gute Fragen verhindern, dass Respekt vor der Vergangenheit neues Verständnis begrenzt.",
+        "4": "Viertel 4: Emotionale Zugehörigkeit gibt den Verbindungen zu den Vorfahren lebendige Bedeutung. Fürsorge in der Familie gelingt am besten, wenn jede Person ihre Rolle selbst wählen darf."
+      }
+    },
+    "11": {
+      "name": "Der Ruheplatz",
+      "meaning": "Der Ruheplatz steht für den Wert von Erholung, Anziehung und gemeinsamer Freude. Er erkundet, wie achtsam gelebter Genuss Kreativität und Verbundenheit unterstützt.",
+      "segments": {
+        "1": "Viertel 1: Schöpferisches Selbstvertrauen bringt Wärme in gemeinsame Freude. Anderen Raum zu geben hält Feiern großzügig und einladend.",
+        "2": "Viertel 2: Liebevolle Details machen Ruhe und Genuss wohltuender. Eine einfache Routine hilft, Leichtigkeit und Verantwortung zu verbinden.",
+        "3": "Viertel 3: Zuneigung wächst durch ausgewogenen Austausch und gegenseitige Wertschätzung. Klares Einverständnis hält Harmonie echt statt bloß gefällig.",
+        "4": "Viertel 4: Intensität verleiht Anziehung emotionale Tiefe. Vertrauen wächst, wenn starke Gefühle ohne Druck oder Besitzansprüche geteilt werden."
+      }
+    },
+    "12": {
+      "name": "Der Sammler",
+      "meaning": "Der Sammler steht für verlässliche Partnerschaft und gegenseitigen Beitrag. Er fragt, wie Beziehungen guten Willen mit klaren Erwartungen und gemeinsamer Verantwortung verbinden können.",
+      "segments": {
+        "1": "Viertel 1: Gemeinsame Grundsätze geben einer Partnerschaft eine sinnvolle Richtung. Gehaltene Versprechen machen guten Willen in alltäglichen Entscheidungen sichtbar.",
+        "2": "Viertel 2: Praktische Verbindlichkeit gibt einer Beziehung verlässliche Struktur. Faire Arbeitsteilung lässt Unterstützung über die erste Begeisterung hinaus bestehen.",
+        "3": "Viertel 3: Zusammenarbeit kann einem Ziel dienen, das über beide Einzelpersonen hinausgeht. Unterschiedliche Stärken zu achten macht gemeinsame Arbeit belastbarer.",
+        "4": "Viertel 4: Mitgefühl bringt Flexibilität in dauerhafte Vereinbarungen. Klare Erwartungen lassen Freundlichkeit und Verantwortlichkeit einander stärken."
+      }
+    },
+    "13": {
+      "name": "Die offene Hand",
+      "meaning": "Die offene Hand steht für Handwerk, Anpassungsfähigkeit und hilfreiches Handeln. Sie betont die Balance zwischen wirksamem Umgang mit Details und dem Versuch, jede Seite einer Situation zu kontrollieren.",
+      "segments": {
+        "1": "Viertel 1: Schnelles praktisches Handeln macht aus einer Idee einen ersten Versuch. Das Ergebnis kurz zu prüfen fördert Können mehr als ungebremstes Weitermachen.",
+        "2": "Viertel 2: Geduldige Wiederholung entwickelt verlässliches handwerkliches Können. Allmählichen Fortschritt zu schätzen verhindert den Anspruch auf sofortige Perfektion.",
+        "3": "Viertel 3: Flexibles Denken findet mehrere Wege, eine Aufgabe zu bewältigen. Eine Methode klar zu erklären erleichtert es, praktisches Wissen zu teilen.",
+        "4": "Viertel 4: Aufmerksame Fürsorge richtet praktische Hilfe an echten Bedürfnissen aus. Vor dem Eingreifen nachzufragen verhindert, dass Hilfe zu unerwünschter Kontrolle wird."
+      }
+    },
+    "14": {
+      "name": "Das Juwel",
+      "meaning": "Das Juwel steht für eigenen Ausdruck und die Gestaltung von Schönheit. Es fragt, wie Darstellung Substanz sichtbar machen kann, statt sie zu ersetzen.",
+      "segments": {
+        "1": "Viertel 1: Eine mutige persönliche Vision gibt kreativer Arbeit eine eigene Form. Selbstvertrauen ist am stärksten, wenn das Ergebnis auch einem echten Zweck dient.",
+        "2": "Viertel 2: Präzision stärkt die Struktur hinter einer ansprechenden Erscheinung. Sorgfältige Überarbeitung macht aus einem vielversprechenden Entwurf etwas Verlässliches.",
+        "3": "Viertel 3: Ein Gefühl für Proportion bringt unterschiedliche Elemente in Einklang. Eine andere Sicht einzubeziehen hilft, Schönheit sprechen zu lassen statt nur zu beeindrucken.",
+        "4": "Viertel 4: Emotionale Tiefe gibt einer ausgefeilten Form mehr Substanz. Ehrlicher Ausdruck lässt die äußere Gestaltung das innere Anliegen spiegeln."
+      }
+    },
+    "15": {
+      "name": "Die Koralle",
+      "meaning": "Die Koralle steht für Freiheit, die durch aufmerksame Anpassung wächst. Sie erkundet, wie Unabhängigkeit mit Zusammenarbeit, festen Wurzeln und Respekt vor einer vernetzten Welt vereinbar ist.",
+      "segments": {
+        "1": "Viertel 1: Ein weiter Blick ermutigt, vertraute Grenzen zu überschreiten. Eine leitende Aufgabe zu wählen macht Freiheit zu mehr als ständiger Bewegung.",
+        "2": "Viertel 2: Ein praktischer Rahmen gibt Unabhängigkeit dauerhaften Halt. Einige Verpflichtungen einzuhalten macht Flexibilität nützlicher und vertrauenswürdiger.",
+        "3": "Viertel 3: Gemeinsame Ideen verbinden persönliche Freiheit mit einer größeren Gemeinschaft. Einzelne Bedürfnisse wahrzunehmen verhindert, dass ein Ideal zu abstrakt wird.",
+        "4": "Viertel 4: Sensibilität macht Anpassung rücksichtsvoller. Behutsame, klare Grenzen geben Offenheit Halt, statt sie treiben zu lassen."
+      }
+    },
+    "16": {
+      "name": "Der Weber",
+      "meaning": "Der Weber steht dafür, einzelne Anstrengungen zu einem stimmigen Weg zu verbinden. Er fragt, wie Ehrgeiz mit Geduld und gemeinsamen Zielen wirken kann, statt zum ständigen Wettstreit zu werden.",
+      "segments": {
+        "1": "Viertel 1: Entschlossenes Handeln bringt ein gewähltes Ziel voran. Die eigenen Motive zu prüfen hält den Einsatz auf etwas Lohnendes ausgerichtet.",
+        "2": "Viertel 2: Beständige Anstrengung gibt Ehrgeiz eine praktische Grundlage. Allmählichen Fortschritt zuzulassen mindert den Druck, sofort Erfolg beweisen zu müssen.",
+        "3": "Viertel 3: Lernen und Kommunikation verbinden mehrere mögliche Wege. Klare Prioritäten verhindern, dass hilfreiche Vielseitigkeit zu geteilter Aufmerksamkeit wird.",
+        "4": "Viertel 4: Emotionale Verbundenheit gibt einem Ziel persönliche Bedeutung. Veränderte Bedürfnisse zu achten verhindert starres Festhalten an einem Ergebnis."
+      }
+    },
+    "17": {
+      "name": "Der Herzsucher",
+      "meaning": "Der Herzsucher steht für bedeutsame Bindungen, die von Loyalität und Verständnis getragen werden. Er erkundet, wie Verbindlichkeit Menschen zusammenbringt, ohne Gleichheit von ihnen zu verlangen.",
+      "segments": {
+        "1": "Viertel 1: Herzliches Selbstvertrauen heißt Menschen bei gemeinsamen Vorhaben willkommen. Geteilte Anerkennung stärkt Loyalität mehr als der Anspruch auf Bewunderung.",
+        "2": "Viertel 2: Praktische Hilfe gibt Freundschaft verlässlichen Ausdruck. Kleine, beständig gehaltene Versprechen schaffen mehr Vertrauen als große Gesten.",
+        "3": "Viertel 3: Zusammenarbeit wächst durch Fairness und Raum für unterschiedliche Sichtweisen. Direkte Gespräche helfen, Verbundenheit bei abweichenden Interessen zu bewahren.",
+        "4": "Viertel 4: Tiefe Gefühle stärken eine bedeutsame Bindung. Vertrauen wird belastbarer, wenn Hingabe Raum für persönliche Grenzen lässt."
+      }
+    },
+    "18": {
+      "name": "Der Beschützer",
+      "meaning": "Der Beschützer steht für reifen Einfluss und das Bedürfnis, Wichtiges zu bewahren. Er erkundet Führung, die verantwortlich und aufmerksam bleibt und die Last zu teilen bereit ist.",
+      "segments": {
+        "1": "Viertel 1: Ein weiter ethischer Blick leitet den Einsatz von Einfluss. Kluger Schutz umfasst auch, anderen mehr eigenständiges Handeln zu vermitteln.",
+        "2": "Viertel 2: Eine klare Struktur macht Verantwortung leichter tragbar. Aufgaben zu teilen verhindert, dass Kompetenz zur Pflicht wird, alles allein zu bewältigen.",
+        "3": "Viertel 3: Ein unparteiischer Blick kann die echten Bedürfnisse einer Gruppe zeigen. Respektvolle Zusammenarbeit macht Autorität verantwortlicher und weniger isoliert.",
+        "4": "Viertel 4: Mitgefühl bringt emotionales Verständnis in eine schützende Rolle. Eigene Grenzen anzuerkennen hält Fürsorge unter Druck tragfähig."
+      }
+    },
+    "19": {
+      "name": "Die Wurzel",
+      "meaning": "Die Wurzel steht dafür, unter die Oberfläche zu gehen und ein Muster zu verstehen. Sie erkundet, wie ehrliches Hinterfragen Raum für Erneuerung schafft, ohne jede Entdeckung in Ablehnung zu verwandeln.",
+      "segments": {
+        "1": "Viertel 1: Direkte Nachforschung stellt instabile Grundlagen infrage. Vor dem Abbau innezuhalten hilft, Mut in den Dienst des Verstehens zu stellen.",
+        "2": "Viertel 2: Praktische Aufmerksamkeit prüft, was nach einer grundlegenden Neubewertung nützlich bleibt. Geduldiger Wiederaufbau verankert Erkenntnisse im Alltag.",
+        "3": "Viertel 3: Fragen und Gespräche decken die Annahmen hinter einer Geschichte auf. Neugierig zu bleiben verhindert, dass Entdeckung zu einer neuen starren Gewissheit wird.",
+        "4": "Viertel 4: Emotionales Bewusstsein zeigt, warum ein altes Muster schwer loszulassen ist. Mitgefühl unterstützt Veränderung, ohne das Bedürfnis nach Zugehörigkeit zu leugnen."
+      }
+    },
+    "20": {
+      "name": "Der Unbesiegbare",
+      "meaning": "Der Unbesiegbare steht für Ausdauer aus einer starken inneren Überzeugung. Er fragt, wie Begeisterung durch Zuhören, Verfeinerung und geerdetes Handeln zu dauerhaftem Einfluss wird.",
+      "segments": {
+        "1": "Viertel 1: Schöpferisches Selbstvertrauen erleichtert den Ausdruck einer festen Überzeugung. Bescheidenheit lässt Raum für Rückmeldungen, die ihre Wirkung verbessern.",
+        "2": "Viertel 2: Sorgfältige Vorbereitung verwandelt Überzeugung in praktisches Können. Details zu verfeinern macht einen begeisterten Vorschlag glaubwürdiger.",
+        "3": "Viertel 3: Dialog hilft einer persönlichen Überzeugung, Gemeinsamkeiten zu finden. Fairer Austausch macht Überzeugungskraft beständiger als bloßes Beharren.",
+        "4": "Viertel 4: Emotionale Intensität stärkt den Einsatz für ein Anliegen. Ehrliche Selbstreflexion hält Ausdauer bei veränderten Umständen flexibel."
+      }
+    },
+    "21": {
+      "name": "Der Gipfel",
+      "meaning": "Der Gipfel steht für Fortschritt durch klare Grundsätze und Ausdauer. Er erkundet die Verantwortung, ein Ziel zu erreichen und auch danach konsequent zu handeln.",
+      "segments": {
+        "1": "Viertel 1: Klare Grundsätze geben langfristigem Einsatz eine sinnvolle Richtung. Integrität wächst durch Entscheidungen, die auch ohne Anerkennung beständig bleiben.",
+        "2": "Viertel 2: Disziplin unterstützt die geduldige Erfüllung anspruchsvoller Aufgaben. Ein tragfähiges Tempo macht Erfolge dauerhafter als ständiger Druck auf sich selbst.",
+        "3": "Viertel 3: Ein gemeinsames Ideal verbindet persönliche Leistung mit kollektivem Nutzen. Unterschiedliche Bedürfnisse wahrzunehmen hält dauerhaften Erfolg relevant.",
+        "4": "Viertel 4: Mitgefühl gibt festen Grundsätzen einen menschlichen Ausdruck. Den Kontext einzubeziehen lässt Verantwortung mit Vergebung und Erneuerung vereinbar werden."
+      }
+    },
+    "22": {
+      "name": "Der Zuhörer",
+      "meaning": "Der Zuhörer steht für Aufmerksamkeit, die echtes Lernen ermöglicht. Er erkundet den Unterschied zwischen dem Sammeln von Informationen und dem Verstehen dessen, was ein anderer Mensch vermitteln möchte.",
+      "segments": {
+        "1": "Viertel 1: Aktive Neugier macht aus Zuhören einen hilfreichen ersten Schritt. Vor einer Antwort das Verständnis zu prüfen gibt Initiative eine bessere Grundlage.",
+        "2": "Viertel 2: Geduldige Aufmerksamkeit lässt Gelerntes durch Übung ankommen. Wiederholung wird wertvoll, wenn sie Verständnis vertieft statt ersetzt.",
+        "3": "Viertel 3: Fragen und Dialog zeigen Verbindungen zwischen einzelnen Informationen. Klare Vermittlung macht Gelerntes für andere zugänglich.",
+        "4": "Viertel 4: Empathie erleichtert es, das Gefühl hinter einer Botschaft zu hören. Grenzen zu achten hält aufmerksames Zuhören unterstützend."
+      }
+    },
+    "23": {
+      "name": "Der Trommler",
+      "meaning": "Der Trommler steht dafür, mit anderen einen produktiven Rhythmus zu finden. Er erkundet, wie Ehrgeiz und Talent nützlicher werden, wenn sie gemeinsamen Schwung und gegenseitigen Respekt fördern.",
+      "segments": {
+        "1": "Viertel 1: Selbstbewusster Ausdruck kann einer gemeinsamen Aktivität den ersten klaren Takt geben. Großzügigkeit lässt individuelles Talent die ganze Gruppe stärken.",
+        "2": "Viertel 2: Beständiges Üben macht Können in der Zusammenarbeit verlässlich. Auf kleine Details zu achten stützt einen Rhythmus, auf den andere vertrauen können.",
+        "3": "Viertel 3: Ausgewogene Zusammenarbeit lässt unterschiedliche Fähigkeiten im gleichen Takt wirken. Faire Anerkennung verhindert, dass gemeinsamer Schwung zum Wettbewerb um Aufmerksamkeit wird.",
+        "4": "Viertel 4: Emotionale Verbundenheit vertieft gemeinsame Vorhaben. Vertrauen wächst, wenn starke Ambitionen offen und respektvoll besprochen werden."
+      }
+    },
+    "24": {
+      "name": "Der Heiler",
+      "meaning": "Der Heiler steht dafür, Abstand zu nehmen, um ein Problem klarer zu sehen. Er erkundet Erholung durch ehrliche Beobachtung, angemessene Unterstützung und Raum für persönliche Reflexion.",
+      "segments": {
+        "1": "Viertel 1: Eine breit angelegte Untersuchung betrachtet den Sinn hinter wiederkehrenden Problemen. Offenheit für Belege verhindert, dass eine nützliche Theorie zum Dogma wird.",
+        "2": "Viertel 2: Eine beständige Methode stützt genaue Beobachtung und schrittweise Verbesserung. Realistische Grenzen machen den Einsatz im Rückzug tragfähiger.",
+        "3": "Viertel 3: Eigenständige Analyse kann Muster in einem größeren System erkennen. Menschliche Bedürfnisse im Blick zu behalten macht einen sachlichen Ansatz hilfreicher.",
+        "4": "Viertel 4: Mitgefühl hilft anzuerkennen, was Ruhe oder Erholung braucht. Klare Grenzen verhindern, dass Sensibilität jede Schwierigkeit im Umfeld aufnimmt."
+      }
+    },
+    "25": {
+      "name": "Der Erwecker",
+      "meaning": "Der Erwecker steht für das Hinterfragen bequemer Annahmen. Er erkundet, wie leidenschaftliche Ideale zu überlegtem Handeln statt zu einer Alles-oder-nichts-Forderung werden können.",
+      "segments": {
+        "1": "Viertel 1: Mut gibt einer schwierigen Frage eine klare Stimme. Die Wirkung starker Worte zu prüfen hilft, Überzeugung in konstruktives Handeln zu verwandeln.",
+        "2": "Viertel 2: Geerdete Werte geben einem intensiven Ideal einen praktischen Zweck. Beständige Gewohnheiten verbinden Inspiration mit alltäglicher Verantwortung.",
+        "3": "Viertel 3: Offenes Hinterfragen kann starre Entweder-oder-Überzeugungen aufbrechen. Mehrere Perspektiven anzuhören lässt Begeisterung Raum für Komplexität geben.",
+        "4": "Viertel 4: Emotionale Fürsorge gibt einem anspruchsvollen Ideal eine menschlichere Form. Mitgefühl erinnert daran, neben Grundsätzen auch Menschen zu schützen."
+      }
+    },
+    "26": {
+      "name": "Die Tiefe",
+      "meaning": "Die Tiefe steht für stille Stärke und emotionale Tiefe. Sie erkundet, wie innere Ruhe Verständnis fördern kann, ohne zum Rückzug aus Alltag und Beziehungen zu werden.",
+      "segments": {
+        "1": "Viertel 1: Ruhiges Selbstvertrauen macht inneres Verständnis zu einem hilfreichen Beitrag. Wärme erleichtert es, Tiefe zu teilen, ohne Aufmerksamkeit zu suchen.",
+        "2": "Viertel 2: Geduldige praktische Arbeit gibt Reflexion einen Platz im Alltag. Sorgfalt im Detail macht Verantwortung behutsamer und verlässlicher.",
+        "3": "Viertel 3: Ausgewogene Beziehungen geben schwierigen Gefühlen Raum im Dialog. Respektvoller Austausch lässt innere Ruhe Nähe statt Abstand fördern.",
+        "4": "Viertel 4: Tiefe emotionale Aufmerksamkeit kann ein Muster zeigen, das verstanden werden möchte. Vertrauen und klare Grenzen machen Verletzlichkeit leichter tragbar."
+      }
+    },
+    "27": {
+      "name": "Der Fürsorgende",
+      "meaning": "Der Fürsorgende steht für Orientierung und Fürsorge an einem Übergang. Er erkundet, wie sich etwas zum Abschluss bringen lässt und zugleich Raum für den nächsten Anfang bleibt.",
+      "segments": {
+        "1": "Viertel 1: Ein weiterer Blick hilft, einen Weg mit einem Gefühl von Sinn abzuschließen. Gelerntes zu teilen gibt Orientierung, ohne den Weg einer anderen Person vorzugeben.",
+        "2": "Viertel 2: Praktische Fürsorge macht einen Übergang geordneter und sicherer. Kleine Aufgaben abzuschließen schafft Raum für den nächsten Anfang.",
+        "3": "Viertel 3: Ein einbeziehender Blick verbindet individuelle Bedürfnisse mit einem größeren Unterstützungsnetz. Unterschiedliche Wege zu achten hält Orientierung großzügig.",
+        "4": "Viertel 4: Mitgefühl bringt Behutsamkeit in Abschluss und Loslassen. Klare Grenzen lassen Fürsorge fortbestehen, ohne einen nötigen Abschied zu verhindern."
+      }
+    }
+  }
+}

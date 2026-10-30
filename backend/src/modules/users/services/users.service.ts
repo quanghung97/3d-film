@@ -6,15 +6,24 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
+import { AppException } from '@common/exceptions';
+import type { AppConfig } from '@/config/app.config';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import type { EntitlementReader } from '@common/security/entitlement-reader';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { Consent } from '@/modules/onboarding/entities/consent.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { InterpretationLength } from '@/modules/onboarding/enums';
+import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import { notificationPlanInvalidation } from '@/modules/notifications/helpers/notification-planning.helper';
 import { UserActionStatus } from '../enums';
-import type { UpdateInterpretationPreferencesDto } from '../dto';
+import type {
+  UpdateInterpretationPreferencesDto,
+  UpdateUserTimezoneDto,
+  UpdateUserLanguageDto,
+} from '../dto';
 import type {
   AppConfigResult,
   CanonicalUserSnapshot,
@@ -31,6 +40,7 @@ export class UsersService {
     private readonly em: EntityManager,
     @Inject(ENTITLEMENT_READER)
     private readonly entitlementReader: EntitlementReader,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   /**
@@ -40,29 +50,92 @@ export class UsersService {
     return this.getCanonicalSnapshot(userId);
   }
 
+  /** Update only the device timezone, never a stale copy of the user's profile. */
+  async updateTimezone(
+    userId: string,
+    dto: UpdateUserTimezoneDto,
+  ): Promise<CanonicalUserSnapshot> {
+    const where = { id: userId, deletionState: AccountDeletionState.ACTIVE };
+    const user = await this.em.findOne(User, where, {
+      fields: ['id', 'timezone'],
+      refresh: true,
+    });
+    if (!user) {
+      throw new AppException('AUTH-009', 401);
+    }
+
+    if (user.timezone !== dto.timezone) {
+      const updated = await this.em.nativeUpdate(User, where, {
+        timezone: dto.timezone,
+        updatedAt: new Date(),
+        ...notificationPlanInvalidation(),
+      });
+      if (!updated) {
+        throw new AppException('AUTH-009', 401);
+      }
+    }
+
+    return this.getCanonicalSnapshot(userId, true);
+  }
+
+  /** Update only the account language and invalidate future notification planning. */
+  async updateLanguage(
+    userId: string,
+    dto: UpdateUserLanguageDto,
+  ): Promise<CanonicalUserSnapshot> {
+    const where = { id: userId, deletionState: AccountDeletionState.ACTIVE };
+    const user = await this.em.findOne(User, where, {
+      fields: ['id', 'language'],
+      refresh: true,
+    });
+    if (!user) {
+      throw new AppException('AUTH-009', 401);
+    }
+
+    if (user.language !== String(dto.language)) {
+      const updated = await this.em.nativeUpdate(User, where, {
+        language: dto.language,
+        updatedAt: new Date(),
+        ...notificationPlanInvalidation(),
+      });
+      if (!updated) {
+        throw new AppException('AUTH-009', 401);
+      }
+    }
+
+    return this.getCanonicalSnapshot(userId, true);
+  }
+
   /**
    * Build the authoritative current-user snapshot shared by user-me,
    * onboarding checkpoints, and final session issuance.
    */
-  async getCanonicalSnapshot(userId: string): Promise<CanonicalUserSnapshot> {
+  async getCanonicalSnapshot(
+    userId: string,
+    refresh = false,
+  ): Promise<CanonicalUserSnapshot> {
     const user = await this.em.findOne(
       User,
       { id: userId },
       {
+        // Native preference updates need to bypass the existing identity map.
+        ...(refresh ? { refresh: true } : {}),
         fields: [
           'id',
           'language',
+          'timezone',
           'email',
           'name',
           'nameSource',
           'avatarUrl',
+          'conversationMode',
           'accessMode',
           'gender',
-          'sexualOrientation',
           'onboardingCompleted',
           'preferredInterpretationStyle',
           'preferredInterpretationLength',
           'journalAiOptin',
+          'journalPinHash',
         ],
       },
     );
@@ -99,13 +172,17 @@ export class UsersService {
       is_new_user: false,
       has_completed_onboarding: user.onboardingCompleted,
       language: user.language,
+      timezone: user.timezone,
       email: user.email ?? null,
       name: user.name ?? null,
       name_source: user.nameSource ?? null,
       avatar_url: user.avatarUrl ?? null,
+      mode:
+        isPro || user.conversationMode !== ConversationMode.VEDIC
+          ? (user.conversationMode ?? ConversationMode.WESTERN)
+          : ConversationMode.WESTERN,
       access_mode: user.accessMode ?? null,
       gender: user.gender ?? null,
-      sexual_orientation: user.sexualOrientation ?? null,
       birth_date: birthData?.birthDate ?? null,
       birth_city: birthData?.birthCity ?? null,
       birth_timezone: birthData?.timezone ?? null,
@@ -131,13 +208,16 @@ export class UsersService {
         birthData,
       ),
       is_pro: isPro,
+      has_journal_pin: Boolean(user.journalPinHash),
       journal_ai_optin: user.journalAiOptin,
     };
   }
 
   /**
-   * Partial update of `reading_voice`/`reading_depth` (nav_profile settings
-   * screen) — PATCH semantics: a field omitted from `dto` is left untouched.
+   * Partial update of `mode`/`reading_voice`/`reading_depth` (nav_profile
+   * settings screen) — PATCH semantics: a field omitted from `dto` is left
+   * untouched.
+   * Vedic mode is Pro-only; Free callers remain on Western mode.
    * Reuses onboarding's REQ-ONBD-005 Free-tier cap so this route can't be
    * used to bypass the `reading_depth` paywall enforced on `PATCH
    * /users/me/preferences`.
@@ -151,6 +231,13 @@ export class UsersService {
       throw new UnauthorizedException('No valid JWT token provided');
     }
 
+    if (
+      dto.mode === ConversationMode.VEDIC &&
+      !(await this.entitlementReader.isPremium(userId))
+    ) {
+      throw new AppException('PREMIUM_REQUIRED', 403);
+    }
+
     if (dto.reading_voice !== undefined) {
       user.preferredInterpretationStyle = dto.reading_voice;
     }
@@ -159,6 +246,9 @@ export class UsersService {
         userId,
         dto.reading_depth,
       );
+    }
+    if (dto.mode !== undefined) {
+      user.conversationMode = dto.mode;
     }
     await this.em.flush();
 
@@ -202,8 +292,8 @@ export class UsersService {
    */
   getAppConfig(): AppConfigResult {
     return {
-      default_language: 'en',
-      min_app_version: '1.0.0',
+      default_language: this.config.defaultLanguage,
+      min_app_version: this.config.minAppVersion,
       feature_flags: {},
     };
   }
@@ -236,10 +326,7 @@ export class UsersService {
   private getNextRequiredCheckpoint(
     user: Pick<
       User,
-      | 'onboardingCompleted'
-      | 'preferredInterpretationStyle'
-      | 'gender'
-      | 'sexualOrientation'
+      'onboardingCompleted' | 'preferredInterpretationStyle' | 'gender'
     >,
     onboarding: UserOnboarding | null,
     birthData: Pick<
@@ -251,11 +338,7 @@ export class UsersService {
       return null;
     }
 
-    if (
-      !onboarding?.profileSubmittedAt ||
-      !user.gender ||
-      !user.sexualOrientation
-    ) {
+    if (!onboarding?.profileSubmittedAt || !user.gender) {
       return 'profile';
     }
 

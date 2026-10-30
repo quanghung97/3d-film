@@ -9,7 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Lifelight';
+  String get splashTagline => 'Vedic wisdom, personally yours';
+
+  @override
+  String get appTitle => 'Astara';
 
   @override
   String get homeTitle => 'Home';
@@ -26,7 +29,175 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingFallback => 'Hello!';
 
   @override
+  String get homeTransitEmpty =>
+      'No transits to show right now. Try loading again later.';
+
+  @override
+  String get homeTransitLoadFailed =>
+      'We couldn\'t load the transit overview. Please try again.';
+
+  @override
+  String get homeUpcomingTransitsEmpty =>
+      'No major transits in the next 3 months.';
+
+  @override
+  String get homeUpcomingTransitsLoadFailed =>
+      'We couldn\'t load your upcoming transits. Please try again.';
+
+  @override
   String get homeTransitOverviewTitle => 'Transit overview';
+
+  @override
+  String get homeTransitOrbitLabel => 'Transit timeline';
+
+  @override
+  String get homeTransitOrbitToday => 'Today';
+
+  @override
+  String get homeTransitOrbitTimingPast => 'Past';
+
+  @override
+  String get homeTransitOrbitTimingOngoing => 'Ongoing';
+
+  @override
+  String get homeTransitOrbitTimingFuture => 'Future';
+
+  @override
+  String get homeTransitOrbitViewDetail => 'View detail';
+
+  @override
+  String get homeTransitOrbitAsk => 'Ask about this transit';
+
+  @override
+  String homeTransitHouseLabel(int house) {
+    return 'House $house';
+  }
+
+  @override
+  String get homeTransitMilestoneEntry => 'ENTRY';
+
+  @override
+  String get homeTransitMilestoneExact => 'EXACT';
+
+  @override
+  String get homeTransitMilestoneExit => 'EXIT';
+
+  @override
+  String homeTransitChartHeader(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': 'Vedic chart',
+      'other': 'Sidereal Astrology chart',
+    });
+    return 'Chart connection · $_temp0';
+  }
+
+  @override
+  String homeTransitChartFact(
+    String planet,
+    String sign,
+    int house,
+    String source,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'aspect': 'an aspect',
+      'ingress': 'an event',
+      'event': 'an event',
+      'other': '$source',
+    });
+    return '$planet in $sign, linked to house $house through $_temp0.';
+  }
+
+  @override
+  String homeTransitChartTier(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'praty': 'Pratyantardasha',
+      'other': 'Period',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-period',
+      'praty': 'Minor period',
+      'other': 'Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
+
+  @override
+  String homeTransitChartPeriod(String tier, String lord) {
+    return '$tier: $lord';
+  }
+
+  @override
+  String homeTransitChartGovernedHouses(int count, String houses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'governs houses $houses',
+      one: 'governs house $houses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitChartNatalHouse(int house) {
+    return 'natal placement: house $house';
+  }
+
+  @override
+  String homeTransitChartMatch(
+    String relation,
+    String lord,
+    String tier,
+    String planet,
+    String sign,
+    int house,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'direct': 'Direct',
+      'indirect': 'Indirect',
+      'other': 'Chart',
+    });
+    return '$_temp0 link through $lord ($tier) as $planet moves through $sign, house $house.';
+  }
+
+  @override
+  String homeTransitChartHouseTheme(int house, String theme) {
+    return 'House $house: $theme';
+  }
+
+  @override
+  String get homeTransitOrbitDetailPeriod => 'Period';
+
+  @override
+  String get homeTransitOrbitDetailAstroNoteTitle => 'Why this matters to you';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String homeTransitOrbitActiveIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTransitOrbitActiveAt(String time) {
+    return 'Active at $time';
+  }
+
+  @override
+  String get homeTransitOrbitDetailAskPriest => 'Ask the Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -546,37 +717,37 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspecting,
     String aspected,
   ) {
-    return '$aspecting conjunct $aspected';
+    return '$aspecting → $aspected: Drishti link (conjunction-style)';
   }
 
   @override
   String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting sextile $aspected';
+    return '$aspecting → $aspected: Drishti link (sextile-style)';
   }
 
   @override
   String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting square $aspected';
+    return '$aspecting → $aspected: Drishti link (square-style)';
   }
 
   @override
   String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting trine $aspected';
+    return '$aspecting → $aspected: Drishti link (trine-style)';
   }
 
   @override
   String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting opposite $aspected';
+    return '$aspecting → $aspected: Drishti link (opposition-style)';
   }
 
   @override
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting quincunx $aspected';
+    return '$aspecting → $aspected: Drishti link (quincunx-style)';
   }
 
   @override
   String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting aspects $aspected';
+    return '$aspecting → $aspected: Drishti link';
   }
 
   @override
@@ -584,12 +755,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspectingSign,
     String aspectedSign,
   ) {
-    return '$aspectingSign ↔ $aspectedSign';
+    return '$aspectingSign → $aspectedSign';
   }
 
   @override
   String homeTransitAspectWesternPeak(String time) {
-    return 'Peak at $time';
+    return 'Drishti peak: $time';
   }
 
   @override
@@ -654,6 +825,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get astrologyPlanetUnknown => 'A body';
+
+  @override
+  String get vedicZodiacSignMesha => 'Mesha';
+
+  @override
+  String get vedicZodiacSignVrishabha => 'Vrishabha';
+
+  @override
+  String get vedicZodiacSignMithuna => 'Mithuna';
+
+  @override
+  String get vedicZodiacSignKarka => 'Karka';
+
+  @override
+  String get vedicZodiacSignSimha => 'Simha';
+
+  @override
+  String get vedicZodiacSignKanya => 'Kanya';
+
+  @override
+  String get vedicZodiacSignTula => 'Tula';
+
+  @override
+  String get vedicZodiacSignVrishchika => 'Vrishchika';
+
+  @override
+  String get vedicZodiacSignDhanu => 'Dhanu';
+
+  @override
+  String get vedicZodiacSignMakara => 'Makara';
+
+  @override
+  String get vedicZodiacSignKumbha => 'Kumbha';
+
+  @override
+  String get vedicZodiacSignMeena => 'Meena';
+
+  @override
+  String get vedicZodiacSignUnknown => 'their Rashi';
+
+  @override
+  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
 
   @override
   String get zodiacSignAries => 'Aries';
@@ -763,87 +976,456 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifeMap => 'Life Map';
 
   @override
-  String get lifeMapTableTitle => 'Chart detail';
-
-  @override
   String lifeMapHouseNumber(int number) {
     return 'House $number';
   }
 
   @override
-  String get lifeMapHouseName1 => 'Ascendant (Lagna)';
+  String get chartLifeCyclesTitle => 'Life cycles';
 
   @override
-  String get lifeMapHouseThemes1 => 'Identity • Appearance • Life Path';
+  String chartCycleLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'Mahadasha',
+      'antar': 'Antardasha',
+      'other': 'Pratyantardasha',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-Period',
+      'other': 'Minor-Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
 
   @override
-  String get lifeMapHouseName2 => 'Wealth House';
+  String get chartCyclesUnavailable => 'No life cycle data is available yet.';
 
   @override
-  String get lifeMapHouseThemes2 => 'Money • Family • Speech';
+  String get chartCycleLevelUnavailable =>
+      'No data is available for this cycle level.';
 
   @override
-  String get lifeMapHouseName3 => 'Communication House';
+  String chartCycleTitle(String planet, String level) {
+    return '$planet $level';
+  }
 
   @override
-  String get lifeMapHouseThemes3 => 'Siblings • Skills • Communication';
+  String chartCycleRemainingDuration(String duration) {
+    return '$duration remaining';
+  }
 
   @override
-  String get lifeMapHouseName4 => 'Home House';
+  String chartCycleStartsInDuration(String duration) {
+    return 'Starts in $duration';
+  }
 
   @override
-  String get lifeMapHouseThemes4 => 'Home • Mother • Inner Peace';
+  String chartCycleYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseName5 => 'Creativity House';
+  String chartCycleMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseThemes5 => 'Love • Children • Creativity';
+  String chartCycleDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseName6 => 'Service House';
+  String get chartCycleAskPriest => 'Ask The Priest';
 
   @override
-  String get lifeMapHouseThemes6 => 'Health • Work • Daily Routine';
+  String get chartCycleAskPriestDescription =>
+      'Ask about this life cycle and receive guidance from The Priest.';
 
   @override
-  String get lifeMapHouseName7 => 'Partnership House';
+  String chartCycleQuestionLevel(String mode, String tier) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'maha': 'mahadasha',
+      'antar': 'antardasha',
+      'other': 'pratyantardasha',
+    });
+    String _temp1 = intl.Intl.selectLogic(tier, {
+      'maha': 'Period',
+      'antar': 'Sub-Period',
+      'other': 'Minor-Period',
+    });
+    String _temp2 = intl.Intl.selectLogic(mode, {
+      'vedic': '$_temp0',
+      'other': '$_temp1',
+    });
+    return '$_temp2';
+  }
 
   @override
-  String get lifeMapHouseThemes7 => 'Marriage • Business • Partnerships';
+  String chartCycleQuestionPeriodName(
+    String mode,
+    String planet,
+    String level,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'vedic': '$planet $level',
+      'other': '$planet $level',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseName8 => 'Transformation House';
+  String chartCycleQuestionMajor(String period, String dateRange) {
+    return 'How does $period from $dateRange affect me?';
+  }
 
   @override
-  String get lifeMapHouseThemes8 => 'Secrets • Rebirth • Shared Wealth';
+  String chartCycleQuestionSub(
+    String period,
+    String dateRange,
+    String majorPeriod,
+  ) {
+    return 'How does $period from $dateRange in $majorPeriod affect me?';
+  }
 
   @override
-  String get lifeMapHouseName9 => 'Fortune House';
+  String chartCycleQuestionMinor(
+    String period,
+    String dateRange,
+    String subPeriod,
+    String majorPeriod,
+  ) {
+    return 'How does $period from $dateRange in $subPeriod, in $majorPeriod affect me?';
+  }
 
   @override
-  String get lifeMapHouseThemes9 => 'Dharma • Travel • Spirituality';
+  String chartCycleRemainingDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days remaining',
+      one: '1 day remaining',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseName10 => 'Career House';
+  String chartCycleStartsInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Starts in $count days',
+      one: 'Starts in 1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get lifeMapHouseThemes10 => 'Career • Status • Reputation';
+  String get chartCycleEnded => 'Ended';
 
   @override
-  String get lifeMapHouseName11 => 'Gains House';
+  String chartCycleElapsedPercent(int percent) {
+    return 'Elapsed $percent%';
+  }
 
   @override
-  String get lifeMapHouseThemes11 => 'Friends • Goals • Success';
+  String chartCycleRemainingPercent(int percent) {
+    return 'Remaining $percent%';
+  }
 
   @override
-  String get lifeMapHouseName12 => 'Liberation House';
+  String get chartLifeMapHousesTab => '12 houses';
 
   @override
-  String get lifeMapHouseThemes12 => 'Solitude • Spiritual Growth • Letting Go';
+  String get chartLifeMapPlanetsTab => '9 planets';
 
   @override
-  String get lifeMapTableClose => 'Close';
+  String chartLifeMapPlanetPosition(String sign, String degree, String house) {
+    return '$sign  $degree · $house';
+  }
+
+  @override
+  String chartLifeMapNakshatra(String name, String pada) {
+    return 'Nakshatra: $name (Pada $pada)';
+  }
+
+  @override
+  String chartLifeMapLunarMansion(String name, String quarter) {
+    return 'Lunar mansion: $name (Quarter $quarter)';
+  }
+
+  @override
+  String get chartLifeMapPlanetsEmpty =>
+      'No planetary placements are available yet.';
+
+  @override
+  String get lifeMapChartEmpty => 'No chart details are available yet.';
+
+  @override
+  String get lifeMapChartFailure => 'We couldn\'t load your chart details.';
+
+  @override
+  String get lifeMapChartValueUnavailable => '—';
+
+  @override
+  String get lifeMapBasicInfoFailure =>
+      'We couldn\'t load this explanation. Please try again.';
+
+  @override
+  String houseDetailEyebrow(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'YOUR FIRST HOUSE',
+      '2': 'YOUR SECOND HOUSE',
+      '3': 'YOUR THIRD HOUSE',
+      '4': 'YOUR FOURTH HOUSE',
+      '5': 'YOUR FIFTH HOUSE',
+      '6': 'YOUR SIXTH HOUSE',
+      '7': 'YOUR SEVENTH HOUSE',
+      '8': 'YOUR EIGHTH HOUSE',
+      '9': 'YOUR NINTH HOUSE',
+      '10': 'YOUR TENTH HOUSE',
+      '11': 'YOUR ELEVENTH HOUSE',
+      '12': 'YOUR TWELFTH HOUSE',
+      'other': 'YOUR HOUSE',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get houseDetailZodiacLabel => 'Zodiac sign';
+
+  @override
+  String get houseDetailPlanets => 'Planets in this house';
+
+  @override
+  String houseDetailAskPriestDescription(String house) {
+    return 'Ask about $house in your chart and receive guidance from the Priest';
+  }
+
+  @override
+  String houseDetailKeywords(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'Identity · Appearance · Life Path',
+      '2': 'Values · Resources · Security',
+      '3': 'Communication · Learning · Connections',
+      '4': 'Roots · Home · Belonging',
+      '5': 'Creativity · Romance · Joy',
+      '6': 'Routines · Work · Wellbeing',
+      '7': 'Partnerships · Cooperation · Commitment',
+      '8': 'Transformation · Intimacy · Shared resources',
+      '9': 'Beliefs · Exploration · Higher learning',
+      '10': 'Direction · Career · Responsibility',
+      '11': 'Friendships · Community · Aspirations',
+      '12': 'Inner life · Solitude · Letting go',
+      'other': 'Your personal birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String houseDetailAskPriestQuestion(
+    String house,
+    String sign,
+    String occupancy,
+    String planets,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(occupancy, {
+      'populated': 'with the planets $planets',
+      'empty': 'with no resident planets',
+      'other': 'with planetary data unavailable',
+    });
+    return 'What is $house in $sign, $_temp0, highlighting in my birth chart?';
+  }
+
+  @override
+  String get houseDetailPlanetsEmpty => 'There are no planets in this house.';
+
+  @override
+  String get houseDetailPlanetsUnavailable =>
+      'Planet data for this house is not available yet.';
+
+  @override
+  String get houseDetailUnknownHouse => 'House details';
+
+  @override
+  String get houseDetailDirect => 'Direct';
+
+  @override
+  String get houseDetailRetrograde => 'Retrograde';
+
+  @override
+  String houseDetailSubtitle(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1': 'Identity and how\nyou meet the world',
+      '2': 'Values and the resources you build',
+      '3': 'Communication and everyday connections',
+      '4': 'Roots and your inner home',
+      '5': 'Creativity and what brings you joy',
+      '6': 'Daily rhythms and caring for yourself',
+      '7': 'Partnerships and meaningful connection',
+      '8': 'Transformation and what lies beneath',
+      '9': 'Beliefs and expanding your horizons',
+      '10': 'Direction and your place in the world',
+      '11': 'Community and hopes for the future',
+      '12': 'Inner life and letting go',
+      'other': 'A closer look at your birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String houseDetailMockMeaning(String house) {
+    String _temp0 = intl.Intl.selectLogic(house, {
+      '1':
+          'The first house explores identity, presence and the way you begin. It invites you to notice how you express yourself and approach new experiences.',
+      '2':
+          'The second house concerns personal resources, values and a sense of security. It offers a way to reflect on what you build, keep and consider worthwhile.',
+      '3':
+          'The third house relates to learning, communication and nearby connections. It draws attention to how you exchange ideas and find your voice in daily life.',
+      '4':
+          'The fourth house concerns home, roots and emotional foundations. It invites reflection on belonging and the private space in which you feel supported.',
+      '5':
+          'The fifth house explores creativity, affection and enjoyment. It offers a lens on how you express yourself, play and connect with what feels meaningful.',
+      '6':
+          'The sixth house concerns daily routines, work and care. It invites you to notice how small habits support your wellbeing and responsibilities.',
+      '7':
+          'The seventh house explores close partnerships and cooperation. It draws attention to how you meet others, make agreements and balance different needs.',
+      '8':
+          'The eighth house concerns deep change, shared resources and what is hidden. It offers a space to reflect on trust, intimacy and the ways you grow through transition.',
+      '9':
+          'The ninth house explores beliefs, higher learning and broader horizons. It invites you to consider how experience shapes your outlook and sense of meaning.',
+      '10':
+          'The tenth house concerns direction, responsibility and public life. It offers a lens on what you contribute and the path you choose to develop over time.',
+      '11':
+          'The eleventh house explores friendships, community and shared aspirations. It invites reflection on the people and hopes that connect you to a wider world.',
+      '12':
+          'The twelfth house concerns solitude, inner life and letting go. It offers a quiet space to reflect on rest, unfinished feelings and patterns beneath awareness.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String houseDetailMockZodiacMeaning(String sign) {
+    String _temp0 = intl.Intl.selectLogic(sign, {
+      'aries':
+          'This sign brings themes of initiative, courage and direct expression. In this house, it invites reflection on how you begin and act on what matters.',
+      'taurus':
+          'This sign brings themes of steadiness, patience and tangible values. In this house, it invites reflection on what helps you feel grounded.',
+      'gemini':
+          'This sign brings themes of curiosity, exchange and adaptability. In this house, it invites reflection on the ideas and conversations you explore.',
+      'cancer':
+          'This sign brings themes of care, belonging and emotional memory. In this house, it invites reflection on how you create safety and connection.',
+      'leo':
+          'This sign brings themes of creativity, warmth and self-expression. In this house, it invites reflection on what you share with confidence and heart.',
+      'virgo':
+          'This sign brings themes of discernment, practical care and improvement. In this house, it invites reflection on the details and habits that support you.',
+      'libra':
+          'This sign brings themes of balance, cooperation and fairness. In this house, it invites reflection on how you make room for different perspectives.',
+      'scorpio':
+          'This sign brings themes of depth, trust and transformation. In this house, it invites reflection on what you are ready to understand more honestly.',
+      'sagittarius':
+          'This sign brings themes of exploration, belief and a wider perspective. In this house, it invites reflection on what helps you grow beyond familiar limits.',
+      'capricorn':
+          'This sign brings themes of responsibility, structure and patient growth. In this house, it invites reflection on how you build lasting foundations without losing touch with your needs.',
+      'aquarius':
+          'This sign brings themes of independence, community and fresh perspectives. In this house, it invites reflection on how your individuality connects with a larger whole.',
+      'pisces':
+          'This sign brings themes of imagination, sensitivity and compassion. In this house, it invites reflection on how you listen to subtle feelings while keeping healthy boundaries.',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planetDetailKeywords(String planet) {
+    String _temp0 = intl.Intl.selectLogic(planet, {
+      'sun': 'Vitality • Identity • Purpose',
+      'moon': 'Emotions • Instinct • Nurture',
+      'mercury': 'Mind • Communication • Learning',
+      'venus': 'Harmony • Love • Values',
+      'mars': 'Drive • Courage • Action',
+      'jupiter': 'Growth • Wisdom • Abundance',
+      'saturn': 'Discipline • Structure • Responsibility',
+      'rahu': 'Desire • Ambition • New paths',
+      'ketu': 'Release • Insight • Past lessons',
+      'uranus': 'Change • Originality • Awakening',
+      'neptune': 'Imagination • Intuition • Dreams',
+      'pluto': 'Transformation • Power • Rebirth',
+      'other': 'Your personal birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String planetDetailAbout(String planet) {
+    return 'About $planet';
+  }
+
+  @override
+  String get planetDetailPlacements => 'Your placement';
+
+  @override
+  String get planetDetailSign => 'Zodiac sign';
+
+  @override
+  String get planetDetailDegree => 'Degree';
+
+  @override
+  String get planetDetailHouse => 'House';
+
+  @override
+  String get planetDetailNakshatra => 'Nakshatra';
+
+  @override
+  String get planetDetailPada => 'Pada';
+
+  @override
+  String get planetDetailLunarMansion => 'Lunar mansion';
+
+  @override
+  String get planetDetailQuarter => 'Quarter';
+
+  @override
+  String get planetDetailStatus => 'Status';
+
+  @override
+  String planetDetailAskPriestQuestion(
+    String planet,
+    String sign,
+    String house,
+    String mansion,
+    String quarter,
+  ) {
+    return 'How is $planet in $sign in $house, at $mansion, $quarter, influencing my birth chart?';
+  }
+
+  @override
+  String planetDetailAskPriestDescription(String planet) {
+    return 'Explore how $planet’s placement influences your chart and receive guidance from the Priest';
+  }
 
   @override
   String get overview => 'Overview';
@@ -855,10 +1437,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavAsk => 'Ask';
 
   @override
-  String get bottomNavJournal => 'Journal';
+  String get bottomNavCalendar => 'Calendar';
 
   @override
-  String get bottomNavSynastry => 'Synastry';
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarSubtitle => 'Vedic counsel inbox';
+
+  @override
+  String get calendarTabPersonalized => 'Personalized Calendar';
+
+  @override
+  String get calendarTabJournal => 'Journal';
+
+  @override
+  String get calendarWindowVeryLucky => 'Very lucky hour';
+
+  @override
+  String get calendarWindowLucky => 'Lucky hour';
+
+  @override
+  String get calendarWindowNeutral => 'Neutral hour';
+
+  @override
+  String get calendarWindowCaution => 'Caution hour';
+
+  @override
+  String get calendarWindowBadLuck => 'Less suitable hour';
+
+  @override
+  String get calendarAskPriest => 'Ask The Priest';
+
+  @override
+  String get calendarAskPriestCaption =>
+      'Ask about your Personalized Calendar and receive guidance from the Priest';
+
+  @override
+  String get calendarStatusSupportive => 'Supportive';
+
+  @override
+  String get calendarStatusNeutral => 'Neutral';
+
+  @override
+  String get calendarStatusCaution => 'Caution';
+
+  @override
+  String get calendarMonthLoadFailed =>
+      'We couldn\'t load this month\'s daily guidance. Please try again.';
+
+  @override
+  String get calendarPurposeContract => 'Contract';
+
+  @override
+  String get calendarPurposeConstruction => 'Construction';
+
+  @override
+  String get calendarPurposeBusiness => 'Business';
+
+  @override
+  String get calendarPurposeProperty => 'Property';
+
+  @override
+  String get calendarPurposeWeddings => 'Weddings';
+
+  @override
+  String get calendarPurposeGrandOpening => 'Grand opening';
+
+  @override
+  String get calendarPurposeLongTravel => 'Long travel';
+
+  @override
+  String get calendarPurposeLitigation => 'Litigation';
+
+  @override
+  String get calendarPurposeMedicalTreatment => 'Medical treatment';
+
+  @override
+  String get calendarPurposeStudy => 'Study';
+
+  @override
+  String get calendarPurposeFinance => 'Finance';
+
+  @override
+  String get calendarPurposeOther => 'Other';
+
+  @override
+  String get calendarMuhurtaLoadFailed =>
+      'We couldn\'t load your hours for this day. Please try again.';
+
+  @override
+  String get calendarMuhurtaNoLocation =>
+      'Turn on location so we can work out your hours where you are.';
+
+  @override
+  String get calendarMuhurtaEmpty => 'No hours to show for this day.';
+
+  @override
+  String get journalWriteCta => 'Write your journal';
+
+  @override
+  String get bottomNavChart => 'Cycles';
+
+  @override
+  String get chartTitle => 'Life Cycles';
+
+  @override
+  String get chartSubtitle => 'Explore Your Life Chart';
+
+  @override
+  String get chartRectificationHint =>
+      'For more accurate insights, update your birth time!';
+
+  @override
+  String get chartRectificationRequiredHint =>
+      'Update your birth time to see Life Map and Life Aspects';
+
+  @override
+  String get chartSynastryTitle => 'Synastry';
+
+  @override
+  String get chartSynastrySubtitle => 'Couple chart';
+
+  @override
+  String chartReadingWaitingFocus(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Exploring themes of energy and well-being in your chart',
+      'career': 'Exploring your strengths and career direction',
+      'finance': 'Exploring how you relate to money and resources',
+      'love': 'Exploring emotional themes and relationships in your chart',
+      'spiritual': 'Exploring themes of meaning and inner growth',
+      'other': 'Exploring the overall picture in your birth chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingConnections(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Connecting chart patterns with your everyday balance',
+      'career': 'Connecting chart patterns with opportunities to grow at work',
+      'finance': 'Connecting chart patterns with your financial priorities',
+      'love': 'Connecting chart patterns with how you build relationships',
+      'spiritual': 'Connecting chart patterns with your path of self-discovery',
+      'other': 'Bringing together the main themes in your chart',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chartReadingWaitingPreparing(String domain) {
+    String _temp0 = intl.Intl.selectLogic(domain, {
+      'health': 'Gathering perspectives on caring for your well-being',
+      'career': 'Gathering perspectives for your career journey',
+      'finance': 'Gathering perspectives on managing your resources',
+      'love': 'Gathering perspectives on connection and understanding',
+      'spiritual': 'Gathering perspectives for your inner journey',
+      'other': 'Gathering perspectives for your personal reading',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
   String get bottomNavProfile => 'Profile';
@@ -923,21 +1664,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.';
+      'The Priest delivers ancient insights in an approachable voice. You don\'t need to know about astrology or Vedic to fully understand the messages.';
 
   @override
   String get onboardingSlide2Title => 'Discover Your Destiny';
 
   @override
   String get onboardingSlide2Description =>
-      'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.';
+      'Be aware of cosmic movement and strategize your life, career and love life';
 
   @override
-  String get onboardingSlide3Title => 'Personalized Letters';
+  String get onboardingSlide3Title => 'Sacred Letters';
 
   @override
   String get onboardingSlide3Description =>
-      'Receive personalized readings from The Priest about love, career, and life purpose.';
+      'Answers tailored to your questions and your favorite tone.';
+
+  @override
+  String get onboardingSlide4Title => 'Find Your True Birth Time';
+
+  @override
+  String get onboardingSlide4Description =>
+      '\"Why doesn\'t astrology seem accurate to me?\"\nYour birth time could be one factor—explore how.';
+
+  @override
+  String get onboardingSlide5Title => 'See How Your Fate Aligns';
+
+  @override
+  String get onboardingSlide5Description =>
+      'Explore your cosmic chemistry, emotional patterns, and long-term potential with someone special.';
+
+  @override
+  String get onboardingSlide6Title => 'Time It With the Stars';
+
+  @override
+  String get onboardingSlide6Description =>
+      'Always be confident enough to act at the right moment and seize the best opportunity with Vedic guidance.';
 
   @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';
@@ -972,31 +1734,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGenderPreferNotToSay => 'Prefer not to say';
 
   @override
-  String get onboardingSexualOrientation => 'Sexual Orientation *';
-
-  @override
-  String get onboardingOrientationHeterosexuality => 'Heterosexuality';
-
-  @override
-  String get onboardingOrientationHomosexuality => 'Homosexuality';
-
-  @override
-  String get onboardingOrientationBisexuality => 'Bisexuality';
-
-  @override
-  String get onboardingOrientationQueer => 'Queer';
-
-  @override
-  String get onboardingOrientationOther => 'Other';
-
-  @override
-  String get onboardingOrientationAsexuality => 'Asexuality';
-
-  @override
-  String get onboardingOrientationPreferNotToSay => 'Prefer not to say';
-
-  @override
   String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingCreateBirthChart => 'Create your birth chart';
 
   @override
   String get onboardingCompleteFailed =>
@@ -1010,7 +1751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
+      'Astara provides astrological calculations and interpretations based on the Sidereal Astrology system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
 
   @override
   String get onboardingConsentAcknowledgement =>
@@ -1033,6 +1774,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ahaMomentTitle => 'Your First Glimpse';
+
+  @override
+  String get ahaMomentQuestionPrefix => 'Q:';
+
+  @override
+  String get ahaMomentEmpty =>
+      'Your first insights aren’t available yet. You can continue and explore Astara.';
 
   @override
   String get ahaMomentCardTitle => 'Astrology Interpretation';
@@ -1083,7 +1831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.';
+      'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'What time were you born?';
@@ -1197,11 +1945,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReadingLengthBalancedDescription => 'Deeper context';
 
   @override
-  String get onboardingReadingLengthPracticalCoachTitle => 'Practical Coach';
+  String get onboardingReadingLengthPracticalCoachTitle => 'In-Depth Reading';
 
   @override
   String get onboardingReadingLengthPracticalCoachDescription =>
-      'Action-oriented & direct';
+      'More detail and nuance';
 
   @override
   String get onboardingTimePickerHour => 'Hour';
@@ -1386,6 +2134,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallCta => 'Subscribe';
 
   @override
+  String paywallAnnualSavings(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
   String get paywallRestore => 'Restore';
 
   @override
@@ -1473,8 +2226,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
-  String get apiErrorAuthAccountUnavailable =>
-      'This account is no longer available. Please sign in again.';
+  String get apiErrorAuthSessionUnavailable =>
+      'Your session is no longer available. Please sign in again.';
 
   @override
   String get apiErrorAuthProviderAlreadyLinked =>
@@ -1739,18 +2492,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in took too long to confirm. Sign in again to reset your PIN.';
 
   @override
-  String get journalListTitle => 'Journal';
-
-  @override
-  String get journalListSubtitle => 'Your private reflections';
-
-  @override
-  String get journalTabChronicleList => 'Chronicle List';
-
-  @override
-  String get journalTabTimeWheel => 'Time Wheel';
-
-  @override
   String get journalEmptyTitle => 'Your journal is waiting.';
 
   @override
@@ -1874,6 +2615,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteJournalLabel => 'Delete Journal';
 
   @override
+  String get conversationAskTitle => 'Ask the Priest';
+
+  @override
+  String get conversationAskDescription =>
+      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
+
+  @override
+  String get conversationAskPlaceholder => 'Ask your question...';
+
+  @override
+  String get conversationAskQuotaExhausted =>
+      'You\'ve used all your questions for today. Please come back tomorrow.';
+
+  @override
+  String get conversationAskQuotaFreeExhausted =>
+      'You’ve used all your questions for The Priest today';
+
+  @override
+  String get conversationAskQuotaUpgrade =>
+      'Upgrade to Astara Pro to talk with The Priest and receive guidance just for you.';
+
+  @override
+  String conversationAskQuota(int remaining, int total) {
+    return '$remaining/$total questions remaining today';
+  }
+
+  @override
+  String get conversationAskSuggestions => 'Don’t know what to ask?';
+
+  @override
+  String get conversationAskSendSemantics => 'Send question';
+
+  @override
+  String get conversationAskHistoryUnreadSemantics => 'History, unread reply';
+
+  @override
+  String get conversationHistoryTitle => 'History';
+
+  @override
+  String get conversationQuestionsTitle => 'Question';
+
+  @override
   String get askLetterListTitle => 'Your Letters';
 
   @override
@@ -1902,11 +2685,437 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationListStartAsking => 'Start Asking';
 
   @override
+  String get conversationSuggestionTopicGeneral => 'General';
+
+  @override
+  String get conversationSuggestionTopicSelf => 'Self';
+
+  @override
+  String get conversationSuggestionTopicLove => 'Love';
+
+  @override
+  String get conversationSuggestionTopicSocial => 'Social';
+
+  @override
+  String get conversationSuggestionTopicWork => 'Work';
+
+  @override
+  String get conversationSuggestionGeneralUnexpectedTurns =>
+      'What unexpected turns might show up in my week, and how can I prepare for them?';
+
+  @override
+  String get conversationSuggestionGeneralImportantDay =>
+      'I have something important on my plate today. What energy is on my side?';
+
+  @override
+  String get conversationSuggestionGeneralPlanWeek =>
+      'How should I plan my week to make the most of my best days?';
+
+  @override
+  String get conversationSuggestionGeneralTomorrowFocus =>
+      'What one thing should I focus on to make tomorrow go well?';
+
+  @override
+  String get conversationSuggestionGeneralWeeklyTheme =>
+      'What theme is running through my week, and where should my attention go?';
+
+  @override
+  String get conversationSuggestionGeneralTurningPoints =>
+      'Looking at the rest of this year, where are my turning points?';
+
+  @override
+  String get conversationSuggestionGeneralMajorChoice =>
+      'I\'m weighing a major life choice. When will I have the clearest head for it?';
+
+  @override
+  String get conversationSuggestionGeneralGetaway =>
+      'I\'m craving a getaway. Which part of the year is best for a trip?';
+
+  @override
+  String get conversationSuggestionGeneralNewCity =>
+      'I\'m thinking about starting fresh in a new city. Is my timing right?';
+
+  @override
+  String get conversationSuggestionGeneralOwnHome =>
+      'What should I consider before putting down roots in a home of my own?';
+
+  @override
+  String get conversationSuggestionGeneralBigPurchase =>
+      'I\'ve been eyeing a big purchase. Should I go ahead or hold off for now?';
+
+  @override
+  String get conversationSuggestionGeneralRefreshLook =>
+      'I want to refresh my look. Is this a good moment for a change?';
+
+  @override
+  String get conversationSuggestionGeneralGrowthChapter =>
+      'Which chapter of my life holds the most growth and reward?';
+
+  @override
+  String get conversationSuggestionGeneralRepeatingPattern =>
+      'I keep running into the same situation. What pattern am I meant to break?';
+
+  @override
+  String get conversationSuggestionGeneralRoughPatch =>
+      'I\'ve been in a rough patch. What will help me turn the corner?';
+
+  @override
+  String get conversationSuggestionGeneralAnchor =>
+      'So much in my life is shifting right now. What can anchor me?';
+
+  @override
+  String get conversationSuggestionGeneralGoodSeason =>
+      'Things are going well for me. How do I protect this good season?';
+
+  @override
+  String get conversationSuggestionGeneralDream =>
+      'A dream from last night is still on my mind. What message could it hold?';
+
+  @override
+  String get conversationSuggestionGeneralRituals =>
+      'What small rituals or lucky symbols could lift my energy this week?';
+
+  @override
+  String get conversationSuggestionGeneralYearLesson =>
+      'What is this year asking me to learn?';
+
+  @override
+  String get conversationSuggestionSelfTrueSelf =>
+      'Who am I at my core, beneath the roles I play every day?';
+
+  @override
+  String get conversationSuggestionSelfNaturalGifts =>
+      'Which of my natural gifts am I underusing, and what habits hold me back?';
+
+  @override
+  String get conversationSuggestionSelfSelfTrust =>
+      'What would help me trust myself more and stand firm in who I am?';
+
+  @override
+  String get conversationSuggestionSelfSelfAcceptance =>
+      'There are parts of me I struggle to like. How can I make peace with them?';
+
+  @override
+  String get conversationSuggestionSelfNextGrowth =>
+      'Which area of my life is ready for me to grow next?';
+
+  @override
+  String get conversationSuggestionSelfJoy =>
+      'What truly brings me joy, and how can I make more room for it?';
+
+  @override
+  String get conversationSuggestionSelfOverthinking =>
+      'I tend to overthink my choices. How can I decide with more ease?';
+
+  @override
+  String get conversationSuggestionSelfIntuition =>
+      'How can I tell the difference between my intuition and my fears?';
+
+  @override
+  String get conversationSuggestionSelfQuietPractice =>
+      'What kind of quiet practice would calm my mind the most?';
+
+  @override
+  String get conversationSuggestionSelfCenteredTime =>
+      'When during the day do I naturally feel most centered?';
+
+  @override
+  String get conversationSuggestionSelfSteadyMood =>
+      'My mood swings from high to low. What can keep me steady day to day?';
+
+  @override
+  String get conversationSuggestionSelfMotivation =>
+      'My energy for getting things done has dipped. What can reignite my drive?';
+
+  @override
+  String get conversationSuggestionSelfLighterLoad =>
+      'I feel weighed down by everything I have to handle. How can I lighten the load?';
+
+  @override
+  String get conversationSuggestionSelfDirection =>
+      'I\'ve lost my sense of direction lately. What small step could help me find it again?';
+
+  @override
+  String get conversationSuggestionSelfUnwind =>
+      'What\'s the healthiest way for me to unwind after a tense day?';
+
+  @override
+  String get conversationSuggestionSelfDailyRoutine =>
+      'What daily routine would help me feel my best?';
+
+  @override
+  String get conversationSuggestionSelfMoneyRelationship =>
+      'What is my relationship with money really about, deep down?';
+
+  @override
+  String get conversationSuggestionSelfEmotionalNeeds =>
+      'What does my birth chart say about my emotional needs?';
+
+  @override
+  String get conversationSuggestionSelfSelfKindness =>
+      'How can I be kinder to myself when I make mistakes?';
+
+  @override
+  String get conversationSuggestionSelfSelfCare =>
+      'Which self-care habits match my chart best?';
+
+  @override
+  String get conversationSuggestionLoveDeepLove =>
+      'What season of my life is most open to finding deep love?';
+
+  @override
+  String get conversationSuggestionLoveComingLove =>
+      'Is love on its way to me in the coming months?';
+
+  @override
+  String get conversationSuggestionLoveYearAhead =>
+      'What\'s in store for my heart over the next twelve months?';
+
+  @override
+  String get conversationSuggestionLoveRightPerson =>
+      'What might be keeping me from finding the right person?';
+
+  @override
+  String get conversationSuggestionLoveUnnoticedFeelings =>
+      'Could someone around me have feelings I haven\'t noticed?';
+
+  @override
+  String get conversationSuggestionLoveNewConnection =>
+      'I just met someone who caught my attention. Is this worth exploring?';
+
+  @override
+  String get conversationSuggestionLoveFuturePartner =>
+      'Could my future partner already be part of my circle?';
+
+  @override
+  String get conversationSuggestionLoveOpenUp =>
+      'I\'ve been holding back my feelings for someone. How should I open up?';
+
+  @override
+  String get conversationSuggestionLoveDate =>
+      'What kind of date would help me make a real connection?';
+
+  @override
+  String get conversationSuggestionLovePartnerQualities =>
+      'What qualities should I look for in a life partner?';
+
+  @override
+  String get conversationSuggestionLoveCompatibility =>
+      'Where do my partner and I naturally click, and where do we clash?';
+
+  @override
+  String get conversationSuggestionLoveGrowCloser =>
+      'How can we grow closer and build something deeper together?';
+
+  @override
+  String get conversationSuggestionLoveHarmfulHabits =>
+      'What habits could quietly hurt my relationship?';
+
+  @override
+  String get conversationSuggestionLoveSharedFuture =>
+      'Do my partner and I share the kind of future we both want?';
+
+  @override
+  String get conversationSuggestionLoveReconnect =>
+      'Things feel different between us lately. How can I reconnect with my partner?';
+
+  @override
+  String get conversationSuggestionLovePushPull =>
+      'Our closeness seems to come and go. What\'s behind this push and pull?';
+
+  @override
+  String get conversationSuggestionLoveSharedHome =>
+      'Are we ready to share a home together?';
+
+  @override
+  String get conversationSuggestionLoveMarriage =>
+      'When might marriage become part of my path?';
+
+  @override
+  String get conversationSuggestionLovePastRelationship =>
+      'What can my last relationship teach me about what I need in love?';
+
+  @override
+  String get conversationSuggestionLoveBreakupHealing =>
+      'My heart is still hurting from a breakup. What will help me heal?';
+
+  @override
+  String get conversationSuggestionSocialSupportiveRelationships =>
+      'Which relationships in my life lift me up, and which ones wear me down?';
+
+  @override
+  String get conversationSuggestionSocialExpectations =>
+      'I often feel let down by others. Are my expectations realistic?';
+
+  @override
+  String get conversationSuggestionSocialFirstImpression =>
+      'How do others see me when they first meet me?';
+
+  @override
+  String get conversationSuggestionSocialGathering =>
+      'I\'ve been invited to a gathering. Will it be worth showing up?';
+
+  @override
+  String get conversationSuggestionSocialFriendMoney =>
+      'How can I handle money matters with friends without hurting the friendship?';
+
+  @override
+  String get conversationSuggestionSocialAskSupport =>
+      'I need support but find it hard to ask. How should I reach out?';
+
+  @override
+  String get conversationSuggestionSocialFamilyExpectations =>
+      'My family has plans for me that don\'t fit who I am. How can I share my own path with them?';
+
+  @override
+  String get conversationSuggestionSocialNewFriends =>
+      'How can I make new friends more easily?';
+
+  @override
+  String get conversationSuggestionSocialCompatibleFriends =>
+      'What kind of people am I most compatible with as friends?';
+
+  @override
+  String get conversationSuggestionSocialBetterFriend =>
+      'How can I be a better friend to the people I care about?';
+
+  @override
+  String get conversationSuggestionSocialMakeAmends =>
+      'A close friend and I had a falling out. How can we make things right?';
+
+  @override
+  String get conversationSuggestionSocialFamilyRelationship =>
+      'How can I improve my relationship with my family?';
+
+  @override
+  String get conversationSuggestionSocialRelatives =>
+      'How should I handle tension with relatives or in-laws?';
+
+  @override
+  String get conversationSuggestionSocialBoundaries =>
+      'How can I set boundaries without hurting the people I love?';
+
+  @override
+  String get conversationSuggestionSocialLoneliness =>
+      'Why do I sometimes feel lonely even when I\'m surrounded by people?';
+
+  @override
+  String get conversationSuggestionSocialExpression =>
+      'How can I express my thoughts and feelings more clearly to others?';
+
+  @override
+  String get conversationSuggestionSocialGentleRejection =>
+      'Someone keeps showing interest in me, but I don\'t feel the same. How can I let them down gently?';
+
+  @override
+  String get conversationSuggestionSocialCommunity =>
+      'Is now a good time to join a new community, club, or group?';
+
+  @override
+  String get conversationSuggestionSocialReunion =>
+      'When is a good time to plan a family gathering or reunion with old friends?';
+
+  @override
+  String get conversationSuggestionSocialGiveBack =>
+      'How can I give back to the people and community around me?';
+
+  @override
+  String get conversationSuggestionWorkCareerGrowth =>
+      'What can I do this year to move up in my career?';
+
+  @override
+  String get conversationSuggestionWorkRaise =>
+      'Is this a good time to ask for a raise?';
+
+  @override
+  String get conversationSuggestionWorkMeaningfulWork =>
+      'My current role doesn\'t excite me anymore. What kind of work would feel meaningful?';
+
+  @override
+  String get conversationSuggestionWorkStayOrLeave =>
+      'I\'m torn between staying and leaving my job. What should I weigh?';
+
+  @override
+  String get conversationSuggestionWorkJobSearch =>
+      'How can I make my next job search go smoothly?';
+
+  @override
+  String get conversationSuggestionWorkBossRelationship =>
+      'How can I build a better working relationship with my boss?';
+
+  @override
+  String get conversationSuggestionWorkBiggerRole =>
+      'I\'ve been offered a bigger role but worry about how my team will react. How should I approach it?';
+
+  @override
+  String get conversationSuggestionWorkLeadership =>
+      'What kind of leader am I naturally, and how can I bring out the best in my team?';
+
+  @override
+  String get conversationSuggestionWorkHeardIdeas =>
+      'How can I get my ideas heard at work?';
+
+  @override
+  String get conversationSuggestionWorkCareerDirection =>
+      'What\'s the overall direction of my career this year?';
+
+  @override
+  String get conversationSuggestionWorkNaturalTalents =>
+      'What kind of work fits my natural talents?';
+
+  @override
+  String get conversationSuggestionWorkOwnBoss =>
+      'Do I have what it takes to be my own boss?';
+
+  @override
+  String get conversationSuggestionWorkBusinessLaunch =>
+      'I have a business idea. Is the timing right to launch it?';
+
+  @override
+  String get conversationSuggestionWorkBusinessPartner =>
+      'What should I think through before going into business with someone I know?';
+
+  @override
+  String get conversationSuggestionWorkBusinessRecovery =>
+      'My business is going through a slow period. What can help it bounce back?';
+
+  @override
+  String get conversationSuggestionWorkBackToSchool =>
+      'Would going back to school give my career the boost I\'m looking for?';
+
+  @override
+  String get conversationSuggestionWorkStudyStyle =>
+      'How can I study in a way that suits how my mind works?';
+
+  @override
+  String get conversationSuggestionWorkExam =>
+      'A big test is coming up. How can I stay calm and do my best?';
+
+  @override
+  String get conversationSuggestionWorkFinancialSecurity =>
+      'What steps would help me feel more secure with money?';
+
+  @override
+  String get conversationSuggestionWorkGrowSavings =>
+      'I\'ve put some money aside. How should I approach growing it?';
+
+  @override
   String get conversationComposeDescription =>
       'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.';
 
   @override
   String get conversationComposePlaceholder => 'Enter your question...';
+
+  @override
+  String get conversationComposeQuoteLabel => 'Asking the Priest';
+
+  @override
+  String get conversationComposeQuoteDismiss => 'Remove quote';
+
+  @override
+  String conversationDetailQuoteSemantics(String quote) {
+    return 'Quoted: $quote';
+  }
 
   @override
   String get conversationListErrorTitle => 'Unable to load conversations.';
@@ -1929,11 +3138,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'The Priest is reading...';
+  String get conversationDetailPriestReadingLabel => 'The Priest is reading';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
       'Reviewing your chart for context and guidance';
+
+  @override
+  String get conversationWaitingReviewingShared =>
+      'Taking a closer look at what you\'ve shared';
+
+  @override
+  String get conversationWaitingUnderstandingInterest =>
+      'Exploring what matters to you';
+
+  @override
+  String get conversationWaitingConnectingInformation =>
+      'Connecting the information you\'ve provided';
+
+  @override
+  String get conversationWaitingConsideringPerspectives =>
+      'Considering different perspectives on your question';
+
+  @override
+  String get conversationWaitingGatheringHighlights =>
+      'Bringing together the key points';
+
+  @override
+  String get conversationWaitingPreparingAnswer =>
+      'Preparing a response for you';
+
+  @override
+  String get conversationWaitingReadingChart => 'Reading your birth chart';
+
+  @override
+  String get conversationWaitingQuestionInChart =>
+      'Looking at your question in the context of your chart';
+
+  @override
+  String get conversationWaitingConnectingChartElements =>
+      'Connecting the elements in your birth chart';
+
+  @override
+  String get conversationWaitingFindingChartConnections =>
+      'Finding relevant connections in your chart';
+
+  @override
+  String get conversationWaitingExploringChartThemes =>
+      'Exploring the prominent themes in your birth chart';
+
+  @override
+  String get conversationWaitingChartAndInterest =>
+      'Connecting your chart with what matters to you';
+
+  @override
+  String get conversationWaitingChartPerspectives =>
+      'Finding more perspectives in your birth chart';
+
+  @override
+  String get conversationWaitingChartConsiderations =>
+      'Exploring your chart for things you might consider';
+
+  @override
+  String get conversationWaitingDistillingUseful =>
+      'Drawing out what may be useful to you';
+
+  @override
+  String get conversationWaitingConnectingContext =>
+      'Connecting perspectives with your situation';
+
+  @override
+  String get conversationWaitingClearExplanation =>
+      'Finding a clear and approachable way to explain';
+
+  @override
+  String get conversationWaitingSummarizingGuidance =>
+      'Bringing together perspectives and suggestions for you';
+
+  @override
+  String get conversationWaitingConsideringSuggestions =>
+      'Considering suggestions that fit what you\'ve shared';
+
+  @override
+  String get conversationWaitingOrganizingAnswer =>
+      'Organizing the key points for your answer';
 
   @override
   String get conversationDetailIncomplete => 'Incomplete response';
@@ -1946,18 +3234,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailRetryGeneration => 'Ask again';
 
   @override
-  String get conversationDetailConnecting => 'Connecting...';
-
-  @override
   String get conversationDetailReconnecting => 'Trying to reconnect...';
 
   @override
   String get conversationDetailOffline =>
       'You\'re viewing saved messages. Reconnect to load the latest response.';
-
-  @override
-  String get conversationDetailStale =>
-      'Showing saved messages while we refresh.';
 
   @override
   String get conversationDetailLoadingOlder => 'Loading older messages';
@@ -1997,6 +3278,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsAstrologySystemTitle => 'Astrology System';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications';
+
+  @override
+  String get settingsNotificationsStatusChecking => 'Checking…';
+
+  @override
+  String get settingsNotificationsStatusEnabled => 'Enabled';
+
+  @override
+  String get settingsNotificationsStatusProvisional => 'Provisional';
+
+  @override
+  String get settingsNotificationsStatusNotDetermined => 'Not set';
+
+  @override
+  String get settingsNotificationsStatusDisabled => 'Disabled';
+
+  @override
+  String get settingsNotificationsStatusUnavailable => 'Unavailable';
+
+  @override
+  String get westernDescription =>
+      'Sidereal Astrology modernized through a Western lens. Focusing on individual personality, emotional depth, relationships, and planetary interactions';
+
+  @override
+  String get westernSystemName => 'Sidereal Astrology';
+
+  @override
+  String get vedicDescription =>
+      'Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes';
+
+  @override
   String get settingsReadingVoiceTitle => 'Reading Voice';
 
   @override
@@ -2018,6 +3334,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsJournalSecurityPinTitle => 'Journal Security PIN';
+
+  @override
+  String get settingsJournalSecurityPinCreate => 'Create PIN';
 
   @override
   String get settingsJournalSecurityPinChange => 'Change PIN';
@@ -2082,7 +3401,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirmDescription =>
-      'This action cannot be undone. You will lose permanent access to:';
+      'Your account will be deactivated now and permanently deleted after 30 days. Sign in before then and confirm reactivation to cancel deletion. After 30 days, you will lose:';
 
   @override
   String get deleteAccountJournalData => 'All custom journal logs & notes';
@@ -2094,30 +3413,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountSubscriptionData => 'Subscription data';
 
   @override
-  String get deleteAccountPermanently => 'Permanently Delete Account';
+  String get deleteAccountPermanently => 'Delete Account in 30 Days';
+
+  @override
+  String get reactivateAccountTitle => 'Reactivate your account?';
+
+  @override
+  String get reactivateAccountDescription =>
+      'Your account is scheduled for deletion. Continuing will reactivate it, cancel the deletion request, and stop the 30-day countdown. Your journal and readings will remain available.';
+
+  @override
+  String get reactivateAccountConfirm => 'Reactivate and sign in';
+
+  @override
+  String get reactivateAccountCancel => 'Keep deletion scheduled';
 
   @override
   String get commonCancel => 'Cancel';
 
   @override
   String get deleteAccountSuccess =>
-      'Your account has been successfully deleted.';
+      'Your account is deactivated and scheduled for deletion in 30 days.';
 
   @override
   String get logoutSuccess => 'You have been successfully logged out.';
+
+  @override
+  String get conversationLocationPermissionTitle =>
+      'Allow location to ask the Priest';
+
+  @override
+  String get conversationLocationPermissionDescription =>
+      'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
+
+  @override
+  String get conversationLocationPermissionAction => 'Allow location';
+
+  @override
+  String get conversationLocationSettingsDescription =>
+      'Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.';
+
+  @override
+  String get onboardingLocationTitle => 'Before we begin';
+
+  @override
+  String get onboardingLocationDescription =>
+      'We may occasionally ask for your location to make your readings more accurate. We will never share or sell your location to any third party.';
+
+  @override
+  String get onboardingLocationAllow => 'Allow';
+
+  @override
+  String get onboardingLocationSkip => 'Skip for now';
 
   @override
   String get locationPermissionSettingsTitle => 'Turn on location access';
 
   @override
   String get locationPermissionSettingsDescription =>
-      'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.';
+      'Location is off for Astara. Turn it on in Settings so your readings reflect where you are.';
 
   @override
   String get locationPermissionSettingsOpenAction => 'Open Settings';
 
   @override
   String get locationPermissionSettingsDismiss => 'Not now';
+
+  @override
+  String get notificationPermissionSettingsTitle => 'Turn on notifications';
+
+  @override
+  String get notificationPermissionSettingsDescription =>
+      'Notifications are off for Astara. Turn them on in Settings to stay up to date.';
+
+  @override
+  String get notificationPermissionSettingsOpenAction => 'Open Settings';
 
   @override
   String get rectificationScreenTitle => 'Birth Time Rectification';
@@ -2148,15 +3518,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This information helps AI determine the right analysis direction.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly =>
-      'Only know approximate time';
+  String get rectificationScreeningRangeTitle => 'Only know a time range';
 
   @override
-  String get rectificationScreeningOptionApproximateWindow =>
-      'Only know approximate time';
+  String get rectificationScreeningRangeFromLabel => 'From';
 
   @override
-  String get rectificationScreeningOptionUnknown => 'Don\'t know';
+  String get rectificationScreeningRangeToLabel => 'To';
+
+  @override
+  String get rectificationScreeningRangeError =>
+      'The range must be longer than 0 and at most 4 hours.';
 
   @override
   String get rectificationScreeningNoteAdd => 'Add note';
@@ -2166,29 +3538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationScreeningNotePlaceholder =>
-      'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.';
-
-  @override
-  String get rectificationScreeningTimeEstimateTitle =>
-      'What time of day were you born?';
-
-  @override
-  String get rectificationPeriodDawn => 'Dawn';
-
-  @override
-  String get rectificationPeriodMorning => 'Morning';
-
-  @override
-  String get rectificationPeriodNoon => 'Noon';
-
-  @override
-  String get rectificationPeriodAfternoon => 'Afternoon';
-
-  @override
-  String get rectificationPeriodEvening => 'Evening';
-
-  @override
-  String get rectificationPeriodLateNight => 'Late night';
+      'E.g., my mom said I was born around lunchtime, approximately 11 a.m. to 1 p.m.';
 
   @override
   String get rectificationScreeningContinueButton => 'Continue';
@@ -2197,19 +3547,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationQaStepLabel => 'STEP 2/2: INFORMATION';
 
   @override
-  String rectificationQaScreeningSummaryKnownTime(
+  String rectificationQaScreeningSummaryRange(
     String caseLabel,
-    String time,
+    String start,
+    String end,
   ) {
-    return '$caseLabel · $time';
-  }
-
-  @override
-  String rectificationQaScreeningSummaryPeriod(
-    String caseLabel,
-    String periodLabel,
-  ) {
-    return '$caseLabel · $periodLabel';
+    return '$caseLabel · $start – $end';
   }
 
   @override
@@ -2335,7 +3678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Your Pro access is fully active. Thanks for being part of Lifelight.';
+      'Your Pro access is fully active. Thanks for being part of Astara.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'INCLUDED PRO FEATURES';
@@ -2493,16 +3836,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String synastryProfileCapFree(int count) {
-    return 'You\'ve reached the $count-profile limit on the Free plan. Upgrade to add more.';
+    return 'You\'ve reached the $count-profile limit (Free).';
   }
+
+  @override
+  String get synastryProfileCapUpgrade => 'Upgrade to Pro';
 
   @override
   String synastryProfileCapPro(int count) {
-    return 'You\'ve reached the $count-profile limit on the Pro plan.';
+    return 'You\'ve reached the $count-profile limit (Pro).';
   }
 
   @override
-  String get synastryReadingPendingLabel => 'Analyzing';
+  String get synastryReadingPendingLabel => 'Loading';
 
   @override
   String get synastryBirthDateHint => 'DD / MM / YYYY';
@@ -2534,27 +3880,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.';
+      'The Priest is reading and connecting the details to prepare a personal reading for you. This may take a few minutes!';
 
   @override
-  String get welcomeToPro => 'Welcome to Lifelight Pro';
+  String get synastryPendingPreparationTitle => 'Gathering the details';
 
   @override
-  String get synastryLockedLeadIn => 'The rest of this letter is still sealed';
+  String get synastryPendingPreparationDescription =>
+      'Comparing your compatibility data';
 
   @override
-  String get synastryLockedMockFiller =>
-      'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.';
+  String get synastryPendingPreparationDescription2 =>
+      'Organizing both of your details';
+
+  @override
+  String get synastryPendingPreparationDescription3 =>
+      'Bringing both charts together';
+
+  @override
+  String get synastryPendingPreparationDescription4 =>
+      'Preparing the data for your reading';
+
+  @override
+  String get synastryPendingNarrativeTitle => 'Reading your compatibility';
+
+  @override
+  String get synastryPendingNarrativeDescription =>
+      'Connecting the elements of your reading';
+
+  @override
+  String get synastryPendingNarrativeDescription2 =>
+      'Exploring where you connect';
+
+  @override
+  String get synastryPendingNarrativeDescription3 =>
+      'Looking at similarities and differences';
+
+  @override
+  String get synastryPendingNarrativeDescription4 =>
+      'Considering how you relate';
+
+  @override
+  String get synastryPendingFinalizationTitle => 'Finishing up';
+
+  @override
+  String get synastryPendingFinalizationDescription =>
+      'Your result will be saved in Notifications';
+
+  @override
+  String get synastryPendingLeaveHint =>
+      'You can leave this page and come back later.';
+
+  @override
+  String get welcomeToPro => 'Welcome to Astara Pro';
 
   @override
   String get synastryViewLabel => 'View synastry';
 
   @override
-  String get synastryLockedUnlockButton => 'Unlock the full letter';
+  String get lifeAspectUnlockReadingButton => 'Unlock the full reading';
 
   @override
-  String get synastryLockedProSupportingLine =>
-      'Upgrade to Pro to read the whole compatibility reading';
+  String get synastryLockedUnlockButton => 'Unlock the full letter';
 
   @override
   String get synastryLettersScreenTitle => 'Letters';
@@ -2586,7 +3973,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryLetterStateLocked =>
-      'Your plan has expired. Upgrade again to unlock this letter.';
+      'Your access has expired. Renew or reactivate an eligible plan to unlock this letter.';
 
   @override
   String get synastryResultScreenTitle => 'Synastry Result';
@@ -2602,7 +3989,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryResultOpenErrorTitle => 'Unable to open this letter.';
 
   @override
-  String get synastryReadingScreenTitle => 'Your Compatibility Letter';
+  String get synastryReadingScreenTitle => 'Sealed Compatibility Letter';
 
   @override
   String get synastryReadingTabOverview => 'Overview';
@@ -2621,7 +4008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryReadingLockedDescription =>
-      'Upgrade to Pro to read this compatibility letter again.';
+      'To read this compatibility letter again, renew or reactivate an eligible subscription.';
 
   @override
   String get synastryReadingTightConjunctionsHeading => 'Tight Conjunctions';
@@ -2635,7 +4022,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String partnerName,
     String signB,
   ) {
-    return 'Your Ascendant is in $signA; $partnerName\'s Ascendant is in $signB';
+    return 'Your Ascendant is in $signA\n$partnerName\'s Ascendant is in $signB';
   }
 
   @override
@@ -2674,6 +4061,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryDashaTagCaution => 'Caution';
 
   @override
+  String get synastryDashaJourneyThisYear =>
+      'Your relationship journey this year';
+
+  @override
+  String get synastryDashaLevelMajor => 'Major';
+
+  @override
+  String get synastryDashaLevelSub => 'Sub';
+
+  @override
+  String get synastryDashaLevelSubSub => 'Sub-sub';
+
+  @override
+  String synastryDashaEventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get synastryConjunctionStrengthExact => 'Exceptionally strong';
 
   @override
@@ -2684,4 +4095,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastrySubmissionSuccess => 'Profile created successfully';
+
+  @override
+  String get synastryKootaSocialArchetype => 'Social Archetype';
+
+  @override
+  String get synastryKootaMutualAttractionType => 'Mutual Attraction Type';
+
+  @override
+  String get synastryKootaLunarFortuneCycle => 'Lunar Fortune Cycle';
+
+  @override
+  String get synastryKootaInstinctiveCompatibilityType =>
+      'Instinctive Compatibility Type';
+
+  @override
+  String get synastryKootaMentalRapport => 'Mental Rapport';
+
+  @override
+  String get synastryKootaTemperamentGroup => 'Temperament Group';
+
+  @override
+  String get synastryKootaMoonSignHarmony => 'Moon-Sign Harmony';
+
+  @override
+  String get synastryKootaElementalChannel => 'Elemental Channel';
+
+  @override
+  String get synastryKootaUnknown => 'Compatibility Factor';
+
+  @override
+  String get contentReadingLoadFailedTitle => 'Unable to load your reading';
+
+  @override
+  String get contentReadingLoadFailedDescription =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get calendarPersonalPhases => 'Personal phases';
+
+  @override
+  String get calendarPersonalIntervals => 'Original personal intervals';
+
+  @override
+  String get calendarMuhurtaWindows => 'Purpose-specific hours';
+
+  @override
+  String calendarQuoteOmittedHours(int count) {
+    return '$count time windows omitted from quote.';
+  }
+
+  @override
+  String calendarQuoteOmittedIntervals(int count) {
+    return '$count intervals omitted from quote.';
+  }
+
+  @override
+  String get onboardingUnknownTimeWarningTitle =>
+      'Continue without your birth time?';
+
+  @override
+  String get onboardingUnknownTimeWarningDescription =>
+      'You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.';
+
+  @override
+  String get onboardingUnknownTimeAgree => 'Agree';
+
+  @override
+  String get onboardingChooseLanguage => 'Choose your language';
+
+  @override
+  String get chartFindBirthTimeAction => 'Find birth time';
 }

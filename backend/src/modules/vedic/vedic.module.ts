@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { JyotishClient } from 'public-vedic-sdk';
 import { GlobalConfigModule } from '../../config/global-config.module';
 import { IdentityModule } from '../identity/identity.module';
@@ -8,19 +9,38 @@ import {
   JYOTISH_CLIENT,
 } from './services/vedic-grpc-client.service';
 import { VedicRestClient } from './services/vedic-rest-client.service';
+import { VedicDashaService } from './services/vedic-dasha.service';
+import { VedicPeriodCacheService } from './services/vedic-period-cache.service';
+import { CalendarMonthCacheService } from './services/calendar-month-cache.service';
+import { calendarMonthCacheSchema } from './entities/calendar-month-cache.entity';
+import { birthDataSchema } from '../identity/entities/birth-data.entity';
+import { notificationPeriodCacheSchema } from '../notifications/entities/notification-period-cache.entity';
+import { userSchema } from '../users/entities/user.entity';
 import { VedicController } from './controllers/vedic.controller';
+import { VedicDashaController } from './controllers/vedic-dasha.controller';
+import { VedicBasicInfoController } from './controllers/vedic-basic-info.controller';
+import { VedicBasicInfoService } from './services/vedic-basic-info.service';
+import { VedicNumerologyController } from './controllers/vedic-numerology.controller';
 
 /**
- * @Global — 5 of 6 Wave-1 feature modules (all but `journal`) inject
- * VedicGrpcClient/VedicRestClient, and `vedic` depends on nothing else in
- * this repo, so there's zero cycle risk (same justification as
- * SecurityModule/QuotaModule already being @Global). See
+ * @Global — feature modules share the Core clients and period cache. Identity
+ * owns the natal snapshot, while Vedic owns the cached period calculation;
+ * notification planning imports this module for the same provider. See
  * docs/specs/planning/vedic-partner-architecture/2026-08-21-brainstorm.md
  * §Foundation: modules/vedic/.
  */
 @Global()
 @Module({
-  imports: [GlobalConfigModule, IdentityModule],
+  imports: [
+    GlobalConfigModule,
+    IdentityModule,
+    MikroOrmModule.forFeature([
+      notificationPeriodCacheSchema,
+      userSchema,
+      birthDataSchema,
+      calendarMonthCacheSchema,
+    ]),
+  ],
   providers: [
     {
       provide: JYOTISH_CLIENT,
@@ -34,8 +54,22 @@ import { VedicController } from './controllers/vedic.controller';
     },
     VedicGrpcClient,
     VedicRestClient,
+    VedicBasicInfoService,
+    VedicDashaService,
+    VedicPeriodCacheService,
+    CalendarMonthCacheService,
   ],
-  exports: [VedicGrpcClient, VedicRestClient],
-  controllers: [VedicController],
+  exports: [
+    VedicGrpcClient,
+    VedicRestClient,
+    VedicPeriodCacheService,
+    CalendarMonthCacheService,
+  ],
+  controllers: [
+    VedicController,
+    VedicDashaController,
+    VedicBasicInfoController,
+    VedicNumerologyController,
+  ],
 })
 export class VedicModule {}

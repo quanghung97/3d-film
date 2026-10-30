@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_theme_assets.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_forgot_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_locked_view.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/theme/app_theme_assets.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_forgot_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_locked_view.dart';
+import 'package:astara/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
+import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Full-screen route (`Routes.journalPin`) hosting G-01..G-06, gated by
 /// [JournalGateBloc]. Q-8: PIN screens have no bottom-nav in Figma, so they
@@ -56,6 +56,7 @@ class JournalPinScreen extends StatelessWidget {
       ],
       child: BlocBuilder<JournalGateBloc, JournalGateState>(
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
           return Scaffold(
             key: NavJournalKey.pinScreen,
             body: Stack(
@@ -109,9 +110,9 @@ class JournalPinScreen extends StatelessWidget {
                       fill: AppPinKeyboardFill.elevated,
                       showHint: false,
                     ),
-                    // In-tab, the probe renders the unlock keypad straight away
-                    // while the loading dialog is managed by the listener above.
-                    // The keypad is the whole surface once the probe resolves.
+                    // In-tab, the gate keeps the existing popup surface visible
+                    // while a legacy/existing-PIN status probe is in flight. A
+                    // first-time account skips that probe and renders setup.
                     JournalGateChecking() when inTab => JournalPinEntryView(
                       inTab: inTab,
                       appBarTitle: l10n.journalSecureLedgerTitle,
@@ -173,9 +174,9 @@ class JournalPinScreen extends StatelessWidget {
 
   void _onErrorListener(BuildContext context, JournalGateState state) {
     AppToast.show(
-      message: state.error == null
-          ? l10n.somethingWentWrong
-          : _errorMessage(state.error!),
+      message: state.error.displayMessageOrGeneric(
+        AppLocalizations.of(context)!,
+      ),
       type: AppToastType.error,
     );
   }
@@ -221,12 +222,5 @@ class JournalPinScreen extends StatelessWidget {
     } else {
       context.pop();
     }
-  }
-
-  String _errorMessage(ApiException error) {
-    if (error.message == 'account_mismatch') {
-      return l10n.journalReauthAccountMismatchError;
-    }
-    return error.displayError(l10n);
   }
 }

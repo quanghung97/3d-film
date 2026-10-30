@@ -1,7 +1,7 @@
-import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import type { SocialProvider } from '../interfaces';
+import { SocialProvider } from '../enums';
 
 /**
  * POST /auth/link request body — link an additional social provider to the
@@ -9,8 +9,8 @@ import type { SocialProvider } from '../interfaces';
  * resulting (provider, subject) identity to the current user.
  */
 export class LinkProviderDto {
-  @ApiProperty({ enum: ['apple', 'google', 'facebook'], example: 'google' })
-  @IsIn(['apple', 'google', 'facebook'])
+  @ApiProperty({ enum: SocialProvider, example: SocialProvider.GOOGLE })
+  @IsEnum(SocialProvider)
   provider!: SocialProvider;
 
   @ApiProperty({ example: 'provider-id-token' })

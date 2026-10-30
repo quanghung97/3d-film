@@ -1,5 +1,11 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsIn, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+} from 'class-validator';
 import type { PersonaId } from 'public-vedic-sdk';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
@@ -41,7 +47,7 @@ export const LLM_LANGUAGE_CODES: string[] = [
   'tr',
 ];
 
-/** Query for `GET /interpretations` — domain + scope + the scope date. */
+/** REST/SSE query. Each domain reuses its original reading for the current chart. */
 export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: InterpretationDomain,
@@ -52,16 +58,18 @@ export class InterpretationQueryDto {
   domain?: InterpretationDomain;
 
   @ApiPropertyOptional({
-    enum: TimeScope,
-    description: 'time horizon (day|week|month|year)',
+    enum: [TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR],
+    description:
+      'Accepted for legacy clients. Scope/date do not regenerate content; each domain reuses its original chart reading.',
   })
-  @IsEnum(TimeScope)
+  @IsIn([TimeScope.DAY, TimeScope.WEEK, TimeScope.MONTH, TimeScope.YEAR])
   @IsOptional()
   scope?: TimeScope;
 
   @ApiPropertyOptional({
     example: '2026-08-22',
-    description: 'ISO date the interpretation applies to (local to user tz)',
+    description:
+      'ISO date accepted for legacy clients. Scope/date do not regenerate content; each domain reuses its original chart reading.',
   })
   @IsDateString()
   @IsOptional()
@@ -69,25 +77,23 @@ export class InterpretationQueryDto {
 
   @ApiPropertyOptional({
     enum: LifeMapMode,
+    default: LifeMapMode.WESTERN,
     description:
-      'astrology-system axis the deep-dive runs under (vedic|western)',
+      'Astrology system for first generation (vedic|western), default western. Every domain keeps its original chart reading across later mode changes.',
   })
   @IsEnum(LifeMapMode)
   @IsOptional()
   mode?: LifeMapMode;
 
-  // Personal-agent voice. core-vedic's DeepDiveRequest `personaId` falls back to
-  // "digital-soulmate" when unrecognized/empty; we validate against the known
-  // catalog so only engine-recognized voices reach the engine. When omitted,
-  // `LifeMapService` defaults to LIFE_MAP_PERSONA_ID.
-  @ApiPropertyOptional({
+  // Retained for compatibility with clients that send their readingVoice.
+  @ApiProperty({
     enum: PERSONA_IDS,
     description:
-      'persona voice for the deep-dive (defaults to digital-soulmate)',
+      'Accepted for compatibility. New readings always use beginner-friendly. Existing all-time topic content keeps its original voice.',
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsIn(PERSONA_IDS)
-  personaId?: PersonaId;
+  personaId!: PersonaId;
 
   // LLM response language. core-vedic's DeepDiveRequest `language` is an ISO-639-1
   // code (free string the engine resolves via `resolveLanguageName`); we validate
@@ -96,7 +102,7 @@ export class InterpretationQueryDto {
   @ApiPropertyOptional({
     enum: LLM_LANGUAGE_CODES,
     description:
-      'response language for the deep-dive (defaults to the user profile language)',
+      'Generation language (defaults to the user profile language). Existing all-time topic content keeps its original language.',
   })
   @IsOptional()
   @IsIn(LLM_LANGUAGE_CODES)

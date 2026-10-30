@@ -6,37 +6,29 @@ abstract class InterpretationDeepDiveState with _$InterpretationDeepDiveState {
     /// Async state of the current interpretation request.
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    /// Domain currently represented by [interpretation].
-    InterpretationDomain? domain,
+    /// Latest completed interpretation for the current domain.
+    Interpretation? interpretation,
 
-    /// Mapping of interpretation domains to their latest successful interpretations.
-    Map<InterpretationDomain, Interpretation>? mapInterpretation,
+    /// Partial Markdown accumulated while SSE is streaming.
+    @Default('') String streamingContent,
 
-    /// Partial Markdown accumulated for domains whose SSE stream is active.
-    @Default(<InterpretationDomain, String>{})
-    Map<InterpretationDomain, String> streamingContent,
+    /// Error code if the interpretation request failed.
+    AppFailure? errorCode,
   }) = _InterpretationDeepDiveState;
 }
 
 extension InterpretationDeepDiveStateX on InterpretationDeepDiveState {
-  /// Whether the initial load or an explicit refresh is in flight.
   bool get isBusy =>
       status == AppBlocStatus.loading || status == AppBlocStatus.refreshing;
 
-  /// Whether a successful interpretation is available to render.
   bool get hasData =>
       status == AppBlocStatus.success &&
-      (mapInterpretation?.containsKey(domain) ?? false);
+      interpretation != null &&
+      content.isNotEmpty;
 
-  Interpretation? get currentInterpretation {
-    try {
-      return mapInterpretation?[domain];
-    } catch (_) {
-      return null;
-    }
-  }
+  bool get isStreaming =>
+      status == AppBlocStatus.loading && streamingContent.isNotEmpty;
 
-  /// Content rendered immediately while the current interpretation streams.
-  String get currentContent =>
-      streamingContent[domain] ?? currentInterpretation?.content ?? '';
+  String get content =>
+      isStreaming ? streamingContent : (interpretation?.content ?? '');
 }

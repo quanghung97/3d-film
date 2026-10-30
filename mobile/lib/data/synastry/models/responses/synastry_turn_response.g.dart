@@ -26,6 +26,7 @@ _SynastryTurnResponse _$SynastryTurnResponseFromJson(
     _$SynastryContentAccessEnumMap,
     json['contentAccess'],
   ),
+  progressPercent: (json['progressPercent'] as num?)?.toInt() ?? 0,
   resultText: json['resultText'] as String?,
   result: json['result'] == null
       ? null
@@ -56,6 +57,7 @@ Map<String, dynamic> _$SynastryTurnResponseToJson(
   'status': _$SynastryTurnStatusEnumMap[instance.status]!,
   'createdAt': instance.createdAt.toIso8601String(),
   'contentAccess': _$SynastryContentAccessEnumMap[instance.contentAccess],
+  'progressPercent': instance.progressPercent,
   'resultText': instance.resultText,
   'result': instance.result,
   'dashaTimeline': instance.dashaTimeline,
@@ -90,7 +92,6 @@ const _$SynastryTurnStatusEnumMap = {
 
 const _$SynastryContentAccessEnumMap = {
   SynastryContentAccess.sealed: 'sealed',
-  SynastryContentAccess.teaser: 'teaser',
   SynastryContentAccess.full: 'full',
   SynastryContentAccess.locked: 'locked',
 };

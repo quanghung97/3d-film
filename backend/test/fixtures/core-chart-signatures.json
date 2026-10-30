@@ -1,0 +1,460 @@
+{
+  "source": "Core ChartSignatureService.build, 2026-10-16 (Markdown h2, bold keywords and strengths/challenges; up to five bullets per section; no insight character cap)",
+  "synthetic": true,
+  "signaturesByMode": {
+    "vedic": [
+      {
+        "id": "house-cluster:10",
+        "kind": "house_cluster",
+        "evidence": {
+          "house": 10,
+          "sign": "Capricorn",
+          "planets": ["Saturn", "Sun"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Saturn",
+              "house": 10,
+              "sign": "Capricorn",
+              "statusCategory": "WEAK",
+              "motion": "R",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 4,
+          "specialAspects": [
+            {
+              "planet": "Mars",
+              "fromHouse": 3,
+              "houseCount": 8,
+              "strength": "STRONG"
+            },
+            {
+              "planet": "Rahu",
+              "fromHouse": 6,
+              "houseCount": -9,
+              "strength": "STRONG"
+            }
+          ]
+        },
+        "content": {
+          "en": {
+            "insight": "## Goals and responsibilities at work\n\n**Strengths**\n- Potential for **discipline, structure and achievement**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to communication.\n- Watch for **unrealistic expectations and misunderstandings** linked to daily work.\n- Developing **discipline and responsibility** in career goals may take extra effort.\n- May be **overly strict or rigid** in how you do things.",
+            "question": "How might disruption and profound changes shape the way I approach career goals?"
+          },
+          "vi": {
+            "insight": "## Mục tiêu và trách nhiệm công việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **kỷ luật, tính tổ chức và thành tựu**.\n- Có thể nổi bật ở **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến giao tiếp.\n- Cần để ý **kỳ vọng quá mức và hiểu lầm** liên quan đến công việc hằng ngày.\n- Cần thêm nỗ lực để phát huy **kỷ luật và tinh thần trách nhiệm** trong mục tiêu công việc.\n- Dễ **quá nghiêm khắc**, cứng nhắc trong cách làm.",
+            "question": "Trong mục tiêu công việc của tôi, biến động và thay đổi sâu sắc có thể biểu hiện thế nào?"
+          }
+        }
+      },
+      {
+        "id": "ascendant:Aries",
+        "kind": "ascendant",
+        "evidence": {
+          "house": 1,
+          "sign": "Aries",
+          "planets": ["Ketu", "Mercury", "Venus"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mars",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "STRONG",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "mansion",
+              "planet": "Ketu",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "NEUTRAL",
+              "motion": "R",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "pada",
+              "planet": "Mars",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "STRONG",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 3,
+          "specialAspects": [],
+          "mansion": {
+            "index": 1,
+            "name": "Ashwini",
+            "pada": 1,
+            "padaSign": "Aries"
+          }
+        },
+        "content": {
+          "en": {
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **courage, initiative and a fighting spirit**.\n- You may readily draw on **initiative and courage** in communication.\n- Potential for **learning and communication**.\n- Potential for **harmony and aesthetic sensitivity**.\n- You may develop **intuition and the ability to let go** in self-expression.\n\n**Challenges**\n- May **rush into action** before thinking it through.",
+            "question": "How might courage, initiative and a fighting spirit shape the way I begin things and make a first impression?"
+          },
+          "vi": {
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n- Dễ phát huy **sự chủ động và lòng can đảm** trong giao tiếp.\n- Có thể nổi bật ở **khả năng học hỏi và giao tiếp**.\n- Có thể nổi bật ở **sự hài hòa và gu thẩm mỹ**.\n- Có thể phát huy **trực giác và khả năng buông bỏ** trong cách thể hiện bản thân.\n\n**Thử thách**\n- Dễ **nóng vội**, hành động trước khi cân nhắc kỹ.",
+            "question": "Trong cách tôi bắt đầu và tạo ấn tượng, lòng can đảm, sự chủ động và tinh thần chiến đấu có thể thể hiện thế nào?"
+          }
+        }
+      }
+    ],
+    "western": [
+      {
+        "id": "house-cluster:10",
+        "kind": "house_cluster",
+        "evidence": {
+          "house": 10,
+          "sign": "Capricorn",
+          "planets": ["Saturn", "Sun"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Saturn",
+              "house": 10,
+              "sign": "Capricorn",
+              "statusCategory": "WEAK",
+              "motion": "R",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 4,
+          "specialAspects": [
+            {
+              "planet": "Mars",
+              "fromHouse": 3,
+              "houseCount": 8,
+              "strength": "STRONG"
+            },
+            {
+              "planet": "North Node",
+              "fromHouse": 6,
+              "houseCount": -9,
+              "strength": "STRONG"
+            }
+          ]
+        },
+        "content": {
+          "en": {
+            "insight": "## Goals and responsibilities at work\n\n**Strengths**\n- Potential for **discipline, structure and achievement**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to communication.\n- Watch for **unrealistic expectations and misunderstandings** linked to daily work.\n- Developing **discipline and responsibility** in career goals may take extra effort.\n- May be **overly strict or rigid** in how you do things.",
+            "question": "How might disruption and profound changes shape the way I approach career goals?"
+          },
+          "vi": {
+            "insight": "## Mục tiêu và trách nhiệm công việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **kỷ luật, tính tổ chức và thành tựu**.\n- Có thể nổi bật ở **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến giao tiếp.\n- Cần để ý **kỳ vọng quá mức và hiểu lầm** liên quan đến công việc hằng ngày.\n- Cần thêm nỗ lực để phát huy **kỷ luật và tinh thần trách nhiệm** trong mục tiêu công việc.\n- Dễ **quá nghiêm khắc**, cứng nhắc trong cách làm.",
+            "question": "Trong mục tiêu công việc của tôi, biến động và thay đổi sâu sắc có thể biểu hiện thế nào?"
+          }
+        }
+      },
+      {
+        "id": "ascendant:Aries",
+        "kind": "ascendant",
+        "evidence": {
+          "house": 1,
+          "sign": "Aries",
+          "planets": ["Mercury", "South Node", "Venus"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mars",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "STRONG",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "mansion",
+              "planet": "South Node",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "NEUTRAL",
+              "motion": "R",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "pada",
+              "planet": "Mars",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "STRONG",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 3,
+          "specialAspects": [],
+          "mansion": {
+            "index": 1,
+            "name": "The Pioneer",
+            "pada": 1,
+            "padaSign": "Aries"
+          }
+        },
+        "content": {
+          "en": {
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **courage, initiative and a fighting spirit**.\n- You may readily draw on **initiative and courage** in communication.\n- Potential for **learning and communication**.\n- Potential for **harmony and aesthetic sensitivity**.\n- You may develop **intuition and the ability to let go** in self-expression.\n\n**Challenges**\n- May **rush into action** before thinking it through.",
+            "question": "How might courage, initiative and a fighting spirit shape the way I begin things and make a first impression?"
+          },
+          "vi": {
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **lòng can đảm, sự chủ động và tinh thần chiến đấu**.\n- Dễ phát huy **sự chủ động và lòng can đảm** trong giao tiếp.\n- Có thể nổi bật ở **khả năng học hỏi và giao tiếp**.\n- Có thể nổi bật ở **sự hài hòa và gu thẩm mỹ**.\n- Có thể phát huy **trực giác và khả năng buông bỏ** trong cách thể hiện bản thân.\n\n**Thử thách**\n- Dễ **nóng vội**, hành động trước khi cân nhắc kỹ.",
+            "question": "Trong cách tôi bắt đầu và tạo ấn tượng, lòng can đảm, sự chủ động và tinh thần chiến đấu có thể thể hiện thế nào?"
+          }
+        }
+      }
+    ]
+  },
+  "denseSignaturesByMode": {
+    "vedic": [
+      {
+        "id": "ascendant:Aries",
+        "kind": "ascendant",
+        "evidence": {
+          "house": 1,
+          "sign": "Aries",
+          "planets": ["Mercury", "Moon", "Sun", "Venus"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mars",
+              "house": 6,
+              "sign": "Virgo",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "mansion",
+              "planet": "Ketu",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "pada",
+              "planet": "Venus",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 8,
+          "specialAspects": [
+            {
+              "planet": "Jupiter",
+              "fromHouse": 5,
+              "houseCount": 9,
+              "strength": "strong"
+            },
+            {
+              "planet": "Mars",
+              "fromHouse": 6,
+              "houseCount": 8,
+              "strength": "strong"
+            },
+            {
+              "planet": "Rahu",
+              "fromHouse": 9,
+              "houseCount": -9,
+              "strength": "strong"
+            },
+            {
+              "planet": "Saturn",
+              "fromHouse": 4,
+              "houseCount": 10,
+              "strength": "strong"
+            }
+          ],
+          "mansion": {
+            "index": 1,
+            "name": "Ashwini",
+            "pada": 2,
+            "padaSign": "Taurus"
+          }
+        },
+        "content": {
+          "en": {
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **stability, beauty and tangible results**.\n- You may find **support and opportunities to learn** through creative projects.\n- Potential for **learning and communication**.\n- Potential for **care and emotional understanding**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to daily work.\n- Watch for **unrealistic expectations and misunderstandings** linked to learning and beliefs.\n- Watch for **responsibility and long-term consequences** linked to family life.\n- Developing **initiative and courage** in daily work may take extra effort.\n- Developing **intuition and the ability to let go** in communication may take extra effort.",
+            "question": "How might stability, beauty and tangible results shape the way I begin things and make a first impression?"
+          },
+          "vi": {
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **sự ổn định, vẻ đẹp và kết quả cụ thể**.\n- Có thể nhận được **sự nâng đỡ và cơ hội học hỏi** qua việc sáng tạo.\n- Có thể nổi bật ở **khả năng học hỏi và giao tiếp**.\n- Có thể nổi bật ở **sự chăm sóc và thấu hiểu cảm xúc**.\n- Có thể nổi bật ở **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến công việc hằng ngày.\n- Cần để ý **kỳ vọng quá mức và hiểu lầm** liên quan đến học tập và niềm tin.\n- Cần để ý **trách nhiệm và hệ quả lâu dài** liên quan đến gia đình.\n- Cần thêm nỗ lực để phát huy **sự chủ động và lòng can đảm** trong công việc hằng ngày.\n- Cần thêm nỗ lực để phát huy **trực giác và khả năng buông bỏ** trong giao tiếp.",
+            "question": "Trong cách tôi bắt đầu và tạo ấn tượng, sự ổn định, vẻ đẹp và kết quả cụ thể có thể thể hiện thế nào?"
+          }
+        }
+      },
+      {
+        "id": "house-influence:6",
+        "kind": "house_influence",
+        "evidence": {
+          "house": 6,
+          "sign": "Virgo",
+          "planets": ["Mars"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mercury",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "NEUTRAL",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 1,
+          "specialAspects": []
+        },
+        "content": {
+          "en": {
+            "insight": "## Work routines and problem solving\n\n**Strengths**\n- Potential for **analysis, practical skill and service**.\n- Potential for **initiative and courage**.\n- You may develop **learning and communication** in self-expression.\n\n**Challenges**\n- May become **perfectionistic** or overly critical.",
+            "question": "How might initiative and courage shape the way I approach daily work?"
+          },
+          "vi": {
+            "insight": "## Thói quen làm việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **khả năng phân tích, kỹ năng thực hành và sự phục vụ**.\n- Có thể nổi bật ở **sự chủ động và lòng can đảm**.\n- Có thể phát huy **khả năng học hỏi và giao tiếp** trong cách thể hiện bản thân.\n\n**Thử thách**\n- Dễ **cầu toàn**, khắt khe với bản thân và người khác.",
+            "question": "Trong công việc hằng ngày của tôi, sự chủ động và lòng can đảm có thể biểu hiện thế nào?"
+          }
+        }
+      }
+    ],
+    "western": [
+      {
+        "id": "ascendant:Aries",
+        "kind": "ascendant",
+        "evidence": {
+          "house": 1,
+          "sign": "Aries",
+          "planets": ["Mercury", "Moon", "Sun", "Venus"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mars",
+              "house": 6,
+              "sign": "Virgo",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "mansion",
+              "planet": "South Node",
+              "house": 3,
+              "sign": "Gemini",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            },
+            {
+              "role": "pada",
+              "planet": "Venus",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "WEAK",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 8,
+          "specialAspects": [
+            {
+              "planet": "Jupiter",
+              "fromHouse": 5,
+              "houseCount": 9,
+              "strength": "strong"
+            },
+            {
+              "planet": "Mars",
+              "fromHouse": 6,
+              "houseCount": 8,
+              "strength": "strong"
+            },
+            {
+              "planet": "North Node",
+              "fromHouse": 9,
+              "houseCount": -9,
+              "strength": "strong"
+            },
+            {
+              "planet": "Saturn",
+              "fromHouse": 4,
+              "houseCount": 10,
+              "strength": "strong"
+            }
+          ],
+          "mansion": {
+            "index": 1,
+            "name": "The Pioneer",
+            "pada": 2,
+            "padaSign": "Taurus"
+          }
+        },
+        "content": {
+          "en": {
+            "insight": "## Identity and self-expression\n\n**Strengths**\n- Potential for **stability, beauty and tangible results**.\n- You may find **support and opportunities to learn** through creative projects.\n- Potential for **learning and communication**.\n- Potential for **care and emotional understanding**.\n- Potential for **confidence and leadership**.\n\n**Challenges**\n- Watch for **disruption and profound changes** linked to daily work.\n- Watch for **unrealistic expectations and misunderstandings** linked to learning and beliefs.\n- Watch for **responsibility and long-term consequences** linked to family life.\n- Developing **initiative and courage** in daily work may take extra effort.\n- Developing **intuition and the ability to let go** in communication may take extra effort.",
+            "question": "How might stability, beauty and tangible results shape the way I begin things and make a first impression?"
+          },
+          "vi": {
+            "insight": "## Bản thân và cách thể hiện\n\n**Điểm mạnh**\n- Có thể nổi bật ở **sự ổn định, vẻ đẹp và kết quả cụ thể**.\n- Có thể nhận được **sự nâng đỡ và cơ hội học hỏi** qua việc sáng tạo.\n- Có thể nổi bật ở **khả năng học hỏi và giao tiếp**.\n- Có thể nổi bật ở **sự chăm sóc và thấu hiểu cảm xúc**.\n- Có thể nổi bật ở **sự tự tin và khả năng dẫn dắt**.\n\n**Thử thách**\n- Cần để ý **biến động và thay đổi sâu sắc** liên quan đến công việc hằng ngày.\n- Cần để ý **kỳ vọng quá mức và hiểu lầm** liên quan đến học tập và niềm tin.\n- Cần để ý **trách nhiệm và hệ quả lâu dài** liên quan đến gia đình.\n- Cần thêm nỗ lực để phát huy **sự chủ động và lòng can đảm** trong công việc hằng ngày.\n- Cần thêm nỗ lực để phát huy **trực giác và khả năng buông bỏ** trong giao tiếp.",
+            "question": "Trong cách tôi bắt đầu và tạo ấn tượng, sự ổn định, vẻ đẹp và kết quả cụ thể có thể thể hiện thế nào?"
+          }
+        }
+      },
+      {
+        "id": "house-influence:6",
+        "kind": "house_influence",
+        "evidence": {
+          "house": 6,
+          "sign": "Virgo",
+          "planets": ["Mars"],
+          "rulers": [
+            {
+              "role": "house",
+              "planet": "Mercury",
+              "house": 1,
+              "sign": "Aries",
+              "statusCategory": "NEUTRAL",
+              "motion": "D",
+              "isCombust": false,
+              "combustType": null
+            }
+          ],
+          "energyCount": 1,
+          "specialAspects": []
+        },
+        "content": {
+          "en": {
+            "insight": "## Work routines and problem solving\n\n**Strengths**\n- Potential for **analysis, practical skill and service**.\n- Potential for **initiative and courage**.\n- You may develop **learning and communication** in self-expression.\n\n**Challenges**\n- May become **perfectionistic** or overly critical.",
+            "question": "How might initiative and courage shape the way I approach daily work?"
+          },
+          "vi": {
+            "insight": "## Thói quen làm việc\n\n**Điểm mạnh**\n- Có thể nổi bật ở **khả năng phân tích, kỹ năng thực hành và sự phục vụ**.\n- Có thể nổi bật ở **sự chủ động và lòng can đảm**.\n- Có thể phát huy **khả năng học hỏi và giao tiếp** trong cách thể hiện bản thân.\n\n**Thử thách**\n- Dễ **cầu toàn**, khắt khe với bản thân và người khác.",
+            "question": "Trong công việc hằng ngày của tôi, sự chủ động và lòng can đảm có thể biểu hiện thế nào?"
+          }
+        }
+      }
+    ]
+  }
+}

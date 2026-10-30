@@ -12,10 +12,10 @@ enum JournalChangePinError {
   /// attempts shared with `unlock`.
   wrongCurrentPin,
 
-  /// `AUTH-004` — three wrong attempts locked the journal for 3 hours.
+  /// Three wrong attempts locked the journal for 3 hours.
   locked,
 
-  /// Anything else; [JournalChangePinState.apiError] carries the detail.
+  /// Anything else; [JournalChangePinState.failure] carries the detail.
   unknown,
 }
 
@@ -32,7 +32,7 @@ class JournalChangePinState {
     this.submitting = false,
     this.isSuccess = false,
     this.error,
-    this.apiError,
+    this.failure,
     this.lockedUntil,
     this.lockRemaining,
   });
@@ -66,9 +66,9 @@ class JournalChangePinState {
 
   /// Detail for [JournalChangePinError.unknown], so the sheet can show the
   /// backend's own localized message rather than generic copy.
-  final ApiException? apiError;
+  final AppFailure? failure;
 
-  /// Deadline from `AUTH-004`.
+  /// Deadline carried by the lockout failure.
   final DateTime? lockedUntil;
 
   /// Time left on [lockedUntil], ticked locally once a second rather than
@@ -90,7 +90,7 @@ class JournalChangePinState {
     bool? submitting,
     bool? isSuccess,
     JournalChangePinError? error,
-    ApiException? apiError,
+    AppFailure? failure,
     DateTime? lockedUntil,
     Duration? lockRemaining,
     bool clearError = false,
@@ -106,7 +106,7 @@ class JournalChangePinState {
     submitting: submitting ?? this.submitting,
     isSuccess: isSuccess ?? this.isSuccess,
     error: clearError ? null : (error ?? this.error),
-    apiError: clearError ? null : (apiError ?? this.apiError),
+    failure: clearError ? null : (failure ?? this.failure),
     lockedUntil: clearLock ? null : (lockedUntil ?? this.lockedUntil),
     lockRemaining: clearLock ? null : (lockRemaining ?? this.lockRemaining),
   );

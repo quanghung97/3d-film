@@ -57,6 +57,7 @@ describe('RectificationService', () => {
   let flush: jest.Mock;
   let rectifyBirthTime: jest.Mock;
   let updateBirthTime: jest.Mock;
+  let invalidateInterpretations: jest.Mock;
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
   let remaining: jest.Mock;
@@ -73,6 +74,7 @@ describe('RectificationService', () => {
     flush = jest.fn().mockResolvedValue(undefined);
     rectifyBirthTime = jest.fn();
     updateBirthTime = jest.fn();
+    invalidateInterpretations = jest.fn().mockResolvedValue(undefined);
     checkAndReserve = jest.fn().mockResolvedValue(undefined);
     rollback = jest.fn().mockResolvedValue(undefined);
     // Only getRecommended reads these two; a pro-with-headroom default keeps
@@ -125,7 +127,10 @@ describe('RectificationService', () => {
         },
         {
           provide: LifeMapService,
-          useValue: { generateAhaMoment: jest.fn(() => Promise.resolve(null)) },
+          useValue: {
+            generateAhaMoment: jest.fn(() => Promise.resolve(null)),
+            invalidateInterpretations,
+          },
         },
         { provide: ENTITLEMENT_READER, useValue: { getTier } },
       ],
@@ -841,10 +846,19 @@ describe('RectificationService', () => {
 
       const result = await service.apply('u1', 's1', { selectedTimeId: 'p1' });
 
-      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
-        birthTime: '21:15:00',
-        gender: 'female',
-      });
+      expect(updateBirthTime).toHaveBeenCalledWith(
+        'u1',
+        {
+          birthTime: '21:15:00',
+          gender: 'female',
+          mode: 'western',
+        },
+        expect.any(Function),
+      );
+      expect(invalidateInterpretations).not.toHaveBeenCalled();
+      const tx = { nativeDelete: jest.fn() };
+      await updateBirthTime.mock.calls[0][2](tx);
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1', tx);
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(session.selectedTimeId).toBe('p1');
       expect(session.firstAppliedAt).toBeInstanceOf(Date);
@@ -919,10 +933,19 @@ describe('RectificationService', () => {
 
       const result = await service.swap('u1', 's1', { selectedTimeId: 'p2' });
 
-      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
-        birthTime: '22:00:00',
-        gender: 'female',
-      });
+      expect(updateBirthTime).toHaveBeenCalledWith(
+        'u1',
+        {
+          birthTime: '22:00:00',
+          gender: 'female',
+          mode: 'western',
+        },
+        expect.any(Function),
+      );
+      expect(invalidateInterpretations).not.toHaveBeenCalled();
+      const tx = { nativeDelete: jest.fn() };
+      await updateBirthTime.mock.calls[0][2](tx);
+      expect(invalidateInterpretations).toHaveBeenCalledWith('u1', tx);
       expect(session.selectedTimeId).toBe('p2');
       expect(session.status).toBe(RectificationStatus.APPLIED);
       expect(checkAndReserve).not.toHaveBeenCalled();
@@ -1057,9 +1080,14 @@ describe('RectificationService', () => {
   describe('getRecommended', () => {
     // Applied-session lookup and the plain user lookup both go through
     // findOne; the entity discriminates them.
-    function mockRecommended({ user = makeUser(), applied = null } = {}) {
+    function mockRecommended({
+      user = makeUser(),
+      birthData = makeBirthData(),
+      applied = null,
+    } = {}) {
       findOne.mockImplementation(async (entity) => {
         if (entity === User) return user;
+        if (entity === BirthData) return birthData;
         if (entity === RectificationSession) return applied;
         return null;
       });
@@ -1087,6 +1115,8 @@ describe('RectificationService', () => {
       expect(result.isWithinFreeSwapWindow).toBe(true);
       expect(result.appliedSessionId).toBe('s1');
       expect(result.freeSwapUntil).toBe('2099-01-01');
+      expect(result.birthDate).toBe('1990-01-01');
+      expect(result).not.toHaveProperty('events');
       // Back-filled from the tier, exactly as listSessions does.
       expect(result.proposedTimes[0].confidenceScore).toBe(42);
     });
@@ -1101,6 +1131,24 @@ describe('RectificationService', () => {
 
       expect(result.isWithinFreeSwapWindow).toBe(false);
       expect(result.appliedSessionId).toBe('s1');
+    });
+
+    it('returns the current birth date even when there is no applied session', async () => {
+      mockRecommended({ applied: null });
+      count.mockResolvedValue(0);
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.birthDate).toBe('1990-01-01');
+      expect(result.proposedTimes).toEqual([]);
+    });
+
+    it('returns a null birth date when the caller has no birth data', async () => {
+      mockRecommended({ birthData: null });
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.birthDate).toBeNull();
     });
 
     it('reports hasAnySession false when the caller has never started one, so the always-free first session is still available', async () => {

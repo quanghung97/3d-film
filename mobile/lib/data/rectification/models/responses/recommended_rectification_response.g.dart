@@ -9,7 +9,11 @@ part of 'recommended_rectification_response.dart';
 _RecommendedRectificationResponse _$RecommendedRectificationResponseFromJson(
   Map<String, dynamic> json,
 ) => _RecommendedRectificationResponse(
-  tier: $enumDecode(_$PaymentPlanEnumMap, json['tier']),
+  tier: $enumDecode(
+    _$PaymentPlanEnumMap,
+    json['tier'],
+    unknownValue: PaymentPlan.free,
+  ),
   quotaRemaining: (json['quotaRemaining'] as num).toInt(),
   quotaLimit: (json['quotaLimit'] as num).toInt(),
   hasAnySession: json['hasAnySession'] as bool,
@@ -17,6 +21,7 @@ _RecommendedRectificationResponse _$RecommendedRectificationResponseFromJson(
   proResetIn: json['proResetIn'] as String?,
   appliedSessionId: json['appliedSessionId'] as String?,
   freeSwapUntil: json['freeSwapUntil'] as String?,
+  birthDate: json['birthDate'] as String?,
   proposedTimes:
       (json['proposedTimes'] as List<dynamic>?)
           ?.map((e) => ProposedTimeResponse.fromJson(e as Map<String, dynamic>))
@@ -35,6 +40,7 @@ Map<String, dynamic> _$RecommendedRectificationResponseToJson(
   'proResetIn': instance.proResetIn,
   'appliedSessionId': instance.appliedSessionId,
   'freeSwapUntil': instance.freeSwapUntil,
+  'birthDate': instance.birthDate,
   'proposedTimes': instance.proposedTimes,
 };
 

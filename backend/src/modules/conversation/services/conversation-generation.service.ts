@@ -1,17 +1,23 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
-import type { ChatEvent, ChatRequest } from 'public-vedic-sdk';
+import { JyotishSessionNotFoundError } from 'public-vedic-sdk';
+import type { ChatErrorCode, ChatEvent, ChatRequest } from 'public-vedic-sdk';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { QuotaService } from '@common/quota';
+import { NotificationType } from '@common/enums';
+import { NotificationService } from '@/modules/notifications/services/notification.service';
 
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
-import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
-import { JournalEntry } from '@/modules/journal/entities/journal-entry.entity';
+import { resolveCurrentLocation } from '@/modules/identity/helpers/current-location.helper';
 import { User } from '@/modules/users/entities/user.entity';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 
-import { CONVERSATION_MEMORY_WINDOW_DAYS } from '../constants';
+import {
+  CONVERSATION_RESPONSE_LENGTH,
+  CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX,
+  CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX,
+} from '../constants';
 import { Conversation } from '../entities/conversation.entity';
 import { Message } from '../entities/message.entity';
 import { StreamEvent } from '../entities/stream-event.entity';
@@ -21,6 +27,7 @@ import {
   MessageQuotaState,
   StreamEventKind,
 } from '../enums';
+import type { ConversationTransit } from '../interfaces';
 
 /** Wire type consumed by the generation job. */
 export type ConversationGenerateReplyCommand = { assistantMessageId: string };
@@ -33,6 +40,8 @@ export type ConversationGenerateReplyCommand = { assistantMessageId: string };
 export const CONVERSATION_GENERATION_LEASE_MS = 2 * 60 * 1000;
 export const CONVERSATION_GENERATION_MAX_ATTEMPTS = 3;
 export const CONVERSATION_GENERATION_BATCH_SIZE = 100;
+export const CONVERSATION_DELTA_FLUSH_MS = 100;
+export const CONVERSATION_DELTA_MAX_CHARS = 1024;
 export const CONVERSATION_GENERATION_DISPATCH_DELAY_SECONDS = 5;
 export const CONVERSATION_STREAM_EVENT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
@@ -50,7 +59,7 @@ const EVENT_TEXT_DELTA = StreamEventKind.TEXT_DELTA;
 const EVENT_DONE = StreamEventKind.DONE;
 const EVENT_ERROR = StreamEventKind.ERROR;
 const AI_FAILURE_CODE = 'AI-001';
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const ENGINE_SESSION_NOT_FOUND: ChatErrorCode = 'SESSION_NOT_FOUND';
 
 type MessageRecord = {
   id: string;
@@ -58,6 +67,7 @@ type MessageRecord = {
   role?: MessageRole;
   ordinal?: number;
   content?: string | null;
+  quote?: string | null;
   status?: MessageStatus;
   replyToMessageId?: string | null;
   quotaState?: MessageQuotaState | null;
@@ -81,6 +91,7 @@ type ConversationRecord = {
   language?: string | null;
   currentLatitude?: number | null;
   currentLongitude?: number | null;
+  transitContext?: ConversationTransit | null;
   [key: string]: unknown;
 };
 
@@ -103,7 +114,10 @@ type GenerationContext = {
 
 /** Internal marker for an expected partner/account failure. */
 class ConversationGenerationFailure extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly code?: ChatErrorCode,
+  ) {
     super(message);
     this.name = 'ConversationGenerationFailure';
   }
@@ -123,6 +137,7 @@ export class ConversationGenerationService {
     private readonly em: EntityManager,
     private readonly vedic: VedicGrpcClient,
     private readonly quota: QuotaService,
+    private readonly notifications: NotificationService,
     @Optional()
     @InjectPinoLogger(ConversationGenerationService.name)
     private readonly logger?: PinoLogger,
@@ -135,82 +150,218 @@ export class ConversationGenerationService {
    * does not replay a deliberately failed generation. Database/process errors
    * are allowed to throw, leaving the lease for reconciliation.
    */
-  async generate(assistantMessageId: string): Promise<void> {
-    const claim = await this.claim(assistantMessageId);
+  async generate(
+    assistantMessageId: string,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    signal?.throwIfAborted();
+    const claim = await this.claim(assistantMessageId, signal);
     if (!claim) return;
 
     let context: GenerationContext;
     try {
       context = await this.resolveContext(claim);
     } catch (error) {
+      signal?.throwIfAborted();
       if (!(error instanceof ConversationGenerationFailure)) throw error;
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
+      await this.finalizeFailure(
+        assistantMessageId,
+        error,
+        claim.attemptCount,
+        signal,
+      );
       return;
     }
 
-    let stream: AsyncIterable<ChatEvent>;
-    try {
-      stream = this.vedic.chat(context.request);
-    } catch (error) {
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
-      return;
-    }
+    // A stale engine session is recovered at most once per claimed generation.
+    let recovered = false;
+    for (;;) {
+      try {
+        signal?.throwIfAborted();
+        const stream: AsyncIterable<ChatEvent> = signal
+          ? this.vedic.chat(context.request, { signal })
+          : this.vedic.chat(context.request);
+        let terminal = false;
+        for await (const event of this.batchTextDeltas(stream)) {
+          signal?.throwIfAborted();
+          if (event.kind === 'session_started') {
+            const owned = await this.storeEngineSession(
+              context.conversation.id,
+              assistantMessageId,
+              event.event.sessionId,
+              claim.attemptCount,
+              signal,
+            );
+            if (!owned) return;
+            continue;
+          }
 
-    try {
-      let terminal = false;
-      for await (const event of stream) {
-        if (event.kind === 'session_started') {
-          const owned = await this.storeEngineSession(
-            context.conversation.id,
-            assistantMessageId,
-            event.event.sessionId,
-            claim.attemptCount,
-          );
-          if (!owned) return;
-          continue;
+          // Reasoning is model-internal metadata. It is intentionally ignored;
+          // no database row, stream event, log line, or push payload contains it.
+          if (event.kind === 'reasoning_delta') continue;
+
+          if (event.kind === 'text_delta') {
+            if (!event.event.content) continue;
+            const owned = await this.appendTextDelta(
+              assistantMessageId,
+              event.event.content,
+              claim.attemptCount,
+              signal,
+            );
+            if (!owned) return;
+            continue;
+          }
+
+          if (event.kind === 'error') {
+            throw new ConversationGenerationFailure(
+              event.event.message || `core-vedic returned ${event.event.code}`,
+              event.event.code,
+            );
+          }
+
+          if (event.kind === 'done') {
+            terminal = true;
+            const completed = await this.complete(
+              assistantMessageId,
+              claim.attemptCount,
+              signal,
+            );
+            if (!completed) return;
+            break;
+          }
         }
 
-        // Reasoning is model-internal metadata. It is intentionally ignored;
-        // no database row, stream event, log line, or push payload contains it.
-        if (event.kind === 'reasoning_delta') continue;
-
-        if (event.kind === 'text_delta') {
-          if (!event.event.content) continue;
-          const owned = await this.appendTextDelta(
-            assistantMessageId,
-            event.event.content,
-            claim.attemptCount,
-          );
-          if (!owned) return;
-          continue;
-        }
-
-        if (event.kind === 'error') {
+        // A stream that closes without a done event, or a done event with no
+        // persisted text, is a provider failure and must be refunded.
+        if (!terminal) {
           throw new ConversationGenerationFailure(
-            event.event.message || `core-vedic returned ${event.event.code}`,
+            'core-vedic stream ended without done',
           );
         }
-
-        if (event.kind === 'done') {
-          terminal = true;
-          const completed = await this.complete(
-            assistantMessageId,
-            claim.attemptCount,
+        return;
+      } catch (caught) {
+        signal?.throwIfAborted();
+        let error: unknown = caught;
+        if (
+          !recovered &&
+          context.request.sessionId &&
+          // Only the typed event code or the SDK's specific mapped class; never
+          // a bare numeric NOT_FOUND or message text.
+          ((error instanceof ConversationGenerationFailure &&
+            error.code === ENGINE_SESSION_NOT_FOUND) ||
+            error instanceof JyotishSessionNotFoundError)
+        ) {
+          recovered = true;
+          const outcome = await this.clearStaleEngineSession(
+            claim,
+            context.request.sessionId,
+            signal,
           );
-          if (!completed) return;
-          break;
+          if (outcome === 'lost') return;
+          if (outcome === 'cleared') {
+            try {
+              context = await this.resolveContext(claim);
+              continue;
+            } catch (resolveError) {
+              if (!(resolveError instanceof ConversationGenerationFailure)) {
+                throw resolveError;
+              }
+              error = resolveError;
+            }
+          }
         }
-      }
-
-      // A stream that closes without a done event, or a done event with no
-      // persisted text, is a provider failure and must be refunded.
-      if (!terminal) {
-        throw new ConversationGenerationFailure(
-          'core-vedic stream ended without done',
+        await this.finalizeFailure(
+          assistantMessageId,
+          error,
+          claim.attemptCount,
+          signal,
         );
+        return;
       }
-    } catch (error) {
-      await this.finalizeFailure(assistantMessageId, error, claim.attemptCount);
+    }
+  }
+
+  /** Bound replay/answer writes without delaying a short stream's terminal event. */
+  private async *batchTextDeltas(
+    stream: AsyncIterable<ChatEvent>,
+  ): AsyncGenerator<ChatEvent> {
+    const iterator = stream[Symbol.asyncIterator]();
+    const tick = Symbol('flush');
+    let pending = iterator.next();
+    let content = '';
+    let flushAt = 0;
+    const delta = (text: string): ChatEvent => ({
+      kind: 'text_delta',
+      event: { content: text },
+    });
+    try {
+      for (;;) {
+        if (content && Date.now() >= flushAt) {
+          yield delta(content);
+          content = '';
+          continue;
+        }
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let next: IteratorResult<ChatEvent> | typeof tick;
+        try {
+          next = content
+            ? await Promise.race([
+                pending,
+                new Promise<typeof tick>((resolve) => {
+                  timer = setTimeout(
+                    () => resolve(tick),
+                    Math.max(0, flushAt - Date.now()),
+                  );
+                }),
+              ])
+            : await pending;
+        } catch (error) {
+          // Persist the tail before the outer loop emits a terminal failure.
+          if (content) yield delta(content);
+          throw error;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        if (next === tick) {
+          yield delta(content);
+          content = '';
+          continue;
+        }
+        if (next.done) {
+          if (content) yield delta(content);
+          return;
+        }
+        const event = next.value;
+        if (event.kind === 'reasoning_delta') {
+          pending = iterator.next();
+          continue;
+        }
+        if (event.kind === 'text_delta') {
+          if (!content) flushAt = Date.now() + CONVERSATION_DELTA_FLUSH_MS;
+          content += event.event.content;
+          while (content.length >= CONVERSATION_DELTA_MAX_CHARS) {
+            // Keep a UTF-16 pair together before encrypted UTF-8 persistence.
+            const last = content.charCodeAt(CONVERSATION_DELTA_MAX_CHARS - 1);
+            const end =
+              last >= 0xd800 && last <= 0xdbff
+                ? CONVERSATION_DELTA_MAX_CHARS - 1
+                : CONVERSATION_DELTA_MAX_CHARS;
+            yield delta(content.slice(0, end));
+            content = content.slice(end);
+            flushAt = Date.now() + CONVERSATION_DELTA_FLUSH_MS;
+          }
+        } else {
+          if (content) {
+            yield delta(content);
+            content = '';
+          }
+          yield event;
+        }
+        pending = iterator.next();
+      }
+    } finally {
+      // Also closes the RPC if ownership is lost while consuming a batch.
+      await iterator.return?.();
     }
   }
 
@@ -270,6 +421,7 @@ export class ConversationGenerationService {
 
   private async claim(
     assistantMessageId: string,
+    signal?: AbortSignal,
   ): Promise<GenerationClaim | null> {
     const em = this.contextEm();
     return em.transactional(async (tx) => {
@@ -301,6 +453,7 @@ export class ConversationGenerationService {
       this.appendEventInTransaction(tx, assistant, EVENT_STATUS, {
         status: STATUS_GENERATING,
       });
+      signal?.throwIfAborted();
       await tx.flush();
 
       return {
@@ -342,17 +495,18 @@ export class ConversationGenerationService {
     const birth = isFirstTurn
       ? await em.findOne(BirthData, { ownerUserId: conversation.userId })
       : null;
-    if (isFirstTurn && !birth?.customerId) {
+    if (isFirstTurn && (!birth?.customerId || !birth.chartId)) {
       throw new ConversationGenerationFailure('customer chart missing');
     }
 
-    const localContext = await this.buildConversationContext(
-      em,
-      conversation.id,
-      assistant,
-    );
-    const memory = await this.buildMemoryContext(em, user);
-    const prefix = [memory, localContext].filter(Boolean).join('\n\n');
+    // Core owns prior turns through its session; local history is not replayed.
+    // The quote frames only the question it was sent with, so it goes last.
+    const prefix = [
+      this.buildTransitContext(conversation.transitContext),
+      this.buildQuoteContext(userMessage.quote),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
     const message = prefix
       ? `${prefix}\n\n${userMessage.content ?? ''}`
       : (userMessage.content ?? '');
@@ -364,12 +518,22 @@ export class ConversationGenerationService {
       personaId: (conversation.personaId ??
         'digital-soulmate') as ChatRequest['personaId'],
     };
+    const responseLength =
+      CONVERSATION_RESPONSE_LENGTH[user.preferredInterpretationLength];
+    if (responseLength) request.responseLength = responseLength;
 
     if (isFirstTurn) {
+      const location = resolveCurrentLocation(conversation, birth!);
+      if (!location) {
+        throw new ConversationGenerationFailure(
+          'current and natal coordinates missing or invalid',
+        );
+      }
       request.customerId = birth!.customerId;
+      request.chartId = birth!.chartId;
       request.currentTimezone = user.timezone;
-      request.currentLatitude = conversation.currentLatitude ?? undefined;
-      request.currentLongitude = conversation.currentLongitude ?? undefined;
+      request.currentLatitude = location.currentLatitude;
+      request.currentLongitude = location.currentLongitude;
     } else {
       // The engine session id is server-owned. It is the only session id ever
       // forwarded on a follow-up; the conversation UUID is never sent to core.
@@ -399,76 +563,92 @@ export class ConversationGenerationService {
     return messages[0] ?? null;
   }
 
-  /**
-   * Completed local pairs are safe context. Failed/queued/generating assistant
-   * messages are deliberately excluded so a partial provider answer cannot
-   * become hidden context for a later turn.
-   */
-  private async buildConversationContext(
-    em: EntityManager,
-    conversationId: string,
-    currentAssistant: MessageRecord,
-  ): Promise<string | undefined> {
-    const rows = (await em.find(
-      Message,
-      {
-        conversationId,
-        status: STATUS_COMPLETED,
-        // The current user question is already appended as the final request
-        // message below. Including it here would duplicate the prompt on every
-        // follow-up turn.
-        ordinal: { $lt: Number(currentAssistant.ordinal ?? 0) - 1 },
-      },
-      { limit: 40, orderBy: { ordinal: 'ASC' } },
-    )) as unknown as MessageRecord[];
-    if (rows.length === 0) return undefined;
-    return `Earlier completed conversation turns:\n${rows
-      .map(
-        (row) =>
-          `- ${row.role === ROLE_USER ? 'Q' : 'A'}: ${row.content ?? ''}`,
-      )
-      .join('\n')}`;
+  /** Every turn of a conversation asked from a transit keeps the transit. */
+  private buildTransitContext(
+    transit: ConversationTransit | null | undefined,
+  ): string | undefined {
+    if (!transit) return undefined;
+    const lines = [
+      'This conversation was started from a transit:',
+      `- Title: ${transit.title}`,
+      `- Planet: ${transit.planet}`,
+      `- Occurs at: ${transit.occursAt}`,
+    ];
+    if (transit.entryAt || transit.exitAt) {
+      lines.push(
+        `- Window: ${`${transit.entryAt ?? ''} → ${transit.exitAt ?? ''}`.trim()}`,
+      );
+    }
+    const reading = transit.description?.trim();
+    if (reading) {
+      lines.push(
+        `- Reading: ${this.cutByCodePoint(reading, CONVERSATION_TRANSIT_DESCRIPTION_CONTEXT_MAX)}`,
+      );
+    }
+    const note = transit.astroNote?.trim();
+    if (note) {
+      lines.push(
+        `- Astrological note: ${this.cutByCodePoint(note, CONVERSATION_TRANSIT_ASTRO_NOTE_CONTEXT_MAX)}`,
+      );
+    }
+    return lines.join('\n');
   }
 
-  /** Retains the existing 30-day opted-in journal/life-event memory behavior. */
-  private async buildMemoryContext(
-    em: EntityManager,
-    user: ConversationUserRecord,
-  ): Promise<string | undefined> {
-    if (!user.journalAiOptin) return undefined;
-    const since = new Date(
-      Date.now() - CONVERSATION_MEMORY_WINDOW_DAYS * MS_PER_DAY,
-    );
-    const blocks: string[] = [];
+  /** Cut by code point: a split surrogate pair is invalid UTF-8 on gRPC. */
+  private cutByCodePoint(text: string, max: number): string {
+    const chars = Array.from(text);
+    return chars.length <= max ? text : `${chars.slice(0, max - 1).join('')}…`;
+  }
 
-    const journal = await em.find(
-      JournalEntry,
-      { userId: user.id, entryTimestamp: { $gte: since } },
-      { limit: 10, orderBy: { entryTimestamp: 'DESC' } },
-    );
-    if (journal.length) {
-      blocks.push(
-        'Recent journal reflections:\n' +
-          journal.map((row) => `- ${row.body}`).join('\n'),
-      );
-    }
-
-    const sinceDate = since.toISOString().slice(0, 10);
-    const lifeEvents = await em.find(
-      LifeEvent,
-      { userId: user.id, eventDate: { $gte: sinceDate } },
-      { limit: 10, orderBy: { eventDate: 'DESC' } },
-    );
-    if (lifeEvents.length) {
-      blocks.push(
-        'Significant life events:\n' +
-          lifeEvents.map((row) => `- ${row.description}`).join('\n'),
-      );
-    }
-
-    return blocks.length
-      ? `Context from the last ${CONVERSATION_MEMORY_WINDOW_DAYS} days:\n${blocks.join('\n\n')}`
+  private buildQuoteContext(
+    quote: string | null | undefined,
+  ): string | undefined {
+    return quote
+      ? `The question below is about this passage the user quoted:\n"${quote}"`
       : undefined;
+  }
+
+  /**
+   * Compare-and-clear the stale engine session under the current attempt
+   * fence. Refuses once reply text exists (a replay would duplicate it).
+   */
+  private async clearStaleEngineSession(
+    claim: GenerationClaim,
+    staleSessionId: string,
+    signal?: AbortSignal,
+  ): Promise<'cleared' | 'lost' | 'skipped'> {
+    const em = this.contextEm();
+    return em.transactional(async (tx) => {
+      const assistant = (await tx.findOne(
+        Message,
+        { id: claim.assistantMessageId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      )) as unknown as MessageRecord | null;
+      if (
+        !assistant ||
+        assistant.status !== STATUS_GENERATING ||
+        assistant.attemptCount !== claim.attemptCount
+      ) {
+        return 'lost' as const;
+      }
+      if (assistant.content) return 'skipped' as const;
+      const conversation = (await tx.findOne(Conversation, {
+        id: claim.conversationId,
+      })) as unknown as ConversationRecord | null;
+      if (!conversation) return 'skipped' as const;
+      // Strict compare-and-clear: any other id (newer or already null) is not
+      // the stale one, so a first-turn retry is not guaranteed safe.
+      if (conversation.engineSessionId !== staleSessionId) {
+        return 'lost' as const;
+      }
+      conversation.engineSessionId = null;
+      assistant.leaseUntil = new Date(
+        Date.now() + CONVERSATION_GENERATION_LEASE_MS,
+      );
+      signal?.throwIfAborted();
+      await tx.flush();
+      return 'cleared' as const;
+    });
   }
 
   private async storeEngineSession(
@@ -476,6 +656,7 @@ export class ConversationGenerationService {
     assistantMessageId: string,
     engineSessionId: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     if (!engineSessionId) return true;
     const em = this.contextEm();
@@ -502,6 +683,7 @@ export class ConversationGenerationService {
       assistant.leaseUntil = new Date(
         Date.now() + CONVERSATION_GENERATION_LEASE_MS,
       );
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
@@ -511,6 +693,7 @@ export class ConversationGenerationService {
     assistantMessageId: string,
     content: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     const em = this.contextEm();
     return em.transactional(async (tx) => {
@@ -541,6 +724,7 @@ export class ConversationGenerationService {
         assistantMessageId,
         content,
       });
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
@@ -549,9 +733,11 @@ export class ConversationGenerationService {
   private async complete(
     assistantMessageId: string,
     attemptCount: number,
+    signal?: AbortSignal,
   ): Promise<boolean> {
     const em = this.contextEm();
-    return em.transactional(async (tx) => {
+    let notificationId: string | null = null;
+    const completed = await em.transactional(async (tx) => {
       const assistant = (await tx.findOne(
         Message,
         {
@@ -586,16 +772,53 @@ export class ConversationGenerationService {
       const conversation = (await tx.findOne(Conversation, {
         id: assistant.conversationId,
       })) as unknown as ConversationRecord | null;
-      if (conversation) conversation.lastMessageAt = now;
+      if (conversation) {
+        conversation.lastMessageAt = now;
+        notificationId = await this.notifications.recordIntent(
+          tx,
+          conversation.userId,
+          {
+            dedupKey: `ask-answered:${assistantMessageId}`,
+            dueAt: now,
+            payload: {
+              userId: conversation.userId,
+              type: NotificationType.ASK_ANSWERED,
+              titleKey: 'notifications.ask-answered.title',
+              bodyKey: 'notifications.ask-answered.body',
+              data: {
+                action: {
+                  version: 1,
+                  type: 'letters',
+                  conversationId: conversation.id,
+                },
+              },
+            },
+          },
+        );
+      }
+      signal?.throwIfAborted();
       await tx.flush();
       return true;
     });
+    if (notificationId) {
+      try {
+        await this.notifications.dispatchPending([notificationId]);
+      } catch (error) {
+        // The completed reply and its intent already committed; the sweep retries.
+        this.logger?.warn?.(
+          { err: error, notificationId },
+          'Ask notification dispatch failed',
+        );
+      }
+    }
+    return completed;
   }
 
   private async finalizeFailure(
     assistantMessageId: string,
     reason: unknown,
     expectedAttempt?: number,
+    signal?: AbortSignal,
   ): Promise<void> {
     this.logger?.warn?.(
       `conversation-generate-reply: generation failed for ${assistantMessageId}: ${
@@ -616,7 +839,8 @@ export class ConversationGenerationService {
       if (assistant.status === STATUS_FAILED) return;
       if (
         expectedAttempt !== undefined &&
-        assistant.attemptCount !== expectedAttempt
+        (assistant.attemptCount !== expectedAttempt ||
+          assistant.status !== STATUS_GENERATING)
       ) {
         return;
       }
@@ -655,6 +879,7 @@ export class ConversationGenerationService {
           partial: Boolean(assistant.content),
           refunded: false,
         });
+        signal?.throwIfAborted();
         await tx.flush();
         return;
       }
@@ -665,6 +890,7 @@ export class ConversationGenerationService {
       // wiring provides refundByKey (idempotent across crashes); the fallback
       // keeps this service usable while that API is being rolled out.
       if (userMessage?.quotaState === QUOTA_RESERVED) {
+        signal?.throwIfAborted();
         await this.refundQuota(tx, user, userMessage, assistant.id);
         userMessage.quotaState = QUOTA_REFUNDED;
         refunded = true;
@@ -683,6 +909,7 @@ export class ConversationGenerationService {
         partial: Boolean(assistant.content),
         refunded,
       });
+      signal?.throwIfAborted();
       await tx.flush();
     });
   }
@@ -777,7 +1004,16 @@ export class ConversationGenerationService {
         assistantMessageId: assistant.id,
         sequence,
         kind,
-        payload,
+        content:
+          kind === EVENT_TEXT_DELTA && typeof payload.content === 'string'
+            ? payload.content
+            : undefined,
+        payload:
+          kind === EVENT_TEXT_DELTA
+            ? Object.fromEntries(
+                Object.entries(payload).filter(([key]) => key !== 'content'),
+              )
+            : payload,
       },
       { partial: true },
     );

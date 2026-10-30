@@ -20,6 +20,9 @@ abstract final class ConversationDetailKey {
   static const connectionBanner = ValueKey<String>(
     'conversationDetail.connectionBanner',
   );
+  static const connectionBannerText = ValueKey<String>(
+    'conversationDetail.connectionBannerText',
+  );
 
   /// Older-page progress or retry surface.
   static const olderPageIndicator = ValueKey<String>(
@@ -59,12 +62,48 @@ abstract final class ConversationDetailKey {
       ValueKey<String>('conversationDetail.messageBubble.$messageId');
 
   /// Stable message content identity.
+  /// The card of the Home transit a conversation was asked from, and its
+  /// month, day, headline and one-line reading.
+  static const transitCard = ValueKey<String>('conversationDetail.transitCard');
+  static const transitCardMonth = ValueKey<String>(
+    'conversationDetail.transitCardMonth',
+  );
+  static const transitCardDay = ValueKey<String>(
+    'conversationDetail.transitCardDay',
+  );
+  static const transitCardTitle = ValueKey<String>(
+    'conversationDetail.transitCardTitle',
+  );
+  static const transitCardDescription = ValueKey<String>(
+    'conversationDetail.transitCardDescription',
+  );
+
+  /// The passage a user message quotes, and the control that folds it.
+  static ValueKey<String> messageQuote(String messageId) =>
+      ValueKey<String>('conversationDetail.messageQuote.$messageId');
+  static ValueKey<String> messageQuoteToggle(String messageId) =>
+      ValueKey<String>('conversationDetail.messageQuoteToggle.$messageId');
+
   static ValueKey<String> messageContent(String messageId) =>
       ValueKey<String>('conversationDetail.messageContent.$messageId');
 
   /// Stable message timestamp identity.
   static ValueKey<String> messageTimestamp(String messageId) =>
       ValueKey<String>('conversationDetail.messageTimestamp.$messageId');
+
+  /// Delivery label for an optimistic user message.
+  static ValueKey<String> pendingDeliveryStatus(String clientMessageId) =>
+      ValueKey<String>(
+        'conversationDetail.pendingDeliveryStatus.$clientMessageId',
+      );
+
+  /// Retry action for an optimistic user message that failed to send.
+  static ValueKey<String> pendingRetry(String clientMessageId) =>
+      ValueKey<String>('conversationDetail.pendingRetry.$clientMessageId');
+
+  /// Dark failure surface for an assistant answer with no partial content.
+  static ValueKey<String> assistantFailure(String messageId) =>
+      ValueKey<String>('conversationDetail.assistantFailure.$messageId');
 
   /// Stable retry-action identity for an unanswered user message.
   static ValueKey<String> generationRetry(String userMessageId) =>
@@ -74,18 +113,18 @@ abstract final class ConversationDetailKey {
   static ValueKey<String> incompleteFooter(String messageId) =>
       ValueKey<String>('conversationDetail.incompleteFooter.$messageId');
 
-  /// Dialog shown when location was permanently denied.
-  static const locationSettingsDialog = ValueKey<String>(
-    'conversationDetail.locationSettingsDialog',
+  /// Centered foreground-location authorization gate.
+  static const locationPermissionGate = ValueKey<String>(
+    'conversationDetail.locationPermissionGate',
   );
 
-  /// Action opening the app's system settings page.
-  static const locationSettingsConfirm = ValueKey<String>(
-    'conversationDetail.locationSettingsConfirm',
+  /// Explanation shown while sending is blocked by location permission.
+  static const locationPermissionDescription = ValueKey<String>(
+    'conversationDetail.locationPermissionDescription',
   );
 
-  /// Action closing the dialog without leaving the app.
-  static const locationSettingsDismiss = ValueKey<String>(
-    'conversationDetail.locationSettingsDismiss',
+  /// Action requesting access again or opening app settings.
+  static const locationPermissionAction = ValueKey<String>(
+    'conversationDetail.locationPermissionAction',
   );
 }

@@ -19,7 +19,8 @@ mixin _$ConversationSummaryResponse {
 /// Stable conversation identifier returned under `id`.
  String get id;/// User-visible conversation title returned under `title`.
  String get title;/// Latest message preview returned under `latestMessagePreview`.
- String get latestMessagePreview;/// Latest generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+ String get latestMessagePreview;/// Latest generation lifecycle (`queued`, `generating`, `completed`, or
+/// `failed`); unknown state-machine values fail fast.
  ConversationGenerationStatus get latestGenerationStatus;/// Whether the latest assistant reply is unread under `hasUnreadReply`.
  bool get hasUnreadReply;/// Latest message timestamp in ISO-8601 form under `lastMessageAt`.
  DateTime get lastMessageAt;/// Conversation creation timestamp in ISO-8601 form under `createdAt`.
@@ -237,7 +238,8 @@ class _ConversationSummaryResponse implements ConversationSummaryResponse {
 @override final  String title;
 /// Latest message preview returned under `latestMessagePreview`.
 @override final  String latestMessagePreview;
-/// Latest generation lifecycle (`queued`, `generating`, `completed`, or `failed`).
+/// Latest generation lifecycle (`queued`, `generating`, `completed`, or
+/// `failed`); unknown state-machine values fail fast.
 @override final  ConversationGenerationStatus latestGenerationStatus;
 /// Whether the latest assistant reply is unread under `hasUnreadReply`.
 @override final  bool hasUnreadReply;

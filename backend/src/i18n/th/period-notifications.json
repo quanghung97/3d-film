@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "มหาทศา",
+      "antar": "อันตรทศา",
+      "pratyantar": "ปรัตยันตรทศา"
+    },
+    "western": {
+      "maha": "ช่วงหลัก",
+      "antar": "ช่วงย่อย",
+      "pratyantar": "ช่วงย่อยระดับเล็ก"
+    }
+  },
+  "planets": {
+    "Sun": "อาทิตย์",
+    "Moon": "จันทร์",
+    "Mars": "อังคาร",
+    "Mercury": "พุธ",
+    "Jupiter": "พฤหัสบดี",
+    "Venus": "ศุกร์",
+    "Saturn": "เสาร์",
+    "Rahu": "ราหู",
+    "Ketu": "เกตุ",
+    "NorthNode": "จุดราหู",
+    "SouthNode": "จุดเกตุ"
+  },
+  "within": "ภายใน{tier}ของ{planet}",
+  "question": "{tier}ของ{planet} ({startDate} – {endDate}) {ancestors} จะส่งผลต่อฉันอย่างไร?"
+}

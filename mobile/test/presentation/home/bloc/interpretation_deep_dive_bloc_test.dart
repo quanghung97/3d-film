@@ -1,20 +1,323 @@
 import 'dart:async';
 
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
-import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/interpretation/entities/interpretation.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_time_scope.dart';
+import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
+import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 
 void main() {
   group('InterpretationDeepDiveBloc', () {
+    for (final (field, changedUser) in [
+      ('user', _verifiedUser.copyWith(id: 'another-user')),
+      ('birth date', _verifiedUser.copyWith(birthDate: DateTime(1990))),
+      ('birth city', _verifiedUser.copyWith(birthCity: 'Hanoi')),
+      (
+        'birth timezone',
+        _verifiedUser.copyWith(birthTimezone: 'Asia/Ho_Chi_Minh'),
+      ),
+      ('birth latitude', _verifiedUser.copyWith(birthLatitude: 21.0285)),
+      ('birth longitude', _verifiedUser.copyWith(birthLongitude: 105.8542)),
+      ('birth hour', _verifiedUser.copyWith(birthHour: 10)),
+      ('birth minute', _verifiedUser.copyWith(birthMinute: 31)),
+    ]) {
+      test(
+        'reloads a completed topic when its source $field changes',
+        () async {
+          var generation = 0;
+          final repository = _FakeInterpretationRepository()
+            ..streamFactory = (domain) => Stream.value(
+              InterpretationDoneStreamEvent(
+                sequence: 1,
+                interpretation: _interpretation(
+                  domain,
+                ).copyWith(content: 'Reading ${++generation}'),
+              ),
+            );
+          final bloc = InterpretationDeepDiveBloc(
+            repository,
+            InterpretationDomain.career,
+            const NoopAnalyticsService(),
+          );
+          addTearDown(bloc.close);
+          final settled = _waitForSettledState(bloc);
+          bloc.add(
+            const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+          );
+          await settled;
+          expect(bloc.state.content, 'Reading 1');
+
+          bloc.add(InterpretationDeepDiveEvent.started(user: changedUser));
+          await Future<void>.delayed(Duration.zero);
+          expect(repository.requestedUsers, [_verifiedUser, changedUser]);
+          expect(bloc.state.content, 'Reading 2');
+        },
+      );
+    }
+
+    for (final (preference, updatedUser) in [
+      ('mode', _verifiedUser.copyWith(mode: AstrologyMode.vedic)),
+      ('language', _verifiedUser.copyWith(language: 'vi')),
+      (
+        'voice',
+        _verifiedUser.copyWith(readingVoice: ReadingVoiceEnum.warmFriend),
+      ),
+      ('length', _verifiedUser.copyWith(readingLength: ReadingDepthEnum.deep)),
+      (
+        'original unknown answer',
+        _verifiedUser.copyWith(birthTimeKnowledge: BirthTimeKnowledge.unknown),
+      ),
+    ]) {
+      test('reuses the same birth source after changing $preference', () async {
+        final repository = _FakeInterpretationRepository();
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(bloc.close);
+        final settled = _waitForSettledState(bloc);
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await settled;
+        final reading = bloc.state.interpretation;
+        bloc.add(InterpretationDeepDiveEvent.started(user: updatedUser));
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.requestedUsers, [_verifiedUser]);
+        expect(bloc.state.interpretation, same(reading));
+      });
+    }
+
+    test(
+      'replaces an active source and ignores queued results from its old chart',
+      () async {
+        final streams = <StreamController<InterpretationStreamEvent>>[];
+        final repository = _FakeInterpretationRepository()
+          ..streamFactory = (_) {
+            final controller = StreamController<InterpretationStreamEvent>();
+            streams.add(controller);
+            return controller.stream;
+          };
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(() async {
+          await bloc.close();
+          for (final stream in streams) {
+            await stream.close();
+          }
+        });
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+        streams.first.add(
+          const InterpretationTextDeltaStreamEvent(
+            sequence: 1,
+            content: 'Old chart',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.content, 'Old chart');
+
+        final rectified = _verifiedUser.copyWith(birthHour: 10);
+        bloc.add(InterpretationDeepDiveEvent.started(user: rectified));
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.requestedUsers, [_verifiedUser, rectified]);
+        expect(streams.first.hasListener, isFalse);
+        expect(bloc.state.content, isEmpty);
+        bloc.add(
+          InterpretationDeepDiveEvent.streamEventReceived(
+            requestVersion: 1,
+            event: InterpretationDoneStreamEvent(
+              sequence: 2,
+              interpretation: _interpretation(
+                InterpretationDomain.career,
+              ).copyWith(content: 'Stale chart'),
+            ),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.content, isEmpty);
+        streams.last.add(
+          InterpretationDoneStreamEvent(
+            sequence: 1,
+            interpretation: _interpretation(
+              InterpretationDomain.career,
+            ).copyWith(content: 'Rectified chart'),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.content, 'Rectified chart');
+      },
+    );
+
+    test(
+      'keeps the latest eligible request while an old stream cancels',
+      () async {
+        final cancelled = Completer<void>();
+        final oldStream = StreamController<InterpretationStreamEvent>(
+          onCancel: () => cancelled.future,
+        );
+        final newStream =
+            StreamController<InterpretationStreamEvent>.broadcast();
+        var calls = 0;
+        final repository = _FakeInterpretationRepository()
+          ..streamFactory = (_) =>
+              ++calls == 1 ? oldStream.stream : newStream.stream;
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(() async {
+          if (!cancelled.isCompleted) cancelled.complete();
+          await bloc.close();
+          await oldStream.close();
+          await newStream.close();
+        });
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          InterpretationDeepDiveEvent.started(
+            user: _verifiedUser.copyWith(accessMode: AccessMode.journal),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.requestedUsers, hasLength(2));
+        cancelled.complete();
+        await Future<void>.delayed(Duration.zero);
+        newStream.add(
+          const InterpretationTextDeltaStreamEvent(
+            sequence: 1,
+            content: 'Latest eligible chart',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.content, 'Latest eligible chart');
+        expect(newStream.hasListener, isTrue);
+      },
+    );
+
+    for (final domain in InterpretationDomain.values) {
+      test(
+        'blocks unknown-time $domain start, retry and refresh without repository calls',
+        () async {
+          final repository = _FakeInterpretationRepository();
+          final bloc = InterpretationDeepDiveBloc(
+            repository,
+            domain,
+            const NoopAnalyticsService(),
+          );
+          addTearDown(bloc.close);
+          for (final user in [
+            _verifiedUser.copyWith(
+              accessMode: AccessMode.journal,
+              birthHour: null,
+              birthMinute: null,
+            ),
+            _verifiedUser.copyWith(birthHour: null),
+            _verifiedUser.copyWith(birthMinute: null),
+          ]) {
+            bloc.add(InterpretationDeepDiveEvent.started(user: user));
+            bloc.add(
+              InterpretationDeepDiveEvent.started(user: user, isRetry: true),
+            );
+            bloc.add(InterpretationDeepDiveEvent.refreshed(user: user));
+            await Future<void>.delayed(Duration.zero);
+          }
+          expect(repository.requestedUsers, isEmpty);
+          expect(bloc.state.content, isEmpty);
+          expect(bloc.state.isBusy, isFalse);
+        },
+      );
+    }
+
+    test(
+      'cancels an active reading and clears partial text when birth-time access is removed',
+      () async {
+        final controller = StreamController<InterpretationStreamEvent>();
+        final repository = _FakeInterpretationRepository()
+          ..streamController = controller;
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(() async {
+          await bloc.close();
+          await controller.close();
+        });
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+        controller.add(
+          const InterpretationTextDeltaStreamEvent(
+            sequence: 1,
+            content: 'partial',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.content, 'partial');
+        bloc.add(
+          InterpretationDeepDiveEvent.started(
+            user: _verifiedUser.copyWith(accessMode: AccessMode.journal),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.requestedUsers, hasLength(1));
+        expect(controller.hasListener, isFalse);
+        expect(bloc.state.content, isEmpty);
+        expect(bloc.state.isBusy, isFalse);
+      },
+    );
+
+    test(
+      'permits rectified time even when the onboarding answer is still unknown',
+      () async {
+        final repository = _FakeInterpretationRepository();
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
+        addTearDown(bloc.close);
+        final settled = _waitForSettledState(bloc);
+        bloc.add(
+          InterpretationDeepDiveEvent.started(
+            user: _verifiedUser.copyWith(
+              birthTimeKnowledge: BirthTimeKnowledge.unknown,
+            ),
+          ),
+        );
+        await settled;
+        expect(repository.requestedUsers, hasLength(1));
+        expect(bloc.state.content, 'Career reading');
+      },
+    );
+
     test(
       'background failure stays local and refresh cancels only its own stream',
       () async {
@@ -25,62 +328,66 @@ void main() {
             streams.add(controller);
             return controller.stream;
           };
-        final bloc = InterpretationDeepDiveBloc(repository);
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+          const NoopAnalyticsService(),
+        );
+        final healthBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.health,
+          const NoopAnalyticsService(),
+        );
         addTearDown(() async {
-          await bloc.close();
+          await summaryBloc.close();
+          await healthBloc.close();
           for (final controller in streams) {
             await controller.close();
           }
         });
-        Future<void> dispatch(InterpretationDeepDiveEvent event) async {
+        Future<void> dispatch(
+          InterpretationDeepDiveBloc bloc,
+          InterpretationDeepDiveEvent event,
+        ) async {
           bloc.add(event);
           await Future<void>.delayed(Duration.zero);
         }
 
-        final user = UserEntity.empty();
+        const user = _verifiedUser;
         await dispatch(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          const InterpretationDeepDiveEvent.started(user: user),
         );
         await dispatch(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.health,
-            user: user,
-          ),
+          healthBloc,
+          const InterpretationDeepDiveEvent.started(user: user),
         );
         streams[0].addError(const InterpretationStreamException('transport'));
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.health);
-        expect(bloc.state.isBusy, isTrue);
+        expect(summaryBloc.state.status, AppBlocStatus.failure);
+        expect(healthBloc.state.isBusy, isTrue);
         expect(streams[1].hasListener, isTrue);
         await dispatch(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          const InterpretationDeepDiveEvent.started(user: user, isRetry: true),
         );
-        expect(bloc.state.status, AppBlocStatus.loading);
+        expect(summaryBloc.state.status, AppBlocStatus.loading);
         expect(streams, hasLength(3));
         await dispatch(
-          InterpretationDeepDiveEvent.refreshed(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          const InterpretationDeepDiveEvent.refreshed(user: user),
         );
         expect(streams, hasLength(4));
         await dispatch(
-          InterpretationDeepDiveEvent.refreshed(
-            domain: InterpretationDomain.summary,
-            user: user,
-          ),
+          summaryBloc,
+          const InterpretationDeepDiveEvent.refreshed(user: user),
         );
         expect(streams[2].hasListener, isFalse);
         expect(streams[1].hasListener, isTrue);
         expect(streams[3].hasListener, isFalse);
         expect(streams[4].hasListener, isTrue);
-        await bloc.close();
+        await summaryBloc.close();
+        await healthBloc.close();
         expect(streams.every((controller) => !controller.hasListener), isTrue);
       },
     );
@@ -101,24 +408,31 @@ void main() {
                     StreamController<InterpretationStreamEvent>())
                 .stream;
           };
-        final bloc = InterpretationDeepDiveBloc(repository);
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+          const NoopAnalyticsService(),
+        );
+        final careerBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
         addTearDown(() async {
-          await bloc.close();
+          await summaryBloc.close();
+          await careerBloc.close();
           for (final controller in controllers.values) {
             await controller.close();
           }
         });
-        Future<void> select(InterpretationDomain domain) async {
+        Future<void> load(InterpretationDeepDiveBloc bloc) async {
           bloc.add(
-            InterpretationDeepDiveEvent.domainChanged(
-              domain: domain,
-              user: UserEntity.empty(),
-            ),
+            const InterpretationDeepDiveEvent.started(user: _verifiedUser),
           );
           await Future<void>.delayed(Duration.zero);
         }
 
-        await select(InterpretationDomain.summary);
+        await load(summaryBloc);
         controllers[InterpretationDomain.summary]!.add(
           const InterpretationTextDeltaStreamEvent(
             sequence: 1,
@@ -126,7 +440,7 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        await select(InterpretationDomain.career);
+        await load(careerBloc);
         expect(controllers[InterpretationDomain.summary]!.hasListener, isTrue);
         controllers[InterpretationDomain.summary]!.add(
           const InterpretationTextDeltaStreamEvent(
@@ -135,12 +449,9 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        expect(bloc.state.currentContent, isEmpty);
-        await select(InterpretationDomain.summary);
-        expect(bloc.state.currentContent, 'Partial reading');
-        expect(bloc.state.isBusy, isTrue);
-        await select(InterpretationDomain.career);
+        expect(careerBloc.state.streamingContent, isEmpty);
+        expect(summaryBloc.state.streamingContent, 'Partial reading');
+        expect(summaryBloc.state.isBusy, isTrue);
         controllers[InterpretationDomain.summary]!.add(
           InterpretationDoneStreamEvent(
             sequence: 3,
@@ -148,12 +459,10 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        expect(bloc.state.isBusy, isTrue);
+        expect(careerBloc.state.isBusy, isTrue);
         expect(controllers[InterpretationDomain.career]!.hasListener, isTrue);
-        await select(InterpretationDomain.summary);
-        expect(bloc.state.currentContent, 'Summary reading');
-        expect(bloc.state.status, AppBlocStatus.success);
+        expect(summaryBloc.state.content, 'Summary reading');
+        expect(summaryBloc.state.status, AppBlocStatus.success);
         expect(calls, [
           InterpretationDomain.summary,
           InterpretationDomain.career,
@@ -173,43 +482,53 @@ void main() {
           ..streamFactory = (domain) => domain == InterpretationDomain.summary
               ? first.stream
               : latest.stream;
-        final bloc = InterpretationDeepDiveBloc(repository);
-        bloc.add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.summary,
-            user: UserEntity.empty(),
-          ),
+        final summaryBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.summary,
+          const NoopAnalyticsService(),
+        );
+        final healthBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.health,
+          const NoopAnalyticsService(),
+        );
+        final careerBloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+        );
+        summaryBloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
         );
         await Future<void>.delayed(Duration.zero);
-        bloc.add(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.health,
-            user: UserEntity.empty(),
-          ),
+        healthBloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
         );
         await Future<void>.delayed(Duration.zero);
-        bloc.add(
-          InterpretationDeepDiveEvent.domainChanged(
-            domain: InterpretationDomain.career,
-            user: UserEntity.empty(),
-          ),
+        careerBloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
         );
         await Future<void>.delayed(Duration.zero);
         cancelGate.complete();
         await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.domain, InterpretationDomain.career);
-        await bloc.close();
+        expect(careerBloc.state.isBusy, isTrue);
+        await summaryBloc.close();
+        await healthBloc.close();
+        await careerBloc.close();
         await first.close();
         await latest.close();
       },
     );
     test('loads a selected domain and exposes the generated content', () async {
-      final bloc = InterpretationDeepDiveBloc(_FakeInterpretationRepository());
+      final bloc = InterpretationDeepDiveBloc(
+        _FakeInterpretationRepository(),
+        InterpretationDomain.career,
+        const NoopAnalyticsService(),
+      );
 
       final settled = _waitForSettledState(bloc);
       bloc.add(
         const InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.career,
           user: UserEntity(
             readingVoice: ReadingVoiceEnum.beginnerFriendly,
             readingLength: ReadingDepthEnum.brief,
@@ -217,13 +536,16 @@ void main() {
             isNewUser: false,
             hasCompletedOnboarding: true,
             language: '',
+            accessMode: AccessMode.lifeMap,
+            birthHour: 9,
+            birthMinute: 30,
           ),
         ),
       );
       await settled;
 
       expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.domain, InterpretationDomain.career);
+      expect(bloc.state.interpretation?.domain, InterpretationDomain.career);
       await bloc.close();
     });
 
@@ -233,14 +555,13 @@ void main() {
         final bloc = InterpretationDeepDiveBloc(
           _FakeInterpretationRepository()
             ..failure = ApiException.customError(errorMessage: 'boom'),
+          InterpretationDomain.health,
+          const NoopAnalyticsService(),
         );
 
         final settled = _waitForSettledState(bloc);
         bloc.add(
-          InterpretationDeepDiveEvent.started(
-            domain: InterpretationDomain.health,
-            user: UserEntity.empty(),
-          ),
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
         );
         await settled;
 
@@ -249,50 +570,85 @@ void main() {
       },
     );
 
-    test('ignores an older response after the user switches domains', () async {
-      final firstGate = Completer<void>();
+    test('does not log a cancelled interpretation stream', () async {
+      appTalker.cleanHistory();
+      final stream = StreamController<InterpretationStreamEvent>();
       final repository = _FakeInterpretationRepository()
-        ..pendingByDomain[InterpretationDomain.health] = firstGate.future;
-      final bloc = InterpretationDeepDiveBloc(repository);
+        ..streamController = stream;
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.health,
+        const NoopAnalyticsService(),
+      );
 
-      bloc.add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.health,
-          user: UserEntity.empty(),
-        ),
-      );
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await Future<void>.delayed(Duration.zero);
-      bloc.add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.career,
-          user: UserEntity.empty(),
-        ),
-      );
+
+      stream.addError(const AppFailure(AppFailureReason.cancelled));
       await _waitForSettledState(bloc);
 
-      firstGate.complete();
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(appTalker.history, isEmpty);
+      await bloc.close();
+      await stream.close();
+    });
+
+    test('ignores an older response after a retry starts', () async {
+      final streams = <StreamController<InterpretationStreamEvent>>[];
+      final repository = _FakeInterpretationRepository()
+        ..streamFactory = (_) {
+          final controller = StreamController<InterpretationStreamEvent>();
+          streams.add(controller);
+          return controller.stream;
+        };
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.health,
+        const NoopAnalyticsService(),
+      );
+      addTearDown(() async {
+        await bloc.close();
+        for (final stream in streams) {
+          await stream.close();
+        }
+      });
+
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        const InterpretationDeepDiveEvent.started(
+          user: _verifiedUser,
+          isRetry: true,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      streams.first.add(
+        InterpretationDoneStreamEvent(
+          sequence: 1,
+          interpretation: _interpretation(InterpretationDomain.career),
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.domain, InterpretationDomain.career);
-      await bloc.close();
+      expect(bloc.state.isBusy, isTrue);
+      expect(bloc.state.interpretation, isNull);
     });
 
     test('renders text deltas before the stream completes', () async {
       final streamController = StreamController<InterpretationStreamEvent>();
       final repository = _FakeInterpretationRepository()
         ..streamController = streamController;
-      final bloc = InterpretationDeepDiveBloc(repository);
+      final bloc = InterpretationDeepDiveBloc(
+        repository,
+        InterpretationDomain.summary,
+        const NoopAnalyticsService(),
+      );
       addTearDown(() async {
         await streamController.close();
         await bloc.close();
       });
 
-      bloc.add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.summary,
-          user: UserEntity.empty(),
-        ),
-      );
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await Future<void>.delayed(Duration.zero);
       expect(bloc.state.isBusy, isTrue);
 
@@ -303,7 +659,7 @@ void main() {
         ),
       );
       await bloc.stream.firstWhere(
-        (state) => state.currentContent == 'First chunk',
+        (state) => state.streamingContent == 'First chunk',
       );
       expect(bloc.state.status, AppBlocStatus.loading);
 
@@ -316,7 +672,7 @@ void main() {
       await _waitForSettledState(bloc);
 
       expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.currentContent, 'Summary reading');
+      expect(bloc.state.content, 'Summary reading');
     });
   });
 }
@@ -327,6 +683,7 @@ Future<InterpretationDeepDiveState> _waitForSettledState(
 
 final class _FakeInterpretationRepository implements IInterpretationRepository {
   ApiException? failure;
+  final requestedUsers = <UserEntity>[];
   final pendingByDomain = <InterpretationDomain, Future<void>>{};
   StreamController<InterpretationStreamEvent>? streamController;
   Stream<InterpretationStreamEvent> Function(InterpretationDomain)?
@@ -349,6 +706,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) {
+    requestedUsers.add(user);
     if (streamFactory != null) return streamFactory!(domain);
     final failure = this.failure;
     if (failure != null) {
@@ -378,4 +736,14 @@ Interpretation _interpretation(InterpretationDomain domain) => Interpretation(
     _ => 'Health reading',
   },
   generatedAt: DateTime(2026, 9, 22, 8),
+);
+
+const _verifiedUser = UserEntity(
+  id: 'verified-user',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  accessMode: AccessMode.lifeMap,
+  birthHour: 9,
+  birthMinute: 30,
 );

@@ -2,33 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
 
 class SettingReadingDepthScreen extends StatelessWidget {
-  const SettingReadingDepthScreen({super.key});
+  const SettingReadingDepthScreen({required this.createPreferences, super.key});
+
+  /// Builds the bloc this route owns, supplied by the route composition
+  /// boundary in `app_router.dart`.
+  final InterpretationPreferencesBloc Function() createPreferences;
 
   @override
   Widget build(BuildContext context) {
     final user = context.read<AuthBloc>().state.user!;
 
     return BlocProvider(
-      create: (_) => sl<InterpretationPreferencesBloc>()
+      create: (_) => createPreferences()
         ..add(
           InterpretationPreferencesInitial(readingDepth: user.readingLength),
         ),
@@ -74,11 +76,14 @@ class _SettingReadingDepthView extends StatelessWidget {
       AppLoading.show();
     } else {
       AppLoading.dismiss(context);
+      final l10n = AppLocalizations.of(context)!;
       if (state.status.isFailure) {
-        AppToast.show(message: state.error.displayErrorWithNull);
+        AppToast.show(message: state.error.displayMessageOrGeneric(l10n));
       } else if (state.status.isSuccess) {
         if (state.user case final updatedUser?) {
-          context.read<AuthBloc>().add(AuthEvent.userUpdated(user: updatedUser));
+          context.read<AuthBloc>().add(
+            AuthEvent.userUpdated(user: updatedUser),
+          );
         }
         AppToast.show(message: l10n.updateSuccess);
       }

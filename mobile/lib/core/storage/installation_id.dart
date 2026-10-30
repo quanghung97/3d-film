@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 /// Stable, app-installation-scoped identifier; independent of the auth session.
 @LazySingleton()

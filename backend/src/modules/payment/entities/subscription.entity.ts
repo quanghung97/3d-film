@@ -94,8 +94,8 @@ export const subscriptionSchema = new EntitySchema<Subscription, BaseEntity>({
           "current_product_id" is not null
           and "billing_period" is not null
           and (
-            ("current_product_id" = 'com.geniport.lifelight.monthly' and "billing_period" = 'monthly')
-            or ("current_product_id" = 'com.geniport.lifelight.annual' and "billing_period" = 'yearly')
+            ("current_product_id" = 'com.geniport.astara.monthly' and "billing_period" = 'monthly')
+            or ("current_product_id" = 'com.geniport.astara.annual' and "billing_period" = 'yearly')
           )
         )
       `,
@@ -109,8 +109,8 @@ export const subscriptionSchema = new EntitySchema<Subscription, BaseEntity>({
           "pending_product_id" is not null
           and "pending_effective_at" is not null
           and (
-            "pending_product_id" = 'com.geniport.lifelight.monthly'
-            or "pending_product_id" = 'com.geniport.lifelight.annual'
+            "pending_product_id" = 'com.geniport.astara.monthly'
+            or "pending_product_id" = 'com.geniport.astara.annual'
           )
         )
       `,

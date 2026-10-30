@@ -8,18 +8,31 @@ import {
 import { StorePaymentProvider } from '../enums';
 
 export class PaymentEntitlementDto {
-  @ApiProperty({ enum: ['free', 'pro'] })
+  @ApiProperty({
+    enum: ['free', 'pro'],
+    description:
+      'Authorization-bearing tier. Mobile fails closed to free for an additive unknown value and never grants Pro.',
+  })
   plan!: 'free' | 'pro';
 }
 
 export class PaymentSubscriptionSnapshotDto {
-  @ApiProperty({ enum: StorePaymentProvider })
+  @ApiProperty({
+    enum: StorePaymentProvider,
+    description: 'Closed Store source; clients reject unknown values.',
+  })
   provider!: StorePaymentProvider;
 
-  @ApiProperty({ enum: STORE_PRODUCT_IDS })
+  @ApiProperty({
+    enum: STORE_PRODUCT_IDS,
+    description: 'Closed paid product id; clients reject unknown values.',
+  })
   currentProductId!: StoreProductId;
 
-  @ApiProperty({ enum: ['monthly', 'yearly'] })
+  @ApiProperty({
+    enum: ['monthly', 'yearly'],
+    description: 'Closed billing period; clients reject unknown values.',
+  })
   billingPeriod!: StoreBillingPeriod;
 
   @ApiProperty({
@@ -31,6 +44,8 @@ export class PaymentSubscriptionSnapshotDto {
       'revoked',
       'superseded',
     ],
+    description:
+      'Persisted subscription lifecycle; clients reject unknown values.',
   })
   status!: string;
 

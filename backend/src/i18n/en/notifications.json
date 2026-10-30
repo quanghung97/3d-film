@@ -1,38 +1,50 @@
 {
-  "inspirational": {
-    "title": "Daily Inspiration",
-    "body": "Take a moment to reflect today."
-  },
-  "practice_reminder": {
-    "title": "Practice Reminder",
-    "body": "Time for your daily practice."
-  },
   "ask-answered": {
-    "title": "Your Ask Answer",
-    "body": "Your advisor has answered your question."
+    "title": "A note from The Priest",
+    "body": "Your answer is ready in Ask History. Tap to see your conversations."
   },
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",
-    "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
+    "body": "We couldn’t generate an answer for \"{{preview}}\" this time. We’ve reversed the one-question deduction for this attempt."
   },
   "synastry-answered": {
-    "title": "Your Synastry Reading",
-    "body": "Your compatibility reading is ready. Open your letter to see it."
+    "title": "Your Synastry letter is ready",
+    "body": "A new compatibility letter is waiting in Synastry."
   },
   "synastry-failed": {
     "title": "Your Synastry Reading Couldn't Be Generated",
-    "body": "We couldn't generate your compatibility reading this time. Your synastry turn has been returned to your pool."
+    "body": "We couldn't generate your compatibility reading this time. Your synastry turn has been returned to your pool.",
+    "body-no-refund": "We couldn't generate your compatibility reading this time."
   },
   "aha-moment-ready": {
     "title": "Your First Insight Is Ready",
     "body": "A reading written just for you is waiting. Open it now."
   },
   "pro-upsell": {
-    "title": "Unlock the Full Reading",
-    "body": "Go deeper into your chart with Pro. See what's included."
+    "title": "Discover more with Astara Pro",
+    "body": "Explore your full reading with Pro. Tap to see what is included."
   },
   "career-update": {
     "title": "Your Career & Finance Outlook",
     "body": "There's a new movement worth reading in your career and finance chart."
+  },
+  "vedic-tip": {
+    "title": "🔭 Did you know?",
+    "body": "{tip}"
+  },
+  "dasha-upcoming": {
+    "title": "A new {tier} is approaching",
+    "body": "Your {planet} period begins in 3 days. Tap to explore this new chapter."
+  },
+  "upcoming-event": {
+    "title": "{eventTitle} is coming tomorrow",
+    "body": "Explore what this transit may mean for you. Tap to read more."
+  },
+  "daily-calendar": {
+    "body": "Your calendar has a few suggestions to help you plan your day at your own pace.",
+    "title": "A little guidance for today",
+    "body-both": "Today is favorable at {supportiveWindows}; use caution at {cautionWindows}. Open your calendar for details.",
+    "body-supportive": "Today is favorable at {supportiveWindows}. Open your calendar for details.",
+    "body-caution": "Use caution at {cautionWindows} today. Open your calendar for details."
   }
 }

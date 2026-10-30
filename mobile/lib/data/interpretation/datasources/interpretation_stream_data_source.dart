@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
-import 'package:lifelight/data/interpretation/models/responses/interpretation_response.dart';
-import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
+import 'package:astara/data/interpretation/models/responses/interpretation_response.dart';
+import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
 
 /// Typed parser and Dio source for one Life Map interpretation SSE stream.
 ///

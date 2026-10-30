@@ -195,7 +195,11 @@ describe('SessionService', () => {
 
     it('uses the same per-user lock as login replacement', async () => {
       const service = await buildService();
-      await service.replaceForLogin('user-1', 'login', new Date(Date.now() + 60_000));
+      await service.replaceForLogin(
+        'user-1',
+        'login',
+        new Date(Date.now() + 60_000),
+      );
       const loginKeys = em.getConnection().execute.mock.calls[0][1];
       em.getConnection().execute.mockClear();
 

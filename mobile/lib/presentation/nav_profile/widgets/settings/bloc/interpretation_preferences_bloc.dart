@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
 
 part 'interpretation_preferences_bloc.freezed.dart';
 part 'interpretation_preferences_event.dart';
@@ -15,7 +20,7 @@ part 'interpretation_preferences_state.dart';
 class InterpretationPreferencesBloc
     extends
         Bloc<InterpretationPreferencesEvent, InterpretationPreferencesState> {
-  InterpretationPreferencesBloc(this._repository)
+  InterpretationPreferencesBloc(this._repository, this._analytics)
     : super(const InterpretationPreferencesState()) {
     on<InterpretationPreferencesInitial>(_onInitial);
     on<InterpretationPreferencesReadingVoiceChanged>(_onReadingVoiceChanged);
@@ -26,9 +31,25 @@ class InterpretationPreferencesBloc
     on<InterpretationPreferencesReadingDepthSubmitted>(
       _onReadingDepthSubmitted,
     );
+    on<InterpretationPreferencesAstrologyModeChanged>(_onAstrologyModeChanged);
+    on<InterpretationPreferencesAstrologyModeSubmitted>(
+      _onAstrologyModeSubmitted,
+    );
   }
 
   final IInterpretationPreferencesRepository _repository;
+  final IAnalyticsService _analytics;
+  late final EventTrackingManager _eventTracking = EventTrackingManager(
+    _analytics,
+  );
+
+  /// The value in effect before the change now being saved.
+  ///
+  /// Held here because the optimistic emit overwrites `state` before the
+  /// submit handler runs, and Sheet 1 #38/#39 report `from_*` as well as
+  /// `to_*` — a change from an unknown origin is not the reported shape.
+  ReadingVoiceEnum? _previousReadingVoice;
+  ReadingDepthEnum? _previousReadingDepth;
 
   Future<void> _onReadingVoiceChanged(
     InterpretationPreferencesReadingVoiceChanged event,
@@ -38,6 +59,7 @@ class InterpretationPreferencesBloc
       return;
     }
 
+    _previousReadingVoice = state.readingVoice;
     emit(state.copyWith(readingVoice: event.value));
 
     add(const InterpretationPreferencesReadingVoiceSubmitted());
@@ -51,6 +73,7 @@ class InterpretationPreferencesBloc
       return;
     }
 
+    _previousReadingDepth = state.readingDepth;
     emit(state.copyWith(readingDepth: event.value));
 
     add(const InterpretationPreferencesReadingDepthSubmitted());
@@ -65,8 +88,10 @@ class InterpretationPreferencesBloc
     try {
       final result = await _repository.updateReadingVoice(state.readingVoice);
 
+      _reportStyleChange(state.readingVoice);
+
       emit(state.copyWith(status: AppBlocStatus.success, user: result));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }
@@ -80,8 +105,10 @@ class InterpretationPreferencesBloc
     try {
       final result = await _repository.updateReadingDepth(state.readingDepth);
 
+      _reportLengthChange(state.readingDepth);
+
       emit(state.copyWith(status: AppBlocStatus.success, user: result));
-    } on ApiException catch (error) {
+    } on AppFailure catch (error) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: error));
     }
   }
@@ -94,7 +121,57 @@ class InterpretationPreferencesBloc
       state.copyWith(
         readingVoice: event.readingVoice ?? state.readingVoice,
         readingDepth: event.readingDepth ?? state.readingDepth,
+        astrologyMode: event.astrologyMode ?? state.astrologyMode,
       ),
     );
+  }
+
+  void _onAstrologyModeChanged(
+    InterpretationPreferencesAstrologyModeChanged event,
+    Emitter<InterpretationPreferencesState> emit,
+  ) {
+    if (event.mode == state.astrologyMode) {
+      return;
+    }
+
+    emit(state.copyWith(astrologyMode: event.mode));
+
+    add(const InterpretationPreferencesEvent.onAstrologyModeSubmitted());
+  }
+
+  Future<void> _onAstrologyModeSubmitted(
+    InterpretationPreferencesAstrologyModeSubmitted event,
+    Emitter<InterpretationPreferencesState> emit,
+  ) async {
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+
+    try {
+      final result = await _repository.updateAstrologyMode(state.astrologyMode);
+
+      emit(state.copyWith(status: AppBlocStatus.success, user: result));
+    } on AppFailure catch (error) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+    }
+  }
+
+  /// Sheet 1 #38 `interpretation_style_change` plus Sheet 3's
+  /// `interpretation_style`, reported only once the backend has accepted the
+  /// change — the optimistic emit is not a saved preference.
+  void _reportStyleChange(ReadingVoiceEnum voice) {
+    final previous = _previousReadingVoice;
+    _previousReadingVoice = null;
+    if (previous != null) {
+      unawaited(_eventTracking.reportStyleChanged(previous, voice));
+    }
+  }
+
+  /// Sheet 1 #39 `interpretation_length_change` plus Sheet 3's
+  /// `interpretation_length`.
+  void _reportLengthChange(ReadingDepthEnum depth) {
+    final previous = _previousReadingDepth;
+    _previousReadingDepth = null;
+    if (previous != null) {
+      unawaited(_eventTracking.reportLengthChanged(previous, depth));
+    }
   }
 }

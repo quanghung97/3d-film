@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 
 void main() {
   test('the form no longer asks for a goal and defaults it to love', () async {
@@ -86,37 +86,37 @@ void main() {
       AstrologyMode.vedic,
     );
     expect(input.gender, SynastryProfileGender.female);
-    expect(input.sexualOrientation, isNull);
     expect(state.window, SynastryWindowPreset.sevenYears);
   });
 
-  test('clears orientation when gender is no longer other', () async {
-    final bloc = CreateSynastryProfileBloc();
-    addTearDown(bloc.close);
-
-    bloc
-      ..add(
-        const CreateSynastryProfileEvent.orientationChanged(
-          SynastryProfileOrientation.bisexual,
-        ),
-      )
-      ..add(
+  test(
+    'other gender saves with complete birth data and no additional choice',
+    () async {
+      final bloc = CreateSynastryProfileBloc();
+      addTearDown(bloc.close);
+      bloc
+        ..add(const CreateSynastryProfileEvent.nameChanged('Anjali'))
+        ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+        ..add(
+          const CreateSynastryProfileEvent.birthTimeChanged(
+            TimeOfDay(hour: 7, minute: 30),
+          ),
+        )
+        ..add(const CreateSynastryProfileEvent.placeSelected(_place));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.canSave, isFalse);
+      expect(bloc.state.toInput(), isNull);
+      bloc.add(
         const CreateSynastryProfileEvent.genderChanged(
           SynastryProfileGender.other,
         ),
-      )
-      ..add(
-        const CreateSynastryProfileEvent.genderChanged(
-          SynastryProfileGender.male,
-        ),
       );
-
-    final state = await bloc.stream.firstWhere(
-      (state) => state.gender == SynastryProfileGender.male,
-    );
-
-    expect(state.orientation, isNull);
-  });
+      final state = await bloc.stream.firstWhere((state) => state.canSave);
+      expect(state.toInput()?.gender, SynastryProfileGender.other);
+      expect(state.copyWith(name: ' ').canSave, isFalse);
+      expect(state.copyWith(gender: null).canSave, isFalse);
+    },
+  );
 }
 
 const _place = BirthPlaceEntity(

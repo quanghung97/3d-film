@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "महादशा",
+      "antar": "अंतर्दशा",
+      "pratyantar": "प्रत्यंतर्दशा"
+    },
+    "western": {
+      "maha": "अवधि",
+      "antar": "उप-अवधि",
+      "pratyantar": "लघु अवधि"
+    }
+  },
+  "planets": {
+    "Sun": "सूर्य",
+    "Moon": "चंद्रमा",
+    "Mars": "मंगल",
+    "Mercury": "बुध",
+    "Jupiter": "बृहस्पति",
+    "Venus": "शुक्र",
+    "Saturn": "शनि",
+    "Rahu": "राहु",
+    "Ketu": "केतु",
+    "NorthNode": "उत्तर चंद्र नोड",
+    "SouthNode": "दक्षिण चंद्र नोड"
+  },
+  "within": "{planet} की {tier} के भीतर",
+  "question": "{ancestors} {planet} की {tier} ({startDate} – {endDate}) मुझे कैसे प्रभावित करेगी?"
+}

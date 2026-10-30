@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
 
 /// Adds the current app language to every request sent through the main Dio.
 class AcceptLanguageInterceptor extends Interceptor {

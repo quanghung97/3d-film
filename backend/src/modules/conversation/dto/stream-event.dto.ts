@@ -19,7 +19,7 @@ export class StreamEventDto {
     dto.sequence = event.sequence;
     dto.kind = event.kind;
     dto.assistantMessageId = event.assistantMessageId;
-    if (typeof payload.content === 'string') dto.content = payload.content;
+    if (typeof event.content === 'string') dto.content = event.content;
     if (typeof payload.status === 'string') {
       dto.status = payload.status as MessageStatus;
     }

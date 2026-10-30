@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
 
 part 'synastry_profile_response.freezed.dart';
 part 'synastry_profile_response.g.dart';
@@ -32,21 +32,19 @@ abstract class SynastryProfileResponse with _$SynastryProfileResponse {
     /// Longitude of the birth city, decimal degrees.
     required double longitude,
 
-    /// Gender accepted by the partner calculation engine.
+    /// Gender accepted by the partner engine; unknown values fail fast.
     required SynastryProfileGender gender,
 
-    /// Lock status after Pro loss, or active/draft otherwise.
+    /// Lock status after Pro loss, or active/draft otherwise; unknown status
+    /// values fail closed.
     required SynastryProfileStatus status,
 
     /// Backend creation timestamp in ISO-8601.
     required DateTime createdAt,
 
-    /// Orientation, if supplied for gender `other`.
-    SynastryProfileOrientation? sexualOrientation,
-
     /// Engine system the partner was created under. Absent on a response
     /// from a backend that predates this field; the server itself treats
-    /// that omission as `western`.
+    /// that omission as `western`. Unknown non-null values fail fast.
     AstrologyMode? astrologyMode,
   }) = _SynastryProfileResponse;
 
@@ -65,7 +63,6 @@ extension SynastryProfileResponseMapping on SynastryProfileResponse {
     latitude: latitude,
     longitude: longitude,
     gender: gender,
-    sexualOrientation: sexualOrientation,
     status: status,
     createdAt: createdAt,
     // The server itself defaults an omitted mode to western; resolve that

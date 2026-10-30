@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { ConfigService } from '@nestjs/config';
-import { parseLaneConfigs } from '@/common/sqs/sqs.module';
+import { parseLaneConfigs, resolveAwsRegion } from '@/common/sqs/sqs.module';
 import { SQS_LANE_CONFIGS } from '@/common/sqs/constants';
 
 // Minimal fake ConfigService: returns the value for a key, else undefined.
@@ -47,6 +47,21 @@ describe('parseLaneConfigs', () => {
         }),
       ),
     ).toThrow(/NORMAL/i);
+  });
+});
+
+describe('SQS region', () => {
+  it('rejects missing and blank AWS_REGION before creating the SQS client', () => {
+    expect(() => resolveAwsRegion(fakeConfig({}))).toThrow(/AWS_REGION/);
+    expect(() => resolveAwsRegion(fakeConfig({ AWS_REGION: '  ' }))).toThrow(
+      /AWS_REGION/,
+    );
+  });
+
+  it('uses a configured AWS_REGION', () => {
+    expect(resolveAwsRegion(fakeConfig({ AWS_REGION: 'ap-southeast-1' }))).toBe(
+      'ap-southeast-1',
+    );
   });
 });
 

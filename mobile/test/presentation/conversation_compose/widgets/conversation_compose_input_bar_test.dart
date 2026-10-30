@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 
 void main() {
   testWidgets('keeps send disabled while the question is empty', (
@@ -29,36 +29,54 @@ void main() {
     expect(tester.widget<IconButton>(send).onPressed, isNull);
     expect(
       tester.getSize(find.byKey(ConversationComposeKey.inputBar)).height,
-      closeTo(81, 0.001),
-    );
-  });
-
-  testWidgets('sizes the collapsed field and the send action alike', (
-    tester,
-  ) async {
-    _setFigmaViewport(tester);
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      _harness(
-        ConversationComposeInputBar(
-          controller: controller,
-          onChanged: (_) {},
-          onSend: () {},
-          placeholder: 'Enter your question...',
-        ),
+      closeTo(
+        tester
+                .getSize(find.byKey(ConversationComposeKey.questionField))
+                .height +
+            33,
+        0.001,
       ),
     );
-
-    final field = tester.getSize(
-      find.byKey(ConversationComposeKey.questionField),
-    );
-    final send = tester.getSize(find.byKey(ConversationComposeKey.sendAction));
-    expect(field.height, closeTo(48, 0.5));
-    expect(send.height, closeTo(field.height, 0.5));
-    expect(send.width, closeTo(send.height, 0.001));
   });
+
+  testWidgets(
+    'keeps the send surface smaller than the field with a full tap target',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        _harness(
+          ConversationComposeInputBar(
+            controller: controller,
+            onChanged: (_) {},
+            onSend: () {},
+            placeholder: 'Enter your question...',
+          ),
+        ),
+      );
+
+      final field = tester.getSize(
+        find.byKey(ConversationComposeKey.questionField),
+      );
+      final send = tester.getSize(
+        find.byKey(ConversationComposeKey.sendAction),
+      );
+      expect(field.height, greaterThanOrEqualTo(48));
+      expect(send.height, 48);
+      expect(send.width, closeTo(send.height, 0.001));
+      final surface = find.byKey(ConversationComposeKey.sendSurface);
+      expect(tester.getSize(surface), const Size(40, 40));
+      expect(
+        tester.getCenter(surface).dy,
+        closeTo(
+          tester.getCenter(find.byKey(ConversationComposeKey.questionField)).dy,
+          0.001,
+        ),
+      );
+    },
+  );
 
   testWidgets('still grows the field as the question wraps', (tester) async {
     _setFigmaViewport(tester);

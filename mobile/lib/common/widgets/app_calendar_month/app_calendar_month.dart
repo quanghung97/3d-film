@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
-import 'package:lifelight/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
+import 'package:astara/common/widgets/app_calendar_month/widgets/week_day_label_row.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/keys/app_calendar_month_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
-/// Month calendar grid (N-2, Figma `calendar-grid` `341:10721`): a header
-/// with prev/next chevrons, a weekday row, and a 6x7 day grid built from
-/// [AppCalendarDayCell]. Reusable wherever the app needs a month picker
-/// (journal, alerts, events per UC-JOUR-S-02) — not journal-specific.
+/// Month calendar grid (Figma `calendar` in the Calendar tab, `2174:26658`):
+/// a header with prev/next chevrons, a weekday row, and a day grid built from
+/// [AppCalendarDayCell], drawn on the night sky. Reusable wherever the app
+/// needs a month picker — not journal-specific.
 class AppCalendarMonth extends StatelessWidget {
   const AppCalendarMonth({
     required this.month,
@@ -25,6 +26,8 @@ class AppCalendarMonth extends StatelessWidget {
     this.nextMonthKey,
     this.gridKey,
     this.dayKeyBuilder,
+    this.journalMarkerKeyBuilder,
+    this.markerBuilder,
     super.key,
   });
 
@@ -51,6 +54,12 @@ class AppCalendarMonth extends StatelessWidget {
   /// keys). Defaults to a widget-local key when the caller doesn't need one.
   final Key Function(DateTime day)? dayKeyBuilder;
 
+  /// Builds the key on a day's journal marker, supplied by the owning feature.
+  final Key Function(DateTime day)? journalMarkerKeyBuilder;
+
+  /// Optional caller-owned day markers; adjacent-month cells remain undecorated.
+  final Widget? Function(BuildContext context, DateTime day)? markerBuilder;
+
   /// The 42 (6x7) dates shown in the grid, including the leading/trailing
   /// days from the adjacent months needed to fill whole weeks.
   List<DateTime> _gridDays() {
@@ -76,83 +85,63 @@ class AppCalendarMonth extends StatelessWidget {
     final todayDateOnly = DateTime(today.year, today.month, today.day);
     final gridDays = _gridDays();
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Positioned.fill(child: AppDialogBg()),
-        Padding(
-          padding: EdgeInsets.only(
-            left: 16.w,
-            top: 16.h,
-            right: 16.w,
-            bottom: 40.h,
+    // Figma `calendar` (`2174:26658`): the month sits straight on the night
+    // sky, 8pt in from the content column and 16pt above and below.
+    return Padding(
+      // The 48pt chevron hit targets extend 11pt above/below the 26pt
+      // source label, sharing the surrounding 16pt whitespace.
+      padding: EdgeInsets.fromLTRB(8.w, 5.r, 0, 16.r),
+      child: Column(
+        children: [
+          //* Header Section: localized month/year with prev/next chevrons.
+          _CalendarHeader(
+            month: month,
+            colors: colors,
+            prevMonthKey: prevMonthKey,
+            onPrevMonth: onPrevMonth,
+            nextMonthKey: nextMonthKey,
+            onNextMonth: onNextMonth,
           ),
-          child: Column(
-            children: [
-              //* Header Section: localized month/year with prev/next chevrons.
-              // Figma `341:10344` (`calendar-header`) sets the month flush left and
-              // pairs both chevrons on the right, rather than centring the label
-              // between them.
-              _CalendarHeader(
-                month: month,
-                colors: colors,
-                prevMonthKey: prevMonthKey,
-                onPrevMonth: onPrevMonth,
-                nextMonthKey: nextMonthKey,
-                onNextMonth: onNextMonth,
-              ),
-              // Figma `341:10344`: header ends at y=259, `grid-days` starts at 275.
-              SizedBox(height: 16.h),
-              //* Weekday Row Section. Figma `grid-days` is 23dp tall, taller than
-              // the 12/128% label itself.
-              WeekDayLabelRow(colors: colors),
-              SizedBox(height: 12.h),
-              //* Day Grid Section: 6 rows x 7 columns.
-              Column(
-                key: gridKey,
-                children: [
-                  for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
-                    if (row > 0) SizedBox(height: 8.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (var col = 0; col < 7; col++)
-                          _dayCell(gridDays[row * 7 + col], todayDateOnly),
-                      ],
-                    ),
-                  ],
+          SizedBox(height: 5.r),
+          //* Weekday Row Section.
+          Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: WeekDayLabelRow(colors: colors),
+          ),
+          SizedBox(height: 8.r),
+          //* Day Grid Section: one row per week the month touches.
+          Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: Column(
+              key: gridKey ?? AppCalendarMonthKey.grid,
+              children: [
+                for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
+                  if (row > 0) SizedBox(height: 8.r),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (var col = 0; col < 7; col++)
+                        _dayCell(
+                          context,
+                          gridDays[row * 7 + col],
+                          todayDateOnly,
+                        ),
+                    ],
+                  ),
                 ],
-              ),
-            ],
-          ),
-        ),
-        Positioned(
-          left: -14.w,
-          bottom: -40.h,
-          child: Assets.images.journal.sun.image(height: 84.r, width: 84.r),
-        ),
-        Positioned(
-          right: -4.w,
-          bottom: -32.h,
-          child: RotatedBox(
-            //* Rotate 165 degrees
-            quarterTurns: (165 / 360).round(),
-            child: Assets.images.journal.bookStar.image(
-              height: 84.r,
-              width: 84.r,
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _dayCell(DateTime day, DateTime todayDateOnly) {
+  Widget _dayCell(BuildContext context, DateTime day, DateTime todayDateOnly) {
     final isCurrentMonth = day.month == month.month && day.year == month.year;
     final isToday = day == todayDateOnly;
     final isSelected = selectedDay != null && day == selectedDay;
     final hasJournal = hasJournalDays.contains(day);
-
     return AppCalendarDayCell(
       key:
           dayKeyBuilder?.call(day) ??
@@ -162,6 +151,11 @@ class AppCalendarMonth extends StatelessWidget {
       isToday: isToday,
       isSelected: isSelected,
       hasJournal: hasJournal,
+      journalMarkerKey: journalMarkerKeyBuilder?.call(day),
+      dayNumberKey: AppCalendarMonthKey.dayNumber(day),
+      todayMarkerKey: AppCalendarMonthKey.todayMarker(day),
+      journalSelectedItemKey: AppCalendarMonthKey.selectedMarker(day),
+      marker: isCurrentMonth ? markerBuilder?.call(context, day) : null,
       onTap: () => onDaySelected(day),
     );
   }
@@ -186,20 +180,44 @@ class _CalendarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            DateFormat.yMMMM().format(month),
-            style: context.textTheme.body.text2Intrinsic.copyWith(
-              color: colors.text.darkBlue.primary,
-            ),
+    // Figma `2174:26659`: a nav group (chevron, month, chevron) centred in
+    // the header row. The label keeps its natural width (Figma's 184pt group
+    // is 16+12+16 chevron slots around a 128pt October label) so longer
+    // localized months grow the group, capped by the parent, and wrap
+    // rather than clip or shrink.
+    return SizedBox(
+      key: AppCalendarMonthKey.header,
+      width: double.infinity,
+      child: Center(
+        child: IntrinsicWidth(
+          child: Row(
+            children: [
+              _ChevronButton(
+                key: prevMonthKey ?? AppCalendarMonthKey.prevMonth,
+                onTap: onPrevMonth,
+                turns: 0,
+              ),
+              Flexible(
+                child: Text(
+                  DateFormat.yMMMM(
+                    Localizations.localeOf(context).toString(),
+                  ).format(month),
+                  key: AppCalendarMonthKey.monthLabel,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.body.text2Intrinsic.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+              ),
+              _ChevronButton(
+                key: nextMonthKey ?? AppCalendarMonthKey.nextMonth,
+                onTap: onNextMonth,
+                turns: 0.5,
+              ),
+            ],
           ),
         ),
-        _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
-        SizedBox(width: 4.w),
-        _ChevronButton(key: nextMonthKey, onTap: onNextMonth, turns: 0.5),
-      ],
+      ),
     );
   }
 }
@@ -212,17 +230,14 @@ class _ChevronButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.all(8.r),
-        child: RotatedBox(
-          quarterTurns: (turns * 4).round(),
-          child: Assets.icons.chevronLeft.svg(
-            height: 10.r,
-            width: 8.r,
-            color: AppColors.colorA39E93,
-          ),
+    return AppButton(
+      onPressed: onTap,
+      variant: .link,
+      trailing: RotatedBox(
+        quarterTurns: (turns * 4).round(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.r),
+          child: Assets.icons.chevronLeft.svg(height: 12.r, width: 12.r),
         ),
       ),
     );

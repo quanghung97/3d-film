@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/generated/app_colors.g.dart' as generated;
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/generated/app_colors.g.dart' as generated;
 
 /// Application semantics. Only this layer knows the exported Figma names.
 @immutable
@@ -16,6 +16,66 @@ final class AppColors extends ThemeExtension<AppColors> {
 
   //* #C4C4C4 color
   static const colorC4C4C4 = Color(0xFFC4C4C4);
+
+  /// Unbound title fill in First Glimpse (Figma `2452:18100`).
+  static const firstGlimpseTitle = Color(0xFFE8E3D9);
+
+  /// Unbound canvas fill of the onboarding carousel (Figma `2740:25801`).
+  static const onboardingCarouselBackground = Color(0xFF0A0A0A);
+
+  /// First Glimpse question, resolved from Figma variable `273:1097`.
+  /// The cached chip-select export is stale for this card's binding.
+  static const firstGlimpseQuestion = Color(0xFF704D23);
+
+  /// Life-cycle status label, Figma variable `2296:18731`, absent from the
+  /// generated manifest. Distinct from `text.yellow.primary` (`195:2184`).
+  static const lifeCycleStatusText = Color(0xFFF7DE92);
+
+  /// Rectification assistant bubble fill (Figma `2174:25039`, variable
+  /// `1402:12205`). The variable is absent from the generated token manifest
+  /// and `/variables/local` is outside this token's scopes, so it stays a
+  /// documented literal here rather than an invented accessor. Distinct from
+  /// `surface.assistantBubble` (`bg-chat-bubble`, `#27272B`), which the
+  /// conversation feature uses.
+  static const rectificationBubbleFill = Color(0xFF242428);
+
+  /// Rectification screening unselected option fill (Figma `2174:24895`,
+  /// variable `1926:19149`): `#393939` at 20%. Same manifest gap as
+  /// [rectificationBubbleFill].
+  static const rectificationOptionFill = Color(0x33393939);
+
+  /// Rectification Q&A composer field fill (Figma `2174:25044`
+  /// `text-field`). Carries no Figma variable binding at all.
+  static const rectificationComposerFieldFill = Color(0xFF1D1F20);
+
+  /// Rectification Q&A composer bar fill (Figma `2174:25044`). Unbound in
+  /// the design file, like [rectificationComposerFieldFill].
+  static const rectificationComposerBarFill = Color(0xFF131312);
+
+  /// Rectification Q&A composer placeholder (Figma `2174:25044`
+  /// `placeholder`). Unbound; `text.placeholder` resolves to a much darker
+  /// `#464A58@50%` that is unreadable on the dark composer.
+  static const rectificationComposerPlaceholder = Color(0xFF8E8E93);
+
+  /// Ask landing field fill, unbound in Figma `2830:7113`.
+  static const conversationComposerFieldFill = Color(0xFF1D1F20);
+
+  /// Ask landing placeholder, unbound in Figma `2830:7115`.
+  static const conversationComposerPlaceholder = Color(0xFF8E8E93);
+
+  /// Calendar day status "Supportive" dot (Figma `2548:26768`, component set
+  /// `363:12256`). Raw unbound fill RGB(0, 0.7953288555, 0.4273408949); no
+  /// bound variable or generated token exists, so it stays a documented literal.
+  static const calendarSupportive = Color(0xFF00CB6D);
+
+  /// Calendar day status "Neutral" dot (Figma `2548:27154`). Raw unbound fill
+  /// RGB(0.6248719096, ...) gray; same manifest gap as [calendarSupportive].
+  static const calendarNeutral = Color(0xFF9F9F9F);
+
+  /// Calendar day status "Caution" dot (Figma `2548:27162`). Raw unbound fill
+  /// RGB(0.9215686321, 0.5607843399, 0.0745098069); same manifest gap as
+  /// [calendarSupportive].
+  static const calendarCaution = Color(0xFFC23526);
 
   const AppColors({
     required this.bg,
@@ -44,6 +104,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       base: AppTextBaseColors(
         white: tokens.text.txBaseWhite,
         whiteSecondary: tokens.text.txBaseWhiteSecondary,
+        whiteFaint: tokens.text.txBaseWhite.withValues(alpha: 0.3),
       ),
       darkBlue: AppTextDarkBlueColors(primary: tokens.text.txDarkbluePrimary),
       yellow: AppTextYellowColors(primary: tokens.text.txYellowPrimary),
@@ -55,6 +116,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       muted: tokens.text.txSecondary,
       accent: tokens.text.txYellowPrimary,
       placeholder: tokens.text.txPlaceholder,
+      chipSelected: tokens.text.txChipSelect,
     ),
     surface: AppSurfaceColors(
       background: scheme.surface,
@@ -69,6 +131,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       strong: tokens.stroke.strokeColor,
       secondary: tokens.stroke.strokeColor2,
       faint: tokens.stroke.strokeColor4,
+      onOverlay: tokens.stroke.strokeColor3,
     ),
     action: AppActionColors(
       primary: tokens.button.btPrimary,
@@ -195,21 +258,36 @@ final class AppBgColors {
 
 @immutable
 final class AppTextBaseColors {
-  const AppTextBaseColors({required this.white, required this.whiteSecondary});
+  const AppTextBaseColors({
+    required this.white,
+    required this.whiteSecondary,
+    required this.whiteFaint,
+  });
 
   final Color white;
   final Color whiteSecondary;
 
-  AppTextBaseColors copyWith({Color? white, Color? whiteSecondary}) =>
-      AppTextBaseColors(
-        white: white ?? this.white,
-        whiteSecondary: whiteSecondary ?? this.whiteSecondary,
-      );
+  /// `tx-base-white` at 30% — the de-emphasised white Figma applies directly
+  /// to a node rather than through its own variable (e.g. the dasha
+  /// timeline's unselected year labels, `2174:29945`). Distinct from
+  /// [whiteSecondary] (80%), which is a bound token.
+  final Color whiteFaint;
+
+  AppTextBaseColors copyWith({
+    Color? white,
+    Color? whiteSecondary,
+    Color? whiteFaint,
+  }) => AppTextBaseColors(
+    white: white ?? this.white,
+    whiteSecondary: whiteSecondary ?? this.whiteSecondary,
+    whiteFaint: whiteFaint ?? this.whiteFaint,
+  );
 
   AppTextBaseColors lerp(AppTextBaseColors other, double t) =>
       AppTextBaseColors(
         white: Color.lerp(white, other.white, t)!,
         whiteSecondary: Color.lerp(whiteSecondary, other.whiteSecondary, t)!,
+        whiteFaint: Color.lerp(whiteFaint, other.whiteFaint, t)!,
       );
 }
 
@@ -253,6 +331,7 @@ final class AppTextColors {
     required this.muted,
     required this.accent,
     required this.placeholder,
+    required this.chipSelected,
   });
 
   final AppTextBaseColors base;
@@ -266,6 +345,7 @@ final class AppTextColors {
   final Color muted;
   final Color accent;
   final Color placeholder;
+  final Color chipSelected;
 
   AppTextColors copyWith({
     AppTextBaseColors? base,
@@ -279,6 +359,7 @@ final class AppTextColors {
     Color? muted,
     Color? accent,
     Color? placeholder,
+    Color? chipSelected,
   }) => AppTextColors(
     base: base ?? this.base,
     yellow: yellow ?? this.yellow,
@@ -291,6 +372,7 @@ final class AppTextColors {
     muted: muted ?? this.muted,
     accent: accent ?? this.accent,
     placeholder: placeholder ?? this.placeholder,
+    chipSelected: chipSelected ?? this.chipSelected,
   );
 
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
@@ -309,6 +391,7 @@ final class AppTextColors {
     muted: Color.lerp(muted, other.muted, t)!,
     accent: Color.lerp(accent, other.accent, t)!,
     placeholder: Color.lerp(placeholder, other.placeholder, t)!,
+    chipSelected: Color.lerp(chipSelected, other.chipSelected, t)!,
   );
 }
 
@@ -363,23 +446,27 @@ final class AppBorderColors {
     required this.strong,
     required this.secondary,
     required this.faint,
+    required this.onOverlay,
   });
 
   final Color subtle;
   final Color strong;
   final Color secondary;
   final Color faint;
+  final Color onOverlay;
 
   AppBorderColors copyWith({
     Color? subtle,
     Color? strong,
     Color? secondary,
     Color? faint,
+    Color? onOverlay,
   }) => AppBorderColors(
     subtle: subtle ?? this.subtle,
     strong: strong ?? this.strong,
     secondary: secondary ?? this.secondary,
     faint: faint ?? this.faint,
+    onOverlay: onOverlay ?? this.onOverlay,
   );
 
   AppBorderColors lerp(AppBorderColors other, double t) => AppBorderColors(
@@ -387,6 +474,7 @@ final class AppBorderColors {
     strong: Color.lerp(strong, other.strong, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
     faint: Color.lerp(faint, other.faint, t)!,
+    onOverlay: Color.lerp(onOverlay, other.onOverlay, t)!,
   );
 }
 

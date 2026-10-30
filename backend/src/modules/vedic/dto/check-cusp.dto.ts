@@ -11,8 +11,7 @@ import {
 
 /** POST /vedic/check-cusp body — a birth-time ambiguity probe proxied to the
  *  core-vedic `CheckCusp` RPC (LLM-free, no session state). Mirrors the
- *  SDK `CheckCuspRequest` union-typed fields so the payload forwards
- *  verbatim. */
+ *  SDK `CheckCuspRequest` union-typed birth fields without orientation. */
 export class CheckCuspDto {
   @ApiProperty({ example: '1990-05-15' })
   @IsDateString()
@@ -50,20 +49,6 @@ export class CheckCuspDto {
   @ApiProperty({ enum: ['male', 'female', 'other'] })
   @IsIn(['male', 'female', 'other'])
   gender!: 'male' | 'female' | 'other';
-
-  @ApiPropertyOptional({
-    enum: ['gay', 'lesbian', 'bisexual', 'pansexual', 'asexual', 'other'],
-    description: 'Only meaningful when gender is "other".',
-  })
-  @IsOptional()
-  @IsIn(['gay', 'lesbian', 'bisexual', 'pansexual', 'asexual', 'other'])
-  sexualOrientation?:
-    | 'gay'
-    | 'lesbian'
-    | 'bisexual'
-    | 'pansexual'
-    | 'asexual'
-    | 'other';
 
   @ApiPropertyOptional({ enum: ['vedic', 'western'], example: 'vedic' })
   @IsOptional()

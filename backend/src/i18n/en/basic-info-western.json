@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "House 1",
+      "meaning": "The first house concerns identity, self-image, the body, appearance and how you present yourself. It includes physical health, vitality, stamina and recovery, along with temperament and your natural approach to life. Initiative, new beginnings, decisions, confidence and expressing your opinions belong here, as do experiences that directly change your image or direction."
+    },
+    "2": {
+      "name": "House 2",
+      "meaning": "The second house concerns money, savings, accumulated income, possessions and the resources that meet daily needs. It includes your family of origin, childhood family environment and family bonds, as well as speech, voice, verbal expression and persuasion. Food, eating habits and nutrition sit alongside values, priorities, personal worth and material security. Saving and preserving resources help build a stable foundation."
+    },
+    "3": {
+      "name": "House 3",
+      "meaning": "The third house concerns conversation, messages, writing and exchanging information. It includes neighbors, acquaintances, regular contacts, the local community and short journeys. Siblings also belong here, with younger siblings emphasized in traditional interpretations. Practical learning, language skills, courage, initiative and personal effort describe how you begin and carry out everyday actions."
+    },
+    "4": {
+      "name": "House 4",
+      "meaning": "The fourth house concerns home, housing, moves, repairs, land and real estate. It includes the mother, caregivers, nurturing and family life, along with private routines, personal space and time at home. Roots, homeland and the place where you grew up shape its themes of emotional security, protection, inner contentment and peace. Some traditional interpretations also include foundational education and the childhood learning environment."
+    },
+    "5": {
+      "name": "House 5",
+      "meaning": "The fifth house concerns creativity in art, writing, music, design and new ideas. It includes romance, dating, attraction, children and parenting, as well as recreation, hobbies and personal enjoyment. Reasoning, discernment, creative thinking and applying knowledge support learning what you love and developing talents. Speculation, gambling and financial risk also belong here. Vedic tradition calls prior merit and the blessings believed to support life Purva Punya."
+    },
+    "6": {
+      "name": "House 6",
+      "meaning": "The sixth house concerns daily work, practical duties, operations and keeping tasks on schedule. Routines, health care, diet and exercise sit alongside obstacles, backlogs and problems to resolve. Loans, debts and payment obligations belong here, as do workplace competition, rivals, conflicts of interest, complaints and dispute resolution. It includes service, caregiving, fulfilling obligations, employees and everyday work support. Discipline and improving habits help address its tasks step by step."
+    },
+    "7": {
+      "name": "House 7",
+      "meaning": "The seventh house concerns marriage, a spouse and long-term commitment, as well as business partnerships and shared goals and interests. It includes direct clients, customers, collaborators and people working with you. Negotiation, contracts, agreed terms and commitments between two parties belong here. Responding to others, reconciling differences and finding balance shape its public relationships and cooperation outside your immediate circle."
+    },
+    "8": {
+      "name": "House 8",
+      "meaning": "The eighth house concerns deep change, endings, transitions and restructuring life. It includes shared finances, a partner's assets, loans, long-term debt, inheritance, insurance payouts, transferred assets and financial rights arising from special events. Secrets and undisclosed information sit alongside in-depth research, investigation, complex analysis and the search for root causes. Crisis, recovery and rebuilding connect with intimacy, trust and vulnerability. Astrology and esoteric traditions also belong here, along with uncertainty and dependence on resources or decisions beyond personal control."
+    },
+    "9": {
+      "name": "House 9",
+      "meaning": "The ninth house concerns beliefs, life philosophy, values and worldview, including religion, rituals, spiritual practice and the search for meaning. Vedic tradition describes duty, ethics and living according to purpose as Dharma, and includes fortune, blessings, support and favorable opportunities. Higher education, teachers, mentors and gurus sit alongside long journeys, study abroad and learning about other cultures, traditions, languages and systems of thought. It also includes the father or guiding figures, with interpretations varying by school of astrology."
+    },
+    "10": {
+      "name": "House 10",
+      "meaning": "The tenth house concerns career, primary occupation, professional development and long-term ambition. It includes organizational position, social roles, public responsibility, reputation and recognition. Work results, achievements and career milestones sit alongside authority, leadership, decisions and accountability. Business operations, building organizations, managing resources and teams, and relationships with bosses and decision makers belong here, as does the contribution your work makes to an organization or community."
+    },
+    "11": {
+      "name": "House 11",
+      "meaning": "The eleventh house concerns earned income, business profits, bonuses and other gains, along with long-term wishes and goals. It includes results of effort, opportunities and benefits from past activities. Friends, acquaintances, social networks, clubs, professional communities, organizations and online groups belong here. Supporters and patrons may connect you with opportunities or resources. Audiences, followers, user communities and customer groups also share this house with community projects, group work and cooperation toward shared achievements."
+    },
+    "12": {
+      "name": "House 12",
+      "meaning": "The twelfth house concerns spending, living costs, losses and resources used without a direct material return. It includes sleep, rest, recovery, private space, solitude, inner reflection and thoughts or feelings kept private. Living away from home, stays abroad, work behind the scenes, private research and preparation before results become public belong here. Hospitals, long-term care, monasteries and institutions that restrict movement also appear in its meanings. Meditation, endings and letting go of attachment sit alongside discreet activities and personal secrets. Vedic tradition names spiritual liberation Moksha."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Aries",
+      "meaning": "Aries represents independence, initiative and the spark of a new beginning. Its expression is straightforward and energetic, with growth coming through patience and consideration."
+    },
+    "2": {
+      "name": "Taurus",
+      "meaning": "Taurus represents stability, sensory enjoyment and dependable effort. It asks how to build something lasting while remaining open to necessary change."
+    },
+    "3": {
+      "name": "Gemini",
+      "meaning": "Gemini represents curiosity, communication and mental variety. Its learning comes from connecting information and discovering how different perspectives fit together."
+    },
+    "4": {
+      "name": "Cancer",
+      "meaning": "Cancer represents emotional connection, home and the instinct to nurture. It explores how to care for others while also respecting personal needs and boundaries."
+    },
+    "5": {
+      "name": "Leo",
+      "meaning": "Leo represents creative self-expression, warmth and the wish to be seen. It develops through sharing personal gifts without making recognition the only measure of worth."
+    },
+    "6": {
+      "name": "Virgo",
+      "meaning": "Virgo represents analysis, craftsmanship and thoughtful service. It seeks useful improvements while learning to balance high standards with acceptance of ordinary imperfection."
+    },
+    "7": {
+      "name": "Libra",
+      "meaning": "Libra represents partnership, harmony and the ability to see another side. It develops by making clear choices while maintaining respect for relationships and fairness."
+    },
+    "8": {
+      "name": "Scorpio",
+      "meaning": "Scorpio represents emotional depth, privacy and transformation. It asks how to build trust and use strong feelings without becoming trapped in control or suspicion."
+    },
+    "9": {
+      "name": "Sagittarius",
+      "meaning": "Sagittarius represents exploration, belief and a broad view of life. It grows through experience while learning to connect enthusiasm with accuracy and responsibility."
+    },
+    "10": {
+      "name": "Capricorn",
+      "meaning": "Capricorn represents responsibility, ambition and steady progress. It explores how to achieve meaningful goals while allowing room for rest, connection and changing priorities."
+    },
+    "11": {
+      "name": "Aquarius",
+      "meaning": "Aquarius represents independent thinking, friendship and social possibility. It considers new ways of organizing life while learning to stay connected to people's immediate feelings."
+    },
+    "12": {
+      "name": "Pisces",
+      "meaning": "Pisces represents imagination, empathy and sensitivity to the wider whole. It develops by giving inspiration a practical container and maintaining gentle but clear boundaries."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Sun",
+      "meaning": "The Sun represents identity, conscious purpose and creative vitality. It describes the qualities a person wants to develop and express with confidence."
+    },
+    "moon": {
+      "name": "Moon",
+      "meaning": "The Moon represents feelings, instinctive responses and emotional security. It describes what feels comforting and how a person seeks care and understanding."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars represents action, desire and the ability to assert a boundary. It describes how someone pursues goals, handles friction and turns motivation into movement."
+    },
+    "mercury": {
+      "name": "Mercury",
+      "meaning": "Mercury represents thinking, learning and communication. It describes how a person notices details, organizes ideas and shares what they understand."
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "meaning": "Jupiter represents expansion, trust and the search for meaning. It describes how beliefs and opportunities encourage growth, with perspective helping to temper excess."
+    },
+    "venus": {
+      "name": "Venus",
+      "meaning": "Venus represents affection, refinement and harmony. It describes what someone appreciates and how they seek connection and shared pleasure."
+    },
+    "saturn": {
+      "name": "Saturn",
+      "meaning": "Saturn represents structure, boundaries and long-term commitment. It describes where practice, realism and patience help a person develop dependable strength."
+    },
+    "rahu": {
+      "name": "North Node",
+      "meaning": "The North Node is the north lunar node, a symbolic point where the Moon's path crosses the Sun's apparent path. It represents an unfamiliar direction of growth that asks for conscious engagement."
+    },
+    "ketu": {
+      "name": "South Node",
+      "meaning": "The South Node is the south lunar node, opposite the North Node. It represents familiar patterns and established abilities that can support growth when they are used without becoming a refuge from change."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "The Pioneer",
+      "meaning": "The Pioneer represents fresh starts and a readiness to step forward. It highlights the balance between acting promptly and allowing enough time to understand what is needed.",
+      "segments": {
+        "1": "Quarter 1: Quick initiative gives a fresh start its first movement. Listening before acting helps enthusiasm become useful support.",
+        "2": "Quarter 2: A steady pace gives new efforts something reliable to grow on. Patience helps a promising beginning develop into practical value.",
+        "3": "Quarter 3: Curiosity makes it easier to discover a useful approach. Clear communication turns quick ideas into steps that others can follow.",
+        "4": "Quarter 4: A caring response makes a new beginning feel safer. Emotional awareness helps initiative meet the needs of the people involved."
+      }
+    },
+    "2": {
+      "name": "The Creator",
+      "meaning": "The Creator represents the effort of holding and developing a new possibility. It asks how freedom can work together with responsibility, limits and care for consequences.",
+      "segments": {
+        "1": "Quarter 1: Creative confidence helps carry an idea into visible expression. Taking responsibility for its effect keeps personal pride constructive.",
+        "2": "Quarter 2: Careful work supports the patient development of something new. Realistic expectations make demanding responsibilities more manageable.",
+        "3": "Quarter 3: Fair exchange gives desire a thoughtful boundary. Considering another person's needs helps commitment grow through mutual consent.",
+        "4": "Quarter 4: Strong feeling brings attention to what a commitment truly requires. Honest self-examination helps intensity become resilience rather than control."
+      }
+    },
+    "3": {
+      "name": "The Purifier",
+      "meaning": "The Purifier represents clarity gained by simplifying and refining. It highlights honest assessment that improves a situation without turning every imperfection into a battle.",
+      "segments": {
+        "1": "Quarter 1: Clear principles help distinguish what is useful from what is distracting. Humility keeps direct judgment open to a wider view.",
+        "2": "Quarter 2: Discipline turns a wish to improve into a dependable process. Setting priorities prevents high standards from becoming relentless pressure.",
+        "3": "Quarter 3: Independent thinking can reveal where a shared system needs refinement. Respectful dialogue makes reform more useful than criticism alone.",
+        "4": "Quarter 4: Compassion softens the sharp edge of discernment. Making room for human limits allows clarity and kindness to work together."
+      }
+    },
+    "4": {
+      "name": "The Fertile One",
+      "meaning": "The Fertile One represents growth supported by attention and a welcoming environment. It explores how creativity and comfort can enrich life without narrowing it to possession.",
+      "segments": {
+        "1": "Quarter 1: Initiative sets a creative process in motion. Consistent attention helps the first excitement become something that can keep growing.",
+        "2": "Quarter 2: Steady cultivation gives beauty and comfort a durable foundation. Appreciating what is present helps enjoyment remain free from excessive attachment.",
+        "3": "Quarter 3: Ideas and conversation stimulate new forms of growth. Following through on a few choices keeps curiosity from scattering useful effort.",
+        "4": "Quarter 4: A nurturing environment supports emotional and creative development. Care works best when it leaves room for another person's independence."
+      }
+    },
+    "5": {
+      "name": "The Seeker",
+      "meaning": "The Seeker represents the impulse to explore rather than settle too quickly. It asks how curiosity can become understanding instead of an endless search for something elsewhere.",
+      "segments": {
+        "1": "Quarter 1: Expressive confidence makes exploration visible and engaging. Allowing others to contribute keeps the search from becoming centered only on oneself.",
+        "2": "Quarter 2: Careful observation turns curiosity into a practical inquiry. Checking details helps distinguish a useful discovery from an attractive assumption.",
+        "3": "Quarter 3: Conversation reveals possibilities that solitary searching may overlook. Fair listening makes the exchange of ideas more rewarding than winning agreement.",
+        "4": "Quarter 4: A deeper question draws attention beneath the surface. Trust and patience help investigation avoid turning every uncertainty into suspicion."
+      }
+    },
+    "6": {
+      "name": "The Storm Maker",
+      "meaning": "The Storm Maker represents periods of emotional release and sharp insight. It explores how to express difficult feelings in ways that create understanding rather than lasting damage.",
+      "segments": {
+        "1": "Quarter 1: Searching for meaning can give a difficult experience a wider context. Staying close to facts prevents strong convictions from outrunning understanding.",
+        "2": "Quarter 2: A practical structure helps steady emotions during disruption. Small responsibilities provide a useful path back toward clarity and stability.",
+        "3": "Quarter 3: An independent perspective can question an old pattern honestly. Remembering the people involved makes a needed change more humane.",
+        "4": "Quarter 4: Sensitivity allows difficult feelings to be recognized rather than denied. Gentle boundaries help compassion remain present without becoming overwhelmed."
+      }
+    },
+    "7": {
+      "name": "The Returner",
+      "meaning": "The Returner represents finding a useful path again after uncertainty. It highlights resilience, a welcoming spirit and the ability to retain hope without ignoring experience.",
+      "segments": {
+        "1": "Quarter 1: Courage makes it possible to begin again after a setback. Learning from the earlier attempt gives renewed effort a clearer direction.",
+        "2": "Quarter 2: Simple routines restore a sense of steadiness and enoughness. Patient rebuilding makes renewal more reliable than a sudden burst of optimism.",
+        "3": "Quarter 3: A fresh conversation can reopen possibilities that seemed closed. Curiosity helps turn a past disappointment into a useful lesson.",
+        "4": "Quarter 4: Returning to a caring center makes recovery feel more secure. Belonging supports renewal when it leaves space for personal growth."
+      }
+    },
+    "8": {
+      "name": "The Nourisher",
+      "meaning": "The Nourisher represents steady support and the cultivation of trust. It explores how giving care can remain sustainable when generosity includes healthy limits.",
+      "segments": {
+        "1": "Quarter 1: Warm leadership encourages people to develop their abilities. Generosity becomes more effective when recognition is shared rather than claimed.",
+        "2": "Quarter 2: Useful care often takes the form of careful daily work. Clear limits help service remain dependable instead of becoming self-neglect.",
+        "3": "Quarter 3: Support grows through balanced relationships and thoughtful exchange. Receiving help matters as much as offering it.",
+        "4": "Quarter 4: Deep concern makes it easier to notice needs that are not openly expressed. Respecting privacy keeps protection from becoming possessive."
+      }
+    },
+    "9": {
+      "name": "The Serpent Coil",
+      "meaning": "The Serpent Coil represents close attachment and sensitivity to what remains unspoken. It explores the difference between genuine connection and holding too tightly to people or outcomes.",
+      "segments": {
+        "1": "Quarter 1: A search for meaning brings hidden assumptions into view. Honest questioning helps persuasive speech remain aligned with clear principles.",
+        "2": "Quarter 2: Practical boundaries make close ties easier to understand. Taking responsibility for one's own choices reduces the wish to manage others.",
+        "3": "Quarter 3: A wider perspective can loosen a relationship pattern that feels too tight. Independence works best alongside direct and respectful communication.",
+        "4": "Quarter 4: Sensitivity reveals the feelings beneath an attachment. Compassionate distance helps connection remain caring without losing personal clarity."
+      }
+    },
+    "10": {
+      "name": "The Throne",
+      "meaning": "The Throne represents belonging to a lineage and recognizing personal authority. It asks how inherited expectations can become a meaningful contribution rather than a fixed role.",
+      "segments": {
+        "1": "Quarter 1: Personal initiative brings inherited strengths into active use. Choosing a meaningful direction makes leadership more than a claim to status.",
+        "2": "Quarter 2: Steady stewardship gives a legacy practical continuity. Caring for resources matters more than displaying their importance.",
+        "3": "Quarter 3: Learning and conversation connect tradition with present needs. Asking good questions keeps respect for the past from limiting new understanding.",
+        "4": "Quarter 4: Emotional belonging gives ancestral connections a living meaning. Care for family works best when each person has room to choose their own role."
+      }
+    },
+    "11": {
+      "name": "The Resting Place",
+      "meaning": "The Resting Place represents the value of rest, attraction and shared enjoyment. It explores how pleasure supports creativity and connection when it is held with care.",
+      "segments": {
+        "1": "Quarter 1: Creative confidence brings warmth to shared enjoyment. Making space for other people keeps celebration generous and inclusive.",
+        "2": "Quarter 2: Thoughtful details make rest and pleasure more nourishing. A modest routine helps ease coexist with responsibilities.",
+        "3": "Quarter 3: Affection develops through balanced exchange and mutual appreciation. Clear consent helps harmony remain authentic rather than merely agreeable.",
+        "4": "Quarter 4: Intensity gives attraction emotional depth. Trust grows when strong feelings are shared without pressure or possession."
+      }
+    },
+    "12": {
+      "name": "The Gatherer",
+      "meaning": "The Gatherer represents dependable partnership and mutual contribution. It asks how relationships can combine goodwill with clear expectations and shared responsibility.",
+      "segments": {
+        "1": "Quarter 1: Shared principles give a partnership a meaningful direction. Keeping promises makes goodwill visible in everyday decisions.",
+        "2": "Quarter 2: Practical commitment gives a relationship dependable structure. Fair division of work helps support last beyond the first enthusiasm.",
+        "3": "Quarter 3: Cooperation can serve a goal wider than either individual. Respecting different strengths makes a shared effort more resilient.",
+        "4": "Quarter 4: Compassion brings flexibility to a lasting agreement. Clear expectations allow kindness and accountability to reinforce one another."
+      }
+    },
+    "13": {
+      "name": "The Open Hand",
+      "meaning": "The Open Hand represents craft, adaptability and useful action. It highlights the balance between handling details effectively and trying to control every part of a situation.",
+      "segments": {
+        "1": "Quarter 1: Quick practical action helps turn an idea into a first attempt. Pausing to check the result improves skill more than rushing onward.",
+        "2": "Quarter 2: Patient repetition develops reliable craftsmanship. Appreciating gradual progress keeps useful practice from becoming a demand for instant perfection.",
+        "3": "Quarter 3: Flexible thinking finds more than one way to handle a task. Explaining a method clearly makes practical knowledge easier to share.",
+        "4": "Quarter 4: Attentive care makes practical help responsive to real needs. Asking before intervening keeps usefulness from becoming unwanted control."
+      }
+    },
+    "14": {
+      "name": "The Jewel",
+      "meaning": "The Jewel represents distinctive expression and the shaping of beauty. It asks how presentation can reveal substance rather than become a substitute for it.",
+      "segments": {
+        "1": "Quarter 1: A bold personal vision gives creative work a distinctive form. Confidence is strongest when the finished result also serves a real purpose.",
+        "2": "Quarter 2: Precision supports the structure beneath an attractive appearance. Careful revision turns a promising design into something dependable.",
+        "3": "Quarter 3: A sense of proportion brings different elements into harmony. Considering another viewpoint helps beauty communicate rather than simply impress.",
+        "4": "Quarter 4: Emotional depth gives a polished form greater substance. Honest expression lets the outer design reflect what matters within."
+      }
+    },
+    "15": {
+      "name": "The Coral",
+      "meaning": "The Coral represents freedom that grows through responsive adjustment. It explores how independence can coexist with cooperation, steady roots and respect for an interconnected world.",
+      "segments": {
+        "1": "Quarter 1: A broad outlook encourages exploration beyond familiar limits. Choosing a guiding purpose helps freedom become more than constant movement.",
+        "2": "Quarter 2: A practical framework gives independence lasting support. Keeping a few commitments makes flexibility more useful and trustworthy.",
+        "3": "Quarter 3: Shared ideas connect personal freedom with a wider community. Listening to individual needs keeps an ideal from becoming too abstract.",
+        "4": "Quarter 4: Sensitivity makes adaptation more considerate. Gentle but clear boundaries help openness remain grounded instead of drifting."
+      }
+    },
+    "16": {
+      "name": "The Weaver",
+      "meaning": "The Weaver represents connecting effort into a coherent path. It asks how ambition can work with patience and shared purpose instead of becoming a constant contest.",
+      "segments": {
+        "1": "Quarter 1: Decisive action helps a chosen goal gain momentum. Checking motives keeps determination directed toward something worth pursuing.",
+        "2": "Quarter 2: Steady effort gives ambition a practical foundation. Allowing gradual progress reduces the pressure to prove success immediately.",
+        "3": "Quarter 3: Learning and communication help connect several possible paths. Clear priorities keep useful versatility from becoming divided attention.",
+        "4": "Quarter 4: Emotional commitment gives a goal personal meaning. Respect for changing needs keeps loyalty from becoming rigid attachment to an outcome."
+      }
+    },
+    "17": {
+      "name": "The Heart Seeker",
+      "meaning": "The Heart Seeker represents meaningful bonds sustained by loyalty and understanding. It explores how commitment can bring people together without requiring them to become the same.",
+      "segments": {
+        "1": "Quarter 1: Warm confidence helps people feel welcome in a shared effort. Sharing recognition makes loyalty stronger than a demand for admiration.",
+        "2": "Quarter 2: Practical service gives friendship a dependable expression. Small promises kept consistently build more trust than grand gestures.",
+        "3": "Quarter 3: Cooperation grows through fairness and room for different perspectives. Direct conversation helps preserve connection when interests diverge.",
+        "4": "Quarter 4: Depth of feeling strengthens a meaningful bond. Trust becomes more resilient when devotion includes space for individual boundaries."
+      }
+    },
+    "18": {
+      "name": "The Protector",
+      "meaning": "The Protector represents mature influence and the need to safeguard what matters. It explores leadership that remains accountable, attentive and willing to share the burden.",
+      "segments": {
+        "1": "Quarter 1: A wider ethical view helps guide the use of influence. Wise protection includes teaching others how to act with greater independence.",
+        "2": "Quarter 2: A clear structure makes responsibility easier to carry. Sharing tasks keeps competence from becoming an obligation to handle everything alone.",
+        "3": "Quarter 3: An impartial outlook can reveal what a group truly needs. Respectful collaboration makes authority more accountable and less isolated.",
+        "4": "Quarter 4: Compassion brings emotional understanding to a protective role. Recognizing personal limits makes care sustainable under pressure."
+      }
+    },
+    "19": {
+      "name": "The Root",
+      "meaning": "The Root represents going beneath the surface to understand a pattern. It explores how honest questioning can clear space for renewal without turning every discovery into rejection.",
+      "segments": {
+        "1": "Quarter 1: Direct inquiry is willing to question an unstable foundation. Pausing before dismantling something helps courage serve understanding.",
+        "2": "Quarter 2: Practical attention tests what remains useful after a major reassessment. Patient rebuilding gives insight a stable place in daily life.",
+        "3": "Quarter 3: Questions and conversation uncover the assumptions beneath a story. Remaining curious helps discovery avoid becoming a fixed new certainty.",
+        "4": "Quarter 4: Emotional awareness reveals why an old pattern feels difficult to release. Compassion supports change without denying the need for belonging."
+      }
+    },
+    "20": {
+      "name": "The Invincible",
+      "meaning": "The Invincible represents persistence fueled by a strong inner belief. It asks how enthusiasm can become lasting influence through listening, refinement and grounded action.",
+      "segments": {
+        "1": "Quarter 1: Creative confidence makes a strongly held idea easier to express. Humility leaves room for feedback that can improve its impact.",
+        "2": "Quarter 2: Careful preparation turns conviction into practical ability. Refining details makes an enthusiastic proposal more credible.",
+        "3": "Quarter 3: Dialogue helps a personal conviction find common ground. Fair exchange makes persuasion more lasting than insistence alone.",
+        "4": "Quarter 4: Emotional intensity strengthens commitment to a cause. Honest self-reflection helps persistence stay flexible when circumstances change."
+      }
+    },
+    "21": {
+      "name": "The Summit",
+      "meaning": "The Summit represents progress supported by clear principles and persistence. It explores the responsibility of reaching a goal and continuing to act consistently afterward.",
+      "segments": {
+        "1": "Quarter 1: Clear principles give long-term effort a meaningful direction. Integrity grows through choices that remain consistent when recognition is absent.",
+        "2": "Quarter 2: Discipline supports the patient completion of a demanding task. Sustainable pacing makes achievement more durable than constant self-pressure.",
+        "3": "Quarter 3: A shared ideal connects personal achievement with collective benefit. Listening to different needs helps a lasting success remain relevant.",
+        "4": "Quarter 4: Compassion gives firm principles a humane expression. Allowing for context helps responsibility coexist with forgiveness and renewal."
+      }
+    },
+    "22": {
+      "name": "The Listener",
+      "meaning": "The Listener represents attention that makes genuine learning possible. It explores the difference between collecting information and understanding what another person is trying to convey.",
+      "segments": {
+        "1": "Quarter 1: Active curiosity helps turn listening into a useful first step. Checking understanding before responding makes initiative more informed.",
+        "2": "Quarter 2: Patient attention allows a lesson to settle through practice. Repetition becomes valuable when it deepens understanding rather than replacing it.",
+        "3": "Quarter 3: Questions and dialogue reveal links between different pieces of information. Sharing clearly helps learning become accessible to others.",
+        "4": "Quarter 4: Empathy makes it easier to hear the feeling behind a message. Respecting boundaries helps attentive listening remain supportive."
+      }
+    },
+    "23": {
+      "name": "The Drummer",
+      "meaning": "The Drummer represents finding a productive rhythm with other people. It explores how ambition and talent become more useful when they support shared momentum and mutual respect.",
+      "segments": {
+        "1": "Quarter 1: Confident expression can give a shared activity its first clear beat. Generosity helps individual talent strengthen the whole group.",
+        "2": "Quarter 2: Consistent practice makes skill reliable in a collaborative setting. Attention to small details supports a rhythm others can trust.",
+        "3": "Quarter 3: Balanced cooperation helps different abilities work in time together. Fair recognition keeps shared momentum from becoming competition for attention.",
+        "4": "Quarter 4: Emotional commitment adds depth to a shared undertaking. Trust grows when strong ambitions are discussed openly and respectfully."
+      }
+    },
+    "24": {
+      "name": "The Healer",
+      "meaning": "The Healer represents stepping back to see a problem more clearly. It explores restoration through honest observation, appropriate support and room for private reflection.",
+      "segments": {
+        "1": "Quarter 1: A broad inquiry considers the meaning behind a recurring problem. Staying open to evidence keeps a useful theory from becoming dogma.",
+        "2": "Quarter 2: A steady method supports careful observation and gradual repair. Realistic limits make private effort more sustainable.",
+        "3": "Quarter 3: Independent analysis can identify patterns within a larger system. Keeping human needs in view makes an objective approach more helpful.",
+        "4": "Quarter 4: Compassion helps acknowledge what needs rest or restoration. Clear boundaries keep sensitivity from absorbing every surrounding difficulty."
+      }
+    },
+    "25": {
+      "name": "The Awakener",
+      "meaning": "The Awakener represents a challenge to comfortable assumptions. It explores how passionate ideals can become thoughtful action instead of an all-or-nothing demand.",
+      "segments": {
+        "1": "Quarter 1: Courage gives a difficult question a clear voice. Checking the effect of strong words helps conviction become constructive action.",
+        "2": "Quarter 2: Grounded values give an intense ideal something practical to serve. Steady habits keep inspiration connected to ordinary responsibilities.",
+        "3": "Quarter 3: Open inquiry can challenge a rigid either-or belief. Listening to several perspectives helps enthusiasm make room for complexity.",
+        "4": "Quarter 4: Emotional care gives a demanding ideal a more humane form. Compassion reminds conviction to protect people as well as principles."
+      }
+    },
+    "26": {
+      "name": "The Deep",
+      "meaning": "The Deep represents quiet strength and emotional depth. It explores how stillness can support understanding without becoming withdrawal from ordinary life and connection.",
+      "segments": {
+        "1": "Quarter 1: Quiet confidence helps inner understanding become a useful contribution. Warmth makes depth easier to share without seeking attention.",
+        "2": "Quarter 2: Patient practical work gives reflection a place in daily life. Caring for details makes responsibility gentler and more dependable.",
+        "3": "Quarter 3: Balanced relationships allow difficult feelings to be held in dialogue. Respectful exchange helps stillness support connection rather than distance.",
+        "4": "Quarter 4: Deep emotional attention can reveal a pattern that needs understanding. Trust and clear limits make vulnerability easier to carry."
+      }
+    },
+    "27": {
+      "name": "The Nurturer",
+      "meaning": "The Nurturer represents guidance and care at a point of transition. It explores how to help something reach completion while allowing space for the next beginning.",
+      "segments": {
+        "1": "Quarter 1: A wider view helps a journey end with a sense of meaning. Sharing what was learned offers guidance without deciding another person's path.",
+        "2": "Quarter 2: Practical care makes a transition more orderly and secure. Completing small responsibilities creates room for the next beginning.",
+        "3": "Quarter 3: An inclusive outlook connects individual needs with a wider network of support. Respect for different paths keeps guidance generous.",
+        "4": "Quarter 4: Compassion brings gentleness to closure and release. Clear boundaries let care continue without preventing a needed departure."
+      }
+    }
+  }
+}

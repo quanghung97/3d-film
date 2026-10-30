@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:intl/intl.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:astara_markdown/astara_markdown.dart';
 
 class ConversationSummaryCard extends StatelessWidget {
   const ConversationSummaryCard({
@@ -23,6 +25,27 @@ class ConversationSummaryCard extends StatelessWidget {
     final answer = conversation.latestMessagePreview.trim();
     final colors = context.appColors;
 
+    // Figma `1315:13777` / component `1305:11559`: sealed unread letter.
+    if (conversation.hasUnreadReply) {
+      return Semantics(
+        button: true,
+        container: true,
+        label: conversation.title,
+        child: GestureDetector(
+          key: ConversationListKey.unreadConversation(conversation.id),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: 358 / 131,
+            child: Assets.images.askLetterSealedEnvelope.image(
+              fit: BoxFit.fill,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Semantics(
       container: true,
       child: GestureDetector(
@@ -33,7 +56,7 @@ class ConversationSummaryCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Positioned.fill(child: AppCardBg(isActive: true)),
+              Positioned.fill(child: AppCardBg.dark()),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
                 child: Row(
@@ -55,20 +78,53 @@ class ConversationSummaryCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.body.text3.semibold
-                                .copyWith(color: colors.text.onPrimary),
+                                .copyWith(color: colors.text.base.white),
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
-                            Text(
-                              "\"${answer.replaceAll('**', '')}\"",
-                              key: ConversationListKey.conversationPreview(
-                                conversation.id,
+                            AppMarkdown(
+                              answer,
+                              surface: AppMarkdownSurface.dark,
+                              rendererKey:
+                                  ConversationListKey.conversationPreview(
+                                    conversation.id,
+                                  ),
+                              style: context.textTheme.body.text4.copyWith(
+                                color: colors.text.base.white.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
+                              inlineCodeStyle: InlineCodeStyle(
+                                color: colors.text.base.white.withValues(
+                                  alpha: 0.7,
+                                ),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.body.text4.copyWith(
-                                color: colors.text.onPrimary.withValues(
-                                  alpha: 0.8,
+                              textAlign: TextAlign.start,
+                              styleSheet: AstaraMarkdownStyleSheet(
+                                blockSpacing: 0,
+                                heading: HeadingStyle(
+                                  textStyle: TextStyle(
+                                    color: colors.text.base.white.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                  ),
+                                ),
+                                strongStyle: TextStyle(
+                                  color: colors.text.base.white.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                                emphasisStyle: TextStyle(
+                                  color: colors.text.base.white.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                                link: LinkStyle(
+                                  color: colors.text.base.white.withValues(
+                                    alpha: 0.7,
+                                  ),
                                 ),
                               ),
                             ),
@@ -78,13 +134,12 @@ class ConversationSummaryCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8.w),
                     Text(
-                      DateFormat.jm(
-                        Localizations.localeOf(context).toString(),
-                      ).format(conversation.createdAt.toLocal()),
+                      key: ConversationListKey.conversationTime(
+                        conversation.id,
+                      ),
+                      conversation.createdAt.toAmPmTime(),
                       style: context.textTheme.body.text4
-                          .copyWith(
-                            color: colors.text.onPrimary.withValues(alpha: 0.7),
-                          )
+                          .copyWith(color: colors.text.base.white)
                           .fontNormal,
                     ),
                   ],

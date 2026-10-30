@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Махадаша",
+      "antar": "Антардаша",
+      "pratyantar": "Пратьянтардаша"
+    },
+    "western": {
+      "maha": "Период",
+      "antar": "Подпериод",
+      "pratyantar": "Малый период"
+    }
+  },
+  "planets": {
+    "Sun": "Солнце",
+    "Moon": "Луна",
+    "Mars": "Марс",
+    "Mercury": "Меркурий",
+    "Jupiter": "Юпитер",
+    "Venus": "Венера",
+    "Saturn": "Сатурн",
+    "Rahu": "Раху",
+    "Ketu": "Кету",
+    "NorthNode": "Северный лунный узел",
+    "SouthNode": "Южный лунный узел"
+  },
+  "within": "в рамках периода «{planet} — {tier}»",
+  "question": "Как период «{planet} — {tier}» ({startDate} – {endDate}) {ancestors} повлияет на меня?"
+}

@@ -120,11 +120,11 @@ return languageChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initialRequested,TResult Function( String languageCode)?  languageChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initialRequested,TResult Function( String languageCode,  bool restartFromSettings)?  languageChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppLanguageInitialRequested() when initialRequested != null:
 return initialRequested();case AppLanguageChanged() when languageChanged != null:
-return languageChanged(_that.languageCode);case _:
+return languageChanged(_that.languageCode,_that.restartFromSettings);case _:
   return orElse();
 
 }
@@ -142,11 +142,11 @@ return languageChanged(_that.languageCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initialRequested,required TResult Function( String languageCode)  languageChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initialRequested,required TResult Function( String languageCode,  bool restartFromSettings)  languageChanged,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitialRequested():
 return initialRequested();case AppLanguageChanged():
-return languageChanged(_that.languageCode);}
+return languageChanged(_that.languageCode,_that.restartFromSettings);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +160,11 @@ return languageChanged(_that.languageCode);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initialRequested,TResult? Function( String languageCode)?  languageChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initialRequested,TResult? Function( String languageCode,  bool restartFromSettings)?  languageChanged,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitialRequested() when initialRequested != null:
 return initialRequested();case AppLanguageChanged() when languageChanged != null:
-return languageChanged(_that.languageCode);case _:
+return languageChanged(_that.languageCode,_that.restartFromSettings);case _:
   return null;
 
 }
@@ -208,10 +208,11 @@ String toString() {
 
 
 class AppLanguageChanged implements AppLanguageEvent {
-  const AppLanguageChanged(this.languageCode);
+  const AppLanguageChanged(this.languageCode, {this.restartFromSettings = false});
   
 
  final  String languageCode;
+@JsonKey() final  bool restartFromSettings;
 
 /// Create a copy of AppLanguageEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -223,18 +224,18 @@ $AppLanguageChangedCopyWith<AppLanguageChanged> get copyWith => _$AppLanguageCha
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageChanged&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.restartFromSettings, restartFromSettings) || other.restartFromSettings == restartFromSettings));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,languageCode);
+    return Object.hash(runtimeType,languageCode,restartFromSettings);
 }
 
 @override
 String toString() {
-    return 'AppLanguageEvent.languageChanged(languageCode: $languageCode)';
+    return 'AppLanguageEvent.languageChanged(languageCode: $languageCode, restartFromSettings: $restartFromSettings)';
 }
 
 
@@ -245,7 +246,7 @@ abstract mixin class $AppLanguageChangedCopyWith<$Res> implements $AppLanguageEv
   factory $AppLanguageChangedCopyWith(AppLanguageChanged value, $Res Function(AppLanguageChanged) _then) = _$AppLanguageChangedCopyWithImpl;
 @useResult
 $Res call({
- String languageCode
+ String languageCode, bool restartFromSettings
 });
 
 
@@ -262,10 +263,11 @@ class _$AppLanguageChangedCopyWithImpl<$Res>
 
 /// Create a copy of AppLanguageEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,Object? restartFromSettings = null,}) {
   return _then(AppLanguageChanged(
 null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,restartFromSettings: null == restartFromSettings ? _self.restartFromSettings : restartFromSettings // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -380,11 +382,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String languageCode)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( String languageCode,  int selectionRevision,  bool restartFromSettings)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial() when initial != null:
 return initial();case AppLanguageReady() when ready != null:
-return ready(_that.languageCode);case _:
+return ready(_that.languageCode,_that.selectionRevision,_that.restartFromSettings);case _:
   return orElse();
 
 }
@@ -402,11 +404,11 @@ return ready(_that.languageCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String languageCode)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( String languageCode,  int selectionRevision,  bool restartFromSettings)  ready,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial():
 return initial();case AppLanguageReady():
-return ready(_that.languageCode);}
+return ready(_that.languageCode,_that.selectionRevision,_that.restartFromSettings);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -420,11 +422,11 @@ return ready(_that.languageCode);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String languageCode)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( String languageCode,  int selectionRevision,  bool restartFromSettings)?  ready,}) {final _that = this;
 switch (_that) {
 case AppLanguageInitial() when initial != null:
 return initial();case AppLanguageReady() when ready != null:
-return ready(_that.languageCode);case _:
+return ready(_that.languageCode,_that.selectionRevision,_that.restartFromSettings);case _:
   return null;
 
 }
@@ -468,10 +470,12 @@ String toString() {
 
 
 class AppLanguageReady implements AppLanguageState {
-  const AppLanguageReady(this.languageCode);
+  const AppLanguageReady(this.languageCode, {this.selectionRevision = 0, this.restartFromSettings = false});
   
 
  final  String languageCode;
+@JsonKey() final  int selectionRevision;
+@JsonKey() final  bool restartFromSettings;
 
 /// Create a copy of AppLanguageState
 /// with the given fields replaced by the non-null parameter values.
@@ -483,18 +487,18 @@ $AppLanguageReadyCopyWith<AppLanguageReady> get copyWith => _$AppLanguageReadyCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AppLanguageReady&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.selectionRevision, selectionRevision) || other.selectionRevision == selectionRevision)&&(identical(other.restartFromSettings, restartFromSettings) || other.restartFromSettings == restartFromSettings));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,languageCode);
+    return Object.hash(runtimeType,languageCode,selectionRevision,restartFromSettings);
 }
 
 @override
 String toString() {
-    return 'AppLanguageState.ready(languageCode: $languageCode)';
+    return 'AppLanguageState.ready(languageCode: $languageCode, selectionRevision: $selectionRevision, restartFromSettings: $restartFromSettings)';
 }
 
 
@@ -505,7 +509,7 @@ abstract mixin class $AppLanguageReadyCopyWith<$Res> implements $AppLanguageStat
   factory $AppLanguageReadyCopyWith(AppLanguageReady value, $Res Function(AppLanguageReady) _then) = _$AppLanguageReadyCopyWithImpl;
 @useResult
 $Res call({
- String languageCode
+ String languageCode, int selectionRevision, bool restartFromSettings
 });
 
 
@@ -522,10 +526,12 @@ class _$AppLanguageReadyCopyWithImpl<$Res>
 
 /// Create a copy of AppLanguageState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? languageCode = null,Object? selectionRevision = null,Object? restartFromSettings = null,}) {
   return _then(AppLanguageReady(
 null == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,selectionRevision: null == selectionRevision ? _self.selectionRevision : selectionRevision // ignore: cast_nullable_to_non_nullable
+as int,restartFromSettings: null == restartFromSettings ? _self.restartFromSettings : restartFromSettings // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

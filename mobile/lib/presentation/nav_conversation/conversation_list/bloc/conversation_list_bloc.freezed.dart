@@ -56,13 +56,14 @@ extension ConversationListEventPatterns on ConversationListEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ConversationListStarted value)?  started,TResult Function( ConversationListRefreshed value)?  refreshed,TResult Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ConversationListStarted value)?  started,TResult Function( ConversationListRefreshed value)?  refreshed,TResult Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,TResult Function( ConversationListSummaryUpdated value)?  summaryUpdated,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ConversationListStarted() when started != null:
 return started(_that);case ConversationListRefreshed() when refreshed != null:
 return refreshed(_that);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested(_that);case _:
+return loadMoreRequested(_that);case ConversationListSummaryUpdated() when summaryUpdated != null:
+return summaryUpdated(_that);case _:
   return orElse();
 
 }
@@ -80,13 +81,14 @@ return loadMoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ConversationListStarted value)  started,required TResult Function( ConversationListRefreshed value)  refreshed,required TResult Function( ConversationListLoadMoreRequested value)  loadMoreRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ConversationListStarted value)  started,required TResult Function( ConversationListRefreshed value)  refreshed,required TResult Function( ConversationListLoadMoreRequested value)  loadMoreRequested,required TResult Function( ConversationListSummaryUpdated value)  summaryUpdated,}){
 final _that = this;
 switch (_that) {
 case ConversationListStarted():
 return started(_that);case ConversationListRefreshed():
 return refreshed(_that);case ConversationListLoadMoreRequested():
-return loadMoreRequested(_that);}
+return loadMoreRequested(_that);case ConversationListSummaryUpdated():
+return summaryUpdated(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +102,14 @@ return loadMoreRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ConversationListStarted value)?  started,TResult? Function( ConversationListRefreshed value)?  refreshed,TResult? Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ConversationListStarted value)?  started,TResult? Function( ConversationListRefreshed value)?  refreshed,TResult? Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,TResult? Function( ConversationListSummaryUpdated value)?  summaryUpdated,}){
 final _that = this;
 switch (_that) {
 case ConversationListStarted() when started != null:
 return started(_that);case ConversationListRefreshed() when refreshed != null:
 return refreshed(_that);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested(_that);case _:
+return loadMoreRequested(_that);case ConversationListSummaryUpdated() when summaryUpdated != null:
+return summaryUpdated(_that);case _:
   return null;
 
 }
@@ -123,12 +126,13 @@ return loadMoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function()?  loadMoreRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( Completer<void>? completion)?  refreshed,TResult Function()?  loadMoreRequested,TResult Function( ConversationSummary summary)?  summaryUpdated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ConversationListStarted() when started != null:
 return started();case ConversationListRefreshed() when refreshed != null:
-return refreshed();case ConversationListLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested();case _:
+return refreshed(_that.completion);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case ConversationListSummaryUpdated() when summaryUpdated != null:
+return summaryUpdated(_that.summary);case _:
   return orElse();
 
 }
@@ -146,12 +150,13 @@ return loadMoreRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function()  loadMoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( Completer<void>? completion)  refreshed,required TResult Function()  loadMoreRequested,required TResult Function( ConversationSummary summary)  summaryUpdated,}) {final _that = this;
 switch (_that) {
 case ConversationListStarted():
 return started();case ConversationListRefreshed():
-return refreshed();case ConversationListLoadMoreRequested():
-return loadMoreRequested();}
+return refreshed(_that.completion);case ConversationListLoadMoreRequested():
+return loadMoreRequested();case ConversationListSummaryUpdated():
+return summaryUpdated(_that.summary);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +170,13 @@ return loadMoreRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function()?  loadMoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( Completer<void>? completion)?  refreshed,TResult? Function()?  loadMoreRequested,TResult? Function( ConversationSummary summary)?  summaryUpdated,}) {final _that = this;
 switch (_that) {
 case ConversationListStarted() when started != null:
 return started();case ConversationListRefreshed() when refreshed != null:
-return refreshed();case ConversationListLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested();case _:
+return refreshed(_that.completion);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case ConversationListSummaryUpdated() when summaryUpdated != null:
+return summaryUpdated(_that.summary);case _:
   return null;
 
 }
@@ -214,33 +220,69 @@ String toString() {
 
 
 class ConversationListRefreshed implements ConversationListEvent {
-  const ConversationListRefreshed();
+  const ConversationListRefreshed({this.completion});
   
 
+ final  Completer<void>? completion;
 
-
+/// Create a copy of ConversationListEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConversationListRefreshedCopyWith<ConversationListRefreshed> get copyWith => _$ConversationListRefreshedCopyWithImpl<ConversationListRefreshed>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListRefreshed);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListRefreshed&&(identical(other.completion, completion) || other.completion == completion));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,completion);
+}
 
 @override
 String toString() {
-    return 'ConversationListEvent.refreshed()';
+    return 'ConversationListEvent.refreshed(completion: $completion)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $ConversationListRefreshedCopyWith<$Res> implements $ConversationListEventCopyWith<$Res> {
+  factory $ConversationListRefreshedCopyWith(ConversationListRefreshed value, $Res Function(ConversationListRefreshed) _then) = _$ConversationListRefreshedCopyWithImpl;
+@useResult
+$Res call({
+ Completer<void>? completion
+});
 
 
+
+
+}
+/// @nodoc
+class _$ConversationListRefreshedCopyWithImpl<$Res>
+    implements $ConversationListRefreshedCopyWith<$Res> {
+  _$ConversationListRefreshedCopyWithImpl(this._self, this._then);
+
+  final ConversationListRefreshed _self;
+  final $Res Function(ConversationListRefreshed) _then;
+
+/// Create a copy of ConversationListEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? completion = freezed,}) {
+  return _then(ConversationListRefreshed(
+completion: freezed == completion ? _self.completion : completion // ignore: cast_nullable_to_non_nullable
+as Completer<void>?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
@@ -275,9 +317,86 @@ String toString() {
 
 
 /// @nodoc
+
+
+class ConversationListSummaryUpdated implements ConversationListEvent {
+  const ConversationListSummaryUpdated(this.summary);
+  
+
+ final  ConversationSummary summary;
+
+/// Create a copy of ConversationListEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConversationListSummaryUpdatedCopyWith<ConversationListSummaryUpdated> get copyWith => _$ConversationListSummaryUpdatedCopyWithImpl<ConversationListSummaryUpdated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListSummaryUpdated&&(identical(other.summary, summary) || other.summary == summary));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,summary);
+}
+
+@override
+String toString() {
+    return 'ConversationListEvent.summaryUpdated(summary: $summary)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ConversationListSummaryUpdatedCopyWith<$Res> implements $ConversationListEventCopyWith<$Res> {
+  factory $ConversationListSummaryUpdatedCopyWith(ConversationListSummaryUpdated value, $Res Function(ConversationListSummaryUpdated) _then) = _$ConversationListSummaryUpdatedCopyWithImpl;
+@useResult
+$Res call({
+ ConversationSummary summary
+});
+
+
+$ConversationSummaryCopyWith<$Res> get summary;
+
+}
+/// @nodoc
+class _$ConversationListSummaryUpdatedCopyWithImpl<$Res>
+    implements $ConversationListSummaryUpdatedCopyWith<$Res> {
+  _$ConversationListSummaryUpdatedCopyWithImpl(this._self, this._then);
+
+  final ConversationListSummaryUpdated _self;
+  final $Res Function(ConversationListSummaryUpdated) _then;
+
+/// Create a copy of ConversationListEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? summary = null,}) {
+  return _then(ConversationListSummaryUpdated(
+null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as ConversationSummary,
+  ));
+}
+
+/// Create a copy of ConversationListEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationSummaryCopyWith<$Res> get summary {
+  
+  return $ConversationSummaryCopyWith<$Res>(_self.summary, (value) {
+    return _then(_self.copyWith(summary: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$ConversationListState {
 
- AppBlocStatus get status; List<ConversationSummary> get conversations; String? get endCursor; bool get hasNextPage; bool get isLoadingMore; ApiException? get error;
+ AppBlocStatus get status; List<ConversationSummary> get conversations; String? get endCursor; bool get hasNextPage; bool get isLoadingMore; AppFailure? get error;
 /// Create a copy of ConversationListState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -313,7 +432,7 @@ abstract mixin class $ConversationListStateCopyWith<$Res>  {
   factory $ConversationListStateCopyWith(ConversationListState value, $Res Function(ConversationListState) _then) = _$ConversationListStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -338,7 +457,7 @@ as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor :
 as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 
@@ -423,7 +542,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationListState() when $default != null:
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -444,7 +563,7 @@ return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationListState():
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -464,7 +583,7 @@ return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  AppFailure? error)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationListState() when $default != null:
 return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
@@ -493,7 +612,7 @@ class _ConversationListState implements ConversationListState {
 @override final  String? endCursor;
 @override@JsonKey() final  bool hasNextPage;
 @override@JsonKey() final  bool isLoadingMore;
-@override final  ApiException? error;
+@override final  AppFailure? error;
 
 /// Create a copy of ConversationListState
 /// with the given fields replaced by the non-null parameter values.
@@ -527,7 +646,7 @@ abstract mixin class _$ConversationListStateCopyWith<$Res> implements $Conversat
   factory _$ConversationListStateCopyWith(_ConversationListState value, $Res Function(_ConversationListState) _then) = __$ConversationListStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, AppFailure? error
 });
 
 
@@ -552,7 +671,7 @@ as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor :
 as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as AppFailure?,
   ));
 }
 

@@ -3,7 +3,13 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'rectification_message.freezed.dart';
 
 /// Who authored one [RectificationMessage] turn.
-enum RectificationMessageAuthor { assistant, user }
+enum RectificationMessageAuthor {
+  @JsonValue('assistant')
+  assistant,
+
+  @JsonValue('user')
+  user,
+}
 
 /// Delivery state for a locally submitted user message.
 ///
@@ -35,7 +41,6 @@ abstract class RectificationMessage with _$RectificationMessage {
     /// Delivery state of a user-authored message.
     ///
     /// Backend/persisted messages default to [sent].
-    @Default(MessageDeliveryStatus.sent)
-    MessageDeliveryStatus deliveryStatus,
+    @Default(MessageDeliveryStatus.sent) MessageDeliveryStatus deliveryStatus,
   }) = _RectificationMessage;
 }

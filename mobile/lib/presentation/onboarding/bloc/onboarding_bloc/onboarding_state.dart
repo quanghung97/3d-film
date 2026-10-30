@@ -4,9 +4,9 @@ part of 'onboarding_bloc.dart';
 abstract class OnboardingState with _$OnboardingState {
   const factory OnboardingState({
     @Default(0) int currentPage,
+    UserEntity? currentUser,
     @Default('') String name,
     Gender? gender,
-    SexualOrientation? sexualOrientation,
     DateTime? birthDate,
     BirthPlaceEntity? birthPlace,
     String? birthCity,
@@ -15,19 +15,17 @@ abstract class OnboardingState with _$OnboardingState {
     double? birthLongitude,
     @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
     TimeOfDay? birthTime,
-    @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
+    @Default(false) bool skipBirthTimePicker,
     @Default(<InterpretationDomain>[InterpretationDomain.spiritual])
     List<InterpretationDomain> interests,
-    @Default(ReadingVoiceEnum.digitalSoulmate)
-    ReadingVoiceEnum readingVoice,
-    @Default(ReadingDepthEnum.brief)
-    ReadingDepthEnum readingLength,
+    @Default(ReadingVoiceEnum.digitalSoulmate) ReadingVoiceEnum readingVoice,
+    @Default(ReadingDepthEnum.brief) ReadingDepthEnum readingLength,
     @Default(false) bool isPro,
     @Default(false) bool consentAccepted,
     @Default(AppBlocStatus.initial) AppBlocStatus status,
     OnboardingCheckpoint? submittingCheckpoint,
     OnboardingSubmitResult? submitResult,
-    ApiException? error,
+    AppFailure? error,
   }) = _OnboardingState;
 }
 
@@ -43,9 +41,7 @@ extension OnboardingStateContinue on OnboardingState {
 
     return switch (AppConstants.onboardingPhysicalPageForIndex(currentPage)) {
       AppConstants.onboardingProfilePhysicalPage =>
-        name.trim().isNotEmpty &&
-            gender != null &&
-            sexualOrientation != null,
+        name.trim().isNotEmpty && gender != null,
       AppConstants.onboardingBirthDatePhysicalPage => birthDate != null,
       AppConstants.onboardingAddressPhysicalPage =>
         birthCity?.trim().isNotEmpty == true &&

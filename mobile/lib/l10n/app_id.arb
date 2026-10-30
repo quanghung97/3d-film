@@ -1,0 +1,3805 @@
+{
+  "splashTagline": "Vedic wisdom, personally yours",
+  "@@locale": "id",
+  "appTitle": "Astara",
+  "@appTitle": {
+    "description": "Application title shown by the platform"
+  },
+  "homeTitle": "Beranda",
+  "@homeTitle": {
+    "description": "Home screen title"
+  },
+  "homeViewPaywall": "Lihat paket berlangganan",
+  "@homeViewPaywall": {
+    "description": "Demo link from the Home screen to the Paywall"
+  },
+  "homeGreeting": "Halo, {name}!",
+  "@homeGreeting": {
+    "description": "Personal greeting at the top of the Home screen",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingFallback": "Halo!",
+  "@homeGreetingFallback": {
+    "description": "Home greeting used before a profile name is available"
+  },
+  "homeTransitEmpty": "Belum ada transit untuk ditampilkan. Coba muat lagi nanti.",
+  "@homeTransitEmpty": {
+    "description": "Home transit message when the feed contains no event or aspect rows"
+  },
+  "homeTransitLoadFailed": "Ringkasan transit tidak dapat dimuat. Silakan coba lagi.",
+  "@homeTransitLoadFailed": {
+    "description": "Home transit message when the feed request fails; a retry button follows"
+  },
+  "homeUpcomingTransitsEmpty": "Tidak ada transit besar dalam 3 bulan ke depan.",
+  "@homeUpcomingTransitsEmpty": {
+    "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
+  },
+  "homeUpcomingTransitsLoadFailed": "Transit mendatang tidak dapat dimuat. Silakan coba lagi.",
+  "@homeUpcomingTransitsLoadFailed": {
+    "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
+  },
+  "homeTransitOverviewTitle": "Ringkasan transit",
+  "@homeTransitOverviewTitle": {
+    "description": "Ribbon heading above the Home transit list"
+  },
+  "homeTransitOrbitLabel": "Linimasa transit",
+  "@homeTransitOrbitLabel": {
+    "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
+  },
+  "homeTransitOrbitToday": "Hari ini",
+  "@homeTransitOrbitToday": {
+    "description": "Date label shown for an ongoing transit in the Home orbit"
+  },
+  "homeTransitOrbitTimingPast": "Sudah berlalu",
+  "@homeTransitOrbitTimingPast": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened"
+  },
+  "homeTransitOrbitTimingOngoing": "Sedang berlangsung",
+  "@homeTransitOrbitTimingOngoing": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is ongoing"
+  },
+  "homeTransitOrbitTimingFuture": "Mendatang",
+  "@homeTransitOrbitTimingFuture": {
+    "description": "Badge beside the date or upper-item title on the transit orbit when its entity timing is future"
+  },
+  "homeTransitOrbitViewDetail": "Lihat detail",
+  "@homeTransitOrbitViewDetail": {
+    "description": "Underlined link under the focused transit on the Home orbit that opens its detail"
+  },
+  "homeTransitOrbitAsk": "Tanyakan transit ini",
+  "@homeTransitOrbitAsk": {
+    "description": "Underlined link under the focused transit on the Home orbit that starts a question about it"
+  },
+  "homeTransitHouseLabel": "Rumah {house}",
+  "@homeTransitHouseLabel": {
+    "description": "Home transit detail house label",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitMilestoneEntry": "MASUK",
+  "@homeTransitMilestoneEntry": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExact": "TEPAT",
+  "@homeTransitMilestoneExact": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitMilestoneExit": "KELUAR",
+  "@homeTransitMilestoneExit": {
+    "description": "Home transit detail milestone label"
+  },
+  "homeTransitChartHeader": "Kaitan dengan bagan · {mode, select, vedic {Bagan Weda} other {Bagan astrologi sideris}}",
+  "@homeTransitChartHeader": {
+    "description": "Home transit detail structured chart connection: Header",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartFact": "{planet} di {sign}, terkait dengan rumah {house} melalui {source, select, aspect {aspek} ingress {peristiwa} event {peristiwa} other {{source}}}.",
+  "@homeTransitChartFact": {
+    "description": "Home transit detail structured chart connection: Fact",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartTier": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} praty {Pratyantardasha} other {Periode}}} other {{tier, select, maha {Periode} antar {Subperiode} praty {Periode kecil} other {Periode}}}}",
+  "@homeTransitChartTier": {
+    "description": "Home transit detail structured chart connection: Tier",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartPeriod": "{tier}: {lord}",
+  "@homeTransitChartPeriod": {
+    "description": "Home transit detail structured chart connection: Period",
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartGovernedHouses": "{count, plural, =1 {menguasai rumah {houses}} other {menguasai rumah {houses}}}",
+  "@homeTransitChartGovernedHouses": {
+    "description": "Home transit detail structured chart connection: GovernedHouses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "houses": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitChartNatalHouse": "posisi kelahiran: rumah {house}",
+  "@homeTransitChartNatalHouse": {
+    "description": "Home transit detail structured chart connection: NatalHouse",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartMatch": "Kaitan {relation, select, direct {langsung} indirect {tidak langsung} other {bagan}} melalui {lord} ({tier}) saat {planet} melintasi {sign}, rumah {house}.",
+  "@homeTransitChartMatch": {
+    "description": "Home transit detail structured chart connection: Match",
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      },
+      "lord": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitChartHouseTheme": "Rumah {house}: {theme}",
+  "@homeTransitChartHouseTheme": {
+    "description": "Home transit detail structured chart connection: HouseTheme",
+    "placeholders": {
+      "house": {
+        "type": "int"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailPeriod": "Periode",
+  "homeTransitOrbitDetailAstroNoteTitle": "Mengapa ini penting bagimu",
+  "@homeTransitOrbitDetailAstroNoteTitle": {
+    "description": "Heading above the astrological note below the description in a Home transit's detail screen"
+  },
+  "@homeTransitOrbitDetailPeriod": {
+    "description": "Tag in the top bar of a Home transit's detail screen, marking the reading as one for a period of time"
+  },
+  "copy": "Salin",
+  "@copy": {
+    "description": "Copies the selected text to the clipboard"
+  },
+  "homeTransitOrbitActiveIn": "{count, plural, =1{Aktif dalam 1 hari} other{Aktif dalam {count} hari}}",
+  "@homeTransitOrbitActiveIn": {
+    "description": "Countdown on a Home transit's detail while its moment is still days away: how many calendar days until it happens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitOrbitActiveAt": "Aktif pada {time}",
+  "@homeTransitOrbitActiveAt": {
+    "description": "Shown on a Home transit's detail once its day has come: when the transit happens, as a localized time (or date and time once past)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitOrbitDetailAskPriest": "Tanya The Priest",
+  "@homeTransitOrbitDetailAskPriest": {
+    "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
+  },
+  "homeTransitTitle": "{planet} di {position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "position": {
+        "type": "String",
+        "example": "Rohini"
+      }
+    }
+  },
+  "homeTransitReadingSignChange": "Memasuki zodiak baru",
+  "@homeTransitReadingSignChange": {
+    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
+  },
+  "homeTransitReadingNakshatraChange": "Memasuki nakshatra baru",
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Reading line of a Home transit card for a nakshatra change"
+  },
+  "homeTransitReadingPadaChange": "Memasuki pada baru",
+  "@homeTransitReadingPadaChange": {
+    "description": "Reading line of a Home transit card for a pada change"
+  },
+  "homeTransitReadingRetrograde": "Mulai bergerak retrograd",
+  "@homeTransitReadingRetrograde": {
+    "description": "Reading line of a Home transit card for a planet turning retrograde"
+  },
+  "homeTransitReadingDirect": "Kembali bergerak langsung",
+  "@homeTransitReadingDirect": {
+    "description": "Reading line of a Home transit card for a planet resuming direct motion"
+  },
+  "homeTransitReadingUnknown": "Perubahan transit",
+  "@homeTransitReadingUnknown": {
+    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
+  },
+  "homeTransitReadingWesternSignChange": "Memasuki {sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "homeTransitReadingWesternWithinSign": "Melintasi {sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "Taurus"
+      }
+    }
+  },
+  "transitDetailEventMovementSign": "{planet} berpindah dari {fromSign} ke {toSign}.",
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementSignUnknown": "{planet} memasuki {toSign}.",
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementRetrograde": "{planet} mulai bergerak retrograd di {sign}.",
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementDirect": "{planet} kembali bergerak langsung di {sign}.",
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "{planet} berada di {sign} dan memasuki fase transit baru.",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet} kini berada di {sign}, membawa tema {focus} ke dalam konteks zodiak ini.",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} berpindah dari {fromPosition} ke {toPosition}, menandai peralihan konteks transit.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} kini melintasi {nakshatra}. Posisi ini menambah nuansa pada cara tema {focus} terungkap.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra} dikuasai oleh {ruler}, sehingga pengaruh {ruler} menambah nuansa pada transit {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet} berada di Pada {division} dari {nakshatra}, memperinci cara pengaruh ini terungkap dalam nakshatra tersebut.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatra": "{planet} berpindah dari nakshatra {fromNakshatra} ke {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicNakshatraUnknown": "{planet} memasuki nakshatra {toNakshatra}.",
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet} berpindah dari {fromNakshatra} ke {toNakshatra} di {sign}. Transit tetap berada dalam zodiak yang sama, sementara tema {focus} kini mendapat nuansa {toNakshatra}.",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} kini berada di {toNakshatra} dalam {sign}. Tema {focus} pun terungkap melalui nuansa nakshatra ini.",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} dikuasai oleh {ruler}, sehingga pengaruh {ruler} menambah nuansa pada cara transit ini terungkap.",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} kini berada di Pada {pada} dari {toNakshatra}, memperinci cara pengaruh nakshatra ini terungkap.",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPada": "{planet} berpindah dari Pada {fromPada} ke Pada {toPada} dari {nakshatra}.",
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaUnknown": "{planet} memasuki Pada {toPada} dari {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementVedicPadaNoNumber": "{planet} berpindah Pada dalam {nakshatra}.",
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet} berpindah dari Pada {fromPada} ke Pada {toPada} dari {nakshatra} di {sign}. Pergeseran yang lebih halus dalam nakshatra yang sama ini mengubah cara tema {focus} terungkap.",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} kini berada di Pada baru dari {nakshatra} di {sign}. Posisi ini memperinci cara tema {focus} terungkap tanpa mengubah nakshatra.",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "Jadikan perubahan ini bahan refleksi atas tema yang sedang disorot planet ini.",
+  "transitDetailAspectReadingVedic": "{aspecting} di {aspectingSign} mengarahkan Drishti ke-{house} kepada {aspected} di {aspectedSign}. Arah pengaruh ini menghubungkan tema {aspecting} secara langsung dengan tema {aspected}.",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTransitTimingHours": "Aktif dalam {count} jam",
+  "transitDetailClose": "Tutup detail transit",
+  "@transitDetailClose": {
+    "description": "Accessibility label of the transit detail sheet close button"
+  },
+  "transitDetailWesternNorthNode": "Simpul Utara",
+  "transitDetailWesternSouthNode": "Simpul Selatan",
+  "transitDetailFocusSun": "tujuan, vitalitas, dan ekspresi diri",
+  "transitDetailFocusMoon": "emosi, rasa aman, dan caramu merespons",
+  "transitDetailFocusMercury": "pemikiran, komunikasi, dan caramu mengolah informasi",
+  "transitDetailFocusVenus": "hubungan, keharmonisan, dan hal yang kamu hargai",
+  "transitDetailFocusMars": "dorongan, tindakan, dan caramu menggunakan energi",
+  "transitDetailFocusJupiter": "pertumbuhan, keyakinan, dan caramu mencari makna",
+  "transitDetailFocusSaturn": "tanggung jawab, batasan, dan hal yang perlu dibangun dengan cermat",
+  "transitDetailFocusRahu": "ambisi, perhatian, dan pengalaman yang menarik bagimu",
+  "transitDetailFocusKetu": "pelepasan, ketidakmelekatan, dan hal yang sudah terasa akrab",
+  "transitDetailFocusUranus": "perubahan, kebebasan, dan kebutuhan untuk melakukan sesuatu dengan cara berbeda",
+  "transitDetailFocusNeptune": "intuisi, cita-cita, dan hal yang belum sepenuhnya jelas",
+  "transitDetailFocusPluto": "transformasi, kekuatan, dan perubahan mendalam",
+  "transitDetailFocusUnknown": "tema yang sedang disorot planet ini",
+  "transitDetailEventMovementWesternWithinSign": "{planet} terus melintasi {sign}.",
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Western summary for a partner subdivision event; do not name Vedic nakshatras or padas",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet} telah memasuki {sign}, membawa tema {focus} ke dalam konteks baru.",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Reflective Western sign-change reading; focus is the planet's subject, not a prediction",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet} telah memasuki {sign}, membuka konteks baru bagi tema {focus}.",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Vedic sign-change reading without claiming a natal-house effect",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet} mulai bergerak retrograd di {sign}, mengajakmu meninjau kembali tema {focus} dengan lebih saksama.",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Western retrograde reading; apparent motion only",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet} mulai bergerak retrograd di {sign}, menyoroti kembali tema {focus} untuk ditinjau lebih saksama.",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Vedic retrograde reading without predicting a personal outcome",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet} kembali bergerak langsung di {sign}, menandai fase baru bagi tema {focus}.",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Western direct-motion reading without assuming a previous difficulty",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet} kembali bergerak langsung di {sign}, membawa tema {focus} ke fase baru.",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Vedic direct-motion reading",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} masih melintasi {sign}. Tema {focus} tetap dalam konteks zodiak yang sama, sementara penekanan transit bergeser.",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "Adakah hal dalam tema ini yang perlu kamu tinjau kembali dengan lebih saksama sekarang?",
+  "transitDetailEventGuidanceDirect": "Adakah hal dalam tema ini yang kini terasa siap untuk dilanjutkan?",
+  "transitDetailEventGuidanceWesternWithinSign": "Apakah kamu merasakan pergeseran halus dalam tema besar yang sama?",
+  "transitDetailEventGuidanceVedicNakshatra": "Perhatikan perubahan penekanan saat planet memasuki nakshatra baru.",
+  "transitDetailEventGuidanceVedicPada": "Detail kecil apa dalam tema ini yang perlu mendapat perhatian lebih?",
+  "transitDetailEventGuidanceUnknown": "Perhatikan bagaimana tema {focus} mungkin muncul dengan cara berbeda selama fase ini.",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} di {aspectingSign} mengarahkan pengaruhnya kepada {aspected} di {aspectedSign}. Tema pertumbuhan, keyakinan, dan makna yang dibawa {aspecting} bertemu dengan emosi dan respons batin yang diwakili {aspected}.",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} di {aspectingSign} mengarahkan Drishti kesembilan kepada {aspected} di {aspectedSign}. Tema pertumbuhan, keyakinan, dan makna yang dibawa {aspecting} tertuju pada emosi dan respons batin yang diwakili {aspected}.",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Directional Jupiter-to-Moon reading",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "Tema {castingFocus} berinteraksi dengan tema {receivingFocus}.",
+  "@transitDetailAspectSubjects": {
+    "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "Bisakah sudut pandang yang lebih luas membantumu memahami perasaanmu dengan lebih jelas?",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} menyatukan pengaruhnya. Kaitan ini membuat tema kedua planet lebih menonjol secara bersamaan.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} membentuk kaitan yang mendukung. Tema kedua planet cenderung bekerja sama dan membuka ruang untuk langkah yang membangun.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} membentuk kaitan yang lebih tegang. Perbedaan tema kedua planet menjadi lebih jelas dan mungkin membutuhkan respons yang lebih aktif.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} membentuk kaitan yang harmonis. Tema kedua planet cenderung saling mendukung secara lebih alami.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} menempatkan dua pengaruh pada sisi yang berlawanan. Kaitan ini menyoroti perlunya memahami kedua sisi dengan jelas dan menyeimbangkan temanya.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} di {aspectingSign} dan {aspected} di {aspectedSign} membentuk kaitan yang tidak mudah selaras. Tema kedua planet mungkin perlu disesuaikan agar dapat bekerja sama dengan lebih efektif.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} di {aspectingSign} terhubung dengan {aspected} di {aspectedSign}. Hubungan ini menyoroti tema kedua planet secara bersamaan.",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Display-level Drishti equivalent, not a measured longitude aspect",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "Saat pengaruh {aspecting} menjangkau {aspected}, tema apa yang terasa paling menonjol sekarang?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Reflect on the directional casting-to-receiving pair",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "Saat tema {aspecting} dan {aspected} sama-sama disorot, apa yang perlu lebih kamu perhatikan?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Reflect on this particular planet pair rather than generic adjustment",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailReadingLabel": "Makna transit ini",
+  "transitDetailGuidanceLabel": "Saran ringan",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingMinutes": "Aktif dalam {count} menit",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTransitTimingEnded": "Baru berakhir",
+  "@homeTransitTimingEnded": {
+    "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
+  },
+  "homeTransitAspectWesternConjunction": "{aspecting} konjungsi {aspected}",
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSextile": "{aspecting} sekstil {aspected}",
+  "@homeTransitAspectWesternSextile": {
+    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSquare": "{aspecting} kuadrat {aspected}",
+  "@homeTransitAspectWesternSquare": {
+    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternTrine": "{aspecting} trigon {aspected}",
+  "@homeTransitAspectWesternTrine": {
+    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternOpposition": "{aspecting} oposisi {aspected}",
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} kuinkunks {aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Mars"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternUnknown": "{aspecting} membentuk aspek dengan {aspected}",
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Western-mode second line of a Home aspect card: the two signs involved",
+    "placeholders": {
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectWesternPeak": "Puncak pada {time}",
+  "@homeTransitAspectWesternPeak": {
+    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "homeTransitAspectVedicTitle": "Drishti {ordinal} dari {aspecting} ke {aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "ordinal": {
+        "type": "String",
+        "example": "7th"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      }
+    }
+  },
+  "homeTransitAspectVedicSubtitle": "{aspecting} di {aspectingSign} · {aspected} di {aspectedSign}",
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
+    "placeholders": {
+      "aspecting": {
+        "type": "String",
+        "example": "Moon"
+      },
+      "aspectingSign": {
+        "type": "String",
+        "example": "Aries"
+      },
+      "aspected": {
+        "type": "String",
+        "example": "Mercury"
+      },
+      "aspectedSign": {
+        "type": "String",
+        "example": "Libra"
+      }
+    }
+  },
+  "homeTransitAspectVedicExact": "Tepat pada {time}",
+  "@homeTransitAspectVedicExact": {
+    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:50"
+      }
+    }
+  },
+  "astrologyPlanetSun": "Matahari",
+  "@astrologyPlanetSun": {
+    "description": "Name of the Sun in astrology copy"
+  },
+  "astrologyPlanetMoon": "Bulan",
+  "@astrologyPlanetMoon": {
+    "description": "Name of the Moon in astrology copy"
+  },
+  "astrologyPlanetMercury": "Merkurius",
+  "@astrologyPlanetMercury": {
+    "description": "Name of Mercury in astrology copy"
+  },
+  "astrologyPlanetVenus": "Venus",
+  "@astrologyPlanetVenus": {
+    "description": "Name of Venus in astrology copy"
+  },
+  "astrologyPlanetMars": "Mars",
+  "@astrologyPlanetMars": {
+    "description": "Name of Mars in astrology copy"
+  },
+  "astrologyPlanetJupiter": "Jupiter",
+  "@astrologyPlanetJupiter": {
+    "description": "Name of Jupiter in astrology copy"
+  },
+  "astrologyPlanetSaturn": "Saturnus",
+  "@astrologyPlanetSaturn": {
+    "description": "Name of Saturn in astrology copy"
+  },
+  "astrologyPlanetRahu": "Rahu",
+  "@astrologyPlanetRahu": {
+    "description": "Name of the north lunar node in astrology copy. A Vedic engine reports it routinely"
+  },
+  "astrologyPlanetKetu": "Ketu",
+  "@astrologyPlanetKetu": {
+    "description": "Name of the south lunar node in astrology copy"
+  },
+  "astrologyPlanetUranus": "Uranus",
+  "@astrologyPlanetUranus": {
+    "description": "Name of Uranus in astrology copy"
+  },
+  "astrologyPlanetNeptune": "Neptunus",
+  "@astrologyPlanetNeptune": {
+    "description": "Name of Neptune in astrology copy"
+  },
+  "astrologyPlanetPluto": "Pluto",
+  "@astrologyPlanetPluto": {
+    "description": "Name of Pluto in astrology copy"
+  },
+  "astrologyPlanetUnknown": "Benda langit",
+  "@astrologyPlanetUnknown": {
+    "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
+  },
+  "vedicZodiacSignMesha": "Mesha",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "Mithuna",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "Karka",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "Simha",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "Kanya",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "Tula",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "Dhanu",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "Makara",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "Kumbha",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "Meena",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "Rashi-nya",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+  "zodiacSignAries": "Aries",
+  "@zodiacSignAries": {
+    "description": "Name of the zodiac sign Aries"
+  },
+  "zodiacSignTaurus": "Taurus",
+  "@zodiacSignTaurus": {
+    "description": "Name of the zodiac sign Taurus"
+  },
+  "zodiacSignGemini": "Gemini",
+  "@zodiacSignGemini": {
+    "description": "Name of the zodiac sign Gemini"
+  },
+  "zodiacSignCancer": "Cancer",
+  "@zodiacSignCancer": {
+    "description": "Name of the zodiac sign Cancer"
+  },
+  "zodiacSignLeo": "Leo",
+  "@zodiacSignLeo": {
+    "description": "Name of the zodiac sign Leo"
+  },
+  "zodiacSignVirgo": "Virgo",
+  "@zodiacSignVirgo": {
+    "description": "Name of the zodiac sign Virgo"
+  },
+  "zodiacSignLibra": "Libra",
+  "@zodiacSignLibra": {
+    "description": "Name of the zodiac sign Libra"
+  },
+  "zodiacSignScorpio": "Skorpio",
+  "@zodiacSignScorpio": {
+    "description": "Name of the zodiac sign Scorpio"
+  },
+  "zodiacSignSagittarius": "Sagitarius",
+  "@zodiacSignSagittarius": {
+    "description": "Name of the zodiac sign Sagittarius"
+  },
+  "zodiacSignCapricorn": "Kaprikornus",
+  "@zodiacSignCapricorn": {
+    "description": "Name of the zodiac sign Capricorn"
+  },
+  "zodiacSignAquarius": "Akuarius",
+  "@zodiacSignAquarius": {
+    "description": "Name of the zodiac sign Aquarius"
+  },
+  "zodiacSignPisces": "Pises",
+  "@zodiacSignPisces": {
+    "description": "Name of the zodiac sign Pisces"
+  },
+  "zodiacSignUnknown": "zodiaknya",
+  "@zodiacSignUnknown": {
+    "description": "Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'"
+  },
+  "homeRectificationCtaTitle": "Rektifikasi",
+  "@homeRectificationCtaTitle": {
+    "description": "Title of the Home card that opens the birth-time rectification flow"
+  },
+  "homeRectificationCtaSubtitle": "Perbarui waktu lahirmu",
+  "@homeRectificationCtaSubtitle": {
+    "description": "Subtitle of the Home rectification call-to-action"
+  },
+  "homeRectificationQuotaBlockedTitle": "Jatah rektifikasi bulan ini habis",
+  "@homeRectificationQuotaBlockedTitle": {
+    "description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"
+  },
+  "homeRectificationQuotaBlockedDescription": "Kamu sudah menggunakan rektifikasi bulan ini. Kamu bisa menyempurnakan waktu lahirmu lagi pada {date} pukul {time}.",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      },
+      "date": {
+        "type": "String",
+        "example": "01/10/2026"
+      }
+    }
+  },
+  "notificationScreenTitle": "Balasan Tersegel",
+  "@notificationScreenTitle": {
+    "description": "Notification-center screen title and bell accessibility label"
+  },
+  "notificationScreenEmpty": "Belum ada balasan tersegel",
+  "@notificationScreenEmpty": {
+    "description": "Empty state shown in the notification center"
+  },
+  "notificationNew": "Baru",
+  "@notificationNew": {
+    "description": "Label for an unread Ask letter in the notification center"
+  },
+  "notificationElapsedMinutes": "{count} mnt",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedHours": "{count} jam",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedDays": "{count} hr",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedWeeks": "{count} mgg",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedMonths": "{count} bln",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationElapsedYears": "{count} thn",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDetailBannerLabel": "Detail notifikasi",
+  "@notificationDetailBannerLabel": {
+    "description": "Title on the ribbon banner at the top of the notification detail sheet"
+  },
+  "notificationDetailClose": "Tutup",
+  "@notificationDetailClose": {
+    "description": "Accessibility label for the close button on the notification detail sheet"
+  },
+  "routeNotFound": "Tidak ditemukan: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMap": "Peta Kehidupan",
+  "@lifeMap": {
+    "description": "Title of the Life Map"
+  },
+  "lifeMapHouseNumber": "Rumah {number}",
+  "@lifeMapHouseNumber": {
+    "description": "Ordinal label for each of the twelve houses in the chart glossary",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeCyclesTitle": "Siklus kehidupan",
+  "chartCycleLevel": "{mode, select, vedic {{tier, select, maha {Mahadasha} antar {Antardasha} other {Pratyantardasha}}} other {{tier, select, maha {Periode} antar {Subperiode} other {Periode kecil}}}}",
+  "@chartCycleLevel": {
+    "description": "Cycle vocabulary follows the chart calculation mode, not the app language.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCyclesUnavailable": "Data siklus kehidupan belum tersedia.",
+  "chartCycleLevelUnavailable": "Data untuk tingkat siklus ini belum tersedia.",
+  "chartCycleTitle": "{planet} {level}",
+  "@chartCycleTitle": {
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDuration": "Tersisa {duration}",
+  "@chartCycleRemainingDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleStartsInDuration": "Dimulai dalam {duration}",
+  "@chartCycleStartsInDuration": {
+    "description": "Calendar duration for the selected cycle; omit zero units.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleYears": "{count, plural, =1{1 tahun} other{{count} tahun}}",
+  "@chartCycleYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleMonths": "{count, plural, =1{1 bulan} other{{count} bulan}}",
+  "@chartCycleMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleDays": "{count, plural, =1{1 hari} other{{count} hari}}",
+  "@chartCycleDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleAskPriest": "Tanya The Priest",
+  "@chartCycleAskPriest": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleAskPriestDescription": "Tanyakan siklus kehidupan ini dan dapatkan panduan dari The Priest.",
+  "@chartCycleAskPriestDescription": {
+    "description": "Life-cycle card action and editable chat draft copy."
+  },
+  "chartCycleQuestionLevel": "{mode, select, vedic {{tier, select, maha {mahadasha} antar {antardasha} other {pratyantardasha}}} other {{tier, select, maha {Periode} antar {Subperiode} other {Periode kecil}}}}",
+  "@chartCycleQuestionLevel": {
+    "description": "Astrology-mode vocabulary used in the question sent from the life-cycle card.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionPeriodName": "{mode, select, vedic {{planet} {level}} other {{planet} {level}}}",
+  "@chartCycleQuestionPeriodName": {
+    "description": "Localized planet and life-cycle level phrase used in an automatically sent question.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMajor": "Bagaimana {period} pada {dateRange} memengaruhi saya?",
+  "@chartCycleQuestionMajor": {
+    "description": "Question automatically sent when asking The Priest about a major life-cycle period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionSub": "Bagaimana {period} pada {dateRange} dalam {majorPeriod} memengaruhi saya?",
+  "@chartCycleQuestionSub": {
+    "description": "Question automatically sent when asking The Priest about a sub-period within its major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleQuestionMinor": "Bagaimana {period} pada {dateRange} dalam {subPeriod}, di dalam {majorPeriod}, memengaruhi saya?",
+  "@chartCycleQuestionMinor": {
+    "description": "Question automatically sent when asking The Priest about a minor period within its sub-period and major period.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "subPeriod": {
+        "type": "String"
+      },
+      "majorPeriod": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCycleRemainingDays": "{count, plural, =1{Tersisa 1 hari} other{Tersisa {count} hari}}",
+  "@chartCycleRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleStartsInDays": "{count, plural, =1{Dimulai dalam 1 hari} other{Dimulai dalam {count} hari}}",
+  "@chartCycleStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleEnded": "Berakhir",
+  "chartCycleElapsedPercent": "Telah berlalu {percent}%",
+  "@chartCycleElapsedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCycleRemainingPercent": "Tersisa {percent}%",
+  "@chartCycleRemainingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartLifeMapHousesTab": "12 rumah",
+  "chartLifeMapPlanetsTab": "9 planet",
+  "chartLifeMapPlanetPosition": "{sign}  {degree} · {house}",
+  "@chartLifeMapPlanetPosition": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "degree": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapNakshatra": "Nakshatra: {name} (Pada {pada})",
+  "@chartLifeMapNakshatra": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapLunarMansion": "Rasi Bulan: {name} (Kuartal {quarter})",
+  "@chartLifeMapLunarMansion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeMapPlanetsEmpty": "Posisi planet belum tersedia.",
+  "lifeMapChartEmpty": "Detail bagan belum tersedia.",
+  "lifeMapChartFailure": "Detail baganmu tidak dapat dimuat.",
+  "lifeMapChartValueUnavailable": "—",
+  "@lifeMapChartValueUnavailable": {
+    "description": "Fallback shown when a chart house has no title or meaning."
+  },
+  "lifeMapBasicInfoFailure": "Penjelasan ini tidak dapat dimuat. Silakan coba lagi.",
+  "@lifeMapBasicInfoFailure": {
+    "description": "Basic-info catalog load error; natal chart facts remain available."
+  },
+  "houseDetailEyebrow": "{house, select, 1 {RUMAH PERTAMAMU} 2 {RUMAH KEDUAMU} 3 {RUMAH KETIGAMU} 4 {RUMAH KEEMPATMU} 5 {RUMAH KELIMAMU} 6 {RUMAH KEENAMMU} 7 {RUMAH KETUJUHMU} 8 {RUMAH KEDELAPANMU} 9 {RUMAH KESEMBILANMU} 10 {RUMAH KESEPULUHMU} 11 {RUMAH KESEBELASMU} 12 {RUMAH KEDUA BELASMU} other {RUMAHMU}}",
+  "@houseDetailEyebrow": {
+    "description": "Uppercase introduction for the selected house",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailZodiacLabel": "Zodiak",
+  "houseDetailPlanets": "Planet di rumah ini",
+  "houseDetailAskPriestDescription": "Tanyakan {house} dalam baganmu dan dapatkan panduan dari The Priest",
+  "@houseDetailAskPriestDescription": {
+    "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailKeywords": "{house, select, 1 {Identitas · Penampilan · Jalan hidup} 2 {Nilai · Sumber daya · Rasa aman} 3 {Komunikasi · Pembelajaran · Koneksi} 4 {Akar · Rumah · Rasa memiliki} 5 {Kreativitas · Asmara · Kegembiraan} 6 {Rutinitas · Pekerjaan · Kesejahteraan} 7 {Kemitraan · Kerja sama · Komitmen} 8 {Transformasi · Keintiman · Sumber daya bersama} 9 {Keyakinan · Penjelajahan · Pendidikan tinggi} 10 {Arah · Karier · Tanggung jawab} 11 {Persahabatan · Komunitas · Aspirasi} 12 {Kehidupan batin · Kesendirian · Melepaskan} other {Bagan kelahiran pribadimu}}",
+  "@houseDetailKeywords": {
+    "description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailAskPriestQuestion": "Apa yang disorot oleh {house} di {sign}, {occupancy, select, populated {dengan planet {planets}} empty {tanpa planet yang menempatinya} other {dengan data planet yang belum tersedia}}, dalam bagan kelahiran saya?",
+  "@houseDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected house's actual placements. Distinguishes an empty house from unavailable occupant data.",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "occupancy": {
+        "type": "String"
+      },
+      "planets": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailPlanetsEmpty": "Tidak ada planet di rumah ini.",
+  "houseDetailPlanetsUnavailable": "Data planet untuk rumah ini belum tersedia.",
+  "houseDetailUnknownHouse": "Detail rumah",
+  "houseDetailDirect": "Gerak langsung",
+  "houseDetailRetrograde": "Retrograd",
+  "houseDetailSubtitle": "{house, select, 1 {Identitas dan caramu\nmenyambut dunia} 2 {Nilai dan sumber daya yang kamu bangun} 3 {Komunikasi dan koneksi sehari-hari} 4 {Akar dan rumah batinmu} 5 {Kreativitas dan sumber kegembiraanmu} 6 {Ritme harian dan merawat diri} 7 {Kemitraan dan hubungan bermakna} 8 {Transformasi dan hal di balik permukaan} 9 {Keyakinan dan memperluas wawasan} 10 {Arah dan tempatmu di dunia} 11 {Komunitas dan harapan masa depan} 12 {Kehidupan batin dan melepaskan} other {Menelaah bagan kelahiranmu lebih dekat}}",
+  "@houseDetailSubtitle": {
+    "description": "Mock house theme until house-detail narrative API is available",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockMeaning": "{house, select, 1 {Rumah pertama membahas identitas, kehadiran, dan caramu memulai. Rumah ini mengajakmu memperhatikan cara mengekspresikan diri dan menghadapi pengalaman baru.} 2 {Rumah kedua berkaitan dengan sumber daya pribadi, nilai, dan rasa aman. Rumah ini menjadi sarana refleksi atas hal yang kamu bangun, pertahankan, dan anggap berharga.} 3 {Rumah ketiga berkaitan dengan pembelajaran, komunikasi, dan koneksi di sekitarmu. Rumah ini menyoroti caramu bertukar gagasan dan menemukan suara dalam keseharian.} 4 {Rumah keempat berkaitan dengan rumah, akar, dan landasan emosional. Rumah ini mengajakmu merenungkan rasa memiliki dan ruang pribadi yang membuatmu merasa didukung.} 5 {Rumah kelima membahas kreativitas, kasih sayang, dan kesenangan. Rumah ini memberi sudut pandang tentang caramu mengekspresikan diri, bermain, dan terhubung dengan hal bermakna.} 6 {Rumah keenam berkaitan dengan rutinitas harian, pekerjaan, dan perawatan diri. Rumah ini mengajakmu memperhatikan bagaimana kebiasaan kecil mendukung kesejahteraan dan tanggung jawabmu.} 7 {Rumah ketujuh membahas kemitraan dekat dan kerja sama. Rumah ini menyoroti caramu berhubungan dengan orang lain, membuat kesepakatan, dan menyeimbangkan kebutuhan yang berbeda.} 8 {Rumah kedelapan berkaitan dengan perubahan mendalam, sumber daya bersama, dan hal tersembunyi. Rumah ini memberi ruang untuk merenungkan kepercayaan, keintiman, dan pertumbuhan melalui peralihan.} 9 {Rumah kesembilan membahas keyakinan, pendidikan tinggi, dan wawasan yang lebih luas. Rumah ini mengajakmu menimbang bagaimana pengalaman membentuk pandangan dan rasa bermakna.} 10 {Rumah kesepuluh berkaitan dengan arah, tanggung jawab, dan kehidupan publik. Rumah ini memberi sudut pandang tentang kontribusimu dan jalan yang kamu pilih untuk dikembangkan seiring waktu.} 11 {Rumah kesebelas membahas persahabatan, komunitas, dan aspirasi bersama. Rumah ini mengajakmu merenungkan orang-orang dan harapan yang menghubungkanmu dengan dunia yang lebih luas.} 12 {Rumah kedua belas berkaitan dengan kesendirian, kehidupan batin, dan melepaskan. Rumah ini memberi ruang tenang untuk merenungkan istirahat, perasaan yang belum tuntas, dan pola di bawah kesadaran.} other {—}}",
+  "@houseDetailMockMeaning": {
+    "description": "Mock overview, not a server-provided interpretation",
+    "placeholders": {
+      "house": {
+        "type": "String"
+      }
+    }
+  },
+  "houseDetailMockZodiacMeaning": "{sign, select, aries {Zodiak ini membawa tema inisiatif, keberanian, dan ekspresi yang lugas. Di rumah ini, kamu diajak merenungkan caramu memulai dan bertindak untuk hal penting.} taurus {Zodiak ini membawa tema keteguhan, kesabaran, dan nilai yang nyata. Di rumah ini, kamu diajak merenungkan hal yang membuatmu merasa berpijak kuat.} gemini {Zodiak ini membawa tema rasa ingin tahu, pertukaran, dan kemampuan beradaptasi. Di rumah ini, kamu diajak merenungkan gagasan dan percakapan yang kamu jelajahi.} cancer {Zodiak ini membawa tema kepedulian, rasa memiliki, dan ingatan emosional. Di rumah ini, kamu diajak merenungkan caramu membangun rasa aman dan hubungan.} leo {Zodiak ini membawa tema kreativitas, kehangatan, dan ekspresi diri. Di rumah ini, kamu diajak merenungkan hal yang kamu bagikan dengan percaya diri dan sepenuh hati.} virgo {Zodiak ini membawa tema kecermatan, kepedulian praktis, dan perbaikan. Di rumah ini, kamu diajak merenungkan detail dan kebiasaan yang mendukungmu.} libra {Zodiak ini membawa tema keseimbangan, kerja sama, dan keadilan. Di rumah ini, kamu diajak merenungkan caramu memberi ruang bagi sudut pandang berbeda.} scorpio {Zodiak ini membawa tema kedalaman, kepercayaan, dan transformasi. Di rumah ini, kamu diajak merenungkan hal yang siap kamu pahami dengan lebih jujur.} sagittarius {Zodiak ini membawa tema penjelajahan, keyakinan, dan wawasan luas. Di rumah ini, kamu diajak merenungkan hal yang membantumu tumbuh melampaui batas yang akrab.} capricorn {Zodiak ini membawa tema tanggung jawab, struktur, dan pertumbuhan yang sabar. Di rumah ini, kamu diajak merenungkan caramu membangun landasan yang kokoh tanpa mengabaikan kebutuhanmu.} aquarius {Zodiak ini membawa tema kemandirian, komunitas, dan sudut pandang baru. Di rumah ini, kamu diajak merenungkan kaitan keunikan dirimu dengan keseluruhan yang lebih besar.} pisces {Zodiak ini membawa tema imajinasi, kepekaan, dan welas asih. Di rumah ini, kamu diajak merenungkan caramu mendengarkan perasaan halus sambil menjaga batas yang sehat.} other {—}}",
+  "@houseDetailMockZodiacMeaning": {
+    "description": "Mock sign overview using actual chart sign, pending narrative API",
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailKeywords": "{planet, select, sun {Vitalitas • Identitas • Tujuan} moon {Emosi • Naluri • Pengasuhan} mercury {Pikiran • Komunikasi • Pembelajaran} venus {Keharmonisan • Cinta • Nilai} mars {Dorongan • Keberanian • Tindakan} jupiter {Pertumbuhan • Kebijaksanaan • Kelimpahan} saturn {Disiplin • Struktur • Tanggung jawab} rahu {Keinginan • Ambisi • Jalan baru} ketu {Pelepasan • Wawasan • Pelajaran masa lalu} uranus {Perubahan • Keaslian • Kesadaran baru} neptune {Imajinasi • Intuisi • Mimpi} pluto {Transformasi • Kekuatan • Kelahiran kembali} other {Bagan kelahiran pribadimu}}",
+  "@planetDetailKeywords": {
+    "description": "General themes of the selected planet shown under the Life Map planet detail title; not an interpretation of its sign or house.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAbout": "Tentang {planet}",
+  "@planetDetailAbout": {
+    "description": "Heading of the card holding the basic-info API description of the selected planet.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailPlacements": "Posisimu",
+  "@planetDetailPlacements": {
+    "description": "Heading of the card listing the selected planet's chart facts."
+  },
+  "planetDetailSign": "Zodiak",
+  "planetDetailDegree": "Derajat",
+  "planetDetailHouse": "Rumah",
+  "planetDetailNakshatra": "Nakshatra",
+  "planetDetailPada": "Pada",
+  "planetDetailLunarMansion": "Rasi Bulan",
+  "planetDetailQuarter": "Kuartal",
+  "planetDetailStatus": "Status",
+  "@planetDetailStatus": {
+    "description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."
+  },
+  "planetDetailAskPriestQuestion": "Bagaimana {planet} di {sign} dalam {house}, pada {mansion}, {quarter}, memengaruhi bagan kelahiran saya?",
+  "@planetDetailAskPriestQuestion": {
+    "description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "mansion": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "planetDetailAskPriestDescription": "Jelajahi pengaruh posisi {planet} pada baganmu dan dapatkan panduan dari The Priest",
+  "@planetDetailAskPriestDescription": {
+    "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "Ringkasan",
+  "@overview": {
+    "description": "Overview tab of the Life Map"
+  },
+  "bottomNavHome": "Beranda",
+  "@bottomNavHome": {
+    "description": "Bottom navigation Home label"
+  },
+  "bottomNavAsk": "Tanya",
+  "@bottomNavAsk": {
+    "description": "Bottom navigation Ask label"
+  },
+  "bottomNavCalendar": "Kalender",
+  "@bottomNavCalendar": {
+    "description": "Bottom navigation Calendar label"
+  },
+  "calendarTitle": "Kalender",
+  "@calendarTitle": {
+    "description": "Calendar tab top-bar title"
+  },
+  "calendarSubtitle": "Kotak masuk panduan Weda",
+  "@calendarSubtitle": {
+    "description": "Calendar tab top-bar subtitle"
+  },
+  "calendarTabPersonalized": "Kalender Pribadi",
+  "@calendarTabPersonalized": {
+    "description": "Calendar sub-tab with the reader's lucky and unlucky hours"
+  },
+  "calendarTabJournal": "Jurnal",
+  "@calendarTabJournal": {
+    "description": "Calendar sub-tab holding the PIN-locked journal"
+  },
+  "calendarWindowVeryLucky": "Waktu sangat mujur",
+  "@calendarWindowVeryLucky": {
+    "description": "Accessible label and Ask Priest quote for the HighlySuitable Muhurta badge"
+  },
+  "calendarWindowLucky": "Waktu mujur",
+  "@calendarWindowLucky": {
+    "description": "Accessible label and Ask Priest quote for the Suitable Muhurta badge"
+  },
+  "calendarWindowNeutral": "Waktu netral",
+  "@calendarWindowNeutral": {
+    "description": "Accessible label and Ask Priest quote for the Mixed Muhurta badge, not the day-level status"
+  },
+  "calendarWindowCaution": "Waktu untuk berhati-hati",
+  "@calendarWindowCaution": {
+    "description": "Accessible label and Ask Priest quote for the Caution Muhurta badge"
+  },
+  "calendarWindowBadLuck": "Waktu kurang sesuai",
+  "@calendarWindowBadLuck": {
+    "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
+  },
+  "calendarAskPriest": "Tanya The Priest",
+  "calendarAskPriestCaption": "Tanyakan Kalender Pribadimu dan dapatkan panduan dari The Priest",
+  "@calendarAskPriestCaption": {
+    "description": "Helper text below the Personalized Calendar's ornate Priest action"
+  },
+  "calendarStatusSupportive": "Mendukung",
+  "calendarStatusNeutral": "Netral",
+  "calendarStatusCaution": "Perlu hati-hati",
+  "calendarMonthLoadFailed": "Panduan harian bulan ini tidak dapat dimuat. Silakan coba lagi.",
+  "@calendarMonthLoadFailed": {
+    "description": "Inline monthly overview error; purpose-specific hours remain independently available"
+  },
+  "@calendarAskPriest": {
+    "description": "Button under the Personalized Calendar that asks The Priest about the shown day"
+  },
+  "calendarPurposeContract": "Kontrak",
+  "@calendarPurposeContract": {
+    "description": "Muhurta purpose chip on the Personalized Calendar: hours for signing a contract"
+  },
+  "calendarPurposeConstruction": "Konstruksi",
+  "@calendarPurposeConstruction": {
+    "description": "Muhurta purpose chip: hours for starting construction"
+  },
+  "calendarPurposeBusiness": "Bisnis",
+  "@calendarPurposeBusiness": {
+    "description": "Muhurta purpose chip: hours for business dealings"
+  },
+  "calendarPurposeProperty": "Properti",
+  "@calendarPurposeProperty": {
+    "description": "Muhurta purpose chip: hours for property matters"
+  },
+  "calendarPurposeWeddings": "Pernikahan",
+  "@calendarPurposeWeddings": {
+    "description": "Muhurta purpose chip: hours for weddings"
+  },
+  "calendarPurposeGrandOpening": "Peresmian",
+  "@calendarPurposeGrandOpening": {
+    "description": "Muhurta purpose chip: hours for a grand opening"
+  },
+  "calendarPurposeLongTravel": "Perjalanan jauh",
+  "@calendarPurposeLongTravel": {
+    "description": "Muhurta purpose chip: hours for a long journey"
+  },
+  "calendarPurposeLitigation": "Perkara hukum",
+  "@calendarPurposeLitigation": {
+    "description": "Muhurta purpose chip: hours for legal proceedings"
+  },
+  "calendarPurposeMedicalTreatment": "Perawatan medis",
+  "@calendarPurposeMedicalTreatment": {
+    "description": "Muhurta purpose chip: hours for medical treatment"
+  },
+  "calendarPurposeStudy": "Belajar",
+  "@calendarPurposeStudy": {
+    "description": "Muhurta purpose chip: hours for study"
+  },
+  "calendarPurposeFinance": "Keuangan",
+  "@calendarPurposeFinance": {
+    "description": "Muhurta purpose chip: hours for financial matters"
+  },
+  "calendarPurposeOther": "Lainnya",
+  "@calendarPurposeOther": {
+    "description": "Muhurta purpose chip: hours for other activities"
+  },
+  "calendarMuhurtaLoadFailed": "Waktu untuk hari ini tidak dapat dimuat. Silakan coba lagi.",
+  "@calendarMuhurtaLoadFailed": {
+    "description": "Shown in place of the Personalized Calendar's hours when loading them fails; a retry button follows"
+  },
+  "calendarMuhurtaNoLocation": "Aktifkan lokasi agar kami bisa menghitung waktu yang sesuai di tempatmu.",
+  "@calendarMuhurtaNoLocation": {
+    "description": "Shown in place of the Personalized Calendar's hours when neither the device location nor the birthplace is known; a retry button follows"
+  },
+  "calendarMuhurtaEmpty": "Tidak ada waktu untuk ditampilkan pada hari ini.",
+  "@calendarMuhurtaEmpty": {
+    "description": "Shown when the Personalized Calendar has no hours for the chosen day and purpose"
+  },
+  "journalWriteCta": "Tulis jurnalmu",
+  "@journalWriteCta": {
+    "description": "Button under the journal entries that opens a new entry"
+  },
+  "bottomNavChart": "Siklus",
+  "@bottomNavChart": {
+    "description": "Bottom navigation Cycles label"
+  },
+  "chartTitle": "Siklus Kehidupan",
+  "@chartTitle": {
+    "description": "Cycles page title"
+  },
+  "chartSubtitle": "Jelajahi Bagan Kehidupanmu",
+  "@chartSubtitle": {
+    "description": "Chart tab top-bar subtitle"
+  },
+  "chartRectificationHint": "Perbarui waktu lahirmu untuk wawasan yang lebih akurat!",
+  "@chartRectificationHint": {
+    "description": "Line above the Rectification card for a reader who already has a Life Map"
+  },
+  "chartRectificationRequiredHint": "Perbarui waktu lahirmu untuk melihat Peta Kehidupan dan Aspek Kehidupan",
+  "@chartRectificationRequiredHint": {
+    "description": "Line above the Rectification card for a reader without a Life Map yet"
+  },
+  "chartSynastryTitle": "Sinastri",
+  "@chartSynastryTitle": {
+    "description": "Title of the Chart tab card that opens Synastry"
+  },
+  "chartSynastrySubtitle": "Bagan pasangan",
+  "@chartSynastrySubtitle": {
+    "description": "Subtitle of the Chart tab card that opens Synastry"
+  },
+  "chartReadingWaitingFocus": "{domain, select, health {Menjelajahi tema energi dan kesejahteraan dalam baganmu} career {Menjelajahi kekuatan dan arah kariermu} finance {Menjelajahi hubunganmu dengan uang dan sumber daya} love {Menjelajahi tema emosi dan hubungan dalam baganmu} spiritual {Menjelajahi tema makna dan pertumbuhan batin} other {Menjelajahi gambaran menyeluruh bagan kelahiranmu}}",
+  "@chartReadingWaitingFocus": {
+    "description": "Topic-specific waiting copy for a Life Aspects reading. Local presentation only, not engine progress; animated dots are rendered separately.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingConnections": "{domain, select, health {Menghubungkan pola bagan dengan keseimbangan harianmu} career {Menghubungkan pola bagan dengan peluang berkembang di tempat kerja} finance {Menghubungkan pola bagan dengan prioritas keuanganmu} love {Menghubungkan pola bagan dengan caramu membangun hubungan} spiritual {Menghubungkan pola bagan dengan perjalanan mengenal dirimu} other {Merangkum tema utama dalam baganmu}}",
+  "@chartReadingWaitingConnections": {
+    "description": "Second topic-specific Life Aspects waiting message; does not claim a prediction or medical/financial outcome.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartReadingWaitingPreparing": "{domain, select, health {Mengumpulkan sudut pandang untuk merawat kesejahteraanmu} career {Mengumpulkan sudut pandang untuk perjalanan kariermu} finance {Mengumpulkan sudut pandang untuk mengelola sumber dayamu} love {Mengumpulkan sudut pandang tentang hubungan dan pengertian} spiritual {Mengumpulkan sudut pandang untuk perjalanan batinmu} other {Mengumpulkan sudut pandang untuk pembacaan pribadimu}}",
+  "@chartReadingWaitingPreparing": {
+    "description": "Third topic-specific waiting message for a Life Aspects reading; no estimated completion time.",
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "chartLifeAspectsTitle": "Aspek Kehidupan",
+  "@chartLifeAspectsTitle": {
+    "description": "Heading above the Chart tab's per-domain readings"
+  },
+  "bottomNavProfile": "Profil",
+  "@bottomNavProfile": {
+    "description": "Bottom navigation Profile label"
+  },
+  "askPriestTitle": "Tanya The Priest",
+  "@askPriestTitle": {
+    "description": "Ask The Priest screen title"
+  },
+  "askPriestRemainingToday": "Tersisa {remaining} dari {limit} hari ini",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {
+    "description": "Paid-tier badge on a selectable card"
+  },
+  "inputCharacterCount": "{count}/{max} karakter",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingHide": "Sembunyikan indikator pemuatan",
+  "@loadingHide": {
+    "description": "Debug-only action to dismiss the loading dialog"
+  },
+  "paywallPlanWeekly": "Mingguan",
+  "@paywallPlanWeekly": {
+    "description": "Weekly subscription plan title"
+  },
+  "paywallPlanMonthly": "Bulanan",
+  "@paywallPlanMonthly": {
+    "description": "Monthly subscription plan title"
+  },
+  "paywallPlanAnnual": "Tahunan",
+  "@paywallPlanAnnual": {
+    "description": "Annual subscription plan title"
+  },
+  "paywallAnnualTrial": "Uji coba gratis 3 hari",
+  "@paywallAnnualTrial": {
+    "description": "Annual subscription trial description"
+  },
+  "welcomeTitle": "Selamat Datang",
+  "@welcomeTitle": {
+    "description": "Hero title on the Welcome screen"
+  },
+  "welcomeSubtitle": "Semua yang kamu butuhkan dalam satu aplikasi sederhana.",
+  "@welcomeSubtitle": {
+    "description": "Hero subtitle on the Welcome screen — placeholder copy"
+  },
+  "welcomeGetStarted": "Mulai",
+  "@welcomeGetStarted": {
+    "description": "Primary CTA on the Welcome screen"
+  },
+  "welcomeAlreadyHaveAccount": "Sudah punya akun?",
+  "@welcomeAlreadyHaveAccount": {
+    "description": "Leading text before the Log in link"
+  },
+  "welcomeLogIn": "Masuk",
+  "@welcomeLogIn": {
+    "description": "Tappable link to the Login screen"
+  },
+  "onboardingSkip": "Lewati",
+  "@onboardingSkip": {
+    "description": "Skip button on the onboarding carousel"
+  },
+  "onboardingNext": "Berikutnya",
+  "@onboardingNext": {
+    "description": "Advance-to-next-slide button label"
+  },
+  "onboardingGetStarted": "Mulai",
+  "@onboardingGetStarted": {
+    "description": "Final carousel slide CTA, continues to the onboarding profile"
+  },
+  "onboardingSlide1Title": "Kenali The Priest",
+  "@onboardingSlide1Title": {
+    "description": "Onboarding carousel slide 1 title"
+  },
+  "onboardingSlide1Description": "The Priest menyampaikan wawasan kuno dengan bahasa yang mudah dipahami. Kamu tidak perlu memahami astrologi atau Weda untuk mengerti pesannya.",
+  "@onboardingSlide1Description": {
+    "description": "Onboarding carousel slide 1 description"
+  },
+  "onboardingSlide2Title": "Temukan Takdirmu",
+  "@onboardingSlide2Title": {
+    "description": "Onboarding carousel slide 2 title"
+  },
+  "onboardingSlide2Description": "Pahami pergerakan kosmis dan rencanakan kehidupan, karier, serta asmaramu",
+  "@onboardingSlide2Description": {
+    "description": "Onboarding carousel slide 2 description"
+  },
+  "onboardingSlide3Title": "Surat Sakral",
+  "@onboardingSlide3Title": {
+    "description": "Onboarding carousel slide 3 title"
+  },
+  "onboardingSlide3Description": "Jawaban sesuai pertanyaan dan gaya bahasa pilihanmu.",
+  "@onboardingSlide3Description": {
+    "description": "Onboarding carousel slide 3 description"
+  },
+  "onboardingSlide4Title": "Temukan Waktu Lahir Sejatimu",
+  "@onboardingSlide4Title": {
+    "description": "Onboarding carousel birth-time discovery slide title"
+  },
+  "onboardingSlide4Description": "\"Mengapa astrologi terasa tidak tepat bagi saya?\"\nMungkin waktu lahirmu kurang tepat. Cari tahu!",
+  "@onboardingSlide4Description": {
+    "description": "Onboarding carousel birth-time discovery slide description"
+  },
+  "onboardingSlide5Title": "Lihat Keselarasan Takdirmu",
+  "@onboardingSlide5Title": {
+    "description": "Onboarding carousel relationship compatibility slide title"
+  },
+  "onboardingSlide5Description": "Jelajahi kecocokan kosmis, pola emosi, dan potensi jangka panjangmu dengan seseorang yang istimewa.",
+  "@onboardingSlide5Description": {
+    "description": "Onboarding carousel relationship compatibility slide description"
+  },
+  "onboardingSlide6Title": "Pilih Waktu Bersama Bintang",
+  "@onboardingSlide6Title": {
+    "description": "Onboarding carousel favorable daily timing slide title"
+  },
+  "onboardingSlide6Description": "Bertindaklah dengan percaya diri pada saat yang tepat dan raih peluang terbaik dengan panduan Weda.",
+  "@onboardingSlide6Description": {
+    "description": "Onboarding carousel favorable daily timing slide description"
+  },
+  "onboardingAstrologyAlignment": "Keselarasan Astrologi",
+  "onboardingStepOneOfEight": "Langkah {step} dari {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingProfileTitle": "Ceritakan tentang dirimu",
+  "onboardingYourName": "Nama Kamu *",
+  "onboardingNamePlaceholder": "Masukkan namamu",
+  "onboardingGender": "Jenis Kelamin *",
+  "onboardingGenderFemale": "Perempuan",
+  "onboardingGenderMale": "Laki-laki",
+  "onboardingGenderOther": "Lainnya",
+  "onboardingGenderPreferNotToSay": "Tidak ingin menjawab",
+  "onboardingContinue": "Lanjutkan",
+  "onboardingCreateBirthChart": "Buat bagan kelahiranmu",
+  "@onboardingCreateBirthChart": {
+    "description": "Primary action on the final onboarding carousel slide."
+  },
+  "onboardingCompleteFailed": "Profilmu tidak dapat diselesaikan. Periksa koneksimu dan coba lagi.",
+  "onboardingConsentTitle": "Sebelum kita mulai",
+  "onboardingConsentCardTitle": "Kebijaksanaan & Panduan Weda",
+  "onboardingConsentDescription": "Astara menyediakan perhitungan dan penafsiran astrologi berdasarkan sistem astrologi sideris.\n\nKonten ini hanya ditujukan untuk refleksi diri dan penjelajahan pribadi. Astrologi bukan pengganti nasihat medis, hukum, atau keuangan.",
+  "onboardingConsentAcknowledgement": "Saya memahami cara perhitungan ini digunakan dan menyetujui ketentuan panduan spiritual pribadi.",
+  "onboardingConsentReadOur": "Baca",
+  "onboardingTermsOfService": "Ketentuan Layanan",
+  "onboardingConsentAnd": " dan",
+  "onboardingPrivacyPolicy": "Kebijakan Privasi",
+  "ahaMomentEyebrow": "Pembacaan Bintang Gratis untukmu",
+  "ahaMomentTitle": "Sekilas tentang Dirimu",
+  "ahaMomentQuestionPrefix": "T:",
+  "ahaMomentEmpty": "Wawasan pertamamu belum tersedia. Kamu bisa melanjutkan dan menjelajahi Astara.",
+  "@ahaMomentEmpty": {
+    "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
+  },
+  "ahaMomentCardTitle": "Penafsiran Astrologi",
+  "ahaMomentContent": "Tepat saat kelahiranmu, keselarasan kosmis memulai perjalanan spiritual yang kuat di rumah hubungan dan pengabdian.\n\nKebijaksanaan The Priest menyatakan: \"Apa yang kamu cari juga mencarimu dengan kecepatan cahaya.\"",
+  "onboardingBirthDateTitle": "Kapan kamu lahir?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "Buku Hari Kelahiran",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "Di mana kamu lahir?",
+  "onboardingAddressCityLabel": "Kota Kelahiran",
+  "onboardingAddressSearchHint": "Cari kota",
+  "onboardingAddressSelect": "Pilih",
+  "onboardingAddressSearchLoading": "Mencari...",
+  "onboardingAddressSearchEmpty": "Kota tidak ditemukan",
+  "onboardingAddressSearchError": "Kota tidak dapat dimuat",
+  "onboardingBirthTimeTitle": "Apakah kamu tahu waktu lahirmu secara tepat?",
+  "onboardingBirthTimeKnownTitle": "Ya, saya tahu waktu lahir saya",
+  "onboardingBirthTimeKnownDescription": "Waktu lahir yang tepat membantu menghitung asenden, Nakshatra, dan membuka Peta Kehidupan interaktif secara lengkap.",
+  "onboardingBirthTimeUnknownTitle": "Tidak, saya tidak tahu waktu lahir saya",
+  "onboardingBirthTimeUnknownDescription": "Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.",
+  "onboardingBirthTimePickerTitle": "Pukul berapa kamu lahir?",
+  "onboardingBirthTimePickerEyebrow": "LANGKAH 1/2: PENYARINGAN",
+  "onboardingBirthTimePickerDescription": "Waktu lahirmu memengaruhi asenden (Lagna) dan perhitungan bagan lainnya. Data yang lebih akurat menghasilkan pembacaan yang lebih tepat.",
+  "onboardingBirthTimePickerUnknownTitle": "Saya tidak tahu waktu lahir saya",
+  "onboardingBirthTimePickerUnknownDescription": "Kamu bisa melanjutkan sekarang dan menyempurnakan waktu lahirmu nanti melalui rektifikasi.",
+  "onboardingInterestsTitle": "Apa yang paling menarik bagimu?",
+  "onboardingInterestsDescription": "Pilih bidang kehidupan yang ingin kamu fokuskan. Pilihan ini akan membentuk pembacaan gratis pertamamu.",
+  "onboardingInterestsPrompt": "Ini akan menjadi fokus utamamu di Beranda.",
+  "onboardingInterestHealth": "Kesehatan",
+  "onboardingInterestCareer": "Karier",
+  "onboardingInterestFinance": "Keuangan",
+  "onboardingInterestSpirituality": "Spiritualitas",
+  "onboardingInterestLovePartnership": "Cinta/Kemitraan",
+  "onboardingInterestFamily": "Keluarga",
+  "onboardingInterestFengShuiLifestyle": "Feng Shui/Gaya Hidup",
+  "onboardingReadingVoiceTitle": "Pilih gaya pembacaanmu",
+  "onboardingReadingVoiceDigitalSoulmateTitle": "Belahan Jiwa Digital",
+  "onboardingReadingVoiceDigitalSoulmateDescription": "Intuitif, hangat & penuh empati",
+  "onboardingReadingVoiceWarmFriendTitle": "Teman Hangat",
+  "onboardingReadingVoiceWarmFriendDescription": "Santai & mendukung",
+  "onboardingReadingVoicePracticalCoachTitle": "Pelatih Praktis",
+  "onboardingReadingVoicePracticalCoachDescription": "Berorientasi tindakan & lugas",
+  "onboardingReadingVoiceClassicJyotishiTitle": "Jyotishi Klasik",
+  "onboardingReadingVoiceClassicJyotishiDescription": "Berlandaskan penafsiran Weda tradisional",
+  "onboardingReadingVoicePoeticStorytellerTitle": "Pencerita Puitis",
+  "onboardingReadingVoicePoeticStorytellerDescription": "Naratif, kaya & simbolis",
+  "onboardingReadingVoiceBeginnerFriendlyTitle": "Ramah Pemula",
+  "onboardingReadingVoiceBeginnerFriendlyDescription": "Penjelasan jelas dan sederhana",
+  "onboardingReadingLengthTitle": "Seberapa rinci pembacaannya?",
+  "@onboardingReadingLengthTitle": {
+    "description": "Heading for the reading-length onboarding page"
+  },
+  "onboardingReadingLengthBriefTitle": "Ringkas",
+  "@onboardingReadingLengthBriefTitle": {
+    "description": "Free reading-length option title"
+  },
+  "onboardingReadingLengthBriefDescription": "Gambaran singkat",
+  "@onboardingReadingLengthBriefDescription": {
+    "description": "Free reading-length option description"
+  },
+  "onboardingReadingLengthBalancedTitle": "Seimbang",
+  "@onboardingReadingLengthBalancedTitle": {
+    "description": "Paid reading-length option title"
+  },
+  "onboardingReadingLengthBalancedDescription": "Konteks lebih mendalam",
+  "@onboardingReadingLengthBalancedDescription": {
+    "description": "Paid reading-length option description"
+  },
+  "onboardingReadingLengthPracticalCoachTitle": "Pelatih Praktis",
+  "@onboardingReadingLengthPracticalCoachTitle": {
+    "description": "Paid practical coach reading-length option title"
+  },
+  "onboardingReadingLengthPracticalCoachDescription": "Berorientasi tindakan & lugas",
+  "@onboardingReadingLengthPracticalCoachDescription": {
+    "description": "Paid practical coach reading-length option description"
+  },
+  "onboardingTimePickerHour": "Jam",
+  "onboardingTimePickerMinute": "Menit",
+  "onboardingTimePickerPeriod": "Periode",
+  "onboardingTimePickerAm": "AM",
+  "onboardingTimePickerPm": "PM",
+  "onboardingMonthJanuary": "Januari",
+  "onboardingMonthFebruary": "Februari",
+  "onboardingMonthMarch": "Maret",
+  "onboardingMonthApril": "April",
+  "onboardingMonthMay": "Mei",
+  "onboardingMonthJune": "Juni",
+  "onboardingMonthJuly": "Juli",
+  "onboardingMonthAugust": "Agustus",
+  "onboardingMonthSeptember": "September",
+  "onboardingMonthOctober": "Oktober",
+  "onboardingMonthNovember": "November",
+  "onboardingMonthDecember": "Desember",
+  "onboardingDatePickerDay": "Hari",
+  "onboardingDatePickerMonth": "Bulan",
+  "onboardingDatePickerYear": "Tahun",
+  "loginTitle": "Masuk",
+  "@loginTitle": {
+    "description": "Login screen title"
+  },
+  "loginSubtitle": "Pilih cara untuk melanjutkan.",
+  "@loginSubtitle": {
+    "description": "Login screen subtitle"
+  },
+  "loginContinueWithGoogle": "Lanjutkan dengan Google",
+  "@loginContinueWithGoogle": {
+    "description": "Google sign-in button"
+  },
+  "loginContinueWithFacebook": "Lanjutkan dengan Facebook",
+  "@loginContinueWithFacebook": {
+    "description": "Facebook sign-in button"
+  },
+  "loginContinueWithApple": "Lanjutkan dengan Apple",
+  "@loginContinueWithApple": {
+    "description": "Apple sign-in button, iOS only"
+  },
+  "loginTermsAgreement": "Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi",
+  "@loginTermsAgreement": {
+    "description": "Checkbox label gating the sign-in buttons"
+  },
+  "loginTermsRequired": "Setujui ketentuan untuk melanjutkan",
+  "@loginTermsRequired": {
+    "description": "Toast shown when signing in without accepting Terms"
+  },
+  "loginFailedGeneric": "Gagal masuk. Silakan coba lagi.",
+  "@loginFailedGeneric": {
+    "description": "Fallback error toast when sign-in fails with no message"
+  },
+  "deepenYourCosmicJourneyTitle": "Perdalam Perjalanan Kosmismu",
+  "deepenYourCosmicJourneyDescription": "Buka perhitungan metafisik mendalam dan horoskop harian.",
+  "proAskPriestDaily": "Tanya The Priest 3× setiap hari",
+  "proExplorePersonalProfiles": "Jelajahi 5 profil pribadi",
+  "proDiscoverSynastry": "Temukan dinamika hubungan lewat Sinastri",
+  "proFreeBirthChartRectification": "Sempurnakan bagan kelahiranmu dengan rektifikasi gratis",
+  "lifetimeAskPriestDaily": "Tanya The Priest 10× setiap hari",
+  "lifetimeExploreProfiles": "Jelajahi hingga 8 profil",
+  "lifetimePayOnceForever": "Bayar sekali. Jelajahi selamanya.",
+  "lifetimeDiscoverSynastry": "Temukan hubungan lebih dalam lewat Sinastri",
+  "lifetimeFreeBirthChartRectification": "Sempurnakan bagan kelahiranmu dengan rektifikasi gratis",
+  "planTypeMonthly": "Bulanan",
+  "planTypeAnnual": "Tahunan",
+  "billedMonthly": "Ditagih setiap bulan",
+  "billedAnnual": "Ditagih setiap tahun",
+  "proAstrologer": "Astrolog Pro",
+  "startWithProTrial": "Mulai dengan Pro (Uji Coba {days} Hari)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "Tanpa komitmen. Batalkan uji coba kapan saja di pengaturan.",
+  "continueWithFree": "Lanjutkan Gratis",
+  "paywallTitle": "Perdalam Perjalanan Kosmismu",
+  "@paywallTitle": {
+    "description": "Paywall screen title — placeholder copy"
+  },
+  "paywallBenefit1Title": "Akses tanpa batas",
+  "@paywallBenefit1Title": {
+    "description": "Mock benefit 1 title, placeholder copy"
+  },
+  "paywallBenefit1Description": "Gunakan semua fitur tanpa batas.",
+  "@paywallBenefit1Description": {
+    "description": "Mock benefit 1 description, placeholder copy"
+  },
+  "paywallBenefit2Title": "Tanpa iklan",
+  "@paywallBenefit2Title": {
+    "description": "Mock benefit 2 title, placeholder copy"
+  },
+  "paywallBenefit2Description": "Nikmati pengalaman tanpa gangguan.",
+  "@paywallBenefit2Description": {
+    "description": "Mock benefit 2 description, placeholder copy"
+  },
+  "paywallBenefit3Title": "Dukungan prioritas",
+  "@paywallBenefit3Title": {
+    "description": "Mock benefit 3 title, placeholder copy"
+  },
+  "paywallBenefit3Description": "Dapatkan bantuan lebih cepat saat dibutuhkan.",
+  "@paywallBenefit3Description": {
+    "description": "Mock benefit 3 description, placeholder copy"
+  },
+  "paywallBenefit4Title": "Akses awal",
+  "@paywallBenefit4Title": {
+    "description": "Mock benefit 4 title, placeholder copy"
+  },
+  "paywallBenefit4Description": "Coba fitur baru lebih dulu.",
+  "@paywallBenefit4Description": {
+    "description": "Mock benefit 4 description, placeholder copy"
+  },
+  "paywallCta": "Berlangganan",
+  "paywallAnnualSavings": "Hemat {amount}",
+  "@paywallAnnualSavings": {
+    "description": "Annual plan savings compared with twelve monthly renewals, using current Store prices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@paywallCta": {
+    "description": "Primary purchase button"
+  },
+  "paywallRestore": "Pulihkan",
+  "@paywallRestore": {
+    "description": "Restore purchases button"
+  },
+  "paywallPurchaseSuccess": "Semuanya siap!",
+  "@paywallPurchaseSuccess": {
+    "description": "Toast shown after a successful mock purchase"
+  },
+  "paywallPurchaseFailed": "Pembelian gagal. Silakan coba lagi.",
+  "@paywallPurchaseFailed": {
+    "description": "Error toast when a purchase fails"
+  },
+  "paywallNoPurchases": "Tidak ada pembelian untuk dipulihkan.",
+  "@paywallNoPurchases": {
+    "description": "Error toast when there are no purchases to restore"
+  },
+  "apiErrorNetwork": "Tidak ada koneksi internet.",
+  "@apiErrorNetwork": {
+    "description": "ApiException fallback message for ApiExceptionKind.network"
+  },
+  "apiErrorTimeout": "Waktu permintaan habis. Silakan coba lagi.",
+  "@apiErrorTimeout": {
+    "description": "ApiException fallback message for ApiExceptionKind.timeout"
+  },
+  "apiErrorServer": "Terjadi kendala pada sistem kami.",
+  "@apiErrorServer": {
+    "description": "ApiException fallback message for ApiExceptionKind.server"
+  },
+  "apiErrorUnauthorized": "Silakan masuk kembali.",
+  "@apiErrorUnauthorized": {
+    "description": "ApiException fallback message for ApiExceptionKind.unauthorized"
+  },
+  "apiErrorForbidden": "Kamu tidak memiliki akses untuk melakukannya.",
+  "@apiErrorForbidden": {
+    "description": "ApiException fallback message for ApiExceptionKind.forbidden"
+  },
+  "apiErrorNotFound": "Yang kamu cari tidak ditemukan.",
+  "@apiErrorNotFound": {
+    "description": "ApiException fallback message for ApiExceptionKind.notFound"
+  },
+  "apiErrorValidation": "Periksa kolom yang ditandai.",
+  "@apiErrorValidation": {
+    "description": "ApiException fallback message for ApiExceptionKind.validation"
+  },
+  "apiErrorRateLimited": "Terlalu banyak permintaan. Coba lagi sebentar.",
+  "@apiErrorRateLimited": {
+    "description": "ApiException fallback message for ApiExceptionKind.rateLimited"
+  },
+  "apiErrorGeneric": "Terjadi kesalahan.",
+  "@apiErrorGeneric": {
+    "description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"
+  },
+  "welcomeGivingJourneyTitle": "Mulai Perjalanan Berbagimu",
+  "apiErrorConflict": "Tindakan ini tidak sesuai dengan kondisi saat ini. Muat ulang dan coba lagi.",
+  "apiErrorLocked": "Tindakan ini dikunci sementara. Silakan coba lagi nanti.",
+  "apiErrorAuthSessionRevoked": "Sesimu telah berakhir. Silakan masuk kembali.",
+  "@apiErrorAuthSessionRevoked": {
+    "description": "AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in."
+  },
+  "apiErrorAuthDeletionInProgress": "Akun ini sedang dihapus. Silakan coba lagi nanti.",
+  "@apiErrorAuthDeletionInProgress": {
+    "description": "AUTH-011 — sign-in identity belongs to an account whose purge has not finished."
+  },
+  "apiErrorAuthQuotaIdentityConflict": "Metode masuk ini sudah terhubung dengan akun lain.",
+  "@apiErrorAuthQuotaIdentityConflict": {
+    "description": "AUTH-012 — quota identity already owned by another active account."
+  },
+  "apiErrorAuthInvalidSession": "Sesi ini tidak lagi valid. Silakan coba lagi.",
+  "apiErrorAuthIdentityConflict": "Metode masuk ini sudah terkait dengan akun lain.",
+  "apiErrorAuthAccessRestricted": "Akunmu saat ini tidak dapat mengakses fitur ini.",
+  "apiErrorAuthJournalLocked": "Jurnalmu dikunci sementara karena terlalu banyak percobaan yang salah. Silakan coba lagi nanti.",
+  "apiErrorAuthInvalidSocialCredential": "Login melalui akun sosialmu tidak dapat diverifikasi. Silakan masuk kembali.",
+  "apiErrorAuthSessionExpired": "Sesimu telah kedaluwarsa. Silakan masuk kembali.",
+  "apiErrorAuthSessionUnavailable": "Sesimu tidak lagi tersedia. Silakan masuk kembali.",
+  "apiErrorAuthProviderAlreadyLinked": "Akun sosial ini sudah terhubung dengan akun lain.",
+  "apiErrorAuthLastSignInMethod": "Kamu tidak bisa menghapus satu-satunya metode masuk. Tambahkan metode masuk lain terlebih dahulu.",
+  "apiErrorNoPurchases": "Tidak ada pembelian untuk dipulihkan.",
+  "@apiErrorNoPurchases": {
+    "description": "ApiException message for PaywallErrorCode.noPurchases"
+  },
+  "apiErrorPaymentUnsupported": "Metode pembayaran ini tidak didukung.",
+  "apiErrorPaymentInvalidReceipt": "Pembelian ini tidak dapat diverifikasi. Silakan coba lagi.",
+  "apiErrorPaymentExpiredReceipt": "Pembelian ini tidak lagi aktif.",
+  "apiErrorPaymentProductMismatch": "Produk yang dibeli tidak sesuai dengan paket yang dipilih.",
+  "apiErrorPaymentPlanNotFound": "Paket langganan untuk pembelian ini tidak ditemukan.",
+  "apiErrorPaymentVerificationLimit": "Terlalu banyak percobaan verifikasi pembelian. Silakan coba lagi nanti.",
+  "apiErrorPaymentGatewayUnavailable": "Layanan pembayaran sedang tidak tersedia. Silakan coba lagi nanti.",
+  "apiErrorPaymentInvalid": "Informasi pembayaran tidak dapat divalidasi.",
+  "apiErrorPaymentPending": "Pembelianmu masih diproses. Coba lagi sebentar.",
+  "apiErrorPaymentEntitlementFailed": "Pembelianmu tidak dapat diaktifkan. Silakan coba lagi.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "Langganan ini sudah terhubung dengan akun lain.",
+  "apiErrorAffirmationLimit": "Batas pembuatan ulang afirmasi hari ini sudah tercapai.",
+  "apiErrorPremiumRequired": "Fitur ini memerlukan langganan Premium.",
+  "apiErrorQuotaExceeded": "Batas penggunaan saat ini sudah tercapai. Silakan coba lagi nanti.",
+  "apiErrorStoryQuotaExceeded": "Batas ceritamu sudah tercapai.",
+  "apiErrorResourceNotFound": "Item ini tidak ditemukan atau tidak lagi tersedia.",
+  "apiErrorInvalidResourceState": "Tindakan ini tidak tersedia dalam kondisi item saat ini.",
+  "apiErrorTooManyGoals": "Kamu dapat memilih hingga 3 tujuan.",
+  "apiErrorGoalTooLong": "Tujuan ini terlalu panjang. Silakan persingkat.",
+  "apiErrorContentTooShort": "Masukkan minimal 50 karakter.",
+  "apiErrorStorage": "File ini tidak dapat diunggah atau diakses. Silakan coba lagi.",
+  "apiErrorAiUnavailable": "Layanan pembacaan sedang tidak tersedia. Silakan coba lagi nanti.",
+  "apiErrorJobDispatch": "Permintaan ini tidak dapat dimulai. Silakan coba lagi.",
+  "journalPinSetupTitle": "Buat PIN baru",
+  "journalPinSetupDescription": "Pilih PIN 6 digit untuk menjaga privasi jurnalmu.",
+  "journalPinConfirmTitle": "Konfirmasi PIN-mu",
+  "journalPinConfirmDescription": "Masukkan PIN sekali lagi untuk memastikan kebenarannya.",
+  "journalPinRequiredHint": "PIN diperlukan setiap kali kamu membuka Jurnal.",
+  "journalPinMismatchError": "PIN tidak cocok. Silakan coba lagi.",
+  "journalPinSetupFailedError": "PIN tidak dapat dibuat. Silakan coba lagi.",
+  "journalPinDeleteSemantics": "Hapus digit",
+  "journalEnterPinTitle": "Masukkan PIN-mu",
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "Masukkan PIN untuk membuka jurnalmu",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "Keamanan Jurnal",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
+  "journalProtectedTitle": "Jurnalmu Terlindungi",
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
+  "journalProtectedDescription": "PIN telah dibuat. Refleksi pribadimu kini terlindungi.",
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
+  "journalProtectedCta": "Lihat Jurnal",
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
+  "journalLockedAppBarTitle": "Akses Ditangguhkan",
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
+  "journalLockedTitle": "Jurnal Terkunci",
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
+  "journalLockedCountdownLabel": "Terlalu banyak percobaan yang salah. Silakan tunggu:",
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "Demi keamanan, akses jurnal dikunci sementara.",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
+  "journalLockedBackHome": "Kembali ke beranda",
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
+  "journalForgotPin": "Lupa PIN?",
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "Atur Ulang PIN Jurnal",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
+  "journalResetPinTitle": "Atur Ulang PIN-mu",
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "Masuk kembali untuk membuat PIN baru. PIN saat ini akan diganti.",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "Demi privasimu, PIN lama tidak dapat dipulihkan setelah diganti.",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
+  "journalPinWrongError": "PIN salah. Silakan coba lagi.",
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
+  "journalReauthAccountMismatchError": "Login tersebut milik akun lain. Masuk dengan akun pemilik jurnal yang ingin kamu buka.",
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
+  "journalPinAttemptsLeft": "{count, plural, =1{Tersisa 1 percobaan} other{Tersisa {count} percobaan}}",
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "journalAiOptinTitle": "Izinkan The Priest membaca jurnalmu",
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
+  "journalAiOptinSubtitle": "Pembacaan disesuaikan dengan tulisanmu.",
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
+  "journalAiOptinConsentTitle": "Izinkan The Priest membaca jurnalmu?",
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
+  "journalAiOptinConsentDescription": "Izinkan The Priest membaca jurnalmu untuk menyesuaikan pembacaan? Kamu dapat menonaktifkannya kapan saja.",
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
+  "journalAiOptinConsentAccept": "Izinkan",
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
+  "journalAiOptinConsentDecline": "Nanti saja",
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
+  "journalChangePinTitle": "Ubah PIN jurnal",
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
+  "journalChangePinCurrentStep": "Masukkan PIN saat ini",
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
+  "journalChangePinCurrentDescription": "Konfirmasi identitasmu sebelum memilih PIN baru.",
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
+  "journalChangePinUpdatedTitle": "PIN Jurnal Diperbarui",
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
+  "journalChangePinUpdatedDescription": "Jurnalmu kini dilindungi dengan PIN baru.",
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
+  "journalChangePinUpdatedCta": "Selesai",
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
+  "journalChangePinMismatchError": "PIN tidak cocok. Masukkan kembali PIN baru.",
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
+  "journalChangePinWrongCurrentError": "PIN saat ini salah.",
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
+  "journalChangePinSuccess": "PIN jurnalmu telah diubah.",
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
+  "journalChangePinForgotCta": "Lupa PIN-mu?",
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
+  "journalReauthExpiredError": "Konfirmasi login terlalu lama. Masuk kembali untuk mengatur ulang PIN.",
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalEmptyTitle": "Jurnalmu menanti.",
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
+  "journalEmptyDescription": "Catat pikiran, emosi, mimpi, atau refleksimu. Setiap catatan menjadi bagian dari perjalanan pribadimu.",
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
+  "journalEmptyCta": "Tulis jurnal pertamamu",
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
+  "journalCalendarDayEmpty": "Tidak ada catatan pada hari ini.",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
+  "journalLockedPromptMessage": "Masukkan PIN untuk mengakses fitur ini.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "Masukkan PIN",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLoadFailedMessage": "Jurnalmu tidak dapat dimuat.",
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
+  "journalRetryCta": "Coba lagi",
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
+  "journalCalendarWeekdaySu": "Min",
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
+  "journalCalendarWeekdayMo": "Sen",
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
+  "journalCalendarWeekdayTu": "Sel",
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
+  "journalCalendarWeekdayWe": "Rab",
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
+  "journalCalendarWeekdayTh": "Kam",
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
+  "journalCalendarWeekdayFr": "Jum",
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
+  "journalCalendarWeekdaySa": "Sab",
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
+  "journalCalendarDayEntriesEmpty": "Tidak ada catatan untuk hari ini.",
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
+  "journalComposeWriteTitle": "Tulis Jurnal",
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
+  "journalComposeEditTitle": "Edit Jurnal",
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
+  "journalComposeSave": "Simpan",
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
+  "journalComposeTitlePlaceholder": "Judul",
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
+  "journalComposeBodyPlaceholder": "Tulis apa yang ada di pikiranmu...",
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
+  "journalDetailTitle": "Lihat Jurnal",
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
+  "journalDetailEditCta": "Edit jurnal",
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
+  "journalDeleteConfirmTitle": "Hapus Catatan?",
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "Catatan ini akan dihapus secara permanen dari jurnalmu. Tindakan ini tidak dapat dibatalkan.",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
+  "journalDeleteConfirmCancelCta": "Batal",
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
+  "journalDeleteConfirmCta": "Hapus",
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
+  "journalSaveConfirmTitle": "Jurnal tersimpan",
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
+  "journalSaveConfirmDescription": "Refleksimu siap dibaca kembali kapan pun kamu mau.",
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
+  "journalSaveConfirmSaveCta": "Lihat Jurnal",
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
+  "journalSaveConfirmDiscardCta": "Kembali ke daftar",
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "Buang catatan jurnal ini?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "Jika kamu membuang catatan ini, perubahan yang belum disimpan akan hilang.",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
+  "journalCancelKeepWritingCta": "Lanjut Menulis",
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "Buang catatan",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
+  "journalSaveSuccessMessage": "Jurnalmu berhasil disimpan.",
+  "@journalSaveSuccessMessage": {
+    "description": "Message shown when the journal is saved successfully"
+  },
+  "journalBodyCannotBeEmpty": "Isi jurnal tidak boleh kosong.",
+  "@journalBodyCannotBeEmpty": {
+    "description": "Message shown when the journal body is empty"
+  },
+  "journalTitleCannotBeEmpty": "Judul jurnal tidak boleh kosong.",
+  "@journalTitleCannotBeEmpty": {
+    "description": "Message shown when the journal title is empty"
+  },
+  "deleteJournalLabel": "Hapus Jurnal",
+  "conversationAskTitle": "Tanya The Priest",
+  "conversationAskDescription": "Ceritakan hal yang ingin kamu ketahui. The Priest akan menelaah baganmu untuk memberikan wawasan dan panduan.",
+  "conversationAskPlaceholder": "Tulis pertanyaanmu...",
+  "conversationAskQuotaExhausted": "Pertanyaanmu untuk hari ini sudah habis. Silakan kembali besok.",
+  "conversationAskQuotaFreeExhausted": "Kamu sudah memakai semua pertanyaan untuk The Priest hari ini",
+  "conversationAskQuotaUpgrade": "Tingkatkan ke Astara Pro untuk berbincang dengan The Priest dan mendapat panduan khusus untukmu.",
+  "conversationAskQuota": "Tersisa {remaining}/{total} pertanyaan hari ini",
+  "@conversationAskQuota": {
+    "description": "Authoritative remaining and total daily Ask allowance below the question field",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationAskSuggestions": "Bingung mau bertanya apa?",
+  "conversationAskSendSemantics": "Kirim pertanyaan",
+  "conversationAskHistoryUnreadSemantics": "Riwayat, balasan belum dibaca",
+  "conversationHistoryTitle": "Riwayat",
+  "conversationQuestionsTitle": "Pertanyaan",
+  "askLetterListTitle": "Suratmu",
+  "@askLetterListTitle": {
+    "description": "Ask letter inbox title"
+  },
+  "askLetterListSubtitle": "Kotak masuk panduan Weda",
+  "@askLetterListSubtitle": {
+    "description": "Ask letter inbox subtitle"
+  },
+  "askLetterListToday": "Hari ini",
+  "@askLetterListToday": {
+    "description": "Header for Ask letters created today"
+  },
+  "askLetterListYesterday": "Kemarin",
+  "@askLetterListYesterday": {
+    "description": "Header for Ask letters created yesterday"
+  },
+  "askLetterListEmpty": "Suratmu akan muncul di sini.",
+  "@askLetterListEmpty": {
+    "description": "Empty Ask letter inbox message"
+  },
+  "askLetterListComposeSemantics": "Tanya The Priest",
+  "@askLetterListComposeSemantics": {
+    "description": "Accessible label for the Ask letter compose action"
+  },
+  "conversationListEmptyTitle": "Kotak suratmu masih sepi.",
+  "@conversationListEmptyTitle": {
+    "description": "Title shown when the conversation list has no entries"
+  },
+  "conversationListEmptyDescription": "Kirim pertanyaan pertamamu untuk mendapat balasan dari The Priest.",
+  "@conversationListEmptyDescription": {
+    "description": "Supporting copy shown when the conversation list has no entries"
+  },
+  "conversationListStartAsking": "Mulai Bertanya",
+  "@conversationListStartAsking": {
+    "description": "Primary action that opens the conversation composer"
+  },
+  "conversationSuggestionTopicGeneral": "Umum",
+  "conversationSuggestionTopicSelf": "Diri",
+  "conversationSuggestionTopicLove": "Cinta",
+  "conversationSuggestionTopicSocial": "Sosial",
+  "conversationSuggestionTopicWork": "Pekerjaan",
+  "conversationSuggestionGeneralUnexpectedTurns": "Perubahan tak terduga apa yang mungkin muncul minggu ini, dan bagaimana saya bisa mempersiapkannya?",
+  "conversationSuggestionGeneralImportantDay": "Ada hal penting yang harus saya tangani hari ini. Energi apa yang mendukung saya?",
+  "conversationSuggestionGeneralPlanWeek": "Bagaimana sebaiknya saya mengatur minggu ini agar hari-hari terbaik saya dimanfaatkan dengan baik?",
+  "conversationSuggestionGeneralTomorrowFocus": "Satu hal apa yang perlu saya fokuskan agar hari esok berjalan baik?",
+  "conversationSuggestionGeneralWeeklyTheme": "Tema apa yang mewarnai minggu saya, dan ke mana perhatian saya sebaiknya diarahkan?",
+  "conversationSuggestionGeneralTurningPoints": "Melihat sisa tahun ini, di mana titik balik saya?",
+  "conversationSuggestionGeneralMajorChoice": "Saya sedang mempertimbangkan pilihan hidup yang besar. Kapan pikiran saya paling jernih untuk memutuskannya?",
+  "conversationSuggestionGeneralGetaway": "Saya ingin berlibur. Kapan waktu terbaik tahun ini untuk bepergian?",
+  "conversationSuggestionGeneralNewCity": "Saya ingin memulai hidup baru di kota lain. Apakah waktunya tepat?",
+  "conversationSuggestionGeneralOwnHome": "Apa yang perlu saya pertimbangkan sebelum menetap di rumah sendiri?",
+  "conversationSuggestionGeneralBigPurchase": "Saya ingin membeli sesuatu yang cukup mahal. Sebaiknya saya lanjutkan atau tunda dulu?",
+  "conversationSuggestionGeneralRefreshLook": "Saya ingin memperbarui penampilan. Apakah sekarang waktu yang tepat untuk berubah?",
+  "conversationSuggestionGeneralGrowthChapter": "Fase hidup mana yang membawa pertumbuhan dan hasil terbesar bagi saya?",
+  "conversationSuggestionGeneralRepeatingPattern": "Saya terus menghadapi situasi yang sama. Pola apa yang perlu saya putus?",
+  "conversationSuggestionGeneralRoughPatch": "Saya sedang melalui masa sulit. Apa yang bisa membantu saya bangkit?",
+  "conversationSuggestionGeneralAnchor": "Banyak hal dalam hidup saya sedang berubah. Apa yang bisa menjadi pegangan saya?",
+  "conversationSuggestionGeneralGoodSeason": "Hidup saya sedang berjalan baik. Bagaimana saya menjaga masa baik ini?",
+  "conversationSuggestionGeneralDream": "Mimpi semalam masih terlintas di pikiran saya. Pesan apa yang mungkin dibawanya?",
+  "conversationSuggestionGeneralRituals": "Ritual kecil atau simbol keberuntungan apa yang bisa meningkatkan energi saya minggu ini?",
+  "conversationSuggestionGeneralYearLesson": "Apa yang perlu saya pelajari tahun ini?",
+  "conversationSuggestionSelfTrueSelf": "Siapa diri saya sebenarnya, di balik peran yang saya jalani sehari-hari?",
+  "conversationSuggestionSelfNaturalGifts": "Bakat alami apa yang belum saya manfaatkan, dan kebiasaan apa yang menghambat saya?",
+  "conversationSuggestionSelfSelfTrust": "Apa yang bisa membantu saya lebih percaya pada diri sendiri dan teguh menjadi diri saya?",
+  "conversationSuggestionSelfSelfAcceptance": "Ada bagian diri yang sulit saya sukai. Bagaimana saya bisa berdamai dengannya?",
+  "conversationSuggestionSelfNextGrowth": "Bidang kehidupan mana yang siap saya kembangkan berikutnya?",
+  "conversationSuggestionSelfJoy": "Apa yang benar-benar membuat saya bahagia, dan bagaimana saya memberi lebih banyak ruang untuknya?",
+  "conversationSuggestionSelfOverthinking": "Saya sering terlalu memikirkan pilihan. Bagaimana saya bisa memutuskan dengan lebih tenang?",
+  "conversationSuggestionSelfIntuition": "Bagaimana saya membedakan intuisi dan ketakutan?",
+  "conversationSuggestionSelfQuietPractice": "Latihan hening seperti apa yang paling bisa menenangkan pikiran saya?",
+  "conversationSuggestionSelfCenteredTime": "Pada waktu apa dalam sehari saya secara alami merasa paling tenang dan seimbang?",
+  "conversationSuggestionSelfSteadyMood": "Suasana hati saya naik turun. Apa yang bisa membantu saya lebih stabil setiap hari?",
+  "conversationSuggestionSelfMotivation": "Semangat saya untuk beraktivitas menurun. Apa yang bisa membangkitkan motivasi saya?",
+  "conversationSuggestionSelfLighterLoad": "Saya merasa terbebani oleh semua yang harus saya tangani. Bagaimana saya meringankannya?",
+  "conversationSuggestionSelfDirection": "Belakangan saya kehilangan arah. Langkah kecil apa yang bisa membantu saya menemukannya lagi?",
+  "conversationSuggestionSelfUnwind": "Apa cara paling sehat bagi saya untuk melepas penat setelah hari yang menegangkan?",
+  "conversationSuggestionSelfDailyRoutine": "Rutinitas harian apa yang bisa membantu saya merasa prima?",
+  "conversationSuggestionSelfMoneyRelationship": "Apa yang sebenarnya mendasari hubungan saya dengan uang?",
+  "conversationSuggestionSelfEmotionalNeeds": "Apa yang dikatakan bagan kelahiran saya tentang kebutuhan emosional saya?",
+  "conversationSuggestionSelfSelfKindness": "Bagaimana saya bisa lebih menyayangi diri saat melakukan kesalahan?",
+  "conversationSuggestionSelfSelfCare": "Kebiasaan merawat diri apa yang paling sesuai dengan bagan saya?",
+  "conversationSuggestionLoveDeepLove": "Pada fase hidup mana saya paling terbuka untuk menemukan cinta yang mendalam?",
+  "conversationSuggestionLoveComingLove": "Apakah cinta akan datang dalam beberapa bulan mendatang?",
+  "conversationSuggestionLoveYearAhead": "Apa yang menanti kehidupan cinta saya dalam dua belas bulan ke depan?",
+  "conversationSuggestionLoveRightPerson": "Apa yang mungkin menghalangi saya menemukan orang yang tepat?",
+  "conversationSuggestionLoveUnnoticedFeelings": "Mungkinkah seseorang di sekitar saya memiliki perasaan yang belum saya sadari?",
+  "conversationSuggestionLoveNewConnection": "Saya baru bertemu seseorang yang menarik perhatian saya. Apakah hubungan ini layak dijajaki?",
+  "conversationSuggestionLoveFuturePartner": "Mungkinkah calon pasangan saya sudah ada di lingkaran pergaulan saya?",
+  "conversationSuggestionLoveOpenUp": "Saya memendam perasaan pada seseorang. Bagaimana sebaiknya saya mengungkapkannya?",
+  "conversationSuggestionLoveDate": "Kencan seperti apa yang bisa membantu saya membangun hubungan yang tulus?",
+  "conversationSuggestionLovePartnerQualities": "Kualitas apa yang perlu saya cari dalam pasangan hidup?",
+  "conversationSuggestionLoveCompatibility": "Dalam hal apa saya dan pasangan cocok secara alami, dan dalam hal apa kami berbenturan?",
+  "conversationSuggestionLoveGrowCloser": "Bagaimana kami bisa makin dekat dan membangun hubungan yang lebih dalam?",
+  "conversationSuggestionLoveHarmfulHabits": "Kebiasaan apa yang diam-diam bisa merusak hubungan saya?",
+  "conversationSuggestionLoveSharedFuture": "Apakah saya dan pasangan menginginkan masa depan yang sejalan?",
+  "conversationSuggestionLoveReconnect": "Belakangan hubungan kami terasa berbeda. Bagaimana saya bisa kembali dekat dengan pasangan?",
+  "conversationSuggestionLovePushPull": "Kedekatan kami terasa datang dan pergi. Apa yang mendasari pola tarik ulur ini?",
+  "conversationSuggestionLoveSharedHome": "Apakah kami siap tinggal bersama?",
+  "conversationSuggestionLoveMarriage": "Kapan pernikahan mungkin menjadi bagian dari perjalanan saya?",
+  "conversationSuggestionLovePastRelationship": "Apa yang bisa saya pelajari dari hubungan terakhir tentang kebutuhan saya dalam cinta?",
+  "conversationSuggestionLoveBreakupHealing": "Hati saya masih terluka setelah putus. Apa yang bisa membantu saya pulih?",
+  "conversationSuggestionSocialSupportiveRelationships": "Hubungan mana yang menguatkan saya, dan mana yang menguras energi saya?",
+  "conversationSuggestionSocialExpectations": "Saya sering kecewa pada orang lain. Apakah harapan saya realistis?",
+  "conversationSuggestionSocialFirstImpression": "Bagaimana orang lain melihat saya saat pertama kali bertemu?",
+  "conversationSuggestionSocialGathering": "Saya diundang ke sebuah acara. Apakah acara itu layak saya hadiri?",
+  "conversationSuggestionSocialFriendMoney": "Bagaimana saya membahas urusan uang dengan teman tanpa merusak persahabatan?",
+  "conversationSuggestionSocialAskSupport": "Saya butuh dukungan tetapi sulit memintanya. Bagaimana sebaiknya saya menghubungi orang lain?",
+  "conversationSuggestionSocialFamilyExpectations": "Keluarga punya rencana yang tidak sesuai dengan diri saya. Bagaimana saya menyampaikan jalan pilihan saya?",
+  "conversationSuggestionSocialNewFriends": "Bagaimana saya bisa lebih mudah mendapat teman baru?",
+  "conversationSuggestionSocialCompatibleFriends": "Orang seperti apa yang paling cocok menjadi teman saya?",
+  "conversationSuggestionSocialBetterFriend": "Bagaimana saya bisa menjadi teman yang lebih baik bagi orang yang saya sayangi?",
+  "conversationSuggestionSocialMakeAmends": "Saya berselisih dengan teman dekat. Bagaimana kami bisa memperbaiki hubungan?",
+  "conversationSuggestionSocialFamilyRelationship": "Bagaimana saya memperbaiki hubungan dengan keluarga?",
+  "conversationSuggestionSocialRelatives": "Bagaimana sebaiknya saya menghadapi ketegangan dengan kerabat atau mertua?",
+  "conversationSuggestionSocialBoundaries": "Bagaimana saya menetapkan batas tanpa menyakiti orang yang saya sayangi?",
+  "conversationSuggestionSocialLoneliness": "Mengapa saya terkadang merasa kesepian meski dikelilingi banyak orang?",
+  "conversationSuggestionSocialExpression": "Bagaimana saya bisa menyampaikan pikiran dan perasaan dengan lebih jelas kepada orang lain?",
+  "conversationSuggestionSocialGentleRejection": "Seseorang terus menunjukkan ketertarikan, tetapi saya tidak merasakan hal yang sama. Bagaimana saya menolaknya dengan baik?",
+  "conversationSuggestionSocialCommunity": "Apakah sekarang waktu yang tepat untuk bergabung dengan komunitas, klub, atau kelompok baru?",
+  "conversationSuggestionSocialReunion": "Kapan waktu yang baik untuk merencanakan pertemuan keluarga atau reuni dengan teman lama?",
+  "conversationSuggestionSocialGiveBack": "Bagaimana saya bisa berkontribusi bagi orang-orang dan komunitas di sekitar saya?",
+  "conversationSuggestionWorkCareerGrowth": "Apa yang bisa saya lakukan tahun ini untuk memajukan karier?",
+  "conversationSuggestionWorkRaise": "Apakah sekarang waktu yang tepat untuk meminta kenaikan gaji?",
+  "conversationSuggestionWorkMeaningfulWork": "Pekerjaan saya sekarang tidak lagi menarik. Pekerjaan seperti apa yang akan terasa bermakna?",
+  "conversationSuggestionWorkStayOrLeave": "Saya bimbang antara bertahan dan keluar dari pekerjaan. Apa yang perlu saya pertimbangkan?",
+  "conversationSuggestionWorkJobSearch": "Bagaimana agar pencarian pekerjaan saya berikutnya berjalan lancar?",
+  "conversationSuggestionWorkBossRelationship": "Bagaimana saya membangun hubungan kerja yang lebih baik dengan atasan?",
+  "conversationSuggestionWorkBiggerRole": "Saya ditawari peran lebih besar tetapi khawatir dengan reaksi tim. Bagaimana sebaiknya saya menghadapinya?",
+  "conversationSuggestionWorkLeadership": "Secara alami, pemimpin seperti apa saya, dan bagaimana saya menggali potensi terbaik tim?",
+  "conversationSuggestionWorkHeardIdeas": "Bagaimana agar gagasan saya didengar di tempat kerja?",
+  "conversationSuggestionWorkCareerDirection": "Ke mana arah karier saya secara keseluruhan tahun ini?",
+  "conversationSuggestionWorkNaturalTalents": "Pekerjaan seperti apa yang sesuai dengan bakat alami saya?",
+  "conversationSuggestionWorkOwnBoss": "Apakah saya punya bekal untuk bekerja mandiri?",
+  "conversationSuggestionWorkBusinessLaunch": "Saya punya ide bisnis. Apakah sekarang waktu yang tepat untuk memulainya?",
+  "conversationSuggestionWorkBusinessPartner": "Apa yang perlu saya pikirkan sebelum berbisnis dengan orang yang saya kenal?",
+  "conversationSuggestionWorkBusinessRecovery": "Bisnis saya sedang sepi. Apa yang bisa membantunya pulih?",
+  "conversationSuggestionWorkBackToSchool": "Apakah kembali belajar bisa memberi dorongan karier yang saya cari?",
+  "conversationSuggestionWorkStudyStyle": "Bagaimana saya bisa belajar dengan cara yang sesuai dengan pola pikir saya?",
+  "conversationSuggestionWorkExam": "Ujian penting akan segera tiba. Bagaimana saya tetap tenang dan tampil sebaik mungkin?",
+  "conversationSuggestionWorkFinancialSecurity": "Langkah apa yang bisa membantu saya merasa lebih aman secara finansial?",
+  "conversationSuggestionWorkGrowSavings": "Saya sudah menyisihkan uang. Bagaimana sebaiknya saya mengembangkannya?",
+  "conversationComposeDescription": "Ceritakan apa yang ada di pikiranmu. The Priest akan memakai baganmu untuk memberi konteks dan panduan.",
+  "@conversationComposeDescription": {
+    "description": "Supporting copy shown in the empty conversation composer"
+  },
+  "conversationComposePlaceholder": "Masukkan pertanyaanmu...",
+  "@conversationComposePlaceholder": {
+    "description": "Placeholder for the conversation composer question field"
+  },
+  "conversationComposeQuoteLabel": "Bertanya kepada The Priest",
+  "@conversationComposeQuoteLabel": {
+    "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
+  },
+  "conversationComposeQuoteDismiss": "Hapus kutipan",
+  "@conversationComposeQuoteDismiss": {
+    "description": "Accessibility label of the × that drops the quoted passage above the question field"
+  },
+  "conversationDetailQuoteSemantics": "Dikutip: {quote}",
+  "@conversationDetailQuoteSemantics": {
+    "description": "Accessibility label of the passage a question quotes from a Home transit's reading; tapping it shows the whole passage",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationListErrorTitle": "Percakapan tidak dapat dimuat.",
+  "@conversationListErrorTitle": {
+    "description": "Title shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListErrorDescription": "Periksa koneksimu dan coba lagi.",
+  "@conversationListErrorDescription": {
+    "description": "Supporting copy shown when the conversation list cannot load and has no cached data"
+  },
+  "conversationListRetry": "Coba lagi",
+  "@conversationListRetry": {
+    "description": "Retry action for a failed conversation-list load"
+  },
+  "conversationComposeLocationUnavailable": "Lokasimu saat ini tidak dapat ditentukan. Aktifkan akses lokasi dan coba lagi.",
+  "@conversationComposeLocationUnavailable": {
+    "description": "Feedback when a conversation message cannot use a current or cached device location"
+  },
+  "conversationDetailYourLabel": "Kamu",
+  "@conversationDetailYourLabel": {
+    "description": "Sender label for the authenticated user's Conversation message"
+  },
+  "conversationDetailPriestLabel": "The Priest",
+  "@conversationDetailPriestLabel": {
+    "description": "Sender label for an assistant Conversation message"
+  },
+  "conversationDetailPriestReadingLabel": "The Priest sedang membaca",
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Sender label for an assistant Conversation message that is still queued or generating"
+  },
+  "conversationDetailChartGuidanceLabel": "Menelaah baganmu untuk memahami konteks dan memberi panduan",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Status label shown beside the animated dots before an assistant answer has produced any text"
+  },
+  "conversationWaitingReviewingShared": "Menelaah lebih dekat ceritamu",
+  "@conversationWaitingReviewingShared": {
+    "description": "General conversation waiting copy; rotated locally, not a server progress report."
+  },
+  "conversationWaitingUnderstandingInterest": "Menjelajahi hal yang penting bagimu",
+  "conversationWaitingConnectingInformation": "Menghubungkan informasi yang kamu berikan",
+  "conversationWaitingConsideringPerspectives": "Mempertimbangkan berbagai sudut pandang atas pertanyaanmu",
+  "conversationWaitingGatheringHighlights": "Merangkum poin-poin utama",
+  "conversationWaitingPreparingAnswer": "Menyiapkan jawaban untukmu",
+  "conversationWaitingReadingChart": "Membaca bagan kelahiranmu",
+  "@conversationWaitingReadingChart": {
+    "description": "Waiting copy for the chart-backed conversation flow; rotated locally, not a server progress report."
+  },
+  "conversationWaitingQuestionInChart": "Menelaah pertanyaanmu dalam konteks bagan",
+  "conversationWaitingConnectingChartElements": "Menghubungkan unsur-unsur dalam bagan kelahiranmu",
+  "conversationWaitingFindingChartConnections": "Mencari kaitan yang relevan dalam baganmu",
+  "conversationWaitingExploringChartThemes": "Menjelajahi tema menonjol dalam bagan kelahiranmu",
+  "conversationWaitingChartAndInterest": "Menghubungkan baganmu dengan hal yang penting bagimu",
+  "conversationWaitingChartPerspectives": "Mencari sudut pandang lain dalam bagan kelahiranmu",
+  "conversationWaitingChartConsiderations": "Menelaah baganmu untuk menemukan hal yang bisa dipertimbangkan",
+  "conversationWaitingDistillingUseful": "Merangkum hal yang mungkin bermanfaat bagimu",
+  "@conversationWaitingDistillingUseful": {
+    "description": "Answer-oriented waiting copy; does not promise a completion time."
+  },
+  "conversationWaitingConnectingContext": "Menghubungkan sudut pandang dengan situasimu",
+  "conversationWaitingClearExplanation": "Menyusun penjelasan yang jelas dan mudah dipahami",
+  "conversationWaitingSummarizingGuidance": "Merangkum sudut pandang dan saran untukmu",
+  "conversationWaitingConsideringSuggestions": "Mempertimbangkan saran yang sesuai dengan ceritamu",
+  "conversationWaitingOrganizingAnswer": "Menyusun poin utama untuk jawabanmu",
+  "conversationDetailIncomplete": "Jawaban belum lengkap",
+  "@conversationDetailIncomplete": {
+    "description": "Footer shown below an assistant response that ended before completion"
+  },
+  "conversationDetailGenerationFailed": "Jawaban tidak dapat dibuat.",
+  "@conversationDetailGenerationFailed": {
+    "description": "Explains that the assistant never answered the user message above it"
+  },
+  "conversationDetailRetryGeneration": "Tanya lagi",
+  "@conversationDetailRetryGeneration": {
+    "description": "Button that re-runs the failed generation for the user message above it"
+  },
+  "conversationDetailReconnecting": "Mencoba menghubungkan kembali...",
+  "@conversationDetailReconnecting": {
+    "description": "Non-blocking status while a Conversation SSE connection is retried"
+  },
+  "conversationDetailOffline": "Kamu sedang melihat pesan tersimpan. Sambungkan kembali untuk memuat jawaban terbaru.",
+  "@conversationDetailOffline": {
+    "description": "Non-blocking status when a cached Conversation cannot be refreshed"
+  },
+  "conversationDetailLoadingOlder": "Memuat pesan lama",
+  "@conversationDetailLoadingOlder": {
+    "description": "Accessibility label for the older Conversation page loader"
+  },
+  "conversationDetailRetryOlder": "Coba lagi",
+  "@conversationDetailRetryOlder": {
+    "description": "Retry action for an older Conversation page failure"
+  },
+  "conversationDetailJumpToLatest": "Ke pesan terbaru",
+  "@conversationDetailJumpToLatest": {
+    "description": "Action that returns the Conversation transcript to its newest message"
+  },
+  "conversationDetailLoadErrorTitle": "Percakapan ini tidak dapat dimuat.",
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Title shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailLoadErrorDescription": "Periksa koneksimu dan coba lagi.",
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Supporting copy shown when a Conversation has no cached content and cannot load"
+  },
+  "conversationDetailRetry": "Coba lagi",
+  "@conversationDetailRetry": {
+    "description": "Retry action for an initial Conversation load failure"
+  },
+  "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
+  "@conversationDetailMessageSemantics": {
+    "description": "Combined accessibility label for one Conversation message",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Accessibility label for an accepted Conversation message awaiting server metadata",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAstrologySystemTitle": "Sistem Astrologi",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "settingsNotificationsTitle": "Notifikasi",
+  "@settingsNotificationsTitle": {
+    "description": "Title for the notification permission setting in profile preferences"
+  },
+  "settingsNotificationsStatusChecking": "Memeriksa…",
+  "settingsNotificationsStatusEnabled": "Aktif",
+  "settingsNotificationsStatusProvisional": "Sementara",
+  "settingsNotificationsStatusNotDetermined": "Belum diatur",
+  "settingsNotificationsStatusDisabled": "Nonaktif",
+  "settingsNotificationsStatusUnavailable": "Tidak tersedia",
+  "westernDescription": "Astrologi sideris yang dimodernisasi melalui sudut pandang Barat. Berfokus pada kepribadian individu, kedalaman emosi, hubungan, dan interaksi planet",
+  "westernSystemName": "Astrologi Sideris",
+  "vedicDescription": "Astrologi Weda (Jyotish) yang berfokus pada Nakshatra, Dasha, siklus kehidupan, dan waktu kemunculan tema penting",
+  "settingsReadingVoiceTitle": "Gaya Pembacaan",
+  "settingsReadingVoicePoeticStoryteller": "Pencerita Puitis",
+  "onboardingReadingVoiceArchetypeDescription": "Pilih arketipe yang memandu penafsiran kosmismu",
+  "@onboardingReadingVoiceArchetypeDescription": {
+    "description": "Description for selecting the archetype that guides the user's cosmic interpretation"
+  },
+  "settingsReadingDepthTitle": "Kedalaman Pembacaan",
+  "settingsReadingDepthBalanced": "Seimbang",
+  "onboardingLifeMapDetailLevelDescription": "Tentukan tingkat perincian spiritual untuk Peta Kehidupanmu",
+  "@onboardingLifeMapDetailLevelDescription": {
+    "description": "Description for selecting the spiritual detail level of the Life Map generation"
+  },
+  "settingsJournalSecurityPinTitle": "PIN Keamanan Jurnal",
+  "settingsJournalSecurityPinCreate": "Buat PIN",
+  "settingsJournalSecurityPinChange": "Ubah PIN",
+  "settingsSubscriptionWalletSectionTitle": "LANGGANAN & DOMPET",
+  "settingsCurrentSubscriptionTitle": "Langganan Saat Ini",
+  "settingsCurrentSubscriptionFreeActive": "Gratis (Aktif)",
+  "settingsCurrentSubscriptionProActive": "PRO (Aktif)",
+  "settingsRestorePurchasesTitle": "Pulihkan Pembelian",
+  "settingsLegalsSectionTitle": "HUKUM",
+  "settingsTermsAndConditionsTitle": "Syarat & Ketentuan",
+  "settingsPrivacyPolicyTitle": "Kebijakan Privasi",
+  "settingsLogoutTitle": "Keluar",
+  "settingsDeleteAccountTitle": "Hapus Akun",
+  "settingsLanguageTitle": "Bahasa",
+  "settingsLanguageOptionEnglish": "Inggris",
+  "settingsLanguageOptionVietnamese": "Vietnam",
+  "somethingWentWrong": "Terjadi kesalahan, silakan coba lagi.",
+  "updateSuccess": "Berhasil diperbarui.",
+  "logoutConfirmTitle": "Keluar untuk sementara?",
+  "logoutConfirmDescription": "Kamu bisa masuk kembali kapan saja. Jurnal, pembacaan, dan perjalananmu akan tetap tersimpan aman.",
+  "logoutConfirmStay": "Tetap di sini",
+  "deleteAccountConfirmTitle": "Hapus Akunmu?",
+  "deleteAccountConfirmDescription": "Akunmu akan dinonaktifkan sekarang dan dihapus permanen setelah 30 hari. Masuk sebelum batas waktu itu dan konfirmasikan pengaktifan kembali untuk membatalkan penghapusan. Setelah 30 hari, kamu akan kehilangan:",
+  "deleteAccountJournalData": "Semua catatan & jurnal pribadi",
+  "deleteAccountAskHistory": "Seluruh riwayat pertanyaan astrologi",
+  "deleteAccountSubscriptionData": "Data langganan",
+  "deleteAccountPermanently": "Hapus Akun dalam 30 Hari",
+  "reactivateAccountTitle": "Aktifkan kembali akunmu?",
+  "reactivateAccountDescription": "Akunmu dijadwalkan untuk dihapus. Jika dilanjutkan, akun akan aktif kembali, permintaan penghapusan dibatalkan, dan hitung mundur 30 hari dihentikan. Jurnal dan pembacaanmu akan tetap tersedia.",
+  "reactivateAccountConfirm": "Aktifkan kembali dan masuk",
+  "reactivateAccountCancel": "Tetap jadwalkan penghapusan",
+  "commonCancel": "Batal",
+  "deleteAccountSuccess": "Akunmu dinonaktifkan dan dijadwalkan untuk dihapus dalam 30 hari.",
+  "logoutSuccess": "Kamu berhasil keluar.",
+  "conversationLocationPermissionTitle": "Izinkan lokasi untuk bertanya kepada The Priest",
+  "conversationLocationPermissionDescription": "Lokasimu membantu The Priest memberi panduan sesuai tempatmu berada. Pertanyaan dan deskripsinya tetap tersimpan di sini dan belum akan dikirim sampai kamu mengizinkan akses lokasi.",
+  "conversationLocationPermissionAction": "Izinkan lokasi",
+  "conversationLocationSettingsDescription": "Akses lokasi Astara dinonaktifkan. Aktifkan di Pengaturan, lalu kembali untuk melanjutkan. Pertanyaan dan deskripsinya akan tetap tersimpan di sini sampai akses diberikan.",
+  "onboardingLocationTitle": "Sebelum kita mulai",
+  "onboardingLocationDescription": "Sesekali kami mungkin meminta lokasimu agar pembacaan lebih akurat. Kami tidak akan pernah membagikan atau menjual lokasimu kepada pihak ketiga.",
+  "onboardingLocationAllow": "Izinkan",
+  "onboardingLocationSkip": "Lewati dulu",
+  "locationPermissionSettingsTitle": "Aktifkan akses lokasi",
+  "locationPermissionSettingsDescription": "Lokasi Astara dinonaktifkan. Aktifkan di Pengaturan agar pembacaan sesuai dengan tempatmu berada.",
+  "locationPermissionSettingsOpenAction": "Buka Pengaturan",
+  "locationPermissionSettingsDismiss": "Nanti saja",
+  "notificationPermissionSettingsTitle": "Aktifkan notifikasi",
+  "notificationPermissionSettingsDescription": "Notifikasi Astara dinonaktifkan. Aktifkan di Pengaturan agar tetap mendapat kabar terbaru.",
+  "notificationPermissionSettingsOpenAction": "Buka Pengaturan",
+  "rectificationScreenTitle": "Rektifikasi Waktu Lahir",
+  "@rectificationScreenTitle": {
+    "description": "Top-bar title on every Flow E screen (Figma copy)"
+  },
+  "rectificationIntroParagraph1": "Waktu lahir yang akurat membantu meningkatkan ketepatan bagan kelahiran dan Peta Kehidupanmu.",
+  "@rectificationIntroParagraph1": {
+    "description": "E1 intro screen, first paragraph"
+  },
+  "rectificationIntroParagraph2": "AI kami membandingkan peristiwa penting dalam hidupmu di masa lalu untuk memperkirakan waktu lahir yang paling sesuai dengan informasi yang tersedia.",
+  "@rectificationIntroParagraph2": {
+    "description": "E1 intro screen, second paragraph"
+  },
+  "rectificationIntroPromoFirstFree": "Rektifikasi pertamamu sepenuhnya gratis.",
+  "@rectificationIntroPromoFirstFree": {
+    "description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"
+  },
+  "rectificationIntroStartButton": "Mulai",
+  "@rectificationIntroStartButton": {
+    "description": "E1 intro screen primary CTA (Figma copy)"
+  },
+  "rectificationScreeningStepLabel": "LANGKAH 1/2: PENYARINGAN",
+  "@rectificationScreeningStepLabel": {
+    "description": "E2/E3 screening screen eyebrow (Figma copy)"
+  },
+  "rectificationScreeningTitle": "Apakah kamu tahu waktu lahirmu?",
+  "@rectificationScreeningTitle": {
+    "description": "E2/E3 screening screen heading (Figma copy)"
+  },
+  "rectificationScreeningSubtitle": "Informasi ini membantu AI menentukan arah analisis yang tepat.",
+  "@rectificationScreeningSubtitle": {
+    "description": "E2/E3 screening screen sub-heading"
+  },
+  "rectificationScreeningRangeTitle": "Hanya tahu rentang waktunya",
+  "@rectificationScreeningRangeTitle": {
+    "description": "Screening section label above the From/To birth-time range fields"
+  },
+  "rectificationScreeningRangeFromLabel": "Dari",
+  "@rectificationScreeningRangeFromLabel": {
+    "description": "Label of the range-start time field"
+  },
+  "rectificationScreeningRangeToLabel": "Sampai",
+  "@rectificationScreeningRangeToLabel": {
+    "description": "Label of the range-end time field"
+  },
+  "rectificationScreeningRangeError": "Rentang harus lebih dari 0 dan maksimal 4 jam.",
+  "@rectificationScreeningRangeError": {
+    "description": "Inline error under the range fields when the window is empty or exceeds 4 hours"
+  },
+  "rectificationScreeningNoteAdd": "Tambah catatan",
+  "@rectificationScreeningNoteAdd": {
+    "description": "Expandable free-text note trigger, collapsed state (Figma copy)"
+  },
+  "rectificationScreeningNoteHide": "Sembunyikan catatan",
+  "@rectificationScreeningNoteHide": {
+    "description": "Expandable free-text note trigger, expanded state (Figma copy)"
+  },
+  "rectificationScreeningNotePlaceholder": "Contoh: Ibu bilang saya lahir sekitar makan siang, kira-kira pukul 11.00 sampai 13.00.",
+  "@rectificationScreeningNotePlaceholder": {
+    "description": "Placeholder text for the screening note textarea (Figma copy)"
+  },
+  "rectificationScreeningContinueButton": "Lanjutkan",
+  "@rectificationScreeningContinueButton": {
+    "description": "E2/E3 screening screen primary CTA (Figma copy)"
+  },
+  "rectificationQaStepLabel": "LANGKAH 2/2: INFORMASI",
+  "rectificationQaScreeningSummaryRange": "{caseLabel} · {start} – {end}",
+  "@rectificationQaScreeningSummaryRange": {
+    "description": "First user bubble on the Q&A screen, recapping the declared birth-time range in 24-hour HH:MM",
+    "placeholders": {
+      "caseLabel": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaPriestName": "The Priest",
+  "@rectificationQaPriestName": {
+    "description": "Q&A assistant persona name (Figma copy)"
+  },
+  "rectificationQaPriestSubtitle": "Menganalisis bagan kelahiranmu",
+  "@rectificationQaPriestSubtitle": {
+    "description": "Q&A assistant persona subtitle"
+  },
+  "rectificationQaComposerPlaceholder": "Masukkan jawabanmu...",
+  "@rectificationQaComposerPlaceholder": {
+    "description": "Q&A composer text-field placeholder"
+  },
+  "rectificationQaWaitingLabel": "The Priest sedang membaca baganmu",
+  "@rectificationQaWaitingLabel": {
+    "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
+  },
+  "rectificationQaQuotaExhausted": "Kamu sudah memakai rektifikasi bulan ini. Kembali bulan depan untuk menyempurnakan waktu lahirmu lagi.",
+  "@rectificationQaQuotaExhausted": {
+    "description": "QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free"
+  },
+  "rectificationQaUpgradeRequired": "Rektifikasi gratis untuk akun ini sudah digunakan. Tingkatkan ke Pro untuk menyempurnakan waktu lahirmu lagi.",
+  "@rectificationQaUpgradeRequired": {
+    "description": "QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier"
+  },
+  "rectificationQaResultLabel": "Hasil awal",
+  "@rectificationQaResultLabel": {
+    "description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"
+  },
+  "rectificationQaResultAscendantLabel": "Asenden / Lagna: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificationQaResultApplyButton": "Terapkan",
+  "@rectificationQaResultApplyButton": {
+    "description": "Terminal result card primary action (REQ-RECT-02)"
+  },
+  "rectificationQaResultSkipButton": "Lewati",
+  "@rectificationQaResultSkipButton": {
+    "description": "Terminal result card secondary action (REQ-RECT-03)"
+  },
+  "rectificationApplySheetTimeLabel": "Waktu Lahir Pilihan",
+  "@rectificationApplySheetTimeLabel": {
+    "description": "E7 apply confirm sheet header label (Figma copy)"
+  },
+  "rectificationApplySheetWarning": "Kamu bisa mengubah waktu pilihanmu dalam 2 hari. Setelah itu, baganmu dikunci dan kamu perlu memulai rektifikasi baru untuk menyempurnakannya.",
+  "@rectificationApplySheetWarning": {
+    "description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"
+  },
+  "rectificationApplySheetWarningHighlight": "2 hari",
+  "@rectificationApplySheetWarningHighlight": {
+    "description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"
+  },
+  "rectificationApplySheetConfirmButton": "Konfirmasi & Terapkan",
+  "@rectificationApplySheetConfirmButton": {
+    "description": "E7 apply confirm sheet primary action (Figma copy)"
+  },
+  "rectificationApplySheetBackButton": "Kembali",
+  "@rectificationApplySheetBackButton": {
+    "description": "E7 apply confirm sheet secondary action (Figma copy)"
+  },
+  "rectificationApplyToastSuccess": "Peta Kehidupan terbuka! Kamu punya 2 hari untuk mengganti pilihan secara gratis.",
+  "@rectificationApplyToastSuccess": {
+    "description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"
+  },
+  "rectificationSwapCountdownLabel": "Sisa waktu untuk mengedit",
+  "@rectificationSwapCountdownLabel": {
+    "description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"
+  },
+  "rectificationSwapCountdownValue": "{days} hr",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapExplanation": "Kamu masih dalam masa pergantian gratis 2 hari. Pilih opsi lain di bawah jika ingin menyesuaikan lagi:",
+  "@rectificationSwapExplanation": {
+    "description": "E8 swap list explanatory paragraph"
+  },
+  "rectificationSwapConfidenceLabel": "Keyakinan {score}%",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "Terapkan pilihan baru",
+  "@rectificationSwapApplyNewOptionButton": {
+    "description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"
+  },
+  "rectificationSwapRectifyAgainPrompt": "Atau ingin mulai dari awal?",
+  "@rectificationSwapRectifyAgainPrompt": {
+    "description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"
+  },
+  "rectificationSwapRectifyAgainLink": "Rektifikasi lagi",
+  "@rectificationSwapRectifyAgainLink": {
+    "description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"
+  },
+  "currentSubscriptionTitle": "Langgananmu",
+  "@currentSubscriptionTitle": {
+    "description": "Current Subscription screen app-bar title (Figma 601:9972)"
+  },
+  "currentSubscriptionSubtitle": "Kelola paketmu dan lihat fitur yang disertakan",
+  "@currentSubscriptionSubtitle": {
+    "description": "Current Subscription screen app-bar description (Figma 601:9973)"
+  },
+  "currentSubscriptionPlanMonthly": "Pro Bulanan",
+  "@currentSubscriptionPlanMonthly": {
+    "description": "Plan name on the subscription card for the monthly product"
+  },
+  "currentSubscriptionPlanYearly": "Pro Tahunan",
+  "@currentSubscriptionPlanYearly": {
+    "description": "Plan name on the subscription card for the annual product (Figma 601:10132)"
+  },
+  "currentSubscriptionStatusActive": "AKTIF",
+  "@currentSubscriptionStatusActive": {
+    "description": "Badge on the subscription card while the Store subscription is live (Figma 601:10135)"
+  },
+  "currentSubscriptionStatusGracePeriod": "MASA TENGGANG",
+  "@currentSubscriptionStatusGracePeriod": {
+    "description": "Badge shown when the Store reports a grace period after a failed renewal"
+  },
+  "currentSubscriptionStatusBillingRetry": "PENAGIHAN ULANG",
+  "@currentSubscriptionStatusBillingRetry": {
+    "description": "Badge shown when the Store is retrying a failed payment"
+  },
+  "currentSubscriptionStatusExpired": "KEDALUWARSA",
+  "@currentSubscriptionStatusExpired": {
+    "description": "Badge shown when the Store subscription has lapsed"
+  },
+  "currentSubscriptionNextRenewal": "Perpanjangan berikutnya: {date}",
+  "@currentSubscriptionNextRenewal": {
+    "description": "Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionExpiresOn": "Berakhir pada: {date}",
+  "@currentSubscriptionExpiresOn": {
+    "description": "Replaces the renewal line when the Store reports auto-renew is off",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "July 14, 2027"
+      }
+    }
+  },
+  "currentSubscriptionPerMonth": "/ bulan",
+  "@currentSubscriptionPerMonth": {
+    "description": "Billing-period suffix beside the price for the monthly product"
+  },
+  "currentSubscriptionPerYear": "/ tahun",
+  "@currentSubscriptionPerYear": {
+    "description": "Billing-period suffix beside the price for the annual product (Figma 601:10139)"
+  },
+  "currentSubscriptionThanks": "Akses Pro-mu sudah sepenuhnya aktif. Terima kasih telah menjadi bagian dari Astara.",
+  "@currentSubscriptionThanks": {
+    "description": "Closing note inside the subscription card (Figma 601:10140)"
+  },
+  "currentSubscriptionIncludedFeatures": "FITUR PRO YANG DISERTAKAN",
+  "@currentSubscriptionIncludedFeatures": {
+    "description": "Section heading above the Pro feature list (Figma 601:10144)"
+  },
+  "currentSubscriptionPurchased": "Kamu sudah Pro. Semua fitur premium terbuka.",
+  "@currentSubscriptionPurchased": {
+    "description": "Success toast after the backend verifies a Store purchase on the paywall"
+  },
+  "vedicProUnlimitedAudioReadings": "Pembacaan audio Jyotishi tanpa batas",
+  "@vedicProUnlimitedAudioReadings": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8699)"
+  },
+  "vedicProDeepBirthChartInsights": "Pembacaan bagan kelahiran mendalam",
+  "@vedicProDeepBirthChartInsights": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8702)"
+  },
+  "vedicProPriorityAstrologerSupport": "Dukungan dan panduan astrolog prioritas",
+  "@vedicProPriorityAstrologerSupport": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8705)"
+  },
+  "vedicProAdFreeEnvironment": "Pengalaman tanpa iklan",
+  "@vedicProAdFreeEnvironment": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8708)"
+  },
+  "vedicProEncryptedJournalBackup": "Pencadangan & sinkronisasi jurnal luring terenkripsi",
+  "@vedicProEncryptedJournalBackup": {
+    "description": "Vedic-mode Pro feature line (Figma 669:8711)"
+  },
+  "journalSignInToReset": "Masuk untuk Mengatur Ulang",
+  "journalResetSuccessTitle": "PIN-mu Telah Diatur Ulang",
+  "journalResetSuccessDescription": "PIN barumu siap. Kamu kini bisa memakainya untuk membuka jurnal.",
+  "journalResetSuccessSettingsDescription": "PIN jurnalmu telah diperbarui. Gunakan PIN baru saat membuka jurnal berikutnya.",
+  "journalBackToSettings": "Kembali ke Pengaturan",
+  "userNotAuthenticated": "Pengguna belum terautentikasi",
+  "commonSendFailedRetry": "Gagal mengirim, coba lagi",
+  "commonSending": "Mengirim",
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 hari} other {{count} hari}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 jam} other {{count} jam}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCosmicAccessTitle": "Pulihkan Akses Kosmis",
+  "recoverCosmicAccessDescription": "Sudah membeli Pro dengan akun App Store ini atau di perangkat sebelumnya? Ketuk di bawah untuk memulihkan dan memverifikasi pembelianmu.",
+  "synastryWindowOneYear": "1 tahun ke depan",
+  "synastryWindowThreeYears": "± 3 tahun",
+  "synastryWindowSevenYears": "7 tahun ke depan",
+  "synastryEmptyProfiles": "Tambahkan pasangan untuk mengetahui kecocokan kalian.",
+  "synastryAddProfile": "Tambah pasangan",
+  "synastryIntentLabel": "Tujuan hubungan",
+  "synastryIntentLove": "Cinta",
+  "synastryIntentFriendship": "Persahabatan",
+  "synastryIntentPartnership": "Kemitraan",
+  "synastrySubmit": "Jelajahi kecocokan",
+  "synastryRemaining": "Sisa pembacaan: {count}",
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryScreenTitle": "Kecocokan Bagan",
+  "synastryScreenSubtitle": "Bandingkan dua bagan kelahiran menggunakan prinsip Kundli Milan untuk menjelajahi pola kecocokan kalian.",
+  "synastryOwnChartLabel": "Baganmu",
+  "synastryPartnerChartLabel": "Bagan mereka",
+  "synastryAddChartAction": "Tambah",
+  "synastryFeatureCompatibilityPoints": "Poin kecocokan",
+  "synastryFeaturePlanetaryConjunctions": "Konjungsi planet",
+  "synastryFeatureKarmicBonding": "Indikator ikatan spiritual dan karma",
+  "synastryFeatureSealedRemedies": "Saran astrologi tersegel dari The Priest",
+  "synastryHistoryTitle": "Pasangan yang sudah kamu periksa",
+  "synastryProfileCapFree": "Batas {count} profil (Gratis) sudah tercapai.",
+  "@synastryProfileCapFree": {
+    "description": "Informational Free-tier saved-profile cap from the wallet response",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryProfileCapUpgrade": "Tingkatkan ke Pro",
+  "@synastryProfileCapUpgrade": {
+    "description": "Inline action after the Free saved-profile limit notice; opens the subscription paywall"
+  },
+  "synastryProfileCapPro": "Batas {count} profil (Pro) sudah tercapai.",
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryReadingPendingLabel": "Memuat",
+  "synastryBirthDateHint": "DD / MM / YYYY",
+  "synastryBirthTimeHint": "HH : MM",
+  "synastryWindowLabel": "Rentang pembacaan",
+  "synastrySheetTitle": "Tambah orang baru",
+  "synastrySheetSubtitle": "Masukkan detail kelahiran dengan akurat agar perhitungan kecocokan Ashtakoota tepat.",
+  "synastryBirthDateLabel": "Tanggal lahir",
+  "synastryBirthTimeLabel": "Waktu lahir",
+  "synastrySaveProfile": "Simpan pasangan",
+  "synastryPendingTitle": "Menganalisis kecocokan...",
+  "synastryPendingSubtitle": "The Priest sedang membaca dan menghubungkan detail untuk menyiapkan pembacaan pribadi bagimu. Ini mungkin memerlukan beberapa menit!",
+  "synastryPendingPreparationTitle": "Mengumpulkan detail",
+  "synastryPendingPreparationDescription": "Membandingkan data kecocokan kalian",
+  "synastryPendingPreparationDescription2": "Menyusun detail kalian berdua",
+  "synastryPendingPreparationDescription3": "Memadukan kedua bagan",
+  "synastryPendingPreparationDescription4": "Menyiapkan data pembacaanmu",
+  "synastryPendingNarrativeTitle": "Membaca kecocokan kalian",
+  "synastryPendingNarrativeDescription": "Menghubungkan unsur-unsur pembacaanmu",
+  "synastryPendingNarrativeDescription2": "Menjelajahi titik kedekatan kalian",
+  "synastryPendingNarrativeDescription3": "Menelaah persamaan dan perbedaan",
+  "synastryPendingNarrativeDescription4": "Mempertimbangkan cara kalian berhubungan",
+  "synastryPendingFinalizationTitle": "Menyelesaikan",
+  "synastryPendingFinalizationDescription": "Hasilmu akan disimpan di Notifikasi",
+  "synastryPendingLeaveHint": "Kamu bisa meninggalkan halaman ini dan kembali nanti.",
+  "welcomeToPro": "Selamat Datang di Astara Pro",
+  "@welcomeToPro": {
+    "description": "Message shown to the user when they successfully purchase a Pro plan."
+  },
+  "synastryViewLabel": "Lihat sinastri",
+  "lifeAspectUnlockReadingButton": "Buka pembacaan lengkap",
+  "@lifeAspectUnlockReadingButton": {
+    "description": "Upgrade action at the top of the blurred Free Life Aspect reading."
+  },
+  "synastryLockedUnlockButton": "Buka surat lengkap",
+  "synastryLettersScreenTitle": "Surat",
+  "synastryLettersEmpty": "Belum ada surat kecocokan. Jelajahi Sinastri untuk memulainya.",
+  "synastryLettersErrorTitle": "Suratmu tidak dapat dimuat.",
+  "synastryLettersErrorDescription": "Periksa koneksimu dan coba lagi.",
+  "synastryLettersRetry": "Coba lagi",
+  "synastryLetterSealedPreview": "Surat kecocokan — {intent} dengan {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "Tersegel",
+  "synastryLetterStateOpened": "Terbuka",
+  "synastryLetterStateLocked": "Paketmu telah berakhir. Tingkatkan lagi untuk membuka surat ini.",
+  "synastryResultScreenTitle": "Hasil Sinastri",
+  "synastryResultSealedTitle": "Ketuk untuk membuka pembacaanmu",
+  "synastryResultSealedSubtitle": "Temukan yang diungkap bintang tentang hubungan kalian.",
+  "synastryResultOpenErrorTitle": "Surat ini tidak dapat dibuka.",
+  "synastryReadingScreenTitle": "Surat Kecocokan Tersegel",
+  "synastryReadingTabOverview": "Ringkasan",
+  "synastryReadingTabScore": "Skor Kecocokan",
+  "synastryReadingHighlightsHeading": "Sorotan Pembacaan",
+  "synastryReadingKootaHeading": "Detail Ashta Koota (8 Koota)",
+  "synastryReadingLockedTitle": "Surat ini terkunci",
+  "synastryReadingLockedDescription": "Tingkatkan ke Pro untuk membaca surat kecocokan ini lagi.",
+  "synastryReadingTightConjunctionsHeading": "Konjungsi Dekat",
+  "synastryReadingOverviewLabel": "Ringkasan Sinastri Astrologis",
+  "synastryReadingOverviewHeadline": "Asendenmu berada di {signA}\nAsenden {partnerName} berada di {signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "Hubungan penguasa asenden dengan {partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "Penguasa yang sama",
+  "synastryLordRelationshipFriend": "Penguasa bersahabat",
+  "synastryLordRelationshipEnemy": "Penguasa bermusuhan",
+  "synastryLordRelationshipNeutral": "Penguasa netral",
+  "synastryReadingLagnaSameSign": "Zodiak asenden yang sama",
+  "synastryReadingLunarMansionsHeading": "Jalur Rasi Bulan",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "Menguntungkan",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "Netral",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "Perlu hati-hati",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryDashaJourneyThisYear": "Perjalanan hubungan kalian tahun ini",
+  "@synastryDashaJourneyThisYear": {
+    "description": "F-08 title for a selected lunar-mansion year or period detail sheet"
+  },
+  "synastryDashaLevelMajor": "Utama",
+  "@synastryDashaLevelMajor": {
+    "description": "F-08 label for the maha dasha level"
+  },
+  "synastryDashaLevelSub": "Sub",
+  "@synastryDashaLevelSub": {
+    "description": "F-08 label for the antar dasha level"
+  },
+  "synastryDashaLevelSubSub": "Sub-sub",
+  "@synastryDashaLevelSubSub": {
+    "description": "F-08 label for the pratyantar dasha level"
+  },
+  "synastryDashaEventsCount": "{count, plural, =1 {1 peristiwa} other {{count} peristiwa}}",
+  "@synastryDashaEventsCount": {
+    "description": "F-08 category count for lunar-mansion periods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "synastryConjunctionStrengthExact": "Sangat kuat",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "Tarikan kuat",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "Pengaruh stabil",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "synastrySubmissionSuccess": "Profil berhasil dibuat",
+  "synastryKootaSocialArchetype": "Arketipe Sosial",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "Jenis Ketertarikan Timbal Balik",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "Siklus Keberuntungan Bulan",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "Jenis Kecocokan Naluriah",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "Keselarasan Pikiran",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "Kelompok Temperamen",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "Keharmonisan Zodiak Bulan",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "Saluran Unsur",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "Faktor Kecocokan",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  },
+  "contentReadingLoadFailedTitle": "Pembacaanmu tidak dapat dimuat",
+  "contentReadingLoadFailedDescription": "Terjadi kesalahan. Silakan coba lagi.",
+  "tryAgain": "Coba lagi",
+  "calendarPersonalPhases": "Fase pribadi",
+  "calendarPersonalIntervals": "Interval pribadi asli",
+  "calendarMuhurtaWindows": "Waktu sesuai tujuan",
+  "calendarQuoteOmittedHours": "{count} rentang waktu tidak disertakan dalam kutipan.",
+  "@calendarQuoteOmittedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarQuoteOmittedIntervals": "{count} interval tidak disertakan dalam kutipan.",
+  "@calendarQuoteOmittedIntervals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingUnknownTimeWarningTitle": "Lanjutkan tanpa waktu lahirmu?",
+  "onboardingUnknownTimeWarningDescription": "Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.",
+  "onboardingUnknownTimeAgree": "Setuju",
+  "onboardingChooseLanguage": "Choose your language",
+  "chartFindBirthTimeAction": "Cari waktu lahir"
+}

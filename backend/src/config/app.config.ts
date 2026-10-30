@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 
-import { PaymentEnvironment } from '@common/enums';
+import { Language, PaymentEnvironment } from '@common/enums';
 
 export interface AppConfig {
   nodeEnv: string;
@@ -9,6 +9,10 @@ export interface AppConfig {
   apiPrefix: string;
   appName: string;
   appVersion: string;
+  /** Default UI language served by the public bootstrap config. */
+  defaultLanguage: Language;
+  /** Minimum client app version advertised by the bootstrap config. */
+  minAppVersion: string;
 
   // Database
   database: {
@@ -60,12 +64,13 @@ export interface AppConfig {
   // Quota subject identity (permanent account deletion, Task 3/3c)
   quota: {
     aliasHmacSecret: string;
-    subjectKeysEnabled: boolean;
     mergeLedgerDays: number;
   };
 
   // Permanent account deletion
   accountDeletion: {
+    /** Recovery window in seconds; exactly 15 opts into immediate erasure. */
+    gracePeriodInSeconds: number;
     /** Master switch for the DESTRUCTIVE purge. Off until Task 3a is reviewed. */
     purgeEnabled: boolean;
     /** Rollback lever for server-side session enforcement. */
@@ -174,8 +179,10 @@ export const appConfigFactory = (
     port: getEnvVar(configService, 'APP_PORT', 3000),
     host: getEnvVar(configService, 'APP_HOST', '0.0.0.0'),
     apiPrefix: getEnvVar(configService, 'API_PREFIX', '/api/v1'),
-    appName: getEnvVar(configService, 'APP_NAME', 'life-light'),
+    appName: getEnvVar(configService, 'APP_NAME', 'astara'),
     appVersion: getEnvVar(configService, 'APP_VERSION', '1.5.0'),
+    defaultLanguage: getEnvVar(configService, 'DEFAULT_LANGUAGE', Language.EN),
+    minAppVersion: getEnvVar(configService, 'MIN_APP_VERSION', '1.0.0'),
 
     database: {
       type: getEnvVar(configService, 'DATABASE_TYPE', 'postgres'),
@@ -183,7 +190,7 @@ export const appConfigFactory = (
       port: getEnvVar(configService, 'DATABASE_PORT', 5432),
       user: getEnvVar(configService, 'DATABASE_USER', 'postgres'),
       password: getEnvVar(configService, 'DATABASE_PASSWORD', 'postgres'),
-      name: getEnvVar(configService, 'DATABASE_NAME', 'life_light'),
+      name: getEnvVar(configService, 'DATABASE_NAME', 'astara'),
       synchronize: getEnvVar(configService, 'DATABASE_SYNCHRONIZE', false),
       logging: getEnvVar(configService, 'DATABASE_LOGGING', false),
       poolMin: getEnvVar(configService, 'DATABASE_POOL_MIN', 2),
@@ -229,15 +236,15 @@ export const appConfigFactory = (
 
     quota: {
       aliasHmacSecret: getEnvVar(configService, 'QUOTA_ALIAS_HMAC_SECRET', ''),
-      subjectKeysEnabled: getEnvVar(
-        configService,
-        'QUOTA_SUBJECT_KEYS_ENABLED',
-        false,
-      ),
       mergeLedgerDays: getEnvVar(configService, 'QUOTA_MERGE_LEDGER_DAYS', 35),
     },
 
     accountDeletion: {
+      gracePeriodInSeconds: getEnvVar(
+        configService,
+        'ACCOUNT_DELETION_GRACE_PERIOD_IN_SECONDS',
+        30 * 24 * 60 * 60,
+      ),
       // Defaults false. Stays false until the Task 3a production discovery has
       // been reviewed and every UNRESOLVABLE infrastructure shape triaged.
       purgeEnabled: getEnvVar(configService, 'ACCOUNT_PURGE_ENABLED', false),

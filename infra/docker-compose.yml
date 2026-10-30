@@ -1,42 +1,42 @@
-# Local development infrastructure for the life-light backend.
+# Local development infrastructure for the astara backend.
 #
 # Brings up the stateful dependencies the backend needs for `npm run start:dev`:
-#   - PostgreSQL 16  → primary database (db `life_light`)
+#   - PostgreSQL 16  → primary database (db `astara`)
 #   - LocalStack     → SQS emulation on port 4566 (notification queue)
 #   - MinIO          → S3-compatible object storage (STORAGE_* in .env.example)
 #   - backend        → the NestJS API (built from ../backend/Dockerfile)
 #
 # Defaults below mirror backend/.env.example, so the backend connects with no
 # extra config. Usage (from infra/):
-#   docker compose up -d
+#   docker compose up -d --build
 #   docker compose down          # keep data
 #   docker compose down -v       # wipe data
 
-name: life-light
+name: astara
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: life-light-postgres
+    container_name: astara-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DATABASE_USER:-postgres}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
-      POSTGRES_DB: ${DATABASE_NAME:-life_light}
+      POSTGRES_DB: ${DATABASE_NAME:-astara}
     ports:
       - "${DATABASE_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-life_light}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-astara}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   localstack:
     image: localstack/localstack:3.0.2
-    container_name: life-light-localstack
+    container_name: astara-localstack
     restart: unless-stopped
     ports:
       - "4566:4566"
@@ -60,7 +60,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    container_name: life-light-minio
+    container_name: astara-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -80,7 +80,7 @@ services:
   # One-shot: create the app bucket so the backend has somewhere to write.
   minio-init:
     image: minio/mc:latest
-    container_name: life-light-minio-init
+    container_name: astara-minio-init
     depends_on:
       minio:
         condition: service_healthy
@@ -96,8 +96,10 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    image: life-light-backend:latest
-    container_name: life-light-backend
+      # Run the Apple PKI sync on every image build.
+      no_cache: true
+    image: astara-backend:latest
+    container_name: astara-backend
     restart: unless-stopped
     env_file:
       - ../backend/.env
@@ -117,8 +119,8 @@ services:
 
   # SQS consumer.
   worker:
-    image: life-light-backend:latest
-    container_name: life-light-worker
+    image: astara-backend:latest
+    container_name: astara-worker
     restart: unless-stopped
     command: node dist/worker.js
     env_file:
@@ -136,8 +138,8 @@ services:
         condition: service_healthy
 
   scheduler:
-    image: life-light-backend:latest
-    container_name: life-light-scheduler
+    image: astara-backend:latest
+    container_name: astara-scheduler
     restart: unless-stopped
     command: node dist/scheduler.js
     env_file:
@@ -154,7 +156,11 @@ services:
       minio:
         condition: service_healthy
 
+# Preserve existing local data volumes after renaming the Compose project.
 volumes:
   postgres-data:
+    name: life-light_postgres-data
   localstack-data:
+    name: life-light_localstack-data
   minio-data:
+    name: life-light_minio-data

@@ -1,17 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
-import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
-import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:astara/domain/conversation/entities/conversation_page.dart';
+import 'package:astara/domain/conversation/entities/conversation_summary.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
+import 'package:astara/domain/conversation/entities/send_message_result.dart';
+import 'package:astara/domain/conversation/i_conversation_cache.dart';
+import 'package:astara/domain/conversation/i_conversation_repository.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
 import '../../../support/conversation_repository_test_stubs.dart';
 
@@ -46,13 +47,13 @@ void main() {
     bloc.add(const ConversationListEvent.started());
     await Future<void>.delayed(Duration.zero);
 
-    repository.error = ApiException.customError(errorMessage: 'offline');
+    repository.error = const AppFailure(AppFailureReason.network);
     bloc.add(const ConversationListEvent.refreshed());
     await Future<void>.delayed(Duration.zero);
 
     expect(bloc.state.status, AppBlocStatus.failure);
     expect(bloc.state.conversations, [_conversation]);
-    expect(bloc.state.error?.message, 'offline');
+    expect(bloc.state.error, const AppFailure(AppFailureReason.network));
   });
 
   test('appends a de-duplicated cursor page once', () async {
@@ -85,7 +86,7 @@ void main() {
     'retains an owner-scoped cache when the first network load fails',
     () async {
       final repository = _ConversationRepository()
-        ..error = ApiException.customError(errorMessage: 'offline');
+        ..error = const AppFailure(AppFailureReason.network);
       final cache = _ConversationListCache()
         ..cachedEntries = [
           ConversationCacheEntry(
@@ -146,6 +147,295 @@ void main() {
       ]);
     },
   );
+
+  group('summaryUpdated', () {
+    test('upserts and sorts locally without a request', () async {
+      final repository = _ConversationRepository();
+      final bloc = ConversationListBloc(
+        repository,
+        _ConversationListCache(),
+        'user-1',
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(ConversationListEvent.summaryUpdated(_localUpdate));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        ConversationListEvent.summaryUpdated(
+          _conversation.copyWith(lastMessageAt: DateTime.utc(2026, 9, 14, 10)),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.requestedCursors, isEmpty);
+      expect(bloc.state.conversations.map((item) => item.id), [
+        'conversation-1',
+        'conversation-local',
+      ]);
+      expect(
+        bloc.state.conversations.first.lastMessageAt,
+        DateTime.utc(2026, 9, 14, 10),
+      );
+    });
+
+    test('stale in-flight first page cannot overwrite local update', () async {
+      final repository = _ControlledConversationRepository();
+      final bloc = ConversationListBloc(
+        repository,
+        _ConversationListCache(),
+        'user-1',
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationListEvent.started());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        ConversationListEvent.summaryUpdated(
+          _conversation.copyWith(
+            latestMessagePreview: 'Local follow-up',
+            lastMessageAt: DateTime.utc(2026, 9, 14, 12),
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      repository.complete(
+        ConversationPage(
+          conversations: [_conversation],
+          endCursor: 'cursor-next',
+          hasNextPage: true,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.status, AppBlocStatus.success);
+      expect(
+        bloc.state.conversations.single.latestMessagePreview,
+        'Local follow-up',
+      );
+      expect(bloc.state.endCursor, 'cursor-next');
+    });
+
+    test('stale cache cannot overwrite local update', () async {
+      final repository = _ControlledConversationRepository();
+      final cache = _ConversationListCache()
+        ..cachedEntries = [
+          ConversationCacheEntry(
+            conversationId: _conversation.id,
+            updatedAt: DateTime.utc(2026, 9, 14),
+            summary: _conversation,
+          ),
+        ];
+      final bloc = ConversationListBloc(repository, cache, 'user-1');
+      addTearDown(bloc.close);
+
+      bloc.add(
+        ConversationListEvent.summaryUpdated(
+          _conversation.copyWith(
+            latestMessagePreview: 'Local follow-up',
+            lastMessageAt: DateTime.utc(2026, 9, 14, 12),
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const ConversationListEvent.started());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        bloc.state.conversations.single.latestMessagePreview,
+        'Local follow-up',
+      );
+    });
+
+    test('newer server row wins over local update', () async {
+      final repository = _ControlledConversationRepository();
+      final bloc = ConversationListBloc(
+        repository,
+        _ConversationListCache(),
+        'user-1',
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(
+        ConversationListEvent.summaryUpdated(
+          _conversation.copyWith(
+            latestMessagePreview: 'Local follow-up',
+            lastMessageAt: DateTime.utc(2026, 9, 14, 12),
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const ConversationListEvent.refreshed());
+      await Future<void>.delayed(Duration.zero);
+      repository.complete(
+        ConversationPage(
+          conversations: [
+            _conversation.copyWith(
+              latestMessagePreview: 'Server reply',
+              lastMessageAt: DateTime.utc(2026, 9, 14, 13),
+            ),
+          ],
+          endCursor: null,
+          hasNextPage: false,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        bloc.state.conversations.single.latestMessagePreview,
+        'Server reply',
+      );
+    });
+
+    test(
+      'terminal summary with older timestamp overwrites local override',
+      () async {
+        final bloc = ConversationListBloc(
+          _ControlledConversationRepository(),
+          _ConversationListCache(),
+          'user-1',
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(
+          ConversationListEvent.summaryUpdated(
+            _conversation.copyWith(
+              lastMessageAt: DateTime.utc(2026, 9, 14, 12),
+            ),
+          ),
+        );
+        bloc.add(
+          ConversationListEvent.summaryUpdated(
+            _conversation.copyWith(
+              latestGenerationStatus: ConversationGenerationStatus.completed,
+              latestMessagePreview: 'Terminal',
+              lastMessageAt: DateTime.utc(2026, 9, 14, 11),
+            ),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(
+          bloc.state.conversations.single.latestMessagePreview,
+          'Terminal',
+        );
+      },
+    );
+
+    test(
+      'stale queued response does not replace a locally completed summary',
+      () async {
+        final repository = _ControlledConversationRepository();
+        final bloc = ConversationListBloc(
+          repository,
+          _ConversationListCache(),
+          'user-1',
+        );
+        addTearDown(bloc.close);
+        final completed = _conversation.copyWith(
+          latestMessagePreview: 'Finished reply',
+        );
+        bloc.add(ConversationListEvent.summaryUpdated(completed));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ConversationListEvent.refreshed());
+        await Future<void>.delayed(Duration.zero);
+        repository.complete(
+          ConversationPage(
+            conversations: [
+              completed.copyWith(
+                latestMessagePreview: 'Old question',
+                latestGenerationStatus: ConversationGenerationStatus.queued,
+              ),
+            ],
+            endCursor: null,
+            hasNextPage: false,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          bloc.state.conversations.single.latestMessagePreview,
+          'Finished reply',
+        );
+        expect(
+          bloc.state.conversations.single.latestGenerationStatus,
+          ConversationGenerationStatus.completed,
+        );
+      },
+    );
+
+    test(
+      'authoritative completion replaces a seed despite device clock skew',
+      () async {
+        final repository = _ControlledConversationRepository();
+        final cache = _ConversationListCache()
+          ..cachedEntries = [
+            ConversationCacheEntry(
+              conversationId: _conversation.id,
+              updatedAt: DateTime.utc(2027),
+              summary: _conversation,
+              acceptedSeed: _acceptedSeed.copyWith(
+                conversationId: _conversation.id,
+              ),
+            ),
+          ];
+        final bloc = ConversationListBloc(repository, cache, 'user-1');
+        addTearDown(bloc.close);
+        bloc.add(
+          ConversationListEvent.summaryUpdated(
+            _conversation.copyWith(
+              latestGenerationStatus: ConversationGenerationStatus.queued,
+              lastMessageAt: DateTime.utc(2027),
+              latestMessagePreview: 'New question',
+            ),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ConversationListEvent.refreshed());
+        await Future<void>.delayed(Duration.zero);
+        repository.complete(
+          ConversationPage(
+            conversations: [
+              _conversation.copyWith(latestMessagePreview: 'Server completion'),
+            ],
+            endCursor: null,
+            hasNextPage: false,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          bloc.state.conversations.single.latestMessagePreview,
+          'Server completion',
+        );
+        expect(
+          bloc.state.conversations.single.latestGenerationStatus,
+          ConversationGenerationStatus.completed,
+        );
+      },
+    );
+
+    test('pagination stays usable after a local update', () async {
+      final repository = _PagedConversationRepository();
+      final bloc = ConversationListBloc(
+        repository,
+        _ConversationListCache(),
+        'user-1',
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationListEvent.started());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(ConversationListEvent.summaryUpdated(_localUpdate));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const ConversationListEvent.loadMoreRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.requestedCursors, [null, 'cursor-next']);
+      expect(
+        bloc.state.conversations.map((item) => item.id),
+        containsAll(['conversation-1', 'conversation-2', 'conversation-local']),
+      );
+      expect(bloc.state.hasNextPage, isFalse);
+    });
+  });
 }
 
 final _conversation = ConversationSummary(
@@ -156,6 +446,16 @@ final _conversation = ConversationSummary(
   hasUnreadReply: false,
   lastMessageAt: DateTime.utc(2026, 9, 14, 9, 30),
   createdAt: DateTime.utc(2026, 9, 14, 9),
+);
+
+final _localUpdate = ConversationSummary(
+  id: 'conversation-local',
+  title: 'Local',
+  latestMessagePreview: 'Local message',
+  latestGenerationStatus: ConversationGenerationStatus.queued,
+  hasUnreadReply: false,
+  lastMessageAt: DateTime.utc(2026, 9, 14, 9, 45),
+  createdAt: DateTime.utc(2026, 9, 14, 9, 45),
 );
 
 final _secondConversation = ConversationSummary(
@@ -238,7 +538,7 @@ final class _ConversationRepository
     with ConversationRepositoryTestStubs
     implements IConversationRepository {
   final requestedCursors = <String?>[];
-  ApiException? error;
+  AppFailure? error;
 
   @override
   Future<ConversationPage> getConversations({
@@ -298,6 +598,27 @@ final class _PagedConversationRepository
             hasNextPage: false,
           );
   }
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
+
+final class _ControlledConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  final requestedCursors = <String?>[];
+  final _completers = <Completer<ConversationPage>>[];
+
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) {
+    requestedCursors.add(after);
+    final completer = Completer<ConversationPage>();
+    _completers.add(completer);
+    return completer.future;
+  }
+
+  void complete(ConversationPage page) => _completers.last.complete(page);
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>

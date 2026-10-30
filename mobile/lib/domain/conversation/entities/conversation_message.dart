@@ -66,6 +66,9 @@ abstract class ConversationMessage with _$ConversationMessage {
 
     /// Client id used to reconcile an accepted user message.
     String? clientMessageId,
+
+    /// The passage a user message quotes from a transit's reading, if any.
+    String? quote,
   }) = _ConversationMessage;
 }
 

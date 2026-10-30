@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/dio_scope.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/domain/synastry/entities/synastry_stream_event.dart';
 
 /// Typed parser and Dio source for one replayable Synastry reading SSE stream.
 ///

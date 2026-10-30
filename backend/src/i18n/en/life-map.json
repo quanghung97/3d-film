@@ -1,0 +1,17 @@
+{
+  "scope-context": "Focus this {scope} interpretation for the {domain} domain on the period beginning {date}.",
+  "scopes": {
+    "day": "day",
+    "week": "week",
+    "month": "month",
+    "year": "year"
+  },
+  "domains": {
+    "health": "health",
+    "career": "career",
+    "finance": "finance",
+    "love": "love",
+    "spiritual": "spiritual",
+    "summary": "summary"
+  }
+}

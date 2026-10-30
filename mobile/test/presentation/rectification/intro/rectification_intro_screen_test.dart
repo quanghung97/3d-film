@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
-import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 
 void main() {
   setUp(() {
@@ -32,6 +32,24 @@ void main() {
     expect(find.byKey(RectificationKey.introPromoBox), findsOneWidget);
     expect(find.byKey(RectificationKey.introStartButton), findsOneWidget);
     expect(find.text('Birth Time Rectification'), findsOneWidget);
+  });
+
+  testWidgets('Start uses the same 32dp screen inset as the swap CTA', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    for (final width in [320.0, 390.0, 430.0]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+      final button = tester.getRect(
+        find.byKey(RectificationKey.introStartButton),
+      );
+      expect(button.left, closeTo(32.r, 0.01));
+      expect(button.width, closeTo(width - 64.r, 0.01));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('paragraph 1 renders "Life map" as a distinctly styled run', (

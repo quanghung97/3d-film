@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_interests_card.dart';
-import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/interests/onboarding_interests_options.dart';
+import 'package:astara/presentation/onboarding/interests/widgets/onboarding_interests_card.dart';
+import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
 /// Composes the sixth onboarding step for selecting life interests.
 class OnboardingInterests extends StatelessWidget {

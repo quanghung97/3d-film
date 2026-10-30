@@ -11,16 +11,14 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   isNewUser: json['is_new_user'] as bool? ?? false,
   hasCompletedOnboarding: json['has_completed_onboarding'] as bool? ?? false,
   language: json['language'] as String? ?? 'en',
+  mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
+  timezone: json['timezone'] as String?,
   accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
   email: json['email'] as String?,
   name: json['name'] as String?,
   nameSource: $enumDecodeNullable(_$UserNameSourceEnumMap, json['name_source']),
   avatarUrl: json['avatar_url'] as String?,
   gender: $enumDecodeNullable(_$GenderEnumMap, json['gender']),
-  sexualOrientation: $enumDecodeNullable(
-    _$SexualOrientationEnumMap,
-    json['sexual_orientation'],
-  ),
   birthDate: json['birth_date'] == null
       ? null
       : DateTime.parse(json['birth_date'] as String),
@@ -46,6 +44,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
     json['reading_length'],
   ),
   isPro: json['is_pro'] as bool? ?? false,
+  hasJournalPin: json['has_journal_pin'] as bool?,
   consentAccepted: json['consent_accepted'] as bool? ?? false,
   profileSubmittedAt: json['profile_submitted_at'] == null
       ? null
@@ -65,13 +64,14 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'is_new_user': instance.isNewUser,
   'has_completed_onboarding': instance.hasCompletedOnboarding,
   'language': instance.language,
+  'mode': _$AstrologyModeEnumMap[instance.mode],
+  'timezone': instance.timezone,
   'access_mode': _$AccessModeEnumMap[instance.accessMode],
   'email': instance.email,
   'name': instance.name,
   'name_source': _$UserNameSourceEnumMap[instance.nameSource],
   'avatar_url': instance.avatarUrl,
   'gender': _$GenderEnumMap[instance.gender],
-  'sexual_orientation': _$SexualOrientationEnumMap[instance.sexualOrientation],
   'birth_date': instance.birthDate?.toIso8601String(),
   'birth_city': instance.birthCity,
   'birth_timezone': instance.birthTimezone,
@@ -87,12 +87,18 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
   'reading_length': _$ReadingDepthEnumEnumMap[instance.readingLength],
   'is_pro': instance.isPro,
+  'has_journal_pin': instance.hasJournalPin,
   'consent_accepted': instance.consentAccepted,
   'profile_submitted_at': instance.profileSubmittedAt?.toIso8601String(),
   'last_submitted_checkpoint':
       _$OnboardingCheckpointEnumMap[instance.lastSubmittedCheckpoint],
   'next_required_checkpoint':
       _$OnboardingCheckpointEnumMap[instance.nextRequiredCheckpoint],
+};
+
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };
 
 const _$AccessModeEnumMap = {
@@ -112,15 +118,6 @@ const _$GenderEnumMap = {
   Gender.preferNotToSay: 'prefer_not_to_say',
 };
 
-const _$SexualOrientationEnumMap = {
-  SexualOrientation.heterosexual: 'heterosexual',
-  SexualOrientation.homosexual: 'homosexual',
-  SexualOrientation.bisexual: 'bisexual',
-  SexualOrientation.queer: 'queer',
-  SexualOrientation.other: 'other',
-  SexualOrientation.preferNotToSay: 'prefer_not_to_say',
-};
-
 const _$BirthTimeKnowledgeEnumMap = {
   BirthTimeKnowledge.known: 'known',
   BirthTimeKnowledge.unknown: 'unknown',
@@ -136,12 +133,12 @@ const _$InterpretationDomainEnumMap = {
 };
 
 const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
   ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
   ReadingVoiceEnum.warmFriend: 'warm_friend',
   ReadingVoiceEnum.practicalCoach: 'practical_coach',
   ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
   ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
-  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
 const _$ReadingDepthEnumEnumMap = {

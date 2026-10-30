@@ -35,6 +35,77 @@ describe('VedicRestClient', () => {
     jest.restoreAllMocks();
   });
 
+  it.each(['western', 'vedic'])(
+    'forwards the timeline locale in %s mode and preserves upstream meaning',
+    async (mode) => {
+      const body = {
+        partnerAChartId: 'chart-a',
+        partnerBChartId: 'chart-b',
+        mode,
+        windowPreset: '3y',
+        language: 'vi',
+      };
+      const timeline = {
+        points: [{ meaning: 'Hai bạn dễ hiểu và quan tâm đến nhau.' }],
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => timeline });
+
+      await expect(service.getDashaTimeline(body)).resolves.toEqual(timeline);
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/compatibility/dasha-timeline',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: {
+            Authorization: 'Bearer sk_test_key',
+            'Content-Type': 'application/json',
+          },
+        }),
+      );
+    },
+  );
+
+  it('loads the shared localized tips catalog with the partner key', async () => {
+    const catalog = { tips: [{ id: 'jyotish-01', text: 'Một góc nhìn.' }] };
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => catalog,
+    });
+    await expect(service.getVedicTips('vi')).resolves.toEqual(catalog.tips);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/vedic-tips',
+      expect.objectContaining({
+        headers: {
+          Authorization: 'Bearer sk_test_key',
+          'Accept-Language': 'vi',
+        },
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it.each(['western', 'vedic'])(
+    'passes the requested %s tips mode without changing the locale or partner authentication',
+    async (mode) => {
+      const catalog = {
+        tips: [{ id: `${mode}-tip`, text: 'A learning tip.' }],
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => catalog });
+      await expect(service.getVedicTips('vi', mode)).resolves.toEqual(
+        catalog.tips,
+      );
+      expect(global.fetch).toHaveBeenCalledWith(
+        `http://localhost:3000/api/v1/partner/vedic-tips?mode=${mode}`,
+        expect.objectContaining({
+          headers: {
+            Authorization: 'Bearer sk_test_key',
+            'Accept-Language': 'vi',
+          },
+        }),
+      );
+    },
+  );
+
   it('findOrCreateCustomer() POSTs /partner/customers with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
@@ -59,6 +130,98 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('calculateNumerology() sends mode and language in the partner POST body and preserves localized sections', async () => {
+    const body = {
+      fullName: 'Tran Quang Hung',
+      day: 23,
+      month: 8,
+      year: 1989,
+      mode: 'western',
+      language: 'vi',
+    };
+    const number = {
+      title: 'Số ngày sinh',
+      planet: 'Mercury',
+      planetLabel: 'Sao Thủy',
+      digit: 5,
+      rawValue: 23,
+      meaning: 'Ý nghĩa số ngày sinh.',
+      compoundMeaning: 'Ý nghĩa số kép.',
+      profile: {
+        planet: 'Mercury',
+        overview: 'Tổng quan.',
+        attributes: { finance: 8 },
+        strengths: ['Giao tiếp'],
+        challenges: ['Thiếu tập trung'],
+        relationships: 'Mối quan hệ.',
+      },
+      sections: [
+        { id: 'meaning', title: 'Ý nghĩa', paragraphs: ['Nội dung.'] },
+        { id: 'strengths', title: 'Điểm mạnh', items: ['Giao tiếp'] },
+        {
+          id: 'attributes',
+          title: 'Các khía cạnh',
+          metrics: [{ id: 'finance', label: 'Tài chính', value: 8 }],
+        },
+      ],
+    };
+    const result = {
+      mode: 'western',
+      language: 'vi',
+      birth: number,
+      name: { ...number, title: 'Số tên' },
+      life: { ...number, title: 'Số đường đời' },
+      weekday: {
+        title: 'Ngày sinh trong tuần',
+        weekday: 'Wednesday',
+        weekdayLabel: 'Thứ Tư',
+        planet: 'Mercury',
+        planetLabel: 'Sao Thủy',
+        meaning: 'Ý nghĩa ngày trong tuần.',
+        attributes: number.profile.attributes,
+        strengths: ['Giao tiếp'],
+        challenges: ['Thiếu tập trung'],
+        relationships: 'Mối quan hệ.',
+        sections: number.sections,
+      },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => result });
+
+    await expect(service.calculateNumerology(body)).resolves.toEqual(result);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/numerology',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer sk_test_key',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: expect.any(AbortSignal),
+      },
+    );
+  });
+
+  it('calculateNumerology() keeps a date-only request and does not synthesize a name result', async () => {
+    const body = { day: 23, month: 8, year: 1989 };
+    const result = {
+      mode: 'vedic',
+      language: 'en',
+      birth: { digit: 5, sections: [] },
+      life: { digit: 4, sections: [] },
+      weekday: { weekday: 'Wednesday', sections: [] },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => result });
+
+    const received = await service.calculateNumerology(body);
+    expect(received).toEqual(result);
+    expect(received).not.toHaveProperty('name');
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual(body);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).not.toHaveProperty(
+      'system',
+    );
+  });
+
   it('createChart() POSTs /partner/charts with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
@@ -73,6 +236,7 @@ describe('VedicRestClient', () => {
       latitude: 21.0278,
       longitude: 105.8342,
       gender: 'female',
+      mode: 'western',
     });
 
     expect(result).toEqual({ id: 'chart-1', result: { ascSign: 'Leo' } });
@@ -87,6 +251,261 @@ describe('VedicRestClient', () => {
       }),
     );
   });
+
+  it.each(['vedic', 'western'])(
+    'refreshes %s signatures through the scoped POST route and preserves bilingual text',
+    async (mode) => {
+      const chart = {
+        id: 'chart/old',
+        result: {
+          mode,
+          signatures: [
+            {
+              content: {
+                en: {
+                  insight: 'Sun (will and vitality).',
+                  question: 'How can I express this?',
+                },
+                vi: {
+                  insight: 'Mặt Trời (ý chí và sức sống).',
+                  question: 'Tôi có thể thể hiện điều này ra sao?',
+                },
+              },
+            },
+          ],
+        },
+      };
+      global.fetch.mockResolvedValue({ ok: true, json: async () => chart });
+      await expect(
+        service.refreshChartSignatures('chart/old'),
+      ).resolves.toEqual(chart);
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/charts/chart%2Fold/signatures/refresh',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            Authorization: 'Bearer sk_test_key',
+          }),
+        }),
+      );
+    },
+  );
+
+  it('getChart() preserves the complete bilingual chart through the authenticated Core read', async () => {
+    const chart = {
+      id: 'chart-1',
+      result: {
+        mode: 'vedic',
+        houses: [],
+        signatures: [
+          {
+            content: {
+              en: { insight: 'English', question: 'Why?' },
+              vi: { insight: 'Tiếng Việt', question: 'Vì sao?' },
+            },
+            evidence: {
+              energyCount: 3,
+              specialAspects: [
+                {
+                  planet: 'Mars',
+                  fromHouse: 3,
+                  houseCount: 8,
+                  strength: 'STRONG',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    };
+    global.fetch.mockResolvedValue({ ok: true, json: async () => chart });
+    await expect(service.getChart('chart-1')).resolves.toEqual(chart);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/charts/chart-1',
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer sk_test_key' },
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('encodes the stored chart id as one URL path component', async () => {
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: 'chart/1?#', result: {} }),
+    });
+    await service.getChart('chart/1?#');
+    expect(global.fetch.mock.calls[0][0]).toBe(
+      'http://localhost:3000/api/v1/partner/charts/chart%2F1%3F%23',
+    );
+  });
+
+  it('propagates Core chart-read failures without substituting an empty snapshot', async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 404,
+      text: async () =>
+        JSON.stringify({ error: 'Chart missing', code: 'RES-001' }),
+    });
+    await expect(service.getChart('missing')).rejects.toMatchObject({
+      status: 404,
+      code: 'RES-001',
+    });
+  });
+
+  it('computePratyantardasha() POSTs the Antardasha window and mode with the partner key', async () => {
+    const body = {
+      antarPlanet: 'North Node',
+      antarStartDate: '2026-05-09',
+      antarEndDate: '2028-08-14',
+      mode: 'western',
+    };
+    const result = {
+      pratyantardasas: [
+        {
+          planet: 'North Node',
+          startDate: '2026-05-09',
+          endDate: '2026-09-10',
+        },
+      ],
+    };
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => result,
+    });
+
+    await expect(service.computePratyantardasha(body)).resolves.toEqual(result);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/dasha/pratyantardasha',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+        body: JSON.stringify(body),
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('computePratyantardasha() preserves partner errors for the caller', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 400,
+      text: async () =>
+        JSON.stringify({ error: 'Invalid data', code: 'VAL-001' }),
+    });
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-05-09',
+        antarEndDate: '2025-01-01',
+      }),
+    ).rejects.toMatchObject({
+      name: 'VedicRestError',
+      status: 400,
+      code: 'VAL-001',
+    });
+  });
+
+  it('preserves the Core status when a period error envelope omits its message', async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 503,
+      text: async () => JSON.stringify({ code: 'CORE_UNAVAILABLE' }),
+    });
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-01-01',
+        antarEndDate: '2027-01-01',
+      }),
+    ).rejects.toMatchObject({
+      status: 503,
+      code: 'CORE_UNAVAILABLE',
+      message: '503 {"code":"CORE_UNAVAILABLE"}',
+    });
+  });
+
+  it('normalizes non-Error period transport failures so planning can defer them', async () => {
+    global.fetch.mockRejectedValue('Core connection closed');
+    await expect(
+      service.computePratyantardasha({
+        antarPlanet: 'Mercury',
+        antarStartDate: '2026-01-01',
+        antarEndDate: '2027-01-01',
+      }),
+    ).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringContaining('Core connection closed'),
+    });
+  });
+
+  it.each(['vedic', 'western'])(
+    'retains the saved partner B chart for %s timeline reuse',
+    async (mode) => {
+      (global.fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          id: 'compat',
+          partnerBChartId: 'saved-b',
+          result: { mode },
+        }),
+      });
+      const result = await service.createCompatibility({
+        customerId: 'customer',
+        partnerA: { chartId: 'a' },
+        partnerB: { chartId: 'b' },
+        mode,
+      });
+      expect(result.partnerBChartId).toBe('saved-b');
+    },
+  );
+
+  it.each(['vedic', 'western'])(
+    'forwards %s compatibility language and localized score display fields intact',
+    async (mode) => {
+      const body = {
+        customerId: 'customer',
+        partnerA: { chartId: 'a' },
+        partnerB: { chartId: 'b' },
+        mode,
+        language: 'vi',
+      };
+      const result = {
+        mode,
+        ashtaKoota: {
+          scores: [
+            {
+              factor: 'Social Archetype',
+              vedicFactor: 'Varna',
+              factorLabel: 'Vai trò xã hội',
+              detail: 'Same varna',
+              detailLabel: 'Cùng nhóm vai trò xã hội',
+              score: 1,
+              maxScore: 1,
+            },
+          ],
+          total: 1,
+          maxTotal: 36,
+        },
+        presentation: { language: 'vi' },
+      };
+      global.fetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: 'compat-vi', result }),
+      });
+
+      await expect(service.createCompatibility(body)).resolves.toMatchObject({
+        compatibilityId: 'compat-vi',
+        result,
+      });
+      expect(global.fetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/v1/partner/compatibility',
+        expect.objectContaining({ body: JSON.stringify(body) }),
+      );
+    },
+  );
 
   it('createCompatibility() POSTs /partner/compatibility with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({

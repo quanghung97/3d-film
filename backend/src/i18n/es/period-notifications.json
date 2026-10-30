@@ -1,0 +1,29 @@
+{
+  "tiers": {
+    "vedic": {
+      "maha": "Mahadasha",
+      "antar": "Antardasha",
+      "pratyantar": "Pratyantardasha"
+    },
+    "western": {
+      "maha": "Período",
+      "antar": "Subperíodo",
+      "pratyantar": "Período menor"
+    }
+  },
+  "planets": {
+    "Sun": "Sol",
+    "Moon": "Luna",
+    "Mars": "Marte",
+    "Mercury": "Mercurio",
+    "Jupiter": "Júpiter",
+    "Venus": "Venus",
+    "Saturn": "Saturno",
+    "Rahu": "Rahu",
+    "Ketu": "Ketu",
+    "NorthNode": "Nodo norte",
+    "SouthNode": "Nodo sur"
+  },
+  "within": "dentro del {tier} de {planet}",
+  "question": "¿Cómo me afectará el {tier} de {planet} ({startDate} – {endDate}) {ancestors}?"
+}

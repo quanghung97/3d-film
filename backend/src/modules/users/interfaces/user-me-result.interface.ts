@@ -1,4 +1,5 @@
 import type { UserNameSource } from '../enums';
+import type { ConversationMode } from '@/modules/conversation/enums';
 
 export type NextRequiredCheckpoint =
   | 'profile'
@@ -16,13 +17,15 @@ export interface CanonicalUserSnapshot {
   is_new_user: boolean;
   has_completed_onboarding: boolean;
   language: string;
+  /** Most recently synced device timezone, independent of birth_timezone. */
+  timezone: string;
   email: string | null;
   name: string | null;
   name_source: UserNameSource | null;
   avatar_url: string | null;
+  mode: ConversationMode;
   access_mode: string | null;
   gender: string | null;
-  sexual_orientation: string | null;
   birth_date: string | null;
   birth_city: string | null;
   birth_timezone: string | null;
@@ -39,6 +42,8 @@ export interface CanonicalUserSnapshot {
   last_submitted_checkpoint: string | null;
   next_required_checkpoint: NextRequiredCheckpoint;
   is_pro: boolean;
+  /** Whether the account has a journal PIN configured, without exposing its hash. */
+  has_journal_pin: boolean;
   /**
    * REQ-JOUR-003 — whether The Priest may read journal entries for context.
    * Additive: older clients ignore it. Without it the Profile toggle has no

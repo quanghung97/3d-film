@@ -9,7 +9,6 @@ import { SynastryTurn } from '../entities/synastry-turn.entity';
 import { SynastryStreamEvent } from '../entities/synastry-stream-event.entity';
 import { SynastryStreamEventKind, SynastryTurnStatus } from '../enums';
 import { SynastryStreamEventDto } from '../dto';
-import { SynastryWalletService } from './synastry-wallet.service';
 import {
   SYNASTRY_STREAM_BATCH_SIZE,
   SYNASTRY_STREAM_POLL_INTERVAL_MS,
@@ -22,26 +21,19 @@ import {
  * that produces the frames: ending an HTTP response only stops this reader, it
  * never cancels the `synastry-reply` job.
  *
- * Unlike Conversation, Synastry sits behind a paywall, so `assertStreamable`
- * is the load-bearing part of this service rather than a formality. The stream
- * is the same paid narrative `openTurn` gates, so it may only ever open for a
- * turn the caller already opened and is still entitled to read:
+ * The stream may only open for a turn the caller already opened and that is
+ * still unlocked:
  *
  *   - a sealed turn refuses — opening the envelope is `openTurn`'s job, and
  *     streaming around it would hand out the reading without the deliberate
  *     open the product (F-06) and the wallet both depend on;
  *   - a locked turn refuses — entitlement was lost after the fact;
- *   - a Free turn refuses — Free receives `buildSynastryTeaser`'s truncation
- *     through `openTurn`, and a delta stream cannot be truncated without
- *     re-implementing that cut per frame; the teaser it already received is
- *     the whole of its entitlement.
+ *   - any opened, unlocked turn is allowed to replay its persisted narrative
+ *     frames; Free and Pro receive the same full projection.
  */
 @Injectable()
 export class SynastryStreamService {
-  constructor(
-    private readonly em: EntityManager,
-    private readonly wallet: SynastryWalletService,
-  ) {}
+  constructor(private readonly em: EntityManager) {}
 
   /**
    * Authorize a stream before the response is committed to SSE, so a refusal
@@ -109,9 +101,6 @@ export class SynastryStreamService {
     }
     if (turn.status !== SynastryTurnStatus.ANSWERED_OPENED) {
       throw new ForbiddenException(`Synastry reading has not been opened`);
-    }
-    if (!(await this.wallet.isPremiumTier(userId))) {
-      throw new ForbiddenException(`Synastry streaming requires a paid tier`);
     }
     return turn;
   }

@@ -25,7 +25,7 @@ abstract final class RectificationKey {
   );
 
   // ---------------------------------------------------------------------
-  // E2/E3 — Screening (radio case + note + period chips + time picker)
+  // E2 — Screening (time range + note)
   // ---------------------------------------------------------------------
 
   static const screeningScreen = ValueKey<String>(
@@ -40,8 +40,28 @@ abstract final class RectificationKey {
   static const screeningSubtitle = ValueKey<String>(
     'rectification.screeningSubtitle',
   );
-  static const screeningTimePicker = ValueKey<String>(
-    'rectification.screeningTimePicker',
+  static const screeningRangeTitle = ValueKey<String>(
+    'rectification.screeningRangeTitle',
+  );
+
+  /// The read-only "From" field that opens the time sheet.
+  static const screeningRangeStartField = ValueKey<String>(
+    'rectification.screeningRangeStartField',
+  );
+
+  /// The read-only "To" field that opens the time sheet.
+  static const screeningRangeEndField = ValueKey<String>(
+    'rectification.screeningRangeEndField',
+  );
+
+  /// The inline message shown when the picked range is empty or over 4 hours.
+  static const screeningRangeError = ValueKey<String>(
+    'rectification.screeningRangeError',
+  );
+
+  /// Save action of the 24-hour time sheet the range fields open.
+  static const screeningTimeSheetSaveButton = ValueKey<String>(
+    'rectification.screeningTimeSheetSaveButton',
   );
   static const screeningNoteToggle = ValueKey<String>(
     'rectification.screeningNoteToggle',
@@ -52,48 +72,14 @@ abstract final class RectificationKey {
   static const screeningNoteCounter = ValueKey<String>(
     'rectification.screeningNoteCounter',
   );
-  static const screeningPeriodChipsGrid = ValueKey<String>(
-    'rectification.screeningPeriodChipsGrid',
-  );
   static const screeningContinueButton = ValueKey<String>(
     'rectification.screeningContinueButton',
   );
 
-  /// The pencil glyph on `section-date`'s note trigger (Figma `edit-3`,
-  /// `286:1087`).
+  /// The pencil glyph on the note trigger (Figma `edit-3`, `286:1087`).
   static const screeningNoteIcon = ValueKey<String>(
     'rectification.screeningNoteIcon',
   );
-
-  /// The `section-time-estimate`'s own independent note toggle (Figma
-  /// `286:1095`), distinct from [screeningNoteToggle] which belongs to
-  /// `section-date` (`286:1085`) — Figma renders two separate expandable
-  /// notes on this screen, each opening/closing independently.
-  static const screeningPeriodNoteToggle = ValueKey<String>(
-    'rectification.screeningPeriodNoteToggle',
-  );
-
-  /// The pencil glyph on `section-time-estimate`'s note trigger (Figma
-  /// `edit-3`, `286:1097`), distinct from [screeningNoteIcon] since both
-  /// notes can be expanded at once.
-  static const screeningPeriodNoteIcon = ValueKey<String>(
-    'rectification.screeningPeriodNoteIcon',
-  );
-  static const screeningPeriodNoteInput = ValueKey<String>(
-    'rectification.screeningPeriodNoteInput',
-  );
-  static const screeningPeriodNoteCounter = ValueKey<String>(
-    'rectification.screeningPeriodNoteCounter',
-  );
-
-  /// One of the three screening-case radio options
-  /// (`BirthTimeKnowledgeCase.name`).
-  static ValueKey<String> screeningCaseOption(String caseName) =>
-      ValueKey<String>('rectification.screeningCaseOption.$caseName');
-
-  /// One of the six birth-period chips (`BirthPeriod.name`).
-  static ValueKey<String> screeningPeriodChip(String periodName) =>
-      ValueKey<String>('rectification.screeningPeriodChip.$periodName');
 
   // ---------------------------------------------------------------------
   // E4/E5/E6 — Q&A with The Priest + terminal result card
@@ -101,13 +87,13 @@ abstract final class RectificationKey {
 
   static const qaScreen = ValueKey<String>('rectification.qaScreen');
   static const qaStepLabel = ValueKey<String>('rectification.qaStepLabel');
-  static const qaPriestAvatar = ValueKey<String>(
-    'rectification.qaPriestAvatar',
-  );
-  static const qaPriestName = ValueKey<String>('rectification.qaPriestName');
-  static const qaPriestSubtitle = ValueKey<String>(
-    'rectification.qaPriestSubtitle',
-  );
+
+  /// The per-row `The Priest` / `You` caption, by its message id (Figma
+  /// `2174:25038` / `2174:25275`). The redesign removed the standalone
+  /// `center-profile` header, so every row carries its own author label and
+  /// a static key would collide across rows.
+  static ValueKey<String> qaMessageAuthorLabel(String messageId) =>
+      ValueKey<String>('rectification.qaMessageAuthorLabel.$messageId');
   static const qaMessageList = ValueKey<String>('rectification.qaMessageList');
   static const qaComposerField = ValueKey<String>(
     'rectification.qaComposerField',
@@ -118,6 +104,7 @@ abstract final class RectificationKey {
   static const qaComposerSendButton = ValueKey<String>(
     'rectification.qaComposerSendButton',
   );
+
   /// The placeholder assistant bubble shown while a turn is streaming but
   /// has yielded no text yet — the dotted "reading your chart" state.
   static const qaPendingBubble = ValueKey<String>(

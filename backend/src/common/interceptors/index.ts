@@ -15,15 +15,14 @@ import { SKIP_API_ENVELOPE_KEY } from '@common/decorators';
 import type { ApiResponse, PaginatedResponseDto } from '@common/dto';
 import { getEnvVar } from '@common/helpers';
 
+export { RequestLogContextInterceptor } from './request-log-context.interceptor';
+
 /** Wraps normal first-party JSON controller responses in the shared API envelope. */
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
   constructor(private readonly reflector: Reflector) {}
 
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<ApiResponse<unknown> | unknown> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const shouldSkip = this.reflector.getAllAndOverride<boolean>(
       SKIP_API_ENVELOPE_KEY,
       [context.getHandler(), context.getClass()],

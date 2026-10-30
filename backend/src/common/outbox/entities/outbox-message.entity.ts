@@ -24,6 +24,9 @@ export class OutboxMessage {
   lastError?: string;
   createdAt!: Date;
   sentAt?: Date;
+  /** Fences a relay tick while publishing outside the claim transaction. */
+  relayOwnerId?: string;
+  relayLeaseExpiresAt?: Date;
   /**
    * Infrastructure targetability (permanent-deletion decision 7, revision 2).
    * Makes the row targetable by column instead of a JSON predicate — the
@@ -46,6 +49,10 @@ export const outboxMessageSchema = new EntitySchema<OutboxMessage>({
   // so the sweep stays an index scan as the SENT history grows.
   indexes: [
     { properties: ['status', 'createdAt'] },
+    {
+      properties: ['status', 'relayLeaseExpiresAt'],
+      name: 'outbox_messages_status_relay_lease_expires_at_index',
+    },
     // Partial — most rows are never user-attributable.
     {
       name: 'outbox_messages_subject_user_id_index',
@@ -67,6 +74,13 @@ export const outboxMessageSchema = new EntitySchema<OutboxMessage>({
       onCreate: () => new Date(),
     },
     sentAt: { type: 'Date', fieldName: 'sent_at', nullable: true },
+    relayOwnerId: { type: 'uuid', fieldName: 'relay_owner_id', nullable: true },
+    relayLeaseExpiresAt: {
+      type: 'Date',
+      columnType: 'timestamptz',
+      fieldName: 'relay_lease_expires_at',
+      nullable: true,
+    },
     subjectUserId: {
       type: 'uuid',
       fieldName: 'subject_user_id',

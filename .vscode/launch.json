@@ -5,7 +5,17 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "DEV - Debug",
+            "name": "DEBUG - DEV",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define",
+                "BASE_URL=https://api-astara-dev.geniport.com/api/v1",
+            ],
+            "program": "mobile/lib/main.dart"
+        },
+        {
+            "name": "DEBUG - NGROK",
             "request": "launch",
             "type": "dart",
             "args": [

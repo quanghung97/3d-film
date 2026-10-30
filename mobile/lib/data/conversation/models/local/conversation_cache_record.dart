@@ -11,7 +11,7 @@ class ConversationCacheMessageRecord {
   /// Wire role name; names are persisted instead of enum ordinals.
   String role = '';
 
-  /// Plain user text or markdown assistant content.
+  /// Versioned authenticated-encryption envelope for message content.
   String content = '';
 
   /// Wire lifecycle status name.
@@ -34,6 +34,9 @@ class ConversationCacheMessageRecord {
 
   /// Last durable stream sequence represented by the row.
   int latestEventSequence = 0;
+
+  /// Encrypted envelope for the passage a user message quotes, if any.
+  String? quote;
 }
 
 /// Accepted command seed stored only until the first authoritative snapshot.
@@ -51,7 +54,7 @@ class ConversationAcceptedSeedRecord {
   /// Client id used for idempotency reconciliation.
   String clientMessageId = '';
 
-  /// Submitted user content.
+  /// Versioned authenticated-encryption envelope for submitted user content.
   String userMessage = '';
 
   /// Wire generation status name.
@@ -59,6 +62,9 @@ class ConversationAcceptedSeedRecord {
 
   /// Accepted response watermark.
   int latestEventSequence = 0;
+
+  /// Encrypted envelope for the passage the submitted question quotes.
+  String? userQuote;
 }
 
 /// One owner-scoped Conversation cache collection record.
@@ -74,10 +80,10 @@ class ConversationCacheRecord {
   /// Stable backend conversation identifier.
   String conversationId = '';
 
-  /// Cached title, nullable for an accepted seed before detail is fetched.
+  /// Encrypted cached title, nullable before detail is fetched.
   String? summaryTitle;
 
-  /// Cached latest message preview.
+  /// Encrypted cached latest message preview.
   String? summaryPreview;
 
   /// Wire generation status for the cached summary.
@@ -116,6 +122,21 @@ class ConversationCacheRecord {
 
   /// Last-read timestamp from detail.
   DateTime? detailLastReadAt;
+
+  /// Event id of the Home transit the conversation was started from.
+  String? detailTransitEventId;
+
+  /// Headline of that transit as the user saw it.
+  String? detailTransitTitle;
+
+  /// Wire spelling of the transiting body, e.g. `Mars`.
+  String? detailTransitPlanet;
+
+  /// When the transit happens.
+  DateTime? detailTransitOccursAt;
+
+  /// The transit's reading, as Markdown.
+  String? detailTransitDescription;
 
   /// Opaque cursor for the next older page.
   String? olderCursor;

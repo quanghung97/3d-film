@@ -1,0 +1,412 @@
+{
+  "houses": {
+    "1": {
+      "name": "1. ev",
+      "meaning": "Birinci ev kimlik, benlik algısı, beden, görünüm ve kendinizi dışarıya sunma biçiminizle ilgilidir. Fiziksel sağlık, canlılık, dayanıklılık ve toparlanmanın yanı sıra mizacınızı ve hayata doğal yaklaşımınızı kapsar. Girişim, yeni başlangıçlar, kararlar, özgüven ve düşüncelerinizi ifade etmek bu evin konularıdır. Görünümünüzü veya yönünüzü doğrudan değiştiren deneyimler de burada yer alır."
+    },
+    "2": {
+      "name": "2. ev",
+      "meaning": "İkinci ev para, birikimler, birikmiş kazanç, sahip olduklarınız ve günlük ihtiyaçları karşılayan kaynaklarla ilgilidir. Köken ailenizi, çocukluğunuzdaki aile ortamını ve aile bağlarını; konuşma, ses, sözlü ifade ve ikna gücünü kapsar. Besinler, yeme alışkanlıkları ve beslenmenin yanında değerler, öncelikler, öz değer ve maddi güvenlik de bu evin konularıdır. Tasarruf etmek ve kaynakları korumak sağlam bir temel kurmaya yardımcı olur."
+    },
+    "3": {
+      "name": "3. ev",
+      "meaning": "Üçüncü ev sohbet, mesajlar, yazma ve bilgi alışverişiyle ilgilidir. Komşuları, tanıdıkları, düzenli görüştüğünüz kişileri, yakın çevreyi ve kısa yolculukları kapsar. Kardeşler de bu evdedir; geleneksel yorumlarda küçük kardeşlere daha çok vurgu yapılır. Uygulamalı öğrenme, dil becerileri, cesaret, girişim ve kişisel çaba, günlük işlere nasıl başlayıp onları nasıl yürüttüğünüzü anlatır."
+    },
+    "4": {
+      "name": "4. ev",
+      "meaning": "Dördüncü ev yuva, konut, taşınma, onarım, arsa ve gayrimenkulle ilgilidir. Anne, bakım verenler, şefkat ve aile hayatının yanı sıra özel rutinleri, kişisel alanı ve evde geçirilen zamanı kapsar. Kökleriniz, memleketiniz ve büyüdüğünüz yer; duygusal güvenlik, korunma, içsel doyum ve huzur konularını şekillendirir. Bazı geleneksel yorumlar temel eğitimi ve çocukluktaki öğrenme ortamını da bu eve dahil eder."
+    },
+    "5": {
+      "name": "5. ev",
+      "meaning": "Beşinci ev sanat, yazı, müzik, tasarım ve yeni fikirlerde yaratıcılıkla ilgilidir. Romantizm, flört, çekim, çocuklar ve ebeveynliğin yanı sıra eğlenceyi, hobileri ve kişisel keyfi kapsar. Akıl yürütme, ayırt etme, yaratıcı düşünme ve bilgiyi uygulama; sevdiğiniz şeyleri öğrenmenizi ve yeteneklerinizi geliştirmenizi destekler. Spekülasyon, kumar ve finansal risk de bu evin konularıdır. Vedik gelenekte geçmişten gelen erdeme ve yaşamı desteklediğine inanılan lütuflara Purva Punya denir."
+    },
+    "6": {
+      "name": "6. ev",
+      "meaning": "Altıncı ev günlük iş, pratik görevler, işleyiş ve işleri zamanında yürütmekle ilgilidir. Rutinler, sağlık bakımı, beslenme ve egzersizin yanında engeller, biriken işler ve çözülmesi gereken sorunlar bulunur. Krediler, borçlar ve ödeme yükümlülükleri; iş yerindeki rekabet, rakipler, çıkar çatışmaları, şikâyetler ve uyuşmazlık çözümü bu eve aittir. Hizmet, bakım verme, yükümlülükleri yerine getirme, çalışanlar ve günlük iş desteğini kapsar. Disiplin ve alışkanlıkları iyileştirmek, bu görevleri adım adım ele almaya yardımcı olur."
+    },
+    "7": {
+      "name": "7. ev",
+      "meaning": "Yedinci ev evlilik, eş ve uzun vadeli bağlılığın yanı sıra iş ortaklıkları, ortak amaçlar ve çıkarlarla ilgilidir. Doğrudan müşterileri, birlikte çalıştığınız kişileri ve iş birliği yaptıklarınızı kapsar. Müzakere, sözleşmeler, üzerinde anlaşılan koşullar ve iki taraf arasındaki taahhütler bu eve aittir. Başkalarına karşılık vermek, farklılıkları uzlaştırmak ve denge bulmak; yakın çevrenizin dışındaki ilişkileri ve iş birliğini şekillendirir."
+    },
+    "8": {
+      "name": "8. ev",
+      "meaning": "Sekizinci ev köklü değişim, bitişler, geçişler ve yaşamı yeniden yapılandırmakla ilgilidir. Ortak mali kaynakları, partnerin mal varlığını, kredileri, uzun vadeli borçları, mirası, sigorta ödemelerini, devredilen varlıkları ve özel olaylardan doğan mali hakları kapsar. Sırlar ve açıklanmamış bilgilerin yanında derinlemesine araştırma, soruşturma, karmaşık analiz ve temel nedenleri arama yer alır. Kriz, toparlanma ve yeniden kurma; yakınlık, güven ve kırılganlıkla bağlantılıdır. Astroloji ve ezoterik gelenekler de bu evdedir. Belirsizlik ve kişinin denetimi dışındaki kaynaklara veya kararlara bağımlılık da konuları arasındadır."
+    },
+    "9": {
+      "name": "9. ev",
+      "meaning": "Dokuzuncu ev inançlar, yaşam felsefesi, değerler ve dünya görüşüyle ilgilidir; dini, ritüelleri, manevi uygulamaları ve anlam arayışını kapsar. Vedik gelenek görev, etik ve amaca uygun yaşamayı Dharma olarak tanımlar; talihi, lütufları, desteği ve olumlu fırsatları da bu çerçevede ele alır. Yüksek öğrenim, öğretmenler, mentorlar ve guruların yanında uzun yolculuklar, yurt dışında eğitim ve başka kültürleri, gelenekleri, dilleri ve düşünce sistemlerini öğrenmek yer alır. Baba veya yol gösteren kişiler de bu evdedir; yorumlar astroloji ekolüne göre değişir."
+    },
+    "10": {
+      "name": "10. ev",
+      "meaning": "Onuncu ev kariyer, temel meslek, mesleki gelişim ve uzun vadeli hedeflerle ilgilidir. Kurumsal konumu, toplumsal rolleri, kamusal sorumluluğu, itibarı ve tanınmayı kapsar. İş sonuçları, başarılar ve kariyer dönüm noktalarının yanında yetki, liderlik, kararlar ve hesap verebilirlik yer alır. İşletme faaliyetleri, kurum kurma, kaynak ve ekip yönetimi, yöneticilerle ve karar vericilerle ilişkiler bu eve aittir. İşinizin bir kuruma veya topluluğa yaptığı katkı da bu kapsamdadır."
+    },
+    "11": {
+      "name": "11. ev",
+      "meaning": "On birinci ev kazanılan gelir, ticari kâr, ikramiye ve diğer kazançların yanı sıra uzun vadeli dilekler ve hedeflerle ilgilidir. Çabaların sonuçlarını, fırsatları ve geçmiş faaliyetlerden gelen yararları kapsar. Arkadaşlar, tanıdıklar, sosyal ağlar, kulüpler, meslek toplulukları, kurumlar ve çevrimiçi gruplar bu eve aittir. Destekçiler ve koruyucular sizi fırsatlarla veya kaynaklarla buluşturabilir. İzleyiciler, takipçiler, kullanıcı toplulukları ve müşteri grupları; topluluk projeleri, grup çalışmaları ve ortak başarılara yönelik iş birliğiyle bu evi paylaşır."
+    },
+    "12": {
+      "name": "12. ev",
+      "meaning": "On ikinci ev harcamalar, yaşam giderleri, kayıplar ve doğrudan maddi karşılık olmadan kullanılan kaynaklarla ilgilidir. Uyku, dinlenme, toparlanma, özel alan, yalnızlık, içe dönük düşünme ve gizli tutulan düşünce ya da duyguları kapsar. Evden uzakta yaşamak, yurt dışında kalmak, perde arkasında çalışmak, özel araştırmalar ve sonuçlar duyurulmadan önce yapılan hazırlıklar bu eve aittir. Hastaneler, uzun süreli bakım, manastırlar ve hareketi kısıtlayan kurumlar da anlamları arasında yer alır. Meditasyon, bitişler ve bağlılıkları bırakmanın yanında gizli faaliyetler ve kişisel sırlar bulunur. Vedik gelenekte manevi özgürleşmeye Moksha denir."
+    }
+  },
+  "signs": {
+    "1": {
+      "name": "Koç",
+      "meaning": "Koç, bağımsızlığı, girişimi ve yeni bir başlangıcın kıvılcımını temsil eder. Doğrudan ve enerjik bir ifadeye sahiptir; gelişimi sabır ve düşünceli davranışla gelir."
+    },
+    "2": {
+      "name": "Boğa",
+      "meaning": "Boğa, istikrarı, duyusal keyfi ve güvenilir çabayı temsil eder. Gerekli değişime açık kalırken kalıcı bir şeyin nasıl kurulacağını sorgular."
+    },
+    "3": {
+      "name": "İkizler",
+      "meaning": "İkizler, merakı, iletişimi ve zihinsel çeşitliliği temsil eder. Bilgileri ilişkilendirerek ve farklı bakış açılarının nasıl birleştiğini keşfederek öğrenir."
+    },
+    "4": {
+      "name": "Yengeç",
+      "meaning": "Yengeç, duygusal bağı, yuvayı ve besleme içgüdüsünü temsil eder. Kişisel ihtiyaç ve sınırlara saygı gösterirken başkalarıyla nasıl ilgilenileceğini ele alır."
+    },
+    "5": {
+      "name": "Aslan",
+      "meaning": "Aslan, yaratıcı ifadeyi, sıcaklığı ve görülme isteğini temsil eder. Takdiri tek değer ölçüsü yapmadan kişisel yetenekleri paylaşarak gelişir."
+    },
+    "6": {
+      "name": "Başak",
+      "meaning": "Başak, analizi, ustalığı ve düşünceli hizmeti temsil eder. Yüksek standartları gündelik kusurları kabullenmekle dengelemeyi öğrenirken yararlı iyileştirmeler arar."
+    },
+    "7": {
+      "name": "Terazi",
+      "meaning": "Terazi, ortaklığı, uyumu ve karşı tarafı görebilme becerisini temsil eder. İlişkilere ve adalete saygıyı koruyarak net seçimler yapmayı öğrenir."
+    },
+    "8": {
+      "name": "Akrep",
+      "meaning": "Akrep, duygusal derinliği, mahremiyeti ve dönüşümü temsil eder. Kontrole veya şüpheye sıkışmadan güven kurmanın ve güçlü duyguları kullanmanın yollarını sorgular."
+    },
+    "9": {
+      "name": "Yay",
+      "meaning": "Yay, keşfi, inancı ve hayata geniş açıdan bakmayı temsil eder. Hevesi doğruluk ve sorumlulukla birleştirmeyi öğrenirken deneyim yoluyla gelişir."
+    },
+    "10": {
+      "name": "Oğlak",
+      "meaning": "Oğlak, sorumluluğu, hırsı ve istikrarlı ilerlemeyi temsil eder. Dinlenmeye, bağ kurmaya ve değişen önceliklere alan açarak anlamlı hedeflere ulaşmayı ele alır."
+    },
+    "11": {
+      "name": "Kova",
+      "meaning": "Kova, bağımsız düşünceyi, dostluğu ve toplumsal olasılıkları temsil eder. İnsanların anlık duygularıyla bağını korumayı öğrenirken yaşamı düzenlemenin yeni yollarını değerlendirir."
+    },
+    "12": {
+      "name": "Balık",
+      "meaning": "Balık, hayal gücünü, empatiyi ve daha geniş bütüne duyarlılığı temsil eder. İlhama somut bir çerçeve vererek ve nazik ama açık sınırları koruyarak gelişir."
+    }
+  },
+  "planets": {
+    "sun": {
+      "name": "Güneş",
+      "meaning": "Güneş, kimliği, bilinçli amacı ve yaratıcı canlılığı temsil eder. Kişinin güvenle geliştirmek ve ifade etmek istediği özellikleri anlatır."
+    },
+    "moon": {
+      "name": "Ay",
+      "meaning": "Ay, duyguları, içgüdüsel tepkileri ve duygusal güvenliği temsil eder. Nelerin rahatlatıcı geldiğini ve kişinin ilgiyle anlaşılmayı nasıl aradığını anlatır."
+    },
+    "mars": {
+      "name": "Mars",
+      "meaning": "Mars, eylemi, arzuyu ve sınır koyabilme becerisini temsil eder. Kişinin hedeflere nasıl yöneldiğini, gerilimle nasıl başa çıktığını ve motivasyonu nasıl harekete dönüştürdüğünü anlatır."
+    },
+    "mercury": {
+      "name": "Merkür",
+      "meaning": "Merkür, düşünmeyi, öğrenmeyi ve iletişimi temsil eder. Kişinin ayrıntıları nasıl fark ettiğini, fikirlerini nasıl düzenlediğini ve anladıklarını nasıl paylaştığını anlatır."
+    },
+    "jupiter": {
+      "name": "Jüpiter",
+      "meaning": "Jüpiter, genişlemeyi, güveni ve anlam arayışını temsil eder. İnançların ve fırsatların gelişimi nasıl teşvik ettiğini anlatır; geniş bir bakış, aşırılığı dengelemeye yardımcı olur."
+    },
+    "venus": {
+      "name": "Venüs",
+      "meaning": "Venüs, sevgiyi, inceliği ve uyumu temsil eder. Kişinin neleri takdir ettiğini, bağı ve ortak keyfi nasıl aradığını anlatır."
+    },
+    "saturn": {
+      "name": "Satürn",
+      "meaning": "Satürn, yapıyı, sınırları ve uzun vadeli bağlılığı temsil eder. Çalışmanın, gerçekçiliğin ve sabrın kişiye hangi alanlarda güvenilir bir güç kazandırdığını anlatır."
+    },
+    "rahu": {
+      "name": "Kuzey Ay Düğümü",
+      "meaning": "Kuzey Ay Düğümü, Ay yörüngesinin Güneş’in görünür yolu ile kesiştiği sembolik kuzey noktasıdır. Bilinçli katılım gerektiren, henüz tanıdık olmayan bir gelişim yönünü temsil eder."
+    },
+    "ketu": {
+      "name": "Güney Ay Düğümü",
+      "meaning": "Güney Ay Düğümü, Kuzey Ay Düğümünün karşısındaki güney noktasıdır. Değişimden kaçışa dönüşmeden kullanıldığında gelişimi destekleyebilen tanıdık kalıpları ve yerleşik yetenekleri temsil eder."
+    }
+  },
+  "mansions": {
+    "1": {
+      "name": "Öncü",
+      "meaning": "Öncü, yeni başlangıçları ve öne çıkmaya hazır olmayı temsil eder. Hızlı davranmakla neye ihtiyaç duyulduğunu anlamaya yeterli zaman ayırmak arasındaki dengeyi vurgular.",
+      "segments": {
+        "1": "Çeyrek 1: Hızlı girişim, yeni bir başlangıca ilk hareketini verir. Harekete geçmeden önce dinlemek, hevesin yararlı bir desteğe dönüşmesine yardımcı olur.",
+        "2": "Çeyrek 2: İstikrarlı bir tempo, yeni çabalara üzerinde büyüyebilecekleri güvenilir bir temel verir. Sabır, umut veren bir başlangıcın somut değere dönüşmesine yardımcı olur.",
+        "3": "Çeyrek 3: Merak, yararlı bir yaklaşım keşfetmeyi kolaylaştırır. Açık iletişim, hızlı fikirleri başkalarının izleyebileceği adımlara dönüştürür.",
+        "4": "Çeyrek 4: Şefkatli bir karşılık, yeni bir başlangıcı daha güvenli hissettirir. Duygusal farkındalık, girişimin ilgili kişilerin ihtiyaçlarına yanıt vermesini sağlar."
+      }
+    },
+    "2": {
+      "name": "Yaratıcı",
+      "meaning": "Yaratıcı, yeni bir olasılığı koruma ve geliştirme çabasını temsil eder. Özgürlüğün sorumluluk, sınırlar ve sonuçları gözetmeyle nasıl birlikte işleyebileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Yaratıcı özgüven, bir fikrin görünür biçimde ifade edilmesini sağlar. Yarattığı etkinin sorumluluğunu almak, kişisel gururu yapıcı tutar.",
+        "2": "Çeyrek 2: Özenli çalışma, yeni bir şeyin sabırla gelişmesini destekler. Gerçekçi beklentiler, zorlu sorumlulukları daha yönetilebilir kılar.",
+        "3": "Çeyrek 3: Adil alışveriş, arzuya düşünülmüş bir sınır çizer. Başka birinin ihtiyaçlarını gözetmek, bağlılığın karşılıklı rızayla gelişmesine yardımcı olur.",
+        "4": "Çeyrek 4: Güçlü duygular, bir bağlılığın gerçekte ne gerektirdiğine dikkat çeker. Kendini dürüstçe değerlendirmek, yoğunluğu kontrol yerine dayanıklılığa dönüştürür."
+      }
+    },
+    "3": {
+      "name": "Arındırıcı",
+      "meaning": "Arındırıcı, sadeleştirme ve iyileştirmeyle kazanılan açıklığı temsil eder. Her kusuru bir mücadeleye dönüştürmeden durumu iyileştiren dürüst değerlendirmeyi vurgular.",
+      "segments": {
+        "1": "Çeyrek 1: Açık ilkeler, yararlı olanı dikkat dağıtandan ayırmayı sağlar. Alçakgönüllülük, doğrudan yargıyı daha geniş bir bakış açısına açık tutar.",
+        "2": "Çeyrek 2: Disiplin, iyileştirme isteğini güvenilir bir sürece dönüştürür. Öncelik belirlemek, yüksek standartların sürekli baskıya dönüşmesini önler.",
+        "3": "Çeyrek 3: Bağımsız düşünce, ortak bir sistemin nerede iyileştirmeye ihtiyaç duyduğunu gösterebilir. Saygılı diyalog, değişimi tek başına eleştiriden daha yararlı kılar.",
+        "4": "Çeyrek 4: Şefkat, ayırt etmenin keskinliğini yumuşatır. İnsani sınırlara yer açmak, açıklıkla nezaketin birlikte işlemesini sağlar."
+      }
+    },
+    "4": {
+      "name": "Bereketli",
+      "meaning": "Bereketli, ilgi ve kucaklayıcı bir ortamla desteklenen gelişimi temsil eder. Yaratıcılığın ve konforun hayatı sahip olmakla sınırlamadan nasıl zenginleştirebileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Girişim, yaratıcı bir süreci başlatır. Sürekli ilgi, ilk heyecanın gelişmeye devam edebilecek bir şeye dönüşmesini sağlar.",
+        "2": "Çeyrek 2: İstikrarlı emek, güzelliğe ve konfora kalıcı bir temel verir. Mevcut olanı takdir etmek, keyfin aşırı bağlılığa dönüşmemesine yardımcı olur.",
+        "3": "Çeyrek 3: Fikirler ve sohbet, yeni gelişim biçimlerini harekete geçirir. Birkaç seçimin peşini bırakmamak, merakın yararlı çabayı dağıtmasını önler.",
+        "4": "Çeyrek 4: Besleyici bir ortam, duygusal ve yaratıcı gelişimi destekler. İlgi, başkasının bağımsızlığına alan bıraktığında en iyi şekilde işler."
+      }
+    },
+    "5": {
+      "name": "Arayışçı",
+      "meaning": "Arayışçı, fazla çabuk yerleşmek yerine keşfetme dürtüsünü temsil eder. Merakın, başka yerde bir şey arayan bitmeyen bir arayış yerine nasıl anlayışa dönüşebileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Kendini ifade etme özgüveni, keşfi görünür ve ilgi çekici kılar. Başkalarının katkısına izin vermek, arayışın yalnızca kişinin kendisine odaklanmasını önler.",
+        "2": "Çeyrek 2: Dikkatli gözlem, merakı somut bir araştırmaya dönüştürür. Ayrıntıları kontrol etmek, yararlı bir keşfi çekici bir varsayımdan ayırmayı sağlar.",
+        "3": "Çeyrek 3: Sohbet, tek başına ararken gözden kaçabilecek olasılıkları ortaya çıkarır. Adil biçimde dinlemek, fikir alışverişini başkasını ikna etmekten daha değerli kılar.",
+        "4": "Çeyrek 4: Daha derin bir soru, dikkati yüzeyin altına yöneltir. Güven ve sabır, araştırmanın her belirsizliği şüpheye dönüştürmesini önler."
+      }
+    },
+    "6": {
+      "name": "Fırtına Yaratan",
+      "meaning": "Fırtına Yaratan, duygusal boşalma ve keskin içgörü dönemlerini temsil eder. Zor duyguları kalıcı zarar yerine anlayış yaratacak biçimde ifade etmeyi ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Anlam aramak, zor bir deneyime daha geniş bir çerçeve kazandırabilir. Gerçeklere yakın durmak, güçlü inançların anlayışın önüne geçmesini önler.",
+        "2": "Çeyrek 2: Pratik bir yapı, sarsıntı sırasında duyguları dengelemeye yardımcı olur. Küçük sorumluluklar, açıklığa ve istikrara dönüş için yararlı bir yol sunar.",
+        "3": "Çeyrek 3: Bağımsız bir bakış açısı, eski bir kalıbı dürüstçe sorgulayabilir. İlgili insanları unutmamak, gereken değişimi daha insani kılar.",
+        "4": "Çeyrek 4: Duyarlılık, zor duyguların inkâr edilmek yerine fark edilmesini sağlar. Nazik sınırlar, bunalmadan şefkatli kalmaya yardımcı olur."
+      }
+    },
+    "7": {
+      "name": "Geri Dönen",
+      "meaning": "Geri Dönen, belirsizlikten sonra yeniden yararlı bir yol bulmayı temsil eder. Dayanıklılığı, kucaklayıcı bir tutumu ve deneyimi yok saymadan umudu koruyabilmeyi vurgular.",
+      "segments": {
+        "1": "Çeyrek 1: Cesaret, bir aksilikten sonra yeniden başlamayı mümkün kılar. Önceki denemeden ders çıkarmak, yenilenen çabaya daha açık bir yön verir.",
+        "2": "Çeyrek 2: Basit rutinler, istikrar ve yeterlilik duygusunu geri getirir. Sabırlı yeniden yapılanma, yenilenmeyi ani bir iyimserlik dalgasından daha güvenilir kılar.",
+        "3": "Çeyrek 3: Yeni bir sohbet, kapanmış görünen olasılıkları yeniden açabilir. Merak, geçmiş bir hayal kırıklığını yararlı bir derse dönüştürür.",
+        "4": "Çeyrek 4: Şefkatli bir merkeze dönmek, toparlanmayı daha güvenli hissettirir. Aidiyet, kişisel gelişime alan bıraktığında yenilenmeyi destekler."
+      }
+    },
+    "8": {
+      "name": "Besleyen",
+      "meaning": "Besleyen, istikrarlı desteği ve güvenin geliştirilmesini temsil eder. Cömertlik sağlıklı sınırlar içerdiğinde bakımın nasıl sürdürülebilir kalabileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Sıcak bir liderlik, insanları yeteneklerini geliştirmeye teşvik eder. Takdir sahiplenilmek yerine paylaşıldığında cömertlik daha etkili olur.",
+        "2": "Çeyrek 2: Yararlı ilgi çoğu zaman özenli günlük çalışma biçimini alır. Açık sınırlar, hizmetin kendini ihmal etmeye dönüşmeden güvenilir kalmasını sağlar.",
+        "3": "Çeyrek 3: Destek, dengeli ilişkiler ve düşünceli alışverişle büyür. Yardım almak, yardım sunmak kadar önemlidir.",
+        "4": "Çeyrek 4: Derin ilgi, açıkça ifade edilmeyen ihtiyaçları fark etmeyi kolaylaştırır. Mahremiyete saygı göstermek, korumanın sahiplenmeye dönüşmesini önler."
+      }
+    },
+    "9": {
+      "name": "Yılan Sarmalı",
+      "meaning": "Yılan Sarmalı, yakın bağlılığı ve söylenmeyene duyarlılığı temsil eder. Gerçek bağ ile insanlara veya sonuçlara fazla sıkı tutunmak arasındaki farkı ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Anlam arayışı, gizli varsayımları görünür kılar. Dürüst sorgulama, ikna edici sözlerin açık ilkelerle uyumlu kalmasını sağlar.",
+        "2": "Çeyrek 2: Pratik sınırlar, yakın bağları anlamayı kolaylaştırır. Kendi seçimlerinin sorumluluğunu almak, başkalarını yönetme isteğini azaltır.",
+        "3": "Çeyrek 3: Daha geniş bir bakış açısı, fazla sıkı gelen bir ilişki kalıbını gevşetebilir. Bağımsızlık, doğrudan ve saygılı iletişimle birlikte en iyi şekilde işler.",
+        "4": "Çeyrek 4: Duyarlılık, bir bağlılığın altındaki duyguları ortaya çıkarır. Şefkatli mesafe, kişisel açıklığı kaybetmeden ilgili bir bağ kurmayı sağlar."
+      }
+    },
+    "10": {
+      "name": "Taht",
+      "meaning": "Taht, bir soya ait olmayı ve kişisel otoriteyi tanımayı temsil eder. Miras alınan beklentilerin sabit bir rol yerine nasıl anlamlı bir katkıya dönüşebileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Kişisel girişim, miras alınan güçlü yanları etkin kullanıma taşır. Anlamlı bir yön seçmek, liderliği statü iddiasından öteye götürür.",
+        "2": "Çeyrek 2: İstikrarlı sahip çıkma, bir mirasa somut süreklilik kazandırır. Kaynaklarla ilgilenmek, önemlerini sergilemekten daha değerlidir.",
+        "3": "Çeyrek 3: Öğrenme ve sohbet, geleneği bugünün ihtiyaçlarıyla birleştirir. İyi sorular sormak, geçmişe saygının yeni anlayışları sınırlamasını önler.",
+        "4": "Çeyrek 4: Duygusal aidiyet, atalarla bağlara canlı bir anlam verir. Aileye ilgi, herkes kendi rolünü seçebildiğinde en iyi şekilde işler."
+      }
+    },
+    "11": {
+      "name": "Dinlenme Yeri",
+      "meaning": "Dinlenme Yeri, dinlenmenin, çekimin ve ortak keyfin değerini temsil eder. Hazza özenle yaklaşıldığında yaratıcılığı ve bağı nasıl desteklediğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Yaratıcı özgüven, paylaşılan keyfe sıcaklık katar. Başkalarına alan açmak, kutlamayı cömert ve kapsayıcı tutar.",
+        "2": "Çeyrek 2: Düşünülmüş ayrıntılar, dinlenmeyi ve keyfi daha besleyici kılar. Sade bir rutin, rahatlığın sorumluluklarla birlikte var olmasını sağlar.",
+        "3": "Çeyrek 3: Sevgi, dengeli alışveriş ve karşılıklı takdirle gelişir. Açık rıza, uyumun yalnızca hoş görünmek yerine gerçek olmasına yardımcı olur.",
+        "4": "Çeyrek 4: Yoğunluk, çekime duygusal derinlik katar. Güçlü duygular baskı veya sahiplenme olmadan paylaşıldığında güven büyür."
+      }
+    },
+    "12": {
+      "name": "Birleştiren",
+      "meaning": "Birleştiren, güvenilir ortaklığı ve karşılıklı katkıyı temsil eder. İlişkilerin iyi niyeti açık beklentiler ve ortak sorumlulukla nasıl birleştirebileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Ortak ilkeler, bir ortaklığa anlamlı bir yön verir. Sözünü tutmak, iyi niyeti günlük kararlarda görünür kılar.",
+        "2": "Çeyrek 2: Somut bağlılık, bir ilişkiye güvenilir bir yapı kazandırır. İşin adil paylaşımı, desteğin ilk hevesin ötesinde sürmesini sağlar.",
+        "3": "Çeyrek 3: İş birliği, her iki bireyden de daha geniş bir amaca hizmet edebilir. Farklı güçlü yanlara saygı, ortak çabayı daha dayanıklı kılar.",
+        "4": "Çeyrek 4: Şefkat, kalıcı bir anlaşmaya esneklik katar. Açık beklentiler, nezaketle hesap verebilirliğin birbirini güçlendirmesini sağlar."
+      }
+    },
+    "13": {
+      "name": "Açık El",
+      "meaning": "Açık El, ustalığı, uyum sağlamayı ve yararlı eylemi temsil eder. Ayrıntıları etkili yönetmekle durumun her parçasını kontrol etmeye çalışmak arasındaki dengeyi vurgular.",
+      "segments": {
+        "1": "Çeyrek 1: Hızlı ve somut eylem, bir fikri ilk denemeye dönüştürür. Sonucu kontrol etmek için durmak, aceleyle devam etmekten daha çok beceri kazandırır.",
+        "2": "Çeyrek 2: Sabırlı tekrar, güvenilir bir ustalık geliştirir. Kademeli ilerlemeyi takdir etmek, yararlı alıştırmanın anında mükemmellik beklentisine dönüşmesini önler.",
+        "3": "Çeyrek 3: Esnek düşünme, bir işi yapmanın birden fazla yolunu bulur. Yöntemi açık anlatmak, pratik bilgiyi paylaşmayı kolaylaştırır.",
+        "4": "Çeyrek 4: Dikkatli ilgi, somut yardımın gerçek ihtiyaçlara yanıt vermesini sağlar. Müdahale etmeden önce sormak, yararlılığın istenmeyen kontrole dönüşmesini önler."
+      }
+    },
+    "14": {
+      "name": "Mücevher",
+      "meaning": "Mücevher, özgün ifadeyi ve güzelliğe biçim vermeyi temsil eder. Sunumun, özün yerini almak yerine onu nasıl ortaya çıkarabileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Cesur bir kişisel vizyon, yaratıcı işe özgün bir biçim verir. Özgüven, tamamlanan sonuç gerçek bir amaca da hizmet ettiğinde en güçlü hâlini alır.",
+        "2": "Çeyrek 2: Hassasiyet, çekici görünümün altındaki yapıyı destekler. Özenli düzeltmeler, umut veren bir tasarımı güvenilir bir şeye dönüştürür.",
+        "3": "Çeyrek 3: Oran duygusu, farklı öğeleri uyumlu hâle getirir. Başka bir bakış açısını değerlendirmek, güzelliğin yalnızca etkilemek yerine bir şey anlatmasını sağlar.",
+        "4": "Çeyrek 4: Duygusal derinlik, özenli bir biçime daha çok içerik katar. Dürüst ifade, dış tasarımın içeride önemli olanı yansıtmasını sağlar."
+      }
+    },
+    "15": {
+      "name": "Mercan",
+      "meaning": "Mercan, koşullara uygun uyarlamalarla gelişen özgürlüğü temsil eder. Bağımsızlığın iş birliği, sağlam kökler ve birbirine bağlı bir dünyaya saygıyla nasıl var olabileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Geniş bir bakış açısı, alışılmış sınırların ötesini keşfetmeye teşvik eder. Yol gösterici bir amaç seçmek, özgürlüğü sürekli hareketten öteye taşır.",
+        "2": "Çeyrek 2: Pratik bir çerçeve, bağımsızlığa kalıcı destek verir. Bazı taahhütlere bağlı kalmak, esnekliği daha yararlı ve güvenilir kılar.",
+        "3": "Çeyrek 3: Paylaşılan fikirler, kişisel özgürlüğü daha geniş bir toplulukla birleştirir. Bireysel ihtiyaçları dinlemek, bir idealin fazla soyutlaşmasını önler.",
+        "4": "Çeyrek 4: Duyarlılık, uyumu daha düşünceli kılar. Nazik ama açık sınırlar, açıklığın savrulmadan sağlam kalmasına yardımcı olur."
+      }
+    },
+    "16": {
+      "name": "Dokumacı",
+      "meaning": "Dokumacı, çabaları tutarlı bir yolda birleştirmeyi temsil eder. Hırsın sürekli yarışa dönüşmek yerine sabır ve ortak amaçla nasıl çalışabileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Kararlı eylem, seçilen hedefe ivme kazandırır. Niyetleri kontrol etmek, kararlılığı peşinden gitmeye değer bir şeye yöneltir.",
+        "2": "Çeyrek 2: İstikrarlı çaba, hırsa somut bir temel verir. Kademeli ilerlemeye izin vermek, başarıyı hemen kanıtlama baskısını azaltır.",
+        "3": "Çeyrek 3: Öğrenme ve iletişim, birden fazla olası yolu birleştirmeye yardımcı olur. Açık öncelikler, yararlı çok yönlülüğün bölünmüş dikkate dönüşmesini önler.",
+        "4": "Çeyrek 4: Duygusal bağlılık, bir hedefe kişisel anlam verir. Değişen ihtiyaçlara saygı, sadakatin bir sonuca katı biçimde bağlanmaya dönüşmesini önler."
+      }
+    },
+    "17": {
+      "name": "Gönül Arayışçısı",
+      "meaning": "Gönül Arayışçısı, sadakat ve anlayışla sürdürülen anlamlı bağları temsil eder. Bağlılığın, insanları aynı olmaya zorlamadan nasıl bir araya getirebileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Sıcak bir özgüven, insanların ortak çabada kendilerini hoş karşılanmış hissetmelerini sağlar. Takdiri paylaşmak, sadakati hayranlık talebinden daha güçlü kılar.",
+        "2": "Çeyrek 2: Somut hizmet, dostluğa güvenilir bir ifade kazandırır. Küçük sözleri tutarlı biçimde yerine getirmek, büyük jestlerden daha çok güven oluşturur.",
+        "3": "Çeyrek 3: İş birliği, adalet ve farklı bakış açılarına alan açmakla gelişir. Doğrudan konuşmak, çıkarlar ayrıştığında bağı korumaya yardımcı olur.",
+        "4": "Çeyrek 4: Duyguların derinliği, anlamlı bir bağı güçlendirir. Adanmışlık bireysel sınırlara alan açtığında güven daha dayanıklı olur."
+      }
+    },
+    "18": {
+      "name": "Koruyucu",
+      "meaning": "Koruyucu, olgun nüfuzu ve önemli olanı koruma ihtiyacını temsil eder. Hesap verebilir, dikkatli ve yükü paylaşmaya hazır kalan liderliği ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Daha geniş bir etik bakış, nüfuzun kullanımına yön verir. Bilgece koruma, başkalarına daha bağımsız hareket etmeyi öğretmeyi de içerir.",
+        "2": "Çeyrek 2: Açık bir yapı, sorumluluk taşımayı kolaylaştırır. Görev paylaşımı, yetkinliğin her şeyi tek başına yapma zorunluluğuna dönüşmesini önler.",
+        "3": "Çeyrek 3: Tarafsız bir bakış, bir grubun gerçekten neye ihtiyaç duyduğunu gösterebilir. Saygılı iş birliği, otoriteyi daha hesap verebilir ve daha az yalnız kılar.",
+        "4": "Çeyrek 4: Şefkat, koruyucu role duygusal anlayış katar. Kişisel sınırları fark etmek, baskı altında bakımın sürdürülebilmesini sağlar."
+      }
+    },
+    "19": {
+      "name": "Kök",
+      "meaning": "Kök, bir kalıbı anlamak için yüzeyin altına inmeyi temsil eder. Dürüst sorgulamanın, her keşfi reddedişe dönüştürmeden yenilenmeye nasıl alan açabileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Doğrudan sorgulama, sağlam olmayan bir temeli değerlendirmeye hazırdır. Bir şeyi sökmeden önce durmak, cesaretin anlayışa hizmet etmesini sağlar.",
+        "2": "Çeyrek 2: Pratik dikkat, büyük bir yeniden değerlendirmenin ardından neyin yararlı kaldığını sınar. Sabırla yeniden kurmak, içgörüye günlük yaşamda sağlam bir yer verir.",
+        "3": "Çeyrek 3: Sorular ve sohbet, bir anlatının altındaki varsayımları ortaya çıkarır. Merakı korumak, keşfin yeni ve katı bir kesinliğe dönüşmesini önler.",
+        "4": "Çeyrek 4: Duygusal farkındalık, eski bir kalıbı bırakmanın neden zor geldiğini gösterir. Şefkat, aidiyet ihtiyacını inkâr etmeden değişimi destekler."
+      }
+    },
+    "20": {
+      "name": "Yenilmez",
+      "meaning": "Yenilmez, güçlü bir iç inançtan beslenen kararlılığı temsil eder. Hevesin dinleme, iyileştirme ve sağlam adımlarla nasıl kalıcı etkiye dönüşebileceğini sorgular.",
+      "segments": {
+        "1": "Çeyrek 1: Yaratıcı özgüven, güçlü biçimde inanılan bir fikri ifade etmeyi kolaylaştırır. Alçakgönüllülük, etkisini iyileştirebilecek geri bildirimlere alan bırakır.",
+        "2": "Çeyrek 2: Özenli hazırlık, inancı pratik yeteneğe dönüştürür. Ayrıntıları iyileştirmek, hevesli bir öneriyi daha inandırıcı kılar.",
+        "3": "Çeyrek 3: Diyalog, kişisel bir inancın ortak zemin bulmasını sağlar. Adil alışveriş, iknayı tek başına ısrardan daha kalıcı kılar.",
+        "4": "Çeyrek 4: Duygusal yoğunluk, bir davaya bağlılığı güçlendirir. Kendine dürüstçe bakmak, koşullar değiştiğinde ısrarın esnek kalmasını sağlar."
+      }
+    },
+    "21": {
+      "name": "Zirve",
+      "meaning": "Zirve, açık ilkeler ve kararlılıkla desteklenen ilerlemeyi temsil eder. Bir hedefe ulaşmanın ve sonrasında da tutarlı davranmanın sorumluluğunu ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Açık ilkeler, uzun vadeli çabaya anlamlı bir yön verir. Dürüstlük, takdir görmediğinizde de tutarlı kalan seçimlerle gelişir.",
+        "2": "Çeyrek 2: Disiplin, zorlu bir görevin sabırla tamamlanmasını destekler. Sürdürülebilir tempo, başarıyı sürekli öz baskıdan daha kalıcı kılar.",
+        "3": "Çeyrek 3: Ortak bir ideal, kişisel başarıyı toplumsal yararla birleştirir. Farklı ihtiyaçları dinlemek, kalıcı başarının anlamlı kalmasını sağlar.",
+        "4": "Çeyrek 4: Şefkat, sağlam ilkelere insani bir ifade kazandırır. Koşulları gözetmek, sorumluluğun bağışlama ve yenilenmeyle birlikte var olmasını sağlar."
+      }
+    },
+    "22": {
+      "name": "Dinleyici",
+      "meaning": "Dinleyici, gerçek öğrenmeyi mümkün kılan dikkati temsil eder. Bilgi toplamakla başka bir kişinin anlatmak istediğini anlamak arasındaki farkı ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Etkin merak, dinlemeyi yararlı bir ilk adıma dönüştürür. Yanıt vermeden önce anladığını kontrol etmek, girişimi daha bilinçli kılar.",
+        "2": "Çeyrek 2: Sabırlı dikkat, bir dersin uygulamayla yerleşmesini sağlar. Tekrar, anlayışın yerini almak yerine onu derinleştirdiğinde değerlidir.",
+        "3": "Çeyrek 3: Sorular ve diyalog, farklı bilgiler arasındaki bağları ortaya çıkarır. Açık paylaşım, öğrenmeyi başkaları için erişilebilir kılar.",
+        "4": "Çeyrek 4: Empati, bir mesajın arkasındaki duyguyu duymayı kolaylaştırır. Sınırlara saygı, dikkatli dinlemenin destekleyici kalmasını sağlar."
+      }
+    },
+    "23": {
+      "name": "Davulcu",
+      "meaning": "Davulcu, başkalarıyla üretken bir ritim bulmayı temsil eder. Hırsın ve yeteneğin ortak ivmeyi ve karşılıklı saygıyı desteklediğinde nasıl daha yararlı olduğunu ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Özgüvenli ifade, ortak bir faaliyete ilk net ritmini verebilir. Cömertlik, bireysel yeteneğin tüm grubu güçlendirmesini sağlar.",
+        "2": "Çeyrek 2: Düzenli çalışma, beceriyi iş birliği içinde güvenilir kılar. Küçük ayrıntılara dikkat etmek, başkalarının güvenebileceği bir ritmi destekler.",
+        "3": "Çeyrek 3: Dengeli iş birliği, farklı yeteneklerin aynı ritimde çalışmasını sağlar. Adil takdir, ortak ivmenin dikkat çekme yarışına dönüşmesini önler.",
+        "4": "Çeyrek 4: Duygusal bağlılık, ortak bir işe derinlik katar. Güçlü hedefler açıkça ve saygıyla konuşulduğunda güven büyür."
+      }
+    },
+    "24": {
+      "name": "Şifacı",
+      "meaning": "Şifacı, bir sorunu daha açık görmek için geri çekilmeyi temsil eder. Dürüst gözlem, uygun destek ve kişisel düşünceye alan açma yoluyla toparlanmayı ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Geniş kapsamlı sorgulama, tekrarlayan bir sorunun ardındaki anlamı değerlendirir. Kanıtlara açık kalmak, yararlı bir kuramın dogmaya dönüşmesini önler.",
+        "2": "Çeyrek 2: İstikrarlı bir yöntem, dikkatli gözlemi ve aşamalı onarımı destekler. Gerçekçi sınırlar, kişisel çabayı daha sürdürülebilir kılar.",
+        "3": "Çeyrek 3: Bağımsız analiz, daha büyük bir sistem içindeki örüntüleri belirleyebilir. İnsanların ihtiyaçlarını gözetmek, nesnel yaklaşımı daha yararlı kılar.",
+        "4": "Çeyrek 4: Şefkat, dinlenmeye veya onarılmaya ihtiyaç duyanı kabul etmeyi sağlar. Açık sınırlar, duyarlılığın çevredeki her zorluğu üstlenmesini önler."
+      }
+    },
+    "25": {
+      "name": "Uyandıran",
+      "meaning": "Uyandıran, rahatlatıcı varsayımların sorgulanmasını temsil eder. Tutkulu ideallerin ya hep ya hiç talebi yerine düşünülmüş eyleme nasıl dönüşebileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Cesaret, zor bir soruya açık bir ses verir. Güçlü sözlerin etkisini kontrol etmek, inancın yapıcı eyleme dönüşmesini sağlar.",
+        "2": "Çeyrek 2: Sağlam değerler, yoğun bir ideale hizmet edebileceği somut bir amaç verir. İstikrarlı alışkanlıklar, ilhamı günlük sorumluluklara bağlı tutar.",
+        "3": "Çeyrek 3: Açık sorgulama, katı bir ya o ya bu inancına meydan okuyabilir. Farklı bakış açılarını dinlemek, hevesin karmaşıklığa yer açmasını sağlar.",
+        "4": "Çeyrek 4: Duygusal ilgi, zorlayıcı bir ideale daha insani bir biçim verir. Şefkat, inanca ilkeler kadar insanları da korumayı hatırlatır."
+      }
+    },
+    "26": {
+      "name": "Derinlik",
+      "meaning": "Derinlik, sakin gücü ve duygusal derinliği temsil eder. Sessizliğin gündelik yaşamdan ve bağlardan çekilmeye dönüşmeden anlayışı nasıl destekleyebileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Sakin özgüven, içsel anlayışın yararlı bir katkıya dönüşmesini sağlar. Sıcaklık, dikkat çekmeye çalışmadan derinliği paylaşmayı kolaylaştırır.",
+        "2": "Çeyrek 2: Sabırlı ve somut çalışma, düşünceye günlük yaşamda yer verir. Ayrıntıları gözetmek, sorumluluğu daha yumuşak ve güvenilir kılar.",
+        "3": "Çeyrek 3: Dengeli ilişkiler, zor duyguların diyalog içinde ele alınmasını sağlar. Saygılı alışveriş, sessizliğin uzaklık yerine bağı desteklemesine yardımcı olur.",
+        "4": "Çeyrek 4: Derin duygusal dikkat, anlaşılması gereken bir kalıbı ortaya çıkarabilir. Güven ve açık sınırlar, kırılganlığı taşımayı kolaylaştırır."
+      }
+    },
+    "27": {
+      "name": "Şefkat Gösteren",
+      "meaning": "Şefkat Gösteren, bir geçiş noktasındaki rehberliği ve ilgiyi temsil eder. Bir sonraki başlangıca alan açarken bir şeyin tamamlanmasına nasıl yardım edilebileceğini ele alır.",
+      "segments": {
+        "1": "Çeyrek 1: Daha geniş bir bakış, yolculuğun anlam duygusuyla bitmesini sağlar. Öğrenilenleri paylaşmak, başkasının yoluna karar vermeden rehberlik sunar.",
+        "2": "Çeyrek 2: Somut ilgi, bir geçişi daha düzenli ve güvenli kılar. Küçük sorumlulukları tamamlamak, bir sonraki başlangıca alan açar.",
+        "3": "Çeyrek 3: Kapsayıcı bir bakış, bireysel ihtiyaçları daha geniş bir destek ağıyla birleştirir. Farklı yollara saygı, rehberliği cömert tutar.",
+        "4": "Çeyrek 4: Şefkat, bitişe ve bırakmaya yumuşaklık katar. Açık sınırlar, gerekli bir ayrılığı engellemeden ilginin sürmesini sağlar."
+      }
+    }
+  }
+}

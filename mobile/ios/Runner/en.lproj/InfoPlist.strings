@@ -1,0 +1,2 @@
+"NSUserTrackingUsageDescription" = "Astara uses this to sign you in with Facebook and keep your account connected across sessions.";
+"NSLocationWhenInUseUsageDescription" = "Astara uses your current location to personalize conversation guidance.";

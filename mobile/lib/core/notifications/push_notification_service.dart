@@ -2,51 +2,72 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/core/logging/app_talker.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
-import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:astara/core/logging/app_talker.dart';
+import 'package:astara/core/notifications/push_message.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/notification/entities/device_platform.dart';
+import 'package:astara/domain/notification/entities/notification_permission_state.dart';
+import 'package:astara/domain/notification/i_notification_permission_manager.dart';
+import 'package:astara/domain/notification/i_notification_repository.dart';
 
-/// Receives FCM push notifications, owns this device's token registration, and
-/// requests notification permission.
+/// The FCM transport: permission, this device's token, and the push events
+/// Firebase delivers.
+///
+/// Deliberately knows nothing about routes, navigation or toasts. It publishes
+/// [foregroundMessages] and [openedMessages] as typed [PushMessage]s, and the
+/// app composition (see `app/notifications/push_notification_coordinator.dart`)
+/// decides what a push does to the UI. Keeping the SDK on this side of the
+/// boundary is the point: a listener depends on the wire payload, not on
+/// `RemoteMessage`.
 ///
 /// Every step is best-effort: a platform or network failure is logged via
 /// [appTalker] and swallowed, so a notification error never crashes startup or
-/// blocks sign-in/sign-out. Foreground pushes surface as an in-app [AppToast]
-/// (no local-notification banner — this project ships push-only notifications)
-/// and are also republished on [foregroundPushData] for a feature that wants
-/// to react immediately rather than wait for its own poll.
+/// blocks sign-in/sign-out.
 ///
 /// Token lifecycle is driven from auth, not from here: [registerCurrentToken]
 /// once a session exists and [unregisterCurrentToken] before one is torn down.
 /// Only auth knows when a bearer token is available to authenticate the call.
 @lazySingleton
-class PushNotificationService {
+class PushNotificationService implements INotificationPermissionManager {
   PushNotificationService(this._messaging, this._notificationRepository);
 
   final FirebaseMessaging _messaging;
   final INotificationRepository _notificationRepository;
 
+  @visibleForTesting
+  bool get debugDiagnosticsEnabled => kDebugMode;
+
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
   StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
 
-  final _foregroundPushController =
-      StreamController<Map<String, dynamic>>.broadcast();
-
-  /// The `data` payload of every push received while the app is foregrounded.
+  /// Whether [init] already wired the FCM listeners.
   ///
-  /// Deliberately `Map<String, dynamic>`, not [RemoteMessage]: the same shape
-  /// [NotificationRouteMapper.locationForPushData] already reads, so a
-  /// listener depends on the wire payload, not the FCM SDK. Broadcast, so any
-  /// number of features can listen without racing each other.
-  Stream<Map<String, dynamic>> get foregroundPushData =>
-      _foregroundPushController.stream;
+  /// Set before the first `await` so two concurrent `init()` calls still
+  /// subscribe once: a second set of listeners would deliver every push twice.
+  bool _initialized = false;
+
+  final _foregroundController = StreamController<PushMessage>.broadcast();
+
+  final _openedController = StreamController<PushMessage>();
+
+  /// Every push received while the app is foregrounded.
+  ///
+  /// Broadcast, so any number of features can listen without racing each
+  /// other. Carries no UI decision: the app shows the toast.
+  Stream<PushMessage> get foregroundMessages => _foregroundController.stream;
+
+  /// Every push the user tapped, whether the app was backgrounded or launched
+  /// by the tap itself.
+  ///
+  /// Single-subscription on purpose, for the one navigation owner: a tap that
+  /// launched the app from terminated is resolved by [init] before the app can
+  /// compose that owner, and only a single-subscription stream buffers it until
+  /// the listener arrives. A broadcast stream would silently drop the
+  /// cold-start deep link.
+  Stream<PushMessage> get openedMessages => _openedController.stream;
 
   /// Whether a session is currently signed in.
   ///
@@ -54,17 +75,34 @@ class PushNotificationService {
   /// when registering could only earn a 401. Gating on this keeps the refresh
   /// listener from issuing doomed requests.
   bool _hasSession = false;
+  int _sessionRevision = 0;
+  Future<void> _tokenOperation = Future<void>.value();
+
+  Future<void> _queueTokenOperation(Future<void> Function() operation) {
+    final next = _tokenOperation.then((_) => operation());
+    _tokenOperation = next.catchError((Object _) {});
+    return next;
+  }
+
+  bool _ownsSession(int revision) =>
+      _hasSession && revision == _sessionRevision;
 
   /// Initializes FCM: requests authorization and subscribes to token refresh +
-  /// foreground messages. Safe to call at bootstrap; never throws.
+  /// foreground/tap messages. Safe to call at bootstrap; never throws, and a
+  /// repeat call is a no-op.
   Future<void> init() async {
-    // TEMP DEBUG (unconditional — not gated by kDebugMode — remove once the
-    // simulator push issue is diagnosed).
-    debugPrint('🔔 [PushInit] init() starting');
+    if (_initialized) {
+      _debugLog(() => '🔔 [PushInit] init() already wired — ignoring');
+      return;
+    }
+    _initialized = true;
+    _debugLog(() => '🔔 [PushInit] init() starting');
     try {
       final settings = await _requestPermission();
-      debugPrint(
-        '🔔 [PushInit] permission status: ${settings?.authorizationStatus}',
+      _debugLog(
+        () =>
+            '🔔 [PushInit] permission status: '
+            '${settings?.authorizationStatus}',
       );
       _tokenRefreshSub = _messaging.onTokenRefresh.listen(
         _onTokenRefreshed,
@@ -74,49 +112,70 @@ class PushNotificationService {
       _onMessageSub = FirebaseMessaging.onMessage.listen(
         _onForegroundMessage,
         onError: (Object e, StackTrace st) {
-          debugPrint('🔔 [PushInit] onMessage STREAM ERROR: $e');
+          _debugLog(() => '🔔 [PushInit] onMessage STREAM ERROR: $e');
           appTalker.error('FCM onMessage stream error', e, st);
         },
       );
       // Tapped while the app was backgrounded.
       _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen(
-        _routeFromMessage,
+        _onOpenedMessage,
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onMessageOpenedApp stream error', e, st),
       );
-      debugPrint('🔔 [PushInit] onMessage/onMessageOpenedApp listeners wired');
+      _debugLog(
+        () => '🔔 [PushInit] onMessage/onMessageOpenedApp listeners wired',
+      );
       // Tapped while the app was terminated: the launch message is delivered
       // once, here, instead of through the stream above.
       final initialMessage = await _messaging.getInitialMessage();
-      if (kDebugMode) {
-        appTalker.debug(
-          '[Push] getInitialMessage: '
-          '${initialMessage == null ? "none (not a cold-start tap)" : initialMessage.data}',
-        );
-      }
-      if (initialMessage != null) _routeFromMessage(initialMessage);
-      debugPrint('🔔 [PushInit] init() completed successfully');
+      _debugLog(
+        () =>
+            '[Push] getInitialMessage: '
+            '${initialMessage == null ? "none (not a cold-start tap)" : initialMessage.data}',
+      );
+      if (initialMessage != null) _onOpenedMessage(initialMessage);
+      _debugLog(() => '🔔 [PushInit] init() completed successfully');
     } on Exception catch (e, st) {
-      debugPrint('🔔 [PushInit] init() THREW: $e');
+      _debugLog(() => '🔔 [PushInit] init() THREW: $e');
       appTalker.error('Failed to init push notifications', e, st);
     }
   }
 
-  /// Cancels the foreground listeners. Call only if the service is torn down.
+  /// Cancels the FCM listeners and closes the event streams.
+  ///
+  /// Wired as the GetIt dispose callback for this singleton, so a container
+  /// reset tears the transport down instead of leaving a listener attached to
+  /// FCM's static streams.
+  @disposeMethod
   Future<void> dispose() async {
+    _hasSession = false;
+    ++_sessionRevision;
     await _tokenRefreshSub?.cancel();
     await _onMessageSub?.cancel();
     await _onMessageOpenedSub?.cancel();
-    await _foregroundPushController.close();
+    _tokenRefreshSub = null;
+    _onMessageSub = null;
+    _onMessageOpenedSub = null;
+    await _foregroundController.close();
+    // Not awaited: a single-subscription controller's `close()` future only
+    // completes once its listener receives the done event, so awaiting it would
+    // hang forever when nothing ever subscribed. The stream is closed
+    // synchronously regardless.
+    unawaited(_openedController.close());
+    _initialized = false;
   }
 
   /// Registers this device's current token against the signed-in user.
   ///
   /// Call once a session exists. Best-effort: a failure costs the user push
   /// notifications, not their sign-in.
-  Future<void> registerCurrentToken() async {
+  Future<void> registerCurrentToken() {
     _hasSession = true;
-    await _register(await _currentToken());
+    final revision = ++_sessionRevision;
+    return _queueTokenOperation(() async {
+      final token = await _currentToken();
+      if (_ownsSession(revision)) await _register(token);
+    });
   }
 
   /// Unregisters this device's token so a signed-out device stops receiving
@@ -124,16 +183,66 @@ class PushNotificationService {
   ///
   /// Must run BEFORE the local session is cleared — the request needs the
   /// bearer token to authenticate.
-  Future<void> unregisterCurrentToken() async {
+  Future<void> unregisterCurrentToken() {
     _hasSession = false;
-    final token = await _currentToken();
-    if (token == null) return;
+    ++_sessionRevision;
+    return _queueTokenOperation(() async {
+      try {
+        final token = await _currentToken();
+        if (token != null) {
+          await _notificationRepository.unregisterDeviceToken(token);
+        }
+      } on Exception catch (e, st) {
+        if (!_isCancelled(e)) {
+          appTalker.error('Failed to unregister FCM device token', e, st);
+        }
+      } finally {
+        await _deleteNativeToken();
+      }
+    });
+  }
+
+  /// Invalidates the native token after the server has already removed it,
+  /// for example when account deletion revoked the departing credentials.
+  Future<void> deleteCurrentToken() {
+    _hasSession = false;
+    ++_sessionRevision;
+    return _queueTokenOperation(_deleteNativeToken);
+  }
+
+  Future<void> _deleteNativeToken() async {
     try {
-      await _notificationRepository.unregisterDeviceToken(token);
+      await _messaging.deleteToken();
     } on Exception catch (e, st) {
-      // The session is going away regardless. A row left behind is pruned
-      // server-side once FCM reports the token dead on a later send.
-      appTalker.error('Failed to unregister FCM device token', e, st);
+      appTalker.error('Failed to delete native FCM token', e, st);
+    }
+  }
+
+  @override
+  Future<NotificationPermissionState> getNotificationPermission() async {
+    try {
+      final settings = await _messaging.getNotificationSettings();
+      return _mapPermissionStatus(settings.authorizationStatus);
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to read FCM permission', e, st);
+      return NotificationPermissionState.unableToDetermine;
+    }
+  }
+
+  @override
+  Future<NotificationPermissionState> requestNotificationPermission() async {
+    final settings = await _requestPermission();
+    return settings == null
+        ? NotificationPermissionState.unableToDetermine
+        : _mapPermissionStatus(settings.authorizationStatus);
+  }
+
+  @override
+  Future<void> openNotificationSettings() async {
+    try {
+      await Geolocator.openAppSettings();
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to open notification settings', e, st);
     }
   }
 
@@ -141,7 +250,12 @@ class PushNotificationService {
     // FCM rotated the token: the previous one is dead, so the new one must be
     // registered or this device silently stops receiving pushes.
     if (!_hasSession) return;
-    unawaited(_register(token));
+    final revision = _sessionRevision;
+    unawaited(
+      _queueTokenOperation(() async {
+        if (_ownsSession(revision)) await _register(token);
+      }),
+    );
   }
 
   Future<String?> _currentToken() async {
@@ -173,9 +287,13 @@ class PushNotificationService {
         platform: platform,
       );
     } on Exception catch (e, st) {
-      appTalker.error('Failed to register FCM device token', e, st);
+      if (!_isCancelled(e)) {
+        appTalker.error('Failed to register FCM device token', e, st);
+      }
     }
   }
+
+  bool _isCancelled(Object error) => error is AppFailure && error.isCancelled;
 
   Future<NotificationSettings?> _requestPermission() async {
     try {
@@ -186,77 +304,65 @@ class PushNotificationService {
     }
   }
 
-  /// Navigates to the destination a tapped push names in its `data` payload.
+  NotificationPermissionState _mapPermissionStatus(
+    AuthorizationStatus status,
+  ) => switch (status) {
+    AuthorizationStatus.authorized => NotificationPermissionState.authorized,
+    AuthorizationStatus.provisional => NotificationPermissionState.provisional,
+    AuthorizationStatus.notDetermined =>
+      NotificationPermissionState.notDetermined,
+    AuthorizationStatus.denied => NotificationPermissionState.denied,
+    AuthorizationStatus.deniedPermanently =>
+      NotificationPermissionState.deniedPermanently,
+  };
+
+  /// Publishes a tapped push on [openedMessages].
   ///
-  /// Deferred to after the current frame because a terminated-app launch
-  /// resolves `getInitialMessage` before the navigator has mounted, when
-  /// `rootNavigatorKey.currentContext` is still null. A push whose type has no
-  /// destination (or that this build does not recognise) is a no-op: the
-  /// notification itself was the whole message.
+  /// Exposed for tests the same way [handleForegroundMessage] is — `init()` is
+  /// the only production caller, since it is what wires this to the real FCM
+  /// streams.
   @visibleForTesting
-  void routeFromMessage(RemoteMessage message) => _routeFromMessage(message);
+  void handleOpenedMessage(RemoteMessage message) => _onOpenedMessage(message);
 
-  void _routeFromMessage(RemoteMessage message) {
-    // TEMP DEBUG (unconditional — remove once diagnosed).
-    debugPrint('🔔 [PushRoute] _routeFromMessage fired, data=${message.data}');
-    final location = NotificationRouteMapper.locationForPushData(message.data);
-    debugPrint('🔔 [PushRoute] resolved location=$location');
-    if (kDebugMode) {
-      appTalker.debug(
-        '[Push] tapped/launched: data=${message.data} '
-        '-> ${location ?? "no destination for this type"}',
-      );
-    }
-    if (location == null) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = rootNavigatorKey.currentContext;
-      if (context == null) {
-        appTalker.error(
-          'Dropped a push deep link to $location: no navigator mounted',
-        );
-        return;
-      }
-      if (kDebugMode) appTalker.debug('[Push] navigating to $location');
-      GoRouter.of(context).push(location);
-    });
-    // A post-frame callback only runs once a frame is actually produced, and
-    // a tap arriving on an idle app schedules none — without this the
-    // navigation would wait for the next unrelated repaint.
-    WidgetsBinding.instance.ensureVisualUpdate();
+  void _onOpenedMessage(RemoteMessage message) {
+    final push = message.toPushMessage();
+    _debugLog(
+      () =>
+          '[Push] tapped/launched: data=${push.data} '
+          'title=${push.title} id=${push.messageId}',
+    );
+    if (_openedController.isClosed) return;
+    _openedController.add(push);
   }
 
-  /// Handles a push received while the app is foregrounded: the existing
-  /// toast, plus republishing its `data` on [foregroundPushData].
+  /// Publishes a foregrounded push on [foregroundMessages].
   ///
-  /// Exposed for tests the same way [routeFromMessage] is — `init()` is the
-  /// only production caller, since it is what wires this to the real FCM
-  /// stream.
+  /// Exposed for tests; `init()` is the only production caller.
   @visibleForTesting
   void handleForegroundMessage(RemoteMessage message) =>
       _onForegroundMessage(message);
 
   void _onForegroundMessage(RemoteMessage message) {
-    // TEMP DEBUG (unconditional — remove once diagnosed).
-    debugPrint(
-      '🔔 [PushForeground] _onForegroundMessage FIRED, data=${message.data}, '
-      'notification.title=${message.notification?.title}',
+    final push = message.toPushMessage();
+    _debugLog(
+      () =>
+          '[Push] foreground (app open): data=${push.data} — this never '
+          'navigates on its own; only a tap does; '
+          'title=${push.title} id=${push.messageId}',
     );
-    if (kDebugMode) {
-      appTalker.debug(
-        '[Push] foreground (app open): data=${message.data} — this never '
-        'navigates on its own; only a tap (see _routeFromMessage) does',
-      );
-    }
-    _showForegroundToast(message);
-    _foregroundPushController.add(message.data);
+    _foregroundController.add(push);
   }
 
-  void _showForegroundToast(RemoteMessage message) {
-    final title = message.notification?.title;
-    final body = message.notification?.body;
-    final text = [title, body].nonNulls.join(' — ');
-    if (text.isEmpty) return;
-    AppToast.show(message: text);
+  void _debugLog(String Function() message) {
+    if (debugDiagnosticsEnabled) appTalker.debug(message());
   }
+}
+
+extension on RemoteMessage {
+  PushMessage toPushMessage() => PushMessage(
+    data: data,
+    messageId: messageId,
+    title: notification?.title,
+    body: notification?.body,
+  );
 }

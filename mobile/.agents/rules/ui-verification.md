@@ -14,7 +14,8 @@ actual existing API/component. Re-evaluate only rows affected by a scope change.
 | Concern | When to load | Skill and required decision |
 |---|---|---|
 | Composition, style, color, typography, assets | Any UI implementation or visual edit | [flutter-compose-ui-widgets](../skills/flutter-compose-ui-widgets/SKILL.md) and [flutter-apply-code-conventions](../skills/flutter-apply-code-conventions/SKILL.md): map to existing App* widgets, semantic colors, typography, spacing/radii and generated assets; identify missing mappings rather than inventing local tokens |
-| Layout | New/restructured screen or changed sizing, constraints, safe area, keyboard/text-scale behavior | [flutter-build-responsive-layout](../skills/flutter-build-responsive-layout/SKILL.md); for a concrete overflow/constraint bug also use [flutter-fix-layout-issues](../skills/flutter-fix-layout-issues/SKILL.md). A pure color change can retain verified geometry |
+| Screen/file ownership | New screen/component or changed section/model/enum/extension responsibilities | [feature-folder-structure-rule](../skills/feature-folder-structure-rule/SKILL.md): inspect sibling tree; screen-only widgets beside screen, feature-shared in shared/widgets, cross-feature in common/widgets; retain established entrypoint/API and key owner |
+| Responsive sizing and layout | Added/changed dimensions, spacing, padding, radii, typography metrics, animated geometry, constraints, safe area or keyboard/text-scale behavior | [responsive-screenutil-rule](../skills/responsive-screenutil-rule/SKILL.md) + [flutter-build-responsive-layout](../skills/flutter-build-responsive-layout/SKILL.md): App* tokens or matching .w/.h/.r/.sp APIs, no double scaling, explicit raw exceptions, local constraints, metric subscriptions and same-mounted resize checks. For a concrete constraint bug also use [flutter-fix-layout-issues](../skills/flutter-fix-layout-issues/SKILL.md). Pure color/copy changes may retain unchanged verified geometry |
 | BLoC/state | Screen consumes or changes state, events, async actions, listeners/builders, or provider lifetime, even if no BLoC file changes | [flutter-write-bloc-state](../skills/flutter-write-bloc-state/SKILL.md): identify state owner, render states, one-shot effects, lifetime, and duplicate/stale action handling. Static presentational widgets may mark this inapplicable |
 | Localization | Adding/changing visible copy, semantics, formatting, locale behavior, or composing a new screen containing text | [flutter-setup-localization](../skills/flutter-setup-localization/SKILL.md): reuse keys, local reactive context, placeholders/plurals, and long-text behavior. Unchanged copy in an isolated visual edit needs a source check, not regeneration |
 | Navigation/DI | Changed actions, route inputs, navigation, or provider wiring | [flutter-configure-routing](../skills/flutter-configure-routing/SKILL.md) and/or [flutter-wire-injectable-di](../skills/flutter-wire-injectable-di/SKILL.md), as applicable |
@@ -25,11 +26,28 @@ Check the final diff against this same matrix. Confirm actual token accessors,
 localized copy/semantics, layout behavior, and state wiring; do not merely tick
 "skill loaded". Visual agreement does not prove architecture or behavior.
 
+For sizing, list the changed design values and their token/scaling choice (include
+animation endpoints); separately identify measured values and intentional unscaled
+exceptions. A reference-size screenshot or no overflow cannot waive ScreenUtil.
+For structure, name the owning screen/widget paths and actual shared consumers;
+`single-use` alone cannot justify burying a cohesive section inside a page.
+Do not mark layout inapplicable when adding numeric animation geometry.
+
 For a presentation-only component edit (such as an icon color), retain the
 [testing policy](testing.md): run focused existing widget coverage and exercise
 the component in its owning journey as required. Do not create a duplicate
 journey. Add/extend a regression test when the requested visual contract is not
 covered; loading fewer workflow skills does not waive existing test requirements.
+
+## Save visual evidence for every UI/layout change
+
+Follow the root `.agents/rules/ui-workspace-evidence.md`, including for non-Figma
+work and small visual edits. Save rendered screenshots under the parent workspace
+root's `.ui-workspace/<feature-kebab-case>/app_screenshots/`, not `/tmp` alone or a
+second workspace under `mobile/`. Use descriptive component/state/device/locale/mode/
+timestamp names, inspect bounded captures, save the verification note in `reports/`,
+and include the workspace path in the handoff. Missing or dialog-obscured captures
+remain blocked visual evidence, not a verified result.
 
 ## Work quickly without weakening evidence
 

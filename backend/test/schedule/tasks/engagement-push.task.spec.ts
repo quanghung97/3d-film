@@ -1,301 +1,248 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
-import { NotificationType } from '@common/enums';
+import { RequestContext } from '@mikro-orm/core';
 import { EngagementPushTask } from '@/modules/notifications/schedules/engagement-push.task';
-import { pinoLoggerStub } from '../../config/logger-stub';
+import { notificationDeliveryIsStale } from '@/modules/notifications/helpers/notification-delivery.helper';
 
-// 2026-06-30T07:00:00Z is a TUESDAY.
-// Asia/Ho_Chi_Minh (UTC+7) local = Tuesday 14:00 → matches PRO_UPSELL.
-const PRO_UPSELL_NOW = new Date('2026-06-30T07:00:00Z');
-
-// 2026-06-29T02:00:00Z is a MONDAY.
-// Asia/Ho_Chi_Minh local = Monday 09:00 → matches CAREER_UPDATE.
-const CAREER_NOW = new Date('2026-06-29T02:00:00Z');
-
-// 2026-07-02T02:00:00Z is a THURSDAY.
-// Asia/Ho_Chi_Minh local = Thursday 09:00 → would match VEDIC_TIP.
-const VEDIC_TIP_NOW = new Date('2026-07-02T02:00:00Z');
-
-const TZ = 'Asia/Ho_Chi_Minh';
-
-/**
- * EM stub. `find` returns one page of users then drains, so the keyset loop
- * terminates. `execute` echoes back the reminder_sends rows the sweep inserts,
- * mimicking ON CONFLICT ... RETURNING with no prior sends.
- */
-function makeEm(usersList: object[], options = {}) {
-  const { alreadySent = [] } = options;
-  let userCallCount = 0;
-
-  const find = jest.fn().mockImplementation(() => {
-    userCallCount++;
-    return Promise.resolve(userCallCount === 1 ? usersList : []);
-  });
-
-  const execute = jest.fn().mockImplementation((sql, params) => {
-    if (typeof sql === 'string' && sql.includes('INSERT INTO reminder_sends')) {
-      const rows = [];
-      for (let i = 0; i < params.length; i += 3) {
-        const key = `${params[i]}|${params[i + 1]}`;
-        // A key in `alreadySent` conflicts, so it is NOT returned.
-        if (alreadySent.includes(key)) continue;
-        rows.push({
-          user_id: params[i],
-          notification_type: params[i + 1],
-          scheduled_local_date: params[i + 2],
-        });
-      }
-      return Promise.resolve(rows);
-    }
-    return Promise.resolve(undefined);
-  });
-
-  const tx = { find, execute };
-  const transactional = jest.fn((cb) => cb(tx));
-  const em = { find, execute, transactional };
-  em.fork = jest.fn().mockReturnValue(em);
-  return em;
-}
-
-function makeNotificationService() {
-  return { sendBatchToUsers: jest.fn().mockResolvedValue(undefined) };
-}
-
-const build = (em, notificationService, entitlement, transitNews) =>
-  new EngagementPushTask(
-    pinoLoggerStub(),
+const TUESDAY = new Date('2026-06-30T07:00:00Z');
+const THURSDAY = new Date('2026-07-02T02:00:00Z');
+const MONDAY = new Date('2026-06-29T02:00:00Z');
+const user = { id: 'u1', timezone: 'Asia/Ho_Chi_Minh', language: 'vi' };
+function setup(users = [user]) {
+  const tx = {
+    execute: jest.fn(async (_sql, params) => [{ user_id: params[0] }]),
+  };
+  const em = {
+    fork: jest.fn(),
+    find: jest.fn().mockResolvedValueOnce(users).mockResolvedValue([]),
+    transactional: jest.fn((fn) => fn(tx)),
+  };
+  em.fork.mockReturnValue(em);
+  const notifications = {
+    recordIntent: jest.fn().mockResolvedValue('n1'),
+    dispatchPending: jest.fn().mockResolvedValue(undefined),
+    sendBatchToUsers: jest.fn(),
+  };
+  const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
+  const transit = {
+    getEvents: jest.fn().mockResolvedValue({ events: [{ id: 'e1' }] }),
+  };
+  const catalog = {
+    getVedicTips: jest.fn().mockResolvedValue([
+      { id: 'tip-1', text: 'First' },
+      { id: 'tip-2', text: 'Second' },
+    ]),
+  };
+  const logger = { warn: jest.fn(), error: jest.fn() };
+  return {
     em,
-    notificationService,
+    tx,
+    notifications,
     entitlement,
-    transitNews,
+    transit,
+    catalog,
+    logger,
+    task: new EngagementPushTask(
+      logger,
+      em,
+      notifications,
+      entitlement,
+      transit,
+      catalog,
+    ),
+  };
+}
+describe('EngagementPushTask durable weekly schedule', () => {
+  beforeEach(() =>
+    jest
+      .spyOn(RequestContext, 'create')
+      .mockImplementation((_em, run) => run()),
   );
-
-describe('EngagementPushTask', () => {
-  beforeEach(() => jest.clearAllMocks());
-
-  describe('pro-upsell (N-PAY-05) — Tuesday 14:00 local, Free only', () => {
-    it('sends to a Free user when their local weekday + time match', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ, language: 'vi' }]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW);
-
-      expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
-      expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
-        {
-          userId: 'u1',
-          type: NotificationType.PRO_UPSELL,
-          titleKey: 'notifications.pro-upsell.title',
-          bodyKey: 'notifications.pro-upsell.body',
-          lang: 'vi',
-        },
-      ]);
-    });
-
-    it('does NOT nag a user who already upgraded to Pro', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('pro') };
-
-      await build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW);
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
-
-    it('records nothing for a filtered-out user, so an upgrade mid-week is not locked in', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const entitlement = { getTier: jest.fn().mockResolvedValue('pro') };
-
-      await build(em, makeNotificationService(), entitlement).tick(
-        PRO_UPSELL_NOW,
-      );
-
-      const inserts = em.execute.mock.calls.filter(([sql]) =>
-        String(sql).includes('INSERT INTO reminder_sends'),
-      );
-      expect(inserts).toHaveLength(0);
-    });
-
-    it('skips the user rather than guessing when the tier lookup fails', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const entitlement = {
-        getTier: jest.fn().mockRejectedValue(new Error('payment down')),
-      };
-
-      await build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW);
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
+  afterEach(() => jest.restoreAllMocks());
+  it('records Tuesday upsell in the dedup transaction then dispatches', async () => {
+    const ctx = setup();
+    await ctx.task.tick(TUESDAY);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledWith(
+      ctx.tx,
+      'u1',
+      expect.objectContaining({
+        dedupKey: 'weekly:pro-upsell:2026-06-30',
+        dueAt: TUESDAY,
+        payload: expect.objectContaining({
+          type: 'pro-upsell',
+          data: expect.objectContaining({
+            action: { version: 1, type: 'paywall' },
+          }),
+        }),
+      }),
+    );
+    expect(ctx.tx.execute).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO reminder_sends'),
+      ['u1', 'pro-upsell', '2026-06-30'],
+      'all',
+    );
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.sendBatchToUsers).not.toHaveBeenCalled();
   });
-
-  describe('career-update (N-CAREER-01) — Monday 09:00 local', () => {
-    it('sends only when the user has transit movement to read about', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ, language: 'en' }]);
-      const notificationService = makeNotificationService();
-      const transitNews = {
-        getEvents: jest.fn().mockResolvedValue({ events: [{ id: 'e1' }] }),
-      };
-
-      await build(em, notificationService, undefined, transitNews).tick(
-        CAREER_NOW,
-      );
-
-      expect(transitNews.getEvents).toHaveBeenCalledWith('u1');
-      expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
-        expect.objectContaining({ type: NotificationType.CAREER_UPDATE }),
-      ]);
-    });
-
-    it('stays silent when the transit window is empty (no empty promises)', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const transitNews = {
-        getEvents: jest.fn().mockResolvedValue({ events: [] }),
-      };
-
-      await build(em, notificationService, undefined, transitNews).tick(
-        CAREER_NOW,
-      );
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
-
-    it('drops the candidate when the partner read throws', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const transitNews = {
-        getEvents: jest.fn().mockRejectedValue(new Error('partner 503')),
-      };
-
-      await build(em, notificationService, undefined, transitNews).tick(
-        CAREER_NOW,
-      );
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
+  it.each(['pro', 'missing', 'error'])(
+    'does not reserve a slot for %s entitlement',
+    async (tier) => {
+      const ctx = setup();
+      if (tier === 'error')
+        ctx.entitlement.getTier.mockRejectedValue(new Error('payment down'));
+      else ctx.entitlement.getTier.mockResolvedValue(tier);
+      await ctx.task.tick(TUESDAY);
+      expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+      expect(ctx.tx.execute).not.toHaveBeenCalled();
+    },
+  );
+  it('respects existing dedup records', async () => {
+    const ctx = setup();
+    ctx.tx.execute.mockResolvedValue([]);
+    await ctx.task.tick(TUESDAY);
+    expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
   });
-
-  describe('vedic-tip (N-TIP-01) — awaiting content', () => {
-    it('sends nothing even when the schedule matches, because no tip content exists', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-
-      await build(em, notificationService).tick(VEDIC_TIP_NOW);
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
+  it('shares one localized catalog and rotates deterministically each week', async () => {
+    const ctx = setup([user, { ...user, id: 'u2' }]);
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(1);
+    const first = ctx.notifications.recordIntent.mock.calls[0][2];
+    expect(first.payload.data.action).toEqual({ version: 1, type: 'home' });
+    expect(
+      ctx.notifications.recordIntent.mock.calls[1][2].payload.args.tip,
+    ).toBe(first.payload.args.tip);
+    expect(first.expiresAt.toISOString()).toBe('2026-07-02T17:00:00.000Z');
+    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
+    await ctx.task.tick(new Date('2026-07-09T02:00:00Z'));
+    expect(
+      ctx.notifications.recordIntent.mock.calls[2][2].payload.args.tip,
+    ).not.toBe(first.payload.args.tip);
   });
-
-  describe('scheduling', () => {
-    it('does not fire on the wrong local weekday', async () => {
-      // Monday 14:00 local — right time, wrong day for pro-upsell.
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(
-        new Date('2026-06-29T07:00:00Z'),
+  it('selects the profile mode and caches catalogs by both mode and language', async () => {
+    const users = [
+      { ...user, id: 'w1', conversationMode: 'western' },
+      { ...user, id: 'v1', conversationMode: 'vedic' },
+      { ...user, id: 'w2', conversationMode: 'western' },
+      { ...user, id: 'v2', conversationMode: 'vedic', language: 'en' },
+      { ...user, id: 'w3', conversationMode: 'western', language: 'en' },
+      { ...user, id: 'v3', conversationMode: 'vedic' },
+    ];
+    const ctx = setup(users);
+    ctx.catalog.getVedicTips.mockImplementation(
+      async (language: string, mode: string) => [
+        { id: 'sidereal-zodiac', text: `${mode} wording in ${language}` },
+      ],
+    );
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.em.find.mock.calls[0][2].fields).toContain('conversationMode');
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(4);
+    for (const recipient of users) {
+      expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith(
+        recipient.language,
+        recipient.conversationMode,
       );
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
-
-    it('does not fire at the wrong local time on the right weekday', async () => {
-      // Tuesday 18:00 local — right day, outside the 14:00 window.
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(
-        new Date('2026-06-30T11:00:00Z'),
+      const intent = ctx.notifications.recordIntent.mock.calls.find(
+        (call) => call[1] === recipient.id,
+      )[2];
+      expect(intent.payload.args.tip).toBe(
+        `${recipient.conversationMode} wording in ${recipient.language}`,
       );
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
-
-    it("matches each user's OWN timezone, not the server's", async () => {
-      // At 07:00Z it is Tue 14:00 in Ho_Chi_Minh but Tue 07:00 in London —
-      // only the first user is due.
-      const em = makeEm([
-        { id: 'u-vn', timezone: TZ },
-        { id: 'u-uk', timezone: 'Europe/London' },
-      ]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW);
-
-      expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
-        expect.objectContaining({ userId: 'u-vn' }),
-      ]);
-    });
-
-    it('falls back to UTC for a user with no timezone', async () => {
-      // 14:00Z on Tuesday → matches for a UTC-defaulted user.
-      const em = makeEm([{ id: 'u1', timezone: null }]);
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(
-        new Date('2026-06-30T14:00:00Z'),
+      expect(intent.payload.data.tipId).toBe('sidereal-zodiac');
+      expect(intent.payload.data.delivery.context.mode).toBe(
+        recipient.conversationMode,
       );
-
-      expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
-    });
+      expect(intent.dedupKey).toBe('weekly:vedic-tip:2026-07-02');
+      expect(intent.payload.data.action).toEqual({ version: 1, type: 'home' });
+    }
   });
-
-  describe('idempotency and concurrency', () => {
-    it('takes the advisory lock around the idempotent insert', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, makeNotificationService(), entitlement).tick(
-        PRO_UPSELL_NOW,
-      );
-
-      expect(em.transactional).toHaveBeenCalledTimes(1);
-      expect(em.execute).toHaveBeenCalledWith(
-        expect.stringContaining('pg_advisory_xact_lock'),
-      );
-    });
-
-    it('does not re-send when reminder_sends already holds the row', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }], {
-        alreadySent: [`u1|${NotificationType.PRO_UPSELL}`],
-      });
-      const notificationService = makeNotificationService();
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW);
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
-    });
-
-    it('keeps sweeping when a dispatch fails', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = {
-        sendBatchToUsers: jest.fn().mockRejectedValue(new Error('SQS down')),
-      };
-      const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-
-      await expect(
-        build(em, notificationService, entitlement).tick(PRO_UPSELL_NOW),
-      ).resolves.toBeUndefined();
-    });
+  it('defaults an unset profile mode to Western and invalidates the tip after a mode change', async () => {
+    const ctx = setup();
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith('vi', 'western');
+    const data = ctx.notifications.recordIntent.mock.calls[0][2].payload.data;
+    expect(notificationDeliveryIsStale(data, user)).toBe(false);
+    expect(
+      notificationDeliveryIsStale(data, { ...user, conversationMode: 'vedic' }),
+    ).toBe(true);
   });
-
-  describe('missing collaborators', () => {
-    it('sends no upsell rather than spamming paying users when no entitlement reader is bound', async () => {
-      const em = makeEm([{ id: 'u1', timezone: TZ }]);
-      const notificationService = makeNotificationService();
-
-      await build(em, notificationService, undefined, undefined).tick(
-        PRO_UPSELL_NOW,
-      );
-
-      expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
+  it('isolates a failed mode catalog and leaves its audience retryable', async () => {
+    const users = [
+      { ...user, id: 'w1', conversationMode: 'western' },
+      { ...user, id: 'v1', conversationMode: 'vedic' },
+      { ...user, id: 'w2', conversationMode: 'western' },
+    ];
+    const ctx = setup(users);
+    ctx.catalog.getVedicTips.mockImplementation(async (_language, mode) => {
+      if (mode === 'western') throw new Error('Western catalog unavailable');
+      return [{ id: 'vedic-tip', text: 'Vedic fact' }];
     });
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(2);
+    expect(ctx.tx.execute).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
+    expect(ctx.notifications.recordIntent.mock.calls[0][1]).toBe('v1');
+    ctx.em.find
+      .mockReset()
+      .mockResolvedValueOnce([users[0]])
+      .mockResolvedValue([]);
+    ctx.catalog.getVedicTips.mockResolvedValue([
+      { id: 'western-tip', text: 'Western fact' },
+    ]);
+    await ctx.task.tick(new Date('2026-07-02T03:00:00Z'));
+    expect(ctx.notifications.recordIntent.mock.calls[1][1]).toBe('w1');
+  });
+  it('catalog failure leaves the slot available later that Thursday', async () => {
+    const ctx = setup();
+    ctx.catalog.getVedicTips.mockRejectedValueOnce(new Error('Core down'));
+    await ctx.task.tick(THURSDAY);
+    expect(ctx.tx.execute).not.toHaveBeenCalled();
+    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
+    await ctx.task.tick(new Date('2026-07-02T03:00:00Z'));
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
+  });
+  it('never sends before local time or after the scheduled day', async () => {
+    for (const instant of [
+      '2026-07-02T01:59:00Z',
+      '2026-07-03T02:00:00Z',
+      '2026-06-29T07:00:00Z',
+    ]) {
+      const ctx = setup();
+      await ctx.task.tick(new Date(instant));
+      expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+    }
+  });
+  it('retains the career audience gate and Home action', async () => {
+    const ctx = setup();
+    await ctx.task.tick(MONDAY);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledWith(
+      ctx.tx,
+      'u1',
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          type: 'career-update',
+          data: expect.objectContaining({
+            action: { version: 1, type: 'home' },
+          }),
+        }),
+      }),
+    );
+    const empty = setup();
+    empty.transit.getEvents.mockResolvedValue({ events: [] });
+    await empty.task.tick(MONDAY);
+    expect(empty.tx.execute).not.toHaveBeenCalled();
+  });
+  it('does not dispatch when recording the notification rolls back', async () => {
+    const ctx = setup();
+    ctx.notifications.recordIntent.mockRejectedValue(
+      new Error('insert failed'),
+    );
+    await ctx.task.tick(TUESDAY);
+    expect(ctx.notifications.dispatchPending).not.toHaveBeenCalled();
+  });
+  it('uses keyset pages and RequestContext', async () => {
+    const ctx = setup();
+    await ctx.task.tick(TUESDAY);
+    expect(RequestContext.create).toHaveBeenCalled();
+    expect(ctx.em.find.mock.calls[1][1]).toEqual({ id: { $gt: 'u1' } });
   });
 });

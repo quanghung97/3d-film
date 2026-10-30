@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_envelope.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_state.dart';
+import 'package:astara/common/scaffold/app_scaffold.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_sealed_envelope.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_sealed_error_state.dart';
 
 /// F-06 (`415:6636`): the sealed envelope for one answered Synastry turn.
 ///
@@ -26,7 +26,7 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_st
 /// synastry reading `ShellRoute`, which keeps the same instance alive across
 /// the `pushReplacement` into F-07 so the narrative stream this screen starts
 /// is not cancelled on the way there.
-class SynastrySealedEnvelopeScreen extends StatelessWidget {
+class SynastrySealedEnvelopeScreen extends StatefulWidget {
   const SynastrySealedEnvelopeScreen({
     required this.turnId,
     this.relationshipIntent,
@@ -42,9 +42,18 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
   /// Called exactly once when [turnId] is successfully opened.
   final ValueChanged<SynastryTurn>? onOpened;
 
+  @override
+  State<SynastrySealedEnvelopeScreen> createState() =>
+      _SynastrySealedEnvelopeScreenState();
+}
+
+class _SynastrySealedEnvelopeScreenState
+    extends State<SynastrySealedEnvelopeScreen> {
+  bool _hasOpened = false;
+
   String? _semanticsLabel(AppLocalizations l10n) {
-    final intent = relationshipIntent;
-    if (intent == null && partnerName == null) return null;
+    final intent = widget.relationshipIntent;
+    if (intent == null && widget.partnerName == null) return null;
 
     final intentLabel = switch (intent) {
       SynastryRelationshipIntent.love => l10n.synastryIntentLove,
@@ -52,7 +61,7 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
       SynastryRelationshipIntent.partnership => l10n.synastryIntentPartnership,
       null => null,
     };
-    final name = partnerName ?? l10n.synastryPartnerChartLabel;
+    final name = widget.partnerName ?? l10n.synastryPartnerChartLabel;
     return intentLabel == null ? name : '$name · $intentLabel';
   }
 
@@ -64,8 +73,12 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
       listenWhen: (previous, current) =>
           previous.status != AppBlocStatus.success &&
           current.status == AppBlocStatus.success &&
-          current.turn != null,
-      listener: (context, state) => onOpened?.call(state.turn!),
+          current.turn?.id == widget.turnId,
+      listener: (context, state) {
+        if (_hasOpened || ModalRoute.isCurrentOf(context) == false) return;
+        _hasOpened = true;
+        widget.onOpened?.call(state.turn!);
+      },
       child: AppScaffold(
         key: SynastryKey.sealedScreen,
         title: l10n.synastryResultScreenTitle,
@@ -89,7 +102,9 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
                         retryLabel: l10n.synastryLettersRetry,
                         onRetry: () =>
                             context.read<SynastryReadingFlowBloc>().add(
-                              SynastryReadingFlowEvent.openRequested(turnId),
+                              SynastryReadingFlowEvent.openRequested(
+                                widget.turnId,
+                              ),
                             ),
                       );
                     }
@@ -100,7 +115,7 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
                       isLoading: state.status == AppBlocStatus.loading,
                       semanticsLabel: _semanticsLabel(l10n),
                       onTap: () => context.read<SynastryReadingFlowBloc>().add(
-                        SynastryReadingFlowEvent.openRequested(turnId),
+                        SynastryReadingFlowEvent.openRequested(widget.turnId),
                       ),
                     );
                   },
@@ -120,8 +135,10 @@ class SynastrySealedEnvelopeArgs {
   const SynastrySealedEnvelopeArgs({
     required this.relationshipIntent,
     this.partnerName,
+    this.onOpened,
   });
 
   final SynastryRelationshipIntent relationshipIntent;
   final String? partnerName;
+  final ValueChanged<SynastryTurn>? onOpened;
 }

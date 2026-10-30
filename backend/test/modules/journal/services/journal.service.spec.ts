@@ -93,12 +93,13 @@ function buildEm() {
           // The month query matches a day that carries EITHER marker, so the
           // fake has to honour `$or` — filtering on hasJournal alone would
           // hide exactly the event-only day these specs are about.
-          const or = where.$or as
-            | Array<Record<string, unknown>>
-            | undefined;
-          if (or && !or.some((clause) =>
-            Object.entries(clause).every(([k, v]) => c[k] === v),
-          )) {
+          const or = where.$or as Array<Record<string, unknown>> | undefined;
+          if (
+            or &&
+            !or.some((clause) =>
+              Object.entries(clause).every(([k, v]) => c[k] === v),
+            )
+          ) {
             return false;
           }
           const t = (c.day as Date).getTime();
@@ -152,7 +153,11 @@ function buildEm() {
         // Real MikroORM applies the schema's `default: false` for columns the
         // caller omits; this fake has to do the same, or an absent flag reads
         // as `undefined` where production would read `false`.
-        state.calendarDays.push({ hasEvent: false, hasAlert: false, ...instance });
+        state.calendarDays.push({
+          hasEvent: false,
+          hasAlert: false,
+          ...instance,
+        });
       } else if (entity === JournalEntry) {
         state.entries.push(instance);
       }
@@ -165,16 +170,27 @@ function buildEm() {
       }
     }),
     flush: jest.fn(() => Promise.resolve()),
-    nativeUpdate: jest.fn((entity: unknown, where: Record<string, unknown>, values: Record<string, unknown>) => {
-      if (entity !== User || where.id !== state.user.id ||
-        !state.user.journalReauthAt ||
-        (where.journalReauthAt as Date)?.getTime() !== state.user.journalReauthAt.getTime() ||
-        state.user.journalReauthAt.getTime() < Date.now() - JOURNAL_REAUTH_WINDOW_MS) {
-        return Promise.resolve(0);
-      }
-      Object.assign(state.user, values);
-      return Promise.resolve(1);
-    }),
+    nativeUpdate: jest.fn(
+      (
+        entity: unknown,
+        where: Record<string, unknown>,
+        values: Record<string, unknown>,
+      ) => {
+        if (
+          entity !== User ||
+          where.id !== state.user.id ||
+          !state.user.journalReauthAt ||
+          (where.journalReauthAt as Date)?.getTime() !==
+            state.user.journalReauthAt.getTime() ||
+          state.user.journalReauthAt.getTime() <
+            Date.now() - JOURNAL_REAUTH_WINDOW_MS
+        ) {
+          return Promise.resolve(0);
+        }
+        Object.assign(state.user, values);
+        return Promise.resolve(1);
+      },
+    ),
   } as Record<string, unknown>;
 
   // MED-17: createEntry/deleteEntry now wrap their writes in
@@ -189,7 +205,11 @@ const pinReauth = { verify: jest.fn() };
 const leaseService = {
   familyId: jest.fn(async () => 'family-id'),
   grantForFamily: jest.fn(async () => ({ leaseId: 'lease-id' })),
-  status: jest.fn(async () => ({ unlocked: true, leaseId: 'lease-id', unlockedUntil: new Date(Date.now() + 60_000).toISOString() })),
+  status: jest.fn(async () => ({
+    unlocked: true,
+    leaseId: 'lease-id',
+    unlockedUntil: new Date(Date.now() + 60_000).toISOString(),
+  })),
   assertAndSlide: jest.fn(async (_userId, _sid, leaseId) => {
     if (leaseId !== 'lease-id') throw new AppException('AUTH-013', 401);
     return { unlockedUntil: new Date(Date.now() + 60_000).toISOString() };
@@ -230,21 +250,35 @@ describe('JournalService', () => {
     const built = buildEm();
     em = built.em;
     state = built.state;
-    pinReauth.verify.mockImplementation(() => state.user.journalReauthAt ?? new Date(0));
+    pinReauth.verify.mockImplementation(
+      () => state.user.journalReauthAt ?? new Date(0),
+    );
     service = await buildService(em);
     leaseService.grantForFamily.mockImplementation(async () => {
       state.leaseExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
       return { leaseId: LEASE };
     });
     leaseService.status.mockImplementation(async () => {
-      const unlocked = !!state.leaseExpiresAt && state.leaseExpiresAt.getTime() > Date.now();
-      return { unlocked, leaseId: unlocked ? LEASE : null, unlockedUntil: unlocked ? state.leaseExpiresAt.toISOString() : null };
+      const unlocked =
+        !!state.leaseExpiresAt && state.leaseExpiresAt.getTime() > Date.now();
+      return {
+        unlocked,
+        leaseId: unlocked ? LEASE : null,
+        unlockedUntil: unlocked ? state.leaseExpiresAt.toISOString() : null,
+      };
     });
-    leaseService.assertAndSlide.mockImplementation(async (_userId, _sid, leaseId) => {
-      if (leaseId !== LEASE || !state.leaseExpiresAt || state.leaseExpiresAt.getTime() <= Date.now()) throw new AppException('AUTH-013', 401);
-      state.leaseExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
-      return { unlockedUntil: state.leaseExpiresAt.toISOString() };
-    });
+    leaseService.assertAndSlide.mockImplementation(
+      async (_userId, _sid, leaseId) => {
+        if (
+          leaseId !== LEASE ||
+          !state.leaseExpiresAt ||
+          state.leaseExpiresAt.getTime() <= Date.now()
+        )
+          throw new AppException('AUTH-013', 401);
+        state.leaseExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
+        return { unlockedUntil: state.leaseExpiresAt.toISOString() };
+      },
+    );
   });
 
   describe('set-pin-first-time', () => {
@@ -445,7 +479,11 @@ describe('JournalService', () => {
       );
 
       await expect(
-        service.resetPin('user-uuid', { pin: '654321', confirmPin: '654321' }, SID),
+        service.resetPin(
+          'user-uuid',
+          { pin: '654321', confirmPin: '654321' },
+          SID,
+        ),
       ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
 
       // PIN must NOT be overwritten while locked.
@@ -469,10 +507,14 @@ describe('JournalService', () => {
       state.user.journalPinLockedUntil = undefined;
       state.user.journalReauthAt = new Date();
 
-      const res = await service.resetPin('user-uuid', {
-        pin: '654321',
-        confirmPin: '654321',
-      }, SID);
+      const res = await service.resetPin(
+        'user-uuid',
+        {
+          pin: '654321',
+          confirmPin: '654321',
+        },
+        SID,
+      );
       expect(res).toEqual({ reset: true, leaseId: LEASE });
       expect(state.user.journalPinHash).toBe('hash:654321');
       expect(state.user.journalPinLockedUntil).toBeNull();
@@ -527,7 +569,9 @@ describe('JournalService', () => {
     it('accepts a stamp inside the window and consumes it', async () => {
       state.user.journalReauthAt = new Date();
 
-      await expect(service.resetPin('user-uuid', NEW_PIN, SID)).resolves.toEqual({
+      await expect(
+        service.resetPin('user-uuid', NEW_PIN, SID),
+      ).resolves.toEqual({
         reset: true,
         leaseId: LEASE,
       });
@@ -554,13 +598,19 @@ describe('JournalService', () => {
       state.user.journalReauthAt = stamp;
 
       await expect(
-        service.resetPin('user-uuid', { pin: '654321', confirmPin: '000000' }, SID),
+        service.resetPin(
+          'user-uuid',
+          { pin: '654321', confirmPin: '000000' },
+          SID,
+        ),
       ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
 
       // A mismatch must not burn the one-shot proof — otherwise a typo would
       // force the user through the whole IdP re-auth again.
       expect(state.user.journalReauthAt).toBe(stamp);
-      await expect(service.resetPin('user-uuid', NEW_PIN, SID)).resolves.toEqual({
+      await expect(
+        service.resetPin('user-uuid', NEW_PIN, SID),
+      ).resolves.toEqual({
         reset: true,
         leaseId: LEASE,
       });
@@ -628,7 +678,7 @@ describe('JournalService', () => {
       expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
     });
 
-    it('shares unlock()\'s counter, so mixed attempts still lock at 3', async () => {
+    it("shares unlock()'s counter, so mixed attempts still lock at 3", async () => {
       // Two wrong unlocks + one wrong change = 3 wrong guesses total. If
       // changePin kept its own counter the attacker would get six.
       await expect(
@@ -707,10 +757,20 @@ describe('JournalService', () => {
 
       const past = new Date(Date.now() - 60_000);
       await expect(
-        service.createEntry('user-uuid', { body: 'hi', entryTimestamp: past }, SID, LEASE),
+        service.createEntry(
+          'user-uuid',
+          { body: 'hi', entryTimestamp: past },
+          SID,
+          LEASE,
+        ),
       ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
 
-      const dto = await service.createEntry('user-uuid', { body: 'hello' }, SID, LEASE);
+      const dto = await service.createEntry(
+        'user-uuid',
+        { body: 'hello' },
+        SID,
+        LEASE,
+      );
       expect(dto.body).toBe('hello'); // decrypted transparently
       expect(dto.entryTimestamp).toBeInstanceOf(Date);
       expect(Math.abs(dto.entryTimestamp.getTime() - Date.now())).toBeLessThan(
@@ -736,16 +796,20 @@ describe('JournalService', () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
 
       // Simulate the losing CalendarDay insert hitting its unique constraint.
-      em.flush
-        .mockImplementationOnce(() =>
-          Promise.reject(
-            new UniqueConstraintViolationException(
-              new Error('duplicate key value violates unique constraint'),
-            ),
+      em.flush.mockImplementationOnce(() =>
+        Promise.reject(
+          new UniqueConstraintViolationException(
+            new Error('duplicate key value violates unique constraint'),
           ),
-        );
+        ),
+      );
 
-      const dto = await service.createEntry('user-uuid', { body: 'race' }, SID, LEASE);
+      const dto = await service.createEntry(
+        'user-uuid',
+        { body: 'race' },
+        SID,
+        LEASE,
+      );
 
       expect(dto.body).toBe('race');
       expect(dto.calendarDayId).toBeDefined();
@@ -764,7 +828,12 @@ describe('JournalService', () => {
 
     it('MED-17: wraps deleteEntry writes in em.transactional', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const created = await service.createEntry('user-uuid', { body: 'tx' }, SID, LEASE);
+      const created = await service.createEntry(
+        'user-uuid',
+        { body: 'tx' },
+        SID,
+        LEASE,
+      );
       em.transactional.mockClear();
 
       await service.deleteEntry('user-uuid', created.id, SID, LEASE);
@@ -776,12 +845,22 @@ describe('JournalService', () => {
   describe('delete-entry-hard', () => {
     it('hard-deletes the row and clears has_journal when no entries remain', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const created = await service.createEntry('user-uuid', { body: 'bye' }, SID, LEASE);
+      const created = await service.createEntry(
+        'user-uuid',
+        { body: 'bye' },
+        SID,
+        LEASE,
+      );
       const calendarDayId = created.calendarDayId;
       const createdAt = created.createdAt;
       void createdAt;
 
-      const res = await service.deleteEntry('user-uuid', created.id, SID, LEASE);
+      const res = await service.deleteEntry(
+        'user-uuid',
+        created.id,
+        SID,
+        LEASE,
+      );
       expect(res).toEqual({ deleted: true });
       expect(em.flush).toHaveBeenCalled();
       expect(state.entries.find((e) => e.id === created.id)).toBeUndefined();
@@ -932,31 +1011,52 @@ describe('JournalService', () => {
     it('round-trips an optional title through create and returns it on the DTO', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
 
-      const withTitle = await service.createEntry('user-uuid', {
-        body: 'hello',
-        title: 'Solitary Shadows',
-      }, SID, LEASE);
+      const withTitle = await service.createEntry(
+        'user-uuid',
+        {
+          body: 'hello',
+          title: 'Solitary Shadows',
+        },
+        SID,
+        LEASE,
+      );
       expect(withTitle.title).toBe('Solitary Shadows');
 
       // Title is optional — an entry created without one reports null rather
       // than undefined, so the client can distinguish "no title" reliably.
-      const withoutTitle = await service.createEntry('user-uuid', {
-        body: 'untitled',
-      }, SID, LEASE);
+      const withoutTitle = await service.createEntry(
+        'user-uuid',
+        {
+          body: 'untitled',
+        },
+        SID,
+        LEASE,
+      );
       expect(withoutTitle.title).toBeNull();
     });
 
     it('updates title and body while leaving entryTimestamp/calendarDayId immutable (R-06)', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const created = await service.createEntry('user-uuid', {
-        body: 'first',
-        title: 'Old title',
-      }, SID, LEASE);
+      const created = await service.createEntry(
+        'user-uuid',
+        {
+          body: 'first',
+          title: 'Old title',
+        },
+        SID,
+        LEASE,
+      );
 
-      const updated = await service.updateEntry('user-uuid', created.id, {
-        body: 'second',
-        title: 'New title',
-      }, SID, LEASE);
+      const updated = await service.updateEntry(
+        'user-uuid',
+        created.id,
+        {
+          body: 'second',
+          title: 'New title',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(updated.body).toBe('second');
       expect(updated.title).toBe('New title');
@@ -968,32 +1068,54 @@ describe('JournalService', () => {
 
     it('clears a stored title when the update sends an explicit null', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const created = await service.createEntry('user-uuid', {
-        body: 'first',
-        title: 'Remove me',
-      }, SID, LEASE);
+      const created = await service.createEntry(
+        'user-uuid',
+        {
+          body: 'first',
+          title: 'Remove me',
+        },
+        SID,
+        LEASE,
+      );
 
       // @IsOptional() skips validation for null as well as undefined, so an
       // explicit null reaches the service — distinct from omitting the field,
       // which keeps the stored title.
-      const updated = await service.updateEntry('user-uuid', created.id, {
-        body: 'first',
-        title: null,
-      }, SID, LEASE);
+      const updated = await service.updateEntry(
+        'user-uuid',
+        created.id,
+        {
+          body: 'first',
+          title: null,
+        },
+        SID,
+        LEASE,
+      );
 
       expect(updated.title).toBeNull();
     });
 
     it('leaves an existing title untouched when the update omits it', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const created = await service.createEntry('user-uuid', {
-        body: 'first',
-        title: 'Keep me',
-      }, SID, LEASE);
+      const created = await service.createEntry(
+        'user-uuid',
+        {
+          body: 'first',
+          title: 'Keep me',
+        },
+        SID,
+        LEASE,
+      );
 
-      const updated = await service.updateEntry('user-uuid', created.id, {
-        body: 'body only',
-      }, SID, LEASE);
+      const updated = await service.updateEntry(
+        'user-uuid',
+        created.id,
+        {
+          body: 'body only',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(updated.title).toBe('Keep me');
       expect(updated.body).toBe('body only');
@@ -1003,26 +1125,41 @@ describe('JournalService', () => {
   describe('entries-day-filter', () => {
     it('narrows the list to a single calendar day when ?day= is supplied', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
-      const entry = await service.createEntry('user-uuid', { body: 'today' }, SID, LEASE);
+      const entry = await service.createEntry(
+        'user-uuid',
+        { body: 'today' },
+        SID,
+        LEASE,
+      );
 
       // The day the entry landed on, in the user's timezone.
       const today = state.calendarDays[0].day as Date;
       const todayStr = today.toISOString().slice(0, 10);
 
-      const sameDay = await service.getEntries('user-uuid', {
-        page: 1,
-        limit: 20,
-        day: todayStr,
-      }, SID, LEASE);
+      const sameDay = await service.getEntries(
+        'user-uuid',
+        {
+          page: 1,
+          limit: 20,
+          day: todayStr,
+        },
+        SID,
+        LEASE,
+      );
       expect(sameDay.data.map((e) => e.id)).toContain(entry.id);
 
       // A day with no CalendarDay row yields an empty page, not every entry —
       // a missing filter would silently return the whole list here.
-      const otherDay = await service.getEntries('user-uuid', {
-        page: 1,
-        limit: 20,
-        day: '1999-01-01',
-      }, SID, LEASE);
+      const otherDay = await service.getEntries(
+        'user-uuid',
+        {
+          page: 1,
+          limit: 20,
+          day: '1999-01-01',
+        },
+        SID,
+        LEASE,
+      );
       expect(otherDay.data).toHaveLength(0);
     });
 
@@ -1033,11 +1170,16 @@ describe('JournalService', () => {
       // The DTO regex (\d{4}-\d{2}-\d{2}) admits dates that do not exist, so
       // the service must not hand an Invalid Date to the ORM — that would
       // surface as a scrubbed 500 instead of an ordinary empty result.
-      const result = await service.getEntries('user-uuid', {
-        page: 1,
-        limit: 20,
-        day: '0000-00-00',
-      }, SID, LEASE);
+      const result = await service.getEntries(
+        'user-uuid',
+        {
+          page: 1,
+          limit: 20,
+          day: '0000-00-00',
+        },
+        SID,
+        LEASE,
+      );
       expect(result.data).toHaveLength(0);
     });
 
@@ -1045,10 +1187,15 @@ describe('JournalService', () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
       await service.createEntry('user-uuid', { body: 'one' }, SID, LEASE);
 
-      const all = await service.getEntries('user-uuid', {
-        page: 1,
-        limit: 20,
-      }, SID, LEASE);
+      const all = await service.getEntries(
+        'user-uuid',
+        {
+          page: 1,
+          limit: 20,
+        },
+        SID,
+        LEASE,
+      );
       expect(all.data).toHaveLength(1);
     });
   });
@@ -1061,10 +1208,19 @@ describe('JournalService', () => {
       const day = state.calendarDays[0].day as Date;
       const month = day.toISOString().slice(0, 7); // YYYY-MM
 
-      const result = await service.getCalendarMonth('user-uuid', { month }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        { month },
+        SID,
+        LEASE,
+      );
 
       expect(result).toEqual([
-        { day: day.toISOString().slice(0, 10), hasJournal: true, hasEvent: false },
+        {
+          day: day.toISOString().slice(0, 10),
+          hasJournal: true,
+          hasEvent: false,
+        },
       ]);
     });
 
@@ -1081,9 +1237,14 @@ describe('JournalService', () => {
         hasEvent: true,
       });
 
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '2026-09',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '2026-09',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(result).toEqual([
         { day: '2026-09-07', hasJournal: false, hasEvent: true },
@@ -1101,9 +1262,14 @@ describe('JournalService', () => {
         hasEvent: false,
       });
 
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '2026-09',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '2026-09',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(result).toEqual([]);
     });
@@ -1134,9 +1300,14 @@ describe('JournalService', () => {
         },
       );
 
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '2026-10',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '2026-10',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(result).toEqual([
         { day: '2026-10-02', hasJournal: true },
@@ -1177,9 +1348,14 @@ describe('JournalService', () => {
       );
 
       // December also exercises the year rollover in the exclusive end bound.
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '2026-12',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '2026-12',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(result.map((d) => d.day)).toEqual(['2026-12-01', '2026-12-31']);
     });
@@ -1202,9 +1378,14 @@ describe('JournalService', () => {
         },
       );
 
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '2026-10',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '2026-10',
+        },
+        SID,
+        LEASE,
+      );
 
       expect(result.map((d) => d.day)).toEqual(['2026-10-05']);
     });
@@ -1213,9 +1394,14 @@ describe('JournalService', () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN }, SID);
       await service.createEntry('user-uuid', { body: 'today' }, SID, LEASE);
 
-      const result = await service.getCalendarMonth('user-uuid', {
-        month: '1999-01',
-      }, SID, LEASE);
+      const result = await service.getCalendarMonth(
+        'user-uuid',
+        {
+          month: '1999-01',
+        },
+        SID,
+        LEASE,
+      );
       expect(result).toEqual([]);
     });
 

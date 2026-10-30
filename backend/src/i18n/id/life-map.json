@@ -1,0 +1,17 @@
+{
+  "scope-context": "Fokuskan penafsiran {scope} untuk bidang {domain} ini pada periode mulai {date}.",
+  "scopes": {
+    "day": "harian",
+    "week": "mingguan",
+    "month": "bulanan",
+    "year": "tahunan"
+  },
+  "domains": {
+    "health": "kesehatan",
+    "career": "karier",
+    "finance": "keuangan",
+    "love": "cinta",
+    "spiritual": "spiritual",
+    "summary": "ringkasan"
+  }
+}

@@ -6,13 +6,19 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
 import { SessionService } from '@/modules/auth/services/session.service';
+import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
 import { TokenService } from '@/common/security/services/token.service';
 import { UsersService } from '@/modules/users/services/users.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { AppException } from '@/common/exceptions';
 import { Language } from '@/common/enums';
-import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import {
+  AccountDeletionState,
+  DeletionRequestState,
+} from '@/modules/account-deletion/enums';
+import { AccountRecoveryService } from '@/modules/account-deletion/services/account-recovery.service';
+import { AccountDeletionRequest } from '@/modules/account-deletion/entities/account-deletion-request.entity';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
 /**
@@ -42,12 +48,18 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
   let tokenService: Record<string, jest.Mock>;
   let users: { getCanonicalSnapshot: jest.Mock };
   let sessions: Record<string, jest.Mock>;
+  let credentials: { exchange: jest.Mock };
+
+  let deletionRequest;
 
   function buildEm(owner: Record<string, unknown>) {
     const txEm = {
+      refresh: jest.fn(async () => {}),
       findOne: jest.fn((entity: unknown) => {
         if (entity === UserOAuthIdentity) return Promise.resolve(IDENTITY);
         if (entity === User) return Promise.resolve(owner);
+        if (entity === AccountDeletionRequest)
+          return Promise.resolve(deletionRequest);
         return Promise.resolve(null);
       }),
       create: jest.fn((_e: unknown, data: Record<string, unknown>) => data),
@@ -71,11 +83,19 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthService,
+        AccountRecoveryService,
         { provide: SocialVerifierService, useValue: verifier },
         { provide: TokenService, useValue: tokenService },
         { provide: SessionService, useValue: sessions },
+        { provide: ProviderCredentialService, useValue: credentials },
         { provide: EntityManager, useValue: em },
-        { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
+        {
+          provide: 'APP_CONFIG',
+          useValue: {
+            jwt: { expiresIn: 3600 },
+            accountDeletion: { gracePeriodInSeconds: 2592000 },
+          },
+        },
         { provide: UsersService, useValue: users },
         ...mockPinoLoggers('AuthService'),
       ],
@@ -90,6 +110,12 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
   };
 
   beforeEach(() => {
+    deletionRequest = null;
+    credentials = {
+      exchange: jest.fn(async () => ({
+        refreshToken: 'provider-refresh-token',
+      })),
+    };
     verifier = {
       verify: jest.fn(() =>
         Promise.resolve({ providerUserId: 'google-sub-1', email: 'a@b.com' }),
@@ -102,9 +128,7 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
     };
     users = { getCanonicalSnapshot: jest.fn(() => Promise.resolve({})) };
     sessions = {
-      replaceForLogin: jest.fn(() =>
-        Promise.resolve({ id: 'session-uuid' }),
-      ),
+      replaceForLogin: jest.fn(() => Promise.resolve({ id: 'session-uuid' })),
       issue: jest.fn(() =>
         Promise.resolve({
           id: 'session-uuid',
@@ -114,6 +138,60 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
         }),
       ),
     };
+  });
+
+  it('requires consent for a recoverable deletion without issuing a session', async () => {
+    const now = new Date();
+    deletionRequest = {
+      id: 'request-1',
+      userId: 'user-1',
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date(now.getTime() + 86400000),
+    };
+    const owner = {
+      id: 'user-1',
+      deletedAt: now,
+      deletionState: AccountDeletionState.DELETION_PENDING,
+      timezone: 'UTC',
+    };
+    const service = await buildService(buildEm(owner));
+    await expect(
+      service.social({ ...dto, authorization_code: 'one-time-code' }, now),
+    ).rejects.toMatchObject({
+      code: 'AUTH-015',
+    });
+    expect(credentials.exchange).not.toHaveBeenCalled();
+    expect(owner.deletedAt).toBe(now);
+    expect(sessions.replaceForLogin).not.toHaveBeenCalled();
+  });
+
+  it('reactivates the same verified identity only after explicit consent', async () => {
+    const now = new Date();
+    deletionRequest = {
+      id: 'request-1',
+      userId: 'user-1',
+      state: DeletionRequestState.PENDING,
+      restoreUntil: new Date(now.getTime() + 86400000),
+    };
+    const owner = {
+      id: 'user-1',
+      deletedAt: now,
+      deletionState: AccountDeletionState.DELETION_PENDING,
+      timezone: 'UTC',
+    };
+    const service = await buildService(buildEm(owner));
+    await service.social(
+      { ...dto, authorization_code: 'one-time-code', reactivate_account: true },
+      now,
+    );
+    expect(credentials.exchange).toHaveBeenCalledWith(
+      dto.provider,
+      'one-time-code',
+    );
+    expect(owner.deletionState).toBe(AccountDeletionState.ACTIVE);
+    expect(owner.deletedAt).toBeUndefined();
+    expect(deletionRequest.state).toBe(DeletionRequestState.CANCELLED);
+    expect(sessions.replaceForLogin).toHaveBeenCalled();
   });
 
   it('never restores an account in DELETION_PENDING, even inside the legacy window', async () => {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/button/app_button_size.dart';
-import 'package:lifelight/common/widgets/button/app_button_variant.dart';
-import 'package:lifelight/common/widgets/button/widgets/app_button_gradient_border.dart';
-import 'package:lifelight/common/widgets/keys/app_button_key.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:astara/common/widgets/button/app_button_size.dart';
+import 'package:astara/common/widgets/button/app_button_variant.dart';
+import 'package:astara/common/widgets/button/widgets/app_button_gradient_border.dart';
+import 'package:astara/common/widgets/keys/app_button_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
 
 export 'app_button_size.dart';
 export 'app_button_variant.dart';
@@ -29,6 +29,7 @@ class AppButton extends StatelessWidget {
     this.enabled = true,
     this.textColor,
     this.buttonKey,
+    this.wrapLabel = false,
     super.key,
   });
 
@@ -45,6 +46,9 @@ class AppButton extends StatelessWidget {
 
   /// Optional key for the inner actionable control.
   final Key? buttonKey;
+
+  /// Allows long localized actions to wrap and grow beyond the preset height.
+  final bool wrapLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -133,8 +137,8 @@ class AppButton extends StatelessWidget {
               key: AppButtonKey.label,
               style: textStyle,
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: wrapLabel ? null : 1,
+              overflow: wrapLabel ? TextOverflow.clip : TextOverflow.ellipsis,
             ),
           ),
         if (trailing != null) ...[
@@ -156,8 +160,13 @@ class AppButton extends StatelessWidget {
           decoration: BoxDecoration(color: fill, borderRadius: borderRadius),
           child: Padding(
             key: AppButtonKey.contentPadding,
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            child: Center(child: content),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: wrapLabel ? AppSpacing.sm : 0,
+            ),
+            child: wrapLabel
+                ? Center(heightFactor: 1, child: content)
+                : Center(child: content),
           ),
         ),
       ),
@@ -188,7 +197,12 @@ class AppButton extends StatelessWidget {
 
     return Opacity(
       opacity: isEnabled ? 1 : 0.5,
-      child: SizedBox(height: size.height.r, child: surface),
+      child: wrapLabel
+          ? ConstrainedBox(
+              constraints: BoxConstraints(minHeight: size.height.r),
+              child: surface,
+            )
+          : SizedBox(height: size.height.r, child: surface),
     );
   }
 }

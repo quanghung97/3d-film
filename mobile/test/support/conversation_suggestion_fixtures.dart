@@ -1,0 +1,130 @@
+import 'dart:io';
+
+const conversationSuggestionIds = {
+  'general': [
+    'unexpectedTurns',
+    'importantDay',
+    'planWeek',
+    'tomorrowFocus',
+    'weeklyTheme',
+    'turningPoints',
+    'majorChoice',
+    'getaway',
+    'newCity',
+    'ownHome',
+    'bigPurchase',
+    'refreshLook',
+    'growthChapter',
+    'repeatingPattern',
+    'roughPatch',
+    'anchor',
+    'goodSeason',
+    'dream',
+    'rituals',
+    'yearLesson',
+  ],
+  'self': [
+    'trueSelf',
+    'naturalGifts',
+    'selfTrust',
+    'selfAcceptance',
+    'nextGrowth',
+    'joy',
+    'overthinking',
+    'intuition',
+    'quietPractice',
+    'centeredTime',
+    'steadyMood',
+    'motivation',
+    'lighterLoad',
+    'direction',
+    'unwind',
+    'dailyRoutine',
+    'moneyRelationship',
+    'emotionalNeeds',
+    'selfKindness',
+    'selfCare',
+  ],
+  'love': [
+    'deepLove',
+    'comingLove',
+    'yearAhead',
+    'rightPerson',
+    'unnoticedFeelings',
+    'newConnection',
+    'futurePartner',
+    'openUp',
+    'date',
+    'partnerQualities',
+    'compatibility',
+    'growCloser',
+    'harmfulHabits',
+    'sharedFuture',
+    'reconnect',
+    'pushPull',
+    'sharedHome',
+    'marriage',
+    'pastRelationship',
+    'breakupHealing',
+  ],
+  'social': [
+    'supportiveRelationships',
+    'expectations',
+    'firstImpression',
+    'gathering',
+    'friendMoney',
+    'askSupport',
+    'familyExpectations',
+    'newFriends',
+    'compatibleFriends',
+    'betterFriend',
+    'makeAmends',
+    'familyRelationship',
+    'relatives',
+    'boundaries',
+    'loneliness',
+    'expression',
+    'gentleRejection',
+    'community',
+    'reunion',
+    'giveBack',
+  ],
+  'work': [
+    'careerGrowth',
+    'raise',
+    'meaningfulWork',
+    'stayOrLeave',
+    'jobSearch',
+    'bossRelationship',
+    'biggerRole',
+    'leadership',
+    'heardIdeas',
+    'careerDirection',
+    'naturalTalents',
+    'ownBoss',
+    'businessLaunch',
+    'businessPartner',
+    'businessRecovery',
+    'backToSchool',
+    'studyStyle',
+    'exam',
+    'financialSecurity',
+    'growSavings',
+  ],
+};
+
+Map<String, Map<String, List<String>>> loadConversationSuggestionCopy() {
+  final result = <String, Map<String, List<String>>>{};
+  var topic = '';
+  for (final line in File('../docs/cau-hoi-goi-y-100.md').readAsLinesSync()) {
+    if (line.startsWith('## ')) {
+      topic = line.split('. ').last.toLowerCase();
+      result[topic] = {'en': [], 'vi': []};
+    } else if (RegExp(r'^\| \d+ \|').hasMatch(line)) {
+      final cells = line.split('|');
+      result[topic]!['en']!.add(cells[2].trim());
+      result[topic]!['vi']!.add(cells[3].trim());
+    }
+  }
+  return result;
+}

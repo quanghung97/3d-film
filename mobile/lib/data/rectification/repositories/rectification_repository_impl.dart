@@ -1,24 +1,30 @@
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/core/api_response_extensions.dart';
-import 'package:lifelight/data/rectification/apis/rectification_api.dart';
-import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
-import 'package:lifelight/data/rectification/models/requests/rectify_turn_request.dart';
-import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
-import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
-import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:astara/data/core/api_response_extensions.dart';
+import 'package:astara/data/rectification/apis/rectification_api.dart';
+import 'package:astara/data/rectification/datasources/rectification_stream_data_source.dart';
+import 'package:astara/data/rectification/models/requests/rectify_turn_request.dart';
+import 'package:astara/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:astara/data/rectification/models/responses/recommended_rectification_response.dart';
+import 'package:astara/data/rectification/models/responses/rectification_session_response.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/rectification/entities/rectification_turn_event.dart';
+import 'package:astara/domain/rectification/entities/time_window.dart';
+import 'package:astara/domain/rectification/i_rectification_repository.dart';
 
 /// Backend-backed implementation of the rectification repository contract,
 /// mirroring `ConversationRepositoryImpl`'s conventions.
 @LazySingleton(as: IRectificationRepository)
 class RectificationRepositoryImpl implements IRectificationRepository {
-  RectificationRepositoryImpl(this._api, this._streamDataSource, this._sessionStore);
+  RectificationRepositoryImpl(
+    this._api,
+    this._streamDataSource,
+    this._sessionStore,
+  );
 
   final RectificationApi _api;
   final RectificationStreamDataSource _streamDataSource;
@@ -58,61 +64,48 @@ class RectificationRepositoryImpl implements IRectificationRepository {
   Future<RectificationSession> apply({
     required String sessionId,
     required String proposedTimeId,
-  }) async {
-    try {
-      (await _api.apply(
-        sessionId,
-        SelectProposedTimeRequest(selectedTimeId: proposedTimeId),
-      )).requireData();
-      return await _headSession();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    (await _api.apply(
+      sessionId,
+      SelectProposedTimeRequest(selectedTimeId: proposedTimeId),
+    )).requireData();
+    return _headSession();
+  });
 
   @override
   Future<RectificationSession> swap({
     required String sessionId,
     required String proposedTimeId,
-  }) async {
-    try {
-      (await _api.swap(
-        sessionId,
-        SelectProposedTimeRequest(selectedTimeId: proposedTimeId),
-      )).requireData();
-      return await _headSession();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  }) async => guardFailure(() async {
+    (await _api.swap(
+      sessionId,
+      SelectProposedTimeRequest(selectedTimeId: proposedTimeId),
+    )).requireData();
+    return _headSession();
+  });
 
   @override
-  Future<RectificationRecommendation> loadRecommendation() async {
-    try {
-      return (await _api.getRecommended()).requireData().toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<RectificationRecommendation> loadRecommendation() async =>
+      guardFailure(() async {
+        return (await _api.getRecommended()).requireData().toEntity();
+      });
 
   @override
-  Future<RectificationSession?> loadCurrentSession() async {
-    try {
-      final sessions = (await _api.getSessions()).requireData();
-      return sessions.isEmpty ? null : sessions.first.toEntity();
-    } catch (error, stackTrace) {
-      throw ApiException.error(error, stackTrace);
-    }
-  }
+  Future<RectificationSession?> loadCurrentSession() async =>
+      guardFailure(() async {
+        final sessions = (await _api.getSessions()).requireData();
+        return sessions.isEmpty ? null : sessions.first.toEntity();
+      });
 
   /// Backend `apply`/`swap` return a narrow ack, not a full session; both
   /// re-fetch and return the newest session instead.
   Future<RectificationSession> _headSession() async {
     final sessions = (await _api.getSessions()).requireData();
     if (sessions.isEmpty) {
-      throw ApiException.customError(
-        errorMessage: 'No rectification session found after mutation',
-      );
+      // The mutation succeeded but the list it should now head is empty, so
+      // there is nothing to return. That is a server-state contradiction, not
+      // anything the caller did.
+      throw const AppFailure(AppFailureReason.resourceNotFound);
     }
     return sessions.first.toEntity();
   }

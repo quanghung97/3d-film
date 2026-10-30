@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_gradients.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 
 /// One cell of `AppCalendarMonth` (N-3, Figma component-set `363:12256`).
 ///
@@ -22,8 +24,10 @@ class AppCalendarDayCell extends StatelessWidget {
     required this.hasJournal,
     this.onTap,
     this.journalMarkerKey,
+    this.dayNumberKey,
     this.todayMarkerKey,
     this.journalSelectedItemKey,
+    this.marker,
     super.key,
   });
 
@@ -48,81 +52,116 @@ class AppCalendarDayCell extends StatelessWidget {
   /// Key on the star marker, supplied by the owning feature for tests.
   final Key? journalMarkerKey;
 
-  /// Key on the today ornate frame, supplied by the owning feature for tests.
+  /// Key on the day number, supplied by the owning feature for tests.
+  final Key? dayNumberKey;
+
+  /// Key on the today background, supplied by the owning feature for tests.
   final Key? todayMarkerKey;
 
   /// Key on the selected day ornate frame, supplied by the owning feature for tests.
   final Key? journalSelectedItemKey;
 
+  /// Caller-owned markers under the number, independent of calendar domains.
+  final Widget? marker;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final textColor = isCurrentMonth
+    final textColor = isSelected
         ? colors.text.darkBlue.primary
-        : colors.text.darkBlue.primary.withValues(alpha: 0.5);
+        : isCurrentMonth
+        ? colors.text.base.white
+        : colors.text.base.whiteSecondary;
+
+    // The grid keeps a 32pt cell; the background wraps only the number and
+    // the markers actually shown underneath it.
+    final cell = 32.r;
+    final numberHeight = 20.r;
+    final starSize = 17.r;
+    // Figma status dot (`2548:26768`): 4pt, 26pt below the cell top.
+    final statusDotSize = 4.r;
+    final statusDotTop = 26.r;
+    final contentTop = (cell - numberHeight) / 2;
+    final hasStatus = isCurrentMonth && marker != null;
+    final contentBottom = hasJournal
+        ? 23.r + starSize
+        : hasStatus
+        ? statusDotTop + statusDotSize
+        : contentTop + numberHeight;
+    final contentHeight = contentBottom - contentTop;
+    final contentCenterY = contentTop + contentHeight / 2;
+    final selectedSize = math.max(cell, contentHeight + 6.r);
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      customBorder: const CircleBorder(),
       child: SizedBox(
-        width: 40.w,
-        height: 40.w,
+        width: cell,
+        height: cell,
         child: Stack(
-          alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
             if (isSelected)
               Positioned(
                 key: journalSelectedItemKey,
-                top: -5.h,
-                left: -3.w,
-                right: -3.w,
-                bottom: hasJournal ? 0 : 10.h,
-                child: Container(
+                left: (cell - selectedSize) / 2,
+                top: contentCenterY - selectedSize / 2,
+                width: selectedSize,
+                height: selectedSize,
+                child: const DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.blueGrey.withValues(alpha: 0.5),
+                    gradient: AppGradients.subtleCardBorder,
                   ),
                 ),
               ),
-            if (isToday)
+            if (isToday && !isSelected)
               Positioned(
                 key: todayMarkerKey,
-                top: -10.h,
-                left: -10.w,
-                right: -10.w,
-                bottom: hasJournal ? -8.h : 4.h,
-                child: Assets.icons.iconJournalCalendarToday.image(
-                  fit: BoxFit.contain,
+                left: (cell - selectedSize) / 2,
+                top: contentCenterY - selectedSize / 2,
+                width: selectedSize,
+                height: selectedSize,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.stroke.strokeColor3,
+                  ),
                 ),
               ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
+            Positioned(
+              left: 0,
+              right: 0,
+              top: contentTop,
+              height: numberHeight,
+              child: Center(
+                child: Text(
                   '$day',
+                  key: dayNumberKey,
                   style: context.textTheme.body.text4Normal140.fontNormal
                       .copyWith(color: textColor),
                 ),
-                // The box always reserves the marker's space so day numbers
-                // stay aligned whether or not the day has an entry, but the
-                // KEY goes on the star itself: a key on the reserved box is
-                // present even on days with no journal, which makes
-                // "no marker" untestable and misreports the day's state to
-                // anything selecting by key.
-                SizedBox(
-                  width: 12.w,
-                  height: 12.w,
-                  child: hasJournal
-                      ? Assets.icons.iconJournalCalendarStar.image(
-                          key: journalMarkerKey,
-                          fit: BoxFit.contain,
-                          color: Colors.white,
-                        )
-                      : null,
-                ),
-              ],
+              ),
             ),
+            if (hasStatus)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: statusDotTop,
+                height: statusDotSize,
+                child: marker!,
+              ),
+            if (hasJournal)
+              Positioned(
+                left: (cell - starSize) / 2,
+                top: contentTop + contentHeight - starSize,
+                width: starSize,
+                height: starSize,
+                child: Assets.icons.iconJournalCalendarStar.image(
+                  key: journalMarkerKey,
+                  fit: BoxFit.contain,
+                ),
+              ),
           ],
         ),
       ),

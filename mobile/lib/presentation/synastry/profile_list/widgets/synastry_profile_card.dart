@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
-import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/widgets/synastry_avatar.dart';
+import 'package:astara/shared/extensions/datetime_extensions.dart';
 
 /// One saved partner in the profile history list.
 class SynastryProfileCard extends StatelessWidget {
@@ -38,10 +38,10 @@ class SynastryProfileCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final typography = AppTypography.of(context);
     final colors = context.appColors;
-    final locale = Localizations.localeOf(context);
     final enabled = profile.status != SynastryProfileStatus.locked;
+    final reading = turn;
     final metaStyle = typography.body.text5Intrinsic128.copyWith(
-      color: colors.text.muted,
+      color: colors.text.base.white.withValues(alpha: 0.8),
     );
 
     return InkWell(
@@ -49,7 +49,7 @@ class SynastryProfileCard extends StatelessWidget {
       onTap: enabled ? onSelect : null,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppCardBg(isActive: true)),
+          Positioned.fill(child: AppCardBg.dark()),
           Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: Row(
@@ -68,31 +68,31 @@ class SynastryProfileCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: typography.body.text4Intrinsic.semibold.copyWith(
-                          color: colors.text.darkBlue.primary,
+                          color: colors.text.base.white,
                         ),
                       ),
-                      if (turn != null)
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${_intentLabel(l10n, turn!.relationshipIntent)} · ',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: metaStyle,
-                              ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${_intentLabel(l10n, reading?.relationshipIntent ?? SynastryRelationshipIntent.love)}${reading == null ? '' : ' · '}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: metaStyle,
                             ),
+                          ),
+                          if (reading != null)
                             Text(
-                              turn!.status == SynastryTurnStatus.pending
+                              reading.status == SynastryTurnStatus.pending
                                   ? l10n.synastryReadingPendingLabel
-                                  : turn!.createdAt.toLongDate(locale),
+                                  : reading.createdAt.toDDMMYYYY,
                               key: SynastryKey.profileStatus(profile.id),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
-                          ],
-                        ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

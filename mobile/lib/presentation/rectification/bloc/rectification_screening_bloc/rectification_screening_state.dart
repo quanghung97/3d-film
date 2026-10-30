@@ -3,37 +3,43 @@ part of 'rectification_screening_bloc.dart';
 @freezed
 abstract class RectificationScreeningState with _$RectificationScreeningState {
   const factory RectificationScreeningState({
-    /// SRS `V-05`'s unresolved-until-chosen screening case; `null` before the
-    /// user picks one of the three radio options.
-    BirthTimeKnowledgeCase? selectedCase,
+    /// Local start of the window the user believes they were born in; `null`
+    /// until picked.
+    TimeOfDay? rangeStart,
 
-    /// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.knownTime].
-    TimeOfDay? pickedTime,
-
-    /// Only meaningful once [selectedCase] is [BirthTimeKnowledgeCase.estimatedWindow]
-    /// or [BirthTimeKnowledgeCase.unknown].
-    BirthPeriod? selectedPeriod,
-    @Default(false) bool caseNoteExpanded,
-    @Default('') String caseNote,
-    @Default(false) bool periodNoteExpanded,
-    @Default('') String periodNote,
+    /// Local end of that window; `null` until picked.
+    TimeOfDay? rangeEnd,
+    @Default(false) bool noteExpanded,
+    @Default('') String note,
   }) = _RectificationScreeningState;
 }
 
 extension RectificationScreeningStateX on RectificationScreeningState {
-  /// SRS `V-03`: only case 1 (`knownTime`) expands the inline picker.
-  bool get showsTimePicker => selectedCase == BirthTimeKnowledgeCase.knownTime;
+  /// Both bounds are picked.
+  bool get hasRange => rangeStart != null && rangeEnd != null;
 
-  /// SRS `V-03`: the period-chip section hides only for case 1; it stays
-  /// visible by default (nothing resolved yet) and for cases 2/3.
-  bool get showsPeriodChips => selectedCase != BirthTimeKnowledgeCase.knownTime;
+  /// Length of the picked window, wrapping past midnight (`22:00 -> 01:00` is
+  /// three hours). `null` until both bounds are picked.
+  Duration? get rangeDuration {
+    if (!hasRange) return null;
+    final start = rangeStart!.hour * 60 + rangeStart!.minute;
+    final end = rangeEnd!.hour * 60 + rangeEnd!.minute;
+    return Duration(minutes: (end - start) % Duration.minutesPerDay);
+  }
 
-  /// SRS `V-01`/`V-05`: Continue stays disabled until the active case has a
-  /// resolved time range — no case, no submit.
-  bool get canContinue => switch (selectedCase) {
-    BirthTimeKnowledgeCase.knownTime => pickedTime != null,
-    BirthTimeKnowledgeCase.estimatedWindow ||
-    BirthTimeKnowledgeCase.unknown => selectedPeriod != null,
-    null => false,
-  };
+  /// The picked window is empty or longer than
+  /// [RectificationConstants.maxEstimatedWindowHours]. Never true while a
+  /// bound is still missing, so no error shows before the user has finished.
+  bool get hasInvalidRange {
+    final duration = rangeDuration;
+    if (duration == null) return false;
+    return duration == Duration.zero ||
+        duration >
+            const Duration(
+              hours: RectificationConstants.maxEstimatedWindowHours,
+            );
+  }
+
+  /// Continue stays disabled until both bounds form a valid window.
+  bool get canContinue => hasRange && !hasInvalidRange;
 }

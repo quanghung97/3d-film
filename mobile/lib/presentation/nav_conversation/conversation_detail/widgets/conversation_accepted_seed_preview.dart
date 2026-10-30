@@ -2,12 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_message_quote.dart';
 
 /// Shows accepted user text while the server supplies authoritative metadata.
 class ConversationAcceptedSeedPreview extends StatelessWidget {
@@ -62,14 +63,27 @@ class ConversationAcceptedSeedPreview extends StatelessWidget {
                         bottomRight: Radius.circular(AppRadius.lg),
                       ),
                     ),
-                    child: Text(
-                      seed.userMessage,
-                      key: ConversationDetailKey.messageContent(
-                        seed.userMessageId,
-                      ),
-                      style: typography.body.text4Medium.copyWith(
-                        color: colors.text.onPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (seed.userQuote case final quote?) ...[
+                          ConversationMessageQuote(
+                            messageId: seed.userMessageId,
+                            quote: quote,
+                          ),
+                          SizedBox(height: 4.h),
+                        ],
+                        Text(
+                          seed.userMessage,
+                          key: ConversationDetailKey.messageContent(
+                            seed.userMessageId,
+                          ),
+                          style: typography.body.text4Medium.copyWith(
+                            color: colors.text.onPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

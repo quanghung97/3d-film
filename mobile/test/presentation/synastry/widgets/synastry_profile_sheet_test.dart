@@ -1,22 +1,215 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
-import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
+import 'package:astara/domain/synastry/entities/synastry_profile.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/i_synastry_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:astara/presentation/synastry/keys/synastry_key.dart';
+import 'package:astara/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
+import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:astara/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
+import '../../../visual/ui_evidence_capture.dart';
+
+const _captureBoundary = ValueKey<String>('synastryProfileSheet.evidence');
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
+  for (final (size, keyboard, locale, textScale) in const [
+    (Size(390, 844), 300.0, Locale('en'), 1.0),
+    (Size(320, 720), 280.0, Locale('vi'), 1.3),
+    (Size(390, 640), 160.0, Locale('en'), 1.0),
+    (Size(768, 1024), 350.0, Locale('vi'), 1.3),
+  ]) {
+    testWidgets('reveals city search results above the keyboard at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final places = _DelayedBirthPlaces();
+      final search = AddressSearchBloc(places);
+      addTearDown(search.close);
+      await tester.pumpWidget(
+        _harness(search, (_, _, _) {}, locale: locale, textScale: textScale),
+      );
+      final field = find.byKey(SynastryKey.profileBirthCity);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Paris');
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      final fieldTopBeforeResults = tester.getTopLeft(field).dy;
+
+      places.response.complete(_cityResults);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+
+      final panel = tester.getRect(find.byKey(SynastryKey.addressResults));
+      expect(
+        panel.bottom,
+        lessThanOrEqualTo(size.height - keyboard),
+        reason: 'Search data must be visible without manually scrolling',
+      );
+      expect(tester.getTopLeft(field).dy, lessThan(fieldTopBeforeResults));
+      expect(panel.top, greaterThanOrEqualTo(tester.getBottomLeft(field).dy));
+      expect(
+        find.byKey(SynastryKey.addressResult(7)).hitTestable(),
+        findsOneWidget,
+        reason: 'Panel $panel, field ${tester.getRect(field)}',
+      );
+      expect(
+        tester.widget<TextField>(field).focusNode!.hasFocus,
+        isTrue,
+        reason: 'Revealing results must not dismiss the keyboard',
+      );
+      final select = find.byKey(SynastryKey.addressResultSelect(7));
+      expect(select, findsOneWidget);
+      expect(
+        tester.widget<Text>(select).data,
+        AppLocalizations.of(tester.element(field))!.onboardingAddressSelect,
+      );
+      final label = tester.widget<Text>(
+        find.byKey(SynastryKey.addressResultLabel(7)),
+      );
+      expect(label.data, 'Paris 7, France');
+      expect(label.maxLines, 1);
+      expect(label.overflow, TextOverflow.ellipsis);
+      expect(find.byKey(SynastryKey.addressResultSelect(8)), findsNothing);
+      await captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'synastry-address-dropdown',
+        state: 'results-keyboard-open',
+        locale: locale.languageCode,
+        theme: 'western',
+      );
+      await tester.drag(
+        find.byKey(SynastryKey.addressResultList),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(SynastryKey.addressResult(13)));
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Paris 13, France',
+      );
+      expect(find.byKey(SynastryKey.addressResults), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final locale in const [Locale('en'), Locale('vi')]) {
+    testWidgets('birth-time fields keep AM/PM in $locale', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final search = AddressSearchBloc(_BirthPlaces());
+      addTearDown(search.close);
+      await tester.pumpWidget(_harness(search, (_, _, _) {}, locale: locale));
+      final form = tester
+          .element(find.byKey(SynastryKey.profileSheet))
+          .read<CreateSynastryProfileBloc>();
+      final field = find.byKey(SynastryKey.profileBirthTime);
+      expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+
+      const dayPeriods = ['12:00 AM', '12:00 PM', '01:05 PM', '11:59 PM'];
+      const times = [
+        TimeOfDay(hour: 0, minute: 0),
+        TimeOfDay(hour: 12, minute: 0),
+        TimeOfDay(hour: 13, minute: 5),
+        TimeOfDay(hour: 23, minute: 59),
+      ];
+      for (final (index, time) in times.indexed) {
+        final label = dayPeriods[index];
+        form.add(CreateSynastryProfileEvent.birthTimeChanged(time));
+        await tester.pump();
+        expect(tester.widget<TextField>(field).controller!.text, label);
+        expect(form.state.birthTime, time);
+      }
+      expect(tester.takeException(), isNull);
+      if (locale.languageCode == 'vi') {
+        await captureUiEvidence(
+          tester,
+          _captureBoundary,
+          screen: 'synastry-profile-sheet',
+          state: 'birth-time-am-pm',
+          locale: 'vi',
+          theme: 'western',
+        );
+      }
+    });
+  }
+
+  testWidgets('gender other adds no section and saves without orientation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CreateSynastryProfile? saved;
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (value, _, _) => saved = value));
+    final form = tester
+        .element(find.byKey(SynastryKey.profileSheet))
+        .read<CreateSynastryProfileBloc>();
+    form
+      ..add(const CreateSynastryProfileEvent.nameChanged('Anjali'))
+      ..add(
+        const CreateSynastryProfileEvent.genderChanged(
+          SynastryProfileGender.male,
+        ),
+      )
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 7, minute: 30),
+        ),
+      )
+      ..add(
+        const CreateSynastryProfileEvent.placeSelected(
+          BirthPlaceEntity(
+            placeId: 7,
+            displayName: 'Paris, France',
+            latitude: 48.8566,
+            longitude: 2.3522,
+            city: 'Paris',
+            country: 'France',
+            timezone: 'Europe/Paris',
+          ),
+        ),
+      );
+    await tester.pump();
+    final dateTop = tester
+        .getTopLeft(find.byKey(SynastryKey.profileBirthDate))
+        .dy;
+    await tester.tap(find.byKey(SynastryKey.intent('other')));
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.byKey(SynastryKey.profileBirthDate)).dy,
+      dateTop,
+      reason: 'Selecting other must not reveal an orientation section',
+    );
+    await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+    await tester.tap(find.byKey(SynastryKey.saveProfile));
+    expect(saved?.gender, SynastryProfileGender.other);
+    expect(saved?.name, 'Anjali');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('requires complete birthplace and time before saving a profile', (
     tester,
   ) async {
@@ -168,9 +361,9 @@ void main() {
     expect(find.text(l10n.onboardingBirthDateCardTitle), findsNothing);
     expect(find.text(l10n.onboardingBirthTimePickerTitle), findsNothing);
 
-    // "Synastry" is the tab's name; it labels neither the sheet nor its
-    // reading-window dropdown.
-    expect(find.text(l10n.bottomNavSynastry), findsNothing);
+    // "Synastry" names the Chart tab's card; it labels neither the sheet
+    // nor its reading-window dropdown.
+    expect(find.text(l10n.chartSynastryTitle), findsNothing);
     // Saving also sends the reading, so the CTA says what it does next
     // rather than "save".
     expect(find.text(l10n.synastryViewLabel), findsOneWidget);
@@ -285,12 +478,21 @@ Widget _harness(
     SynastryRelationshipIntent,
     SynastryWindowPreset,
   )
-  onSave,
-) => ScreenUtilPlusInit(
+  onSave, {
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (_, _) => MaterialApp(
     theme: AppTheme.western,
-    locale: const Locale('en'),
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        alwaysUse24HourFormat: true,
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: RepaintBoundary(key: _captureBoundary, child: child),
+    ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     // The sheet listens to `SynastryWorkflowBloc` for the save outcome, so it
@@ -310,6 +512,26 @@ Widget _harness(
     ),
   ),
 );
+
+final _cityResults = [
+  for (var id = 7; id <= 13; id++)
+    BirthPlaceEntity(
+      placeId: id,
+      displayName: 'Paris $id, France',
+      latitude: 48.8566,
+      longitude: 2.3522,
+      city: 'Paris $id',
+      country: 'France',
+      timezone: 'Europe/Paris',
+    ),
+];
+
+final class _DelayedBirthPlaces implements IBirthPlaceRepository {
+  final response = Completer<List<BirthPlaceEntity>>();
+
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) => response.future;
+}
 
 final class _BirthPlaces implements IBirthPlaceRepository {
   @override

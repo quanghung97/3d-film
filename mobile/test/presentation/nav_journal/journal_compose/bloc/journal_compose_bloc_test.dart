@@ -1,39 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
-import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/journal/entities/journal_calendar_day.dart';
+import 'package:astara/domain/journal/entities/journal_entry.dart';
+import 'package:astara/domain/journal/entities/journal_entry_page.dart';
+import 'package:astara/domain/journal/entities/journal_pin_status.dart';
+import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import '../../../../core/analytics/fake_analytics_service.dart';
 
-final _pinRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
+const _pinRequiredError = AppFailure(AppFailureReason.journalPinRequired);
 
-final _unlockRequiredError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'AUTH-013'),
-  ),
-);
+const _unlockRequiredError = AppFailure(AppFailureReason.journalUnlockRequired);
 
-final _otherError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'SERVER-500'),
-  ),
-);
+const _otherError = AppFailure(AppFailureReason.internalServerError);
 
 JournalEntry _entry({
   String id = 'entry-1',
@@ -118,13 +101,10 @@ void main() {
       bloc.add(const JournalComposeEvent.saveRequested());
       await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryCreate), {
-        AnalyticsEvents.paramEntryId: 'new-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryCreate), {
+        'entry_id': 'new-1',
       });
-      expect(
-        analytics.names,
-        isNot(contains(AnalyticsEvents.journalEntryUpdate)),
-      );
+      expect(analytics.logged(AnalyticsEvent.journalEntryUpdate), isFalse);
       // Privacy: the entry's text must never reach analytics.
       _expectNoContent(analytics, 'Today was good.');
       _expectNoContent(analytics, 'My day');
@@ -146,13 +126,10 @@ void main() {
       bloc.add(const JournalComposeEvent.saveRequested());
       await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryUpdate), {
-        AnalyticsEvents.paramEntryId: 'existing-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryUpdate), {
+        'entry_id': 'existing-1',
       });
-      expect(
-        analytics.names,
-        isNot(contains(AnalyticsEvents.journalEntryCreate)),
-      );
+      expect(analytics.logged(AnalyticsEvent.journalEntryCreate), isFalse);
     });
 
     test('a delete fires journal_entry_delete with the uuid', () async {
@@ -165,8 +142,8 @@ void main() {
       bloc.add(const JournalComposeEvent.deleteRequested());
       await bloc.stream.firstWhere((s) => s.deleteStatus.isSuccess);
 
-      expect(analytics.parametersOf(AnalyticsEvents.journalEntryDelete), {
-        AnalyticsEvents.paramEntryId: 'doomed-1',
+      expect(analytics.parametersOf(AnalyticsEvent.journalEntryDelete), {
+        'entry_id': 'doomed-1',
       });
     });
 
@@ -338,9 +315,9 @@ final class _FakeJournalRepository implements IJournalRepository {
   });
 
   final JournalEntry? createResult;
-  final ApiException? createError;
+  final AppFailure? createError;
   final JournalEntry? updateResult;
-  final ApiException? deleteError;
+  final AppFailure? deleteError;
 
   int createCalls = 0;
   int updateCalls = 0;
@@ -446,7 +423,7 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<String> reauthenticatePin({
-    required String provider,
+    required SocialAuthProvider provider,
     required String idToken,
   }) {
     throw UnimplementedError();
