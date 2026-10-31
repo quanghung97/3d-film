@@ -77,6 +77,67 @@ function harness(overrides = {}) {
 }
 
 describe('notification-id delivery commands', () => {
+  it.each(Object.values(NotificationType))(
+    'uses the full saved template for stored category %s',
+    async (type) => {
+      const ctx = harness({ type });
+      const titleKey = `notifications.${type}.title`;
+      const bodyKey = `notifications.${type}.body`;
+      const args = { preview: 'Your saved update' };
+      ctx.row.data.titleKey = titleKey;
+      ctx.row.data.bodyKey = bodyKey;
+      ctx.row.data.args = args;
+      ctx.translate.mockImplementation(
+        (key, options) =>
+          `${options.lang}:${key}:${options.args?.preview ?? 'missing'}`,
+      );
+      await ctx.job.handle({ notificationId: 'n1' });
+      expect(ctx.sendEach.mock.calls[0][0][0].notification).toEqual({
+        title: `vi:${titleKey}:Your saved update`,
+        body: `vi:${bodyKey}:Your saved update`,
+      });
+      expect(ctx.translate).toHaveBeenCalledWith(titleKey, {
+        lang: 'vi',
+        args,
+      });
+      expect(ctx.translate).toHaveBeenCalledWith(bodyKey, { lang: 'vi', args });
+      expect(ctx.sendEach.mock.calls[0][0][0].data).toEqual({
+        type,
+        notificationId: 'n1',
+        conversationId: 'c1',
+        recipientUserId: 'u1',
+      });
+    },
+  );
+
+  it.each(['vi', 'en', 'ja'])(
+    'uses the full stored preview with recipient locale and interpolation (%s)',
+    async (lang) => {
+      const ctx = harness();
+      ctx.user.language = lang;
+      ctx.row.data.args = { preview: 'Your saved answer' };
+      ctx.translate.mockImplementation(
+        (key, options) =>
+          `${options.lang}:${key}:${options.args?.preview ?? 'missing'}`,
+      );
+      await ctx.job.handle({ notificationId: 'n1' });
+      expect(ctx.sendEach.mock.calls[0][0][0].notification).toEqual({
+        title: `${lang}:notifications.ask-answered.title:Your saved answer`,
+        body: `${lang}:notifications.ask-answered.body:Your saved answer`,
+      });
+      expect(ctx.translate).toHaveBeenCalledWith(
+        'notifications.ask-answered.body',
+        { lang, args: { preview: 'Your saved answer' } },
+      );
+      expect(ctx.sendEach.mock.calls[0][0][0].data).toEqual({
+        type: 'ask-answered',
+        notificationId: 'n1',
+        conversationId: 'c1',
+        recipientUserId: 'u1',
+      });
+    },
+  );
+
   it.each([null, 'n1', [], {}, { notificationId: 1 }, { notificationId: '' }])(
     'rejects malformed delivery payloads before any worker side effects (%j)',
     (payload) => {
@@ -122,9 +183,13 @@ describe('notification-id delivery commands', () => {
       data: undefined,
     });
     await ctx.job.handle({ notificationId: 'n1' });
-    expect(ctx.translate).toHaveBeenCalledWith('push.updateAvailable.title', {
-      lang: 'vi',
-    });
+    expect(ctx.translate).toHaveBeenCalledWith(
+      'notifications.ask-answered.title',
+      {
+        lang: 'vi',
+        args: {},
+      },
+    );
     expect(ctx.sendEach).toHaveBeenCalledWith([
       expect.objectContaining({
         data: {
@@ -184,8 +249,9 @@ describe('notification-id delivery commands', () => {
     row.data.secret = 'private narrative';
     row.data.recipientUserId = 'attacker';
     await job.handle({ notificationId: 'n1' });
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.title', {
+    expect(translate).toHaveBeenCalledWith('notifications.ask-answered.title', {
       lang: 'vi',
+      args: {},
     });
     expect(sendEach).toHaveBeenCalledWith([
       expect.objectContaining({

@@ -221,17 +221,12 @@ export class SendNotificationJob implements SqsJobHandler {
       await finish();
       return;
     }
-    // The OS may display this payload without running app auth checks.
-    // Keep previews generic even if a stale device token survives sign-out.
-    const options = { lang: command.lang };
+    const options = { lang: command.lang, args: command.args };
     const title = this.i18n.translate<string, string>(
-      'push.updateAvailable.title',
+      command.titleKey,
       options,
     );
-    const body = this.i18n.translate<string, string>(
-      'push.updateAvailable.body',
-      options,
-    );
+    const body = this.i18n.translate<string, string>(command.bodyKey, options);
     const data = {
       ...this.identifiers(command.data),
       recipientUserId: command.userId,
