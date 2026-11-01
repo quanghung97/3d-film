@@ -201,7 +201,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('lists Vedic placement facts verbatim, without readings', (
+  testWidgets('lists Vedic placement facts with the symbolic mansion label', (
     tester,
   ) async {
     await pumpPlanetDetail(tester, locale: const Locale('en'));
@@ -215,7 +215,7 @@ void main() {
       'sign': ZodiacSign.leo.displayName(l10n, mode: AstrologyMode.vedic),
       'degree': '12°10′',
       'house': '9',
-      'nakshatra': 'Magha',
+      'nakshatra': 'Magha (Royalty & Ancestry)',
       'pada': '2',
       'status': l10n.houseDetailDirect,
     };
@@ -237,6 +237,34 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  for (final mode in AstrologyMode.values) {
+    testWidgets(
+      'keeps Sanskrit mansion identity with meaning in ${mode.name}',
+      (tester) async {
+        final planet = mode == AstrologyMode.vedic
+            ? const VedicPartnerChartPlanet(
+                planet: AstrologyPlanet.sun,
+                nakshatra: 'Ashwini',
+              )
+            : const WesternPartnerChartPlanet(
+                planet: AstrologyPlanet.sun,
+                lunarMansion: 'Ashwini',
+              );
+        await pumpPlanetDetail(
+          tester,
+          locale: const Locale('en'),
+          detail: LifeMapPlanetDetail(mode: mode, planet: planet),
+        );
+        final role = mode == AstrologyMode.vedic ? 'nakshatra' : 'lunarMansion';
+        expect(
+          _text(tester, ChartKey.planetPlacement(role)),
+          'Ashwini (Healing & Renewal)',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('lists Western lunar mansion, quarter and node names', (
     tester,
@@ -322,7 +350,10 @@ void main() {
 
     expect(find.byKey(ChartKey.basicInfoLoading('planets')), findsOneWidget);
     expect(find.byKey(ChartKey.planetMeaning), findsNothing);
-    expect(_text(tester, ChartKey.planetPlacement('nakshatra')), 'Magha');
+    expect(
+      _text(tester, ChartKey.planetPlacement('nakshatra')),
+      'Magha (Vương quyền & Tổ tiên)',
+    );
     pending.complete(
       const LifeMapBasicInfoCatalog(
         mode: AstrologyMode.vedic,
@@ -370,6 +401,7 @@ void main() {
       tester,
       onDraft: (value) => draft = value,
     );
+    final l10n = _l10n(tester);
 
     expect(
       _text(tester, ChartKey.planetPriestDescription),
@@ -406,8 +438,13 @@ void main() {
     expect(draft!.transit, isNull);
     expect(
       draft!.question,
-      'Mặt Trời ở cung Simha nằm trong Nhà 9 và đang ở Nakshatra Magha, '
-      'Pada 2 đang tác động gì ở bản đồ sao của tôi?',
+      l10n.planetDetailAskPriestQuestion(
+        'Mặt Trời',
+        'Simha',
+        'Nhà 9',
+        'Nakshatra Magha (Vương quyền & Tổ tiên)',
+        'Pada 2',
+      ),
     );
     expect(draft!.quote, contains('Magha'));
     expect(draft!.quote, contains('Nhà 9'));

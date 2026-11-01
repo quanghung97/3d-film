@@ -42,7 +42,10 @@ void main() {
           en.lifeMapHouseNumber(9),
         ),
       );
-      expect(sun.mansion, en.chartLifeMapNakshatra('Magha', '2'));
+      expect(
+        sun.mansion,
+        en.chartLifeMapNakshatra('Magha (Royalty & Ancestry)', '2'),
+      );
     });
 
     test('drops outer planets and unknown bodies', () {

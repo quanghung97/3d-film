@@ -1171,9 +1171,9 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Intensity & Transformation)",
   "@purvaBhadrapadaNakshatra": {
-    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
   },
 
   "zodiacSignAries": "Aries",
@@ -3378,5 +3378,109 @@
   "onboardingUnknownTimeWarningDescription": "You can continue now. Find and apply your birth time in Cycles later to unlock your Life Map.",
   "onboardingUnknownTimeAgree": "Agree",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Find birth time"
+  "chartFindBirthTimeAction": "Find birth time",
+  "nakshatraAshwini": "Ashwini (Healing & Renewal)",
+  "@nakshatraAshwini": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraBharani": "Bharani (Bearing & Transformation)",
+  "@nakshatraBharani": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraKrittika": "Krittika (Cutting & Purification)",
+  "@nakshatraKrittika": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraRohini": "Rohini (Growth & Fertility)",
+  "@nakshatraRohini": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraMrigashira": "Mrigashira (Seeking & Discovery)",
+  "@nakshatraMrigashira": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraArdra": "Ardra (Storm & Transformation)",
+  "@nakshatraArdra": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraPunarvasu": "Punarvasu (Renewal & Return)",
+  "@nakshatraPunarvasu": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraPushya": "Pushya (Nourishment & Growth)",
+  "@nakshatraPushya": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraAshlesha": "Ashlesha (Embrace & Binding)",
+  "@nakshatraAshlesha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraMagha": "Magha (Royalty & Ancestry)",
+  "@nakshatraMagha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Pleasure & Creativity)",
+  "@nakshatraPurvaPhalguni": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Partnership & Commitment)",
+  "@nakshatraUttaraPhalguni": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraHasta": "Hasta (Skill & Craftsmanship)",
+  "@nakshatraHasta": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraChitra": "Chitra (Beauty & Brilliance)",
+  "@nakshatraChitra": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraSwati": "Swati (Independence & Freedom)",
+  "@nakshatraSwati": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraVishakha": "Vishakha (Ambition & Achievement)",
+  "@nakshatraVishakha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraAnuradha": "Anuradha (Friendship & Devotion)",
+  "@nakshatraAnuradha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraJyeshtha": "Jyeshtha (Leadership & Authority)",
+  "@nakshatraJyeshtha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraMula": "Mula (Roots & Origins)",
+  "@nakshatraMula": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraPurvaAshadha": "Purva Ashadha (Determination & Victory)",
+  "@nakshatraPurvaAshadha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Endurance & Triumph)",
+  "@nakshatraUttaraAshadha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraShravana": "Shravana (Listening & Learning)",
+  "@nakshatraShravana": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraDhanishta": "Dhanishta (Wealth & Rhythm)",
+  "@nakshatraDhanishta": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraShatabhisha": "Shatabhisha (Healing & Mystery)",
+  "@nakshatraShatabhisha": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Depth & Wisdom)",
+  "@nakshatraUttaraBhadrapada": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  },
+  "nakshatraRevati": "Revati (Prosperity & Protection)",
+  "@nakshatraRevati": {
+    "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
+  }
 }

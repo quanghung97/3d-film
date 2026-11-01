@@ -1236,10 +1236,10 @@ abstract class AppLocalizations {
   /// **'their Rashi'**
   String get vedicZodiacSignUnknown;
 
-  /// Vedic/Jyotish name of the Purva Bhadrapada Nakshatra
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
   ///
   /// In en, this message translates to:
-  /// **'Purva Bhadrapada'**
+  /// **'Purva Bhadrapada (Intensity & Transformation)'**
   String get purvaBhadrapadaNakshatra;
 
   /// Name of the zodiac sign Aries
@@ -6457,6 +6457,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find birth time'**
   String get chartFindBirthTimeAction;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashwini (Healing & Renewal)'**
+  String get nakshatraAshwini;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Bharani (Bearing & Transformation)'**
+  String get nakshatraBharani;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Krittika (Cutting & Purification)'**
+  String get nakshatraKrittika;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Rohini (Growth & Fertility)'**
+  String get nakshatraRohini;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Mrigashira (Seeking & Discovery)'**
+  String get nakshatraMrigashira;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Ardra (Storm & Transformation)'**
+  String get nakshatraArdra;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Punarvasu (Renewal & Return)'**
+  String get nakshatraPunarvasu;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushya (Nourishment & Growth)'**
+  String get nakshatraPushya;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashlesha (Embrace & Binding)'**
+  String get nakshatraAshlesha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Magha (Royalty & Ancestry)'**
+  String get nakshatraMagha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Purva Phalguni (Pleasure & Creativity)'**
+  String get nakshatraPurvaPhalguni;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uttara Phalguni (Partnership & Commitment)'**
+  String get nakshatraUttaraPhalguni;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasta (Skill & Craftsmanship)'**
+  String get nakshatraHasta;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Chitra (Beauty & Brilliance)'**
+  String get nakshatraChitra;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Swati (Independence & Freedom)'**
+  String get nakshatraSwati;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Vishakha (Ambition & Achievement)'**
+  String get nakshatraVishakha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Anuradha (Friendship & Devotion)'**
+  String get nakshatraAnuradha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Jyeshtha (Leadership & Authority)'**
+  String get nakshatraJyeshtha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Mula (Roots & Origins)'**
+  String get nakshatraMula;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Purva Ashadha (Determination & Victory)'**
+  String get nakshatraPurvaAshadha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uttara Ashadha (Endurance & Triumph)'**
+  String get nakshatraUttaraAshadha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Shravana (Listening & Learning)'**
+  String get nakshatraShravana;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhanishta (Wealth & Rhythm)'**
+  String get nakshatraDhanishta;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Shatabhisha (Healing & Mystery)'**
+  String get nakshatraShatabhisha;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uttara Bhadrapada (Depth & Wisdom)'**
+  String get nakshatraUttaraBhadrapada;
+
+  /// Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses.
+  ///
+  /// In en, this message translates to:
+  /// **'Revati (Prosperity & Protection)'**
+  String get nakshatraRevati;
 }
 
 class _AppLocalizationsDelegate

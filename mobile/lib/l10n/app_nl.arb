@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Intensiteit & Transformatie)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Je kunt nu doorgaan. Zoek en bevestig later je geboortetijd in Cycli om je Levenskaart te ontgrendelen.",
   "onboardingUnknownTimeAgree": "Akkoord",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Geboortetijd vinden"
+  "chartFindBirthTimeAction": "Geboortetijd vinden",
+  "nakshatraAshwini": "Ashwini (Genezing & Vernieuwing)",
+  "nakshatraBharani": "Bharani (Dragen & Transformatie)",
+  "nakshatraKrittika": "Krittika (Snijden & Zuivering)",
+  "nakshatraRohini": "Rohini (Groei & Vruchtbaarheid)",
+  "nakshatraMrigashira": "Mrigashira (Zoeken & Ontdekking)",
+  "nakshatraArdra": "Ardra (Storm & Transformatie)",
+  "nakshatraPunarvasu": "Punarvasu (Vernieuwing & Terugkeer)",
+  "nakshatraPushya": "Pushya (Voeding & Groei)",
+  "nakshatraAshlesha": "Ashlesha (Omhelzing & Binding)",
+  "nakshatraMagha": "Magha (Koningschap & Afkomst)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Plezier & Creativiteit)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Partnerschap & Toewijding)",
+  "nakshatraHasta": "Hasta (Vaardigheid & Vakmanschap)",
+  "nakshatraChitra": "Chitra (Schoonheid & Schittering)",
+  "nakshatraSwati": "Swati (Onafhankelijkheid & Vrijheid)",
+  "nakshatraVishakha": "Vishakha (Ambitie & Prestatie)",
+  "nakshatraAnuradha": "Anuradha (Vriendschap & Toewijding)",
+  "nakshatraJyeshtha": "Jyeshtha (Leiderschap & Gezag)",
+  "nakshatraMula": "Mula (Wortels & Oorsprong)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Vastberadenheid & Overwinning)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Volharding & Triomf)",
+  "nakshatraShravana": "Shravana (Luisteren & Leren)",
+  "nakshatraDhanishta": "Dhanishta (Rijkdom & Ritme)",
+  "nakshatraShatabhisha": "Shatabhisha (Genezing & Mysterie)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Diepte & Wijsheid)",
+  "nakshatraRevati": "Revati (Welvaart & Bescherming)"
 }

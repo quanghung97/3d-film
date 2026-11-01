@@ -139,8 +139,8 @@
   },
   "mansions": {
     "1": {
-      "name": "Pionier",
-      "meaning": "Pionier reprezentuje nowe początki i gotowość do zrobienia kroku naprzód. Podkreśla równowagę między szybkim działaniem a czasem potrzebnym na zrozumienie sytuacji.",
+      "name": "Ashwini (Uzdrawianie & Odnowa)",
+      "meaning": "Ashwini reprezentuje nowe początki i gotowość do zrobienia kroku naprzód. Podkreśla równowagę między szybkim działaniem a czasem potrzebnym na zrozumienie sytuacji.",
       "segments": {
         "1": "Ćwiartka 1: Szybka inicjatywa wprawia nowy początek w ruch. Słuchanie przed działaniem pomaga zamienić entuzjazm w użyteczne wsparcie.",
         "2": "Ćwiartka 2: Stałe tempo daje nowym wysiłkom solidną podstawę rozwoju. Cierpliwość pomaga obiecującemu początkowi zyskać praktyczną wartość.",
@@ -149,8 +149,8 @@
       }
     },
     "2": {
-      "name": "Twórca",
-      "meaning": "Twórca reprezentuje wysiłek podtrzymywania i rozwijania nowej możliwości. Pyta, jak wolność może współdziałać z odpowiedzialnością, ograniczeniami i troską o konsekwencje.",
+      "name": "Bharani (Dźwiganie & Przemiana)",
+      "meaning": "Bharani reprezentuje wysiłek podtrzymywania i rozwijania nowej możliwości. Pyta, jak wolność może współdziałać z odpowiedzialnością, ograniczeniami i troską o konsekwencje.",
       "segments": {
         "1": "Ćwiartka 1: Twórcza pewność siebie pomaga nadać pomysłowi widoczną formę. Odpowiedzialność za jego skutki sprawia, że osobista duma pozostaje konstruktywna.",
         "2": "Ćwiartka 2: Staranna praca wspiera cierpliwy rozwój czegoś nowego. Realistyczne oczekiwania ułatwiają radzenie sobie z wymagającymi obowiązkami.",
@@ -159,8 +159,8 @@
       }
     },
     "3": {
-      "name": "Oczyszczający",
-      "meaning": "Oczyszczający reprezentuje jasność uzyskiwaną przez upraszczanie i doskonalenie. Podkreśla szczerą ocenę, która poprawia sytuację bez zamieniania każdej niedoskonałości w walkę.",
+      "name": "Krittika (Cięcie & Oczyszczenie)",
+      "meaning": "Krittika reprezentuje jasność uzyskiwaną przez upraszczanie i doskonalenie. Podkreśla szczerą ocenę, która poprawia sytuację bez zamieniania każdej niedoskonałości w walkę.",
       "segments": {
         "1": "Ćwiartka 1: Jasne zasady pomagają odróżniać to, co użyteczne, od tego, co rozprasza. Pokora otwiera bezpośredni osąd na szersze spojrzenie.",
         "2": "Ćwiartka 2: Dyscyplina zamienia chęć poprawy w niezawodny proces. Ustalanie priorytetów zapobiega przemianie wysokich wymagań w nieustanną presję.",
@@ -169,8 +169,8 @@
       }
     },
     "4": {
-      "name": "Płodność",
-      "meaning": "Płodność reprezentuje wzrost wspierany uwagą i przyjaznym otoczeniem. Zgłębia, jak twórczość i wygoda mogą wzbogacać życie bez sprowadzania go do posiadania.",
+      "name": "Rohini (Wzrost & Płodność)",
+      "meaning": "Rohini reprezentuje wzrost wspierany uwagą i przyjaznym otoczeniem. Zgłębia, jak twórczość i wygoda mogą wzbogacać życie bez sprowadzania go do posiadania.",
       "segments": {
         "1": "Ćwiartka 1: Inicjatywa uruchamia proces twórczy. Stała uwaga pomaga zamienić początkowy zapał w coś, co może dalej się rozwijać.",
         "2": "Ćwiartka 2: Systematyczna pielęgnacja daje pięknu i wygodzie trwałą podstawę. Docenianie tego, co jest, pozwala cieszyć się bez nadmiernego przywiązania.",
@@ -179,8 +179,8 @@
       }
     },
     "5": {
-      "name": "Poszukiwacz",
-      "meaning": "Poszukiwacz reprezentuje impuls do odkrywania zamiast zbyt szybkiego osiadania. Pyta, jak ciekawość może stać się zrozumieniem, a nie niekończącym się szukaniem czegoś gdzie indziej.",
+      "name": "Mrigashira (Poszukiwanie & Odkrywanie)",
+      "meaning": "Mrigashira reprezentuje impuls do odkrywania zamiast zbyt szybkiego osiadania. Pyta, jak ciekawość może stać się zrozumieniem, a nie niekończącym się szukaniem czegoś gdzie indziej.",
       "segments": {
         "1": "Ćwiartka 1: Pewność w wyrażaniu siebie czyni poszukiwania widocznymi i angażującymi. Dopuszczanie wkładu innych chroni je przed skupieniem wyłącznie na sobie.",
         "2": "Ćwiartka 2: Uważna obserwacja zmienia ciekawość w praktyczne dociekanie. Sprawdzanie szczegółów pomaga odróżnić użyteczne odkrycie od atrakcyjnego założenia.",
@@ -189,8 +189,8 @@
       }
     },
     "6": {
-      "name": "Twórca burzy",
-      "meaning": "Twórca burzy reprezentuje okresy uwolnienia emocji i przenikliwego wglądu. Zgłębia wyrażanie trudnych uczuć tak, by tworzyły zrozumienie zamiast trwałych szkód.",
+      "name": "Ardra (Burza & Przemiana)",
+      "meaning": "Ardra reprezentuje okresy uwolnienia emocji i przenikliwego wglądu. Zgłębia wyrażanie trudnych uczuć tak, by tworzyły zrozumienie zamiast trwałych szkód.",
       "segments": {
         "1": "Ćwiartka 1: Poszukiwanie sensu może nadać trudnemu doświadczeniu szerszy kontekst. Trzymanie się faktów zapobiega wyprzedzaniu zrozumienia przez silne przekonania.",
         "2": "Ćwiartka 2: Praktyczna struktura pomaga ustabilizować emocje podczas wstrząsu. Drobne obowiązki wyznaczają drogę powrotu do jasności i równowagi.",
@@ -199,8 +199,8 @@
       }
     },
     "7": {
-      "name": "Powracający",
-      "meaning": "Powracający reprezentuje ponowne odnalezienie użytecznej drogi po okresie niepewności. Podkreśla odporność, otwartość i zdolność zachowania nadziei bez ignorowania doświadczeń.",
+      "name": "Punarvasu (Odnowa & Powrót)",
+      "meaning": "Punarvasu reprezentuje ponowne odnalezienie użytecznej drogi po okresie niepewności. Podkreśla odporność, otwartość i zdolność zachowania nadziei bez ignorowania doświadczeń.",
       "segments": {
         "1": "Ćwiartka 1: Odwaga pozwala zacząć od nowa po niepowodzeniu. Wnioski z wcześniejszej próby nadają ponownemu wysiłkowi jaśniejszy kierunek.",
         "2": "Ćwiartka 2: Proste nawyki przywracają stałość i poczucie, że masz wystarczająco dużo. Cierpliwa odbudowa czyni odnowę trwalszą niż nagły przypływ optymizmu.",
@@ -209,8 +209,8 @@
       }
     },
     "8": {
-      "name": "Żywiciel",
-      "meaning": "Żywiciel reprezentuje stałe wsparcie i pielęgnowanie zaufania. Zgłębia, jak troska może pozostać trwała, gdy hojność uwzględnia zdrowe granice.",
+      "name": "Pushya (Odżywianie & Wzrost)",
+      "meaning": "Pushya reprezentuje stałe wsparcie i pielęgnowanie zaufania. Zgłębia, jak troska może pozostać trwała, gdy hojność uwzględnia zdrowe granice.",
       "segments": {
         "1": "Ćwiartka 1: Serdeczne przywództwo zachęca ludzi do rozwijania zdolności. Hojność działa skuteczniej, gdy uznaniem się dzielisz, zamiast je sobie przypisywać.",
         "2": "Ćwiartka 2: Pomocna troska często przybiera formę starannej codziennej pracy. Jasne granice pozwalają niezawodnie służyć bez zaniedbywania siebie.",
@@ -219,8 +219,8 @@
       }
     },
     "9": {
-      "name": "Splot węża",
-      "meaning": "Splot węża reprezentuje bliskie przywiązanie i wrażliwość na to, co niewypowiedziane. Zgłębia różnicę między prawdziwą więzią a zbyt mocnym trzymaniem się ludzi lub rezultatów.",
+      "name": "Ashlesha (Uścisk & Więź)",
+      "meaning": "Ashlesha reprezentuje bliskie przywiązanie i wrażliwość na to, co niewypowiedziane. Zgłębia różnicę między prawdziwą więzią a zbyt mocnym trzymaniem się ludzi lub rezultatów.",
       "segments": {
         "1": "Ćwiartka 1: Poszukiwanie sensu ujawnia ukryte założenia. Szczere pytania pomagają zachować zgodność przekonującej mowy z jasnymi zasadami.",
         "2": "Ćwiartka 2: Praktyczne granice ułatwiają zrozumienie bliskich więzi. Odpowiedzialność za własne wybory zmniejsza potrzebę kierowania innymi.",
@@ -229,8 +229,8 @@
       }
     },
     "10": {
-      "name": "Tron",
-      "meaning": "Tron reprezentuje przynależność do rodu i uznanie własnego autorytetu. Pyta, jak odziedziczone oczekiwania mogą stać się znaczącym wkładem zamiast sztywną rolą.",
+      "name": "Magha (Królewskość & Przodkowie)",
+      "meaning": "Magha reprezentuje przynależność do rodu i uznanie własnego autorytetu. Pyta, jak odziedziczone oczekiwania mogą stać się znaczącym wkładem zamiast sztywną rolą.",
       "segments": {
         "1": "Ćwiartka 1: Osobista inicjatywa aktywnie wykorzystuje odziedziczone mocne strony. Wybór znaczącego kierunku sprawia, że przywództwo staje się czymś więcej niż roszczeniem do pozycji.",
         "2": "Ćwiartka 2: Stała, odpowiedzialna opieka zapewnia dziedzictwu praktyczną ciągłość. Troska o zasoby jest ważniejsza niż demonstrowanie ich znaczenia.",
@@ -239,8 +239,8 @@
       }
     },
     "11": {
-      "name": "Miejsce odpoczynku",
-      "meaning": "Miejsce odpoczynku reprezentuje wartość odpoczynku, przyciągania i wspólnej przyjemności. Zgłębia, jak przeżywana z troską przyjemność wspiera twórczość i więź.",
+      "name": "Purva Phalguni (Przyjemność & Kreatywność)",
+      "meaning": "Purva Phalguni reprezentuje wartość odpoczynku, przyciągania i wspólnej przyjemności. Zgłębia, jak przeżywana z troską przyjemność wspiera twórczość i więź.",
       "segments": {
         "1": "Ćwiartka 1: Twórcza pewność siebie wnosi ciepło do wspólnej zabawy. Robienie miejsca dla innych czyni świętowanie hojnym i otwartym.",
         "2": "Ćwiartka 2: Przemyślane szczegóły sprawiają, że odpoczynek i przyjemność lepiej regenerują. Prosta rutyna pomaga godzić swobodę z obowiązkami.",
@@ -249,8 +249,8 @@
       }
     },
     "12": {
-      "name": "Gromadzący",
-      "meaning": "Gromadzący reprezentuje niezawodne partnerstwo i wzajemny wkład. Pyta, jak relacje mogą łączyć dobrą wolę z jasnymi oczekiwaniami i wspólną odpowiedzialnością.",
+      "name": "Uttara Phalguni (Partnerstwo & Zaangażowanie)",
+      "meaning": "Uttara Phalguni reprezentuje niezawodne partnerstwo i wzajemny wkład. Pyta, jak relacje mogą łączyć dobrą wolę z jasnymi oczekiwaniami i wspólną odpowiedzialnością.",
       "segments": {
         "1": "Ćwiartka 1: Wspólne zasady nadają partnerstwu znaczący kierunek. Dotrzymywanie obietnic uwidacznia dobrą wolę w codziennych decyzjach.",
         "2": "Ćwiartka 2: Praktyczne zaangażowanie nadaje relacji niezawodną strukturę. Sprawiedliwy podział pracy pomaga utrzymać wsparcie po wygaśnięciu początkowego zapału.",
@@ -259,8 +259,8 @@
       }
     },
     "13": {
-      "name": "Otwarta dłoń",
-      "meaning": "Otwarta dłoń reprezentuje kunszt, elastyczność i użyteczne działanie. Podkreśla równowagę między sprawnym zajmowaniem się szczegółami a próbą kontrolowania całej sytuacji.",
+      "name": "Hasta (Umiejętności & Rzemiosło)",
+      "meaning": "Hasta reprezentuje kunszt, elastyczność i użyteczne działanie. Podkreśla równowagę między sprawnym zajmowaniem się szczegółami a próbą kontrolowania całej sytuacji.",
       "segments": {
         "1": "Ćwiartka 1: Szybkie praktyczne działanie pomaga zamienić pomysł w pierwszą próbę. Zatrzymanie się, by sprawdzić wynik, rozwija umiejętność bardziej niż dalszy pośpiech.",
         "2": "Ćwiartka 2: Cierpliwe powtarzanie rozwija niezawodny kunszt. Docenianie stopniowego postępu chroni praktykę przed żądaniem natychmiastowej doskonałości.",
@@ -269,8 +269,8 @@
       }
     },
     "14": {
-      "name": "Klejnot",
-      "meaning": "Klejnot reprezentuje wyrazistą ekspresję i kształtowanie piękna. Pyta, jak forma może ujawniać treść zamiast ją zastępować.",
+      "name": "Chitra (Piękno & Blask)",
+      "meaning": "Chitra reprezentuje wyrazistą ekspresję i kształtowanie piękna. Pyta, jak forma może ujawniać treść zamiast ją zastępować.",
       "segments": {
         "1": "Ćwiartka 1: Śmiała osobista wizja nadaje twórczości charakterystyczną formę. Pewność siebie jest najsilniejsza, gdy gotowy rezultat służy też rzeczywistemu celowi.",
         "2": "Ćwiartka 2: Precyzja wspiera konstrukcję pod atrakcyjnym wyglądem. Staranne poprawki zamieniają obiecujący projekt w coś niezawodnego.",
@@ -279,8 +279,8 @@
       }
     },
     "15": {
-      "name": "Koral",
-      "meaning": "Koral reprezentuje wolność rozwijającą się przez uważne dostosowanie. Zgłębia współistnienie niezależności ze współpracą, trwałymi korzeniami i szacunkiem dla wzajemnych powiązań świata.",
+      "name": "Swati (Niezależność & Wolność)",
+      "meaning": "Swati reprezentuje wolność rozwijającą się przez uważne dostosowanie. Zgłębia współistnienie niezależności ze współpracą, trwałymi korzeniami i szacunkiem dla wzajemnych powiązań świata.",
       "segments": {
         "1": "Ćwiartka 1: Szerokie spojrzenie zachęca do wyjścia poza znane granice. Wybór przewodniego celu sprawia, że wolność staje się czymś więcej niż ciągłym ruchem.",
         "2": "Ćwiartka 2: Praktyczne ramy zapewniają niezależności trwałe wsparcie. Dotrzymywanie kilku zobowiązań czyni elastyczność użyteczniejszą i godną zaufania.",
@@ -289,8 +289,8 @@
       }
     },
     "16": {
-      "name": "Tkacz",
-      "meaning": "Tkacz reprezentuje łączenie wysiłków w spójną drogę. Pyta, jak ambicja może współdziałać z cierpliwością i wspólnym celem zamiast stawać się ciągłą rywalizacją.",
+      "name": "Vishakha (Ambicja & Osiągnięcie)",
+      "meaning": "Vishakha reprezentuje łączenie wysiłków w spójną drogę. Pyta, jak ambicja może współdziałać z cierpliwością i wspólnym celem zamiast stawać się ciągłą rywalizacją.",
       "segments": {
         "1": "Ćwiartka 1: Zdecydowane działanie nadaje wybranemu celowi rozpęd. Sprawdzanie motywów kieruje determinację ku temu, co warte wysiłku.",
         "2": "Ćwiartka 2: Stały wysiłek daje ambicji praktyczną podstawę. Przyzwolenie na stopniowy postęp zmniejsza presję natychmiastowego udowadniania sukcesu.",
@@ -299,8 +299,8 @@
       }
     },
     "17": {
-      "name": "Poszukiwacz serca",
-      "meaning": "Poszukiwacz serca reprezentuje ważne więzi podtrzymywane lojalnością i zrozumieniem. Zgłębia, jak zaangażowanie może łączyć ludzi bez wymagania, by stali się tacy sami.",
+      "name": "Anuradha (Przyjaźń & Oddanie)",
+      "meaning": "Anuradha reprezentuje ważne więzi podtrzymywane lojalnością i zrozumieniem. Zgłębia, jak zaangażowanie może łączyć ludzi bez wymagania, by stali się tacy sami.",
       "segments": {
         "1": "Ćwiartka 1: Serdeczna pewność siebie pomaga ludziom poczuć się mile widzianymi we wspólnym działaniu. Dzielenie się uznaniem wzmacnia lojalność bardziej niż żądanie podziwu.",
         "2": "Ćwiartka 2: Praktyczna pomoc nadaje przyjaźni niezawodny wyraz. Konsekwentnie dotrzymywane drobne obietnice budują więcej zaufania niż wielkie gesty.",
@@ -309,8 +309,8 @@
       }
     },
     "18": {
-      "name": "Obrońca",
-      "meaning": "Obrońca reprezentuje dojrzały wpływ i potrzebę ochrony tego, co ważne. Zgłębia przywództwo odpowiedzialne, uważne i gotowe dzielić ciężar.",
+      "name": "Jyeshtha (Przywództwo & Autorytet)",
+      "meaning": "Jyeshtha reprezentuje dojrzały wpływ i potrzebę ochrony tego, co ważne. Zgłębia przywództwo odpowiedzialne, uważne i gotowe dzielić ciężar.",
       "segments": {
         "1": "Ćwiartka 1: Szersze spojrzenie etyczne pomaga kierować korzystaniem z wpływu. Mądra ochrona obejmuje uczenie innych większej samodzielności.",
         "2": "Ćwiartka 2: Jasna struktura ułatwia dźwiganie odpowiedzialności. Dzielenie zadań chroni kompetencję przed obowiązkiem radzenia sobie ze wszystkim samodzielnie.",
@@ -319,8 +319,8 @@
       }
     },
     "19": {
-      "name": "Korzeń",
-      "meaning": "Korzeń reprezentuje sięganie pod powierzchnię, aby zrozumieć wzorzec. Zgłębia, jak szczere pytania mogą tworzyć przestrzeń na odnowę bez zamieniania każdego odkrycia w odrzucenie.",
+      "name": "Mula (Korzenie & Początki)",
+      "meaning": "Mula reprezentuje sięganie pod powierzchnię, aby zrozumieć wzorzec. Zgłębia, jak szczere pytania mogą tworzyć przestrzeń na odnowę bez zamieniania każdego odkrycia w odrzucenie.",
       "segments": {
         "1": "Ćwiartka 1: Bezpośrednie dociekanie jest gotowe podważyć niestabilną podstawę. Zatrzymanie się przed rozmontowaniem czegoś pomaga odwadze służyć zrozumieniu.",
         "2": "Ćwiartka 2: Praktyczna uwaga sprawdza, co pozostało użyteczne po głębokiej rewizji. Cierpliwa odbudowa daje wglądowi stałe miejsce w codzienności.",
@@ -329,8 +329,8 @@
       }
     },
     "20": {
-      "name": "Niezwyciężony",
-      "meaning": "Niezwyciężony reprezentuje wytrwałość napędzaną silnym wewnętrznym przekonaniem. Pyta, jak entuzjazm może stać się trwałym wpływem dzięki słuchaniu, doskonaleniu i ugruntowanemu działaniu.",
+      "name": "Purva Ashadha (Determinacja & Zwycięstwo)",
+      "meaning": "Purva Ashadha reprezentuje wytrwałość napędzaną silnym wewnętrznym przekonaniem. Pyta, jak entuzjazm może stać się trwałym wpływem dzięki słuchaniu, doskonaleniu i ugruntowanemu działaniu.",
       "segments": {
         "1": "Ćwiartka 1: Twórcza pewność siebie ułatwia wyrażenie mocno zakorzenionej idei. Pokora zostawia miejsce na informację zwrotną, która może poprawić jej oddziaływanie.",
         "2": "Ćwiartka 2: Staranne przygotowanie zamienia przekonanie w praktyczną zdolność. Dopracowanie szczegółów zwiększa wiarygodność entuzjastycznej propozycji.",
@@ -339,8 +339,8 @@
       }
     },
     "21": {
-      "name": "Szczyt",
-      "meaning": "Szczyt reprezentuje postęp wsparty jasnymi zasadami i wytrwałością. Zgłębia odpowiedzialność za osiągnięcie celu i dalsze konsekwentne działanie po jego zdobyciu.",
+      "name": "Uttara Ashadha (Wytrwałość & Triumf)",
+      "meaning": "Uttara Ashadha reprezentuje postęp wsparty jasnymi zasadami i wytrwałością. Zgłębia odpowiedzialność za osiągnięcie celu i dalsze konsekwentne działanie po jego zdobyciu.",
       "segments": {
         "1": "Ćwiartka 1: Jasne zasady nadają długotrwałemu wysiłkowi znaczący kierunek. Uczciwość rozwija się przez wybory pozostające spójnymi także bez uznania.",
         "2": "Ćwiartka 2: Dyscyplina wspiera cierpliwe ukończenie wymagającego zadania. Zrównoważone tempo czyni osiągnięcia trwalszymi niż ciągła presja na siebie.",
@@ -349,8 +349,8 @@
       }
     },
     "22": {
-      "name": "Słuchacz",
-      "meaning": "Słuchacz reprezentuje uwagę umożliwiającą prawdziwą naukę. Zgłębia różnicę między gromadzeniem informacji a rozumieniem tego, co druga osoba próbuje przekazać.",
+      "name": "Shravana (Słuchanie & Nauka)",
+      "meaning": "Shravana reprezentuje uwagę umożliwiającą prawdziwą naukę. Zgłębia różnicę między gromadzeniem informacji a rozumieniem tego, co druga osoba próbuje przekazać.",
       "segments": {
         "1": "Ćwiartka 1: Aktywna ciekawość pomaga zmienić słuchanie w użyteczny pierwszy krok. Sprawdzanie zrozumienia przed odpowiedzią czyni inicjatywę bardziej świadomą.",
         "2": "Ćwiartka 2: Cierpliwa uwaga pozwala utrwalić lekcję przez praktykę. Powtarzanie jest cenne, gdy pogłębia zrozumienie, zamiast je zastępować.",
@@ -359,8 +359,8 @@
       }
     },
     "23": {
-      "name": "Dobosz",
-      "meaning": "Dobosz reprezentuje odnajdywanie produktywnego rytmu z innymi ludźmi. Zgłębia, jak ambicja i talent stają się użyteczniejsze, gdy wspierają wspólne tempo i wzajemny szacunek.",
+      "name": "Dhanishta (Bogactwo & Rytm)",
+      "meaning": "Dhanishta reprezentuje odnajdywanie produktywnego rytmu z innymi ludźmi. Zgłębia, jak ambicja i talent stają się użyteczniejsze, gdy wspierają wspólne tempo i wzajemny szacunek.",
       "segments": {
         "1": "Ćwiartka 1: Pewny wyraz może nadać wspólnemu działaniu pierwszy wyraźny rytm. Hojność pomaga indywidualnemu talentowi wzmacniać całą grupę.",
         "2": "Ćwiartka 2: Systematyczna praktyka czyni umiejętność niezawodną we współpracy. Dbałość o szczegóły wspiera rytm, któremu inni mogą zaufać.",
@@ -369,8 +369,8 @@
       }
     },
     "24": {
-      "name": "Uzdrowiciel",
-      "meaning": "Uzdrowiciel reprezentuje zdystansowanie się, aby wyraźniej zobaczyć problem. Zgłębia odnowę przez szczerą obserwację, odpowiednie wsparcie i przestrzeń na osobistą refleksję.",
+      "name": "Shatabhisha (Uzdrawianie & Tajemnica)",
+      "meaning": "Shatabhisha reprezentuje zdystansowanie się, aby wyraźniej zobaczyć problem. Zgłębia odnowę przez szczerą obserwację, odpowiednie wsparcie i przestrzeń na osobistą refleksję.",
       "segments": {
         "1": "Ćwiartka 1: Szerokie dociekanie rozważa znaczenie powracającego problemu. Otwartość na dowody chroni użyteczną teorię przed dogmatyzmem.",
         "2": "Ćwiartka 2: Stała metoda wspiera uważną obserwację i stopniową naprawę. Realistyczne granice czynią samodzielny wysiłek bardziej zrównoważonym.",
@@ -379,8 +379,8 @@
       }
     },
     "25": {
-      "name": "Przebudzający",
-      "meaning": "Przebudzający reprezentuje wyzwanie rzucone wygodnym założeniom. Zgłębia, jak żarliwe ideały mogą stać się przemyślanym działaniem zamiast żądaniem wszystkiego albo niczego.",
+      "name": "Purva Bhadrapada (Intensywność & Przemiana)",
+      "meaning": "Purva Bhadrapada reprezentuje wyzwanie rzucone wygodnym założeniom. Zgłębia, jak żarliwe ideały mogą stać się przemyślanym działaniem zamiast żądaniem wszystkiego albo niczego.",
       "segments": {
         "1": "Ćwiartka 1: Odwaga nadaje trudnemu pytaniu wyraźny głos. Sprawdzanie skutków mocnych słów pomaga zmienić przekonanie w konstruktywne działanie.",
         "2": "Ćwiartka 2: Ugruntowane wartości dają intensywnemu ideałowi praktyczny cel. Stałe nawyki utrzymują związek inspiracji ze zwykłymi obowiązkami.",
@@ -389,8 +389,8 @@
       }
     },
     "26": {
-      "name": "Głębia",
-      "meaning": "Głębia reprezentuje cichą siłę i emocjonalną głębię. Zgłębia, jak spokój może wspierać zrozumienie bez wycofywania się ze zwykłego życia i relacji.",
+      "name": "Uttara Bhadrapada (Głębia & Mądrość)",
+      "meaning": "Uttara Bhadrapada reprezentuje cichą siłę i emocjonalną głębię. Zgłębia, jak spokój może wspierać zrozumienie bez wycofywania się ze zwykłego życia i relacji.",
       "segments": {
         "1": "Ćwiartka 1: Spokojna pewność siebie pomaga zamienić wewnętrzne zrozumienie w użyteczny wkład. Ciepło ułatwia dzielenie się głębią bez szukania uwagi.",
         "2": "Ćwiartka 2: Cierpliwa praktyczna praca daje refleksji miejsce w codzienności. Troska o szczegóły czyni odpowiedzialność łagodniejszą i bardziej niezawodną.",
@@ -399,8 +399,8 @@
       }
     },
     "27": {
-      "name": "Opiekun",
-      "meaning": "Opiekun reprezentuje przewodnictwo i troskę w chwili przejścia. Zgłębia pomaganie w doprowadzeniu czegoś do końca przy pozostawieniu miejsca na kolejny początek.",
+      "name": "Revati (Dobrobyt & Ochrona)",
+      "meaning": "Revati reprezentuje przewodnictwo i troskę w chwili przejścia. Zgłębia pomaganie w doprowadzeniu czegoś do końca przy pozostawieniu miejsca na kolejny początek.",
       "segments": {
         "1": "Ćwiartka 1: Szersze spojrzenie pomaga zakończyć podróż z poczuciem sensu. Dzielenie się zdobytą wiedzą daje wskazówki bez wybierania drogi za drugą osobę.",
         "2": "Ćwiartka 2: Praktyczna troska czyni przejście bardziej uporządkowanym i bezpiecznym. Domknięcie drobnych obowiązków tworzy przestrzeń na kolejny początek.",

@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Пурва-Бхадрапада",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Интенсивность & Преображение)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Вы можете продолжить. Позже определите и примените время рождения в разделе «Циклы», чтобы открыть Карту жизни.",
   "onboardingUnknownTimeAgree": "Согласен",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Определить время рождения"
+  "chartFindBirthTimeAction": "Определить время рождения",
+  "nakshatraAshwini": "Ashwini (Исцеление & Обновление)",
+  "nakshatraBharani": "Bharani (Вынашивание & Преображение)",
+  "nakshatraKrittika": "Krittika (Отсечение & Очищение)",
+  "nakshatraRohini": "Rohini (Рост & Плодородие)",
+  "nakshatraMrigashira": "Mrigashira (Поиск & Открытие)",
+  "nakshatraArdra": "Ardra (Буря & Преображение)",
+  "nakshatraPunarvasu": "Punarvasu (Обновление & Возвращение)",
+  "nakshatraPushya": "Pushya (Питание & Рост)",
+  "nakshatraAshlesha": "Ashlesha (Объятие & Связь)",
+  "nakshatraMagha": "Magha (Царственность & Предки)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Удовольствие & Творчество)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Партнёрство & Преданность)",
+  "nakshatraHasta": "Hasta (Умение & Мастерство)",
+  "nakshatraChitra": "Chitra (Красота & Сияние)",
+  "nakshatraSwati": "Swati (Независимость & Свобода)",
+  "nakshatraVishakha": "Vishakha (Амбиции & Достижения)",
+  "nakshatraAnuradha": "Anuradha (Дружба & Преданность)",
+  "nakshatraJyeshtha": "Jyeshtha (Лидерство & Авторитет)",
+  "nakshatraMula": "Mula (Корни & Истоки)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Решимость & Победа)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Выносливость & Триумф)",
+  "nakshatraShravana": "Shravana (Слушание & Обучение)",
+  "nakshatraDhanishta": "Dhanishta (Богатство & Ритм)",
+  "nakshatraShatabhisha": "Shatabhisha (Исцеление & Тайна)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Глубина & Мудрость)",
+  "nakshatraRevati": "Revati (Процветание & Защита)"
 }

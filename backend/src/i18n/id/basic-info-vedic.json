@@ -139,7 +139,7 @@
   },
   "mansions": {
     "1": {
-      "name": "Ashwini",
+      "name": "Ashwini (Penyembuhan & Pembaruan)",
       "meaning": "Ashwini mewakili awal yang cepat, ketanggapan, dan keinginan memulihkan momentum. Tema dasarnya adalah memakai inisiatif untuk membantu tanpa membiarkan ketergesaan menggantikan perhatian.",
       "segments": {
         "1": "Pada 1: Inisiatif cepat memberi gerak pertama pada awal baru. Mendengarkan sebelum bertindak membantu mengubah antusiasme menjadi dukungan yang berguna.",
@@ -149,7 +149,7 @@
       }
     },
     "2": {
-      "name": "Bharani",
+      "name": "Bharani (Mengandung & Transformasi)",
       "meaning": "Bharani berkaitan dengan kemampuan memikul tanggung jawab dan mewujudkan sesuatu. Nakshatra ini menjelajahi keinginan, pengendalian diri, dan usaha sabar dalam perubahan yang bermakna.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri kreatif membantu mewujudkan gagasan. Bertanggung jawab atas dampaknya menjaga kebanggaan pribadi tetap membangun.",
@@ -159,7 +159,7 @@
       }
     },
     "3": {
-      "name": "Krittika",
+      "name": "Krittika (Pemotongan & Pemurnian)",
       "meaning": "Krittika mewakili kecermatan dan kemampuan menyingkirkan hal yang tidak lagi berguna. Tema apinya memadukan standar yang jelas dengan perlunya bersikap lugas secara hati-hati.",
       "segments": {
         "1": "Pada 1: Prinsip jelas membantu membedakan hal berguna dari pengalih perhatian. Kerendahan hati menjaga penilaian lugas tetap terbuka pada pandangan lebih luas.",
@@ -169,7 +169,7 @@
       }
     },
     "4": {
-      "name": "Rohini",
+      "name": "Rohini (Pertumbuhan & Kesuburan)",
       "meaning": "Rohini mewakili pemeliharaan, pengasuhan, dan pengembangan potensi yang stabil. Nakshatra ini menghargai keindahan dan kenyamanan sambil mengajak menyadari kemelekatan pada hal menyenangkan.",
       "segments": {
         "1": "Pada 1: Inisiatif menggerakkan proses kreatif. Perhatian konsisten membantu semangat awal menjadi sesuatu yang terus tumbuh.",
@@ -179,7 +179,7 @@
       }
     },
     "5": {
-      "name": "Mrigashira",
+      "name": "Mrigashira (Pencarian & Penemuan)",
       "meaning": "Mrigashira mewakili pencarian, rasa ingin tahu, dan kepekaan pada kemungkinan baru. Tema dasarnya adalah menelusuri pertanyaan sambil membangun keteguhan untuk mengenali hal yang telah ditemukan.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri dalam berekspresi membuat penjelajahan terlihat dan menarik. Memberi kesempatan orang lain berkontribusi menjaga pencarian tidak hanya berpusat pada diri sendiri.",
@@ -189,7 +189,7 @@
       }
     },
     "6": {
-      "name": "Ardra",
+      "name": "Ardra (Badai & Transformasi)",
       "meaning": "Ardra berkaitan dengan perasaan intens dan kejernihan setelah gangguan. Nakshatra ini mewakili kesediaan menghadapi kenyataan sulit dan membangun kembali dengan lebih jujur.",
       "segments": {
         "1": "Pada 1: Pencarian makna memberi konteks lebih luas bagi pengalaman sulit. Berpegang pada fakta mencegah keyakinan kuat melampaui pemahaman.",
@@ -199,7 +199,7 @@
       }
     },
     "7": {
-      "name": "Punarvasu",
+      "name": "Punarvasu (Pembaruan & Kembali)",
       "meaning": "Punarvasu mewakili pembaruan, kepulangan, dan pemulihan landasan yang mendukung. Nakshatra ini menyoroti pembelajaran dari kemunduran dan memulai kembali dengan pandangan lebih luas.",
       "segments": {
         "1": "Pada 1: Keberanian memungkinkan memulai kembali setelah kemunduran. Belajar dari upaya sebelumnya memberi arah lebih jelas pada usaha baru.",
@@ -209,7 +209,7 @@
       }
     },
     "8": {
-      "name": "Pushya",
+      "name": "Pushya (Pemeliharaan & Pertumbuhan)",
       "meaning": "Pushya berkaitan dengan pemeliharaan, pengajaran yang mendukung, dan pertumbuhan melalui kepedulian. Tema dasarnya adalah menciptakan kondisi andal bagi berkembangnya orang dan tanggung jawab.",
       "segments": {
         "1": "Pada 1: Kepemimpinan hangat mendorong orang mengembangkan kemampuan. Kemurahan hati lebih efektif saat pengakuan dibagikan, bukan diklaim sendiri.",
@@ -219,7 +219,7 @@
       }
     },
     "9": {
-      "name": "Ashlesha",
+      "name": "Ashlesha (Pelukan & Ikatan)",
       "meaning": "Ashlesha mewakili ketajaman pengamatan, ikatan erat, dan pengaruh halus. Nakshatra ini mengajak menyadari bagaimana naluri melindungi dan kata-kata persuasif dapat mendukung atau membatasi kepercayaan.",
       "segments": {
         "1": "Pada 1: Pencarian makna mengungkap asumsi tersembunyi. Pertanyaan jujur menjaga tutur persuasif tetap selaras dengan prinsip yang jelas.",
@@ -229,7 +229,7 @@
       }
     },
     "10": {
-      "name": "Magha",
+      "name": "Magha (Kebangsawanan & Leluhur)",
       "meaning": "Magha berkaitan dengan leluhur, kedudukan warisan, dan penghormatan pada pendahulu. Nakshatra ini mewakili tanggung jawab membawa warisan dengan bermartabat, bukan hanya mengandalkan status.",
       "segments": {
         "1": "Pada 1: Inisiatif pribadi mengaktifkan kekuatan yang diwarisi. Memilih arah bermakna membuat kepemimpinan lebih dari sekadar klaim status.",
@@ -239,7 +239,7 @@
       }
     },
     "11": {
-      "name": "Purva Phalguni",
+      "name": "Purva Phalguni (Kesenangan & Kreativitas)",
       "meaning": "Purva Phalguni mewakili relaksasi, kesenangan, dan ikatan kasih sayang. Nakshatra ini menghargai pembaruan melalui kesenangan sambil mengajak menyeimbangkan kenyamanan dan tanggung jawab.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri kreatif membawa kehangatan pada kesenangan bersama. Memberi ruang bagi orang lain menjaga perayaan tetap murah hati dan inklusif.",
@@ -249,7 +249,7 @@
       }
     },
     "12": {
-      "name": "Uttara Phalguni",
+      "name": "Uttara Phalguni (Kemitraan & Komitmen)",
       "meaning": "Uttara Phalguni berkaitan dengan kesepakatan, persahabatan langgeng, dan dukungan praktis. Nakshatra ini mengembangkan kehangatan hubungan menjadi komitmen yang dapat dipenuhi seiring waktu.",
       "segments": {
         "1": "Pada 1: Prinsip bersama memberi arah bermakna pada kemitraan. Menepati janji membuat niat baik terlihat dalam keputusan sehari-hari.",
@@ -259,7 +259,7 @@
       }
     },
     "13": {
-      "name": "Hasta",
+      "name": "Hasta (Keterampilan & Keahlian)",
       "meaning": "Hasta mewakili keterampilan, kecakapan mencari cara, dan kemampuan mewujudkan gagasan menjadi sesuatu yang berguna. Nakshatra ini menghubungkan pengamatan cermat dengan kecerdasan praktis dalam kerja langsung.",
       "segments": {
         "1": "Pada 1: Tindakan praktis yang cepat membantu mengubah gagasan menjadi percobaan pertama. Berhenti untuk memeriksa hasil lebih meningkatkan keterampilan daripada terus terburu-buru.",
@@ -269,7 +269,7 @@
       }
     },
     "14": {
-      "name": "Chitra",
+      "name": "Chitra (Keindahan & Kecemerlangan)",
       "meaning": "Chitra mewakili desain, penyempurnaan, dan keinginan memberi wujud nyata pada visi batin. Nakshatra ini menjelajahi hubungan antara penampilan memikat dan konstruksi dasar yang kokoh.",
       "segments": {
         "1": "Pada 1: Visi pribadi yang berani memberi bentuk khas pada karya kreatif. Kepercayaan diri paling kuat saat hasil akhirnya juga berguna secara nyata.",
@@ -279,7 +279,7 @@
       }
     },
     "15": {
-      "name": "Swati",
+      "name": "Swati (Kemandirian & Kebebasan)",
       "meaning": "Swati mewakili kemandirian, pergerakan, dan adaptasi pada kondisi yang berubah. Tema dasarnya adalah mengembangkan arah pribadi sambil tetap cukup lentur untuk belajar dari orang lain.",
       "segments": {
         "1": "Pada 1: Pandangan luas mendorong penjelajahan melampaui batas yang akrab. Memilih tujuan penuntun membuat kebebasan lebih dari sekadar terus bergerak.",
@@ -289,7 +289,7 @@
       }
     },
     "16": {
-      "name": "Vishakha",
+      "name": "Vishakha (Ambisi & Pencapaian)",
       "meaning": "Vishakha berkaitan dengan usaha terfokus dan pengejaran tujuan pilihan. Nakshatra ini menjelajahi cara menjaga tekad tetap terarah saat berbagai kemungkinan arah berebut perhatian.",
       "segments": {
         "1": "Pada 1: Tindakan tegas membantu tujuan pilihan memperoleh momentum. Memeriksa motif menjaga tekad terarah pada hal yang layak dikejar.",
@@ -299,7 +299,7 @@
       }
     },
     "17": {
-      "name": "Anuradha",
+      "name": "Anuradha (Persahabatan & Pengabdian)",
       "meaning": "Anuradha mewakili persahabatan, pengabdian, dan kerja sama di tengah perbedaan. Nakshatra ini membangun kepercayaan melalui keterlibatan yang konsisten serta penghormatan pada hubungan dan batas pribadi.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri yang hangat membuat orang merasa diterima dalam usaha bersama. Berbagi pengakuan membuat kesetiaan lebih kuat daripada tuntutan dikagumi.",
@@ -309,7 +309,7 @@
       }
     },
     "18": {
-      "name": "Jyeshtha",
+      "name": "Jyeshtha (Kepemimpinan & Wewenang)",
       "meaning": "Jyeshtha berkaitan dengan senioritas, tanggung jawab melindungi, dan keterampilan menghadapi tekanan. Nakshatra ini menanyakan bagaimana pengaruh dapat melayani orang yang bergantung padanya, bukan sekadar mempertahankan kepentingan diri.",
       "segments": {
         "1": "Pada 1: Pandangan etis yang lebih luas membantu memandu penggunaan pengaruh. Perlindungan bijaksana juga mengajarkan orang lain bertindak lebih mandiri.",
@@ -319,7 +319,7 @@
       }
     },
     "19": {
-      "name": "Mula",
+      "name": "Mula (Akar & Asal-usul)",
       "meaning": "Mula mewakili penelusuran asal-usul dan penyingkiran landasan yang rapuh. Nakshatra ini mengajak berani mempertanyakan penampilan luar sambil tetap menjaga hal yang berharga.",
       "segments": {
         "1": "Pada 1: Penelusuran langsung berani mempertanyakan landasan yang rapuh. Berhenti sejenak sebelum membongkar sesuatu membantu keberanian melayani pemahaman.",
@@ -329,7 +329,7 @@
       }
     },
     "20": {
-      "name": "Purva Ashadha",
+      "name": "Purva Ashadha (Tekad & Kemenangan)",
       "meaning": "Purva Ashadha mewakili keyakinan, pembaruan, dan keberanian mendukung gagasan. Nakshatra ini menjelajahi keseimbangan antara percaya pada tujuan dan terbuka terhadap koreksi yang berguna.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri kreatif memudahkan penyampaian gagasan yang diyakini kuat. Kerendahan hati memberi ruang bagi masukan yang meningkatkan dampaknya.",
@@ -339,7 +339,7 @@
       }
     },
     "21": {
-      "name": "Uttara Ashadha",
+      "name": "Uttara Ashadha (Ketahanan & Kejayaan)",
       "meaning": "Uttara Ashadha berkaitan dengan pencapaian langgeng melalui integritas dan usaha berkelanjutan. Nakshatra ini menghargai komitmen yang tetap bermakna setelah semangat awal berlalu.",
       "segments": {
         "1": "Pada 1: Prinsip jelas memberi arah bermakna pada usaha jangka panjang. Integritas tumbuh melalui pilihan yang tetap konsisten meski tanpa pengakuan.",
@@ -349,7 +349,7 @@
       }
     },
     "22": {
-      "name": "Shravana",
+      "name": "Shravana (Mendengarkan & Belajar)",
       "meaning": "Shravana mewakili mendengarkan, belajar, dan penyampaian pemahaman. Nakshatra ini menyoroti bagaimana penerimaan kata dan pengalaman secara cermat dapat memandu tindakan yang bijaksana.",
       "segments": {
         "1": "Pada 1: Rasa ingin tahu aktif membantu mengubah kegiatan mendengarkan menjadi langkah awal yang berguna. Memeriksa pemahaman sebelum merespons membuat inisiatif lebih matang.",
@@ -359,7 +359,7 @@
       }
     },
     "23": {
-      "name": "Dhanishta",
+      "name": "Dhanishta (Kekayaan & Irama)",
       "meaning": "Dhanishta mewakili ritme, keterampilan, dan keterlibatan dalam kegiatan bersama. Nakshatra ini menghubungkan pencapaian pribadi dengan ketepatan waktu dan kerja sama untuk berkontribusi pada keseluruhan yang lebih besar.",
       "segments": {
         "1": "Pada 1: Ekspresi percaya diri dapat memberi ketukan awal yang jelas pada kegiatan bersama. Kemurahan hati membantu bakat individu memperkuat seluruh kelompok.",
@@ -369,7 +369,7 @@
       }
     },
     "24": {
-      "name": "Shatabhisha",
+      "name": "Shatabhisha (Penyembuhan & Misteri)",
       "meaning": "Shatabhisha berkaitan dengan pengamatan, menyendiri, dan pencarian penyebab mendasar. Nakshatra ini mewakili penyelidikan sabar dan kesediaan mengenali hal yang perlu diperbaiki.",
       "segments": {
         "1": "Pada 1: Penelusuran luas mempertimbangkan makna di balik masalah berulang. Terbuka pada bukti menjaga teori berguna tidak berubah menjadi dogma.",
@@ -379,7 +379,7 @@
       }
     },
     "25": {
-      "name": "Purva Bhadrapada",
+      "name": "Purva Bhadrapada (Intensitas & Transformasi)",
       "meaning": "Purva Bhadrapada mewakili cita-cita kuat dan intensitas pertanyaan batin. Nakshatra ini menanyakan bagaimana keyakinan dapat membangkitkan perubahan bermakna tanpa kehilangan welas asih atau keseimbangan.",
       "segments": {
         "1": "Pada 1: Keberanian memberi suara jelas pada pertanyaan sulit. Memeriksa dampak kata-kata kuat membantu keyakinan menjadi tindakan membangun.",
@@ -389,7 +389,7 @@
       }
     },
     "26": {
-      "name": "Uttara Bhadrapada",
+      "name": "Uttara Bhadrapada (Kedalaman & Kebijaksanaan)",
       "meaning": "Uttara Bhadrapada mewakili keteguhan di balik permukaan dan kemampuan menampung perasaan rumit. Nakshatra ini menghargai refleksi sabar, tanggung jawab, dan welas asih yang bertahan dalam kesulitan.",
       "segments": {
         "1": "Pada 1: Kepercayaan diri yang tenang membantu pemahaman batin menjadi kontribusi berguna. Kehangatan memudahkan berbagi kedalaman tanpa mencari perhatian.",
@@ -399,7 +399,7 @@
       }
     },
     "27": {
-      "name": "Revati",
+      "name": "Revati (Kemakmuran & Perlindungan)",
       "meaning": "Revati mewakili perlindungan, perjalanan aman, dan penyelesaian siklus. Nakshatra ini menyoroti kebaikan selama peralihan dan kepedulian untuk menutup perjalanan secara bermakna.",
       "segments": {
         "1": "Pada 1: Pandangan lebih luas membantu perjalanan berakhir dengan makna. Berbagi pelajaran memberi panduan tanpa menentukan jalan orang lain.",

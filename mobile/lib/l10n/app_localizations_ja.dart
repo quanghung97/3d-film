@@ -850,7 +850,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vedicZodiacSignUnknown => 'ラーシ';
 
   @override
-  String get purvaBhadrapadaNakshatra => 'プールヴァ・バードラパダー';
+  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada (強烈さ & 変容)';
 
   @override
   String get zodiacSignAries => '牡羊座';
@@ -3999,4 +3999,82 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chartFindBirthTimeAction => '出生時刻を調べる';
+
+  @override
+  String get nakshatraAshwini => 'Ashwini (癒やし & 再生)';
+
+  @override
+  String get nakshatraBharani => 'Bharani (受容 & 変容)';
+
+  @override
+  String get nakshatraKrittika => 'Krittika (切断 & 浄化)';
+
+  @override
+  String get nakshatraRohini => 'Rohini (成長 & 豊穣)';
+
+  @override
+  String get nakshatraMrigashira => 'Mrigashira (探求 & 発見)';
+
+  @override
+  String get nakshatraArdra => 'Ardra (嵐 & 変容)';
+
+  @override
+  String get nakshatraPunarvasu => 'Punarvasu (再生 & 回帰)';
+
+  @override
+  String get nakshatraPushya => 'Pushya (滋養 & 成長)';
+
+  @override
+  String get nakshatraAshlesha => 'Ashlesha (抱擁 & 結びつき)';
+
+  @override
+  String get nakshatraMagha => 'Magha (王権 & 祖先)';
+
+  @override
+  String get nakshatraPurvaPhalguni => 'Purva Phalguni (喜び & 創造性)';
+
+  @override
+  String get nakshatraUttaraPhalguni => 'Uttara Phalguni (協力関係 & 献身)';
+
+  @override
+  String get nakshatraHasta => 'Hasta (技能 & 職人技)';
+
+  @override
+  String get nakshatraChitra => 'Chitra (美 & 輝き)';
+
+  @override
+  String get nakshatraSwati => 'Swati (自立 & 自由)';
+
+  @override
+  String get nakshatraVishakha => 'Vishakha (大志 & 達成)';
+
+  @override
+  String get nakshatraAnuradha => 'Anuradha (友情 & 献身)';
+
+  @override
+  String get nakshatraJyeshtha => 'Jyeshtha (統率力 & 権威)';
+
+  @override
+  String get nakshatraMula => 'Mula (根 & 起源)';
+
+  @override
+  String get nakshatraPurvaAshadha => 'Purva Ashadha (決意 & 勝利)';
+
+  @override
+  String get nakshatraUttaraAshadha => 'Uttara Ashadha (忍耐 & 凱旋)';
+
+  @override
+  String get nakshatraShravana => 'Shravana (傾聴 & 学び)';
+
+  @override
+  String get nakshatraDhanishta => 'Dhanishta (富 & リズム)';
+
+  @override
+  String get nakshatraShatabhisha => 'Shatabhisha (癒やし & 神秘)';
+
+  @override
+  String get nakshatraUttaraBhadrapada => 'Uttara Bhadrapada (深さ & 叡智)';
+
+  @override
+  String get nakshatraRevati => 'Revati (繁栄 & 保護)';
 }

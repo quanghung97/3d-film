@@ -1,4 +1,5 @@
 import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/nakshatra_display.dart';
 import 'package:astara/common/display/astrology_house_display.dart';
 import 'package:astara/domain/astrology/entities/astrology_house.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
@@ -91,14 +92,14 @@ extension PartnerChartResultLifeMapX on PartnerChartResult {
         nakshatra == null
             ? unavailable
             : l10n.chartLifeMapNakshatra(
-                nakshatra,
+                nakshatra.nakshatraDisplayName(l10n),
                 pada?.toString() ?? unavailable,
               ),
       WesternPartnerChartPlanet(:final lunarMansion, :final mansionQuarter) =>
         lunarMansion == null
             ? unavailable
             : l10n.chartLifeMapLunarMansion(
-                lunarMansion,
+                lunarMansion.nakshatraDisplayName(l10n),
                 mansionQuarter?.toString() ?? unavailable,
               ),
       _ => unavailable,

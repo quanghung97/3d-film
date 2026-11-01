@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "プールヴァ・バードラパダー",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (強烈さ & 変容)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "このまま続行できます。後で「サイクル」で出生時刻を調べて適用すると、ライフマップが利用できます。",
   "onboardingUnknownTimeAgree": "同意する",
   "onboardingChooseLanguage": "言語を選択してください",
-  "chartFindBirthTimeAction": "出生時刻を調べる"
+  "chartFindBirthTimeAction": "出生時刻を調べる",
+  "nakshatraAshwini": "Ashwini (癒やし & 再生)",
+  "nakshatraBharani": "Bharani (受容 & 変容)",
+  "nakshatraKrittika": "Krittika (切断 & 浄化)",
+  "nakshatraRohini": "Rohini (成長 & 豊穣)",
+  "nakshatraMrigashira": "Mrigashira (探求 & 発見)",
+  "nakshatraArdra": "Ardra (嵐 & 変容)",
+  "nakshatraPunarvasu": "Punarvasu (再生 & 回帰)",
+  "nakshatraPushya": "Pushya (滋養 & 成長)",
+  "nakshatraAshlesha": "Ashlesha (抱擁 & 結びつき)",
+  "nakshatraMagha": "Magha (王権 & 祖先)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (喜び & 創造性)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (協力関係 & 献身)",
+  "nakshatraHasta": "Hasta (技能 & 職人技)",
+  "nakshatraChitra": "Chitra (美 & 輝き)",
+  "nakshatraSwati": "Swati (自立 & 自由)",
+  "nakshatraVishakha": "Vishakha (大志 & 達成)",
+  "nakshatraAnuradha": "Anuradha (友情 & 献身)",
+  "nakshatraJyeshtha": "Jyeshtha (統率力 & 権威)",
+  "nakshatraMula": "Mula (根 & 起源)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (決意 & 勝利)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (忍耐 & 凱旋)",
+  "nakshatraShravana": "Shravana (傾聴 & 学び)",
+  "nakshatraDhanishta": "Dhanishta (富 & リズム)",
+  "nakshatraShatabhisha": "Shatabhisha (癒やし & 神秘)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (深さ & 叡智)",
+  "nakshatraRevati": "Revati (繁栄 & 保護)"
 }

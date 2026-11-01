@@ -1,4 +1,5 @@
 import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/nakshatra_display.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/life_map_house_detail.dart';
 import 'package:astara/domain/astrology/entities/life_map_planet_detail.dart';
@@ -89,7 +90,8 @@ extension LifeMapPlanetPriestQuestionX on LifeMapPlanetDetail {
         null,
       ),
     };
-    final mansion = '$mansionLabel ${text(mansionName)}';
+    final mansion =
+        '$mansionLabel ${text(mansionName?.nakshatraDisplayName(l10n))}';
     final quarter = '$quarterLabel ${quarterNumber ?? unavailable}';
     return ConversationDraftArgs(
       question: CreateConversationInput.messageFromSuggestion(

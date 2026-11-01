@@ -33,6 +33,35 @@ const SOURCES = Object.fromEntries(
     ),
   ]),
 );
+const MANSION_DISPLAY_NAMES = [
+  'Ashwini (Healing & Renewal)',
+  'Bharani (Bearing & Transformation)',
+  'Krittika (Cutting & Purification)',
+  'Rohini (Growth & Fertility)',
+  'Mrigashira (Seeking & Discovery)',
+  'Ardra (Storm & Transformation)',
+  'Punarvasu (Renewal & Return)',
+  'Pushya (Nourishment & Growth)',
+  'Ashlesha (Embrace & Binding)',
+  'Magha (Royalty & Ancestry)',
+  'Purva Phalguni (Pleasure & Creativity)',
+  'Uttara Phalguni (Partnership & Commitment)',
+  'Hasta (Skill & Craftsmanship)',
+  'Chitra (Beauty & Brilliance)',
+  'Swati (Independence & Freedom)',
+  'Vishakha (Ambition & Achievement)',
+  'Anuradha (Friendship & Devotion)',
+  'Jyeshtha (Leadership & Authority)',
+  'Mula (Roots & Origins)',
+  'Purva Ashadha (Determination & Victory)',
+  'Uttara Ashadha (Endurance & Triumph)',
+  'Shravana (Listening & Learning)',
+  'Dhanishta (Wealth & Rhythm)',
+  'Shatabhisha (Healing & Mystery)',
+  'Purva Bhadrapada (Intensity & Transformation)',
+  'Uttara Bhadrapada (Depth & Wisdom)',
+  'Revati (Prosperity & Protection)',
+];
 
 function expectedItems(mode, language, group, ids) {
   const entries = SOURCES[`${mode}:${language}`][group];
@@ -140,6 +169,27 @@ describe('Astara basic info HTTP contract', () => {
     expect(catalogReads()).toHaveLength(CONTEXTS.length);
     expect(global.fetch).not.toHaveBeenCalled();
   });
+
+  it.each(CONTEXTS)(
+    'preserves Sanskrit mansion names with localized meanings in %s/%s',
+    async (mode, language) => {
+      const { body } = await get('mansions', `mode=${mode}`)
+        .set('Accept-Language', language)
+        .expect(200);
+      const names = body.data.items.map((item) => item.name);
+      expect(names).toHaveLength(27);
+      for (const [index, name] of names.entries()) {
+        const english = MANSION_DISPLAY_NAMES[index];
+        const canonical = english.slice(0, english.indexOf(' ('));
+        expect(name.startsWith(`${canonical} (`)).toBe(true);
+        expect(name).toMatch(/\([^()]+ & [^()]+\)$/);
+        expect(name).toBe(SOURCES[`vedic:${language}`].mansions[index + 1].name);
+        expect(name).toBe(SOURCES[`western:${language}`].mansions[index + 1].name);
+        if (language === 'en') expect(name).toBe(english);
+        else expect(name).not.toBe(english);
+      }
+    },
+  );
 
   it.each(
     CONTEXTS.flatMap(([mode, language]) =>

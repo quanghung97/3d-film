@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "푸르바 바드라파다",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (강렬함 & 변화)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "지금 계속할 수 있습니다. 나중에 주기에서 출생 시간을 찾아 적용하면 라이프 맵이 열립니다.",
   "onboardingUnknownTimeAgree": "동의",
   "onboardingChooseLanguage": "언어를 선택하세요",
-  "chartFindBirthTimeAction": "출생 시간 찾기"
+  "chartFindBirthTimeAction": "출생 시간 찾기",
+  "nakshatraAshwini": "Ashwini (치유 & 새로움)",
+  "nakshatraBharani": "Bharani (품음 & 변화)",
+  "nakshatraKrittika": "Krittika (절단 & 정화)",
+  "nakshatraRohini": "Rohini (성장 & 풍요)",
+  "nakshatraMrigashira": "Mrigashira (탐색 & 발견)",
+  "nakshatraArdra": "Ardra (폭풍 & 변화)",
+  "nakshatraPunarvasu": "Punarvasu (새로움 & 귀환)",
+  "nakshatraPushya": "Pushya (양육 & 성장)",
+  "nakshatraAshlesha": "Ashlesha (포옹 & 결속)",
+  "nakshatraMagha": "Magha (왕권 & 조상)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (즐거움 & 창의성)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (동반자 관계 & 헌신)",
+  "nakshatraHasta": "Hasta (기술 & 장인 정신)",
+  "nakshatraChitra": "Chitra (아름다움 & 찬란함)",
+  "nakshatraSwati": "Swati (독립 & 자유)",
+  "nakshatraVishakha": "Vishakha (야망 & 성취)",
+  "nakshatraAnuradha": "Anuradha (우정 & 헌신)",
+  "nakshatraJyeshtha": "Jyeshtha (지도력 & 권위)",
+  "nakshatraMula": "Mula (뿌리 & 기원)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (결단 & 승리)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (인내 & 개선)",
+  "nakshatraShravana": "Shravana (경청 & 배움)",
+  "nakshatraDhanishta": "Dhanishta (부 & 리듬)",
+  "nakshatraShatabhisha": "Shatabhisha (치유 & 신비)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (깊이 & 지혜)",
+  "nakshatraRevati": "Revati (번영 & 보호)"
 }

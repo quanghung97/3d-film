@@ -1,4 +1,5 @@
 import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/nakshatra_display.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -13,8 +14,7 @@ extension TransitEventDisplayX on TransitEvent {
   /// its sign; the same event is simply described more coarsely rather than
   /// hidden, since the planet really is where the feed says it is.
   ///
-  /// Sign names are localized; nakshatra names stay as the engine spells
-  /// them, being Sanskrit proper nouns with no Vietnamese equivalent.
+  /// Nakshatra names retain Sanskrit identity with a localized symbolic meaning.
   String positionIn(AppLocalizations l10n, AstrologyMode mode) =>
       switch (mode) {
         AstrologyMode.western => sign.displayName(
@@ -24,7 +24,7 @@ extension TransitEventDisplayX on TransitEvent {
         AstrologyMode.vedic =>
           type == TransitEventType.signChange
               ? sign.displayName(l10n, mode: AstrologyMode.vedic)
-              : nakshatra,
+              : nakshatra.nakshatraDisplayName(l10n),
       };
 
   /// The event's headline: the feed's editorial [TransitEvent.title] when it

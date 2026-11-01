@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/display/nakshatra_display.dart';
 import 'package:astara/common/scaffold/app_scaffold.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_typography.dart';
@@ -177,7 +178,7 @@ List<LifeMapPlanetPlacement> _placements(
         (
           role: 'nakshatra',
           label: l10n.planetDetailNakshatra,
-          value: text(nakshatra),
+          value: text(nakshatra?.nakshatraDisplayName(l10n)),
         ),
         (
           role: 'pada',
@@ -189,7 +190,7 @@ List<LifeMapPlanetPlacement> _placements(
         (
           role: 'lunarMansion',
           label: l10n.planetDetailLunarMansion,
-          value: text(lunarMansion),
+          value: text(lunarMansion?.nakshatraDisplayName(l10n)),
         ),
         (
           role: 'quarter',

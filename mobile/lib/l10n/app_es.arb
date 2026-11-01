@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Intensidad & Transformación)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Puedes continuar ahora. Más adelante, encuentra y aplica tu hora de nacimiento en Ciclos para desbloquear tu Mapa de Vida.",
   "onboardingUnknownTimeAgree": "Aceptar",
   "onboardingChooseLanguage": "Elige tu idioma",
-  "chartFindBirthTimeAction": "Encontrar hora de nacimiento"
+  "chartFindBirthTimeAction": "Encontrar hora de nacimiento",
+  "nakshatraAshwini": "Ashwini (Sanación & Renovación)",
+  "nakshatraBharani": "Bharani (Sostén & Transformación)",
+  "nakshatraKrittika": "Krittika (Corte & Purificación)",
+  "nakshatraRohini": "Rohini (Crecimiento & Fertilidad)",
+  "nakshatraMrigashira": "Mrigashira (Búsqueda & Descubrimiento)",
+  "nakshatraArdra": "Ardra (Tormenta & Transformación)",
+  "nakshatraPunarvasu": "Punarvasu (Renovación & Retorno)",
+  "nakshatraPushya": "Pushya (Nutrición & Crecimiento)",
+  "nakshatraAshlesha": "Ashlesha (Abrazo & Vínculo)",
+  "nakshatraMagha": "Magha (Realeza & Linaje)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Placer & Creatividad)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Alianza & Compromiso)",
+  "nakshatraHasta": "Hasta (Habilidad & Artesanía)",
+  "nakshatraChitra": "Chitra (Belleza & Brillo)",
+  "nakshatraSwati": "Swati (Independencia & Libertad)",
+  "nakshatraVishakha": "Vishakha (Ambición & Logro)",
+  "nakshatraAnuradha": "Anuradha (Amistad & Devoción)",
+  "nakshatraJyeshtha": "Jyeshtha (Liderazgo & Autoridad)",
+  "nakshatraMula": "Mula (Raíces & Orígenes)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Determinación & Victoria)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Resistencia & Triunfo)",
+  "nakshatraShravana": "Shravana (Escucha & Aprendizaje)",
+  "nakshatraDhanishta": "Dhanishta (Riqueza & Ritmo)",
+  "nakshatraShatabhisha": "Shatabhisha (Sanación & Misterio)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Profundidad & Sabiduría)",
+  "nakshatraRevati": "Revati (Prosperidad & Protección)"
 }

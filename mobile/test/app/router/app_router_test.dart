@@ -1848,9 +1848,14 @@ const _vedicSunDetail = LifeMapPlanetDetail(
   ),
 );
 
-const _vedicSunQuestionVi =
-    'Mặt Trời ở cung Simha nằm trong Nhà 9 và đang ở Nakshatra Magha, '
-    'Pada 2 đang tác động gì ở bản đồ sao của tôi?';
+final _vedicSunQuestionVi = lookupAppLocalizations(const Locale('vi'))
+    .planetDetailAskPriestQuestion(
+      'Mặt Trời',
+      'Simha',
+      'Nhà 9',
+      'Nakshatra Magha (Vương quyền & Tổ tiên)',
+      'Pada 2',
+    );
 
 const _westernHouseDetail = LifeMapHouseDetail(
   mode: AstrologyMode.western,

@@ -863,7 +863,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vedicZodiacSignUnknown => 'Rashi burcu';
 
   @override
-  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
+  String get purvaBhadrapadaNakshatra =>
+      'Purva Bhadrapada (Yoğunluk & Dönüşüm)';
 
   @override
   String get zodiacSignAries => 'Koç';
@@ -4177,4 +4178,84 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chartFindBirthTimeAction => 'Doğum saatini bul';
+
+  @override
+  String get nakshatraAshwini => 'Ashwini (Şifa & Yenilenme)';
+
+  @override
+  String get nakshatraBharani => 'Bharani (Taşıma & Dönüşüm)';
+
+  @override
+  String get nakshatraKrittika => 'Krittika (Kesme & Arınma)';
+
+  @override
+  String get nakshatraRohini => 'Rohini (Büyüme & Bereket)';
+
+  @override
+  String get nakshatraMrigashira => 'Mrigashira (Arayış & Keşif)';
+
+  @override
+  String get nakshatraArdra => 'Ardra (Fırtına & Dönüşüm)';
+
+  @override
+  String get nakshatraPunarvasu => 'Punarvasu (Yenilenme & Dönüş)';
+
+  @override
+  String get nakshatraPushya => 'Pushya (Beslenme & Büyüme)';
+
+  @override
+  String get nakshatraAshlesha => 'Ashlesha (Kucaklama & Bağlanma)';
+
+  @override
+  String get nakshatraMagha => 'Magha (Asalet & Atalar)';
+
+  @override
+  String get nakshatraPurvaPhalguni => 'Purva Phalguni (Haz & Yaratıcılık)';
+
+  @override
+  String get nakshatraUttaraPhalguni => 'Uttara Phalguni (Ortaklık & Bağlılık)';
+
+  @override
+  String get nakshatraHasta => 'Hasta (Beceri & Ustalık)';
+
+  @override
+  String get nakshatraChitra => 'Chitra (Güzellik & Parlaklık)';
+
+  @override
+  String get nakshatraSwati => 'Swati (Bağımsızlık & Özgürlük)';
+
+  @override
+  String get nakshatraVishakha => 'Vishakha (Hırs & Başarı)';
+
+  @override
+  String get nakshatraAnuradha => 'Anuradha (Dostluk & Adanmışlık)';
+
+  @override
+  String get nakshatraJyeshtha => 'Jyeshtha (Liderlik & Otorite)';
+
+  @override
+  String get nakshatraMula => 'Mula (Kökler & Kökenler)';
+
+  @override
+  String get nakshatraPurvaAshadha => 'Purva Ashadha (Kararlılık & Zafer)';
+
+  @override
+  String get nakshatraUttaraAshadha =>
+      'Uttara Ashadha (Dayanıklılık & Galibiyet)';
+
+  @override
+  String get nakshatraShravana => 'Shravana (Dinleme & Öğrenme)';
+
+  @override
+  String get nakshatraDhanishta => 'Dhanishta (Zenginlik & Ritim)';
+
+  @override
+  String get nakshatraShatabhisha => 'Shatabhisha (Şifa & Gizem)';
+
+  @override
+  String get nakshatraUttaraBhadrapada =>
+      'Uttara Bhadrapada (Derinlik & Bilgelik)';
+
+  @override
+  String get nakshatraRevati => 'Revati (Refah & Koruma)';
 }

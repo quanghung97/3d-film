@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Intensitas & Transformasi)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Anda dapat melanjutkan sekarang. Cari dan terapkan waktu lahir Anda di Siklus nanti untuk membuka Peta Kehidupan.",
   "onboardingUnknownTimeAgree": "Setuju",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Cari waktu lahir"
+  "chartFindBirthTimeAction": "Cari waktu lahir",
+  "nakshatraAshwini": "Ashwini (Penyembuhan & Pembaruan)",
+  "nakshatraBharani": "Bharani (Mengandung & Transformasi)",
+  "nakshatraKrittika": "Krittika (Pemotongan & Pemurnian)",
+  "nakshatraRohini": "Rohini (Pertumbuhan & Kesuburan)",
+  "nakshatraMrigashira": "Mrigashira (Pencarian & Penemuan)",
+  "nakshatraArdra": "Ardra (Badai & Transformasi)",
+  "nakshatraPunarvasu": "Punarvasu (Pembaruan & Kembali)",
+  "nakshatraPushya": "Pushya (Pemeliharaan & Pertumbuhan)",
+  "nakshatraAshlesha": "Ashlesha (Pelukan & Ikatan)",
+  "nakshatraMagha": "Magha (Kebangsawanan & Leluhur)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Kesenangan & Kreativitas)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Kemitraan & Komitmen)",
+  "nakshatraHasta": "Hasta (Keterampilan & Keahlian)",
+  "nakshatraChitra": "Chitra (Keindahan & Kecemerlangan)",
+  "nakshatraSwati": "Swati (Kemandirian & Kebebasan)",
+  "nakshatraVishakha": "Vishakha (Ambisi & Pencapaian)",
+  "nakshatraAnuradha": "Anuradha (Persahabatan & Pengabdian)",
+  "nakshatraJyeshtha": "Jyeshtha (Kepemimpinan & Wewenang)",
+  "nakshatraMula": "Mula (Akar & Asal-usul)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Tekad & Kemenangan)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Ketahanan & Kejayaan)",
+  "nakshatraShravana": "Shravana (Mendengarkan & Belajar)",
+  "nakshatraDhanishta": "Dhanishta (Kekayaan & Irama)",
+  "nakshatraShatabhisha": "Shatabhisha (Penyembuhan & Misteri)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Kedalaman & Kebijaksanaan)",
+  "nakshatraRevati": "Revati (Kemakmuran & Perlindungan)"
 }

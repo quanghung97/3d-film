@@ -139,8 +139,8 @@
   },
   "mansions": {
     "1": {
-      "name": "Öncü",
-      "meaning": "Öncü, yeni başlangıçları ve öne çıkmaya hazır olmayı temsil eder. Hızlı davranmakla neye ihtiyaç duyulduğunu anlamaya yeterli zaman ayırmak arasındaki dengeyi vurgular.",
+      "name": "Ashwini (Şifa & Yenilenme)",
+      "meaning": "Ashwini, yeni başlangıçları ve öne çıkmaya hazır olmayı temsil eder. Hızlı davranmakla neye ihtiyaç duyulduğunu anlamaya yeterli zaman ayırmak arasındaki dengeyi vurgular.",
       "segments": {
         "1": "Çeyrek 1: Hızlı girişim, yeni bir başlangıca ilk hareketini verir. Harekete geçmeden önce dinlemek, hevesin yararlı bir desteğe dönüşmesine yardımcı olur.",
         "2": "Çeyrek 2: İstikrarlı bir tempo, yeni çabalara üzerinde büyüyebilecekleri güvenilir bir temel verir. Sabır, umut veren bir başlangıcın somut değere dönüşmesine yardımcı olur.",
@@ -149,8 +149,8 @@
       }
     },
     "2": {
-      "name": "Yaratıcı",
-      "meaning": "Yaratıcı, yeni bir olasılığı koruma ve geliştirme çabasını temsil eder. Özgürlüğün sorumluluk, sınırlar ve sonuçları gözetmeyle nasıl birlikte işleyebileceğini sorgular.",
+      "name": "Bharani (Taşıma & Dönüşüm)",
+      "meaning": "Bharani, yeni bir olasılığı koruma ve geliştirme çabasını temsil eder. Özgürlüğün sorumluluk, sınırlar ve sonuçları gözetmeyle nasıl birlikte işleyebileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Yaratıcı özgüven, bir fikrin görünür biçimde ifade edilmesini sağlar. Yarattığı etkinin sorumluluğunu almak, kişisel gururu yapıcı tutar.",
         "2": "Çeyrek 2: Özenli çalışma, yeni bir şeyin sabırla gelişmesini destekler. Gerçekçi beklentiler, zorlu sorumlulukları daha yönetilebilir kılar.",
@@ -159,8 +159,8 @@
       }
     },
     "3": {
-      "name": "Arındırıcı",
-      "meaning": "Arındırıcı, sadeleştirme ve iyileştirmeyle kazanılan açıklığı temsil eder. Her kusuru bir mücadeleye dönüştürmeden durumu iyileştiren dürüst değerlendirmeyi vurgular.",
+      "name": "Krittika (Kesme & Arınma)",
+      "meaning": "Krittika, sadeleştirme ve iyileştirmeyle kazanılan açıklığı temsil eder. Her kusuru bir mücadeleye dönüştürmeden durumu iyileştiren dürüst değerlendirmeyi vurgular.",
       "segments": {
         "1": "Çeyrek 1: Açık ilkeler, yararlı olanı dikkat dağıtandan ayırmayı sağlar. Alçakgönüllülük, doğrudan yargıyı daha geniş bir bakış açısına açık tutar.",
         "2": "Çeyrek 2: Disiplin, iyileştirme isteğini güvenilir bir sürece dönüştürür. Öncelik belirlemek, yüksek standartların sürekli baskıya dönüşmesini önler.",
@@ -169,8 +169,8 @@
       }
     },
     "4": {
-      "name": "Bereketli",
-      "meaning": "Bereketli, ilgi ve kucaklayıcı bir ortamla desteklenen gelişimi temsil eder. Yaratıcılığın ve konforun hayatı sahip olmakla sınırlamadan nasıl zenginleştirebileceğini ele alır.",
+      "name": "Rohini (Büyüme & Bereket)",
+      "meaning": "Rohini, ilgi ve kucaklayıcı bir ortamla desteklenen gelişimi temsil eder. Yaratıcılığın ve konforun hayatı sahip olmakla sınırlamadan nasıl zenginleştirebileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Girişim, yaratıcı bir süreci başlatır. Sürekli ilgi, ilk heyecanın gelişmeye devam edebilecek bir şeye dönüşmesini sağlar.",
         "2": "Çeyrek 2: İstikrarlı emek, güzelliğe ve konfora kalıcı bir temel verir. Mevcut olanı takdir etmek, keyfin aşırı bağlılığa dönüşmemesine yardımcı olur.",
@@ -179,8 +179,8 @@
       }
     },
     "5": {
-      "name": "Arayışçı",
-      "meaning": "Arayışçı, fazla çabuk yerleşmek yerine keşfetme dürtüsünü temsil eder. Merakın, başka yerde bir şey arayan bitmeyen bir arayış yerine nasıl anlayışa dönüşebileceğini sorgular.",
+      "name": "Mrigashira (Arayış & Keşif)",
+      "meaning": "Mrigashira, fazla çabuk yerleşmek yerine keşfetme dürtüsünü temsil eder. Merakın, başka yerde bir şey arayan bitmeyen bir arayış yerine nasıl anlayışa dönüşebileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Kendini ifade etme özgüveni, keşfi görünür ve ilgi çekici kılar. Başkalarının katkısına izin vermek, arayışın yalnızca kişinin kendisine odaklanmasını önler.",
         "2": "Çeyrek 2: Dikkatli gözlem, merakı somut bir araştırmaya dönüştürür. Ayrıntıları kontrol etmek, yararlı bir keşfi çekici bir varsayımdan ayırmayı sağlar.",
@@ -189,8 +189,8 @@
       }
     },
     "6": {
-      "name": "Fırtına Yaratan",
-      "meaning": "Fırtına Yaratan, duygusal boşalma ve keskin içgörü dönemlerini temsil eder. Zor duyguları kalıcı zarar yerine anlayış yaratacak biçimde ifade etmeyi ele alır.",
+      "name": "Ardra (Fırtına & Dönüşüm)",
+      "meaning": "Ardra, duygusal boşalma ve keskin içgörü dönemlerini temsil eder. Zor duyguları kalıcı zarar yerine anlayış yaratacak biçimde ifade etmeyi ele alır.",
       "segments": {
         "1": "Çeyrek 1: Anlam aramak, zor bir deneyime daha geniş bir çerçeve kazandırabilir. Gerçeklere yakın durmak, güçlü inançların anlayışın önüne geçmesini önler.",
         "2": "Çeyrek 2: Pratik bir yapı, sarsıntı sırasında duyguları dengelemeye yardımcı olur. Küçük sorumluluklar, açıklığa ve istikrara dönüş için yararlı bir yol sunar.",
@@ -199,8 +199,8 @@
       }
     },
     "7": {
-      "name": "Geri Dönen",
-      "meaning": "Geri Dönen, belirsizlikten sonra yeniden yararlı bir yol bulmayı temsil eder. Dayanıklılığı, kucaklayıcı bir tutumu ve deneyimi yok saymadan umudu koruyabilmeyi vurgular.",
+      "name": "Punarvasu (Yenilenme & Dönüş)",
+      "meaning": "Punarvasu, belirsizlikten sonra yeniden yararlı bir yol bulmayı temsil eder. Dayanıklılığı, kucaklayıcı bir tutumu ve deneyimi yok saymadan umudu koruyabilmeyi vurgular.",
       "segments": {
         "1": "Çeyrek 1: Cesaret, bir aksilikten sonra yeniden başlamayı mümkün kılar. Önceki denemeden ders çıkarmak, yenilenen çabaya daha açık bir yön verir.",
         "2": "Çeyrek 2: Basit rutinler, istikrar ve yeterlilik duygusunu geri getirir. Sabırlı yeniden yapılanma, yenilenmeyi ani bir iyimserlik dalgasından daha güvenilir kılar.",
@@ -209,8 +209,8 @@
       }
     },
     "8": {
-      "name": "Besleyen",
-      "meaning": "Besleyen, istikrarlı desteği ve güvenin geliştirilmesini temsil eder. Cömertlik sağlıklı sınırlar içerdiğinde bakımın nasıl sürdürülebilir kalabileceğini ele alır.",
+      "name": "Pushya (Beslenme & Büyüme)",
+      "meaning": "Pushya, istikrarlı desteği ve güvenin geliştirilmesini temsil eder. Cömertlik sağlıklı sınırlar içerdiğinde bakımın nasıl sürdürülebilir kalabileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Sıcak bir liderlik, insanları yeteneklerini geliştirmeye teşvik eder. Takdir sahiplenilmek yerine paylaşıldığında cömertlik daha etkili olur.",
         "2": "Çeyrek 2: Yararlı ilgi çoğu zaman özenli günlük çalışma biçimini alır. Açık sınırlar, hizmetin kendini ihmal etmeye dönüşmeden güvenilir kalmasını sağlar.",
@@ -219,8 +219,8 @@
       }
     },
     "9": {
-      "name": "Yılan Sarmalı",
-      "meaning": "Yılan Sarmalı, yakın bağlılığı ve söylenmeyene duyarlılığı temsil eder. Gerçek bağ ile insanlara veya sonuçlara fazla sıkı tutunmak arasındaki farkı ele alır.",
+      "name": "Ashlesha (Kucaklama & Bağlanma)",
+      "meaning": "Ashlesha, yakın bağlılığı ve söylenmeyene duyarlılığı temsil eder. Gerçek bağ ile insanlara veya sonuçlara fazla sıkı tutunmak arasındaki farkı ele alır.",
       "segments": {
         "1": "Çeyrek 1: Anlam arayışı, gizli varsayımları görünür kılar. Dürüst sorgulama, ikna edici sözlerin açık ilkelerle uyumlu kalmasını sağlar.",
         "2": "Çeyrek 2: Pratik sınırlar, yakın bağları anlamayı kolaylaştırır. Kendi seçimlerinin sorumluluğunu almak, başkalarını yönetme isteğini azaltır.",
@@ -229,8 +229,8 @@
       }
     },
     "10": {
-      "name": "Taht",
-      "meaning": "Taht, bir soya ait olmayı ve kişisel otoriteyi tanımayı temsil eder. Miras alınan beklentilerin sabit bir rol yerine nasıl anlamlı bir katkıya dönüşebileceğini sorgular.",
+      "name": "Magha (Asalet & Atalar)",
+      "meaning": "Magha, bir soya ait olmayı ve kişisel otoriteyi tanımayı temsil eder. Miras alınan beklentilerin sabit bir rol yerine nasıl anlamlı bir katkıya dönüşebileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Kişisel girişim, miras alınan güçlü yanları etkin kullanıma taşır. Anlamlı bir yön seçmek, liderliği statü iddiasından öteye götürür.",
         "2": "Çeyrek 2: İstikrarlı sahip çıkma, bir mirasa somut süreklilik kazandırır. Kaynaklarla ilgilenmek, önemlerini sergilemekten daha değerlidir.",
@@ -239,8 +239,8 @@
       }
     },
     "11": {
-      "name": "Dinlenme Yeri",
-      "meaning": "Dinlenme Yeri, dinlenmenin, çekimin ve ortak keyfin değerini temsil eder. Hazza özenle yaklaşıldığında yaratıcılığı ve bağı nasıl desteklediğini ele alır.",
+      "name": "Purva Phalguni (Haz & Yaratıcılık)",
+      "meaning": "Purva Phalguni, dinlenmenin, çekimin ve ortak keyfin değerini temsil eder. Hazza özenle yaklaşıldığında yaratıcılığı ve bağı nasıl desteklediğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Yaratıcı özgüven, paylaşılan keyfe sıcaklık katar. Başkalarına alan açmak, kutlamayı cömert ve kapsayıcı tutar.",
         "2": "Çeyrek 2: Düşünülmüş ayrıntılar, dinlenmeyi ve keyfi daha besleyici kılar. Sade bir rutin, rahatlığın sorumluluklarla birlikte var olmasını sağlar.",
@@ -249,8 +249,8 @@
       }
     },
     "12": {
-      "name": "Birleştiren",
-      "meaning": "Birleştiren, güvenilir ortaklığı ve karşılıklı katkıyı temsil eder. İlişkilerin iyi niyeti açık beklentiler ve ortak sorumlulukla nasıl birleştirebileceğini sorgular.",
+      "name": "Uttara Phalguni (Ortaklık & Bağlılık)",
+      "meaning": "Uttara Phalguni, güvenilir ortaklığı ve karşılıklı katkıyı temsil eder. İlişkilerin iyi niyeti açık beklentiler ve ortak sorumlulukla nasıl birleştirebileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Ortak ilkeler, bir ortaklığa anlamlı bir yön verir. Sözünü tutmak, iyi niyeti günlük kararlarda görünür kılar.",
         "2": "Çeyrek 2: Somut bağlılık, bir ilişkiye güvenilir bir yapı kazandırır. İşin adil paylaşımı, desteğin ilk hevesin ötesinde sürmesini sağlar.",
@@ -259,8 +259,8 @@
       }
     },
     "13": {
-      "name": "Açık El",
-      "meaning": "Açık El, ustalığı, uyum sağlamayı ve yararlı eylemi temsil eder. Ayrıntıları etkili yönetmekle durumun her parçasını kontrol etmeye çalışmak arasındaki dengeyi vurgular.",
+      "name": "Hasta (Beceri & Ustalık)",
+      "meaning": "Hasta, ustalığı, uyum sağlamayı ve yararlı eylemi temsil eder. Ayrıntıları etkili yönetmekle durumun her parçasını kontrol etmeye çalışmak arasındaki dengeyi vurgular.",
       "segments": {
         "1": "Çeyrek 1: Hızlı ve somut eylem, bir fikri ilk denemeye dönüştürür. Sonucu kontrol etmek için durmak, aceleyle devam etmekten daha çok beceri kazandırır.",
         "2": "Çeyrek 2: Sabırlı tekrar, güvenilir bir ustalık geliştirir. Kademeli ilerlemeyi takdir etmek, yararlı alıştırmanın anında mükemmellik beklentisine dönüşmesini önler.",
@@ -269,8 +269,8 @@
       }
     },
     "14": {
-      "name": "Mücevher",
-      "meaning": "Mücevher, özgün ifadeyi ve güzelliğe biçim vermeyi temsil eder. Sunumun, özün yerini almak yerine onu nasıl ortaya çıkarabileceğini sorgular.",
+      "name": "Chitra (Güzellik & Parlaklık)",
+      "meaning": "Chitra, özgün ifadeyi ve güzelliğe biçim vermeyi temsil eder. Sunumun, özün yerini almak yerine onu nasıl ortaya çıkarabileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Cesur bir kişisel vizyon, yaratıcı işe özgün bir biçim verir. Özgüven, tamamlanan sonuç gerçek bir amaca da hizmet ettiğinde en güçlü hâlini alır.",
         "2": "Çeyrek 2: Hassasiyet, çekici görünümün altındaki yapıyı destekler. Özenli düzeltmeler, umut veren bir tasarımı güvenilir bir şeye dönüştürür.",
@@ -279,8 +279,8 @@
       }
     },
     "15": {
-      "name": "Mercan",
-      "meaning": "Mercan, koşullara uygun uyarlamalarla gelişen özgürlüğü temsil eder. Bağımsızlığın iş birliği, sağlam kökler ve birbirine bağlı bir dünyaya saygıyla nasıl var olabileceğini ele alır.",
+      "name": "Swati (Bağımsızlık & Özgürlük)",
+      "meaning": "Swati, koşullara uygun uyarlamalarla gelişen özgürlüğü temsil eder. Bağımsızlığın iş birliği, sağlam kökler ve birbirine bağlı bir dünyaya saygıyla nasıl var olabileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Geniş bir bakış açısı, alışılmış sınırların ötesini keşfetmeye teşvik eder. Yol gösterici bir amaç seçmek, özgürlüğü sürekli hareketten öteye taşır.",
         "2": "Çeyrek 2: Pratik bir çerçeve, bağımsızlığa kalıcı destek verir. Bazı taahhütlere bağlı kalmak, esnekliği daha yararlı ve güvenilir kılar.",
@@ -289,8 +289,8 @@
       }
     },
     "16": {
-      "name": "Dokumacı",
-      "meaning": "Dokumacı, çabaları tutarlı bir yolda birleştirmeyi temsil eder. Hırsın sürekli yarışa dönüşmek yerine sabır ve ortak amaçla nasıl çalışabileceğini sorgular.",
+      "name": "Vishakha (Hırs & Başarı)",
+      "meaning": "Vishakha, çabaları tutarlı bir yolda birleştirmeyi temsil eder. Hırsın sürekli yarışa dönüşmek yerine sabır ve ortak amaçla nasıl çalışabileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Kararlı eylem, seçilen hedefe ivme kazandırır. Niyetleri kontrol etmek, kararlılığı peşinden gitmeye değer bir şeye yöneltir.",
         "2": "Çeyrek 2: İstikrarlı çaba, hırsa somut bir temel verir. Kademeli ilerlemeye izin vermek, başarıyı hemen kanıtlama baskısını azaltır.",
@@ -299,8 +299,8 @@
       }
     },
     "17": {
-      "name": "Gönül Arayışçısı",
-      "meaning": "Gönül Arayışçısı, sadakat ve anlayışla sürdürülen anlamlı bağları temsil eder. Bağlılığın, insanları aynı olmaya zorlamadan nasıl bir araya getirebileceğini ele alır.",
+      "name": "Anuradha (Dostluk & Adanmışlık)",
+      "meaning": "Anuradha, sadakat ve anlayışla sürdürülen anlamlı bağları temsil eder. Bağlılığın, insanları aynı olmaya zorlamadan nasıl bir araya getirebileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Sıcak bir özgüven, insanların ortak çabada kendilerini hoş karşılanmış hissetmelerini sağlar. Takdiri paylaşmak, sadakati hayranlık talebinden daha güçlü kılar.",
         "2": "Çeyrek 2: Somut hizmet, dostluğa güvenilir bir ifade kazandırır. Küçük sözleri tutarlı biçimde yerine getirmek, büyük jestlerden daha çok güven oluşturur.",
@@ -309,8 +309,8 @@
       }
     },
     "18": {
-      "name": "Koruyucu",
-      "meaning": "Koruyucu, olgun nüfuzu ve önemli olanı koruma ihtiyacını temsil eder. Hesap verebilir, dikkatli ve yükü paylaşmaya hazır kalan liderliği ele alır.",
+      "name": "Jyeshtha (Liderlik & Otorite)",
+      "meaning": "Jyeshtha, olgun nüfuzu ve önemli olanı koruma ihtiyacını temsil eder. Hesap verebilir, dikkatli ve yükü paylaşmaya hazır kalan liderliği ele alır.",
       "segments": {
         "1": "Çeyrek 1: Daha geniş bir etik bakış, nüfuzun kullanımına yön verir. Bilgece koruma, başkalarına daha bağımsız hareket etmeyi öğretmeyi de içerir.",
         "2": "Çeyrek 2: Açık bir yapı, sorumluluk taşımayı kolaylaştırır. Görev paylaşımı, yetkinliğin her şeyi tek başına yapma zorunluluğuna dönüşmesini önler.",
@@ -319,8 +319,8 @@
       }
     },
     "19": {
-      "name": "Kök",
-      "meaning": "Kök, bir kalıbı anlamak için yüzeyin altına inmeyi temsil eder. Dürüst sorgulamanın, her keşfi reddedişe dönüştürmeden yenilenmeye nasıl alan açabileceğini ele alır.",
+      "name": "Mula (Kökler & Kökenler)",
+      "meaning": "Mula, bir kalıbı anlamak için yüzeyin altına inmeyi temsil eder. Dürüst sorgulamanın, her keşfi reddedişe dönüştürmeden yenilenmeye nasıl alan açabileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Doğrudan sorgulama, sağlam olmayan bir temeli değerlendirmeye hazırdır. Bir şeyi sökmeden önce durmak, cesaretin anlayışa hizmet etmesini sağlar.",
         "2": "Çeyrek 2: Pratik dikkat, büyük bir yeniden değerlendirmenin ardından neyin yararlı kaldığını sınar. Sabırla yeniden kurmak, içgörüye günlük yaşamda sağlam bir yer verir.",
@@ -329,8 +329,8 @@
       }
     },
     "20": {
-      "name": "Yenilmez",
-      "meaning": "Yenilmez, güçlü bir iç inançtan beslenen kararlılığı temsil eder. Hevesin dinleme, iyileştirme ve sağlam adımlarla nasıl kalıcı etkiye dönüşebileceğini sorgular.",
+      "name": "Purva Ashadha (Kararlılık & Zafer)",
+      "meaning": "Purva Ashadha, güçlü bir iç inançtan beslenen kararlılığı temsil eder. Hevesin dinleme, iyileştirme ve sağlam adımlarla nasıl kalıcı etkiye dönüşebileceğini sorgular.",
       "segments": {
         "1": "Çeyrek 1: Yaratıcı özgüven, güçlü biçimde inanılan bir fikri ifade etmeyi kolaylaştırır. Alçakgönüllülük, etkisini iyileştirebilecek geri bildirimlere alan bırakır.",
         "2": "Çeyrek 2: Özenli hazırlık, inancı pratik yeteneğe dönüştürür. Ayrıntıları iyileştirmek, hevesli bir öneriyi daha inandırıcı kılar.",
@@ -339,8 +339,8 @@
       }
     },
     "21": {
-      "name": "Zirve",
-      "meaning": "Zirve, açık ilkeler ve kararlılıkla desteklenen ilerlemeyi temsil eder. Bir hedefe ulaşmanın ve sonrasında da tutarlı davranmanın sorumluluğunu ele alır.",
+      "name": "Uttara Ashadha (Dayanıklılık & Galibiyet)",
+      "meaning": "Uttara Ashadha, açık ilkeler ve kararlılıkla desteklenen ilerlemeyi temsil eder. Bir hedefe ulaşmanın ve sonrasında da tutarlı davranmanın sorumluluğunu ele alır.",
       "segments": {
         "1": "Çeyrek 1: Açık ilkeler, uzun vadeli çabaya anlamlı bir yön verir. Dürüstlük, takdir görmediğinizde de tutarlı kalan seçimlerle gelişir.",
         "2": "Çeyrek 2: Disiplin, zorlu bir görevin sabırla tamamlanmasını destekler. Sürdürülebilir tempo, başarıyı sürekli öz baskıdan daha kalıcı kılar.",
@@ -349,8 +349,8 @@
       }
     },
     "22": {
-      "name": "Dinleyici",
-      "meaning": "Dinleyici, gerçek öğrenmeyi mümkün kılan dikkati temsil eder. Bilgi toplamakla başka bir kişinin anlatmak istediğini anlamak arasındaki farkı ele alır.",
+      "name": "Shravana (Dinleme & Öğrenme)",
+      "meaning": "Shravana, gerçek öğrenmeyi mümkün kılan dikkati temsil eder. Bilgi toplamakla başka bir kişinin anlatmak istediğini anlamak arasındaki farkı ele alır.",
       "segments": {
         "1": "Çeyrek 1: Etkin merak, dinlemeyi yararlı bir ilk adıma dönüştürür. Yanıt vermeden önce anladığını kontrol etmek, girişimi daha bilinçli kılar.",
         "2": "Çeyrek 2: Sabırlı dikkat, bir dersin uygulamayla yerleşmesini sağlar. Tekrar, anlayışın yerini almak yerine onu derinleştirdiğinde değerlidir.",
@@ -359,8 +359,8 @@
       }
     },
     "23": {
-      "name": "Davulcu",
-      "meaning": "Davulcu, başkalarıyla üretken bir ritim bulmayı temsil eder. Hırsın ve yeteneğin ortak ivmeyi ve karşılıklı saygıyı desteklediğinde nasıl daha yararlı olduğunu ele alır.",
+      "name": "Dhanishta (Zenginlik & Ritim)",
+      "meaning": "Dhanishta, başkalarıyla üretken bir ritim bulmayı temsil eder. Hırsın ve yeteneğin ortak ivmeyi ve karşılıklı saygıyı desteklediğinde nasıl daha yararlı olduğunu ele alır.",
       "segments": {
         "1": "Çeyrek 1: Özgüvenli ifade, ortak bir faaliyete ilk net ritmini verebilir. Cömertlik, bireysel yeteneğin tüm grubu güçlendirmesini sağlar.",
         "2": "Çeyrek 2: Düzenli çalışma, beceriyi iş birliği içinde güvenilir kılar. Küçük ayrıntılara dikkat etmek, başkalarının güvenebileceği bir ritmi destekler.",
@@ -369,8 +369,8 @@
       }
     },
     "24": {
-      "name": "Şifacı",
-      "meaning": "Şifacı, bir sorunu daha açık görmek için geri çekilmeyi temsil eder. Dürüst gözlem, uygun destek ve kişisel düşünceye alan açma yoluyla toparlanmayı ele alır.",
+      "name": "Shatabhisha (Şifa & Gizem)",
+      "meaning": "Shatabhisha, bir sorunu daha açık görmek için geri çekilmeyi temsil eder. Dürüst gözlem, uygun destek ve kişisel düşünceye alan açma yoluyla toparlanmayı ele alır.",
       "segments": {
         "1": "Çeyrek 1: Geniş kapsamlı sorgulama, tekrarlayan bir sorunun ardındaki anlamı değerlendirir. Kanıtlara açık kalmak, yararlı bir kuramın dogmaya dönüşmesini önler.",
         "2": "Çeyrek 2: İstikrarlı bir yöntem, dikkatli gözlemi ve aşamalı onarımı destekler. Gerçekçi sınırlar, kişisel çabayı daha sürdürülebilir kılar.",
@@ -379,8 +379,8 @@
       }
     },
     "25": {
-      "name": "Uyandıran",
-      "meaning": "Uyandıran, rahatlatıcı varsayımların sorgulanmasını temsil eder. Tutkulu ideallerin ya hep ya hiç talebi yerine düşünülmüş eyleme nasıl dönüşebileceğini ele alır.",
+      "name": "Purva Bhadrapada (Yoğunluk & Dönüşüm)",
+      "meaning": "Purva Bhadrapada, rahatlatıcı varsayımların sorgulanmasını temsil eder. Tutkulu ideallerin ya hep ya hiç talebi yerine düşünülmüş eyleme nasıl dönüşebileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Cesaret, zor bir soruya açık bir ses verir. Güçlü sözlerin etkisini kontrol etmek, inancın yapıcı eyleme dönüşmesini sağlar.",
         "2": "Çeyrek 2: Sağlam değerler, yoğun bir ideale hizmet edebileceği somut bir amaç verir. İstikrarlı alışkanlıklar, ilhamı günlük sorumluluklara bağlı tutar.",
@@ -389,8 +389,8 @@
       }
     },
     "26": {
-      "name": "Derinlik",
-      "meaning": "Derinlik, sakin gücü ve duygusal derinliği temsil eder. Sessizliğin gündelik yaşamdan ve bağlardan çekilmeye dönüşmeden anlayışı nasıl destekleyebileceğini ele alır.",
+      "name": "Uttara Bhadrapada (Derinlik & Bilgelik)",
+      "meaning": "Uttara Bhadrapada, sakin gücü ve duygusal derinliği temsil eder. Sessizliğin gündelik yaşamdan ve bağlardan çekilmeye dönüşmeden anlayışı nasıl destekleyebileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Sakin özgüven, içsel anlayışın yararlı bir katkıya dönüşmesini sağlar. Sıcaklık, dikkat çekmeye çalışmadan derinliği paylaşmayı kolaylaştırır.",
         "2": "Çeyrek 2: Sabırlı ve somut çalışma, düşünceye günlük yaşamda yer verir. Ayrıntıları gözetmek, sorumluluğu daha yumuşak ve güvenilir kılar.",
@@ -399,8 +399,8 @@
       }
     },
     "27": {
-      "name": "Şefkat Gösteren",
-      "meaning": "Şefkat Gösteren, bir geçiş noktasındaki rehberliği ve ilgiyi temsil eder. Bir sonraki başlangıca alan açarken bir şeyin tamamlanmasına nasıl yardım edilebileceğini ele alır.",
+      "name": "Revati (Refah & Koruma)",
+      "meaning": "Revati, bir geçiş noktasındaki rehberliği ve ilgiyi temsil eder. Bir sonraki başlangıca alan açarken bir şeyin tamamlanmasına nasıl yardım edilebileceğini ele alır.",
       "segments": {
         "1": "Çeyrek 1: Daha geniş bir bakış, yolculuğun anlam duygusuyla bitmesini sağlar. Öğrenilenleri paylaşmak, başkasının yoluna karar vermeden rehberlik sunar.",
         "2": "Çeyrek 2: Somut ilgi, bir geçişi daha düzenli ve güvenli kılar. Küçük sorumlulukları tamamlamak, bir sonraki başlangıca alan açar.",
