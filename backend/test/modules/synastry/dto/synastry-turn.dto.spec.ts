@@ -1,9 +1,121 @@
 // @ts-nocheck
 import { SynastryTurnDto } from '@/modules/synastry/dto/synastry-turn.dto';
 import { DECORATORS } from '@nestjs/swagger';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { DashaTimelinePointDto } from '@/modules/synastry/dto/synastry-compatibility-result.dto';
 
 describe('SynastryTurnDto', () => {
+  it('keeps the mobile contract fixture equal to actual serialized preview output', () => {
+    const partner = {
+      ascSign: 'Leo',
+      birthInfo: {
+        date: '1992-04-18',
+        time: '07:30:00',
+        place: 'Hanoi',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+    };
+    const serialized =
+      JSON.stringify(
+        SynastryTurnDto.fromEntity(
+          {
+            id: 'preview-contract',
+            profileId: 'partner-contract',
+            relationshipIntent: 'friendship',
+            astrologyMode: 'western',
+            dashaWindowPreset: '3y',
+            status: 'answered_opened',
+            createdAt: new Date('2026-10-31T00:00:00.000Z'),
+            resultText: 'PREMIUM NARRATIVE',
+            dashaTimeline: { points: ['PREMIUM'] },
+            result: {
+              mode: 'western',
+              partnerA: partner,
+              partnerB: partner,
+              ashtaKoota: {
+                total: 28.5,
+                maxTotal: 36,
+                scores: [
+                  'Gana',
+                  'Yoni',
+                  'Varna',
+                  'Tara',
+                  'Vashya',
+                  'Bhakoot',
+                  'Nadi',
+                ].map((factor) => ({
+                  factor: `Display ${factor}`,
+                  vedicFactor: factor,
+                  score: 1,
+                  maxScore: 4,
+                  detail: `${factor} detail`,
+                })),
+              },
+              synastry: {
+                lagnaComparison: { secret: 'PREMIUM' },
+                houseOverlay: ['PREMIUM'],
+                crossAspects: ['PREMIUM'],
+                tightConjunctions: ['PREMIUM'],
+              },
+            },
+          },
+          { preview: true },
+        ),
+        null,
+        2,
+      ) + '\n';
+    const fixturePath = resolve(
+      process.cwd(),
+      '../mobile/test/fixtures/synastry/backend-preview.json',
+    );
+    // Explicit regeneration still passes through the production serializer.
+    if (process.env.UPDATE_SYNASTRY_CONTRACT_FIXTURE === 'true')
+      writeFileSync(fixturePath, serialized);
+    expect(readFileSync(fixturePath, 'utf8')).toBe(serialized);
+    expect(serialized).not.toContain('PREMIUM');
+  });
+  it('Free preview ends after canonical Yoni and never exposes premium fields', () => {
+    const dto = SynastryTurnDto.fromEntity(
+      {
+        id: 't1',
+        status: 'answered_opened',
+        resultText: 'PREMIUM NARRATIVE',
+        result: {
+          mode: 'western',
+          partnerA: {},
+          partnerB: {},
+          ashtaKoota: {
+            total: 28,
+            maxTotal: 36,
+            scores: ['Varna', 'Vashya', 'Tara', 'Yoni', 'Gana'].map(
+              (factor) => ({ factor, detail: factor }),
+            ),
+          },
+          synastry: {
+            lagnaComparison: { secret: true },
+            tightConjunctions: ['SECRET'],
+          },
+        },
+        dashaTimeline: { points: ['SECRET'] },
+        createdAt: new Date(),
+      },
+      { preview: true },
+    );
+    expect(dto.contentAccess).toBe('preview');
+    expect(dto.result.ashtaKoota.scores.map((score) => score.factor)).toEqual([
+      'Varna',
+      'Vashya',
+      'Tara',
+      'Yoni',
+    ]);
+    expect(dto.resultText).toBeUndefined();
+    expect(dto.dashaTimeline).toBeUndefined();
+    expect(JSON.stringify(dto)).not.toContain('SECRET');
+    expect(JSON.stringify(dto)).not.toContain('secret');
+  });
   it('documents timeline meaning as optional and nullable for saved legacy reports', () => {
     expect(
       Reflect.getMetadata(

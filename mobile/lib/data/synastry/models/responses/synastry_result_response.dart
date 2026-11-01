@@ -215,9 +215,6 @@ extension SynastryTightConjunctionResponseMapping
 @freezed
 abstract class SynastryFactsResponse with _$SynastryFactsResponse {
   const factory SynastryFactsResponse({
-    /// Rising-sign relationship for the pair.
-    required SynastryLagnaComparisonResponse lagnaComparison,
-
     /// Planet-to-house overlays between charts.
     required List<SynastryHouseOverlayResponse> houseOverlay,
 
@@ -226,6 +223,9 @@ abstract class SynastryFactsResponse with _$SynastryFactsResponse {
 
     /// Close planetary conjunctions.
     required List<SynastryTightConjunctionResponse> tightConjunctions,
+
+    /// Rising-sign relationship; absent from the Free preview projection.
+    SynastryLagnaComparisonResponse? lagnaComparison,
   }) = _SynastryFactsResponse;
 
   factory SynastryFactsResponse.fromJson(Map<String, dynamic> json) =>
@@ -235,7 +235,7 @@ abstract class SynastryFactsResponse with _$SynastryFactsResponse {
 extension SynastryFactsResponseMapping on SynastryFactsResponse {
   /// Converts this response to its corresponding domain entity.
   SynastryFacts toEntity() => SynastryFacts(
-    lagnaComparison: lagnaComparison.toEntity(),
+    lagnaComparison: lagnaComparison?.toEntity(),
     houseOverlay: houseOverlay
         .map((overlay) => overlay.toEntity())
         .toList(growable: false),

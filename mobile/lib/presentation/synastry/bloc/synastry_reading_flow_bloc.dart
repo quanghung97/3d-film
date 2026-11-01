@@ -203,12 +203,12 @@ class SynastryReadingFlowBloc
 
   /// Subscribes to the narrative after an opened turn is returned.
   ///
-  /// `contentAccess` is intentionally not consulted here: the opened turn's
-  /// narrative stream is available regardless of how the screen later lays
-  /// out its settled data. Lifecycle status remains the local guard so sealed,
-  /// pending, failed, and locked turns do not start a stream.
+  /// Only a full backend projection authorizes narrative streaming. Free
+  /// previews already contain their permitted structured scores and must not
+  /// subscribe to the premium narrative endpoint.
   void _subscribeToNarrative(SynastryTurn turn) {
-    if (turn.status != SynastryTurnStatus.answeredOpened) {
+    if (turn.status != SynastryTurnStatus.answeredOpened ||
+        turn.contentAccess != SynastryContentAccess.full) {
       _debugLog(
         'SSE skipped turnId=${turn.id} status=${turn.status.name} '
         'contentAccess=${turn.contentAccess?.name}',

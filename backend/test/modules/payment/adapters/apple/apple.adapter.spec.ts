@@ -367,7 +367,6 @@ describe('AppleAdapter', () => {
 
     it('uses the verified Sandbox notification environment for its nested signed data', async () => {
       const a = productionAdapter();
-      verifyAndDecodeNotification.mockRejectedValueOnce(environmentMismatch());
       verifyAndDecodeNotification.mockResolvedValue({
         notificationType: 'DID_RENEW',
         notificationUUID: 'notification',
@@ -384,6 +383,7 @@ describe('AppleAdapter', () => {
       expect(
         signedDataVerifierConstructor.mock.calls.map((args) => args[2]),
       ).toEqual(['Production', 'Sandbox']);
+      expect(verifyAndDecodeNotification).toHaveBeenCalledTimes(1);
       expect(verifyAndDecodeTransaction).toHaveBeenCalledWith('nested.jws');
     });
 

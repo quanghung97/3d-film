@@ -216,9 +216,6 @@ Map<String, dynamic> _$SynastryTightConjunctionResponseToJson(
 _SynastryFactsResponse _$SynastryFactsResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryFactsResponse(
-  lagnaComparison: SynastryLagnaComparisonResponse.fromJson(
-    json['lagnaComparison'] as Map<String, dynamic>,
-  ),
   houseOverlay: (json['houseOverlay'] as List<dynamic>)
       .map(
         (e) => SynastryHouseOverlayResponse.fromJson(e as Map<String, dynamic>),
@@ -236,15 +233,20 @@ _SynastryFactsResponse _$SynastryFactsResponseFromJson(
         ),
       )
       .toList(),
+  lagnaComparison: json['lagnaComparison'] == null
+      ? null
+      : SynastryLagnaComparisonResponse.fromJson(
+          json['lagnaComparison'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$SynastryFactsResponseToJson(
   _SynastryFactsResponse instance,
 ) => <String, dynamic>{
-  'lagnaComparison': instance.lagnaComparison,
   'houseOverlay': instance.houseOverlay,
   'crossAspects': instance.crossAspects,
   'tightConjunctions': instance.tightConjunctions,
+  'lagnaComparison': instance.lagnaComparison,
 };
 
 _SynastryBirthInfoResponse _$SynastryBirthInfoResponseFromJson(

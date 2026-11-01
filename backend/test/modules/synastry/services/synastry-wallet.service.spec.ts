@@ -86,7 +86,68 @@ describe('SynastryWalletService', () => {
     em = makeEm();
   });
 
+  it('does not reseed Free after delete and re-register with the retained quota subject', async () => {
+    const execute = jest.fn(async (sql) => sql.includes('quota_subject_id') ? [{ quota_subject_id: 'durable-subject' }] : [{ count: 1 }]);
+    em.getConnection = () => ({ execute });
+    const wallet = await new SynastryWalletService(em, FREE_READER as any).ensureWallet('new-account');
+    expect(wallet.freeTurnsRemaining).toBe(0);
+    expect(execute).toHaveBeenCalledWith('select count from quota_counters where key = ?', ['quota:durable-subject:synastry-free:lifetime'], 'all', undefined);
+  });
+
   describe('store entitlement transition', () => {
+    it('grants a verified annual renewal once and ignores older replayed periods', async () => {
+      const wallet = makeWallet();
+      const balance = makeBalance({
+        initialGrantAt: new Date('2025-01-01'),
+        // A legacy scheduler timestamp after the verified renewal must not
+        // suppress the first verified grant or act as its replay watermark.
+        lastTopupAt: new Date('2026-06-01'),
+        paidTurnsGranted: 4,
+      });
+      em.findOne.mockImplementation(async (entity) =>
+        entity === SynastryEntitlementBalance ? balance : wallet,
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      const transition = {
+        previousOwnerId: 'u1',
+        previousEntitling: true,
+        nextOwnerId: 'u1',
+        nextEntitling: true,
+        lineageId: 'lineage-1',
+        yearlyRenewalPeriodStart: new Date('2026-01-01'),
+      };
+      await svc.apply(em, transition);
+      await svc.apply(em, transition);
+      await svc.apply(em, {
+        ...transition,
+        yearlyRenewalPeriodStart: new Date('2025-01-01'),
+      });
+      expect(balance.paidTurnsGranted).toBe(8);
+    });
+    it.each([0, 1])(
+      'initial Pro purchase yields four total turns with %i unused Free turns',
+      async (freeTurnsRemaining) => {
+        const wallet = makeWallet({ freeTurnsRemaining });
+        const balance = makeBalance();
+        em.findOne.mockImplementation(async (entity) =>
+          entity === SynastryEntitlementBalance ? balance : wallet,
+        );
+        const svc = new SynastryWalletService(em, PAID_READER as any);
+
+        await svc.applyRepurchaseUnlock('u1', 'lineage-1');
+        expect(
+          wallet.freeTurnsRemaining +
+            balance.paidTurnsGranted -
+            balance.paidTurnsConsumed,
+        ).toBe(4);
+        await svc.applyRepurchaseUnlock('u1', 'lineage-1');
+        expect(
+          wallet.freeTurnsRemaining +
+            balance.paidTurnsGranted -
+            balance.paidTurnsConsumed,
+        ).toBe(4);
+      },
+    );
     it('does not lock a Free owner when a non-entitling lineage transfers', async () => {
       const svc = new SynastryWalletService(em, FREE_READER as any);
 
@@ -255,6 +316,16 @@ describe('SynastryWalletService', () => {
   });
 
   describe('refund (idempotent, PRIN-007)', () => {
+    it('fails closed and flags legacy paid refunds with no spend lineage', async () => {
+      const balance = makeBalance({ paidTurnsConsumed: 2 });
+      withLineage(em, 'new-owner-lineage');
+      em.findOne.mockResolvedValue(balance);
+      const service = new SynastryWalletService(em, PAID_READER as any);
+      const turn = { userId: 'u1', paidTurn: true, status: SynastryTurnStatus.PENDING };
+      expect(await service.refundInTransaction(em, turn)).toBe(false);
+      expect(balance.paidTurnsConsumed).toBe(2);
+      expect(turn.refundReconciliationRequired).toBe(true);
+    });
     it.each([
       ['free', false, false, 0, true],
       ['paid', true, true, 2, true],
@@ -275,6 +346,7 @@ describe('SynastryWalletService', () => {
         const turn = {
           userId: 'u1',
           paidTurn,
+          paidLineageId: lineage ? 'lineage-1' : undefined,
           status: SynastryTurnStatus.PENDING,
         };
         expect(await service.refundInTransaction(em, turn)).toBe(expected);
@@ -316,8 +388,9 @@ describe('SynastryWalletService', () => {
         userId: 'u1',
         status: SynastryTurnStatus.PENDING,
         paidTurn: true,
+        paidLineageId: 'lineage-1',
       };
-      withLineage(em, 'lineage-1');
+      withLineage(em, 'transferred-lineage');
       em.findOne.mockImplementation((e: any) =>
         e === SynastryEntitlementBalance
           ? Promise.resolve(balance)
@@ -375,7 +448,7 @@ describe('SynastryWalletService', () => {
           : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, PAID_READER as any);
-      await svc.refundSpend('u1', true);
+      await svc.refundSpend('u1', true, 'lineage-1');
       expect(balance.paidTurnsConsumed).toBe(0);
     });
   });
@@ -440,8 +513,8 @@ describe('SynastryWalletService', () => {
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.applyYearlyTopup('u1', 'lineage-1');
-      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
-      expect(balance.lastTopupAt).toBeInstanceOf(Date);
+      expect(balance.paidTurnsGranted).toBe(100);
+      expect(balance.lastTopupAt).toBeUndefined();
     });
 
     it('does not re-apply before the yearly anniversary', async () => {
@@ -470,13 +543,13 @@ describe('SynastryWalletService', () => {
 
       // Account A credits the top-up for the lineage...
       await svc.applyYearlyTopup('account-a', 'lineage-1');
-      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
+      expect(balance.paidTurnsGranted).toBe(100);
 
       // ...a DIFFERENT account owning the SAME lineage (e.g. after a restore)
       // must not double the top-up: the gate is the lineage's own
       // last_topup_at, not anything keyed by account.
       await svc.applyYearlyTopup('account-b', 'lineage-1');
-      expect(balance.paidTurnsGranted).toBe(100 + SYNASTRY_YEARLY_TOPUP);
+      expect(balance.paidTurnsGranted).toBe(100);
     });
   });
 

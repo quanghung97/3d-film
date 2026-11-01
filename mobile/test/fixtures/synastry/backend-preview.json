@@ -1,0 +1,75 @@
+{
+  "id": "preview-contract",
+  "profileId": "partner-contract",
+  "relationshipIntent": "friendship",
+  "astrologyMode": "western",
+  "dashaWindowPreset": "3y",
+  "status": "answered_opened",
+  "progressPercent": 100,
+  "contentAccess": "preview",
+  "createdAt": "2026-10-31T00:00:00.000Z",
+  "result": {
+    "mode": "western",
+    "partnerA": {
+      "ascSign": "Leo",
+      "birthInfo": {
+        "date": "1992-04-18",
+        "time": "07:30:00",
+        "place": "Hanoi",
+        "latitude": 21.0285,
+        "longitude": 105.8542,
+        "timezone": "Asia/Ho_Chi_Minh"
+      }
+    },
+    "partnerB": {
+      "ascSign": "Leo",
+      "birthInfo": {
+        "date": "1992-04-18",
+        "time": "07:30:00",
+        "place": "Hanoi",
+        "latitude": 21.0285,
+        "longitude": 105.8542,
+        "timezone": "Asia/Ho_Chi_Minh"
+      }
+    },
+    "ashtaKoota": {
+      "total": 28.5,
+      "maxTotal": 36,
+      "scores": [
+        {
+          "factor": "Display Varna",
+          "vedicFactor": "Varna",
+          "score": 1,
+          "maxScore": 4,
+          "detail": "Varna detail"
+        },
+        {
+          "factor": "Display Vashya",
+          "vedicFactor": "Vashya",
+          "score": 1,
+          "maxScore": 4,
+          "detail": "Vashya detail"
+        },
+        {
+          "factor": "Display Tara",
+          "vedicFactor": "Tara",
+          "score": 1,
+          "maxScore": 4,
+          "detail": "Tara detail"
+        },
+        {
+          "factor": "Display Yoni",
+          "vedicFactor": "Yoni",
+          "score": 1,
+          "maxScore": 4,
+          "detail": "Yoni detail"
+        }
+      ]
+    },
+    "synastry": {
+      "houseOverlay": [],
+      "crossAspects": [],
+      "tightConjunctions": []
+    }
+  }
+}

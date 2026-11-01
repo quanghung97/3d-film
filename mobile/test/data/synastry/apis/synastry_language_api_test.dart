@@ -12,6 +12,7 @@ import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'Synastry submission sends the current app language on every request',
     () async {

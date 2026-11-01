@@ -275,6 +275,19 @@ export class PurgeExecutorService {
       return;
     }
 
+    if (entry.table === 'synastry_wallets') {
+      // Preserve historical consumption before deleting the only legacy proof.
+      // Set-based upsert is idempotent on resumed purge and shares its phase tx.
+      await conn.execute(
+        `insert into quota_counters (key, count)
+         select 'quota:' || u.quota_subject_id || ':synastry-free:lifetime', 1
+         from users u join synastry_wallets w on w.user_id = u.id
+         where u.id = ? and u.quota_subject_id is not null
+           and w.free_turns_remaining = 0
+         on conflict (key) do update set count = greatest(quota_counters.count, 1)`,
+        [userId],
+      );
+    }
     const predicate = this.predicateFor(entry);
     if (!predicate) return;
     await conn.execute(

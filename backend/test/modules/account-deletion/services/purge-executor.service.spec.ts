@@ -163,6 +163,18 @@ describe('PurgeExecutorService.purge', () => {
     expect(residue.verify).toHaveBeenCalledWith(USER_ID, tx.em);
   });
 
+  it('retains legacy free consumption before deleting the wallet', async () => {
+    const { em, executed } = buildEm();
+    const service = await buildService(em);
+    await service.purge(REQUEST_ID);
+    const retain = executed.findIndex(({ sql }) => sql.includes('insert into quota_counters'));
+    const remove = executed.findIndex(({ sql }) => sql.includes('DELETE FROM "synastry_wallets"'));
+    expect(retain).toBeGreaterThanOrEqual(0);
+    expect(remove).toBeGreaterThan(retain);
+    expect(executed[retain].sql).toContain('w.free_turns_remaining = 0');
+    expect(executed[retain].params).toEqual([USER_ID]);
+  });
+
   it('stamps infrastructure attribution BEFORE deleting any domain rows', async () => {
     const { em, deletedTables } = buildEm();
     const service = await buildService(em);

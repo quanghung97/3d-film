@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/common/widgets/app_segmented_tabs.dart';
 import 'package:astara/common/widgets/shimmer/app_shimmer.dart';
@@ -48,6 +51,29 @@ class SynastryReadingFull extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final result = turn.result;
+    if (turn.contentAccess == SynastryContentAccess.preview) {
+      return SingleChildScrollView(
+        key: SynastryKey.readingScroll,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (result != null) ...[
+              SynastryReadingHeader(result: result, partnerName: partnerName),
+              SizedBox(height: AppSpacing.xl),
+              for (final score in result.ashtaKoota.scores) ...[
+                SynastryReadingKootaCard(score: score),
+                SizedBox(height: AppSpacing.sm),
+              ],
+            ],
+            AppButton(
+              buttonKey: SynastryKey.readingUnlockButton,
+              onPressed: () => context.push(Routes.paywall),
+              label: l10n.synastryLockedUnlockButton,
+            ),
+          ],
+        ),
+      );
+    }
 
     final hasNarrative =
         (streamedText?.trim().isNotEmpty ?? false) ||
@@ -124,14 +150,15 @@ class SynastryReadingFull extends StatelessWidget {
                 height: 104.h,
               ),
               SizedBox(height: AppSpacing.xl),
-              SynastryReadingOverviewCard(
-                lagnaComparison: result.synastry.lagnaComparison,
-                partnerName: partnerName ?? l10n.synastryPartnerChartLabel,
-                mode: result.mode,
-                resultText: turn.resultText,
-                streamedText: streamedText,
-                isStreaming: isStreaming,
-              ),
+              if (result.synastry.lagnaComparison case final comparison?)
+                SynastryReadingOverviewCard(
+                  lagnaComparison: comparison,
+                  partnerName: partnerName ?? l10n.synastryPartnerChartLabel,
+                  mode: result.mode,
+                  resultText: turn.resultText,
+                  streamedText: streamedText,
+                  isStreaming: isStreaming,
+                ),
             ],
           ] else if (!isTurnDone && !hasNarrative)
             const _ReadingLoadingSkeleton()

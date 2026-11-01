@@ -65,6 +65,14 @@ describe('QuotaCleanupTask', () => {
     },
   );
 
+  it('explicitly excludes lifetime buckets regardless of collation or bucket width', async () => {
+    execute.mockResolvedValue({ affectedRows: 0 });
+
+    await task.handleCleanup();
+
+    expect(execute.mock.calls[0][0]).toContain("split_part(key, ':', 4) <> 'lifetime'");
+  });
+
   it('logs the number of rows deleted when rows were cleaned up', async () => {
     execute.mockResolvedValue({ affectedRows: 7 });
 

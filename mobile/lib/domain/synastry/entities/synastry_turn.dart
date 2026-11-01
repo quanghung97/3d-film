@@ -65,6 +65,8 @@ extension SynastryTurnStatusX on SynastryTurnStatus {
 
 /// What the current user is allowed to render for one reading.
 enum SynastryContentAccess {
+  @JsonValue('preview')
+  preview,
   @JsonValue('sealed')
   sealed,
   @JsonValue('full')
@@ -228,7 +230,7 @@ final class SynastryFacts {
     required this.tightConjunctions,
   });
 
-  final SynastryLagnaComparison lagnaComparison;
+  final SynastryLagnaComparison? lagnaComparison;
   final List<SynastryHouseOverlay> houseOverlay;
   final List<SynastryCrossAspect> crossAspects;
   final List<SynastryTightConjunction> tightConjunctions;

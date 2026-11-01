@@ -2,5 +2,6 @@
 export enum SynastryContentAccess {
   SEALED = 'sealed',
   FULL = 'full',
+  PREVIEW = 'preview',
   LOCKED = 'locked',
 }

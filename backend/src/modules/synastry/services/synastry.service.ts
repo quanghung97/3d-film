@@ -83,7 +83,7 @@ export class SynastryService {
         { orderBy: { createdAt: 'desc', id: 'desc' }, refresh: true },
       );
       if (existing) return existing;
-      const { wallet, paidTurn } = await this.wallet.spendInTransaction(
+      const { wallet, paidTurn, paidLineageId } = await this.wallet.spendInTransaction(
         tx,
         userId,
       );
@@ -96,6 +96,7 @@ export class SynastryService {
           compatibilityId: '',
           status: SynastryTurnStatus.PENDING,
           paidTurn,
+          paidLineageId,
         },
         { partial: true },
       );
@@ -173,6 +174,7 @@ export class SynastryService {
     userId: string,
     query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<SynastryTurnDto>> {
+    const preview = !(await this.wallet.isPremiumTier(userId));
     const [turns, total] = await this.em.findAndCount(
       SynastryTurn,
       { userId },
@@ -187,6 +189,7 @@ export class SynastryService {
         SynastryTurnDto.fromEntity(t, {
           // Only an opened reading may include content in a list. Every other
           // state is card/metadata-only and must remain redacted.
+          preview,
           hideResultText:
             t.status !== SynastryTurnStatus.ANSWERED_OPENED || t.contentLocked,
         }),
@@ -235,6 +238,7 @@ export class SynastryService {
    * content.
    */
   async openTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
+    const preview = !(await this.wallet.isPremiumTier(userId));
     const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
     if (!turn) {
       throw new NotFoundException(`Synastry turn not found`);
@@ -279,10 +283,10 @@ export class SynastryService {
           lockedTurn.envelopeOpenedAt ??= new Date();
           await tx.flush();
         }
-        return SynastryTurnDto.fromEntity(lockedTurn);
+        return SynastryTurnDto.fromEntity(lockedTurn, { preview });
       });
     }
 
-    return SynastryTurnDto.fromEntity(turn);
+    return SynastryTurnDto.fromEntity(turn, { preview });
   }
 }

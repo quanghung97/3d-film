@@ -91,6 +91,7 @@ const _$SynastryTurnStatusEnumMap = {
 };
 
 const _$SynastryContentAccessEnumMap = {
+  SynastryContentAccess.preview: 'preview',
   SynastryContentAccess.sealed: 'sealed',
   SynastryContentAccess.full: 'full',
   SynastryContentAccess.locked: 'locked',

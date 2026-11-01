@@ -97,7 +97,7 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
             AppSpacing.xl,
           ),
           child: switch (widget.turn.contentAccess) {
-            SynastryContentAccess.full =>
+            SynastryContentAccess.full || SynastryContentAccess.preview =>
               BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
                 // Only the narrative depends on the stream; the rest of the
                 // reading is settled data carried in on `turn`.

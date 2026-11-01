@@ -7,16 +7,9 @@ import { advisoryLockKeys } from '@common/sqs/helpers';
 
 import { Subscription } from '@/modules/payment/entities/subscription.entity';
 import { SubscriptionStatus } from '@/modules/payment/enums';
-import { Plan } from '@/modules/payment/entities/plan.entity';
 
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SYNASTRY_SUBSCRIPTION_SYNC_CRON } from '@/modules/synastry/constants';
-
-/**
- * Catalog convention (matches `LIFETIME_PLAN_SLUG` in EntitlementService): the
- * `Plan.slug` that marks the yearly-billed plan.
- */
-const YEARLY_PLAN_SLUG = 'yearly';
 
 /**
  * HIGH-21 — page the Subscription scan instead of loading the whole table in
@@ -38,8 +31,7 @@ const SYNASTRY_SYNC_LOCK_KEY = 'synastry-subscription-sync:single-flight';
  * their subscription state (F11 entitlement sync):
  *
  *   - Active/trialing subscription → ensure content is unlocked (repurchase
- *     after a gap); if the plan is yearly and the yearly anniversary has passed
- *     since `last_topup_at`, grant the +4 uncapped top-up.
+ *     after a gap). Never grants turns based on elapsed time.
  *   - Expired/canceled subscription → drop lock (content locked + profiles
  *     locked, newest-created first).
  *
@@ -89,18 +81,11 @@ export class SynastrySubscriptionSyncTask {
         );
         if (subs.length === 0) break;
 
-        // Preload every Plan referenced in this batch in ONE query instead
-        // of one findOne() per subscription (HIGH-21 — was N+1).
-        const planIds = [...new Set(subs.map((s) => s.planId))];
-        const plans = await tx.find(Plan, { id: { $in: planIds } });
-        const planById = new Map(plans.map((p) => [p.id, p]));
-
         for (const sub of subs) {
           // Permanent account deletion clears the legacy subscription owner;
           // the canonical lineage is retained, but there is no wallet to sync.
           if (!sub.userId) continue;
 
-          const isYearly = this.isYearlyPlan(planById.get(sub.planId));
           const lineageId = this.lineageId(sub.lineageId);
 
           if (
@@ -112,11 +97,8 @@ export class SynastrySubscriptionSyncTask {
             // SynastryWalletService.applyRepurchaseUnlock).
             await this.wallet.applyRepurchaseUnlock(sub.userId, lineageId);
 
-            if (isYearly) {
-              // Gated inside applyYearlyTopup on the balance's OWN
-              // last_topup_at (per-lineage, C2) — no wallet pre-check needed.
-              await this.wallet.applyYearlyTopup(sub.userId, lineageId);
-            }
+            // Renewal grants belong exclusively to verified Store snapshots.
+            // Elapsed time and active subscription status are not purchase proof.
           } else if (
             sub.status === SubscriptionStatus.EXPIRED ||
             sub.status === SubscriptionStatus.CANCELED
@@ -135,16 +117,6 @@ export class SynastrySubscriptionSyncTask {
         );
       }
     });
-  }
-
-  /**
-   * A plan is yearly by catalog identity (`slug`), not by a price heuristic
-   * (HIGH-18 — comparing `priceYearly` vs. `priceMonthly * 12` misclassifies a
-   * yearly plan whenever a promo prices it at or above 12× the monthly price,
-   * silently applying the wrong top-up cadence to that subscriber).
-   */
-  private isYearlyPlan(plan?: Plan | null): boolean {
-    return plan?.slug === YEARLY_PLAN_SLUG;
   }
 
   /** Narrows the `Entity | string` FK union `mapToPk` leaves on a relation. */

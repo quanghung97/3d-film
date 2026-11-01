@@ -33,7 +33,25 @@ import {
 import { SYNASTRY_REPLY_FAILED_TYPE } from '../../../src/modules/synastry/constants';
 import { seedAuthSession } from '../../support/auth-session.helper';
 
+// This suite mutates schema and data. Never permit the application's default DB.
+if (
+  process.env.SYNASTRY_DISPOSABLE_DATABASE !== 'true' ||
+  process.env.DATABASE_HOST !== '127.0.0.1' ||
+  !/^astara_synastry_disposable_[a-z0-9_]+$/.test(process.env.DATABASE_NAME ?? '')
+) {
+  throw new Error('Synastry E2E requires an explicitly isolated disposable localhost database');
+}
+
 const STAMP = Date.now();
+
+async function grantPaidFixture(orm, walletService, userId) {
+  const em = orm.em.fork();
+  const [{ id }] = await em.getConnection().execute(
+    "insert into subscription_lineages (id, created_at, updated_at, provider, provider_lineage_key, current_owner_user_id) values (gen_random_uuid(), now(), now(), 'apple', ?, ?) returning id",
+    [`disposable-${userId}`, userId],
+  );
+  await em.transactional((tx) => walletService.apply(tx, { previousEntitling: false, nextEntitling: true, nextOwnerId: userId, lineageId: id }));
+}
 
 async function* asyncGen(events: unknown[]) {
   for (const e of events) yield e;
@@ -289,6 +307,7 @@ describe('Synastry (e2e, F11)', () => {
 
     profileIds.free = await createProfileFor(freeId, tokens.free);
     profileIds.pro = await createProfileFor(proId, tokens.pro);
+    await grantPaidFixture(orm, moduleFixture.get(SynastryWalletService), proId);
     profileIds.locked = await createProfileFor(lockedId, tokens.locked);
     profileIds.refund = await createProfileFor(refundId, tokens.refund);
 
@@ -341,7 +360,7 @@ describe('Synastry (e2e, F11)', () => {
     await app.close();
   });
 
-  it('POST /api/v1/synastry/profiles creates profiles and caps at the free limit (5)', async () => {
+  it('POST /api/v1/synastry/profiles creates profiles and caps at the free limit (1)', async () => {
     // Use a fresh Free user so the cap test does not affect other cases.
     const userId = await createUser(orm.em.fork(), 'profile-cap');
     const token = (
@@ -361,8 +380,8 @@ describe('Synastry (e2e, F11)', () => {
     expect(list.body.data[0].id).toBe(firstProfileId);
     expect(list.body.data[0]).not.toHaveProperty('sexualOrientation');
 
-    // Profiles two through five are allowed; the sixth exceeds the free cap.
-    for (let i = 2; i <= 5; i += 1) {
+    // The shared Free profile cap is one; no additional profile is allowed.
+    for (let i = 2; i <= 1; i += 1) {
       await request(app.getHttpServer())
         .post('/api/v1/synastry/profiles')
         .set('Authorization', `Bearer ${token}`)
@@ -433,11 +452,8 @@ describe('Synastry (e2e, F11)', () => {
       .query({ astrologyMode: SynastryAstrologyMode.VEDIC })
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
-    expect(filtered.body.data).toHaveLength(1);
-    expect(filtered.body.data[0].id).toBe(vedicId);
-    expect(filtered.body.data[0].astrologyMode).toBe(
-      SynastryAstrologyMode.VEDIC,
-    );
+    expect(filtered.body.data).toHaveLength(2);
+    expect(filtered.body.data.find((profile) => profile.id === vedicId).astrologyMode).toBe(SynastryAstrologyMode.VEDIC);
   });
 
   it('rejects removed orientation input for an other-gender profile', async () => {
@@ -546,8 +562,8 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(open.body.data.status).toBe('answered_opened');
-    expect(open.body.data.contentAccess).toBe('full');
-    expect(open.body.data.resultText).toBeTruthy();
+    expect(open.body.data.contentAccess).toBe('preview');
+    expect(open.body.data.resultText).toBeUndefined();
     expect(open.body.data.result).toBeDefined();
     const firstEnvelopeOpenedAt = open.body.data.envelopeOpenedAt;
     expect(firstEnvelopeOpenedAt).toBeTruthy();
@@ -558,7 +574,7 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(repeat.body.data.status).toBe('answered_opened');
-    expect(repeat.body.data.contentAccess).toBe('full');
+    expect(repeat.body.data.contentAccess).toBe('preview');
     expect(repeat.body.data.result).toBeDefined();
     expect(repeat.body.data.envelopeOpenedAt).toBe(firstEnvelopeOpenedAt);
 
@@ -571,7 +587,7 @@ describe('Synastry (e2e, F11)', () => {
       (t: any) => t.id === turnId,
     );
     expect(listedAfterOpen.status).toBe('answered_opened');
-    expect(listedAfterOpen.resultText).toBeTruthy();
+    expect(listedAfterOpen.resultText).toBeUndefined();
     expect(listedAfterOpen.result).toBeDefined();
   });
 
@@ -665,9 +681,9 @@ describe('Synastry (e2e, F11)', () => {
     expect(free.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 5,
+      profileCap: 1,
       contentLocked: false,
-      canCreateProfile: true,
+      canCreateProfile: false,
     });
 
     const pro = await request(app.getHttpServer())
@@ -677,7 +693,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(pro.body.data).toMatchObject({
       tier: 'pro',
       turnGrant: 4,
-      profileCap: 10,
+      profileCap: 4,
       contentLocked: false,
       canCreateProfile: true,
     });
@@ -689,7 +705,7 @@ describe('Synastry (e2e, F11)', () => {
     expect(locked.body.data).toMatchObject({
       tier: 'free',
       turnGrant: 1,
-      profileCap: 5,
+      profileCap: 1,
       contentLocked: true,
       canCreateProfile: false,
     });
@@ -798,7 +814,7 @@ describe('Synastry (e2e, F11)', () => {
       })
     ).token;
     const createdProfiles: string[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
       createdProfiles.push(await createProfileFor(userId, token));
     }
 
@@ -833,12 +849,12 @@ describe('Synastry (e2e, F11)', () => {
     const profileById = new Map(
       listedProfiles.body.data.map((profile: any) => [profile.id, profile]),
     );
-    for (const profileId of createdProfiles.slice(0, 5)) {
+    for (const profileId of createdProfiles.slice(0, 1)) {
       expect(profileById.get(profileId).status).toBe(
         SynastryProfileStatus.ACTIVE,
       );
     }
-    expect(profileById.get(createdProfiles[5]).status).toBe(
+    expect(profileById.get(createdProfiles[3]).status).toBe(
       SynastryProfileStatus.LOCKED,
     );
 

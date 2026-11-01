@@ -16,7 +16,7 @@ describe('CreateTurnDto', () => {
     expect(await validate(dto)).toHaveLength(0);
   });
 
-  it.each(['en', 'vi'])(
+  it.each(['en', 'vi', 'fr'])(
     'accepts optional content language %s under the request whitelist',
     async (language) => {
       const dto = Object.assign(new CreateTurnDto(), {
@@ -32,7 +32,7 @@ describe('CreateTurnDto', () => {
     },
   );
 
-  it.each(['fr', '', 'VI', 'vi-VN', ['vi', 'en'], { language: 'vi' }, 1])(
+  it.each(['unsupported', '', 'VI', 'vi-VN', ['vi', 'en'], { language: 'vi' }, 1])(
     'rejects invalid content language %j with the catalog validation code',
     async (language) => {
       const dto = Object.assign(new CreateTurnDto(), {

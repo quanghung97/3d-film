@@ -118,7 +118,7 @@ export class SynastryTurnDto {
       | 'result'
       | 'dashaTimeline'
     >,
-    opts?: { hideResultText?: boolean },
+    opts?: { hideResultText?: boolean; preview?: boolean },
   ): SynastryTurnDto {
     const d = new SynastryTurnDto();
     d.id = t.id;
@@ -147,6 +147,34 @@ export class SynastryTurnDto {
       d.contentAccess = SynastryContentAccess.SEALED;
     } else if (t.status === SynastryTurnStatus.ANSWERED_OPENED) {
       d.contentAccess = SynastryContentAccess.FULL;
+    }
+    if (!hideContent && opts?.preview) {
+      d.contentAccess = SynastryContentAccess.PREVIEW;
+      const result = t.result as SynastryCompatibilityResultDto | undefined;
+      if (result?.ashtaKoota?.scores) {
+        // Canonical identities, never translated labels or Markdown offsets.
+        const factors = ['Varna', 'Vashya', 'Tara', 'Yoni'];
+        const scores = factors.flatMap((factor) => {
+          const score = result.ashtaKoota.scores.find(
+            (item) => (item.vedicFactor ?? item.factor) === factor,
+          );
+          return score ? [score] : [];
+        });
+        d.result = {
+          mode: result.mode,
+          partnerA: result.partnerA,
+          partnerB: result.partnerB,
+          ashtaKoota: { ...result.ashtaKoota, scores },
+          // Preserve the existing client shape without delivering premium facts.
+          synastry: {
+            houseOverlay: [],
+            crossAspects: [],
+            tightConjunctions: [],
+          },
+          presentation: result.presentation,
+        } as SynastryCompatibilityResultDto;
+      }
+      return d;
     }
     if (t.resultText && !hideContent) {
       d.resultText = t.resultText;

@@ -53,7 +53,8 @@ export class QuotaCleanupTask {
     const result = await em.getConnection().execute<QueryResult>(
       `
       DELETE FROM quota_counters
-      WHERE
+      WHERE split_part(key, ':', 4) <> 'lifetime'
+        AND (
         (length(split_part(key, ':', 4)) = 8 AND split_part(key, ':', 4) < ?)
         OR
         (length(split_part(key, ':', 4)) = 6 AND split_part(key, ':', 4) < ?)
@@ -62,6 +63,7 @@ export class QuotaCleanupTask {
           AND substr(split_part(key, ':', 4), ${DEV_BUCKET_PREFIX.length + 1})
               ~ '^[0-9]+$'
           AND substr(split_part(key, ':', 4), ${DEV_BUCKET_PREFIX.length + 1})::bigint < ?)
+        )
       `,
       [dailyCutoff, monthlyCutoff, this.devCutoffBucket()],
       'run',
