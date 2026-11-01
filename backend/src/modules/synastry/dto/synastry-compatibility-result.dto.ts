@@ -118,8 +118,11 @@ export class TightConjunctionFactDto {
 }
 
 export class SynastryFactsDto {
-  @ApiProperty({ type: LagnaComparisonDto })
-  lagnaComparison!: LagnaComparisonDto;
+  @ApiPropertyOptional({
+    type: LagnaComparisonDto,
+    description: 'Omitted from free previews to redact premium facts.',
+  })
+  lagnaComparison?: LagnaComparisonDto;
   @ApiProperty({ type: [HouseOverlayEntryDto] })
   houseOverlay!: HouseOverlayEntryDto[];
   @ApiProperty({ type: [CrossAspectFactDto] })

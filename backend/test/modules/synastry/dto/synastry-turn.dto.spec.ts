@@ -3,9 +3,22 @@ import { SynastryTurnDto } from '@/modules/synastry/dto/synastry-turn.dto';
 import { DECORATORS } from '@nestjs/swagger';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DashaTimelinePointDto } from '@/modules/synastry/dto/synastry-compatibility-result.dto';
+import {
+  DashaTimelinePointDto,
+  SynastryFactsDto,
+} from '@/modules/synastry/dto/synastry-compatibility-result.dto';
 
 describe('SynastryTurnDto', () => {
+  it('documents lagnaComparison as optional because previews redact premium facts', () => {
+    expect(
+      Reflect.getMetadata(
+        DECORATORS.API_MODEL_PROPERTIES,
+        SynastryFactsDto.prototype,
+        'lagnaComparison',
+      ),
+    ).toEqual(expect.objectContaining({ required: false }));
+  });
+
   it('keeps the mobile contract fixture equal to actual serialized preview output', () => {
     const partner = {
       ascSign: 'Leo',
