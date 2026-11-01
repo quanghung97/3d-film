@@ -7,6 +7,8 @@ import {
   Environment,
   AutoRenewStatus,
   SignedDataVerifier,
+  VerificationException,
+  VerificationStatus,
   Status,
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
@@ -56,7 +58,7 @@ import type {
 @Injectable()
 export class AppleAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.APPLE;
-  private verifier: SignedDataVerifier | null = null;
+  private readonly verifiers = new Map<Environment, SignedDataVerifier>();
 
   constructor(
     @InjectPinoLogger(AppleAdapter.name) private readonly logger: PinoLogger,
@@ -67,8 +69,11 @@ export class AppleAdapter implements PaymentGatewayAdapter {
    * Lazily build the verifier so the app boots without Apple config — it only
    * fails when an Apple purchase is actually verified.
    */
-  private getVerifier(): SignedDataVerifier {
-    if (this.verifier) return this.verifier;
+  private getVerifier(
+    environment = this.storeEnvironment(),
+  ): SignedDataVerifier {
+    const cached = this.verifiers.get(environment);
+    if (cached) return cached;
 
     const { bundleId } = this.config.apple;
     if (!bundleId) {
@@ -77,8 +82,8 @@ export class AppleAdapter implements PaymentGatewayAdapter {
 
     const rootCerts = this.loadRootCertificates();
     // enableOnlineChecks=true → revocation + expiry checked against current date.
-    const environment = this.storeEnvironment();
     const appAppleId = this.config.apple.appAppleId;
+    let verifier: SignedDataVerifier;
     if (environment === Environment.PRODUCTION) {
       if (
         typeof appAppleId !== 'number' ||
@@ -87,7 +92,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       ) {
         throw new AppException('PAY-001', 503);
       }
-      this.verifier = new SignedDataVerifier(
+      verifier = new SignedDataVerifier(
         rootCerts,
         true,
         environment,
@@ -95,14 +100,31 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         appAppleId,
       );
     } else {
-      this.verifier = new SignedDataVerifier(
-        rootCerts,
-        true,
-        environment,
-        bundleId,
-      );
+      verifier = new SignedDataVerifier(rootCerts, true, environment, bundleId);
     }
-    return this.verifier;
+    this.verifiers.set(environment, verifier);
+    return verifier;
+  }
+
+  private async verifySignedData<T>(
+    verify: (verifier: SignedDataVerifier) => Promise<T>,
+  ): Promise<T> {
+    const verifier = this.getVerifier();
+    try {
+      return await verify(verifier);
+    } catch (error) {
+      if (
+        this.storeEnvironment() !== Environment.PRODUCTION ||
+        !this.config.apple.allowSandboxInProd ||
+        !(error instanceof VerificationException) ||
+        error.status !== VerificationStatus.INVALID_ENVIRONMENT
+      ) {
+        throw error;
+      }
+      // The fallback still verifies the signature, chain, bundle and Sandbox
+      // environment. Never authorize a purchase from a decode-only payload.
+      return verify(this.getVerifier(Environment.SANDBOX));
+    }
   }
 
   private storeEnvironment(): Environment {
@@ -140,14 +162,14 @@ export class AppleAdapter implements PaymentGatewayAdapter {
   async verifyPurchase(
     input: VerifyPurchaseInput,
   ): Promise<NormalizedSubscription> {
-    const verifier = this.getVerifier();
+    this.getVerifier();
     let tx: JWSTransactionDecodedPayload;
     try {
-      tx = await verifier.verifyAndDecodeTransaction(input.receiptData);
-    } catch (err) {
-      this.logger.warn(
-        `Apple transaction verification failed: ${this.errMsg(err)}`,
+      tx = await this.verifySignedData((candidate) =>
+        candidate.verifyAndDecodeTransaction(input.receiptData),
       );
+    } catch (err) {
+      this.logVerificationFailure('transaction', err);
       throw new AppException('PAY-001', 400);
     }
 
@@ -157,16 +179,14 @@ export class AppleAdapter implements PaymentGatewayAdapter {
   async verifyStorePurchase(
     input: VerifyStorePurchaseInput,
   ): Promise<VerifiedStoreSubscription> {
-    const verifier = this.getVerifier();
+    this.getVerifier();
     let directTransaction: JWSTransactionDecodedPayload;
     try {
-      directTransaction = await verifier.verifyAndDecodeTransaction(
-        input.receiptData,
+      directTransaction = await this.verifySignedData((candidate) =>
+        candidate.verifyAndDecodeTransaction(input.receiptData),
       );
     } catch (err) {
-      this.logger.warn(
-        `Apple Store claim transaction verification failed: ${this.errMsg(err)}`,
-      );
+      this.logVerificationFailure('store_claim_transaction', err);
       throw new AppException('PAY-001', 400);
     }
 
@@ -188,17 +208,43 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-001', 400);
     }
 
-    const verifier = this.getVerifier();
+    let verifier = this.getVerifier();
     let notification: ResponseBodyV2DecodedPayload;
     try {
-      notification = await verifier.verifyAndDecodeNotification(signedPayload);
+      if (
+        this.storeEnvironment() === Environment.PRODUCTION &&
+        this.config.apple.allowSandboxInProd
+      ) {
+        // SDK 3.x checks numeric app ID before environment in Production.
+        // Sandbox first avoids that ordering trap without relaxing either
+        // verifier's identity/signature checks or trusting unsigned claims.
+        try {
+          notification = await this.getVerifier(
+            Environment.SANDBOX,
+          ).verifyAndDecodeNotification(signedPayload);
+        } catch (error) {
+          if (
+            !(error instanceof VerificationException) ||
+            error.status !== VerificationStatus.INVALID_ENVIRONMENT
+          ) {
+            throw error;
+          }
+          notification =
+            await verifier.verifyAndDecodeNotification(signedPayload);
+        }
+      } else {
+        notification =
+          await verifier.verifyAndDecodeNotification(signedPayload);
+      }
     } catch (err) {
-      this.logger.warn(
-        `Apple notification verification failed: ${this.errMsg(err)}`,
-      );
+      this.logVerificationFailure('notification', err);
       throw new AppException('PAY-001', 401);
     }
 
+    // The environment is trusted only after the outer notification is verified.
+    if (notification.data?.environment === Environment.SANDBOX) {
+      verifier = this.getVerifier(Environment.SANDBOX);
+    }
     const eventType = this.mapNotificationType(
       notification.notificationType ?? '',
     );
@@ -214,8 +260,10 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       try {
         txInfo = await verifier.verifyAndDecodeTransaction(signedTx);
       } catch (err) {
-        this.logger.warn(
-          `Apple notification transaction verification failed: ${this.errMsg(err)}`,
+        this.logVerificationFailure(
+          'notification_transaction',
+          err,
+          notification.data?.environment,
         );
         throw new AppException('PAY-001', 401);
       }
@@ -230,8 +278,10 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       try {
         renewalInfo = await verifier.verifyAndDecodeRenewalInfo(signedRenewal);
       } catch (err) {
-        this.logger.warn(
-          `Apple notification renewal verification failed: ${this.errMsg(err)}`,
+        this.logVerificationFailure(
+          'notification_renewal',
+          err,
+          notification.data?.environment,
         );
         throw new AppException('PAY-001', 401);
       }
@@ -497,8 +547,33 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     }
   }
 
+  private logVerificationFailure(
+    stage: string,
+    error: unknown,
+    verifiedEnvironment?: string,
+  ): void {
+    // PinoLogger inherits the existing HTTP request logger/req.id binding.
+    const status =
+      error instanceof VerificationException ? error.status : undefined;
+    this.logger.warn(
+      {
+        provider: 'apple',
+        stage,
+        verificationStatus: status,
+        verificationStatusName:
+          status === undefined ? 'UNKNOWN' : VerificationStatus[status],
+        configuredEnvironment: this.storeEnvironment(),
+        verifiedEnvironment,
+      },
+      'Apple signed data verification failed',
+    );
+  }
+
   private errMsg(err: unknown): string {
-    return err instanceof Error ? err.message : String(err);
+    // Never include provider error messages: they may embed submitted proofs.
+    return err instanceof VerificationException
+      ? `status=${err.status} name=${VerificationStatus[err.status] ?? 'UNKNOWN'} environment=${this.storeEnvironment()}`
+      : 'verification_error';
   }
 
   private mapNotificationType(

@@ -464,9 +464,30 @@ const validateStoreConfiguration = (config: EnvironmentVariables) => {
 export function validate(
   config: Record<string, unknown>,
 ): EnvironmentVariables {
-  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
-    enableImplicitConversion: true,
-  });
+  // Do not let class-transformer's Boolean('false') enable Sandbox in production.
+  const sandboxOptIn = config.APPLE_ALLOW_SANDBOX_IN_PROD;
+  if (
+    sandboxOptIn !== undefined &&
+    sandboxOptIn !== true &&
+    sandboxOptIn !== false &&
+    sandboxOptIn !== 'true' &&
+    sandboxOptIn !== 'false'
+  ) {
+    throw new Error(
+      'Config validation error: APPLE_ALLOW_SANDBOX_IN_PROD must be true or false',
+    );
+  }
+  const validatedConfig = plainToInstance(
+    EnvironmentVariables,
+    {
+      ...config,
+      APPLE_ALLOW_SANDBOX_IN_PROD:
+        sandboxOptIn === true || sandboxOptIn === 'true',
+    },
+    {
+      enableImplicitConversion: true,
+    },
+  );
 
   const errors = validateSync(validatedConfig, {
     skipMissingProperties: false,

@@ -73,7 +73,10 @@ extension SynastryTurnResponseMapping on SynastryTurnResponse {
       contentAccess: contentAccess,
       progressPercent: progressPercent,
       resultText: readable ? resultText : null,
-      result: readable ? result?.toEntity() : null,
+      result:
+          opened && (readable || contentAccess == SynastryContentAccess.preview)
+          ? result?.toEntity()
+          : null,
       dashaTimeline: readable ? dashaTimeline?.toEntity() : null,
       answeredAt: answeredAt,
       envelopeOpenedAt: envelopeOpenedAt,

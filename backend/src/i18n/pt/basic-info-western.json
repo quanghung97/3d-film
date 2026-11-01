@@ -139,8 +139,8 @@
   },
   "mansions": {
     "1": {
-      "name": "O Pioneiro",
-      "meaning": "O Pioneiro representa novos começos e a disponibilidade para avançar. Destaca o equilíbrio entre agir prontamente e dar tempo suficiente para compreender o que é necessário.",
+      "name": "Ashwini (Cura & Renovação)",
+      "meaning": "Ashwini representa novos começos e a disponibilidade para avançar. Destaca o equilíbrio entre agir prontamente e dar tempo suficiente para compreender o que é necessário.",
       "segments": {
         "1": "Quarto 1: A iniciativa rápida dá o primeiro impulso a um novo começo. Escutar antes de agir ajuda a transformar o entusiasmo em apoio útil.",
         "2": "Quarto 2: Um ritmo estável dá aos novos esforços uma base fiável para crescer. A paciência ajuda um começo promissor a ganhar valor prático.",
@@ -149,8 +149,8 @@
       }
     },
     "2": {
-      "name": "O Criador",
-      "meaning": "O Criador representa o esforço de sustentar e desenvolver uma nova possibilidade. Questiona como a liberdade pode trabalhar com a responsabilidade, os limites e o cuidado com as consequências.",
+      "name": "Bharani (Sustentação & Transformação)",
+      "meaning": "Bharani representa o esforço de sustentar e desenvolver uma nova possibilidade. Questiona como a liberdade pode trabalhar com a responsabilidade, os limites e o cuidado com as consequências.",
       "segments": {
         "1": "Quarto 1: A confiança criativa ajuda a dar expressão visível a uma ideia. Assumir a responsabilidade pelos seus efeitos mantém o orgulho pessoal construtivo.",
         "2": "Quarto 2: O trabalho cuidadoso apoia o desenvolvimento paciente de algo novo. Expectativas realistas tornam as responsabilidades exigentes mais fáceis de gerir.",
@@ -159,8 +159,8 @@
       }
     },
     "3": {
-      "name": "O Purificador",
-      "meaning": "O Purificador representa a clareza obtida ao simplificar e aperfeiçoar. Destaca uma avaliação honesta que melhora a situação sem transformar cada imperfeição numa batalha.",
+      "name": "Krittika (Corte & Purificação)",
+      "meaning": "Krittika representa a clareza obtida ao simplificar e aperfeiçoar. Destaca uma avaliação honesta que melhora a situação sem transformar cada imperfeição numa batalha.",
       "segments": {
         "1": "Quarto 1: Princípios claros ajudam a distinguir o que é útil do que distrai. A humildade mantém o julgamento direto aberto a uma visão mais ampla.",
         "2": "Quarto 2: A disciplina transforma a vontade de melhorar num processo fiável. Definir prioridades impede que padrões elevados se tornem uma pressão incessante.",
@@ -169,8 +169,8 @@
       }
     },
     "4": {
-      "name": "O Fértil",
-      "meaning": "O Fértil representa o crescimento apoiado pela atenção e por um ambiente acolhedor. Explora como a criatividade e o conforto podem enriquecer a vida sem a reduzir à posse.",
+      "name": "Rohini (Crescimento & Fertilidade)",
+      "meaning": "Rohini representa o crescimento apoiado pela atenção e por um ambiente acolhedor. Explora como a criatividade e o conforto podem enriquecer a vida sem a reduzir à posse.",
       "segments": {
         "1": "Quarto 1: A iniciativa põe um processo criativo em movimento. A atenção constante ajuda a transformar o entusiasmo inicial em algo que pode continuar a crescer.",
         "2": "Quarto 2: O cultivo constante dá à beleza e ao conforto uma base duradoura. Valorizar o que existe ajuda a desfrutar sem apego excessivo.",
@@ -179,8 +179,8 @@
       }
     },
     "5": {
-      "name": "O Buscador",
-      "meaning": "O Buscador representa o impulso de explorar, em vez de se fixar demasiado cedo. Questiona como a curiosidade pode tornar-se compreensão, em vez de uma procura sem fim por algo noutro lugar.",
+      "name": "Mrigashira (Busca & Descoberta)",
+      "meaning": "Mrigashira representa o impulso de explorar, em vez de se fixar demasiado cedo. Questiona como a curiosidade pode tornar-se compreensão, em vez de uma procura sem fim por algo noutro lugar.",
       "segments": {
         "1": "Quarto 1: A confiança na expressão torna a exploração visível e envolvente. Permitir que os outros contribuam impede que a procura se centre apenas em si.",
         "2": "Quarto 2: A observação cuidadosa transforma a curiosidade numa investigação prática. Verificar os detalhes ajuda a distinguir uma descoberta útil de uma suposição atraente.",
@@ -189,8 +189,8 @@
       }
     },
     "6": {
-      "name": "O Criador de Tempestades",
-      "meaning": "O Criador de Tempestades representa períodos de libertação emocional e compreensão súbita. Explora como expressar sentimentos difíceis de formas que criem compreensão, em vez de danos duradouros.",
+      "name": "Ardra (Tempestade & Transformação)",
+      "meaning": "Ardra representa períodos de libertação emocional e compreensão súbita. Explora como expressar sentimentos difíceis de formas que criem compreensão, em vez de danos duradouros.",
       "segments": {
         "1": "Quarto 1: A procura de sentido pode dar um contexto mais amplo a uma experiência difícil. Manter a proximidade dos factos impede que convicções fortes ultrapassem a compreensão.",
         "2": "Quarto 2: Uma estrutura prática ajuda a estabilizar as emoções durante uma perturbação. Pequenas responsabilidades oferecem um caminho útil de regresso à clareza e à estabilidade.",
@@ -199,8 +199,8 @@
       }
     },
     "7": {
-      "name": "O que Regressa",
-      "meaning": "O que Regressa representa o reencontro com um caminho útil após a incerteza. Destaca a resiliência, o espírito acolhedor e a capacidade de manter a esperança sem ignorar a experiência.",
+      "name": "Punarvasu (Renovação & Retorno)",
+      "meaning": "Punarvasu representa o reencontro com um caminho útil após a incerteza. Destaca a resiliência, o espírito acolhedor e a capacidade de manter a esperança sem ignorar a experiência.",
       "segments": {
         "1": "Quarto 1: A coragem permite recomeçar depois de um revés. Aprender com a tentativa anterior dá uma direção mais clara ao esforço renovado.",
         "2": "Quarto 2: Rotinas simples recuperam a sensação de estabilidade e de ter o suficiente. A reconstrução paciente torna a renovação mais fiável do que uma súbita onda de otimismo.",
@@ -209,8 +209,8 @@
       }
     },
     "8": {
-      "name": "O que Nutre",
-      "meaning": "O que Nutre representa o apoio constante e o cultivo da confiança. Explora como a prestação de cuidados pode manter-se sustentável quando a generosidade inclui limites saudáveis.",
+      "name": "Pushya (Nutrição & Crescimento)",
+      "meaning": "Pushya representa o apoio constante e o cultivo da confiança. Explora como a prestação de cuidados pode manter-se sustentável quando a generosidade inclui limites saudáveis.",
       "segments": {
         "1": "Quarto 1: Uma liderança calorosa incentiva as pessoas a desenvolver as suas capacidades. A generosidade torna-se mais eficaz quando o reconhecimento é partilhado, em vez de reivindicado.",
         "2": "Quarto 2: O cuidado útil assume muitas vezes a forma de trabalho diário atento. Limites claros ajudam a manter um serviço fiável, sem negligência pessoal.",
@@ -219,8 +219,8 @@
       }
     },
     "9": {
-      "name": "A Espiral da Serpente",
-      "meaning": "A Espiral da Serpente representa o apego próximo e a sensibilidade ao que fica por dizer. Explora a diferença entre uma ligação genuína e o apego excessivo a pessoas ou resultados.",
+      "name": "Ashlesha (Abraço & Vínculo)",
+      "meaning": "Ashlesha representa o apego próximo e a sensibilidade ao que fica por dizer. Explora a diferença entre uma ligação genuína e o apego excessivo a pessoas ou resultados.",
       "segments": {
         "1": "Quarto 1: A procura de sentido torna visíveis as suposições ocultas. O questionamento honesto ajuda a manter a linguagem persuasiva alinhada com princípios claros.",
         "2": "Quarto 2: Limites práticos tornam os laços próximos mais fáceis de compreender. Assumir a responsabilidade pelas próprias escolhas reduz a vontade de controlar os outros.",
@@ -229,8 +229,8 @@
       }
     },
     "10": {
-      "name": "O Trono",
-      "meaning": "O Trono representa a pertença a uma linhagem e o reconhecimento da autoridade pessoal. Questiona como as expectativas herdadas podem tornar-se um contributo com sentido, em vez de um papel fixo.",
+      "name": "Magha (Realeza & Ancestralidade)",
+      "meaning": "Magha representa a pertença a uma linhagem e o reconhecimento da autoridade pessoal. Questiona como as expectativas herdadas podem tornar-se um contributo com sentido, em vez de um papel fixo.",
       "segments": {
         "1": "Quarto 1: A iniciativa pessoal põe em prática as forças herdadas. Escolher uma direção com sentido torna a liderança mais do que uma reivindicação de estatuto.",
         "2": "Quarto 2: Uma gestão constante dá continuidade prática a um legado. Cuidar dos recursos importa mais do que exibir a sua importância.",
@@ -239,8 +239,8 @@
       }
     },
     "11": {
-      "name": "O Lugar de Descanso",
-      "meaning": "O Lugar de Descanso representa o valor do repouso, da atração e do prazer partilhado. Explora como o prazer apoia a criatividade e a ligação quando é vivido com cuidado.",
+      "name": "Purva Phalguni (Prazer & Criatividade)",
+      "meaning": "Purva Phalguni representa o valor do repouso, da atração e do prazer partilhado. Explora como o prazer apoia a criatividade e a ligação quando é vivido com cuidado.",
       "segments": {
         "1": "Quarto 1: A confiança criativa traz calor ao prazer partilhado. Dar espaço aos outros mantém a celebração generosa e inclusiva.",
         "2": "Quarto 2: Detalhes cuidados tornam o descanso e o prazer mais nutritivos. Uma rotina simples ajuda a conciliar a tranquilidade com as responsabilidades.",
@@ -249,8 +249,8 @@
       }
     },
     "12": {
-      "name": "O Agregador",
-      "meaning": "O Agregador representa a parceria fiável e o contributo mútuo. Questiona como as relações podem combinar boa vontade com expectativas claras e responsabilidade partilhada.",
+      "name": "Uttara Phalguni (Parceria & Compromisso)",
+      "meaning": "Uttara Phalguni representa a parceria fiável e o contributo mútuo. Questiona como as relações podem combinar boa vontade com expectativas claras e responsabilidade partilhada.",
       "segments": {
         "1": "Quarto 1: Princípios partilhados dão uma direção com sentido a uma parceria. Cumprir promessas torna a boa vontade visível nas decisões diárias.",
         "2": "Quarto 2: O compromisso prático dá uma estrutura fiável a uma relação. A divisão justa do trabalho ajuda a manter o apoio para além do entusiasmo inicial.",
@@ -259,8 +259,8 @@
       }
     },
     "13": {
-      "name": "A Mão Aberta",
-      "meaning": "A Mão Aberta representa a habilidade manual, a adaptação e a ação útil. Destaca o equilíbrio entre gerir os detalhes com eficácia e tentar controlar todas as partes de uma situação.",
+      "name": "Hasta (Habilidade & Artesanato)",
+      "meaning": "Hasta representa a habilidade manual, a adaptação e a ação útil. Destaca o equilíbrio entre gerir os detalhes com eficácia e tentar controlar todas as partes de uma situação.",
       "segments": {
         "1": "Quarto 1: A ação prática e rápida ajuda a transformar uma ideia numa primeira tentativa. Parar para verificar o resultado melhora mais a competência do que avançar à pressa.",
         "2": "Quarto 2: A repetição paciente desenvolve um trabalho manual fiável. Valorizar o progresso gradual impede que a prática útil se torne uma exigência de perfeição imediata.",
@@ -269,8 +269,8 @@
       }
     },
     "14": {
-      "name": "A Joia",
-      "meaning": "A Joia representa a expressão distinta e a criação de beleza. Questiona como a apresentação pode revelar a substância, em vez de a substituir.",
+      "name": "Chitra (Beleza & Brilho)",
+      "meaning": "Chitra representa a expressão distinta e a criação de beleza. Questiona como a apresentação pode revelar a substância, em vez de a substituir.",
       "segments": {
         "1": "Quarto 1: Uma visão pessoal ousada dá uma forma distinta ao trabalho criativo. A confiança é mais forte quando o resultado final também serve um propósito real.",
         "2": "Quarto 2: A precisão apoia a estrutura por trás de uma aparência atraente. A revisão cuidadosa transforma um projeto promissor em algo fiável.",
@@ -279,8 +279,8 @@
       }
     },
     "15": {
-      "name": "O Coral",
-      "meaning": "O Coral representa a liberdade que cresce através de uma adaptação sensível. Explora como a independência pode coexistir com a cooperação, raízes firmes e respeito por um mundo interligado.",
+      "name": "Swati (Independência & Liberdade)",
+      "meaning": "Swati representa a liberdade que cresce através de uma adaptação sensível. Explora como a independência pode coexistir com a cooperação, raízes firmes e respeito por um mundo interligado.",
       "segments": {
         "1": "Quarto 1: Uma visão ampla incentiva a exploração para além dos limites conhecidos. Escolher um propósito orientador ajuda a liberdade a ser mais do que movimento constante.",
         "2": "Quarto 2: Uma estrutura prática dá apoio duradouro à independência. Manter alguns compromissos torna a flexibilidade mais útil e digna de confiança.",
@@ -289,8 +289,8 @@
       }
     },
     "16": {
-      "name": "O Tecelão",
-      "meaning": "O Tecelão representa a união dos esforços num caminho coerente. Questiona como a ambição pode trabalhar com a paciência e um propósito comum, em vez de se tornar uma competição constante.",
+      "name": "Vishakha (Ambição & Realização)",
+      "meaning": "Vishakha representa a união dos esforços num caminho coerente. Questiona como a ambição pode trabalhar com a paciência e um propósito comum, em vez de se tornar uma competição constante.",
       "segments": {
         "1": "Quarto 1: A ação decidida ajuda um objetivo escolhido a ganhar impulso. Verificar as motivações mantém a determinação dirigida para algo que vale a pena perseguir.",
         "2": "Quarto 2: O esforço constante dá uma base prática à ambição. Permitir um progresso gradual reduz a pressão para provar o sucesso de imediato.",
@@ -299,8 +299,8 @@
       }
     },
     "17": {
-      "name": "O Buscador do Coração",
-      "meaning": "O Buscador do Coração representa vínculos significativos sustentados pela lealdade e pela compreensão. Explora como o compromisso pode unir as pessoas sem exigir que se tornem iguais.",
+      "name": "Anuradha (Amizade & Devoção)",
+      "meaning": "Anuradha representa vínculos significativos sustentados pela lealdade e pela compreensão. Explora como o compromisso pode unir as pessoas sem exigir que se tornem iguais.",
       "segments": {
         "1": "Quarto 1: Uma confiança calorosa ajuda as pessoas a sentirem-se bem-vindas num esforço comum. Partilhar o reconhecimento torna a lealdade mais forte do que exigir admiração.",
         "2": "Quarto 2: O serviço prático dá uma expressão fiável à amizade. Pequenas promessas cumpridas com regularidade criam mais confiança do que grandes gestos.",
@@ -309,8 +309,8 @@
       }
     },
     "18": {
-      "name": "O Protetor",
-      "meaning": "O Protetor representa a influência madura e a necessidade de proteger o que importa. Explora uma liderança que permanece responsável, atenta e disposta a partilhar o peso das responsabilidades.",
+      "name": "Jyeshtha (Liderança & Autoridade)",
+      "meaning": "Jyeshtha representa a influência madura e a necessidade de proteger o que importa. Explora uma liderança que permanece responsável, atenta e disposta a partilhar o peso das responsabilidades.",
       "segments": {
         "1": "Quarto 1: Uma visão ética mais ampla ajuda a orientar o uso da influência. A proteção sábia inclui ensinar os outros a agir com mais independência.",
         "2": "Quarto 2: Uma estrutura clara torna a responsabilidade mais fácil de suportar. Partilhar tarefas impede que a competência se torne obrigação de resolver tudo sozinho.",
@@ -319,8 +319,8 @@
       }
     },
     "19": {
-      "name": "A Raiz",
-      "meaning": "A Raiz representa a procura para além da superfície para compreender um padrão. Explora como o questionamento honesto pode abrir espaço à renovação sem transformar cada descoberta em rejeição.",
+      "name": "Mula (Raízes & Origens)",
+      "meaning": "Mula representa a procura para além da superfície para compreender um padrão. Explora como o questionamento honesto pode abrir espaço à renovação sem transformar cada descoberta em rejeição.",
       "segments": {
         "1": "Quarto 1: A investigação direta está disposta a questionar uma base instável. Parar antes de desmantelar algo ajuda a coragem a servir a compreensão.",
         "2": "Quarto 2: A atenção prática testa o que continua útil após uma grande reavaliação. A reconstrução paciente dá um lugar estável à compreensão na vida diária.",
@@ -329,8 +329,8 @@
       }
     },
     "20": {
-      "name": "O Invencível",
-      "meaning": "O Invencível representa a persistência alimentada por uma forte crença interior. Questiona como o entusiasmo pode tornar-se influência duradoura através da escuta, do aperfeiçoamento e da ação com base na realidade.",
+      "name": "Purva Ashadha (Determinação & Vitória)",
+      "meaning": "Purva Ashadha representa a persistência alimentada por uma forte crença interior. Questiona como o entusiasmo pode tornar-se influência duradoura através da escuta, do aperfeiçoamento e da ação com base na realidade.",
       "segments": {
         "1": "Quarto 1: A confiança criativa facilita a expressão de uma ideia fortemente defendida. A humildade deixa espaço para comentários que podem melhorar o seu impacto.",
         "2": "Quarto 2: A preparação cuidadosa transforma a convicção em capacidade prática. Aperfeiçoar os detalhes torna uma proposta entusiástica mais credível.",
@@ -339,8 +339,8 @@
       }
     },
     "21": {
-      "name": "O Cume",
-      "meaning": "O Cume representa o progresso apoiado em princípios claros e na persistência. Explora a responsabilidade de alcançar um objetivo e continuar a agir de forma coerente depois disso.",
+      "name": "Uttara Ashadha (Resistência & Triunfo)",
+      "meaning": "Uttara Ashadha representa o progresso apoiado em princípios claros e na persistência. Explora a responsabilidade de alcançar um objetivo e continuar a agir de forma coerente depois disso.",
       "segments": {
         "1": "Quarto 1: Princípios claros dão uma direção com sentido ao esforço de longo prazo. A integridade cresce através de escolhas coerentes, mesmo sem reconhecimento.",
         "2": "Quarto 2: A disciplina apoia a conclusão paciente de uma tarefa exigente. Um ritmo sustentável torna a conquista mais duradoura do que a pressão constante sobre si.",
@@ -349,8 +349,8 @@
       }
     },
     "22": {
-      "name": "O Ouvinte",
-      "meaning": "O Ouvinte representa a atenção que permite a aprendizagem genuína. Explora a diferença entre recolher informações e compreender o que outra pessoa tenta transmitir.",
+      "name": "Shravana (Escuta & Aprendizagem)",
+      "meaning": "Shravana representa a atenção que permite a aprendizagem genuína. Explora a diferença entre recolher informações e compreender o que outra pessoa tenta transmitir.",
       "segments": {
         "1": "Quarto 1: A curiosidade ativa ajuda a transformar a escuta num primeiro passo útil. Verificar a compreensão antes de responder torna a iniciativa mais informada.",
         "2": "Quarto 2: A atenção paciente permite assimilar uma lição através da prática. A repetição torna-se valiosa quando aprofunda a compreensão, em vez de a substituir.",
@@ -359,8 +359,8 @@
       }
     },
     "23": {
-      "name": "O Percussionista",
-      "meaning": "O Percussionista representa a descoberta de um ritmo produtivo com outras pessoas. Explora como a ambição e o talento se tornam mais úteis quando apoiam o impulso comum e o respeito mútuo.",
+      "name": "Dhanishta (Riqueza & Ritmo)",
+      "meaning": "Dhanishta representa a descoberta de um ritmo produtivo com outras pessoas. Explora como a ambição e o talento se tornam mais úteis quando apoiam o impulso comum e o respeito mútuo.",
       "segments": {
         "1": "Quarto 1: A expressão confiante pode dar a uma atividade comum o seu primeiro ritmo claro. A generosidade ajuda o talento individual a fortalecer todo o grupo.",
         "2": "Quarto 2: A prática constante torna a competência fiável num contexto colaborativo. A atenção aos pequenos detalhes sustenta um ritmo em que os outros podem confiar.",
@@ -369,8 +369,8 @@
       }
     },
     "24": {
-      "name": "O Curador",
-      "meaning": "O Curador representa o recuo necessário para ver um problema com mais clareza. Explora a recuperação através da observação honesta, do apoio adequado e do espaço para reflexão privada.",
+      "name": "Shatabhisha (Cura & Mistério)",
+      "meaning": "Shatabhisha representa o recuo necessário para ver um problema com mais clareza. Explora a recuperação através da observação honesta, do apoio adequado e do espaço para reflexão privada.",
       "segments": {
         "1": "Quarto 1: Uma investigação ampla considera o sentido por trás de um problema recorrente. Manter a abertura às evidências impede que uma teoria útil se torne dogma.",
         "2": "Quarto 2: Um método estável apoia a observação cuidadosa e a recuperação gradual. Limites realistas tornam o esforço privado mais sustentável.",
@@ -379,8 +379,8 @@
       }
     },
     "25": {
-      "name": "O Despertador",
-      "meaning": "O Despertador representa um desafio às suposições confortáveis. Explora como ideais apaixonados podem tornar-se ação ponderada, em vez de uma exigência de tudo ou nada.",
+      "name": "Purva Bhadrapada (Intensidade & Transformação)",
+      "meaning": "Purva Bhadrapada representa um desafio às suposições confortáveis. Explora como ideais apaixonados podem tornar-se ação ponderada, em vez de uma exigência de tudo ou nada.",
       "segments": {
         "1": "Quarto 1: A coragem dá voz clara a uma pergunta difícil. Verificar o efeito de palavras fortes ajuda a convicção a tornar-se ação construtiva.",
         "2": "Quarto 2: Valores sólidos dão a um ideal intenso algo prático para servir. Hábitos estáveis mantêm a inspiração ligada às responsabilidades do dia a dia.",
@@ -389,8 +389,8 @@
       }
     },
     "26": {
-      "name": "A Profundidade",
-      "meaning": "A Profundidade representa a força tranquila e a profundidade emocional. Explora como a quietude pode apoiar a compreensão sem se tornar afastamento da vida quotidiana e das relações.",
+      "name": "Uttara Bhadrapada (Profundidade & Sabedoria)",
+      "meaning": "Uttara Bhadrapada representa a força tranquila e a profundidade emocional. Explora como a quietude pode apoiar a compreensão sem se tornar afastamento da vida quotidiana e das relações.",
       "segments": {
         "1": "Quarto 1: A confiança tranquila ajuda a compreensão interior a tornar-se um contributo útil. O calor humano facilita a partilha da profundidade sem procurar atenção.",
         "2": "Quarto 2: O trabalho prático e paciente dá lugar à reflexão na vida diária. Cuidar dos detalhes torna a responsabilidade mais gentil e fiável.",
@@ -399,8 +399,8 @@
       }
     },
     "27": {
-      "name": "O Cuidador",
-      "meaning": "O Cuidador representa a orientação e o cuidado num momento de transição. Explora como ajudar algo a chegar à conclusão, deixando espaço para o próximo começo.",
+      "name": "Revati (Prosperidade & Proteção)",
+      "meaning": "Revati representa a orientação e o cuidado num momento de transição. Explora como ajudar algo a chegar à conclusão, deixando espaço para o próximo começo.",
       "segments": {
         "1": "Quarto 1: Uma visão mais ampla ajuda a terminar uma jornada com sentido. Partilhar o que se aprendeu oferece orientação sem decidir o caminho da outra pessoa.",
         "2": "Quarto 2: O cuidado prático torna uma transição mais organizada e segura. Concluir pequenas responsabilidades cria espaço para o próximo começo.",

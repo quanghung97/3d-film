@@ -13,6 +13,39 @@ import '../support/synastry_auth_bloc.dart';
 
 void main() {
   testWidgets(
+    'preview always offers unlock without premium narrative or shimmer',
+    (tester) async {
+      final preview = SynastryTurn(
+        id: 'preview',
+        profileId: 'p1',
+        relationshipIntent: SynastryRelationshipIntent.love,
+        astrologyMode: AstrologyMode.western,
+        dashaWindowPreset: SynastryWindowPreset.threeYears,
+        status: SynastryTurnStatus.answeredOpened,
+        createdAt: DateTime.utc(2026),
+        contentAccess: SynastryContentAccess.preview,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SynastryReadingFull(
+              turn: preview,
+              partnerName: null,
+              tabIndex: 0,
+              onTabChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(SynastryKey.readingUnlockButton), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingNarrative), findsNothing);
+      expect(find.byKey(SynastryKey.readingShimmer), findsNothing);
+    },
+  );
+  testWidgets(
     'keeps the full reading in shimmer while the turn is unfinished',
     (tester) async {
       await _pump(tester, isTurnDone: false);

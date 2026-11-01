@@ -139,7 +139,7 @@
   },
   "mansions": {
     "1": {
-      "name": "Ashwini",
+      "name": "Ashwini (Guarigione & Rinnovamento)",
       "meaning": "Ashwini rappresenta inizi rapidi, prontezza e desiderio di ritrovare slancio. Il suo tema di fondo è usare l’iniziativa in modo utile senza lasciare che la fretta sostituisca l’attenzione.",
       "segments": {
         "1": "Pada 1: Un’iniziativa rapida mette in moto un nuovo inizio. Ascoltare prima di agire aiuta a trasformare l’entusiasmo in sostegno utile.",
@@ -149,7 +149,7 @@
       }
     },
     "2": {
-      "name": "Bharani",
+      "name": "Bharani (Sostegno & Trasformazione)",
       "meaning": "Bharani riguarda la capacità di assumersi responsabilità e dare vita a qualcosa. Esplora desiderio, moderazione e lavoro paziente necessario a un cambiamento significativo.",
       "segments": {
         "1": "Pada 1: La fiducia creativa aiuta a dare forma visibile a un’idea. Assumersi la responsabilità del suo effetto mantiene costruttivo l’orgoglio personale.",
@@ -159,7 +159,7 @@
       }
     },
     "3": {
-      "name": "Krittika",
+      "name": "Krittika (Taglio & Purificazione)",
       "meaning": "Krittika rappresenta il discernimento e la capacità di eliminare ciò che non serve più. Il suo carattere di fuoco unisce criteri chiari alla necessità di usare con cura la franchezza.",
       "segments": {
         "1": "Pada 1: Principi chiari aiutano a distinguere ciò che è utile da ciò che distrae. L’umiltà mantiene il giudizio diretto aperto a una visione più ampia.",
@@ -169,7 +169,7 @@
       }
     },
     "4": {
-      "name": "Rohini",
+      "name": "Rohini (Crescita & Fertilità)",
       "meaning": "Rohini rappresenta coltivazione, nutrimento e sviluppo costante del potenziale. Valorizza bellezza e comodità, invitando a riconoscere l’attaccamento a ciò che piace.",
       "segments": {
         "1": "Pada 1: L’iniziativa mette in moto un processo creativo. Un’attenzione costante aiuta l’entusiasmo iniziale a diventare qualcosa capace di continuare a crescere.",
@@ -179,7 +179,7 @@
       }
     },
     "5": {
-      "name": "Mrigashira",
+      "name": "Mrigashira (Ricerca & Scoperta)",
       "meaning": "Mrigashira rappresenta ricerca, curiosità e sensibilità alle nuove possibilità. Il suo tema di fondo è seguire le domande sviluppando abbastanza stabilità da riconoscere ciò che si è trovato.",
       "segments": {
         "1": "Pada 1: La fiducia espressiva rende l’esplorazione visibile e coinvolgente. Lasciare contribuire gli altri impedisce alla ricerca di concentrarsi soltanto su di sé.",
@@ -189,7 +189,7 @@
       }
     },
     "6": {
-      "name": "Ardra",
+      "name": "Ardra (Tempesta & Trasformazione)",
       "meaning": "Ardra riguarda sentimenti intensi e chiarezza dopo uno sconvolgimento. Rappresenta la disponibilità ad affrontare verità difficili e a ricostruire con maggiore onestà.",
       "segments": {
         "1": "Pada 1: Cercare significato può dare a un’esperienza difficile un contesto più ampio. Restare vicini ai fatti impedisce alle convinzioni forti di precedere la comprensione.",
@@ -199,7 +199,7 @@
       }
     },
     "7": {
-      "name": "Punarvasu",
+      "name": "Punarvasu (Rinnovamento & Ritorno)",
       "meaning": "Punarvasu rappresenta rinnovamento, ritorno e recupero di un centro che sostiene. Richiama l’attenzione sull’imparare dalle difficoltà e sul ricominciare con una visione più ampia.",
       "segments": {
         "1": "Pada 1: Il coraggio permette di ricominciare dopo una battuta d’arresto. Imparare dal tentativo precedente dà una direzione più chiara al nuovo impegno.",
@@ -209,7 +209,7 @@
       }
     },
     "8": {
-      "name": "Pushya",
+      "name": "Pushya (Nutrimento & Crescita)",
       "meaning": "Pushya riguarda nutrimento, insegnamento incoraggiante e crescita attraverso la cura. Il suo tema di fondo è creare condizioni affidabili in cui persone e responsabilità possano svilupparsi.",
       "segments": {
         "1": "Pada 1: Una guida calorosa incoraggia le persone a sviluppare le proprie capacità. La generosità è più efficace quando il riconoscimento viene condiviso anziché rivendicato.",
@@ -219,7 +219,7 @@
       }
     },
     "9": {
-      "name": "Ashlesha",
+      "name": "Ashlesha (Abbraccio & Legame)",
       "meaning": "Ashlesha rappresenta intuito, legami vincolanti e influenza sottile. Invita a riconoscere come istinti protettivi e parole persuasive possano sostenere o limitare la fiducia.",
       "segments": {
         "1": "Pada 1: La ricerca di significato rende visibili i presupposti nascosti. Domande sincere aiutano le parole persuasive a restare coerenti con principi chiari.",
@@ -229,7 +229,7 @@
       }
     },
     "10": {
-      "name": "Magha",
+      "name": "Magha (Regalità & Ascendenza)",
       "meaning": "Magha riguarda antenati, posizione ereditata e rispetto per ciò che è venuto prima. Rappresenta la responsabilità di portare avanti un’eredità con dignità anziché affidarsi soltanto allo status.",
       "segments": {
         "1": "Pada 1: L’iniziativa personale mette in uso i punti di forza ereditati. Scegliere una direzione significativa rende la leadership più di una rivendicazione di status.",
@@ -239,7 +239,7 @@
       }
     },
     "11": {
-      "name": "Purva Phalguni",
+      "name": "Purva Phalguni (Piacere & Creatività)",
       "meaning": "Purva Phalguni rappresenta rilassamento, piacere e legami nati dall’affetto. Valorizza il rinnovamento attraverso il piacere, chiedendo equilibrio tra agio e responsabilità.",
       "segments": {
         "1": "Pada 1: La fiducia creativa porta calore al piacere condiviso. Fare spazio agli altri rende la celebrazione generosa e inclusiva.",
@@ -249,7 +249,7 @@
       }
     },
     "12": {
-      "name": "Uttara Phalguni",
+      "name": "Uttara Phalguni (Collaborazione & Impegno)",
       "meaning": "Uttara Phalguni riguarda accordi, amicizia duratura e sostegno pratico. Trasforma il calore del legame in impegni che possono essere rispettati nel tempo.",
       "segments": {
         "1": "Pada 1: Principi condivisi danno una direzione significativa alla relazione. Mantenere le promesse rende visibile la buona volontà nelle decisioni quotidiane.",
@@ -259,7 +259,7 @@
       }
     },
     "13": {
-      "name": "Hasta",
+      "name": "Hasta (Abilità & Maestria)",
       "meaning": "Hasta rappresenta abilità, ingegno e capacità di trasformare un’idea in qualcosa di utile. Collega l’osservazione attenta all’intelligenza pratica del lavoro manuale.",
       "segments": {
         "1": "Pada 1: Un’azione pratica rapida aiuta a trasformare un’idea in un primo tentativo. Fermarsi a verificarne il risultato migliora l’abilità più che proseguire di corsa.",
@@ -269,7 +269,7 @@
       }
     },
     "14": {
-      "name": "Chitra",
+      "name": "Chitra (Bellezza & Splendore)",
       "meaning": "Chitra rappresenta progettazione, raffinatezza e desiderio di dare forma visibile a una visione interiore. Esplora il rapporto tra un aspetto d’effetto e una costruzione di base solida.",
       "segments": {
         "1": "Pada 1: Una visione personale audace dà al lavoro creativo una forma distintiva. La fiducia è più forte quando il risultato finale serve anche a uno scopo reale.",
@@ -279,7 +279,7 @@
       }
     },
     "15": {
-      "name": "Swati",
+      "name": "Swati (Indipendenza & Libertà)",
       "meaning": "Swati rappresenta indipendenza, movimento e adattamento a condizioni mutevoli. Il suo tema di fondo è sviluppare una direzione personale restando abbastanza flessibili da imparare dagli altri.",
       "segments": {
         "1": "Pada 1: Una visione ampia incoraggia a esplorare oltre i limiti familiari. Scegliere uno scopo guida rende la libertà più di un movimento continuo.",
@@ -289,7 +289,7 @@
       }
     },
     "16": {
-      "name": "Vishakha",
+      "name": "Vishakha (Ambizione & Realizzazione)",
       "meaning": "Vishakha riguarda impegno concentrato e ricerca di un obiettivo scelto. Esplora come la determinazione possa mantenere uno scopo quando più direzioni si contendono l’attenzione.",
       "segments": {
         "1": "Pada 1: Un’azione decisa dà slancio all’obiettivo scelto. Verificare le motivazioni mantiene la determinazione rivolta a qualcosa che vale la pena perseguire.",
@@ -299,7 +299,7 @@
       }
     },
     "17": {
-      "name": "Anuradha",
+      "name": "Anuradha (Amicizia & Devozione)",
       "meaning": "Anuradha rappresenta amicizia, devozione e cooperazione oltre le differenze. Sviluppa fiducia attraverso partecipazione costante e rispetto sia del legame sia dei confini individuali.",
       "segments": {
         "1": "Pada 1: Una fiducia calorosa fa sentire accolte le persone in un impegno comune. Condividere il riconoscimento rafforza la lealtà più che pretendere ammirazione.",
@@ -309,7 +309,7 @@
       }
     },
     "18": {
-      "name": "Jyeshtha",
+      "name": "Jyeshtha (Leadership & Autorità)",
       "meaning": "Jyeshtha riguarda anzianità, responsabilità protettiva e capacità di gestire la pressione. Chiede come l’influenza possa servire chi vi fa affidamento anziché difendere soltanto la propria importanza.",
       "segments": {
         "1": "Pada 1: Una visione etica più ampia aiuta a guidare l’uso dell’influenza. Una protezione saggia insegna anche agli altri ad agire con maggiore indipendenza.",
@@ -319,7 +319,7 @@
       }
     },
     "19": {
-      "name": "Mula",
+      "name": "Mula (Radici & Origini)",
       "meaning": "Mula rappresenta ricerca delle origini e rimozione delle basi instabili. Chiede il coraggio di interrogare le apparenze mantenendo cura per ciò che resta prezioso.",
       "segments": {
         "1": "Pada 1: L’indagine diretta è pronta a mettere in discussione basi instabili. Fermarsi prima di smantellare qualcosa aiuta il coraggio a servire la comprensione.",
@@ -329,7 +329,7 @@
       }
     },
     "20": {
-      "name": "Purva Ashadha",
+      "name": "Purva Ashadha (Determinazione & Vittoria)",
       "meaning": "Purva Ashadha rappresenta convinzione, rinnovamento e coraggio di sostenere un’idea. Esplora l’equilibrio tra fiducia in una causa e apertura a correzioni utili.",
       "segments": {
         "1": "Pada 1: La fiducia creativa facilita l’espressione di un’idea sentita. L’umiltà lascia spazio a riscontri che possono migliorarne l’impatto.",
@@ -339,7 +339,7 @@
       }
     },
     "21": {
-      "name": "Uttara Ashadha",
+      "name": "Uttara Ashadha (Resistenza & Trionfo)",
       "meaning": "Uttara Ashadha riguarda risultati duraturi ottenuti con integrità e impegno costante. Valorizza gli impegni che mantengono significato dopo l’entusiasmo dell’inizio.",
       "segments": {
         "1": "Pada 1: Principi chiari danno una direzione significativa all’impegno a lungo termine. L’integrità cresce attraverso scelte coerenti anche senza riconoscimento.",
@@ -349,7 +349,7 @@
       }
     },
     "22": {
-      "name": "Shravana",
+      "name": "Shravana (Ascolto & Apprendimento)",
       "meaning": "Shravana rappresenta ascolto, apprendimento e trasmissione della comprensione. Richiama l’attenzione su come accogliere con cura parole ed esperienze possa guidare un’azione consapevole.",
       "segments": {
         "1": "Pada 1: La curiosità attiva aiuta a trasformare l’ascolto in un primo passo utile. Verificare di aver capito prima di rispondere rende l’iniziativa più informata.",
@@ -359,7 +359,7 @@
       }
     },
     "23": {
-      "name": "Dhanishta",
+      "name": "Dhanishta (Ricchezza & Ritmo)",
       "meaning": "Dhanishta rappresenta ritmo, abilità e partecipazione ad attività condivise. Collega i risultati personali al tempismo e alla cooperazione necessari per contribuire a un insieme più ampio.",
       "segments": {
         "1": "Pada 1: Un’espressione sicura può dare a un’attività condivisa il primo ritmo chiaro. La generosità aiuta il talento individuale a rafforzare l’intero gruppo.",
@@ -369,7 +369,7 @@
       }
     },
     "24": {
-      "name": "Shatabhisha",
+      "name": "Shatabhisha (Guarigione & Mistero)",
       "meaning": "Shatabhisha riguarda osservazione, ritiro e ricerca delle cause profonde. Rappresenta indagine paziente e disponibilità a riconoscere ciò che va riparato.",
       "segments": {
         "1": "Pada 1: Un’indagine ampia considera il significato dietro un problema ricorrente. Restare aperti alle prove impedisce a una teoria utile di diventare dogma.",
@@ -379,7 +379,7 @@
       }
     },
     "25": {
-      "name": "Purva Bhadrapada",
+      "name": "Purva Bhadrapada (Intensità & Trasformazione)",
       "meaning": "Purva Bhadrapada rappresenta ideali forti e intensità delle domande interiori. Chiede come la convinzione possa risvegliare un cambiamento significativo senza perdere compassione o misura.",
       "segments": {
         "1": "Pada 1: Il coraggio dà voce chiara a una domanda difficile. Verificare l’effetto delle parole forti aiuta la convinzione a diventare azione costruttiva.",
@@ -389,7 +389,7 @@
       }
     },
     "26": {
-      "name": "Uttara Bhadrapada",
+      "name": "Uttara Bhadrapada (Profondità & Saggezza)",
       "meaning": "Uttara Bhadrapada rappresenta stabilità sotto la superficie e capacità di accogliere sentimenti complessi. Valorizza riflessione paziente, responsabilità e compassione capace di resistere alle difficoltà.",
       "segments": {
         "1": "Pada 1: Una fiducia tranquilla aiuta la comprensione interiore a diventare un contributo utile. Il calore rende più facile condividere la profondità senza cercare attenzione.",
@@ -399,7 +399,7 @@
       }
     },
     "27": {
-      "name": "Revati",
+      "name": "Revati (Prosperità & Protezione)",
       "meaning": "Revati rappresenta protezione, passaggio sicuro e completamento di un ciclo. Richiama l’attenzione sulla gentilezza nelle transizioni e sulla cura necessaria a concludere un viaggio in modo significativo.",
       "segments": {
         "1": "Pada 1: Una visione più ampia aiuta a concludere un viaggio con un senso di significato. Condividere ciò che si è imparato offre una guida senza decidere il percorso altrui.",

@@ -59,15 +59,11 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     );
   });
 
-  it('overrides caller recipient and never sends private previews', async () => {
+  it('shows the full approved preview while overriding caller recipient and keeping content out of data', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({ responses: [{ success: true }] });
-    translate.mockImplementation((key) =>
-      key === 'push.updateAvailable.title'
-        ? 'Astara'
-        : key === 'push.updateAvailable.body'
-          ? 'Open Astara to view your updates.'
-          : 'private secret',
+    translate.mockImplementation((key, options) =>
+      key === command.titleKey ? 'Your answer' : options.args?.preview,
     );
     await job.handle({
       ...command,
@@ -78,16 +74,19 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       {
         token: 'tok-1',
         notification: {
-          title: 'Astara',
-          body: 'Open Astara to view your updates.',
+          title: 'Your answer',
+          body: 'private secret',
         },
         data: { recipientUserId: 'user-1' },
       },
     ]);
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+    expect(translate).toHaveBeenCalledWith(command.bodyKey, {
       lang: 'vi',
+      args: { preview: 'private secret' },
     });
-    expect(JSON.stringify(sendEach.mock.calls)).not.toContain('private secret');
+    expect(JSON.stringify(sendEach.mock.calls[0][0][0].data)).not.toContain(
+      'private secret',
+    );
   });
 
   it('declares a notification payload schema that preserves optional push fields', () => {
@@ -116,11 +115,13 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(command);
 
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.title', {
+    expect(translate).toHaveBeenCalledWith(command.titleKey, {
       lang: 'vi',
+      args: command.args,
     });
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+    expect(translate).toHaveBeenCalledWith(command.bodyKey, {
       lang: 'vi',
+      args: command.args,
     });
     expect(findByUser).toHaveBeenCalledWith('user-1');
     expect(sendEach).toHaveBeenCalledWith([
@@ -136,6 +137,26 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       },
     ]);
   });
+
+  it.each(['vi', 'en'])(
+    'interpolates the full legacy command preview in its locale (%s)',
+    async (lang) => {
+      findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+      sendEach.mockResolvedValue({ responses: [{ success: true }] });
+      translate.mockImplementation(
+        (key, options) =>
+          `${options.lang}:${key}:${options.args?.name ?? 'missing'}`,
+      );
+      await job.handle({ ...command, lang });
+      expect(sendEach.mock.calls[0][0][0].notification).toEqual({
+        title: `${lang}:hello:Test`,
+        body: `${lang}:world:Test`,
+      });
+      expect(sendEach.mock.calls[0][0][0].data).toEqual({
+        recipientUserId: 'user-1',
+      });
+    },
+  );
 
   it('attaches the data payload so a tapped push can be routed', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
@@ -256,7 +277,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     10_000,
   );
 
-  it('delivers a sealed synastry notification without querying or previewing the reading', async () => {
+  it('delivers a sealed synastry notification using its full saved template without querying the reading', async () => {
     findByUser.mockResolvedValue([{ token: 'tok-1' }]);
     sendEach.mockResolvedValue({
       successCount: 1,
@@ -279,8 +300,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await job.handle(synastryCommand);
 
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+    expect(translate).toHaveBeenCalledWith(synastryCommand.bodyKey, {
       lang: 'en',
+      args: synastryCommand.args,
     });
     expect(sendEach).toHaveBeenCalledWith([
       {
@@ -305,8 +327,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     await expect(job.handle(synastryCommand)).resolves.toBeUndefined();
 
-    expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+    expect(translate).toHaveBeenCalledWith(synastryCommand.bodyKey, {
       lang: 'en',
+      args: synastryCommand.args,
     });
     expect(sendEach).toHaveBeenCalled();
   });

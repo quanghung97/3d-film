@@ -48,6 +48,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   StreamSubscription<IapPurchase>? _purchaseSubscription;
   final _processingPurchases = <IapPurchase>{};
   final _completedPurchases = <IapPurchase>{};
+  final _retryableProofs = <(StorePaymentProvider?, StoreProductId?, String)>{};
 
   /// Product IDs a user-initiated `buy()`/`changeSubscription()` is waiting
   /// on. Consumed (removed) by the matching terminal purchase update.
@@ -264,12 +265,23 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             ),
           );
         } catch (error) {
-          await _finishTransaction(event.purchase);
-          // The repository already classified and logged this; anything else
-          // reaching here had no business reason to report.
+          // A transport/upstream outage is not a verdict on the Store proof.
+          // Keep it unfinished and expected so redelivery can verify it again.
           final failure = error is AppFailure
               ? error
               : const AppFailure(AppFailureReason.purchaseFailed);
+          if (failure.reason == AppFailureReason.network ||
+              failure.reason == AppFailureReason.timeout ||
+              failure.reason == AppFailureReason.storeVerificationUnavailable ||
+              failure.reason == AppFailureReason.paymentGatewayUnavailable) {
+            _retryableProofs.add((
+              provider,
+              productId,
+              event.purchase.receiptData,
+            ));
+          } else {
+            await _finishTransaction(event.purchase);
+          }
           _reportVerifyFailure(productId: productId, reason: failure.reason);
           emit(
             state.copyWith(
@@ -299,10 +311,24 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// Whether [purchase] is a result of a buy/restore this bloc just started,
   /// as opposed to a Store-queued transaction arriving unprompted.
   bool _isExpectedPurchase(IapPurchase purchase) {
+    final proof = (purchase.provider, purchase.productId, purchase.receiptData);
+    if (_retryableProofs.contains(proof)) {
+      if (purchase.status == IapPurchaseStatus.pending) return true;
+      _retryableProofs.remove(proof);
+      return true;
+    }
+    if (purchase.status == IapPurchaseStatus.pending &&
+        _awaitingRestorePurchases.contains(purchase)) {
+      return true;
+    }
     if (_awaitingRestorePurchases.remove(purchase)) return true;
     if (_restoreInFlight) return true;
     final productId = purchase.productId;
-    return productId != null && _awaitingProductIds.remove(productId);
+    if (productId == null) return false;
+    if (purchase.status == IapPurchaseStatus.pending) {
+      return _awaitingProductIds.contains(productId);
+    }
+    return _awaitingProductIds.remove(productId);
   }
 
   /// Finishes [purchase] natively. Only marks it completed on success so a

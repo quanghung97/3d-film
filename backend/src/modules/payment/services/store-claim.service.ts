@@ -221,6 +221,26 @@ export class StoreClaimService {
           let comparison = projection
             ? this.compareVerifiedStoreSnapshot(projection, claimSnapshot)
             : 'applied';
+          // A transaction-only Apple proof cannot describe renewal preferences.
+          // For the exact retained transaction/period, authenticate ownership but
+          // preserve the projection (including revocation and webhook state).
+          const retainedAppleTransaction =
+            projection &&
+            claimSnapshot.provider === StorePaymentProvider.APPLE &&
+            lineage.providerLineageKey === claimSnapshot.providerLineageKey &&
+            Boolean(claimSnapshot.latestTransactionId) &&
+            !claimSnapshot.revokedAt &&
+            projection.storeSnapshotAt &&
+            claimSnapshot.storeSnapshotAt &&
+            claimSnapshot.storeSnapshotAt <= projection.storeSnapshotAt &&
+            projection.latestTransactionId ===
+              claimSnapshot.latestTransactionId &&
+            projection.currentProductId === claimSnapshot.currentProductId &&
+            projection.currentPeriodStart?.getTime() ===
+              claimSnapshot.currentPeriodStart.getTime() &&
+            projection.currentPeriodEnd?.getTime() ===
+              claimSnapshot.currentPeriodEnd.getTime();
+          if (retainedAppleTransaction) comparison = 'noop';
           if (comparison === 'conflict') {
             const refetch = adapter.refetchStoreSubscription;
             if (!refetch) {
@@ -259,6 +279,7 @@ export class StoreClaimService {
           }
           const markerAdvanced =
             comparison === 'noop' &&
+            !retainedAppleTransaction &&
             projection &&
             this.advanceAppleSnapshotMarker(projection, claimSnapshot);
           const priorEntitling = projection?.isEntitling === true;
@@ -271,7 +292,10 @@ export class StoreClaimService {
           }
 
           const ownershipChanged =
-            !priorOwnerId && claimSnapshot.isEntitling === true;
+            !priorOwnerId &&
+            (retainedAppleTransaction
+              ? projection.isEntitling
+              : claimSnapshot.isEntitling) === true;
           if (ownershipChanged) {
             lineage.currentOwnerUserId = userId;
           }
@@ -288,6 +312,11 @@ export class StoreClaimService {
           }
 
           if (shouldApply) {
+            const yearlyRenewalPeriodStart = this.yearlyRenewalPeriod(
+              projection,
+              claimSnapshot,
+            );
+            const verifiedEventType = this.eventType(projection, claimSnapshot);
             const plan = await this.planService.mapProductToPlan(
               claimSnapshot.provider as any,
               claimSnapshot.currentProductId,
@@ -325,6 +354,9 @@ export class StoreClaimService {
                 nextOwnerId: latestOwnerId ?? priorOwnerId ?? userId,
                 nextEntitling: claimSnapshot.isEntitling === true,
                 lineageId: lineage.id,
+                ...(yearlyRenewalPeriodStart
+                  ? { yearlyRenewalPeriodStart }
+                  : {}),
               });
             }
             persisted.push(resolvedProjection);
@@ -334,7 +366,7 @@ export class StoreClaimService {
                 storeSnapshotHash: claimSnapshot.storeSnapshotHash,
                 storeSnapshotAt: claimSnapshot.storeSnapshotAt,
                 storeSnapshotId: claimSnapshot.storeSnapshotId,
-                eventType: this.eventType(projection, claimSnapshot),
+                eventType: verifiedEventType,
                 latestTransactionId: claimSnapshot.latestTransactionId,
                 normalizedState: state,
                 inAppOwnershipType: claimSnapshot.inAppOwnershipType,
@@ -858,6 +890,10 @@ export class StoreClaimService {
       return comparison;
     }
 
+    const yearlyRenewalPeriodStart = this.yearlyRenewalPeriod(
+      projection,
+      snapshot,
+    );
     const eventType = this.eventType(projection, snapshot);
     const previousOwnerId = this.ownerId(lineage.currentOwnerUserId);
     const previousEntitling = projection.isEntitling === true;
@@ -890,6 +926,7 @@ export class StoreClaimService {
           this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
         nextEntitling: snapshot.isEntitling === true,
         lineageId: lineage.id,
+        ...(yearlyRenewalPeriodStart ? { yearlyRenewalPeriodStart } : {}),
       });
     }
     tx.persist([
@@ -1085,6 +1122,28 @@ export class StoreClaimService {
       revokedAt: snapshot.revokedAt?.toISOString() ?? null,
       revocationReason: snapshot.revocationReason,
     };
+  }
+
+  private yearlyRenewalPeriod(
+    previous: Subscription | null,
+    snapshot: VerifiedStoreSubscription,
+  ): Date | undefined {
+    if (
+      previous?.billingPeriod === 'yearly' &&
+      snapshot.billingPeriod === 'yearly' &&
+      snapshot.status === 'active' &&
+      snapshot.isEntitling &&
+      !snapshot.isTrial &&
+      !snapshot.revokedAt &&
+      previous.currentPeriodStart &&
+      previous.currentPeriodEnd &&
+      snapshot.currentPeriodStart > previous.currentPeriodStart &&
+      snapshot.currentPeriodStart >= previous.currentPeriodEnd &&
+      snapshot.currentPeriodEnd > snapshot.currentPeriodStart &&
+      snapshot.latestTransactionId !== previous.latestTransactionId
+    )
+      return snapshot.currentPeriodStart;
+    return undefined;
   }
 
   private eventType(

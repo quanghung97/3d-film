@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "室宿",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (强烈 & 蜕变)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -2326,8 +2326,8 @@
   },
   "deepenYourCosmicJourneyTitle": "深入探索你的星象之旅",
   "deepenYourCosmicJourneyDescription": "解锁深入的玄学计算与每日运势。",
-  "proAskPriestDaily": "每天向祭司提问 3 次",
-  "proExplorePersonalProfiles": "探索 5 份个人档案",
+  "proAskPriestDaily": "每天向祭司提问 5 次",
+  "proExplorePersonalProfiles": "共可保存 4 份合盘档案（免费 1 份，Pro 额外增加 3 份）",
   "proDiscoverSynastry": "通过合盘了解关系互动",
   "proFreeBirthChartRectification": "通过免费生时校正完善本命星盘",
   "lifetimeAskPriestDaily": "每天向祭司提问 10 次",
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "你可以先继续，稍后在“周期”中推算并应用出生时间，即可解锁人生地图。",
   "onboardingUnknownTimeAgree": "同意",
   "onboardingChooseLanguage": "选择你的语言",
-  "chartFindBirthTimeAction": "推算出生时间"
+  "chartFindBirthTimeAction": "推算出生时间",
+  "nakshatraAshwini": "Ashwini (疗愈 & 新生)",
+  "nakshatraBharani": "Bharani (承载 & 蜕变)",
+  "nakshatraKrittika": "Krittika (切割 & 净化)",
+  "nakshatraRohini": "Rohini (成长 & 丰饶)",
+  "nakshatraMrigashira": "Mrigashira (探寻 & 发现)",
+  "nakshatraArdra": "Ardra (风暴 & 蜕变)",
+  "nakshatraPunarvasu": "Punarvasu (新生 & 回归)",
+  "nakshatraPushya": "Pushya (滋养 & 成长)",
+  "nakshatraAshlesha": "Ashlesha (拥抱 & 联结)",
+  "nakshatraMagha": "Magha (王权 & 祖先)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (愉悦 & 创造力)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (伙伴关系 & 承诺)",
+  "nakshatraHasta": "Hasta (技艺 & 匠心)",
+  "nakshatraChitra": "Chitra (美丽 & 光辉)",
+  "nakshatraSwati": "Swati (独立 & 自由)",
+  "nakshatraVishakha": "Vishakha (雄心 & 成就)",
+  "nakshatraAnuradha": "Anuradha (友谊 & 奉献)",
+  "nakshatraJyeshtha": "Jyeshtha (领导力 & 权威)",
+  "nakshatraMula": "Mula (根基 & 起源)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (决心 & 胜利)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (坚韧 & 凯旋)",
+  "nakshatraShravana": "Shravana (倾听 & 学习)",
+  "nakshatraDhanishta": "Dhanishta (财富 & 节奏)",
+  "nakshatraShatabhisha": "Shatabhisha (疗愈 & 神秘)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (深度 & 智慧)",
+  "nakshatraRevati": "Revati (繁荣 & 守护)"
 }

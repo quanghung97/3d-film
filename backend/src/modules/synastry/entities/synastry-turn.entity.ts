@@ -58,6 +58,10 @@ export class SynastryTurn extends BaseEntity {
    * time so a refund credits the correct bucket back instead of guessing.
    */
   paidTurn: boolean = false;
+  /** Exact paid pool debited at reservation; absent on legacy turns. */
+  paidLineageId?: string;
+  /** Failed legacy refund needs reconciliation rather than a guessed credit. */
+  refundReconciliationRequired: boolean = false;
   /**
    * The interpretation length resolved (and tier-clamped, mirroring
    * life-map's HIGH-11 generate-time re-check) when the reply job ran.
@@ -74,6 +78,7 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
   indexes: [
     { properties: ['userId'], name: 'synastry_turns_user_id_index' },
     { properties: ['walletId'], name: 'synastry_turns_wallet_id_index' },
+    { properties: ['paidLineageId'], name: 'synastry_turns_paid_lineage_id_index' },
     { properties: ['profileId'], name: 'synastry_turns_profile_id_index' },
     {
       properties: [
@@ -157,6 +162,8 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
       default: false,
       fieldName: 'content_locked',
     },
+    paidLineageId: { type: 'uuid', nullable: true, fieldName: 'paid_lineage_id' },
+    refundReconciliationRequired: { type: 'boolean', default: false, fieldName: 'refund_reconciliation_required' },
     paidTurn: {
       type: 'boolean',
       default: false,

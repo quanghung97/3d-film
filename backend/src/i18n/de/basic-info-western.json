@@ -139,8 +139,8 @@
   },
   "mansions": {
     "1": {
-      "name": "Der Pionier",
-      "meaning": "Der Pionier steht für Neuanfänge und die Bereitschaft, voranzugehen. Er betont das Gleichgewicht zwischen raschem Handeln und genügend Zeit, um das Nötige zu verstehen.",
+      "name": "Ashwini (Heilung & Erneuerung)",
+      "meaning": "Ashwini steht für Neuanfänge und die Bereitschaft, voranzugehen. Er betont das Gleichgewicht zwischen raschem Handeln und genügend Zeit, um das Nötige zu verstehen.",
       "segments": {
         "1": "Viertel 1: Schnelle Initiative bringt einen Neuanfang in Bewegung. Erst zuzuhören und dann zu handeln hilft, Begeisterung in nützliche Unterstützung zu verwandeln.",
         "2": "Viertel 2: Ein gleichmäßiges Tempo gibt neuen Vorhaben eine verlässliche Grundlage. Geduld hilft, aus einem vielversprechenden Anfang praktischen Nutzen zu entwickeln.",
@@ -149,8 +149,8 @@
       }
     },
     "2": {
-      "name": "Der Schöpfer",
-      "meaning": "Der Schöpfer steht für den Einsatz, eine neue Möglichkeit zu halten und zu entwickeln. Er fragt, wie Freiheit mit Verantwortung, Grenzen und Achtsamkeit für Folgen zusammenwirken kann.",
+      "name": "Bharani (Tragen & Wandlung)",
+      "meaning": "Bharani steht für den Einsatz, eine neue Möglichkeit zu halten und zu entwickeln. Er fragt, wie Freiheit mit Verantwortung, Grenzen und Achtsamkeit für Folgen zusammenwirken kann.",
       "segments": {
         "1": "Viertel 1: Schöpferisches Selbstvertrauen hilft, einer Idee sichtbaren Ausdruck zu geben. Verantwortung für ihre Wirkung hält persönlichen Stolz konstruktiv.",
         "2": "Viertel 2: Sorgfältige Arbeit unterstützt die geduldige Entwicklung von Neuem. Realistische Erwartungen machen anspruchsvolle Verantwortung leichter tragbar.",
@@ -159,8 +159,8 @@
       }
     },
     "3": {
-      "name": "Der Reiniger",
-      "meaning": "Der Reiniger steht für Klarheit durch Vereinfachung und Verfeinerung. Er betont ehrliche Bewertung, die eine Situation verbessert, ohne aus jeder Unvollkommenheit einen Kampf zu machen.",
+      "name": "Krittika (Schneiden & Reinigung)",
+      "meaning": "Krittika steht für Klarheit durch Vereinfachung und Verfeinerung. Er betont ehrliche Bewertung, die eine Situation verbessert, ohne aus jeder Unvollkommenheit einen Kampf zu machen.",
       "segments": {
         "1": "Viertel 1: Klare Grundsätze helfen, Nützliches von Ablenkendem zu unterscheiden. Bescheidenheit hält ein direktes Urteil offen für einen weiteren Blick.",
         "2": "Viertel 2: Disziplin macht aus dem Wunsch nach Verbesserung einen verlässlichen Ablauf. Prioritäten verhindern, dass hohe Ansprüche zu unablässigem Druck werden.",
@@ -169,8 +169,8 @@
       }
     },
     "4": {
-      "name": "Der Fruchtbare",
-      "meaning": "Der Fruchtbare steht für Wachstum durch Aufmerksamkeit und ein einladendes Umfeld. Er erkundet, wie Kreativität und Wohlbefinden das Leben bereichern, ohne es auf Besitz zu verengen.",
+      "name": "Rohini (Wachstum & Fruchtbarkeit)",
+      "meaning": "Rohini steht für Wachstum durch Aufmerksamkeit und ein einladendes Umfeld. Er erkundet, wie Kreativität und Wohlbefinden das Leben bereichern, ohne es auf Besitz zu verengen.",
       "segments": {
         "1": "Viertel 1: Initiative setzt einen kreativen Prozess in Gang. Beständige Aufmerksamkeit hilft, aus erster Begeisterung etwas dauerhaft Wachsendes zu machen.",
         "2": "Viertel 2: Beständige Pflege gibt Schönheit und Wohlbefinden eine dauerhafte Grundlage. Das Vorhandene wertzuschätzen hilft, Genuss von übermäßiger Bindung freizuhalten.",
@@ -179,8 +179,8 @@
       }
     },
     "5": {
-      "name": "Der Suchende",
-      "meaning": "Der Suchende steht für den Impuls, zu erkunden statt sich vorschnell festzulegen. Er fragt, wie Neugier zu Verständnis werden kann statt zu einer endlosen Suche nach etwas anderswo.",
+      "name": "Mrigashira (Suche & Entdeckung)",
+      "meaning": "Mrigashira steht für den Impuls, zu erkunden statt sich vorschnell festzulegen. Er fragt, wie Neugier zu Verständnis werden kann statt zu einer endlosen Suche nach etwas anderswo.",
       "segments": {
         "1": "Viertel 1: Selbstbewusster Ausdruck macht Entdeckungsfreude sichtbar und ansprechend. Andere einzubeziehen verhindert, dass die Suche nur um einen selbst kreist.",
         "2": "Viertel 2: Genaue Beobachtung macht aus Neugier eine praktische Untersuchung. Details zu prüfen hilft, eine hilfreiche Entdeckung von einer reizvollen Annahme zu unterscheiden.",
@@ -189,8 +189,8 @@
       }
     },
     "6": {
-      "name": "Der Sturmmacher",
-      "meaning": "Der Sturmmacher steht für Phasen emotionaler Entladung und scharfer Einsicht. Er erkundet, wie schwierige Gefühle so ausgedrückt werden können, dass Verständnis statt bleibender Verletzung entsteht.",
+      "name": "Ardra (Sturm & Wandlung)",
+      "meaning": "Ardra steht für Phasen emotionaler Entladung und scharfer Einsicht. Er erkundet, wie schwierige Gefühle so ausgedrückt werden können, dass Verständnis statt bleibender Verletzung entsteht.",
       "segments": {
         "1": "Viertel 1: Die Suche nach Sinn kann schwierige Erfahrungen in einen größeren Zusammenhang stellen. Bei den Fakten zu bleiben verhindert, dass starke Überzeugungen dem Verständnis vorauseilen.",
         "2": "Viertel 2: Praktische Struktur hilft, Gefühle während einer Erschütterung zu stabilisieren. Kleine Aufgaben bieten einen hilfreichen Weg zurück zu Klarheit und Halt.",
@@ -199,8 +199,8 @@
       }
     },
     "7": {
-      "name": "Der Wiederkehrende",
-      "meaning": "Der Wiederkehrende steht dafür, nach Unsicherheit wieder einen hilfreichen Weg zu finden. Er betont Widerstandskraft, Offenheit und die Fähigkeit, Hoffnung zu bewahren, ohne Erfahrungen zu übergehen.",
+      "name": "Punarvasu (Erneuerung & Rückkehr)",
+      "meaning": "Punarvasu steht dafür, nach Unsicherheit wieder einen hilfreichen Weg zu finden. Er betont Widerstandskraft, Offenheit und die Fähigkeit, Hoffnung zu bewahren, ohne Erfahrungen zu übergehen.",
       "segments": {
         "1": "Viertel 1: Mut ermöglicht einen Neuanfang nach einem Rückschlag. Aus dem früheren Versuch zu lernen gibt dem erneuten Einsatz eine klarere Richtung.",
         "2": "Viertel 2: Einfache Routinen geben Beständigkeit und das Gefühl, genug zu haben. Geduldiger Wiederaufbau macht Erneuerung verlässlicher als ein kurzer Optimismusschub.",
@@ -209,8 +209,8 @@
       }
     },
     "8": {
-      "name": "Der Nährende",
-      "meaning": "Der Nährende steht für beständige Unterstützung und den Aufbau von Vertrauen. Er erkundet, wie Fürsorge tragfähig bleibt, wenn Großzügigkeit gesunde Grenzen einschließt.",
+      "name": "Pushya (Nährung & Wachstum)",
+      "meaning": "Pushya steht für beständige Unterstützung und den Aufbau von Vertrauen. Er erkundet, wie Fürsorge tragfähig bleibt, wenn Großzügigkeit gesunde Grenzen einschließt.",
       "segments": {
         "1": "Viertel 1: Herzliche Führung ermutigt Menschen, ihre Fähigkeiten zu entwickeln. Großzügigkeit wirkt stärker, wenn Anerkennung geteilt statt beansprucht wird.",
         "2": "Viertel 2: Hilfreiche Fürsorge zeigt sich oft in sorgfältiger Alltagsarbeit. Klare Grenzen halten Unterstützung verlässlich und verhindern Selbstvernachlässigung.",
@@ -219,8 +219,8 @@
       }
     },
     "9": {
-      "name": "Die Schlangenwindung",
-      "meaning": "Die Schlangenwindung steht für enge Bindung und Sensibilität für Unausgesprochenes. Sie erkundet den Unterschied zwischen echter Verbundenheit und zu starkem Festhalten an Menschen oder Ergebnissen.",
+      "name": "Ashlesha (Umarmung & Bindung)",
+      "meaning": "Ashlesha steht für enge Bindung und Sensibilität für Unausgesprochenes. Sie erkundet den Unterschied zwischen echter Verbundenheit und zu starkem Festhalten an Menschen oder Ergebnissen.",
       "segments": {
         "1": "Viertel 1: Die Suche nach Sinn macht verborgene Annahmen sichtbar. Ehrliches Hinterfragen hilft, überzeugende Worte mit klaren Grundsätzen in Einklang zu halten.",
         "2": "Viertel 2: Praktische Grenzen machen enge Bindungen verständlicher. Verantwortung für eigene Entscheidungen mindert den Wunsch, andere zu steuern.",
@@ -229,8 +229,8 @@
       }
     },
     "10": {
-      "name": "Der Thron",
-      "meaning": "Der Thron steht für die Zugehörigkeit zu einer Ahnenlinie und das Erkennen eigener Autorität. Er fragt, wie ererbte Erwartungen zu einem sinnvollen Beitrag statt zu einer festen Rolle werden können.",
+      "name": "Magha (Königtum & Ahnen)",
+      "meaning": "Magha steht für die Zugehörigkeit zu einer Ahnenlinie und das Erkennen eigener Autorität. Er fragt, wie ererbte Erwartungen zu einem sinnvollen Beitrag statt zu einer festen Rolle werden können.",
       "segments": {
         "1": "Viertel 1: Eigene Initiative setzt ererbte Stärken aktiv ein. Eine sinnvolle Richtung zu wählen macht Führung zu mehr als einem Statusanspruch.",
         "2": "Viertel 2: Beständige, verantwortungsvolle Verwaltung erhält ein Erbe im Alltag. Ressourcen zu pflegen ist wichtiger, als ihre Bedeutung zur Schau zu stellen.",
@@ -239,8 +239,8 @@
       }
     },
     "11": {
-      "name": "Der Ruheplatz",
-      "meaning": "Der Ruheplatz steht für den Wert von Erholung, Anziehung und gemeinsamer Freude. Er erkundet, wie achtsam gelebter Genuss Kreativität und Verbundenheit unterstützt.",
+      "name": "Purva Phalguni (Freude & Kreativität)",
+      "meaning": "Purva Phalguni steht für den Wert von Erholung, Anziehung und gemeinsamer Freude. Er erkundet, wie achtsam gelebter Genuss Kreativität und Verbundenheit unterstützt.",
       "segments": {
         "1": "Viertel 1: Schöpferisches Selbstvertrauen bringt Wärme in gemeinsame Freude. Anderen Raum zu geben hält Feiern großzügig und einladend.",
         "2": "Viertel 2: Liebevolle Details machen Ruhe und Genuss wohltuender. Eine einfache Routine hilft, Leichtigkeit und Verantwortung zu verbinden.",
@@ -249,8 +249,8 @@
       }
     },
     "12": {
-      "name": "Der Sammler",
-      "meaning": "Der Sammler steht für verlässliche Partnerschaft und gegenseitigen Beitrag. Er fragt, wie Beziehungen guten Willen mit klaren Erwartungen und gemeinsamer Verantwortung verbinden können.",
+      "name": "Uttara Phalguni (Partnerschaft & Verbindlichkeit)",
+      "meaning": "Uttara Phalguni steht für verlässliche Partnerschaft und gegenseitigen Beitrag. Er fragt, wie Beziehungen guten Willen mit klaren Erwartungen und gemeinsamer Verantwortung verbinden können.",
       "segments": {
         "1": "Viertel 1: Gemeinsame Grundsätze geben einer Partnerschaft eine sinnvolle Richtung. Gehaltene Versprechen machen guten Willen in alltäglichen Entscheidungen sichtbar.",
         "2": "Viertel 2: Praktische Verbindlichkeit gibt einer Beziehung verlässliche Struktur. Faire Arbeitsteilung lässt Unterstützung über die erste Begeisterung hinaus bestehen.",
@@ -259,8 +259,8 @@
       }
     },
     "13": {
-      "name": "Die offene Hand",
-      "meaning": "Die offene Hand steht für Handwerk, Anpassungsfähigkeit und hilfreiches Handeln. Sie betont die Balance zwischen wirksamem Umgang mit Details und dem Versuch, jede Seite einer Situation zu kontrollieren.",
+      "name": "Hasta (Geschick & Handwerkskunst)",
+      "meaning": "Hasta steht für Handwerk, Anpassungsfähigkeit und hilfreiches Handeln. Sie betont die Balance zwischen wirksamem Umgang mit Details und dem Versuch, jede Seite einer Situation zu kontrollieren.",
       "segments": {
         "1": "Viertel 1: Schnelles praktisches Handeln macht aus einer Idee einen ersten Versuch. Das Ergebnis kurz zu prüfen fördert Können mehr als ungebremstes Weitermachen.",
         "2": "Viertel 2: Geduldige Wiederholung entwickelt verlässliches handwerkliches Können. Allmählichen Fortschritt zu schätzen verhindert den Anspruch auf sofortige Perfektion.",
@@ -269,8 +269,8 @@
       }
     },
     "14": {
-      "name": "Das Juwel",
-      "meaning": "Das Juwel steht für eigenen Ausdruck und die Gestaltung von Schönheit. Es fragt, wie Darstellung Substanz sichtbar machen kann, statt sie zu ersetzen.",
+      "name": "Chitra (Schönheit & Glanz)",
+      "meaning": "Chitra steht für eigenen Ausdruck und die Gestaltung von Schönheit. Es fragt, wie Darstellung Substanz sichtbar machen kann, statt sie zu ersetzen.",
       "segments": {
         "1": "Viertel 1: Eine mutige persönliche Vision gibt kreativer Arbeit eine eigene Form. Selbstvertrauen ist am stärksten, wenn das Ergebnis auch einem echten Zweck dient.",
         "2": "Viertel 2: Präzision stärkt die Struktur hinter einer ansprechenden Erscheinung. Sorgfältige Überarbeitung macht aus einem vielversprechenden Entwurf etwas Verlässliches.",
@@ -279,8 +279,8 @@
       }
     },
     "15": {
-      "name": "Die Koralle",
-      "meaning": "Die Koralle steht für Freiheit, die durch aufmerksame Anpassung wächst. Sie erkundet, wie Unabhängigkeit mit Zusammenarbeit, festen Wurzeln und Respekt vor einer vernetzten Welt vereinbar ist.",
+      "name": "Swati (Unabhängigkeit & Freiheit)",
+      "meaning": "Swati steht für Freiheit, die durch aufmerksame Anpassung wächst. Sie erkundet, wie Unabhängigkeit mit Zusammenarbeit, festen Wurzeln und Respekt vor einer vernetzten Welt vereinbar ist.",
       "segments": {
         "1": "Viertel 1: Ein weiter Blick ermutigt, vertraute Grenzen zu überschreiten. Eine leitende Aufgabe zu wählen macht Freiheit zu mehr als ständiger Bewegung.",
         "2": "Viertel 2: Ein praktischer Rahmen gibt Unabhängigkeit dauerhaften Halt. Einige Verpflichtungen einzuhalten macht Flexibilität nützlicher und vertrauenswürdiger.",
@@ -289,8 +289,8 @@
       }
     },
     "16": {
-      "name": "Der Weber",
-      "meaning": "Der Weber steht dafür, einzelne Anstrengungen zu einem stimmigen Weg zu verbinden. Er fragt, wie Ehrgeiz mit Geduld und gemeinsamen Zielen wirken kann, statt zum ständigen Wettstreit zu werden.",
+      "name": "Vishakha (Ehrgeiz & Erfolg)",
+      "meaning": "Vishakha steht dafür, einzelne Anstrengungen zu einem stimmigen Weg zu verbinden. Er fragt, wie Ehrgeiz mit Geduld und gemeinsamen Zielen wirken kann, statt zum ständigen Wettstreit zu werden.",
       "segments": {
         "1": "Viertel 1: Entschlossenes Handeln bringt ein gewähltes Ziel voran. Die eigenen Motive zu prüfen hält den Einsatz auf etwas Lohnendes ausgerichtet.",
         "2": "Viertel 2: Beständige Anstrengung gibt Ehrgeiz eine praktische Grundlage. Allmählichen Fortschritt zuzulassen mindert den Druck, sofort Erfolg beweisen zu müssen.",
@@ -299,8 +299,8 @@
       }
     },
     "17": {
-      "name": "Der Herzsucher",
-      "meaning": "Der Herzsucher steht für bedeutsame Bindungen, die von Loyalität und Verständnis getragen werden. Er erkundet, wie Verbindlichkeit Menschen zusammenbringt, ohne Gleichheit von ihnen zu verlangen.",
+      "name": "Anuradha (Freundschaft & Hingabe)",
+      "meaning": "Anuradha steht für bedeutsame Bindungen, die von Loyalität und Verständnis getragen werden. Er erkundet, wie Verbindlichkeit Menschen zusammenbringt, ohne Gleichheit von ihnen zu verlangen.",
       "segments": {
         "1": "Viertel 1: Herzliches Selbstvertrauen heißt Menschen bei gemeinsamen Vorhaben willkommen. Geteilte Anerkennung stärkt Loyalität mehr als der Anspruch auf Bewunderung.",
         "2": "Viertel 2: Praktische Hilfe gibt Freundschaft verlässlichen Ausdruck. Kleine, beständig gehaltene Versprechen schaffen mehr Vertrauen als große Gesten.",
@@ -309,8 +309,8 @@
       }
     },
     "18": {
-      "name": "Der Beschützer",
-      "meaning": "Der Beschützer steht für reifen Einfluss und das Bedürfnis, Wichtiges zu bewahren. Er erkundet Führung, die verantwortlich und aufmerksam bleibt und die Last zu teilen bereit ist.",
+      "name": "Jyeshtha (Führung & Autorität)",
+      "meaning": "Jyeshtha steht für reifen Einfluss und das Bedürfnis, Wichtiges zu bewahren. Er erkundet Führung, die verantwortlich und aufmerksam bleibt und die Last zu teilen bereit ist.",
       "segments": {
         "1": "Viertel 1: Ein weiter ethischer Blick leitet den Einsatz von Einfluss. Kluger Schutz umfasst auch, anderen mehr eigenständiges Handeln zu vermitteln.",
         "2": "Viertel 2: Eine klare Struktur macht Verantwortung leichter tragbar. Aufgaben zu teilen verhindert, dass Kompetenz zur Pflicht wird, alles allein zu bewältigen.",
@@ -319,8 +319,8 @@
       }
     },
     "19": {
-      "name": "Die Wurzel",
-      "meaning": "Die Wurzel steht dafür, unter die Oberfläche zu gehen und ein Muster zu verstehen. Sie erkundet, wie ehrliches Hinterfragen Raum für Erneuerung schafft, ohne jede Entdeckung in Ablehnung zu verwandeln.",
+      "name": "Mula (Wurzeln & Ursprung)",
+      "meaning": "Mula steht dafür, unter die Oberfläche zu gehen und ein Muster zu verstehen. Sie erkundet, wie ehrliches Hinterfragen Raum für Erneuerung schafft, ohne jede Entdeckung in Ablehnung zu verwandeln.",
       "segments": {
         "1": "Viertel 1: Direkte Nachforschung stellt instabile Grundlagen infrage. Vor dem Abbau innezuhalten hilft, Mut in den Dienst des Verstehens zu stellen.",
         "2": "Viertel 2: Praktische Aufmerksamkeit prüft, was nach einer grundlegenden Neubewertung nützlich bleibt. Geduldiger Wiederaufbau verankert Erkenntnisse im Alltag.",
@@ -329,8 +329,8 @@
       }
     },
     "20": {
-      "name": "Der Unbesiegbare",
-      "meaning": "Der Unbesiegbare steht für Ausdauer aus einer starken inneren Überzeugung. Er fragt, wie Begeisterung durch Zuhören, Verfeinerung und geerdetes Handeln zu dauerhaftem Einfluss wird.",
+      "name": "Purva Ashadha (Entschlossenheit & Sieg)",
+      "meaning": "Purva Ashadha steht für Ausdauer aus einer starken inneren Überzeugung. Er fragt, wie Begeisterung durch Zuhören, Verfeinerung und geerdetes Handeln zu dauerhaftem Einfluss wird.",
       "segments": {
         "1": "Viertel 1: Schöpferisches Selbstvertrauen erleichtert den Ausdruck einer festen Überzeugung. Bescheidenheit lässt Raum für Rückmeldungen, die ihre Wirkung verbessern.",
         "2": "Viertel 2: Sorgfältige Vorbereitung verwandelt Überzeugung in praktisches Können. Details zu verfeinern macht einen begeisterten Vorschlag glaubwürdiger.",
@@ -339,8 +339,8 @@
       }
     },
     "21": {
-      "name": "Der Gipfel",
-      "meaning": "Der Gipfel steht für Fortschritt durch klare Grundsätze und Ausdauer. Er erkundet die Verantwortung, ein Ziel zu erreichen und auch danach konsequent zu handeln.",
+      "name": "Uttara Ashadha (Ausdauer & Triumph)",
+      "meaning": "Uttara Ashadha steht für Fortschritt durch klare Grundsätze und Ausdauer. Er erkundet die Verantwortung, ein Ziel zu erreichen und auch danach konsequent zu handeln.",
       "segments": {
         "1": "Viertel 1: Klare Grundsätze geben langfristigem Einsatz eine sinnvolle Richtung. Integrität wächst durch Entscheidungen, die auch ohne Anerkennung beständig bleiben.",
         "2": "Viertel 2: Disziplin unterstützt die geduldige Erfüllung anspruchsvoller Aufgaben. Ein tragfähiges Tempo macht Erfolge dauerhafter als ständiger Druck auf sich selbst.",
@@ -349,8 +349,8 @@
       }
     },
     "22": {
-      "name": "Der Zuhörer",
-      "meaning": "Der Zuhörer steht für Aufmerksamkeit, die echtes Lernen ermöglicht. Er erkundet den Unterschied zwischen dem Sammeln von Informationen und dem Verstehen dessen, was ein anderer Mensch vermitteln möchte.",
+      "name": "Shravana (Zuhören & Lernen)",
+      "meaning": "Shravana steht für Aufmerksamkeit, die echtes Lernen ermöglicht. Er erkundet den Unterschied zwischen dem Sammeln von Informationen und dem Verstehen dessen, was ein anderer Mensch vermitteln möchte.",
       "segments": {
         "1": "Viertel 1: Aktive Neugier macht aus Zuhören einen hilfreichen ersten Schritt. Vor einer Antwort das Verständnis zu prüfen gibt Initiative eine bessere Grundlage.",
         "2": "Viertel 2: Geduldige Aufmerksamkeit lässt Gelerntes durch Übung ankommen. Wiederholung wird wertvoll, wenn sie Verständnis vertieft statt ersetzt.",
@@ -359,8 +359,8 @@
       }
     },
     "23": {
-      "name": "Der Trommler",
-      "meaning": "Der Trommler steht dafür, mit anderen einen produktiven Rhythmus zu finden. Er erkundet, wie Ehrgeiz und Talent nützlicher werden, wenn sie gemeinsamen Schwung und gegenseitigen Respekt fördern.",
+      "name": "Dhanishta (Reichtum & Rhythmus)",
+      "meaning": "Dhanishta steht dafür, mit anderen einen produktiven Rhythmus zu finden. Er erkundet, wie Ehrgeiz und Talent nützlicher werden, wenn sie gemeinsamen Schwung und gegenseitigen Respekt fördern.",
       "segments": {
         "1": "Viertel 1: Selbstbewusster Ausdruck kann einer gemeinsamen Aktivität den ersten klaren Takt geben. Großzügigkeit lässt individuelles Talent die ganze Gruppe stärken.",
         "2": "Viertel 2: Beständiges Üben macht Können in der Zusammenarbeit verlässlich. Auf kleine Details zu achten stützt einen Rhythmus, auf den andere vertrauen können.",
@@ -369,8 +369,8 @@
       }
     },
     "24": {
-      "name": "Der Heiler",
-      "meaning": "Der Heiler steht dafür, Abstand zu nehmen, um ein Problem klarer zu sehen. Er erkundet Erholung durch ehrliche Beobachtung, angemessene Unterstützung und Raum für persönliche Reflexion.",
+      "name": "Shatabhisha (Heilung & Geheimnis)",
+      "meaning": "Shatabhisha steht dafür, Abstand zu nehmen, um ein Problem klarer zu sehen. Er erkundet Erholung durch ehrliche Beobachtung, angemessene Unterstützung und Raum für persönliche Reflexion.",
       "segments": {
         "1": "Viertel 1: Eine breit angelegte Untersuchung betrachtet den Sinn hinter wiederkehrenden Problemen. Offenheit für Belege verhindert, dass eine nützliche Theorie zum Dogma wird.",
         "2": "Viertel 2: Eine beständige Methode stützt genaue Beobachtung und schrittweise Verbesserung. Realistische Grenzen machen den Einsatz im Rückzug tragfähiger.",
@@ -379,8 +379,8 @@
       }
     },
     "25": {
-      "name": "Der Erwecker",
-      "meaning": "Der Erwecker steht für das Hinterfragen bequemer Annahmen. Er erkundet, wie leidenschaftliche Ideale zu überlegtem Handeln statt zu einer Alles-oder-nichts-Forderung werden können.",
+      "name": "Purva Bhadrapada (Intensität & Wandlung)",
+      "meaning": "Purva Bhadrapada steht für das Hinterfragen bequemer Annahmen. Er erkundet, wie leidenschaftliche Ideale zu überlegtem Handeln statt zu einer Alles-oder-nichts-Forderung werden können.",
       "segments": {
         "1": "Viertel 1: Mut gibt einer schwierigen Frage eine klare Stimme. Die Wirkung starker Worte zu prüfen hilft, Überzeugung in konstruktives Handeln zu verwandeln.",
         "2": "Viertel 2: Geerdete Werte geben einem intensiven Ideal einen praktischen Zweck. Beständige Gewohnheiten verbinden Inspiration mit alltäglicher Verantwortung.",
@@ -389,8 +389,8 @@
       }
     },
     "26": {
-      "name": "Die Tiefe",
-      "meaning": "Die Tiefe steht für stille Stärke und emotionale Tiefe. Sie erkundet, wie innere Ruhe Verständnis fördern kann, ohne zum Rückzug aus Alltag und Beziehungen zu werden.",
+      "name": "Uttara Bhadrapada (Tiefe & Weisheit)",
+      "meaning": "Uttara Bhadrapada steht für stille Stärke und emotionale Tiefe. Sie erkundet, wie innere Ruhe Verständnis fördern kann, ohne zum Rückzug aus Alltag und Beziehungen zu werden.",
       "segments": {
         "1": "Viertel 1: Ruhiges Selbstvertrauen macht inneres Verständnis zu einem hilfreichen Beitrag. Wärme erleichtert es, Tiefe zu teilen, ohne Aufmerksamkeit zu suchen.",
         "2": "Viertel 2: Geduldige praktische Arbeit gibt Reflexion einen Platz im Alltag. Sorgfalt im Detail macht Verantwortung behutsamer und verlässlicher.",
@@ -399,8 +399,8 @@
       }
     },
     "27": {
-      "name": "Der Fürsorgende",
-      "meaning": "Der Fürsorgende steht für Orientierung und Fürsorge an einem Übergang. Er erkundet, wie sich etwas zum Abschluss bringen lässt und zugleich Raum für den nächsten Anfang bleibt.",
+      "name": "Revati (Wohlstand & Schutz)",
+      "meaning": "Revati steht für Orientierung und Fürsorge an einem Übergang. Er erkundet, wie sich etwas zum Abschluss bringen lässt und zugleich Raum für den nächsten Anfang bleibt.",
       "segments": {
         "1": "Viertel 1: Ein weiterer Blick hilft, einen Weg mit einem Gefühl von Sinn abzuschließen. Gelerntes zu teilen gibt Orientierung, ohne den Weg einer anderen Person vorzugeben.",
         "2": "Viertel 2: Praktische Fürsorge macht einen Übergang geordneter und sicherer. Kleine Aufgaben abzuschließen schafft Raum für den nächsten Anfang.",

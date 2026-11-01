@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "بورفا بهادرابادا",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (الشدة & التحول)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -2326,8 +2326,8 @@
   },
   "deepenYourCosmicJourneyTitle": "تعمّق في رحلتك الكونية",
   "deepenYourCosmicJourneyDescription": "احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.",
-  "proAskPriestDaily": "اسأل المرشد 3 مرات يوميًا",
-  "proExplorePersonalProfiles": "استكشف 5 ملفات شخصية",
+  "proAskPriestDaily": "اسأل المرشد 5 مرات يوميًا",
+  "proExplorePersonalProfiles": "احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)",
   "proDiscoverSynastry": "اكتشف ديناميكيات العلاقات بالتوافق الفلكي",
   "proFreeBirthChartRectification": "حسّن خريطة ميلادك بتصحيح مجاني",
   "lifetimeAskPriestDaily": "اسأل المرشد 10 مرات يوميًا",
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "يمكنك المتابعة الآن. حدّد وقت ميلادك وطبّقه لاحقًا في قسم الدورات لفتح خريطة حياتك.",
   "onboardingUnknownTimeAgree": "أوافق",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "تحديد وقت الميلاد"
+  "chartFindBirthTimeAction": "تحديد وقت الميلاد",
+  "nakshatraAshwini": "Ashwini (الشفاء & التجدد)",
+  "nakshatraBharani": "Bharani (الحمل & التحول)",
+  "nakshatraKrittika": "Krittika (القطع & التطهير)",
+  "nakshatraRohini": "Rohini (النمو & الخصوبة)",
+  "nakshatraMrigashira": "Mrigashira (البحث & الاكتشاف)",
+  "nakshatraArdra": "Ardra (العاصفة & التحول)",
+  "nakshatraPunarvasu": "Punarvasu (التجدد & العودة)",
+  "nakshatraPushya": "Pushya (التغذية & النمو)",
+  "nakshatraAshlesha": "Ashlesha (الاحتضان & الارتباط)",
+  "nakshatraMagha": "Magha (الملكية & الأصول العائلية)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (المتعة & الإبداع)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (الشراكة & الالتزام)",
+  "nakshatraHasta": "Hasta (المهارة & الحرفية)",
+  "nakshatraChitra": "Chitra (الجمال & التألق)",
+  "nakshatraSwati": "Swati (الاستقلال & الحرية)",
+  "nakshatraVishakha": "Vishakha (الطموح & الإنجاز)",
+  "nakshatraAnuradha": "Anuradha (الصداقة & الإخلاص)",
+  "nakshatraJyeshtha": "Jyeshtha (القيادة & السلطة)",
+  "nakshatraMula": "Mula (الجذور & الأصول)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (العزيمة & النصر)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (التحمل & الظفر)",
+  "nakshatraShravana": "Shravana (الإصغاء & التعلم)",
+  "nakshatraDhanishta": "Dhanishta (الثروة & الإيقاع)",
+  "nakshatraShatabhisha": "Shatabhisha (الشفاء & الغموض)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (العمق & الحكمة)",
+  "nakshatraRevati": "Revati (الازدهار & الحماية)"
 }

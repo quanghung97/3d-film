@@ -399,7 +399,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(ChartKey.planetPlacement('nakshatra')))
             .data,
-        'Magha',
+        'Magha (Vương quyền & Tổ tiên)',
       );
       expect(
         tester.widget<Text>(find.byKey(ChartKey.planetPlacement('house'))).data,

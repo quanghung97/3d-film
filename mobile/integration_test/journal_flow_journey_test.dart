@@ -331,6 +331,11 @@ void main() {
       await _settle(tester);
       expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
       expect(repository.entries, hasLength(1));
+      expect(repository.entries.single.title, isNull);
+      expect(
+        repository.entries.single.body,
+        'Wrote through the whole Flow G journey today.',
+      );
       final entryId = repository.entries.single.id;
 
       // --- 7.3: the Chronicle List has no pull-to-refresh in its empty

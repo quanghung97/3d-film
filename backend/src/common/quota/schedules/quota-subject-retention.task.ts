@@ -53,6 +53,13 @@ export class QuotaSubjectRetentionTask {
         from quota_subjects qs
         where qs.purge_after is not null
           and qs.purge_after < now()
+          -- Lifetime consumption must keep its identity aliases: deleting the
+          -- subject would let a returning account farm the free allowance.
+          and not exists (
+            select 1 from quota_counters qc
+            where qc.key = 'quota:' || qs.id || ':synastry-free:lifetime'
+              and qc.count > 0
+          )
           and not exists (
             select 1 from users u
             where u.quota_subject_id = qs.id and u.deletion_state = 'active'

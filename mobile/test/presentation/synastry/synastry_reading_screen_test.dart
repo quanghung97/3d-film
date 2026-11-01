@@ -563,7 +563,9 @@ SynastryTurn _turn({
 }) {
   final defaultResultText = switch (access) {
     SynastryContentAccess.full => 'The full narrative between you both.',
-    SynastryContentAccess.locked || SynastryContentAccess.sealed => null,
+    SynastryContentAccess.locked ||
+    SynastryContentAccess.sealed ||
+    SynastryContentAccess.preview => null,
   };
 
   return SynastryTurn(

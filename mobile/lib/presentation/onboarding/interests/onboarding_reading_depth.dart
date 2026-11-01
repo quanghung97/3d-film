@@ -27,6 +27,7 @@ class OnboardingReadingDepth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ScreenUtilPlus.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
@@ -37,34 +38,59 @@ class OnboardingReadingDepth extends StatelessWidget {
           title: l10n.onboardingReadingLengthTitle,
         ),
         Expanded(
-          child: ListView.separated(
-            key: OnboardingKey.readingLengthList,
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
-            itemCount: ReadingDepthEnum.values.length,
-            separatorBuilder: (_, _) => SizedBox(height: 16.h),
-            itemBuilder: (context, index) {
-              final length = ReadingDepthEnum.values[index];
-              return OnboardingReadingDepthCard(
-                cardKey: OnboardingKey.readingLengthOption(length.name),
-                lockKey: OnboardingKey.readingLengthLock(length.name),
-                titleKey: OnboardingKey.readingLengthTitle(length.name),
-                descriptionKey: OnboardingKey.readingLengthDescription(
-                  length.name,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              key: OnboardingKey.readingLengthList,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 20.h,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final length in ReadingDepthEnum.values) ...[
+                        if (length != ReadingDepthEnum.values.first)
+                          SizedBox(height: 16.h),
+                        OnboardingReadingDepthCard(
+                          cardKey: OnboardingKey.readingLengthOption(
+                            length.name,
+                          ),
+                          lockKey: OnboardingKey.readingLengthLock(length.name),
+                          titleKey: OnboardingKey.readingLengthTitle(
+                            length.name,
+                          ),
+                          descriptionKey:
+                              OnboardingKey.readingLengthDescription(
+                                length.name,
+                              ),
+                          selectionIndicatorKey:
+                              OnboardingKey.readingLengthSelectionIndicator(
+                                length.name,
+                              ),
+                          title: length.title(l10n),
+                          description: length.description(l10n),
+                          selected: length == selected,
+                          pro: length != ReadingDepthEnum.brief,
+                          locked: length != ReadingDepthEnum.brief && !isPro,
+                          onTap: switch (length) {
+                            ReadingDepthEnum.brief => () => onBriefSelected(
+                              length,
+                            ),
+                            ReadingDepthEnum.balanced ||
+                            ReadingDepthEnum.deep => () => onPaidOptionSelected(
+                              length,
+                            ),
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                selectionIndicatorKey:
-                    OnboardingKey.readingLengthSelectionIndicator(length.name),
-                title: length.title(l10n),
-                description: length.description(l10n),
-                selected: length == selected,
-                pro: length != ReadingDepthEnum.brief,
-                locked: length != ReadingDepthEnum.brief && !isPro,
-                onTap: switch (length) {
-                  ReadingDepthEnum.brief => () => onBriefSelected(length),
-                  ReadingDepthEnum.balanced ||
-                  ReadingDepthEnum.deep => () => onPaidOptionSelected(length),
-                },
-              );
-            },
+              ),
+            ),
           ),
         ),
       ],

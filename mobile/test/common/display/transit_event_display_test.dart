@@ -34,7 +34,10 @@ void main() {
   });
 
   test('otherwise names the planet and the nakshatra it entered', () {
-    expect(event().headline(l10n, AstrologyMode.vedic), 'Moon in Rohini');
+    expect(
+      event().headline(l10n, AstrologyMode.vedic),
+      'Moon in Rohini (Growth & Fertility)',
+    );
   });
 
   test('names the sign for a sign change, and always in Western', () {

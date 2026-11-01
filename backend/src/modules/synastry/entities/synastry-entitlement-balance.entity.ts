@@ -27,6 +27,8 @@ export class SynastryEntitlementBalance {
   initialGrantAt?: Date;
   /** Yearly anniversary top-up history, per-lineage (moved off the wallet). */
   lastTopupAt?: Date;
+  /** Verified renewal period watermark, separate from legacy clock grants. */
+  lastRenewalPeriodStart?: Date;
   createdAt!: Date;
   updatedAt!: Date;
 }
@@ -68,6 +70,9 @@ export const synastryEntitlementBalanceSchema =
         type: 'Date',
         nullable: true,
         fieldName: 'initial_grant_at',
+      },
+      lastRenewalPeriodStart: {
+        type: 'Date', nullable: true, fieldName: 'last_renewal_period_start',
       },
       lastTopupAt: {
         type: 'Date',

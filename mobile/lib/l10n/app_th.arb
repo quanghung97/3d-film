@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "บุรพภัทรบท",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (ความเข้มข้น & การเปลี่ยนแปลง)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -2326,8 +2326,8 @@
   },
   "deepenYourCosmicJourneyTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
   "deepenYourCosmicJourneyDescription": "ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน",
-  "proAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 3 ครั้ง",
-  "proExplorePersonalProfiles": "สำรวจโปรไฟล์ส่วนตัวได้ 5 โปรไฟล์",
+  "proAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 5 ครั้ง",
+  "proExplorePersonalProfiles": "บันทึกโปรไฟล์เทียบดวงได้รวม 4 โปรไฟล์ (ฟรี 1 + เพิ่มอีก 3 ด้วย Pro)",
   "proDiscoverSynastry": "ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์",
   "proFreeBirthChartRectification": "ปรับเวลาเกิดฟรีเพื่อให้ดวงกำเนิดแม่นยำขึ้น",
   "lifetimeAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 10 ครั้ง",
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "คุณสามารถดำเนินการต่อได้เลย แล้วค่อยหาและยืนยันเวลาเกิดในวัฏจักรเพื่อปลดล็อกแผนที่ชีวิตของคุณ",
   "onboardingUnknownTimeAgree": "ยอมรับ",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "หาเวลาเกิด"
+  "chartFindBirthTimeAction": "หาเวลาเกิด",
+  "nakshatraAshwini": "Ashwini (การเยียวยา & การฟื้นฟู)",
+  "nakshatraBharani": "Bharani (การอุ้มชู & การเปลี่ยนแปลง)",
+  "nakshatraKrittika": "Krittika (การตัด & การชำระล้าง)",
+  "nakshatraRohini": "Rohini (การเติบโต & ความอุดมสมบูรณ์)",
+  "nakshatraMrigashira": "Mrigashira (การแสวงหา & การค้นพบ)",
+  "nakshatraArdra": "Ardra (พายุ & การเปลี่ยนแปลง)",
+  "nakshatraPunarvasu": "Punarvasu (การฟื้นฟู & การกลับคืน)",
+  "nakshatraPushya": "Pushya (การบำรุงเลี้ยง & การเติบโต)",
+  "nakshatraAshlesha": "Ashlesha (การโอบกอด & การผูกพัน)",
+  "nakshatraMagha": "Magha (ราชศักดิ์ & บรรพบุรุษ)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (ความสุข & ความสร้างสรรค์)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (ความเป็นหุ้นส่วน & ความมุ่งมั่น)",
+  "nakshatraHasta": "Hasta (ทักษะ & ฝีมือช่าง)",
+  "nakshatraChitra": "Chitra (ความงาม & ความเจิดจ้า)",
+  "nakshatraSwati": "Swati (ความเป็นอิสระ & เสรีภาพ)",
+  "nakshatraVishakha": "Vishakha (ความทะเยอทะยาน & ความสำเร็จ)",
+  "nakshatraAnuradha": "Anuradha (มิตรภาพ & ความอุทิศตน)",
+  "nakshatraJyeshtha": "Jyeshtha (ความเป็นผู้นำ & อำนาจ)",
+  "nakshatraMula": "Mula (รากเหง้า & ต้นกำเนิด)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (ความแน่วแน่ & ชัยชนะ)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (ความอดทน & ชัยสำเร็จ)",
+  "nakshatraShravana": "Shravana (การฟัง & การเรียนรู้)",
+  "nakshatraDhanishta": "Dhanishta (ความมั่งคั่ง & จังหวะ)",
+  "nakshatraShatabhisha": "Shatabhisha (การเยียวยา & ความลึกลับ)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (ความลึกซึ้ง & ปัญญา)",
+  "nakshatraRevati": "Revati (ความรุ่งเรือง & การคุ้มครอง)"
 }

@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Intensität & Wandlung)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -2326,8 +2326,8 @@
   },
   "deepenYourCosmicJourneyTitle": "Vertiefe deine kosmische Reise",
   "deepenYourCosmicJourneyDescription": "Schalte tiefgehende metaphysische Berechnungen und tägliche Horoskope frei.",
-  "proAskPriestDaily": "Frage den Priester 3-mal täglich",
-  "proExplorePersonalProfiles": "Erkunde 5 persönliche Profile",
+  "proAskPriestDaily": "Frage den Priester 5-mal täglich",
+  "proExplorePersonalProfiles": "Insgesamt 4 Synastrie-Profile speichern (1 kostenlos + 3 weitere mit Pro)",
   "proDiscoverSynastry": "Entdecke Beziehungsdynamiken mit Synastrie",
   "proFreeBirthChartRectification": "Verfeinere dein Geburtshoroskop mit kostenloser Geburtszeitkorrektur",
   "lifetimeAskPriestDaily": "Frage den Priester 10-mal täglich",
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Du kannst jetzt fortfahren. Ermittle und bestätige später unter Zyklen deine Geburtszeit, um deine Lebenskarte freizuschalten.",
   "onboardingUnknownTimeAgree": "Zustimmen",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Geburtszeit ermitteln"
+  "chartFindBirthTimeAction": "Geburtszeit ermitteln",
+  "nakshatraAshwini": "Ashwini (Heilung & Erneuerung)",
+  "nakshatraBharani": "Bharani (Tragen & Wandlung)",
+  "nakshatraKrittika": "Krittika (Schneiden & Reinigung)",
+  "nakshatraRohini": "Rohini (Wachstum & Fruchtbarkeit)",
+  "nakshatraMrigashira": "Mrigashira (Suche & Entdeckung)",
+  "nakshatraArdra": "Ardra (Sturm & Wandlung)",
+  "nakshatraPunarvasu": "Punarvasu (Erneuerung & Rückkehr)",
+  "nakshatraPushya": "Pushya (Nährung & Wachstum)",
+  "nakshatraAshlesha": "Ashlesha (Umarmung & Bindung)",
+  "nakshatraMagha": "Magha (Königtum & Ahnen)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Freude & Kreativität)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Partnerschaft & Verbindlichkeit)",
+  "nakshatraHasta": "Hasta (Geschick & Handwerkskunst)",
+  "nakshatraChitra": "Chitra (Schönheit & Glanz)",
+  "nakshatraSwati": "Swati (Unabhängigkeit & Freiheit)",
+  "nakshatraVishakha": "Vishakha (Ehrgeiz & Erfolg)",
+  "nakshatraAnuradha": "Anuradha (Freundschaft & Hingabe)",
+  "nakshatraJyeshtha": "Jyeshtha (Führung & Autorität)",
+  "nakshatraMula": "Mula (Wurzeln & Ursprung)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Entschlossenheit & Sieg)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Ausdauer & Triumph)",
+  "nakshatraShravana": "Shravana (Zuhören & Lernen)",
+  "nakshatraDhanishta": "Dhanishta (Reichtum & Rhythmus)",
+  "nakshatraShatabhisha": "Shatabhisha (Heilung & Geheimnis)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Tiefe & Weisheit)",
+  "nakshatraRevati": "Revati (Wohlstand & Schutz)"
 }

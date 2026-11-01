@@ -9,4 +9,5 @@ import { SynastryWallet } from '../entities/synastry-wallet.entity';
 export interface SynastrySpendResult {
   wallet: SynastryWallet;
   paidTurn: boolean;
+  paidLineageId?: string;
 }

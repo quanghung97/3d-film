@@ -866,7 +866,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vedicZodiacSignUnknown => 'cung của mình';
 
   @override
-  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
+  String get purvaBhadrapadaNakshatra =>
+      'Purva Bhadrapada (Mãnh liệt & Chuyển hóa)';
 
   @override
   String get zodiacSignAries => 'Bạch Dương';
@@ -2024,10 +2025,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
 
   @override
-  String get proAskPriestDaily => 'Hỏi The Priest 3 lần mỗi ngày';
+  String get proAskPriestDaily => 'Hỏi The Priest 5 lần mỗi ngày';
 
   @override
-  String get proExplorePersonalProfiles => 'Khám phá 5 hồ sơ cá nhân';
+  String get proExplorePersonalProfiles =>
+      'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)';
 
   @override
   String get proDiscoverSynastry =>
@@ -4142,4 +4144,83 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chartFindBirthTimeAction => 'Dò giờ sinh';
+
+  @override
+  String get nakshatraAshwini => 'Ashwini (Chữa lành & Đổi mới)';
+
+  @override
+  String get nakshatraBharani => 'Bharani (Mang giữ & Chuyển hóa)';
+
+  @override
+  String get nakshatraKrittika => 'Krittika (Cắt bỏ & Thanh lọc)';
+
+  @override
+  String get nakshatraRohini => 'Rohini (Phát triển & Sinh sôi)';
+
+  @override
+  String get nakshatraMrigashira => 'Mrigashira (Tìm kiếm & Khám phá)';
+
+  @override
+  String get nakshatraArdra => 'Ardra (Bão tố & Chuyển hóa)';
+
+  @override
+  String get nakshatraPunarvasu => 'Punarvasu (Đổi mới & Trở về)';
+
+  @override
+  String get nakshatraPushya => 'Pushya (Nuôi dưỡng & Phát triển)';
+
+  @override
+  String get nakshatraAshlesha => 'Ashlesha (Ôm ấp & Gắn kết)';
+
+  @override
+  String get nakshatraMagha => 'Magha (Vương quyền & Tổ tiên)';
+
+  @override
+  String get nakshatraPurvaPhalguni => 'Purva Phalguni (Niềm vui & Sáng tạo)';
+
+  @override
+  String get nakshatraUttaraPhalguni => 'Uttara Phalguni (Đồng hành & Cam kết)';
+
+  @override
+  String get nakshatraHasta => 'Hasta (Kỹ năng & Khéo léo)';
+
+  @override
+  String get nakshatraChitra => 'Chitra (Vẻ đẹp & Rực rỡ)';
+
+  @override
+  String get nakshatraSwati => 'Swati (Độc lập & Tự do)';
+
+  @override
+  String get nakshatraVishakha => 'Vishakha (Tham vọng & Thành tựu)';
+
+  @override
+  String get nakshatraAnuradha => 'Anuradha (Tình bạn & Tận tâm)';
+
+  @override
+  String get nakshatraJyeshtha => 'Jyeshtha (Lãnh đạo & Quyền uy)';
+
+  @override
+  String get nakshatraMula => 'Mula (Cội rễ & Nguồn gốc)';
+
+  @override
+  String get nakshatraPurvaAshadha => 'Purva Ashadha (Quyết tâm & Chiến thắng)';
+
+  @override
+  String get nakshatraUttaraAshadha => 'Uttara Ashadha (Bền bỉ & Khải hoàn)';
+
+  @override
+  String get nakshatraShravana => 'Shravana (Lắng nghe & Học hỏi)';
+
+  @override
+  String get nakshatraDhanishta => 'Dhanishta (Thịnh vượng & Nhịp điệu)';
+
+  @override
+  String get nakshatraShatabhisha => 'Shatabhisha (Chữa lành & Bí ẩn)';
+
+  @override
+  String get nakshatraUttaraBhadrapada =>
+      'Uttara Bhadrapada (Chiều sâu & Trí tuệ)';
+
+  @override
+  String get nakshatraRevati => 'Revati (Sung túc & Bảo vệ)';
 }

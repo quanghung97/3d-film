@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// Test keys for the Paywall widgets.
 abstract final class PaywallKey {
+  static const savedProfilesFeature = ValueKey<String>(
+    'paywall.savedProfilesFeature',
+  );
   static const annualSavings = ValueKey<String>('paywall.annualSavings');
   static const closeButton = ValueKey<String>('paywall.closeButton');
   static const restoreButton = ValueKey<String>('paywall.restoreButton');

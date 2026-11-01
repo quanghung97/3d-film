@@ -139,7 +139,7 @@
   },
   "mansions": {
     "1": {
-      "name": "Ashwini",
+      "name": "Ashwini (Şifa & Yenilenme)",
       "meaning": "Ashwini, hızlı başlangıçları, çabuk karşılık vermeyi ve yeniden ivme kazanma isteğini temsil eder. Temel konusu, aceleciliğin dikkatin yerini almasına izin vermeden girişimi yararlı biçimde kullanmaktır.",
       "segments": {
         "1": "Pada 1: Hızlı girişim, yeni bir başlangıca ilk hareketini verir. Harekete geçmeden önce dinlemek, hevesin yararlı bir desteğe dönüşmesine yardımcı olur.",
@@ -149,7 +149,7 @@
       }
     },
     "2": {
-      "name": "Bharani",
+      "name": "Bharani (Taşıma & Dönüşüm)",
       "meaning": "Bharani, sorumluluk taşıma ve bir şeyi var etme kapasitesiyle ilgilidir. Arzuyu, ölçülülüğü ve anlamlı değişim için gereken sabırlı emeği ele alır.",
       "segments": {
         "1": "Pada 1: Yaratıcı özgüven, bir fikrin görünür biçimde ifade edilmesini sağlar. Yarattığı etkinin sorumluluğunu almak, kişisel gururu yapıcı tutar.",
@@ -159,7 +159,7 @@
       }
     },
     "3": {
-      "name": "Krittika",
+      "name": "Krittika (Kesme & Arınma)",
       "meaning": "Krittika, ayırt etmeyi ve artık yararlı olmayanı ayıklama becerisini temsil eder. Ateşe benzer yapısı, net ölçütleri doğrudan ifadeyi özenle kullanma gereğiyle birleştirir.",
       "segments": {
         "1": "Pada 1: Açık ilkeler, yararlı olanı dikkat dağıtandan ayırmayı sağlar. Alçakgönüllülük, doğrudan yargıyı daha geniş bir bakış açısına açık tutar.",
@@ -169,7 +169,7 @@
       }
     },
     "4": {
-      "name": "Rohini",
+      "name": "Rohini (Büyüme & Bereket)",
       "meaning": "Rohini, yetiştirmeyi, beslemeyi ve potansiyelin istikrarlı gelişimini temsil eder. Güzelliğe ve konfora değer verirken hoş gelen şeylere bağlılığın farkına varmayı da teşvik eder.",
       "segments": {
         "1": "Pada 1: Girişim, yaratıcı bir süreci başlatır. Sürekli ilgi, ilk heyecanın gelişmeye devam edebilecek bir şeye dönüşmesini sağlar.",
@@ -179,7 +179,7 @@
       }
     },
     "5": {
-      "name": "Mrigashira",
+      "name": "Mrigashira (Arayış & Keşif)",
       "meaning": "Mrigashira, arayışı, merakı ve yeni olasılıklara duyarlılığı temsil eder. Temel konusu, soruların peşinden giderken bulunanı fark edecek kadar istikrar geliştirmektir.",
       "segments": {
         "1": "Pada 1: Kendini ifade etme özgüveni, keşfi görünür ve ilgi çekici kılar. Başkalarının katkısına izin vermek, arayışın yalnızca kişinin kendisine odaklanmasını önler.",
@@ -189,7 +189,7 @@
       }
     },
     "6": {
-      "name": "Ardra",
+      "name": "Ardra (Fırtına & Dönüşüm)",
       "meaning": "Ardra, yoğun duygular ve sarsıntının ardından gelen arınmayla ilgilidir. Zor gerçeklerle yüzleşme ve daha büyük bir dürüstlükle yeniden kurma isteğini temsil eder.",
       "segments": {
         "1": "Pada 1: Anlam aramak, zor bir deneyime daha geniş bir çerçeve kazandırabilir. Gerçeklere yakın durmak, güçlü inançların anlayışın önüne geçmesini önler.",
@@ -199,7 +199,7 @@
       }
     },
     "7": {
-      "name": "Punarvasu",
+      "name": "Punarvasu (Yenilenme & Dönüş)",
       "meaning": "Punarvasu, yenilenmeyi, geri dönüşü ve destekleyici bir merkezin yeniden bulunmasını temsil eder. Aksiliklerden ders çıkarmaya ve daha geniş bir bakışla yeniden başlamaya dikkat çeker.",
       "segments": {
         "1": "Pada 1: Cesaret, bir aksilikten sonra yeniden başlamayı mümkün kılar. Önceki denemeden ders çıkarmak, yenilenen çabaya daha açık bir yön verir.",
@@ -209,7 +209,7 @@
       }
     },
     "8": {
-      "name": "Pushya",
+      "name": "Pushya (Beslenme & Büyüme)",
       "meaning": "Pushya, besleme, destekleyici öğretim ve ilgi yoluyla gelişimle ilgilidir. Temel konusu, insanların ve sorumlulukların gelişebileceği güvenilir koşullar oluşturmaktır.",
       "segments": {
         "1": "Pada 1: Sıcak bir liderlik, insanları yeteneklerini geliştirmeye teşvik eder. Takdir sahiplenilmek yerine paylaşıldığında cömertlik daha etkili olur.",
@@ -219,7 +219,7 @@
       }
     },
     "9": {
-      "name": "Ashlesha",
+      "name": "Ashlesha (Kucaklama & Bağlanma)",
       "meaning": "Ashlesha, kavrayışı, bağlayıcı ilişkileri ve ince etkiyi temsil eder. Koruyucu içgüdülerin ve ikna edici sözlerin güveni nasıl destekleyebildiğini veya kısıtlayabildiğini fark etmeye çağırır.",
       "segments": {
         "1": "Pada 1: Anlam arayışı, gizli varsayımları görünür kılar. Dürüst sorgulama, ikna edici sözlerin açık ilkelerle uyumlu kalmasını sağlar.",
@@ -229,7 +229,7 @@
       }
     },
     "10": {
-      "name": "Magha",
+      "name": "Magha (Asalet & Atalar)",
       "meaning": "Magha, atalar, miras alınan konum ve geçmişe saygıyla ilgilidir. Yalnızca statüye dayanmak yerine bir mirası onurla taşıma sorumluluğunu temsil eder.",
       "segments": {
         "1": "Pada 1: Kişisel girişim, miras alınan güçlü yanları etkin kullanıma taşır. Anlamlı bir yön seçmek, liderliği statü iddiasından öteye götürür.",
@@ -239,7 +239,7 @@
       }
     },
     "11": {
-      "name": "Purva Phalguni",
+      "name": "Purva Phalguni (Haz & Yaratıcılık)",
       "meaning": "Purva Phalguni, rahatlamayı, keyfi ve sevgiyle kurulan bağları temsil eder. Haz yoluyla yenilenmeye değer verirken rahatlıkla sorumluluk arasında denge arar.",
       "segments": {
         "1": "Pada 1: Yaratıcı özgüven, paylaşılan keyfe sıcaklık katar. Başkalarına alan açmak, kutlamayı cömert ve kapsayıcı tutar.",
@@ -249,7 +249,7 @@
       }
     },
     "12": {
-      "name": "Uttara Phalguni",
+      "name": "Uttara Phalguni (Ortaklık & Bağlılık)",
       "meaning": "Uttara Phalguni, anlaşmalar, kalıcı dostluk ve somut destekle ilgilidir. Bağın sıcaklığını, zaman içinde yerine getirilebilecek taahhütlere dönüştürür.",
       "segments": {
         "1": "Pada 1: Ortak ilkeler, bir ortaklığa anlamlı bir yön verir. Sözünü tutmak, iyi niyeti günlük kararlarda görünür kılar.",
@@ -259,7 +259,7 @@
       }
     },
     "13": {
-      "name": "Hasta",
+      "name": "Hasta (Beceri & Ustalık)",
       "meaning": "Hasta, beceriyi, çözüm üretmeyi ve bir fikri yararlı bir şeye dönüştürme yeteneğini temsil eder. Dikkatli gözlemi uygulamalı çalışmanın pratik zekâsıyla birleştirir.",
       "segments": {
         "1": "Pada 1: Hızlı ve somut eylem, bir fikri ilk denemeye dönüştürür. Sonucu kontrol etmek için durmak, aceleyle devam etmekten daha çok beceri kazandırır.",
@@ -269,7 +269,7 @@
       }
     },
     "14": {
-      "name": "Chitra",
+      "name": "Chitra (Güzellik & Parlaklık)",
       "meaning": "Chitra, tasarımı, inceliği ve içsel bir görüntüye görünür biçim verme isteğini temsil eder. Çarpıcı görünümle sağlam temel yapı arasındaki ilişkiyi ele alır.",
       "segments": {
         "1": "Pada 1: Cesur bir kişisel vizyon, yaratıcı işe özgün bir biçim verir. Özgüven, tamamlanan sonuç gerçek bir amaca da hizmet ettiğinde en güçlü hâlini alır.",
@@ -279,7 +279,7 @@
       }
     },
     "15": {
-      "name": "Swati",
+      "name": "Swati (Bağımsızlık & Özgürlük)",
       "meaning": "Swati, bağımsızlığı, hareketi ve değişen koşullara uyumu temsil eder. Temel konusu, başkalarından öğrenmeye yetecek esnekliği korurken kişisel bir yön geliştirmektir.",
       "segments": {
         "1": "Pada 1: Geniş bir bakış açısı, alışılmış sınırların ötesini keşfetmeye teşvik eder. Yol gösterici bir amaç seçmek, özgürlüğü sürekli hareketten öteye taşır.",
@@ -289,7 +289,7 @@
       }
     },
     "16": {
-      "name": "Vishakha",
+      "name": "Vishakha (Hırs & Başarı)",
       "meaning": "Vishakha, odaklı çaba ve seçilmiş bir hedefin peşinden gitmekle ilgilidir. Birden fazla olası yön dikkat için yarışırken kararlılığın nasıl amaca bağlı kalabileceğini ele alır.",
       "segments": {
         "1": "Pada 1: Kararlı eylem, seçilen hedefe ivme kazandırır. Niyetleri kontrol etmek, kararlılığı peşinden gitmeye değer bir şeye yöneltir.",
@@ -299,7 +299,7 @@
       }
     },
     "17": {
-      "name": "Anuradha",
+      "name": "Anuradha (Dostluk & Adanmışlık)",
       "meaning": "Anuradha, dostluğu, adanmışlığı ve farklılıklar arasında iş birliğini temsil eder. İstikrarlı katılımla, hem bağa hem bireysel sınırlara saygı göstererek güven geliştirir.",
       "segments": {
         "1": "Pada 1: Sıcak bir özgüven, insanların ortak çabada kendilerini hoş karşılanmış hissetmelerini sağlar. Takdiri paylaşmak, sadakati hayranlık talebinden daha güçlü kılar.",
@@ -309,7 +309,7 @@
       }
     },
     "18": {
-      "name": "Jyeshtha",
+      "name": "Jyeshtha (Liderlik & Otorite)",
       "meaning": "Jyeshtha, kıdem, koruyucu sorumluluk ve baskıyla başa çıkma becerisiyle ilgilidir. Nüfuzun yalnızca önemi savunmak yerine ona güvenenlere nasıl hizmet edebileceğini sorgular.",
       "segments": {
         "1": "Pada 1: Daha geniş bir etik bakış, nüfuzun kullanımına yön verir. Bilgece koruma, başkalarına daha bağımsız hareket etmeyi öğretmeyi de içerir.",
@@ -319,7 +319,7 @@
       }
     },
     "19": {
-      "name": "Mula",
+      "name": "Mula (Kökler & Kökenler)",
       "meaning": "Mula, kökenleri sorgulamayı ve sağlam olmayan temelleri kaldırmayı temsil eder. Değerli kalanı gözetirken görünüşleri sorgulama cesareti ister.",
       "segments": {
         "1": "Pada 1: Doğrudan sorgulama, sağlam olmayan bir temeli değerlendirmeye hazırdır. Bir şeyi sökmeden önce durmak, cesaretin anlayışa hizmet etmesini sağlar.",
@@ -329,7 +329,7 @@
       }
     },
     "20": {
-      "name": "Purva Ashadha",
+      "name": "Purva Ashadha (Kararlılık & Zafer)",
       "meaning": "Purva Ashadha, inancı, yenilenmeyi ve bir fikrin arkasında durma cesaretini temsil eder. Bir davaya güvenmekle yararlı düzeltmelere açık olmak arasındaki dengeyi ele alır.",
       "segments": {
         "1": "Pada 1: Yaratıcı özgüven, güçlü biçimde inanılan bir fikri ifade etmeyi kolaylaştırır. Alçakgönüllülük, etkisini iyileştirebilecek geri bildirimlere alan bırakır.",
@@ -339,7 +339,7 @@
       }
     },
     "21": {
-      "name": "Uttara Ashadha",
+      "name": "Uttara Ashadha (Dayanıklılık & Galibiyet)",
       "meaning": "Uttara Ashadha, dürüstlük ve sürdürülen çabayla elde edilen kalıcı başarıyla ilgilidir. Bir başlangıcın heyecanı geçtikten sonra da anlamını koruyan taahhütlere değer verir.",
       "segments": {
         "1": "Pada 1: Açık ilkeler, uzun vadeli çabaya anlamlı bir yön verir. Dürüstlük, takdir görmediğinizde de tutarlı kalan seçimlerle gelişir.",
@@ -349,7 +349,7 @@
       }
     },
     "22": {
-      "name": "Shravana",
+      "name": "Shravana (Dinleme & Öğrenme)",
       "meaning": "Shravana, dinlemeyi, öğrenmeyi ve anlayışın aktarılmasını temsil eder. Sözleri ve deneyimleri dikkatle karşılamanın düşünülmüş eylemlere nasıl yön verebileceğine dikkat çeker.",
       "segments": {
         "1": "Pada 1: Etkin merak, dinlemeyi yararlı bir ilk adıma dönüştürür. Yanıt vermeden önce anladığını kontrol etmek, girişimi daha bilinçli kılar.",
@@ -359,7 +359,7 @@
       }
     },
     "23": {
-      "name": "Dhanishta",
+      "name": "Dhanishta (Zenginlik & Ritim)",
       "meaning": "Dhanishta, ritmi, beceriyi ve ortak faaliyete katılımı temsil eder. Kişisel başarıyı, daha büyük bir bütüne katkı için gereken zamanlama ve iş birliğiyle birleştirir.",
       "segments": {
         "1": "Pada 1: Özgüvenli ifade, ortak bir faaliyete ilk net ritmini verebilir. Cömertlik, bireysel yeteneğin tüm grubu güçlendirmesini sağlar.",
@@ -369,7 +369,7 @@
       }
     },
     "24": {
-      "name": "Shatabhisha",
+      "name": "Shatabhisha (Şifa & Gizem)",
       "meaning": "Shatabhisha, gözlem, inziva ve altta yatan nedenleri aramakla ilgilidir. Sabırlı araştırmayı ve onarılması gerekeni fark etme isteğini temsil eder.",
       "segments": {
         "1": "Pada 1: Geniş kapsamlı sorgulama, tekrarlayan bir sorunun ardındaki anlamı değerlendirir. Kanıtlara açık kalmak, yararlı bir kuramın dogmaya dönüşmesini önler.",
@@ -379,7 +379,7 @@
       }
     },
     "25": {
-      "name": "Purva Bhadrapada",
+      "name": "Purva Bhadrapada (Yoğunluk & Dönüşüm)",
       "meaning": "Purva Bhadrapada, güçlü idealleri ve içsel sorgulamanın yoğunluğunu temsil eder. İnancın, şefkati veya ölçüyü kaybetmeden anlamlı değişimi nasıl başlatabileceğini sorgular.",
       "segments": {
         "1": "Pada 1: Cesaret, zor bir soruya açık bir ses verir. Güçlü sözlerin etkisini kontrol etmek, inancın yapıcı eyleme dönüşmesini sağlar.",
@@ -389,7 +389,7 @@
       }
     },
     "26": {
-      "name": "Uttara Bhadrapada",
+      "name": "Uttara Bhadrapada (Derinlik & Bilgelik)",
       "meaning": "Uttara Bhadrapada, yüzeyin altındaki istikrarı ve karmaşık duyguları taşıma kapasitesini temsil eder. Sabırlı düşünceye, sorumluluğa ve zorluklara dayanabilen şefkate değer verir.",
       "segments": {
         "1": "Pada 1: Sakin özgüven, içsel anlayışın yararlı bir katkıya dönüşmesini sağlar. Sıcaklık, dikkat çekmeye çalışmadan derinliği paylaşmayı kolaylaştırır.",
@@ -399,7 +399,7 @@
       }
     },
     "27": {
-      "name": "Revati",
+      "name": "Revati (Refah & Koruma)",
       "meaning": "Revati, korumayı, güvenli geçişi ve bir döngünün tamamlanmasını temsil eder. Geçişlerde nezakete ve bir yolculuğu anlamlı biçimde bitirmek için gereken özene dikkat çeker.",
       "segments": {
         "1": "Pada 1: Daha geniş bir bakış, yolculuğun anlam duygusuyla bitmesini sağlar. Öğrenilenleri paylaşmak, başkasının yoluna karar vermeden rehberlik sunar.",

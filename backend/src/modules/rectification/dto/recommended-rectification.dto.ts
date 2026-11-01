@@ -13,7 +13,7 @@ import type { ProposedTime } from '../interfaces';
  * quota signal at all, so a client reading only sessions cannot tell a user
  * who may start a new session from one who would be refused — it would find
  * out only when `POST /rectification/sessions` rejects the turn, several
- * screens deep into the flow. Re-rectification is currently unrestricted.
+ * screens deep into the flow. Repeat sessions require monthly quota.
  *
  * The client's decision order is: free-swap window first (it is free for
  * every tier, per permission-matrix row 8b), then quota.
@@ -31,26 +31,25 @@ export class RecommendedRectificationDto {
   tier!: EntitlementTier;
 
   /**
-   * Re-rectification slots left. While temporary unrestricted access is
-   * active, this is `Number.MAX_SAFE_INTEGER`.
+   * Re-rectification slots left in the caller's local calendar month.
    */
   @ApiProperty()
   quotaRemaining!: number;
 
-  /** Re-rectification limit; `Number.MAX_SAFE_INTEGER` while unrestricted. */
+  /** Monthly re-rectification limit: Free 0, Pro 1. */
   @ApiProperty()
   quotaLimit!: number;
 
   /**
-   * Whether the caller has ever started a session. `false` means their
-   * first session is still unused.
+   * Whether the caller has a first session that has not terminally failed.
+   * `false` means their free first session is still available.
    */
   @ApiProperty()
   hasAnySession!: boolean;
 
   /**
-   * The next quota-reset instant as an ISO-8601 UTC timestamp. Always `null`
-   * while temporary unrestricted access is active.
+   * Next local calendar-month reset as an ISO-8601 UTC timestamp for Pro;
+   * `null` for Free.
    */
   @ApiProperty({ nullable: true, example: '2026-10-01T00:00:00.000Z' })
   proResetIn!: string | null;

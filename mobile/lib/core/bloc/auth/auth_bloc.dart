@@ -349,6 +349,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   int _entitlementRequestId = 0;
 
+  bool _ownsEntitlementRequest(int requestId, String userId, int revision) =>
+      !isClosed &&
+      !isEndingSession &&
+      requestId == _entitlementRequestId &&
+      state.user?.id == userId &&
+      revision == _localAuthSession.sessionRevision;
+
   /// The user whose device token is already registered, so a re-emission of
   /// `authenticated` does not re-POST it. Cleared on teardown.
   String? _pushRegisteredForUserId;
@@ -428,16 +435,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     final user = state.user;
-    if (user == null) return;
+    if (user == null || isEndingSession) return;
     // Home and Ask can request the same initial hydration in one frame.
     // Known-snapshot refreshes remain latest-request-wins.
     if (state.paymentState == null && state.isRefreshingEntitlement) return;
 
     final requestId = ++_entitlementRequestId;
     final userId = user.id;
+    final revision = _localAuthSession.sessionRevision;
     _emitUserState(emit, user, isRefreshingEntitlement: true);
     try {
       final snapshot = await _paymentRepository.getEntitlement();
+      if (emit.isDone ||
+          !_ownsEntitlementRequest(requestId, userId, revision)) {
+        return;
+      }
       add(
         AuthEvent.entitlementSnapshotReceived(
           userId: userId,
@@ -446,12 +458,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ),
       );
     } on AppFailure catch (error) {
-      if (requestId != _entitlementRequestId || state.user?.id != userId) {
+      if (emit.isDone ||
+          !_ownsEntitlementRequest(requestId, userId, revision)) {
         return;
       }
       if (error.requiresSignOut) {
-        await _localAuthSession.clear();
+        final clearing = _localAuthSession.clear();
+        final clearedRevision = _localAuthSession.sessionRevision;
+        await clearing;
+        if (emit.isDone ||
+            !_ownsEntitlementRequest(requestId, userId, clearedRevision)) {
+          return;
+        }
         await _clearOwnerCaches(userId);
+        if (emit.isDone ||
+            !_ownsEntitlementRequest(requestId, userId, clearedRevision)) {
+          return;
+        }
         emit(_unauthenticatedFor(error));
         return;
       }
@@ -463,8 +486,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthEntitlementSnapshotReceived event,
     Emitter<AuthState> emit,
   ) async {
-    if (event.requestId != _entitlementRequestId ||
-        state.user?.id != event.userId) {
+    final revision = _localAuthSession.sessionRevision;
+    if (!_ownsEntitlementRequest(event.requestId, event.userId, revision)) {
       return;
     }
     final user = state.user;
@@ -476,6 +499,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } catch (_) {
       // The verified snapshot remains authoritative in memory for this session.
     }
+    if (emit.isDone ||
+        !_ownsEntitlementRequest(event.requestId, event.userId, revision)) {
+      return;
+    }
     _emitUserState(emit, updatedUser, paymentState: event.snapshot);
   }
 
@@ -484,16 +511,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     final user = state.user;
-    if (user == null) return;
+    if (user == null || isEndingSession) return;
 
-    ++_entitlementRequestId;
+    final requestId = ++_entitlementRequestId;
+    final revision = _localAuthSession.sessionRevision;
     final updatedUser = _userWithEntitlement(user, event.snapshot);
     try {
       await _localAuthSession.updateCachedUser(updatedUser);
     } catch (_) {
       // The verified snapshot remains authoritative in memory for this session.
     }
-    if (emit.isDone) return;
+    if (emit.isDone || !_ownsEntitlementRequest(requestId, user.id, revision)) {
+      return;
+    }
     _emitUserState(emit, updatedUser, paymentState: event.snapshot);
   }
 
@@ -510,6 +540,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     bool? isColdStartSession,
     bool isRefreshingEntitlement = false,
   }) {
+    if (emit.isDone || isEndingSession) return;
     if (_acknowledgedLanguage != null && state.user?.id == user.id) {
       user = user.copyWith(language: _acknowledgedLanguage!.code);
     }

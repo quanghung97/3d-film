@@ -1,3 +1,4 @@
+import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/domain/transit/i_transit_repository.dart';
 import 'package:astara/core/storage/owner_write_fence.dart';
@@ -457,8 +458,10 @@ void main() {
     addTearDown(languageBloc.close);
     addTearDown(authBloc.close);
 
+    var startupReady = 0;
     await tester.pumpWidget(
       AstaraApp(
+        onStartupReady: () => startupReady++,
         authBloc: authBloc,
         appLanguageBloc: languageBloc,
         appLanguageManager: manager,
@@ -483,7 +486,73 @@ void main() {
     );
     expect(app.locale, const Locale('vi'));
     expect(manager.languageCode, 'vi');
+    expect(startupReady, 1);
+    await tester.pump();
+    expect(startupReady, 1);
   });
+
+  for (final destination in [Routes.home, Routes.login]) {
+    testWidgets(
+      'retains launch screen through async redirect to $destination',
+      (tester) async {
+        final restoration = Completer<String?>();
+        final harness = await _RestartHarness.create(
+          languageRestoration: restoration,
+        );
+        final redirect = Completer<String?>();
+        final router = GoRouter(
+          initialLocation: Routes.splash,
+          routes: [
+            GoRoute(
+              path: Routes.splash,
+              redirect: (_, _) => redirect.future,
+              builder: (_, _) => const SizedBox.shrink(),
+            ),
+            GoRoute(
+              path: destination,
+              builder: (_, _) => const Scaffold(key: HomeKey.screen),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        var startupReady = 0;
+        await tester.pumpWidget(
+          AstaraApp(
+            onStartupReady: () {
+              expect(find.byKey(HomeKey.screen), findsOneWidget);
+              startupReady++;
+            },
+            authBloc: harness.authBloc,
+            appLanguageBloc: harness.languageBloc,
+            appLanguageManager: harness.manager,
+            routerConfig: router,
+          ),
+        );
+        expect(startupReady, 0);
+        restoration.completeError(StateError('secure store unavailable'));
+        await tester.pumpAndSettle();
+        expect(startupReady, 0);
+        redirect.complete(destination);
+        await tester.runAsync(() async {
+          await tester.pumpAndSettle();
+          await Future.wait([
+            precacheImage(
+              Assets.images.imageWelcomeBackground.provider(),
+              tester.element(find.byKey(HomeKey.screen)),
+            ),
+            precacheImage(
+              Assets.images.imageWelcomeHero.provider(),
+              tester.element(find.byKey(HomeKey.screen)),
+            ),
+          ]);
+        });
+        await tester.pumpAndSettle();
+        expect(startupReady, 1);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   for (final authFirst in [true, false]) {
     testWidgets(
@@ -496,9 +565,11 @@ void main() {
         );
         final push = _PushService();
         final navigation = _NavigationRecorder();
+        var startupReady = 0;
         addTearDown(push.close);
         await tester.pumpWidget(
           AstaraApp(
+            onStartupReady: () => startupReady++,
             authBloc: harness.authBloc,
             appLanguageBloc: harness.languageBloc,
             appLanguageManager: harness.manager,
@@ -518,6 +589,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(navigation.followedPayloads, isEmpty);
         expect(find.byKey(AppLanguageKey.materialApp), findsNothing);
+        expect(startupReady, 0);
 
         if (authFirst) {
           harness.authBloc.completeAuthentication();
@@ -536,6 +608,7 @@ void main() {
         expect(find.byKey(AppLanguageKey.materialApp), findsOneWidget);
         expect(navigation.followedPayloads, [message.data]);
         expect(navigation.routerLocations, [Routes.home]);
+        expect(startupReady, 1);
 
         push.opened.add(message);
         await tester.pumpAndSettle();

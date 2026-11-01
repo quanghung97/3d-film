@@ -862,7 +862,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get vedicZodiacSignUnknown => 'ราศีของดาว';
 
   @override
-  String get purvaBhadrapadaNakshatra => 'บุรพภัทรบท';
+  String get purvaBhadrapadaNakshatra =>
+      'Purva Bhadrapada (ความเข้มข้น & การเปลี่ยนแปลง)';
 
   @override
   String get zodiacSignAries => 'เมษ';
@@ -2035,10 +2036,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน';
 
   @override
-  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 3 ครั้ง';
+  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 5 ครั้ง';
 
   @override
-  String get proExplorePersonalProfiles => 'สำรวจโปรไฟล์ส่วนตัวได้ 5 โปรไฟล์';
+  String get proExplorePersonalProfiles =>
+      'บันทึกโปรไฟล์เทียบดวงได้รวม 4 โปรไฟล์ (ฟรี 1 + เพิ่มอีก 3 ด้วย Pro)';
 
   @override
   String get proDiscoverSynastry => 'ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์';
@@ -4139,4 +4141,85 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chartFindBirthTimeAction => 'หาเวลาเกิด';
+
+  @override
+  String get nakshatraAshwini => 'Ashwini (การเยียวยา & การฟื้นฟู)';
+
+  @override
+  String get nakshatraBharani => 'Bharani (การอุ้มชู & การเปลี่ยนแปลง)';
+
+  @override
+  String get nakshatraKrittika => 'Krittika (การตัด & การชำระล้าง)';
+
+  @override
+  String get nakshatraRohini => 'Rohini (การเติบโต & ความอุดมสมบูรณ์)';
+
+  @override
+  String get nakshatraMrigashira => 'Mrigashira (การแสวงหา & การค้นพบ)';
+
+  @override
+  String get nakshatraArdra => 'Ardra (พายุ & การเปลี่ยนแปลง)';
+
+  @override
+  String get nakshatraPunarvasu => 'Punarvasu (การฟื้นฟู & การกลับคืน)';
+
+  @override
+  String get nakshatraPushya => 'Pushya (การบำรุงเลี้ยง & การเติบโต)';
+
+  @override
+  String get nakshatraAshlesha => 'Ashlesha (การโอบกอด & การผูกพัน)';
+
+  @override
+  String get nakshatraMagha => 'Magha (ราชศักดิ์ & บรรพบุรุษ)';
+
+  @override
+  String get nakshatraPurvaPhalguni =>
+      'Purva Phalguni (ความสุข & ความสร้างสรรค์)';
+
+  @override
+  String get nakshatraUttaraPhalguni =>
+      'Uttara Phalguni (ความเป็นหุ้นส่วน & ความมุ่งมั่น)';
+
+  @override
+  String get nakshatraHasta => 'Hasta (ทักษะ & ฝีมือช่าง)';
+
+  @override
+  String get nakshatraChitra => 'Chitra (ความงาม & ความเจิดจ้า)';
+
+  @override
+  String get nakshatraSwati => 'Swati (ความเป็นอิสระ & เสรีภาพ)';
+
+  @override
+  String get nakshatraVishakha => 'Vishakha (ความทะเยอทะยาน & ความสำเร็จ)';
+
+  @override
+  String get nakshatraAnuradha => 'Anuradha (มิตรภาพ & ความอุทิศตน)';
+
+  @override
+  String get nakshatraJyeshtha => 'Jyeshtha (ความเป็นผู้นำ & อำนาจ)';
+
+  @override
+  String get nakshatraMula => 'Mula (รากเหง้า & ต้นกำเนิด)';
+
+  @override
+  String get nakshatraPurvaAshadha => 'Purva Ashadha (ความแน่วแน่ & ชัยชนะ)';
+
+  @override
+  String get nakshatraUttaraAshadha => 'Uttara Ashadha (ความอดทน & ชัยสำเร็จ)';
+
+  @override
+  String get nakshatraShravana => 'Shravana (การฟัง & การเรียนรู้)';
+
+  @override
+  String get nakshatraDhanishta => 'Dhanishta (ความมั่งคั่ง & จังหวะ)';
+
+  @override
+  String get nakshatraShatabhisha => 'Shatabhisha (การเยียวยา & ความลึกลับ)';
+
+  @override
+  String get nakshatraUttaraBhadrapada =>
+      'Uttara Bhadrapada (ความลึกซึ้ง & ปัญญา)';
+
+  @override
+  String get nakshatraRevati => 'Revati (ความรุ่งเรือง & การคุ้มครอง)';
 }

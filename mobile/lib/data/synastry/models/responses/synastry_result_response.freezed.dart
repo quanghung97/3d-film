@@ -1756,11 +1756,11 @@ as double,
 /// @nodoc
 mixin _$SynastryFactsResponse {
 
-/// Rising-sign relationship for the pair.
- SynastryLagnaComparisonResponse get lagnaComparison;/// Planet-to-house overlays between charts.
+/// Planet-to-house overlays between charts.
  List<SynastryHouseOverlayResponse> get houseOverlay;/// Cross-chart aspect facts.
  List<SynastryCrossAspectResponse> get crossAspects;/// Close planetary conjunctions.
- List<SynastryTightConjunctionResponse> get tightConjunctions;
+ List<SynastryTightConjunctionResponse> get tightConjunctions;/// Rising-sign relationship; absent from the Free preview projection.
+ SynastryLagnaComparisonResponse? get lagnaComparison;
 /// Create a copy of SynastryFactsResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1774,20 +1774,20 @@ $SynastryFactsResponseCopyWith<SynastryFactsResponse> get copyWith => _$Synastry
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryFactsResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryFactsResponse&&(identical(other.lagnaComparison, _this.lagnaComparison) || other.lagnaComparison == _this.lagnaComparison)&&const DeepCollectionEquality().equals(other.houseOverlay, _this.houseOverlay)&&const DeepCollectionEquality().equals(other.crossAspects, _this.crossAspects)&&const DeepCollectionEquality().equals(other.tightConjunctions, _this.tightConjunctions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryFactsResponse&&const DeepCollectionEquality().equals(other.houseOverlay, _this.houseOverlay)&&const DeepCollectionEquality().equals(other.crossAspects, _this.crossAspects)&&const DeepCollectionEquality().equals(other.tightConjunctions, _this.tightConjunctions)&&(identical(other.lagnaComparison, _this.lagnaComparison) || other.lagnaComparison == _this.lagnaComparison));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SynastryFactsResponse;
-  return Object.hash(runtimeType,_this.lagnaComparison,const DeepCollectionEquality().hash(_this.houseOverlay),const DeepCollectionEquality().hash(_this.crossAspects),const DeepCollectionEquality().hash(_this.tightConjunctions));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.houseOverlay),const DeepCollectionEquality().hash(_this.crossAspects),const DeepCollectionEquality().hash(_this.tightConjunctions),_this.lagnaComparison);
 }
 
 @override
 String toString() {
   final _this = this as SynastryFactsResponse;
-  return 'SynastryFactsResponse(lagnaComparison: ${_this.lagnaComparison}, houseOverlay: ${_this.houseOverlay}, crossAspects: ${_this.crossAspects}, tightConjunctions: ${_this.tightConjunctions})';
+  return 'SynastryFactsResponse(houseOverlay: ${_this.houseOverlay}, crossAspects: ${_this.crossAspects}, tightConjunctions: ${_this.tightConjunctions}, lagnaComparison: ${_this.lagnaComparison})';
 }
 
 
@@ -1798,11 +1798,11 @@ abstract mixin class $SynastryFactsResponseCopyWith<$Res>  {
   factory $SynastryFactsResponseCopyWith(SynastryFactsResponse value, $Res Function(SynastryFactsResponse) _then) = _$SynastryFactsResponseCopyWithImpl;
 @useResult
 $Res call({
- SynastryLagnaComparisonResponse lagnaComparison, List<SynastryHouseOverlayResponse> houseOverlay, List<SynastryCrossAspectResponse> crossAspects, List<SynastryTightConjunctionResponse> tightConjunctions
+ List<SynastryHouseOverlayResponse> houseOverlay, List<SynastryCrossAspectResponse> crossAspects, List<SynastryTightConjunctionResponse> tightConjunctions, SynastryLagnaComparisonResponse? lagnaComparison
 });
 
 
-$SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison;
+$SynastryLagnaComparisonResponseCopyWith<$Res>? get lagnaComparison;
 
 }
 /// @nodoc
@@ -1815,22 +1815,25 @@ class _$SynastryFactsResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryFactsResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lagnaComparison = null,Object? houseOverlay = null,Object? crossAspects = null,Object? tightConjunctions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? houseOverlay = null,Object? crossAspects = null,Object? tightConjunctions = null,Object? lagnaComparison = freezed,}) {
   return _then(SynastryFactsResponse(
-lagnaComparison: null == lagnaComparison ? _self.lagnaComparison : lagnaComparison // ignore: cast_nullable_to_non_nullable
-as SynastryLagnaComparisonResponse,houseOverlay: null == houseOverlay ? _self.houseOverlay : houseOverlay // ignore: cast_nullable_to_non_nullable
+houseOverlay: null == houseOverlay ? _self.houseOverlay : houseOverlay // ignore: cast_nullable_to_non_nullable
 as List<SynastryHouseOverlayResponse>,crossAspects: null == crossAspects ? _self.crossAspects : crossAspects // ignore: cast_nullable_to_non_nullable
 as List<SynastryCrossAspectResponse>,tightConjunctions: null == tightConjunctions ? _self.tightConjunctions : tightConjunctions // ignore: cast_nullable_to_non_nullable
-as List<SynastryTightConjunctionResponse>,
+as List<SynastryTightConjunctionResponse>,lagnaComparison: freezed == lagnaComparison ? _self.lagnaComparison : lagnaComparison // ignore: cast_nullable_to_non_nullable
+as SynastryLagnaComparisonResponse?,
   ));
 }
 /// Create a copy of SynastryFactsResponse
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison {
-  
-  return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison, (value) {
+$SynastryLagnaComparisonResponseCopyWith<$Res>? get lagnaComparison {
+    if (_self.lagnaComparison == null) {
+    return null;
+  }
+
+  return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison!, (value) {
     return _then(_self.copyWith(lagnaComparison: value));
   });
 }
@@ -1915,10 +1918,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SynastryLagnaComparisonResponse lagnaComparison,  List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions,  SynastryLagnaComparisonResponse? lagnaComparison)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryFactsResponse() when $default != null:
-return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_that.tightConjunctions);case _:
+return $default(_that.houseOverlay,_that.crossAspects,_that.tightConjunctions,_that.lagnaComparison);case _:
   return orElse();
 
 }
@@ -1936,10 +1939,10 @@ return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SynastryLagnaComparisonResponse lagnaComparison,  List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions,  SynastryLagnaComparisonResponse? lagnaComparison)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryFactsResponse():
-return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_that.tightConjunctions);case _:
+return $default(_that.houseOverlay,_that.crossAspects,_that.tightConjunctions,_that.lagnaComparison);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1956,10 +1959,10 @@ return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SynastryLagnaComparisonResponse lagnaComparison,  List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SynastryHouseOverlayResponse> houseOverlay,  List<SynastryCrossAspectResponse> crossAspects,  List<SynastryTightConjunctionResponse> tightConjunctions,  SynastryLagnaComparisonResponse? lagnaComparison)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryFactsResponse() when $default != null:
-return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_that.tightConjunctions);case _:
+return $default(_that.houseOverlay,_that.crossAspects,_that.tightConjunctions,_that.lagnaComparison);case _:
   return null;
 
 }
@@ -1971,11 +1974,9 @@ return $default(_that.lagnaComparison,_that.houseOverlay,_that.crossAspects,_tha
 @JsonSerializable()
 
 class _SynastryFactsResponse implements SynastryFactsResponse {
-  const _SynastryFactsResponse({required this.lagnaComparison, required  List<SynastryHouseOverlayResponse> houseOverlay, required  List<SynastryCrossAspectResponse> crossAspects, required  List<SynastryTightConjunctionResponse> tightConjunctions}): _houseOverlay = houseOverlay,_crossAspects = crossAspects,_tightConjunctions = tightConjunctions;
+  const _SynastryFactsResponse({required  List<SynastryHouseOverlayResponse> houseOverlay, required  List<SynastryCrossAspectResponse> crossAspects, required  List<SynastryTightConjunctionResponse> tightConjunctions, this.lagnaComparison}): _houseOverlay = houseOverlay,_crossAspects = crossAspects,_tightConjunctions = tightConjunctions;
   factory _SynastryFactsResponse.fromJson(Map<String, dynamic> json) => _$SynastryFactsResponseFromJson(json);
 
-/// Rising-sign relationship for the pair.
-@override final  SynastryLagnaComparisonResponse lagnaComparison;
 /// Planet-to-house overlays between charts.
  final  List<SynastryHouseOverlayResponse> _houseOverlay;
 /// Planet-to-house overlays between charts.
@@ -2003,6 +2004,8 @@ class _SynastryFactsResponse implements SynastryFactsResponse {
   return EqualUnmodifiableListView(_tightConjunctions);
 }
 
+/// Rising-sign relationship; absent from the Free preview projection.
+@override final  SynastryLagnaComparisonResponse? lagnaComparison;
 
 /// Create a copy of SynastryFactsResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -2017,18 +2020,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryFactsResponse&&(identical(other.lagnaComparison, lagnaComparison) || other.lagnaComparison == lagnaComparison)&&const DeepCollectionEquality().equals(other.houseOverlay, _houseOverlay)&&const DeepCollectionEquality().equals(other.crossAspects, _crossAspects)&&const DeepCollectionEquality().equals(other.tightConjunctions, _tightConjunctions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryFactsResponse&&const DeepCollectionEquality().equals(other.houseOverlay, _houseOverlay)&&const DeepCollectionEquality().equals(other.crossAspects, _crossAspects)&&const DeepCollectionEquality().equals(other.tightConjunctions, _tightConjunctions)&&(identical(other.lagnaComparison, lagnaComparison) || other.lagnaComparison == lagnaComparison));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,lagnaComparison,const DeepCollectionEquality().hash(_houseOverlay),const DeepCollectionEquality().hash(_crossAspects),const DeepCollectionEquality().hash(_tightConjunctions));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_houseOverlay),const DeepCollectionEquality().hash(_crossAspects),const DeepCollectionEquality().hash(_tightConjunctions),lagnaComparison);
 }
 
 @override
 String toString() {
-    return 'SynastryFactsResponse(lagnaComparison: $lagnaComparison, houseOverlay: $houseOverlay, crossAspects: $crossAspects, tightConjunctions: $tightConjunctions)';
+    return 'SynastryFactsResponse(houseOverlay: $houseOverlay, crossAspects: $crossAspects, tightConjunctions: $tightConjunctions, lagnaComparison: $lagnaComparison)';
 }
 
 
@@ -2039,11 +2042,11 @@ abstract mixin class _$SynastryFactsResponseCopyWith<$Res> implements $SynastryF
   factory _$SynastryFactsResponseCopyWith(_SynastryFactsResponse value, $Res Function(_SynastryFactsResponse) _then) = __$SynastryFactsResponseCopyWithImpl;
 @override @useResult
 $Res call({
- SynastryLagnaComparisonResponse lagnaComparison, List<SynastryHouseOverlayResponse> houseOverlay, List<SynastryCrossAspectResponse> crossAspects, List<SynastryTightConjunctionResponse> tightConjunctions
+ List<SynastryHouseOverlayResponse> houseOverlay, List<SynastryCrossAspectResponse> crossAspects, List<SynastryTightConjunctionResponse> tightConjunctions, SynastryLagnaComparisonResponse? lagnaComparison
 });
 
 
-@override $SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison;
+@override $SynastryLagnaComparisonResponseCopyWith<$Res>? get lagnaComparison;
 
 }
 /// @nodoc
@@ -2056,13 +2059,13 @@ class __$SynastryFactsResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryFactsResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lagnaComparison = null,Object? houseOverlay = null,Object? crossAspects = null,Object? tightConjunctions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? houseOverlay = null,Object? crossAspects = null,Object? tightConjunctions = null,Object? lagnaComparison = freezed,}) {
   return _then(_SynastryFactsResponse(
-lagnaComparison: null == lagnaComparison ? _self.lagnaComparison : lagnaComparison // ignore: cast_nullable_to_non_nullable
-as SynastryLagnaComparisonResponse,houseOverlay: null == houseOverlay ? _self._houseOverlay : houseOverlay // ignore: cast_nullable_to_non_nullable
+houseOverlay: null == houseOverlay ? _self._houseOverlay : houseOverlay // ignore: cast_nullable_to_non_nullable
 as List<SynastryHouseOverlayResponse>,crossAspects: null == crossAspects ? _self._crossAspects : crossAspects // ignore: cast_nullable_to_non_nullable
 as List<SynastryCrossAspectResponse>,tightConjunctions: null == tightConjunctions ? _self._tightConjunctions : tightConjunctions // ignore: cast_nullable_to_non_nullable
-as List<SynastryTightConjunctionResponse>,
+as List<SynastryTightConjunctionResponse>,lagnaComparison: freezed == lagnaComparison ? _self.lagnaComparison : lagnaComparison // ignore: cast_nullable_to_non_nullable
+as SynastryLagnaComparisonResponse?,
   ));
 }
 
@@ -2070,9 +2073,12 @@ as List<SynastryTightConjunctionResponse>,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison {
-  
-  return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison, (value) {
+$SynastryLagnaComparisonResponseCopyWith<$Res>? get lagnaComparison {
+    if (_self.lagnaComparison == null) {
+    return null;
+  }
+
+  return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison!, (value) {
     return _then(_self.copyWith(lagnaComparison: value));
   });
 }

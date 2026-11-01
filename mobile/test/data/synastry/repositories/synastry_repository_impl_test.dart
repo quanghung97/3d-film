@@ -21,6 +21,7 @@ import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'submission snapshots the app locale instead of the saved user language',
     () async {
@@ -115,6 +116,7 @@ void main() {
         AppLanguageManager(),
       );
 
+      // The current app locale, not the saved user's Vietnamese preference.
       final pending = await repository.submitTurn(
         profileId: 'p1',
         relationshipIntent: SynastryRelationshipIntent.partnership,
@@ -127,7 +129,7 @@ void main() {
         'astrologyMode': 'vedic',
         'dashaWindowPreset': '7y',
         'readingVoice': 'warm_friend',
-        'language': 'vi',
+        'language': 'en',
       });
       expect(pending.status, SynastryTurnStatus.pending);
 

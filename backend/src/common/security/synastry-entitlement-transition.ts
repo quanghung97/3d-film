@@ -19,6 +19,8 @@ export interface SynastryEntitlementTransition {
        * deletion.
        */
       lineageId: string;
+      /** Verified successful yearly renewal period; never supplied by a clock sweep. */
+      yearlyRenewalPeriodStart?: Date;
     },
   ): Promise<void>;
 }

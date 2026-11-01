@@ -97,7 +97,7 @@ describe('SynastrySubscriptionSyncTask', () => {
       'u1',
       'lineage-1',
     );
-    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
+    expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
     expect(wallet.applyDropLock).not.toHaveBeenCalled();
   });
 
@@ -175,7 +175,7 @@ describe('SynastrySubscriptionSyncTask', () => {
     // The task no longer pre-checks a wallet timestamp — it always calls
     // applyYearlyTopup for an active yearly sub; the per-lineage gate lives
     // in SynastryWalletService.applyYearlyTopup (see its own spec).
-    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
+    expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
     expect(wallet.applyRepurchaseUnlock).toHaveBeenCalledWith(
       'u1',
       'lineage-1',
@@ -242,7 +242,7 @@ describe('SynastrySubscriptionSyncTask', () => {
       'lineage-2',
     );
     expect(wallet.applyDropLock).toHaveBeenCalledWith('u3');
-    expect(wallet.applyYearlyTopup).toHaveBeenCalledWith('u1', 'lineage-1');
+    expect(wallet.applyYearlyTopup).not.toHaveBeenCalled();
     expect(wallet.applyYearlyTopup).not.toHaveBeenCalledWith('u2', 'lineage-2');
 
     // Subscription pages were fetched 3 times (batch1, batch2, empty terminator);
@@ -252,6 +252,6 @@ describe('SynastrySubscriptionSyncTask', () => {
     );
     const planCalls = tx.find.mock.calls.filter((c: any) => c[0] === Plan);
     expect(subCalls).toHaveLength(3);
-    expect(planCalls).toHaveLength(2);
+    expect(planCalls).toHaveLength(0);
   });
 });

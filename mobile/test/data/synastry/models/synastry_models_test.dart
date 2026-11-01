@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
@@ -15,6 +18,33 @@ import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 
 void main() {
+  test('parses the production-backend serialized Free preview fixture', () {
+    final wire =
+        jsonDecode(
+              File(
+                'test/fixtures/synastry/backend-preview.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final preview = SynastryTurnResponse.fromJson(wire).toEntity();
+    expect(preview.contentAccess, SynastryContentAccess.preview);
+    expect(preview.progressPercent, 100);
+    expect(preview.result!.ashtaKoota.scores.map((s) => s.vedicFactor.name), [
+      'varna',
+      'vashya',
+      'tara',
+      'yoni',
+    ]);
+    expect(preview.result!.ashtaKoota.total, 28.5);
+    expect(preview.result!.synastry.lagnaComparison, isNull);
+    expect(preview.result!.synastry.houseOverlay, isEmpty);
+    expect(preview.result!.synastry.crossAspects, isEmpty);
+    expect(preview.result!.synastry.tightConjunctions, isEmpty);
+    expect(preview.resultText, isNull);
+    expect(preview.dashaTimeline, isNull);
+    expect(wire.containsKey('resultText'), isFalse);
+    expect(wire.containsKey('dashaTimeline'), isFalse);
+  });
   test('maps generation milestones and defaults older responses to zero', () {
     final json = <String, dynamic>{
       'id': 't1',
@@ -188,6 +218,23 @@ void main() {
       'astrologyMode': 'vedic',
     });
     expect(response.toEntity().astrologyMode, AstrologyMode.vedic);
+  });
+
+  test('accepts backend preview without exposing premium narrative', () {
+    final preview = SynastryTurnResponse.fromJson({
+      'id': 't1',
+      'profileId': 'p1',
+      'relationshipIntent': 'friendship',
+      'astrologyMode': 'western',
+      'dashaWindowPreset': '3y',
+      'status': 'answered_opened',
+      'contentAccess': 'preview',
+      'createdAt': '2026-09-23T00:00:00Z',
+      'resultText': 'must stay hidden',
+    }).toEntity();
+    expect(preview.contentAccess?.name, 'preview');
+    expect(preview.resultText, isNull);
+    expect(preview.dashaTimeline, isNull);
   });
 
   test('parses sealed and full projections without inventing content', () {

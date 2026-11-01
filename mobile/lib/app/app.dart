@@ -1,4 +1,5 @@
 import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -39,12 +40,16 @@ class AstaraApp extends StatefulWidget {
   const AstaraApp({
     super.key,
     this.authBloc,
+    this.onStartupReady,
     this.appLanguageBloc,
     this.appLanguageManager,
     this.routerConfig,
     this.pushNotificationService,
     this.notificationNavigationService,
   });
+
+  /// Releases the native launch screen once the initial destination is painted.
+  final VoidCallback? onStartupReady;
 
   final AuthBloc? authBloc;
   final AppLanguageBloc? appLanguageBloc;
@@ -84,6 +89,63 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   bool _restartAtHome = false;
   int _lastLanguageAcknowledgement = 0;
   bool _confirmedLanguageRefreshPending = false;
+  bool _startupPreparing = false;
+  bool _startupReleased = false;
+
+  void _startupRouteChanged() {
+    if (_startupReleased || widget.onStartupReady == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _router.routerDelegate.navigatorKey.currentContext;
+      if (mounted && context != null) {
+        _prepareStartupFrame(context);
+        WidgetsBinding.instance.scheduleFrame();
+      }
+    });
+  }
+
+  void _prepareStartupFrame(BuildContext context) {
+    if (widget.onStartupReady == null ||
+        _startupReleased ||
+        _startupPreparing) {
+      return;
+    }
+    _startupPreparing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final configuration = _router.routerDelegate.currentConfiguration;
+      if (configuration.isEmpty ||
+          configuration.last.matchedLocation == Routes.splash) {
+        _startupPreparing = false;
+        return;
+      }
+      if (configuration.last.matchedLocation == Routes.login) {
+        // Decode the full-screen raster assets before replacing the native
+        // launch screen. Image failures are reported by precacheImage but must
+        // not trap startup behind the launch screen.
+        await Future.wait([
+          precacheImage(
+            Assets.images.imageWelcomeBackground.provider(),
+            context,
+          ),
+          precacheImage(Assets.images.imageWelcomeHero.provider(), context),
+        ]);
+      }
+      if (!mounted) return;
+      // The next frame paints the decoded images, not just their image streams.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _startupReleased) return;
+        if (_router.routerDelegate.currentConfiguration != configuration) {
+          _startupPreparing = false;
+          _prepareStartupFrame(context);
+          WidgetsBinding.instance.scheduleFrame();
+          return;
+        }
+        _startupReleased = true;
+        widget.onStartupReady?.call();
+      });
+      WidgetsBinding.instance.scheduleFrame();
+    });
+  }
 
   /// Owns what a push does to the UI — the transport only publishes events.
   ///
@@ -105,6 +167,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
     _router.routeInformationProvider.addListener(
       _refreshConfirmedLanguageAtHome,
     );
+    _router.routerDelegate.addListener(_startupRouteChanged);
     final pushService = widget.pushNotificationService;
     if (pushService == null) return;
     _pushCoordinator = PushNotificationCoordinator(
@@ -129,6 +192,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pushCoordinator?.dispose();
+    _router.routerDelegate.removeListener(_startupRouteChanged);
     _router.routeInformationProvider.removeListener(
       _refreshConfirmedLanguageAtHome,
     );
@@ -314,6 +378,10 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
                       (locale) => locale.languageCode == selectedLanguage,
                       orElse: () => AppConstants.supportedLocales.first,
                     ),
+                    builder: (context, child) {
+                      _prepareStartupFrame(context);
+                      return child ?? const SizedBox.shrink();
+                    },
                     routerConfig: _router,
                     localizationsDelegates:
                         AppLocalizations.localizationsDelegates,

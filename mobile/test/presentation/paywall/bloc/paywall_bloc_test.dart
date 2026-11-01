@@ -11,6 +11,101 @@ import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 
 void main() {
+  test('pending keeps the purchase expected until purchased', () async {
+    final iap = _FakeIapService();
+    final payment = _ConfigurablePaymentRepository(
+      snapshot: const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+      ),
+    );
+    final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    bloc.add(const PaywallEvent.productsRequested());
+    await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+    bloc.add(const PaywallEvent.purchaseRequested());
+    await bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.loading,
+    );
+    iap.emitPurchase(
+      const IapPurchase(
+        status: IapPurchaseStatus.pending,
+        provider: StorePaymentProvider.apple,
+        productId: StoreProductId.monthly,
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    const purchase = IapPurchase(
+      status: IapPurchaseStatus.purchased,
+      provider: StorePaymentProvider.apple,
+      productId: StoreProductId.monthly,
+      receiptData: 'signed-proof',
+    );
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(payment.verifiedProduct, StoreProductId.monthly);
+    expect(bloc.state.purchaseStatus, AppBlocStatus.success);
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
+    expect(iap.completedPurchases, [purchase]);
+  });
+
+  test(
+    'retryable verification keeps proof unfinished for redelivery',
+    () async {
+      final iap = _FakeIapService();
+      final payment = _ConfigurablePaymentRepository(
+        snapshot: const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+        ),
+        error: const AppFailure(AppFailureReason.storeVerificationUnavailable),
+      );
+      final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+      bloc.add(const PaywallEvent.productsRequested());
+      await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.apple,
+        productId: StoreProductId.monthly,
+        receiptData: 'retry-proof',
+      );
+      final failure = bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.failure,
+      );
+      iap.emitPurchase(purchase);
+      await failure;
+      expect(iap.completedPurchases, isEmpty);
+      payment.error = null;
+      final success = bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.success,
+      );
+      iap.emitPurchase(
+        IapPurchase(
+          status: IapPurchaseStatus.pending,
+          provider: purchase.provider,
+          productId: purchase.productId,
+          receiptData: purchase.receiptData,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final redelivery = IapPurchase(
+        status: purchase.status,
+        provider: purchase.provider,
+        productId: purchase.productId,
+        receiptData: purchase.receiptData,
+      );
+      iap.emitPurchase(redelivery);
+      await success;
+      expect(iap.completedPurchases, [redelivery]);
+    },
+  );
+
   test('a shared Android SKU restore without a plan fails closed', () async {
     final iap = _FakeIapService();
     final payment = _ConfigurablePaymentRepository();
@@ -408,7 +503,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   _ConfigurablePaymentRepository({this.snapshot, this.error});
 
   final PaymentStateSnapshotEntity? snapshot;
-  final AppFailure? error;
+  AppFailure? error;
   StoreProductId? verifiedProduct;
   StoreProductId? restoredProduct;
 

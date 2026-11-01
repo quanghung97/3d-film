@@ -139,7 +139,7 @@
   },
   "mansions": {
     "1": {
-      "name": "Ashwini",
+      "name": "Ashwini (Heilung & Erneuerung)",
       "meaning": "Ashwini steht für schnelle Anfänge, Reaktionsbereitschaft und den Wunsch nach neuem Schwung. Sein Grundthema ist, Initiative hilfreich einzusetzen, ohne dass Eile die Aufmerksamkeit verdrängt.",
       "segments": {
         "1": "Pada 1: Schnelle Initiative bringt einen Neuanfang in Bewegung. Erst zuzuhören und dann zu handeln hilft, Begeisterung in nützliche Unterstützung zu verwandeln.",
@@ -149,7 +149,7 @@
       }
     },
     "2": {
-      "name": "Bharani",
+      "name": "Bharani (Tragen & Wandlung)",
       "meaning": "Bharani betrifft die Fähigkeit, Verantwortung zu tragen und etwas entstehen zu lassen. Es erkundet Verlangen, Zurückhaltung und die geduldige Arbeit, die sinnvolle Veränderung erfordert.",
       "segments": {
         "1": "Pada 1: Schöpferisches Selbstvertrauen hilft, einer Idee sichtbaren Ausdruck zu geben. Verantwortung für ihre Wirkung hält persönlichen Stolz konstruktiv.",
@@ -159,7 +159,7 @@
       }
     },
     "3": {
-      "name": "Krittika",
+      "name": "Krittika (Schneiden & Reinigung)",
       "meaning": "Krittika steht für Unterscheidungsvermögen und die Fähigkeit, sich von nicht mehr Nützlichem zu trennen. Sein feuriges Thema verbindet klare Maßstäbe mit einem achtsamen Einsatz von Direktheit.",
       "segments": {
         "1": "Pada 1: Klare Grundsätze helfen, Nützliches von Ablenkendem zu unterscheiden. Bescheidenheit hält ein direktes Urteil offen für einen weiteren Blick.",
@@ -169,7 +169,7 @@
       }
     },
     "4": {
-      "name": "Rohini",
+      "name": "Rohini (Wachstum & Fruchtbarkeit)",
       "meaning": "Rohini steht für Pflege, Nahrung und die beständige Entfaltung von Potenzial. Es schätzt Schönheit und Wohlbefinden und lädt zugleich dazu ein, die Bindung an Angenehmes wahrzunehmen.",
       "segments": {
         "1": "Pada 1: Initiative setzt einen kreativen Prozess in Gang. Beständige Aufmerksamkeit hilft, aus erster Begeisterung etwas dauerhaft Wachsendes zu machen.",
@@ -179,7 +179,7 @@
       }
     },
     "5": {
-      "name": "Mrigashira",
+      "name": "Mrigashira (Suche & Entdeckung)",
       "meaning": "Mrigashira steht für Suche, Neugier und Offenheit für neue Möglichkeiten. Sein Grundthema ist, Fragen zu folgen und zugleich genug Beständigkeit zu entwickeln, um Gefundenes zu erkennen.",
       "segments": {
         "1": "Pada 1: Selbstbewusster Ausdruck macht Entdeckungsfreude sichtbar und ansprechend. Andere einzubeziehen verhindert, dass die Suche nur um einen selbst kreist.",
@@ -189,7 +189,7 @@
       }
     },
     "6": {
-      "name": "Ardra",
+      "name": "Ardra (Sturm & Wandlung)",
       "meaning": "Ardra betrifft intensive Gefühle und die Klärung nach einer Erschütterung. Es steht für die Bereitschaft, sich schwierigen Wahrheiten zu stellen und mit mehr Ehrlichkeit neu aufzubauen.",
       "segments": {
         "1": "Pada 1: Die Suche nach Sinn kann schwierige Erfahrungen in einen größeren Zusammenhang stellen. Bei den Fakten zu bleiben verhindert, dass starke Überzeugungen dem Verständnis vorauseilen.",
@@ -199,7 +199,7 @@
       }
     },
     "7": {
-      "name": "Punarvasu",
+      "name": "Punarvasu (Erneuerung & Rückkehr)",
       "meaning": "Punarvasu steht für Erneuerung, Rückkehr und das Wiederfinden einer tragenden Mitte. Es lenkt den Blick darauf, aus Rückschlägen zu lernen und mit einem weiteren Horizont neu anzufangen.",
       "segments": {
         "1": "Pada 1: Mut ermöglicht einen Neuanfang nach einem Rückschlag. Aus dem früheren Versuch zu lernen gibt dem erneuten Einsatz eine klarere Richtung.",
@@ -209,7 +209,7 @@
       }
     },
     "8": {
-      "name": "Pushya",
+      "name": "Pushya (Nährung & Wachstum)",
       "meaning": "Pushya betrifft Nahrung, unterstützende Lehre und Wachstum durch Fürsorge. Sein Grundthema ist, verlässliche Bedingungen zu schaffen, unter denen Menschen und Aufgaben sich entwickeln können.",
       "segments": {
         "1": "Pada 1: Herzliche Führung ermutigt Menschen, ihre Fähigkeiten zu entwickeln. Großzügigkeit wirkt stärker, wenn Anerkennung geteilt statt beansprucht wird.",
@@ -219,7 +219,7 @@
       }
     },
     "9": {
-      "name": "Ashlesha",
+      "name": "Ashlesha (Umarmung & Bindung)",
       "meaning": "Ashlesha steht für Wahrnehmungsschärfe, enge Bindungen und subtilen Einfluss. Es fordert dazu auf, wahrzunehmen, wie Schutzinstinkte und überzeugende Worte Vertrauen stärken oder einschränken können.",
       "segments": {
         "1": "Pada 1: Die Suche nach Sinn macht verborgene Annahmen sichtbar. Ehrliches Hinterfragen hilft, überzeugende Worte mit klaren Grundsätzen in Einklang zu halten.",
@@ -229,7 +229,7 @@
       }
     },
     "10": {
-      "name": "Magha",
+      "name": "Magha (Königtum & Ahnen)",
       "meaning": "Magha betrifft Herkunft, ererbte Stellung und Achtung vor dem Vergangenen. Es steht für die Verantwortung, ein Erbe würdevoll zu tragen, statt sich allein auf Status zu verlassen.",
       "segments": {
         "1": "Pada 1: Eigene Initiative setzt ererbte Stärken aktiv ein. Eine sinnvolle Richtung zu wählen macht Führung zu mehr als einem Statusanspruch.",
@@ -239,7 +239,7 @@
       }
     },
     "11": {
-      "name": "Purva Phalguni",
+      "name": "Purva Phalguni (Freude & Kreativität)",
       "meaning": "Purva Phalguni steht für Entspannung, Genuss und Bindungen durch Zuneigung. Es schätzt Erneuerung durch Freude und fragt nach dem Gleichgewicht zwischen Leichtigkeit und Verantwortung.",
       "segments": {
         "1": "Pada 1: Schöpferisches Selbstvertrauen bringt Wärme in gemeinsame Freude. Anderen Raum zu geben hält Feiern großzügig und einladend.",
@@ -249,7 +249,7 @@
       }
     },
     "12": {
-      "name": "Uttara Phalguni",
+      "name": "Uttara Phalguni (Partnerschaft & Verbindlichkeit)",
       "meaning": "Uttara Phalguni betrifft Vereinbarungen, beständige Freundschaft und praktische Unterstützung. Es entwickelt die Wärme einer Verbindung zu Verpflichtungen, die sich dauerhaft einhalten lassen.",
       "segments": {
         "1": "Pada 1: Gemeinsame Grundsätze geben einer Partnerschaft eine sinnvolle Richtung. Gehaltene Versprechen machen guten Willen in alltäglichen Entscheidungen sichtbar.",
@@ -259,7 +259,7 @@
       }
     },
     "13": {
-      "name": "Hasta",
+      "name": "Hasta (Geschick & Handwerkskunst)",
       "meaning": "Hasta steht für Geschick, Einfallsreichtum und die Fähigkeit, eine Idee in etwas Nützliches zu verwandeln. Es verbindet genaue Beobachtung mit der praktischen Intelligenz handwerklicher Arbeit.",
       "segments": {
         "1": "Pada 1: Schnelles praktisches Handeln macht aus einer Idee einen ersten Versuch. Das Ergebnis kurz zu prüfen fördert Können mehr als ungebremstes Weitermachen.",
@@ -269,7 +269,7 @@
       }
     },
     "14": {
-      "name": "Chitra",
+      "name": "Chitra (Schönheit & Glanz)",
       "meaning": "Chitra steht für Gestaltung, Verfeinerung und den Wunsch, einer inneren Vorstellung sichtbare Form zu geben. Es erkundet das Verhältnis zwischen auffälliger Erscheinung und solider Grundlage.",
       "segments": {
         "1": "Pada 1: Eine mutige persönliche Vision gibt kreativer Arbeit eine eigene Form. Selbstvertrauen ist am stärksten, wenn das Ergebnis auch einem echten Zweck dient.",
@@ -279,7 +279,7 @@
       }
     },
     "15": {
-      "name": "Swati",
+      "name": "Swati (Unabhängigkeit & Freiheit)",
       "meaning": "Swati steht für Unabhängigkeit, Bewegung und Anpassung an veränderte Bedingungen. Sein Grundthema ist, eine eigene Richtung zu entwickeln und zugleich flexibel genug zu bleiben, um von anderen zu lernen.",
       "segments": {
         "1": "Pada 1: Ein weiter Blick ermutigt, vertraute Grenzen zu überschreiten. Eine leitende Aufgabe zu wählen macht Freiheit zu mehr als ständiger Bewegung.",
@@ -289,7 +289,7 @@
       }
     },
     "16": {
-      "name": "Vishakha",
+      "name": "Vishakha (Ehrgeiz & Erfolg)",
       "meaning": "Vishakha betrifft konzentrierten Einsatz und die Verfolgung eines gewählten Ziels. Es erkundet, wie Entschlossenheit zielgerichtet bleiben kann, wenn mehrere mögliche Wege um Aufmerksamkeit konkurrieren.",
       "segments": {
         "1": "Pada 1: Entschlossenes Handeln bringt ein gewähltes Ziel voran. Die eigenen Motive zu prüfen hält den Einsatz auf etwas Lohnendes ausgerichtet.",
@@ -299,7 +299,7 @@
       }
     },
     "17": {
-      "name": "Anuradha",
+      "name": "Anuradha (Freundschaft & Hingabe)",
       "meaning": "Anuradha steht für Freundschaft, Hingabe und Zusammenarbeit über Unterschiede hinweg. Es entwickelt Vertrauen durch beständiges Mitwirken und Achtung vor Nähe ebenso wie persönlichen Grenzen.",
       "segments": {
         "1": "Pada 1: Herzliches Selbstvertrauen heißt Menschen bei gemeinsamen Vorhaben willkommen. Geteilte Anerkennung stärkt Loyalität mehr als der Anspruch auf Bewunderung.",
@@ -309,7 +309,7 @@
       }
     },
     "18": {
-      "name": "Jyeshtha",
+      "name": "Jyeshtha (Führung & Autorität)",
       "meaning": "Jyeshtha betrifft Erfahrung, schützende Verantwortung und die Fähigkeit, mit Druck umzugehen. Es fragt, wie Einfluss denen dienen kann, die darauf angewiesen sind, statt nur die eigene Bedeutung zu verteidigen.",
       "segments": {
         "1": "Pada 1: Ein weiter ethischer Blick leitet den Einsatz von Einfluss. Kluger Schutz umfasst auch, anderen mehr eigenständiges Handeln zu vermitteln.",
@@ -319,7 +319,7 @@
       }
     },
     "19": {
-      "name": "Mula",
+      "name": "Mula (Wurzeln & Ursprung)",
       "meaning": "Mula steht für die Erforschung von Ursprüngen und das Entfernen instabiler Grundlagen. Es verlangt Mut, den Anschein zu hinterfragen und zugleich Wertvolles zu bewahren.",
       "segments": {
         "1": "Pada 1: Direkte Nachforschung stellt instabile Grundlagen infrage. Vor dem Abbau innezuhalten hilft, Mut in den Dienst des Verstehens zu stellen.",
@@ -329,7 +329,7 @@
       }
     },
     "20": {
-      "name": "Purva Ashadha",
+      "name": "Purva Ashadha (Entschlossenheit & Sieg)",
       "meaning": "Purva Ashadha steht für Überzeugung, Erneuerung und den Mut, für eine Idee einzustehen. Es erkundet das Gleichgewicht zwischen Vertrauen in ein Anliegen und Offenheit für hilfreiche Korrekturen.",
       "segments": {
         "1": "Pada 1: Schöpferisches Selbstvertrauen erleichtert den Ausdruck einer festen Überzeugung. Bescheidenheit lässt Raum für Rückmeldungen, die ihre Wirkung verbessern.",
@@ -339,7 +339,7 @@
       }
     },
     "21": {
-      "name": "Uttara Ashadha",
+      "name": "Uttara Ashadha (Ausdauer & Triumph)",
       "meaning": "Uttara Ashadha betrifft dauerhafte Leistung durch Integrität und beständigen Einsatz. Es schätzt Verpflichtungen, die ihre Bedeutung auch nach der ersten Begeisterung behalten.",
       "segments": {
         "1": "Pada 1: Klare Grundsätze geben langfristigem Einsatz eine sinnvolle Richtung. Integrität wächst durch Entscheidungen, die auch ohne Anerkennung beständig bleiben.",
@@ -349,7 +349,7 @@
       }
     },
     "22": {
-      "name": "Shravana",
+      "name": "Shravana (Zuhören & Lernen)",
       "meaning": "Shravana steht für Zuhören, Lernen und die Weitergabe von Verständnis. Es lenkt den Blick darauf, wie aufmerksames Aufnehmen von Worten und Erfahrungen überlegtes Handeln leiten kann.",
       "segments": {
         "1": "Pada 1: Aktive Neugier macht aus Zuhören einen hilfreichen ersten Schritt. Vor einer Antwort das Verständnis zu prüfen gibt Initiative eine bessere Grundlage.",
@@ -359,7 +359,7 @@
       }
     },
     "23": {
-      "name": "Dhanishta",
+      "name": "Dhanishta (Reichtum & Rhythmus)",
       "meaning": "Dhanishta steht für Rhythmus, Können und Beteiligung an gemeinsamen Aktivitäten. Es verbindet persönliche Leistung mit dem Timing und der Zusammenarbeit, die für einen Beitrag zum größeren Ganzen nötig sind.",
       "segments": {
         "1": "Pada 1: Selbstbewusster Ausdruck kann einer gemeinsamen Aktivität den ersten klaren Takt geben. Großzügigkeit lässt individuelles Talent die ganze Gruppe stärken.",
@@ -369,7 +369,7 @@
       }
     },
     "24": {
-      "name": "Shatabhisha",
+      "name": "Shatabhisha (Heilung & Geheimnis)",
       "meaning": "Shatabhisha betrifft Beobachtung, Rückzug und die Suche nach tieferen Ursachen. Es steht für geduldige Untersuchung und die Bereitschaft, zu erkennen, was repariert werden muss.",
       "segments": {
         "1": "Pada 1: Eine breit angelegte Untersuchung betrachtet den Sinn hinter wiederkehrenden Problemen. Offenheit für Belege verhindert, dass eine nützliche Theorie zum Dogma wird.",
@@ -379,7 +379,7 @@
       }
     },
     "25": {
-      "name": "Purva Bhadrapada",
+      "name": "Purva Bhadrapada (Intensität & Wandlung)",
       "meaning": "Purva Bhadrapada steht für starke Ideale und intensives inneres Hinterfragen. Es fragt, wie Überzeugung sinnvolle Veränderung anstoßen kann, ohne Mitgefühl oder Augenmaß zu verlieren.",
       "segments": {
         "1": "Pada 1: Mut gibt einer schwierigen Frage eine klare Stimme. Die Wirkung starker Worte zu prüfen hilft, Überzeugung in konstruktives Handeln zu verwandeln.",
@@ -389,7 +389,7 @@
       }
     },
     "26": {
-      "name": "Uttara Bhadrapada",
+      "name": "Uttara Bhadrapada (Tiefe & Weisheit)",
       "meaning": "Uttara Bhadrapada steht für Beständigkeit unter der Oberfläche und die Fähigkeit, komplexe Gefühle zu halten. Es schätzt geduldige Reflexion, Verantwortung und Mitgefühl, das Schwierigkeiten standhält.",
       "segments": {
         "1": "Pada 1: Ruhiges Selbstvertrauen macht inneres Verständnis zu einem hilfreichen Beitrag. Wärme erleichtert es, Tiefe zu teilen, ohne Aufmerksamkeit zu suchen.",
@@ -399,7 +399,7 @@
       }
     },
     "27": {
-      "name": "Revati",
+      "name": "Revati (Wohlstand & Schutz)",
       "meaning": "Revati steht für Schutz, sicheren Übergang und den Abschluss eines Zyklus. Es lenkt den Blick auf Freundlichkeit in Übergangszeiten und die Fürsorge, die einen Weg sinnvoll abschließt.",
       "segments": {
         "1": "Pada 1: Ein weiterer Blick hilft, einen Weg mit einem Gefühl von Sinn abzuschließen. Gelerntes zu teilen gibt Orientierung, ohne den Weg einer anderen Person vorzugeben.",

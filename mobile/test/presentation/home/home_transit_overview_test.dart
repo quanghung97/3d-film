@@ -242,7 +242,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-moon')))
           .data,
-      'Moon in Rohini',
+      'Moon in Rohini (Growth & Fertility)',
       reason: 'a nakshatra change is placed by its nakshatra',
     );
     expect(
@@ -271,7 +271,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-moon')))
           .data,
-      'Moon in Rohini',
+      'Moon in Rohini (Growth & Fertility)',
     );
     expect(
       tester

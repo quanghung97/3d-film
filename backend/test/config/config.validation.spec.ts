@@ -64,6 +64,29 @@ describe('config.validation - public bootstrap configuration', () => {
   });
 });
 
+describe('config.validation - Apple Sandbox isolation', () => {
+  it.each([
+    ['false', false],
+    ['true', true],
+    [false, false],
+    [true, true],
+  ])('strictly parses %j as %j', (value, expected) => {
+    expect(
+      validate({ ...fullValidFixture, APPLE_ALLOW_SANDBOX_IN_PROD: value })
+        .APPLE_ALLOW_SANDBOX_IN_PROD,
+    ).toBe(expected);
+  });
+
+  it.each(['0', '1', 'yes', '', 'FALSE'])(
+    'rejects ambiguous opt-in %j',
+    (value) => {
+      expect(() =>
+        validate({ ...fullValidFixture, APPLE_ALLOW_SANDBOX_IN_PROD: value }),
+      ).toThrow(/APPLE_ALLOW_SANDBOX_IN_PROD/);
+    },
+  );
+});
+
 describe('config.validation - validate()', () => {
   it('rejects missing or empty AWS_REGION', () => {
     expect(() => validate(fixtureWithout('AWS_REGION'))).toThrow(/AWS_REGION/);

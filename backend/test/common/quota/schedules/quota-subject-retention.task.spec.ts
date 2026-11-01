@@ -41,6 +41,17 @@ describe('QuotaSubjectRetentionTask', () => {
     expect(subjectSql).toContain('for update skip locked');
   });
 
+  it('retains identity aliases for a consumed lifetime Synastry allowance', async () => {
+    execute.mockResolvedValue({ affectedRows: 0 });
+
+    await task.handleSweep();
+
+    const sql = execute.mock.calls[0][0];
+    expect(sql).toContain('from quota_counters qc');
+    expect(sql).toContain("qc.key = 'quota:' || qs.id || ':synastry-free:lifetime'");
+    expect(sql).toContain('qc.count > 0');
+  });
+
   it('sweeps expired merge ledger rows by expires_at', async () => {
     execute.mockResolvedValue({ affectedRows: 0 });
 

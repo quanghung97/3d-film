@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
+import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
 import { SynastryStreamEvent } from '../entities/synastry-stream-event.entity';
 import { SynastryStreamEventKind, SynastryTurnStatus } from '../enums';
@@ -33,7 +34,10 @@ import {
  */
 @Injectable()
 export class SynastryStreamService {
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly wallet: SynastryWalletService,
+  ) {}
 
   /**
    * Authorize a stream before the response is committed to SSE, so a refusal
@@ -101,6 +105,11 @@ export class SynastryStreamService {
     }
     if (turn.status !== SynastryTurnStatus.ANSWERED_OPENED) {
       throw new ForbiddenException(`Synastry reading has not been opened`);
+    }
+    if (!(await this.wallet.isPremiumTier(userId))) {
+      // Free receives its structured preview from REST; narrative frames are
+      // entirely after the Yoni cutoff and must never cross this boundary.
+      throw new ForbiddenException('Synastry narrative requires Pro');
     }
     return turn;
   }

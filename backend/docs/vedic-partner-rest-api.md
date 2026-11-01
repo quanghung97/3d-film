@@ -531,8 +531,8 @@ not provide this endpoint.
 ### 4.9 Basic info — `/partner/basic-info/*`
 
 Four independent introductory catalogs are available for both `vedic` and
-`western` modes in English and Vietnamese. These endpoints read no
-customer/chart and return no enrichment or generated interpretation.
+`western` modes. Astara maintains local catalogs in all 18 app languages. These
+endpoints read no customer/chart and return no enrichment or generated interpretation.
 
 **LifeLight ownership (2026-10-20):** the app routes below now read bundled
 backend i18n datasets through `VedicBasicInfoService`, not Core REST or the SDK.
@@ -558,16 +558,18 @@ fields return `400`; no invalid ID is silently skipped. ID whitespace is trimmed
 Core accepts the partner Bearer key and `Accept-Language`; English is the
 fallback, with `vi`/`vi-VN` resolving to Vietnamese. LifeLight requires an
 end-user JWT, validates before local catalog lookup, and selects a valid stored
-user language first (`en`/`vi`), then the resolved request language, then `en`.
+user language first (any supported app locale), then the resolved request
+language, then `en`.
 The singleton `VedicBasicInfoService` caches complete source catalogs by
-`mode:language` (four entries maximum). House, sign, planet and mansion reads
+`mode:language` (36 entries maximum). House, sign, planet and mansion reads
 share each source; filters never replace it. Fresh items/segment arrays are
 built per response. No partner key, SDK, network call or Core fallback is used.
 
 ```typescript
 interface BasicInfoCatalog<T extends BasicInfoItem = BasicInfoItem> {
   mode: 'vedic' | 'western';
-  language: 'en' | 'vi';
+  language: 'en' | 'vi' | 'de' | 'es' | 'fr' | 'hi' | 'ja' | 'ko' | 'nl'
+    | 'pl' | 'pt' | 'ru' | 'th' | 'tr' | 'zh' | 'it' | 'ar' | 'id';
   items: T[];
 }
 interface BasicInfoItem {
@@ -586,7 +588,10 @@ wraps it exactly once in `{ success: true, message: 'OK', data: catalog }`.
 Each item contains only the fields above; ID types remain numeric for houses,
 signs and mansions, and strings for planets. IDs are stable across modes and
 languages. Western names for `rahu`/`ketu` are North Node/South Node, translated
-as Nút Bắc/Nút Nam. Western mansion 1 is The Pioneer, sharing ID 1 with Ashwini.
+as Nút Bắc/Nút Nam. All 27 mansion names retain their canonical Sanskrit spelling
+in both modes and every locale, with a translated symbolic meaning in parentheses.
+Mansion 1 is `Ashwini (Healing & Renewal)` in English and
+`Ashwini (Chữa lành & Đổi mới)` in Vietnamese; its stable ID remains `1`.
 
 Example core call for Western node meanings:
 

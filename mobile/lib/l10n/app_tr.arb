@@ -1276,7 +1276,7 @@
   "@vedicZodiacSignUnknown": {
     "description": "Stand-in for a Vedic Rashi name this build does not recognise"
   },
-  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada (Yoğunluk & Dönüşüm)",
   "@purvaBhadrapadaNakshatra": {
     "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
   },
@@ -2326,8 +2326,8 @@
   },
   "deepenYourCosmicJourneyTitle": "Kozmik yolculuğunuzu derinleştirin",
   "deepenYourCosmicJourneyDescription": "Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.",
-  "proAskPriestDaily": "Rehbere her gün 3 soru sorun",
-  "proExplorePersonalProfiles": "5 kişisel profili keşfedin",
+  "proAskPriestDaily": "Rehbere her gün 5 soru sorun",
+  "proExplorePersonalProfiles": "Toplam 4 Sinastri profili kaydedin (1 ücretsiz + Pro ile 3 ek profil)",
   "proDiscoverSynastry": "Sinastriyle ilişki dinamiklerini keşfedin",
   "proFreeBirthChartRectification": "Ücretsiz rektifikasyonla doğum haritanızı netleştirin",
   "lifetimeAskPriestDaily": "Rehbere her gün 10 soru sorun",
@@ -3801,5 +3801,31 @@
   "onboardingUnknownTimeWarningDescription": "Şimdi devam edebilirsiniz. Yaşam Haritanızı açmak için daha sonra Döngüler bölümünde doğum saatinizi bulun ve uygulayın.",
   "onboardingUnknownTimeAgree": "Kabul ediyorum",
   "onboardingChooseLanguage": "Choose your language",
-  "chartFindBirthTimeAction": "Doğum saatini bul"
+  "chartFindBirthTimeAction": "Doğum saatini bul",
+  "nakshatraAshwini": "Ashwini (Şifa & Yenilenme)",
+  "nakshatraBharani": "Bharani (Taşıma & Dönüşüm)",
+  "nakshatraKrittika": "Krittika (Kesme & Arınma)",
+  "nakshatraRohini": "Rohini (Büyüme & Bereket)",
+  "nakshatraMrigashira": "Mrigashira (Arayış & Keşif)",
+  "nakshatraArdra": "Ardra (Fırtına & Dönüşüm)",
+  "nakshatraPunarvasu": "Punarvasu (Yenilenme & Dönüş)",
+  "nakshatraPushya": "Pushya (Beslenme & Büyüme)",
+  "nakshatraAshlesha": "Ashlesha (Kucaklama & Bağlanma)",
+  "nakshatraMagha": "Magha (Asalet & Atalar)",
+  "nakshatraPurvaPhalguni": "Purva Phalguni (Haz & Yaratıcılık)",
+  "nakshatraUttaraPhalguni": "Uttara Phalguni (Ortaklık & Bağlılık)",
+  "nakshatraHasta": "Hasta (Beceri & Ustalık)",
+  "nakshatraChitra": "Chitra (Güzellik & Parlaklık)",
+  "nakshatraSwati": "Swati (Bağımsızlık & Özgürlük)",
+  "nakshatraVishakha": "Vishakha (Hırs & Başarı)",
+  "nakshatraAnuradha": "Anuradha (Dostluk & Adanmışlık)",
+  "nakshatraJyeshtha": "Jyeshtha (Liderlik & Otorite)",
+  "nakshatraMula": "Mula (Kökler & Kökenler)",
+  "nakshatraPurvaAshadha": "Purva Ashadha (Kararlılık & Zafer)",
+  "nakshatraUttaraAshadha": "Uttara Ashadha (Dayanıklılık & Galibiyet)",
+  "nakshatraShravana": "Shravana (Dinleme & Öğrenme)",
+  "nakshatraDhanishta": "Dhanishta (Zenginlik & Ritim)",
+  "nakshatraShatabhisha": "Shatabhisha (Şifa & Gizem)",
+  "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Derinlik & Bilgelik)",
+  "nakshatraRevati": "Revati (Refah & Koruma)"
 }

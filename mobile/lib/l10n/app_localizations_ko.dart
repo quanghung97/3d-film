@@ -850,7 +850,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vedicZodiacSignUnknown => '해당 라시';
 
   @override
-  String get purvaBhadrapadaNakshatra => '푸르바 바드라파다';
+  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada (강렬함 & 변화)';
 
   @override
   String get zodiacSignAries => '양자리';
@@ -1990,10 +1990,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => '심층 형이상학 계산과 매일의 운세를 만나보세요.';
 
   @override
-  String get proAskPriestDaily => '매일 프리스트에게 3회 질문';
+  String get proAskPriestDaily => '매일 프리스트에게 5회 질문';
 
   @override
-  String get proExplorePersonalProfiles => '개인 프로필 5개 살펴보기';
+  String get proExplorePersonalProfiles =>
+      '시너스트리 프로필 총 4개 저장 (무료 1개 + Pro로 3개 추가)';
 
   @override
   String get proDiscoverSynastry => '시너스트리로 관계의 흐름 알아보기';
@@ -4007,4 +4008,82 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chartFindBirthTimeAction => '출생 시간 찾기';
+
+  @override
+  String get nakshatraAshwini => 'Ashwini (치유 & 새로움)';
+
+  @override
+  String get nakshatraBharani => 'Bharani (품음 & 변화)';
+
+  @override
+  String get nakshatraKrittika => 'Krittika (절단 & 정화)';
+
+  @override
+  String get nakshatraRohini => 'Rohini (성장 & 풍요)';
+
+  @override
+  String get nakshatraMrigashira => 'Mrigashira (탐색 & 발견)';
+
+  @override
+  String get nakshatraArdra => 'Ardra (폭풍 & 변화)';
+
+  @override
+  String get nakshatraPunarvasu => 'Punarvasu (새로움 & 귀환)';
+
+  @override
+  String get nakshatraPushya => 'Pushya (양육 & 성장)';
+
+  @override
+  String get nakshatraAshlesha => 'Ashlesha (포옹 & 결속)';
+
+  @override
+  String get nakshatraMagha => 'Magha (왕권 & 조상)';
+
+  @override
+  String get nakshatraPurvaPhalguni => 'Purva Phalguni (즐거움 & 창의성)';
+
+  @override
+  String get nakshatraUttaraPhalguni => 'Uttara Phalguni (동반자 관계 & 헌신)';
+
+  @override
+  String get nakshatraHasta => 'Hasta (기술 & 장인 정신)';
+
+  @override
+  String get nakshatraChitra => 'Chitra (아름다움 & 찬란함)';
+
+  @override
+  String get nakshatraSwati => 'Swati (독립 & 자유)';
+
+  @override
+  String get nakshatraVishakha => 'Vishakha (야망 & 성취)';
+
+  @override
+  String get nakshatraAnuradha => 'Anuradha (우정 & 헌신)';
+
+  @override
+  String get nakshatraJyeshtha => 'Jyeshtha (지도력 & 권위)';
+
+  @override
+  String get nakshatraMula => 'Mula (뿌리 & 기원)';
+
+  @override
+  String get nakshatraPurvaAshadha => 'Purva Ashadha (결단 & 승리)';
+
+  @override
+  String get nakshatraUttaraAshadha => 'Uttara Ashadha (인내 & 개선)';
+
+  @override
+  String get nakshatraShravana => 'Shravana (경청 & 배움)';
+
+  @override
+  String get nakshatraDhanishta => 'Dhanishta (부 & 리듬)';
+
+  @override
+  String get nakshatraShatabhisha => 'Shatabhisha (치유 & 신비)';
+
+  @override
+  String get nakshatraUttaraBhadrapada => 'Uttara Bhadrapada (깊이 & 지혜)';
+
+  @override
+  String get nakshatraRevati => 'Revati (번영 & 보호)';
 }

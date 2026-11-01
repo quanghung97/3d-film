@@ -139,8 +139,8 @@
   },
   "mansions": {
     "1": {
-      "name": "The Pioneer",
-      "meaning": "The Pioneer represents fresh starts and a readiness to step forward. It highlights the balance between acting promptly and allowing enough time to understand what is needed.",
+      "name": "Ashwini (Healing & Renewal)",
+      "meaning": "Ashwini represents fresh starts and a readiness to step forward. It highlights the balance between acting promptly and allowing enough time to understand what is needed.",
       "segments": {
         "1": "Quarter 1: Quick initiative gives a fresh start its first movement. Listening before acting helps enthusiasm become useful support.",
         "2": "Quarter 2: A steady pace gives new efforts something reliable to grow on. Patience helps a promising beginning develop into practical value.",
@@ -149,8 +149,8 @@
       }
     },
     "2": {
-      "name": "The Creator",
-      "meaning": "The Creator represents the effort of holding and developing a new possibility. It asks how freedom can work together with responsibility, limits and care for consequences.",
+      "name": "Bharani (Bearing & Transformation)",
+      "meaning": "Bharani represents the effort of holding and developing a new possibility. It asks how freedom can work together with responsibility, limits and care for consequences.",
       "segments": {
         "1": "Quarter 1: Creative confidence helps carry an idea into visible expression. Taking responsibility for its effect keeps personal pride constructive.",
         "2": "Quarter 2: Careful work supports the patient development of something new. Realistic expectations make demanding responsibilities more manageable.",
@@ -159,8 +159,8 @@
       }
     },
     "3": {
-      "name": "The Purifier",
-      "meaning": "The Purifier represents clarity gained by simplifying and refining. It highlights honest assessment that improves a situation without turning every imperfection into a battle.",
+      "name": "Krittika (Cutting & Purification)",
+      "meaning": "Krittika represents clarity gained by simplifying and refining. It highlights honest assessment that improves a situation without turning every imperfection into a battle.",
       "segments": {
         "1": "Quarter 1: Clear principles help distinguish what is useful from what is distracting. Humility keeps direct judgment open to a wider view.",
         "2": "Quarter 2: Discipline turns a wish to improve into a dependable process. Setting priorities prevents high standards from becoming relentless pressure.",
@@ -169,8 +169,8 @@
       }
     },
     "4": {
-      "name": "The Fertile One",
-      "meaning": "The Fertile One represents growth supported by attention and a welcoming environment. It explores how creativity and comfort can enrich life without narrowing it to possession.",
+      "name": "Rohini (Growth & Fertility)",
+      "meaning": "Rohini represents growth supported by attention and a welcoming environment. It explores how creativity and comfort can enrich life without narrowing it to possession.",
       "segments": {
         "1": "Quarter 1: Initiative sets a creative process in motion. Consistent attention helps the first excitement become something that can keep growing.",
         "2": "Quarter 2: Steady cultivation gives beauty and comfort a durable foundation. Appreciating what is present helps enjoyment remain free from excessive attachment.",
@@ -179,8 +179,8 @@
       }
     },
     "5": {
-      "name": "The Seeker",
-      "meaning": "The Seeker represents the impulse to explore rather than settle too quickly. It asks how curiosity can become understanding instead of an endless search for something elsewhere.",
+      "name": "Mrigashira (Seeking & Discovery)",
+      "meaning": "Mrigashira represents the impulse to explore rather than settle too quickly. It asks how curiosity can become understanding instead of an endless search for something elsewhere.",
       "segments": {
         "1": "Quarter 1: Expressive confidence makes exploration visible and engaging. Allowing others to contribute keeps the search from becoming centered only on oneself.",
         "2": "Quarter 2: Careful observation turns curiosity into a practical inquiry. Checking details helps distinguish a useful discovery from an attractive assumption.",
@@ -189,8 +189,8 @@
       }
     },
     "6": {
-      "name": "The Storm Maker",
-      "meaning": "The Storm Maker represents periods of emotional release and sharp insight. It explores how to express difficult feelings in ways that create understanding rather than lasting damage.",
+      "name": "Ardra (Storm & Transformation)",
+      "meaning": "Ardra represents periods of emotional release and sharp insight. It explores how to express difficult feelings in ways that create understanding rather than lasting damage.",
       "segments": {
         "1": "Quarter 1: Searching for meaning can give a difficult experience a wider context. Staying close to facts prevents strong convictions from outrunning understanding.",
         "2": "Quarter 2: A practical structure helps steady emotions during disruption. Small responsibilities provide a useful path back toward clarity and stability.",
@@ -199,8 +199,8 @@
       }
     },
     "7": {
-      "name": "The Returner",
-      "meaning": "The Returner represents finding a useful path again after uncertainty. It highlights resilience, a welcoming spirit and the ability to retain hope without ignoring experience.",
+      "name": "Punarvasu (Renewal & Return)",
+      "meaning": "Punarvasu represents finding a useful path again after uncertainty. It highlights resilience, a welcoming spirit and the ability to retain hope without ignoring experience.",
       "segments": {
         "1": "Quarter 1: Courage makes it possible to begin again after a setback. Learning from the earlier attempt gives renewed effort a clearer direction.",
         "2": "Quarter 2: Simple routines restore a sense of steadiness and enoughness. Patient rebuilding makes renewal more reliable than a sudden burst of optimism.",
@@ -209,8 +209,8 @@
       }
     },
     "8": {
-      "name": "The Nourisher",
-      "meaning": "The Nourisher represents steady support and the cultivation of trust. It explores how giving care can remain sustainable when generosity includes healthy limits.",
+      "name": "Pushya (Nourishment & Growth)",
+      "meaning": "Pushya represents steady support and the cultivation of trust. It explores how giving care can remain sustainable when generosity includes healthy limits.",
       "segments": {
         "1": "Quarter 1: Warm leadership encourages people to develop their abilities. Generosity becomes more effective when recognition is shared rather than claimed.",
         "2": "Quarter 2: Useful care often takes the form of careful daily work. Clear limits help service remain dependable instead of becoming self-neglect.",
@@ -219,8 +219,8 @@
       }
     },
     "9": {
-      "name": "The Serpent Coil",
-      "meaning": "The Serpent Coil represents close attachment and sensitivity to what remains unspoken. It explores the difference between genuine connection and holding too tightly to people or outcomes.",
+      "name": "Ashlesha (Embrace & Binding)",
+      "meaning": "Ashlesha represents close attachment and sensitivity to what remains unspoken. It explores the difference between genuine connection and holding too tightly to people or outcomes.",
       "segments": {
         "1": "Quarter 1: A search for meaning brings hidden assumptions into view. Honest questioning helps persuasive speech remain aligned with clear principles.",
         "2": "Quarter 2: Practical boundaries make close ties easier to understand. Taking responsibility for one's own choices reduces the wish to manage others.",
@@ -229,8 +229,8 @@
       }
     },
     "10": {
-      "name": "The Throne",
-      "meaning": "The Throne represents belonging to a lineage and recognizing personal authority. It asks how inherited expectations can become a meaningful contribution rather than a fixed role.",
+      "name": "Magha (Royalty & Ancestry)",
+      "meaning": "Magha represents belonging to a lineage and recognizing personal authority. It asks how inherited expectations can become a meaningful contribution rather than a fixed role.",
       "segments": {
         "1": "Quarter 1: Personal initiative brings inherited strengths into active use. Choosing a meaningful direction makes leadership more than a claim to status.",
         "2": "Quarter 2: Steady stewardship gives a legacy practical continuity. Caring for resources matters more than displaying their importance.",
@@ -239,8 +239,8 @@
       }
     },
     "11": {
-      "name": "The Resting Place",
-      "meaning": "The Resting Place represents the value of rest, attraction and shared enjoyment. It explores how pleasure supports creativity and connection when it is held with care.",
+      "name": "Purva Phalguni (Pleasure & Creativity)",
+      "meaning": "Purva Phalguni represents the value of rest, attraction and shared enjoyment. It explores how pleasure supports creativity and connection when it is held with care.",
       "segments": {
         "1": "Quarter 1: Creative confidence brings warmth to shared enjoyment. Making space for other people keeps celebration generous and inclusive.",
         "2": "Quarter 2: Thoughtful details make rest and pleasure more nourishing. A modest routine helps ease coexist with responsibilities.",
@@ -249,8 +249,8 @@
       }
     },
     "12": {
-      "name": "The Gatherer",
-      "meaning": "The Gatherer represents dependable partnership and mutual contribution. It asks how relationships can combine goodwill with clear expectations and shared responsibility.",
+      "name": "Uttara Phalguni (Partnership & Commitment)",
+      "meaning": "Uttara Phalguni represents dependable partnership and mutual contribution. It asks how relationships can combine goodwill with clear expectations and shared responsibility.",
       "segments": {
         "1": "Quarter 1: Shared principles give a partnership a meaningful direction. Keeping promises makes goodwill visible in everyday decisions.",
         "2": "Quarter 2: Practical commitment gives a relationship dependable structure. Fair division of work helps support last beyond the first enthusiasm.",
@@ -259,8 +259,8 @@
       }
     },
     "13": {
-      "name": "The Open Hand",
-      "meaning": "The Open Hand represents craft, adaptability and useful action. It highlights the balance between handling details effectively and trying to control every part of a situation.",
+      "name": "Hasta (Skill & Craftsmanship)",
+      "meaning": "Hasta represents craft, adaptability and useful action. It highlights the balance between handling details effectively and trying to control every part of a situation.",
       "segments": {
         "1": "Quarter 1: Quick practical action helps turn an idea into a first attempt. Pausing to check the result improves skill more than rushing onward.",
         "2": "Quarter 2: Patient repetition develops reliable craftsmanship. Appreciating gradual progress keeps useful practice from becoming a demand for instant perfection.",
@@ -269,8 +269,8 @@
       }
     },
     "14": {
-      "name": "The Jewel",
-      "meaning": "The Jewel represents distinctive expression and the shaping of beauty. It asks how presentation can reveal substance rather than become a substitute for it.",
+      "name": "Chitra (Beauty & Brilliance)",
+      "meaning": "Chitra represents distinctive expression and the shaping of beauty. It asks how presentation can reveal substance rather than become a substitute for it.",
       "segments": {
         "1": "Quarter 1: A bold personal vision gives creative work a distinctive form. Confidence is strongest when the finished result also serves a real purpose.",
         "2": "Quarter 2: Precision supports the structure beneath an attractive appearance. Careful revision turns a promising design into something dependable.",
@@ -279,8 +279,8 @@
       }
     },
     "15": {
-      "name": "The Coral",
-      "meaning": "The Coral represents freedom that grows through responsive adjustment. It explores how independence can coexist with cooperation, steady roots and respect for an interconnected world.",
+      "name": "Swati (Independence & Freedom)",
+      "meaning": "Swati represents freedom that grows through responsive adjustment. It explores how independence can coexist with cooperation, steady roots and respect for an interconnected world.",
       "segments": {
         "1": "Quarter 1: A broad outlook encourages exploration beyond familiar limits. Choosing a guiding purpose helps freedom become more than constant movement.",
         "2": "Quarter 2: A practical framework gives independence lasting support. Keeping a few commitments makes flexibility more useful and trustworthy.",
@@ -289,8 +289,8 @@
       }
     },
     "16": {
-      "name": "The Weaver",
-      "meaning": "The Weaver represents connecting effort into a coherent path. It asks how ambition can work with patience and shared purpose instead of becoming a constant contest.",
+      "name": "Vishakha (Ambition & Achievement)",
+      "meaning": "Vishakha represents connecting effort into a coherent path. It asks how ambition can work with patience and shared purpose instead of becoming a constant contest.",
       "segments": {
         "1": "Quarter 1: Decisive action helps a chosen goal gain momentum. Checking motives keeps determination directed toward something worth pursuing.",
         "2": "Quarter 2: Steady effort gives ambition a practical foundation. Allowing gradual progress reduces the pressure to prove success immediately.",
@@ -299,8 +299,8 @@
       }
     },
     "17": {
-      "name": "The Heart Seeker",
-      "meaning": "The Heart Seeker represents meaningful bonds sustained by loyalty and understanding. It explores how commitment can bring people together without requiring them to become the same.",
+      "name": "Anuradha (Friendship & Devotion)",
+      "meaning": "Anuradha represents meaningful bonds sustained by loyalty and understanding. It explores how commitment can bring people together without requiring them to become the same.",
       "segments": {
         "1": "Quarter 1: Warm confidence helps people feel welcome in a shared effort. Sharing recognition makes loyalty stronger than a demand for admiration.",
         "2": "Quarter 2: Practical service gives friendship a dependable expression. Small promises kept consistently build more trust than grand gestures.",
@@ -309,8 +309,8 @@
       }
     },
     "18": {
-      "name": "The Protector",
-      "meaning": "The Protector represents mature influence and the need to safeguard what matters. It explores leadership that remains accountable, attentive and willing to share the burden.",
+      "name": "Jyeshtha (Leadership & Authority)",
+      "meaning": "Jyeshtha represents mature influence and the need to safeguard what matters. It explores leadership that remains accountable, attentive and willing to share the burden.",
       "segments": {
         "1": "Quarter 1: A wider ethical view helps guide the use of influence. Wise protection includes teaching others how to act with greater independence.",
         "2": "Quarter 2: A clear structure makes responsibility easier to carry. Sharing tasks keeps competence from becoming an obligation to handle everything alone.",
@@ -319,8 +319,8 @@
       }
     },
     "19": {
-      "name": "The Root",
-      "meaning": "The Root represents going beneath the surface to understand a pattern. It explores how honest questioning can clear space for renewal without turning every discovery into rejection.",
+      "name": "Mula (Roots & Origins)",
+      "meaning": "Mula represents going beneath the surface to understand a pattern. It explores how honest questioning can clear space for renewal without turning every discovery into rejection.",
       "segments": {
         "1": "Quarter 1: Direct inquiry is willing to question an unstable foundation. Pausing before dismantling something helps courage serve understanding.",
         "2": "Quarter 2: Practical attention tests what remains useful after a major reassessment. Patient rebuilding gives insight a stable place in daily life.",
@@ -329,8 +329,8 @@
       }
     },
     "20": {
-      "name": "The Invincible",
-      "meaning": "The Invincible represents persistence fueled by a strong inner belief. It asks how enthusiasm can become lasting influence through listening, refinement and grounded action.",
+      "name": "Purva Ashadha (Determination & Victory)",
+      "meaning": "Purva Ashadha represents persistence fueled by a strong inner belief. It asks how enthusiasm can become lasting influence through listening, refinement and grounded action.",
       "segments": {
         "1": "Quarter 1: Creative confidence makes a strongly held idea easier to express. Humility leaves room for feedback that can improve its impact.",
         "2": "Quarter 2: Careful preparation turns conviction into practical ability. Refining details makes an enthusiastic proposal more credible.",
@@ -339,8 +339,8 @@
       }
     },
     "21": {
-      "name": "The Summit",
-      "meaning": "The Summit represents progress supported by clear principles and persistence. It explores the responsibility of reaching a goal and continuing to act consistently afterward.",
+      "name": "Uttara Ashadha (Endurance & Triumph)",
+      "meaning": "Uttara Ashadha represents progress supported by clear principles and persistence. It explores the responsibility of reaching a goal and continuing to act consistently afterward.",
       "segments": {
         "1": "Quarter 1: Clear principles give long-term effort a meaningful direction. Integrity grows through choices that remain consistent when recognition is absent.",
         "2": "Quarter 2: Discipline supports the patient completion of a demanding task. Sustainable pacing makes achievement more durable than constant self-pressure.",
@@ -349,8 +349,8 @@
       }
     },
     "22": {
-      "name": "The Listener",
-      "meaning": "The Listener represents attention that makes genuine learning possible. It explores the difference between collecting information and understanding what another person is trying to convey.",
+      "name": "Shravana (Listening & Learning)",
+      "meaning": "Shravana represents attention that makes genuine learning possible. It explores the difference between collecting information and understanding what another person is trying to convey.",
       "segments": {
         "1": "Quarter 1: Active curiosity helps turn listening into a useful first step. Checking understanding before responding makes initiative more informed.",
         "2": "Quarter 2: Patient attention allows a lesson to settle through practice. Repetition becomes valuable when it deepens understanding rather than replacing it.",
@@ -359,8 +359,8 @@
       }
     },
     "23": {
-      "name": "The Drummer",
-      "meaning": "The Drummer represents finding a productive rhythm with other people. It explores how ambition and talent become more useful when they support shared momentum and mutual respect.",
+      "name": "Dhanishta (Wealth & Rhythm)",
+      "meaning": "Dhanishta represents finding a productive rhythm with other people. It explores how ambition and talent become more useful when they support shared momentum and mutual respect.",
       "segments": {
         "1": "Quarter 1: Confident expression can give a shared activity its first clear beat. Generosity helps individual talent strengthen the whole group.",
         "2": "Quarter 2: Consistent practice makes skill reliable in a collaborative setting. Attention to small details supports a rhythm others can trust.",
@@ -369,8 +369,8 @@
       }
     },
     "24": {
-      "name": "The Healer",
-      "meaning": "The Healer represents stepping back to see a problem more clearly. It explores restoration through honest observation, appropriate support and room for private reflection.",
+      "name": "Shatabhisha (Healing & Mystery)",
+      "meaning": "Shatabhisha represents stepping back to see a problem more clearly. It explores restoration through honest observation, appropriate support and room for private reflection.",
       "segments": {
         "1": "Quarter 1: A broad inquiry considers the meaning behind a recurring problem. Staying open to evidence keeps a useful theory from becoming dogma.",
         "2": "Quarter 2: A steady method supports careful observation and gradual repair. Realistic limits make private effort more sustainable.",
@@ -379,8 +379,8 @@
       }
     },
     "25": {
-      "name": "The Awakener",
-      "meaning": "The Awakener represents a challenge to comfortable assumptions. It explores how passionate ideals can become thoughtful action instead of an all-or-nothing demand.",
+      "name": "Purva Bhadrapada (Intensity & Transformation)",
+      "meaning": "Purva Bhadrapada represents a challenge to comfortable assumptions. It explores how passionate ideals can become thoughtful action instead of an all-or-nothing demand.",
       "segments": {
         "1": "Quarter 1: Courage gives a difficult question a clear voice. Checking the effect of strong words helps conviction become constructive action.",
         "2": "Quarter 2: Grounded values give an intense ideal something practical to serve. Steady habits keep inspiration connected to ordinary responsibilities.",
@@ -389,8 +389,8 @@
       }
     },
     "26": {
-      "name": "The Deep",
-      "meaning": "The Deep represents quiet strength and emotional depth. It explores how stillness can support understanding without becoming withdrawal from ordinary life and connection.",
+      "name": "Uttara Bhadrapada (Depth & Wisdom)",
+      "meaning": "Uttara Bhadrapada represents quiet strength and emotional depth. It explores how stillness can support understanding without becoming withdrawal from ordinary life and connection.",
       "segments": {
         "1": "Quarter 1: Quiet confidence helps inner understanding become a useful contribution. Warmth makes depth easier to share without seeking attention.",
         "2": "Quarter 2: Patient practical work gives reflection a place in daily life. Caring for details makes responsibility gentler and more dependable.",
@@ -399,8 +399,8 @@
       }
     },
     "27": {
-      "name": "The Nurturer",
-      "meaning": "The Nurturer represents guidance and care at a point of transition. It explores how to help something reach completion while allowing space for the next beginning.",
+      "name": "Revati (Prosperity & Protection)",
+      "meaning": "Revati represents guidance and care at a point of transition. It explores how to help something reach completion while allowing space for the next beginning.",
       "segments": {
         "1": "Quarter 1: A wider view helps a journey end with a sense of meaning. Sharing what was learned offers guidance without deciding another person's path.",
         "2": "Quarter 2: Practical care makes a transition more orderly and secure. Completing small responsibilities creates room for the next beginning.",

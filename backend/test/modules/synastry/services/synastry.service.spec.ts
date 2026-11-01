@@ -373,10 +373,10 @@ describe('SynastryService', () => {
       );
       const result = await service.openTurn('u1', 't1');
       expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
-      expect(result.contentAccess).toBe('full');
+      expect(result.contentAccess).toBe('preview');
       expect(result.envelopeOpenedAt).toBeDefined();
-      expect(result.resultText).toBe(narrative);
-      expect(wallet.isPremiumTier).not.toHaveBeenCalled();
+      expect(result.resultText).toBeUndefined();
+      expect(wallet.isPremiumTier).toHaveBeenCalledWith('u1');
     });
 
     it('paid tier: reveals the full text and marks opened', async () => {

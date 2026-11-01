@@ -28,9 +28,6 @@ import {
   SYNASTRY_YEARLY_TOPUP,
 } from '../constants';
 
-/** Yearly top-up cadence, moved here from the sync task with the gate itself. */
-const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
-
 /**
  * Owns the per-user synastry FREE allowance pool (SYNASTRY_WALLET) and the
  * profile/lock state transitions (PRIN-006 / QUOTA-001 / AUTH-003), plus the
@@ -94,12 +91,16 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    */
   async ensureWallet(userId: string): Promise<SynastryWallet> {
     const existing = await this.em.findOne(SynastryWallet, { userId });
-    if (existing) return existing;
+    if (existing) {
+      await this.retainFreeConsumption(this.em, existing);
+      return existing;
+    }
+    const freeTurnsRemaining = await this.durableFreeRemaining(this.em, userId);
     const wallet = this.em.create(
       SynastryWallet,
       {
         userId,
-        freeTurnsRemaining: SYNASTRY_FREE_TURN_CAP,
+        freeTurnsRemaining,
         profilesUsed: 0,
       },
       { partial: true },
@@ -228,7 +229,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       SynastryWallet,
       {
         userId,
-        freeTurnsRemaining: SYNASTRY_FREE_TURN_CAP,
+        freeTurnsRemaining: await this.durableFreeRemaining(tx, userId),
         profilesUsed: 0,
       },
       { partial: true },
@@ -236,6 +237,33 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     tx.persist(wallet);
     await tx.flush();
     return wallet;
+  }
+
+  private async retainFreeConsumption(tx: EntityManager, wallet: SynastryWallet): Promise<void> {
+    if (wallet.freeTurnsRemaining > 0) return;
+    const key = await this.freeQuotaKey(tx, wallet.userId);
+    if (key) await tx.getConnection().execute(
+      'insert into quota_counters (key, count) values (?, 1) on conflict (key) do update set count = greatest(quota_counters.count, 1)',
+      [key], 'run', tx.getTransactionContext(),
+    );
+  }
+
+  private async durableFreeRemaining(tx: EntityManager, userId: string): Promise<number> {
+    const key = await this.freeQuotaKey(tx, userId);
+    if (!key) return SYNASTRY_FREE_TURN_CAP;
+    const rows = await tx.getConnection().execute<{ count: number }[]>(
+      'select count from quota_counters where key = ?', [key], 'all', tx.getTransactionContext(),
+    );
+    return rows[0]?.count > 0 ? 0 : SYNASTRY_FREE_TURN_CAP;
+  }
+
+  private async freeQuotaKey(tx: EntityManager, userId: string): Promise<string | undefined> {
+    // Cross-module quota identity lookup without importing payment/auth models.
+    const rows = await tx.getConnection().execute<{ quota_subject_id: string | null }[]>(
+      'select quota_subject_id from users where id = ?', [userId], 'all', tx.getTransactionContext(),
+    );
+    const subject = rows[0]?.quota_subject_id;
+    return subject ? `quota:${subject}:synastry-free:lifetime` : undefined;
   }
 
   /** True when the user has Pro entitlement — drives generation length. */
@@ -272,6 +300,16 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       throw new AppException('AUTH-003', 401);
     }
     let paidTurn = false;
+    const freeKey = await this.freeQuotaKey(tx, userId);
+    if (wallet.freeTurnsRemaining > 0 && freeKey) {
+      // Atomic durable lifetime consumption survives account purge and follows
+      // existing quota-subject merges. No date bucket can refill this grant.
+      const claimed = await tx.getConnection().execute<{ count: number }[]>(
+        'insert into quota_counters (key, count) values (?, 1) on conflict (key) do update set count = 1 where quota_counters.count < 1 returning count',
+        [freeKey], 'all', tx.getTransactionContext(),
+      );
+      if (!claimed.length) wallet.freeTurnsRemaining = 0;
+    }
     if (wallet.freeTurnsRemaining > 0) {
       wallet.freeTurnsRemaining -= 1;
     } else if (
@@ -284,7 +322,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       throw new AppException('QUOTA-001', 402);
     }
     await tx.flush();
-    return { wallet, paidTurn };
+    return { wallet, paidTurn, paidLineageId: paidTurn ? lineageId : undefined };
   }
 
   /**
@@ -296,9 +334,10 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     tx: EntityManager,
     userId: string,
     paidTurn: boolean,
+    originalLineageId?: string,
   ): Promise<boolean> {
     if (paidTurn) {
-      const lineageId = await this.resolveLineageId(tx, userId);
+      const lineageId = originalLineageId;
       if (!lineageId) return false;
       const balance = await this.lockedBalance(tx, lineageId);
       if (balance.paidTurnsConsumed <= 0) return false;
@@ -306,6 +345,11 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       return true;
     }
     const wallet = await this.lockedWallet(tx, userId);
+    const freeKey = await this.freeQuotaKey(tx, userId);
+    if (freeKey) await tx.getConnection().execute(
+      'update quota_counters set count = greatest(0, count - 1) where key = ?',
+      [freeKey], 'run', tx.getTransactionContext(),
+    );
     wallet.freeTurnsRemaining += 1;
     return true;
   }
@@ -341,7 +385,11 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       tx,
       turn.userId,
       turn.paidTurn,
+      turn.paidLineageId,
     );
+    if (turn.paidTurn && !turn.paidLineageId) {
+      turn.refundReconciliationRequired = true;
+    }
     turn.status = SynastryTurnStatus.FAILED;
     turn.answeredAt = new Date();
     await tx.flush();
@@ -352,9 +400,9 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
    * Immediate undo of a standalone `spend()` before any turn row exists.
    * Credits the same bucket `spend()` reported it drew from.
    */
-  async refundSpend(userId: string, paidTurn: boolean): Promise<void> {
+  async refundSpend(userId: string, paidTurn: boolean, paidLineageId?: string): Promise<void> {
     await this.em.transactional(async (tx) => {
-      await this.creditBucket(tx, userId, paidTurn);
+      await this.creditBucket(tx, userId, paidTurn, paidLineageId);
       await tx.flush();
     });
   }
@@ -379,21 +427,15 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
   }
 
   /**
-   * Yearly subscription top-up: +4 turns, uncapped, gated on the entitlement
-   * balance's OWN `last_topup_at` — once per anniversary PER LINEAGE, not per
-   * account (C2: the wallet's `last_topup_at` reset on every new account, this
-   * does not). No-op when the caller owns no lineage (a Free user).
+   * Legacy clock-triggered entrypoint retained as a no-op. A subscription's
+   * age is not proof of a successful renewal; verified Store transitions own
+   * all yearly grants.
    */
   async applyYearlyTopup(userId: string, lineageId?: string): Promise<void> {
-    if (!lineageId) return;
-    await this.em.transactional(async (tx) => {
-      const balance = await this.lockedBalance(tx, lineageId);
-      const last = balance.lastTopupAt;
-      if (last && Date.now() - last.getTime() < MS_PER_YEAR) return;
-      balance.paidTurnsGranted += SYNASTRY_YEARLY_TOPUP;
-      balance.lastTopupAt = new Date();
-      await tx.flush();
-    });
+    // Compatibility no-op for legacy scheduler callers. Only apply() accepts
+    // the verified renewal period from the Store projection transaction.
+    void userId;
+    void lineageId;
   }
 
   /**
@@ -444,10 +486,23 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       nextOwnerId?: string | null;
       nextEntitling: boolean;
       lineageId: string;
+      yearlyRenewalPeriodStart?: Date;
     },
   ): Promise<void> {
     const previousOwnerId = transition.previousOwnerId || undefined;
     const nextOwnerId = transition.nextOwnerId || undefined;
+    const renewalPeriod = transition.yearlyRenewalPeriodStart;
+    if (transition.nextEntitling && renewalPeriod) {
+      const balance = await this.lockedBalance(tx, transition.lineageId);
+      // Store period identity is monotonic under the lineage lock. Restores,
+      // duplicate signed snapshots and out-of-order delivery cannot refill it.
+      if (!balance.lastRenewalPeriodStart || balance.lastRenewalPeriodStart < renewalPeriod) {
+        balance.paidTurnsGranted += SYNASTRY_YEARLY_TOPUP;
+        balance.lastTopupAt = renewalPeriod;
+        balance.lastRenewalPeriodStart = renewalPeriod;
+        await tx.flush();
+      }
+    }
 
     if (
       previousOwnerId &&
@@ -506,15 +561,18 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     userId: string,
     lineageId?: string,
   ): Promise<void> {
-    // Balance BEFORE wallet — the stable lock order this service always uses.
-    if (lineageId) {
-      const balance = await this.lockedBalance(tx, lineageId);
-      if (!balance.initialGrantAt) {
-        balance.paidTurnsGranted += SYNASTRY_PAID_TURN_CAP;
-        balance.initialGrantAt = new Date();
-      }
-    }
+    // Balance BEFORE wallet — retain the same lock order as spending.
+    const balance = lineageId
+      ? await this.lockedBalance(tx, lineageId)
+      : undefined;
     const wallet = await this.lockedWallet(tx, userId);
+    if (balance && !balance.initialGrantAt) {
+      // Pro starts with four total turns, including any unused Free turn.
+      // Only the initial grant changes; restores retain historical consumption.
+      balance.paidTurnsGranted +=
+        SYNASTRY_PAID_TURN_CAP - wallet.freeTurnsRemaining;
+      balance.initialGrantAt = new Date();
+    }
     wallet.contentLocked = false;
     const [profiles, turns] = await Promise.all([
       tx.find(SynastryProfile, {

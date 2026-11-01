@@ -48,7 +48,22 @@ describe('SynastryStreamService', () => {
     jest.clearAllMocks();
   });
 
-  const build = (em: any) => new SynastryStreamService(em);
+  const build = (em: any) =>
+    new SynastryStreamService(em, { isPremiumTier: async () => true } as any);
+
+  it('rejects Free REST-to-SSE bypass before reading any premium frames', async () => {
+    const em = makeEm(openedTurn(), [[frame(1, 'delta', 'PREMIUM')]]);
+    const service = new SynastryStreamService(em, {
+      isPremiumTier: async () => false,
+    } as any);
+    await expect(service.assertStreamable('u1', 't1')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(service.events('u1', 't1', 0).next()).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(em.find).not.toHaveBeenCalled();
+  });
 
   describe('assertStreamable — the access gate', () => {
     it('refuses a sealed turn: streaming must not bypass the envelope', async () => {

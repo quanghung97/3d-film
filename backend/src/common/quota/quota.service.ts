@@ -102,11 +102,7 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1 },
-  // TODO(quota): restore { free: 1, premium: 3 } before release. These are
-  // temporarily raised so manual testing is not blocked by the daily cap;
-  // permission-matrix row 12 (Free 1/day, Pro 3/day, Lifetime 10/day) is the
-  // real contract, and this line is the only thing contradicting it.
-  'conversation-daily': { free: 200, premium: 500 },
+  'conversation-daily': { free: 3, premium: 5 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
@@ -123,17 +119,6 @@ const OVER_LIMIT_ERROR: Record<
 };
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
-
-// Outside production, `rectification-monthly` resets every 5 minutes instead of
-// every month, so a re-rectification can be exercised in one sitting rather
-// than by waiting for the month to turn over. Deliberately scoped to this one
-// task type — the daily counters are already cheap to re-test — and gated on
-// `nodeEnv`, which is only ever bound through real DI, so a service built
-// without a config (unit specs, non-API processes) keeps production cadence.
-const DEV_PERIOD_TASK_TYPES: readonly QuotaTaskType[] = [
-  'rectification-monthly',
-];
-const DEV_PERIOD_SECONDS = 5 * 60;
 
 interface QuotaUser {
   userId: string;
@@ -172,14 +157,13 @@ export class QuotaService implements QuotaReader {
 
     @Optional()
     @Inject('APP_CONFIG')
-    private readonly config?: AppConfig,
+    _config?: AppConfig,
   ) {}
 
   /**
    * Counter key: `quota:{userId}:{taskType}:{period bucket in user tz}` — the
    * bucket is `YYYYMMDD` for a `daily` task type, `YYYYMM` for a `monthly`
-   * one (see `QUOTA_PERIOD`), or a 5-minute epoch bucket when the dev period
-   * applies (see `DEV_PERIOD_TASK_TYPES`). `now` is passable so the period
+   * one (see `QUOTA_PERIOD`) in every environment. `now` is passable so the period
    * boundary is unit-testable without monkey-patching the global Date; `tz` is
    * an IANA zone (defaults to UTC until the user profile / timezone lands).
    */
@@ -189,9 +173,8 @@ export class QuotaService implements QuotaReader {
     now: Date = new Date(),
     tz = 'UTC',
   ): string {
-    const bucket = this.devPeriodApplies(taskType)
-      ? `dev${Math.floor(now.getTime() / 1000 / DEV_PERIOD_SECONDS)}`
-      : QUOTA_PERIOD[taskType] === 'monthly'
+    const bucket =
+      QUOTA_PERIOD[taskType] === 'monthly'
         ? this.monthInTz(now, tz)
         : this.dateInTz(now, tz);
     return `quota:${userId}:${taskType}:${bucket}`;
@@ -209,25 +192,12 @@ export class QuotaService implements QuotaReader {
     );
   }
 
-  /** Whether the shortened dev period replaces `taskType`'s real cadence. */
-  private devPeriodApplies(taskType: QuotaTaskType): boolean {
-    return (
-      DEV_PERIOD_TASK_TYPES.includes(taskType) &&
-      !!this.config &&
-      this.config.nodeEnv !== 'production'
-    );
-  }
-
   /** Seconds until the current period bucket for `taskType` expires. */
   private secondsUntilReset(
     taskType: QuotaTaskType,
     now: Date,
     tz: string,
   ): number {
-    if (this.devPeriodApplies(taskType)) {
-      const intoPeriod = Math.floor(now.getTime() / 1000) % DEV_PERIOD_SECONDS;
-      return DEV_PERIOD_SECONDS - intoPeriod;
-    }
     return QUOTA_PERIOD[taskType] === 'monthly'
       ? this.secondsUntilEndOfMonth(now, tz)
       : this.secondsUntilEndOfDay(now, tz);
@@ -419,7 +389,8 @@ export class QuotaService implements QuotaReader {
     // quota'd task type). Reject before touching the counter so a blocked
     // request costs zero DB writes — no INCR/DECR round-trip just to refuse.
     if (limit === 0) {
-      throw new AppException(OVER_LIMIT_ERROR[taskType].code, 429);
+      const { code, status } = OVER_LIMIT_ERROR[taskType];
+      throw new AppException(code, status);
     }
 
     const key = await this.writeKey(

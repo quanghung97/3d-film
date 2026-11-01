@@ -15,9 +15,10 @@ export class RectificationSession extends BaseEntity {
   userId!: string;
   status: RectificationStatus = RectificationStatus.COLLECTING;
   isFirst!: boolean;
-  /** Re-rectification quota units consumed. Temporary unrestricted sessions
-   *  record `0`; existing historical rows may contain `1`. */
+  /** Re-rectification quota units reserved; cleared on system failure refund. */
   reRectQuotaUsed: number = 0;
+  /** Exact reservation bucket, retained across month/entitlement changes. */
+  quotaKey?: string;
   /** The user-provided range the engine's search must stay within (Case A:
    *  `knownTime ± 2h`; Case B: `estimatedWindow` verbatim). Set once at
    *  session creation. */
@@ -52,6 +53,7 @@ export const rectificationSessionSchema = new EntitySchema<
       fieldName: 're_rect_quota_used',
       default: 0,
     },
+    quotaKey: { type: 'text', fieldName: 'quota_key', nullable: true },
     timeRangeLimit: { type: 'jsonb', fieldName: 'time_range_limit' },
     searchWindow: {
       type: 'jsonb',
