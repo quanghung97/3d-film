@@ -229,6 +229,7 @@ export class NotificationService {
             fields: [
               'id',
               'userId',
+              'type',
               'status',
               'sentAt',
               'nextDispatchAt',
@@ -286,6 +287,7 @@ export class NotificationService {
         for (const row of due) {
           const user = usersById.get(row.userId);
           if (
+            row.type === NotificationType.CAREER_UPDATE ||
             !user ||
             (user.deletionState &&
               user.deletionState !== AccountDeletionState.ACTIVE) ||

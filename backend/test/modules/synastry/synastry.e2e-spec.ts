@@ -66,8 +66,6 @@ describe('Synastry (e2e, F11)', () => {
     createCompatibility: jest.Mock;
     createChart: jest.Mock;
     getDashaTimeline: jest.Mock;
-    getPanchangaEvents: jest.Mock;
-    getPanchangaAspects: jest.Mock;
   };
   let identityMock: { getOrHeal: jest.Mock };
   let notifMock: { recordIntent: jest.Mock; dispatchPending: jest.Mock };
@@ -228,8 +226,6 @@ describe('Synastry (e2e, F11)', () => {
           ],
         }),
       ),
-      getPanchangaEvents: jest.fn(() => Promise.resolve([])),
-      getPanchangaAspects: jest.fn(() => Promise.resolve([])),
     };
     identityMock = {
       getOrHeal: jest.fn(() =>

@@ -96,8 +96,7 @@ void main() {
   chartTabJourneyTests();
   lifeMapTopicSettingsJourneyTests();
 
-  /// The transit overview reads its feed through a bloc Home pulls from the
-  /// container, the same way the rectification CTA does.
+  /// Upcoming Events are supplied through the Home shell's repository.
   late FakeTransitRepository transitRepository;
   late _FakeNotificationPermissionManager notificationPermissionManager;
 

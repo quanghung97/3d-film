@@ -546,4 +546,76 @@ describeDatabase('Notification intents on PostgreSQL', () => {
     expect(contexts[0]).not.toBe(orm.em);
     expect(RequestContext.getEntityManager()).toBeUndefined();
   });
+
+  it('cancels due career work while releasing upcoming work and preserving career history', async () => {
+    let careerId;
+    let upcomingId;
+    const historyId = randomUUID();
+    await orm.em.fork().transactional(async (tx) => {
+      careerId = await service.recordIntent(
+        tx,
+        userId,
+        intent('retired-career', past, {
+          type: NotificationType.CAREER_UPDATE,
+          titleKey: 'notifications.career-update.title',
+          bodyKey: 'notifications.career-update.body',
+        }),
+      );
+      upcomingId = await service.recordIntent(
+        tx,
+        userId,
+        intent('retained-upcoming', past, {
+          type: NotificationType.UPCOMING_EVENT,
+          titleKey: 'notifications.upcoming-event.title',
+          bodyKey: 'notifications.upcoming-event.body',
+        }),
+      );
+      tx.persist(
+        tx.create(
+          Notification,
+          {
+            id: historyId,
+            userId,
+            type: NotificationType.CAREER_UPDATE,
+            title: 'notifications.career-update.title',
+            body: 'notifications.career-update.body',
+            status: 'sent',
+            sentAt: past,
+            dueAt: past,
+            pushDispatchedAt: past,
+          },
+          { partial: true },
+        ),
+      );
+    });
+
+    await service.dispatchPending([careerId, upcomingId, historyId]);
+
+    const em = orm.em.fork();
+    const career = await em.findOneOrFail(Notification, { id: careerId });
+    expect(career.status).toBe('cancelled');
+    expect(career.nextDispatchAt).toBeNull();
+    expect(career.pushDispatchedAt).toBeNull();
+    const upcoming = await em.findOneOrFail(Notification, { id: upcomingId });
+    expect(upcoming.status).toBe('sent');
+    expect(upcoming.sentAt).toBeInstanceOf(Date);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      'notification',
+      { notificationId: upcomingId },
+      { lane: 'normal' },
+    );
+    const history = await service.getById(userId, historyId, 'en');
+    expect(history.type).toBe(NotificationType.CAREER_UPDATE);
+    expect(history.title).toBe('notifications.career-update.title');
+    expect(history.body).toBe('notifications.career-update.body');
+    expect(history.sent_at).toEqual(past);
+    const feed = await service.listFeed(userId, {
+      page: 1,
+      limit: 100,
+      offset: 0,
+    });
+    expect(feed.data.some((row) => row.id === historyId)).toBe(true);
+    expect(feed.data.some((row) => row.id === careerId)).toBe(false);
+  });
 });

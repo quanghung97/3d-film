@@ -29,19 +29,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeGreetingFallback => '你好！';
 
   @override
-  String get homeTransitEmpty => '暂无可显示的行运，请稍后重新加载。';
-
-  @override
-  String get homeTransitLoadFailed => '无法加载行运概览，请重试。';
-
-  @override
   String get homeUpcomingTransitsEmpty => '未来 3 个月没有重要行运。';
 
   @override
   String get homeUpcomingTransitsLoadFailed => '无法加载即将到来的行运，请重试。';
-
-  @override
-  String get homeTransitOverviewTitle => '行运概览';
 
   @override
   String get homeTransitOrbitLabel => '行运时间线';
@@ -198,34 +189,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$planet位于$position';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => '进入新的星座';
-
-  @override
-  String get homeTransitReadingNakshatraChange => '进入新的月宿';
-
-  @override
-  String get homeTransitReadingPadaChange => '进入新的宿足';
-
-  @override
-  String get homeTransitReadingRetrograde => '开始逆行';
-
-  @override
-  String get homeTransitReadingDirect => '恢复顺行';
-
-  @override
-  String get homeTransitReadingUnknown => '行运变化';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return '进入$sign';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return '行经$sign';
   }
 
   @override
@@ -690,81 +653,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => '刚刚结束';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting → $aspected：Drishti 关系（合相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系（六分相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系（四分相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系（三分相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系（对分相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系（梅花相式）';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting → $aspected：Drishti 关系';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign → $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'Drishti 高峰时刻：$time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspecting对$aspected形成从自身起算的第$ordinal宫位照射（Drishti）';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting位于$aspectingSign · $aspected位于$aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return '精确时刻：$time';
-  }
 
   @override
   String get astrologyPlanetSun => '太阳';

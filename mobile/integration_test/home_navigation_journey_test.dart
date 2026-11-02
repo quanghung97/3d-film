@@ -40,7 +40,6 @@ import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:astara/presentation/nav_chart/chart_screen.dart';
 import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
@@ -894,10 +893,7 @@ Widget _routedHarness(GoRouter router) {
         create: (_) => TestAuthBloc(),
         child: BlocProvider<NotificationBadgeCubit>(
           create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
-          child: BlocProvider<HomeTransitBloc>(
-            create: (_) => HomeTransitBloc(FakeTransitRepository()),
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
     ),

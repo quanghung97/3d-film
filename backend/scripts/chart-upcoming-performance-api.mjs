@@ -83,12 +83,6 @@ export async function startChartUpcomingApiHarness({ config, users }) {
     UpcomingTransitCacheService,
   } = require('../src/modules/home/services/upcoming-transit-cache.service');
   const {
-    TransitNewsService,
-  } = require('../src/modules/home/services/transit-news.service');
-  const {
-    LifeMapService,
-  } = require('../src/modules/life-map/services/life-map.service');
-  const {
     VedicGrpcClient,
     VedicGrpcTimeoutError,
     JYOTISH_CLIENT,
@@ -275,11 +269,10 @@ export async function startChartUpcomingApiHarness({ config, users }) {
             },
           },
         },
-        ...[
-          CustomerChartResolverService,
-          LifeMapService,
-          TransitNewsService,
-        ].map((provide) => ({ provide, useValue: {} })),
+        ...[CustomerChartResolverService].map((provide) => ({
+          provide,
+          useValue: {},
+        })),
         {
           provide: getLoggerToken(UpcomingTransitsService.name),
           useValue: {

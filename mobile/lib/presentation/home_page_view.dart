@@ -25,7 +25,6 @@ import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.da
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:astara/presentation/nav_chart/chart_screen.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
@@ -475,15 +474,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<HomeTransitBloc>(
-          create: (context) => widget.dependencies.createHomeTransit()
-            ..add(
-              HomeTransitEvent.started(
-                context.read<AuthBloc>().state.user?.mode ??
-                    AstrologyMode.western,
-              ),
-            ),
-        ),
         BlocProvider<HomeUpcomingTransitsCubit>(
           create: (context) {
             final auth = context.read<AuthBloc>();

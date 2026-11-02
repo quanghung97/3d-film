@@ -56,7 +56,6 @@ import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_b
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -483,7 +482,6 @@ void _registerNotificationBadgeCubit() {
     notificationRepository: _UnreadNotificationRepository(),
   );
   sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
-  sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
   sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
   sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
   sl.registerFactory(home.createCalendarMonth);

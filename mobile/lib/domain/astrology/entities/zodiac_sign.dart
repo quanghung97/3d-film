@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 /// One of the twelve zodiac signs.
 ///
 /// Wire values are the partner engine's English sign names, as they reach the
-/// app through the backend's transit-news surface. Both astrology modes use
+/// app through the backend's astrology responses. Both astrology modes use
 /// the same twelve signs, so this enum is mode-independent; only the displayed
 /// name is localized.
 ///

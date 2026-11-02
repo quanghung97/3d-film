@@ -7,11 +7,11 @@ import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/notification/keys/notification_key.dart';
 import 'package:astara/presentation/component_audit/component_audit_screen.dart';
 import 'package:astara/presentation/component_audit/keys/component_audit_key.dart';
 import '../../support/test_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 /// Every component the gallery is expected to catalogue. Kept here so adding a
 /// shared widget without listing it in the gallery fails a test rather than
@@ -35,7 +35,6 @@ const _expectedEntries = <String>[
   'appStreamingMarkdownV2',
   'conversationMessageStates',
   'appToast',
-  'homeTransitOverview',
   'notificationCard',
   'synastryReadingKootaRow',
   'synastryReadingKootaPanel',
@@ -49,6 +48,53 @@ const _expectedEntries = <String>[
 ];
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('retired transit news is absent from the component catalog', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: ComponentAuditKey.captureBoundary,
+        child: _harness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final precedingEntry = find.byKey(ComponentAuditKey.entry('appToast'));
+    for (
+      var attempt = 0;
+      attempt < 20 && precedingEntry.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.drag(
+        find.byKey(ComponentAuditKey.list),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(precedingEntry, findsOneWidget);
+    await tester.ensureVisible(precedingEntry);
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        ComponentAuditKey.captureBoundary,
+        screen: 'component-audit',
+        state: const String.fromEnvironment(
+          'TRANSIT_RETIREMENT_PHASE',
+          defaultValue: 'after',
+        ),
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    expect(
+      find.byKey(ComponentAuditKey.entry('homeTransitOverview')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   /// The default 800x600 test surface is neither phone-shaped nor the canvas
   /// these components are designed against, so pin it to the design size.
   setUp(() {
@@ -381,81 +427,6 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
-  testWidgets('Home transit audit previews shimmer, rows, empty and failure', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_harness());
-    final entry = find.byKey(ComponentAuditKey.entry('homeTransitOverview'));
-    await tester.scrollUntilVisible(
-      entry,
-      200,
-      scrollable: find.descendant(
-        of: find.byKey(ComponentAuditKey.list),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.ensureVisible(entry);
-    await tester.tap(entry);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    for (final label in const ['Loading', 'Loaded', 'Empty', 'Failure']) {
-      final group = find.byKey(ComponentAuditKey.stateGroup(label));
-      await tester.scrollUntilVisible(
-        group,
-        200,
-        scrollable: find.descendant(
-          of: find.byKey(ComponentAuditKey.detailBody),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      await tester.ensureVisible(group);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(group, findsOneWidget);
-      expect(find.byKey(ComponentAuditKey.statePreview(label)), findsOneWidget);
-      if (label == 'Loading') {
-        expect(
-          find.descendant(
-            of: find.byKey(ComponentAuditKey.statePreview(label)),
-            matching: find.byKey(HomeKey.transitCardPlaceholder(0)),
-          ),
-          findsOneWidget,
-        );
-      }
-      if (label == 'Loaded') {
-        expect(
-          find.descendant(
-            of: find.byKey(ComponentAuditKey.statePreview(label)),
-            matching: find.byKey(HomeKey.transitCard('audit-moon')),
-          ),
-          findsOneWidget,
-        );
-      }
-      if (label == 'Empty' || label == 'Failure') {
-        final message = tester.widget<Text>(
-          find.descendant(
-            of: find.byKey(ComponentAuditKey.statePreview(label)),
-            matching: find.byKey(HomeKey.transitStatusMessage),
-          ),
-        );
-        expect(
-          message.data,
-          label == 'Empty'
-              ? 'No transits to show right now. Try loading again later.'
-              : "We couldn't load the transit overview. Please try again.",
-        );
-        expect(
-          find.descendant(
-            of: find.byKey(ComponentAuditKey.statePreview(label)),
-            matching: find.byKey(HomeKey.transitRetryButton),
-          ),
-          findsOneWidget,
-        );
-      }
-      expect(tester.takeException(), isNull);
-    }
-  }, timeout: const Timeout(Duration(seconds: 15)));
 
   testWidgets('notification audit shows unread and opened notice cards', (
     tester,

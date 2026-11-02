@@ -328,6 +328,42 @@ describe('durable notification intents', () => {
     expect(logger.error).toHaveBeenCalled();
   });
 
+  it('cancels a persisted career update instead of releasing it to the queue', async () => {
+    const { service, em, dispatch } = harness();
+    const retired = {
+      id: 'retired',
+      userId: 'u1',
+      type: NotificationType.CAREER_UPDATE,
+      status: NotificationStatus.PENDING,
+      dueAt: past,
+      nextDispatchAt: past,
+    };
+    const upcoming = {
+      ...retired,
+      id: 'upcoming',
+      type: NotificationType.UPCOMING_EVENT,
+    };
+    em.find.mockImplementation(async (entity) =>
+      entity === Notification
+        ? [retired, upcoming]
+        : entity === User
+          ? [{ id: 'u1', deletionState: 'active' }]
+          : [],
+    );
+
+    await service.dispatchPending();
+
+    expect(retired.status).toBe(NotificationStatus.CANCELLED);
+    expect(retired.nextDispatchAt).toBeNull();
+    expect(upcoming.status).toBe(NotificationStatus.SENT);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      'notification',
+      { notificationId: 'upcoming' },
+      { lane: 'normal' },
+    );
+  });
+
   it('dispatches a newly completed reply immediately without claiming an unrelated due backlog', async () => {
     const { service, em, dispatch } = harness();
     const backlog = Array.from({ length: 100 }, (_, index) => ({

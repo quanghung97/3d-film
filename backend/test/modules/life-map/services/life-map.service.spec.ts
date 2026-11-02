@@ -15,7 +15,6 @@ import { AhaMoment } from '@/modules/life-map/entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
 import { DOMAIN_TOPIC_MAP } from '@/modules/life-map/constants';
 import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
-import { HomeService } from '@/modules/home/services/home.service';
 import { InterpretationController } from '@/modules/life-map/controllers/interpretation.controller';
 
 /** Build an engine stream; successful fixtures include the required terminal event. */
@@ -1400,56 +1399,28 @@ describe('LifeMapService', () => {
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
     });
 
-    it.each(['home first', 'life map first', 'concurrent'])(
-      'shares one western overview between first Home visit and Life Map: %s',
-      async (order) => {
-        const home = new HomeService(
-          em,
-          service,
-          {},
-          {},
-          identity,
-          {},
-          entitlement,
-        );
-        const controller = new InterpretationController(service);
-        const readLifeMap = () =>
-          controller.getInterpretation('u1', {
-            domain: InterpretationDomain.SUMMARY,
-            personaId: 'beginner-friendly',
-            mode: 'western',
-          });
-        let hero;
-        let overview;
-        if (order === 'home first') {
-          hero = await home.getHero('u1');
-          overview = await readLifeMap();
-        } else if (order === 'life map first') {
-          overview = await readLifeMap();
-          hero = await home.getHero('u1');
-        } else {
-          [hero, overview] = await Promise.all([
-            home.getHero('u1'),
-            readLifeMap(),
-          ]);
-        }
-
-        expect(hero.hero).toBe('summary');
-        expect(hero.content).toBe(rows[0]);
-        expect(overview).toMatchObject({
+    it('reuses one western overview through Life Map', async () => {
+      const controller = new InterpretationController(service);
+      const readLifeMap = () =>
+        controller.getInterpretation('u1', {
+          domain: InterpretationDomain.SUMMARY,
+          personaId: 'beginner-friendly',
           mode: 'western',
-          timeScope: TimeScope.ALL_TIME,
-          content: hero.content.content,
         });
-        expect(profile.lifeMapHomeVisited).toBe(true);
-        expect(rows).toHaveLength(1);
-        expect(vedic.deepDive).toHaveBeenCalledTimes(1);
-        expect(vedic.deepDive).toHaveBeenCalledWith(
-          expect.objectContaining({ mode: 'western' }),
-          expect.anything(),
-        );
-      },
-    );
+      const overview = await readLifeMap();
+      expect(await readLifeMap()).toEqual(overview);
+      expect(overview).toMatchObject({
+        mode: 'western',
+        timeScope: TimeScope.ALL_TIME,
+        content: rows[0].content,
+      });
+      expect(rows).toHaveLength(1);
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+      expect(vedic.deepDive).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'western' }),
+        expect.anything(),
+      );
+    });
 
     it.each(Object.values(InterpretationDomain))(
       'keeps a permanent %s topic cache across settings changes and service restarts',

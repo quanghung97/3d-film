@@ -12,8 +12,6 @@ import { HomeController } from '@/modules/home/controllers/home.controller';
 import { HomeService } from '@/modules/home/services/home.service';
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
 import { UpcomingTransitCacheService } from '@/modules/home/services/upcoming-transit-cache.service';
-import { TransitNewsService } from '@/modules/home/services/transit-news.service';
-import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
@@ -53,8 +51,6 @@ describe('Home upcoming-transits language HTTP contract', () => {
           provide: EntityManager,
           useValue: em,
         },
-        { provide: LifeMapService, useValue: {} },
-        { provide: TransitNewsService, useValue: {} },
         { provide: VedicGrpcClient, useValue: { upcomingTransits } },
         {
           provide: getLoggerToken(UpcomingTransitsService.name),

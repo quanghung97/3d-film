@@ -3,8 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 /// A celestial body the astrology feeds can report on.
 ///
 /// Wire values are the partner engine's Title_Case spellings, as they reach
-/// the app through the backend's transit-news surface
-/// (`backend/src/modules/home/dto/transit-aspect.dto.ts`).
+/// the app through the backend's astrology responses.
 ///
 /// Covers both the seven classical grahas and the two lunar nodes ([rahu],
 /// [ketu]) a Vedic engine emits routinely, plus the three modern planets a

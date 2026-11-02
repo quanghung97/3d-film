@@ -189,10 +189,15 @@ export class SendNotificationJob implements SqsJobHandler {
           },
         );
     };
+    // Retired content is ineligible even when an old delivery remains queued.
     // The cached EntitlementService is intentionally bypassed at delivery.
     if (
-      type === NotificationType.PRO_UPSELL &&
-      (await this.canonicalEntitlement.getTier(command.userId)) !== 'free'
+      type === NotificationType.CAREER_UPDATE ||
+      (!type &&
+        command.titleKey ===
+          `notifications.${NotificationType.CAREER_UPDATE}.title`) ||
+      (type === NotificationType.PRO_UPSELL &&
+        (await this.canonicalEntitlement.getTier(command.userId)) !== 'free')
     ) {
       if (stored)
         await em.nativeUpdate(

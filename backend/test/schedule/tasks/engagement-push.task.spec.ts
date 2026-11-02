@@ -24,9 +24,6 @@ function setup(users = [user]) {
     sendBatchToUsers: jest.fn(),
   };
   const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-  const transit = {
-    getEvents: jest.fn().mockResolvedValue({ events: [{ id: 'e1' }] }),
-  };
   const catalog = {
     getVedicTips: jest.fn().mockResolvedValue([
       { id: 'tip-1', text: 'First' },
@@ -39,7 +36,6 @@ function setup(users = [user]) {
     tx,
     notifications,
     entitlement,
-    transit,
     catalog,
     logger,
     task: new EngagementPushTask(
@@ -47,7 +43,6 @@ function setup(users = [user]) {
       em,
       notifications,
       entitlement,
-      transit,
       catalog,
     ),
   };
@@ -211,25 +206,12 @@ describe('EngagementPushTask durable weekly schedule', () => {
       expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
     }
   });
-  it('retains the career audience gate and Home action', async () => {
+  it('does not reserve or dispatch the retired Monday career update', async () => {
     const ctx = setup();
     await ctx.task.tick(MONDAY);
-    expect(ctx.notifications.recordIntent).toHaveBeenCalledWith(
-      ctx.tx,
-      'u1',
-      expect.objectContaining({
-        payload: expect.objectContaining({
-          type: 'career-update',
-          data: expect.objectContaining({
-            action: { version: 1, type: 'home' },
-          }),
-        }),
-      }),
-    );
-    const empty = setup();
-    empty.transit.getEvents.mockResolvedValue({ events: [] });
-    await empty.task.tick(MONDAY);
-    expect(empty.tx.execute).not.toHaveBeenCalled();
+    expect(ctx.tx.execute).not.toHaveBeenCalled();
+    expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+    expect(ctx.notifications.dispatchPending).not.toHaveBeenCalled();
   });
   it('does not dispatch when recording the notification rolls back', async () => {
     const ctx = setup();

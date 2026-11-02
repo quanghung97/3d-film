@@ -29,20 +29,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeGreetingFallback => 'こんにちは！';
 
   @override
-  String get homeTransitEmpty => '現在、表示できるトランジットはありません。しばらくしてから再読み込みしてください。';
-
-  @override
-  String get homeTransitLoadFailed => 'トランジットの概要を読み込めませんでした。もう一度お試しください。';
-
-  @override
   String get homeUpcomingTransitsEmpty => '今後3か月間に主なトランジットはありません。';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       '今後のトランジットを読み込めませんでした。もう一度お試しください。';
-
-  @override
-  String get homeTransitOverviewTitle => 'トランジットの概要';
 
   @override
   String get homeTransitOrbitLabel => 'トランジットのタイムライン';
@@ -199,34 +190,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$positionの$planet';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => '新しい星座へ移動';
-
-  @override
-  String get homeTransitReadingNakshatraChange => '新しいナクシャトラへ移動';
-
-  @override
-  String get homeTransitReadingPadaChange => '新しいパーダへ移動';
-
-  @override
-  String get homeTransitReadingRetrograde => '逆行を開始';
-
-  @override
-  String get homeTransitReadingDirect => '順行に戻る';
-
-  @override
-  String get homeTransitReadingUnknown => 'トランジットの変化';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return '$signへ移動';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return '$signを通過中';
   }
 
   @override
@@ -695,81 +658,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => '終了したばかり';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting → $aspected：ドリシュティによる関係（コンジャンクション型）';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係（セクスタイル型）';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係（スクエア型）';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係（トライン型）';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係（オポジション型）';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係（クインカンクス型）';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting → $aspected：ドリシュティによる関係';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign → $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'ドリシュティのピーク：$time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspectingから$aspectedへの第$ordinalドリシュティ';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspectingSignの$aspecting · $aspectedSignの$aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return '正確な成立時刻：$time';
-  }
 
   @override
   String get astrologyPlanetSun => '太陽';

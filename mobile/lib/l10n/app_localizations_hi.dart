@@ -29,23 +29,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeGreetingFallback => 'नमस्ते!';
 
   @override
-  String get homeTransitEmpty =>
-      'अभी दिखाने के लिए कोई गोचर नहीं है। कुछ देर बाद फिर लोड करें।';
-
-  @override
-  String get homeTransitLoadFailed =>
-      'गोचर का सारांश लोड नहीं हो सका। कृपया फिर कोशिश करें।';
-
-  @override
   String get homeUpcomingTransitsEmpty =>
       'अगले 3 महीनों में कोई बड़ा गोचर नहीं है।';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       'आपके आने वाले गोचर लोड नहीं हो सके। कृपया फिर कोशिश करें।';
-
-  @override
-  String get homeTransitOverviewTitle => 'गोचर का सारांश';
 
   @override
   String get homeTransitOrbitLabel => 'गोचर की समयरेखा';
@@ -203,34 +192,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$position में $planet';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => 'नई राशि में प्रवेश';
-
-  @override
-  String get homeTransitReadingNakshatraChange => 'नए नक्षत्र में प्रवेश';
-
-  @override
-  String get homeTransitReadingPadaChange => 'नए चरण में प्रवेश';
-
-  @override
-  String get homeTransitReadingRetrograde => 'वक्री होना';
-
-  @override
-  String get homeTransitReadingDirect => 'फिर मार्गी होना';
-
-  @override
-  String get homeTransitReadingUnknown => 'गोचर में बदलाव';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return '$sign में प्रवेश';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return '$sign में गोचर';
   }
 
   @override
@@ -710,81 +671,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => 'अभी समाप्त हुआ';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting और $aspected की युति';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting और $aspected का षष्ठांश संबंध';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting और $aspected का वर्ग संबंध';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting और $aspected का त्रिकोण संबंध';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting और $aspected का प्रतियुति संबंध';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting और $aspected का क्विनकंक्स संबंध';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting की दृष्टि $aspected पर';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign ↔ $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return '$time पर चरम';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspecting की $ordinal दृष्टि $aspected पर';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting, $aspectingSign में · $aspected, $aspectedSign में';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return '$time पर सटीक';
-  }
 
   @override
   String get astrologyPlanetSun => 'सूर्य';

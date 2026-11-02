@@ -18,7 +18,6 @@ import { EngagementPushTask } from './modules/notifications/schedules/engagement
 import { NotificationDispatchTask } from './modules/notifications/schedules/notification-dispatch.task';
 import { ScheduledNotificationPlannerTask } from './modules/notifications/schedules/scheduled-notification-planner.task';
 import { CalendarCacheRefreshTask } from './modules/notifications/schedules/calendar-cache-refresh.task';
-import { TransitNewsService } from './modules/home/services/transit-news.service';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
@@ -53,7 +52,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *
  * Booted by `schedule.ts`. Centralises the periodic sweeps that previously lived
  * as uninstantiated classes under each feature module's `schedules/` folder:
- *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip, career digest)
+ *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip)
  *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
@@ -119,12 +118,6 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     NotificationDispatchTask,
     ScheduledNotificationPlannerTask,
     CalendarCacheRefreshTask,
-    // EngagementPushTask's collaborator for the career/finance audience check.
-    // HomeModule does not export it and the scheduler has no use for the rest
-    // of HomeModule, so provide it directly (same shape as
-    // ProviderCredentialService below). Its own deps — EntityManager and
-    // VedicRestClient — are already available via MikroOrmModule + VedicModule.
-    TransitNewsService,
     StoreReconciliationTask,
     WebhookCleanupTask,
     OutboxRelayTask,

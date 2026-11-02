@@ -1,15 +1,11 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { HomeService } from '@/modules/home/services/home.service';
-import { LifeMapService } from '@/modules/life-map/services/life-map.service';
-import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { UpcomingTransitsService } from '@/modules/home/services/upcoming-transits.service';
-import { InterpretationDomain } from '@/modules/life-map/enums';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { User } from '@/modules/users/entities/user.entity';
@@ -24,30 +20,36 @@ const vedic = { getChart: jest.fn() };
 function makeUser(overrides: Record<string, unknown> = {}) {
   return {
     id: 'u1',
-    lifeMapHomeVisited: false,
     timezone: 'Asia/Ho_Chi_Minh',
     ...overrides,
   };
 }
 
-describe('HomeService.getHero', () => {
+describe('HomeService.getUpcomingTransits', () => {
   let service: HomeService;
-  let em: any;
-  let lifeMap: any;
-  let transitNews: any;
-  let upcomingTransits: any;
+  const upcomingTransits = {
+    getUpcoming: jest.fn(),
+  };
 
-  it('forwards the latest endpoint mode to the panchanga reader', async () => {
-    await setup(makeUser());
-
-    await service.getTransitNewsLatest('u1', 'vedic');
-
-    expect(transitNews.getLatest).toHaveBeenCalledWith('u1', 'vedic');
+  beforeEach(async () => {
+    upcomingTransits.getUpcoming.mockReset().mockResolvedValue({
+      cards: [],
+      asOf: 't',
+      empty: true,
+    });
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HomeService,
+        { provide: VedicRestClient, useValue: vedic },
+        { provide: CustomerChartResolverService, useValue: chartResolver },
+        { provide: EntityManager, useValue: {} },
+        { provide: UpcomingTransitsService, useValue: upcomingTransits },
+      ],
+    }).compile();
+    service = moduleRef.get(HomeService);
   });
 
   it('delegates the upcoming transits read to the upcoming-transits reader', async () => {
-    await setup(makeUser());
-
     const res = await service.getUpcomingTransits('u1');
 
     expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1', undefined);
@@ -55,101 +57,9 @@ describe('HomeService.getHero', () => {
   });
 
   it('forwards the explicit app language to the upcoming-transits reader', async () => {
-    await setup(makeUser({ language: 'en' }));
-
     await service.getUpcomingTransits('u1', 'vi');
 
     expect(upcomingTransits.getUpcoming).toHaveBeenCalledWith('u1', 'vi');
-  });
-
-  async function setup(user: any, entitlementTier = 'free') {
-    em = {
-      findOne: jest.fn().mockResolvedValue(user),
-      flush: jest.fn().mockResolvedValue(undefined),
-      persist: jest.fn(),
-      create: jest.fn((_c: any, data: any) => data),
-    };
-    lifeMap = {
-      getOrGenerate: jest
-        .fn()
-        .mockResolvedValue({ id: 'i1', content: 'summary text' }),
-    };
-    transitNews = {
-      getLatest: jest.fn().mockResolvedValue({
-        events: [{ id: 'e1' }],
-        aspects: [],
-        asOf: 't',
-        empty: false,
-      }),
-    };
-    upcomingTransits = {
-      getUpcoming: jest
-        .fn()
-        .mockResolvedValue({ cards: [], asOf: 't', empty: true }),
-    };
-    const entitlement = {
-      getTier: jest.fn().mockResolvedValue(entitlementTier),
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      providers: [
-        HomeService,
-        { provide: VedicRestClient, useValue: vedic },
-        { provide: CustomerChartResolverService, useValue: chartResolver },
-        { provide: EntityManager, useValue: em },
-        { provide: LifeMapService, useValue: lifeMap },
-        { provide: TransitNewsService, useValue: transitNews },
-        { provide: UpcomingTransitsService, useValue: upcomingTransits },
-        { provide: ENTITLEMENT_READER, useValue: entitlement },
-      ],
-    }).compile();
-    service = moduleRef.get(HomeService);
-    return entitlement;
-  }
-
-  it('first visit returns summary and flips life_map_home_visited', async () => {
-    const user = makeUser();
-    await setup(user);
-
-    const res = await service.getHero('u1');
-
-    expect(res.hero).toBe('summary');
-    expect(lifeMap.getOrGenerate).toHaveBeenCalledWith('u1', {
-      domain: InterpretationDomain.SUMMARY,
-    });
-    expect(user.lifeMapHomeVisited).toBe(true);
-    expect(em.flush).toHaveBeenCalled();
-  });
-
-  it('second visit returns transit-news with panchanga data', async () => {
-    const user = makeUser({ lifeMapHomeVisited: true });
-    await setup(user);
-
-    const res = await service.getHero('u1');
-
-    expect(res.hero).toBe('transit-news');
-    expect(transitNews.getLatest).toHaveBeenCalledWith('u1');
-    expect(res.news).toBeDefined();
-  });
-
-  it('throws NotFoundException when the user is missing', async () => {
-    await setup(null);
-    await expect(service.getHero('u1')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
-  });
-
-  it('routes journal-mode users straight to transit-news, even on first visit (HIGH-15)', async () => {
-    const user = makeUser({ accessMode: 'journal', lifeMapHomeVisited: false });
-    await setup(user);
-
-    const res = await service.getHero('u1');
-
-    expect(res.hero).toBe('transit-news');
-    expect(transitNews.getLatest).toHaveBeenCalledWith('u1');
-    expect(lifeMap.getOrGenerate).not.toHaveBeenCalled();
-    expect(user.lifeMapHomeVisited).toBe(false);
-    expect(em.flush).not.toHaveBeenCalled();
   });
 });
 
@@ -171,8 +81,6 @@ describe('HomeService.getTabs', () => {
       }),
     };
     entitlement = { getTier: jest.fn().mockResolvedValue(tier) };
-    const lifeMap = { getOrGenerate: jest.fn() };
-    const transitNews = { getLatest: jest.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -180,8 +88,6 @@ describe('HomeService.getTabs', () => {
         { provide: VedicRestClient, useValue: vedic },
         { provide: CustomerChartResolverService, useValue: chartResolver },
         { provide: EntityManager, useValue: em },
-        { provide: LifeMapService, useValue: lifeMap },
-        { provide: TransitNewsService, useValue: transitNews },
         { provide: UpcomingTransitsService, useValue: {} },
         { provide: ENTITLEMENT_READER, useValue: entitlement },
       ],
@@ -242,8 +148,6 @@ describe('HomeService.getLifeMapChart', () => {
         { provide: VedicRestClient, useValue: vedic },
         { provide: CustomerChartResolverService, useValue: chartResolver },
         { provide: EntityManager, useValue: em },
-        { provide: LifeMapService, useValue: {} },
-        { provide: TransitNewsService, useValue: {} },
         { provide: UpcomingTransitsService, useValue: {} },
         {
           provide: ENTITLEMENT_READER,

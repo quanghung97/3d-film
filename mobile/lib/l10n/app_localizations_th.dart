@@ -29,21 +29,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeGreetingFallback => 'สวัสดี!';
 
   @override
-  String get homeTransitEmpty => 'ยังไม่มีดาวจรให้แสดง ลองโหลดอีกครั้งภายหลัง';
-
-  @override
-  String get homeTransitLoadFailed => 'โหลดภาพรวมดาวจรไม่สำเร็จ ลองอีกครั้ง';
-
-  @override
   String get homeUpcomingTransitsEmpty =>
       'ไม่มีดาวจรสำคัญในช่วง 3 เดือนข้างหน้า';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       'โหลดดาวจรที่กำลังจะมาถึงไม่สำเร็จ ลองอีกครั้ง';
-
-  @override
-  String get homeTransitOverviewTitle => 'ภาพรวมดาวจร';
 
   @override
   String get homeTransitOrbitLabel => 'เส้นเวลาดาวจร';
@@ -200,34 +191,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$planet ใน$position';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => 'ย้ายเข้าสู่ราศีใหม่';
-
-  @override
-  String get homeTransitReadingNakshatraChange => 'ย้ายเข้าสู่นักษัตรใหม่';
-
-  @override
-  String get homeTransitReadingPadaChange => 'ย้ายเข้าสู่บาทใหม่';
-
-  @override
-  String get homeTransitReadingRetrograde => 'เริ่มโคจรถอยหลัง';
-
-  @override
-  String get homeTransitReadingDirect => 'กลับมาโคจรเดินหน้า';
-
-  @override
-  String get homeTransitReadingUnknown => 'การเปลี่ยนแปลงของดาวจร';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return 'ย้ายเข้า$sign';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return 'จรผ่าน$sign';
   }
 
   @override
@@ -707,81 +670,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => 'เพิ่งสิ้นสุด';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting กุม$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting ทำมุม 60° กับ$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting ทำมุม 90° กับ$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting ทำมุม 120° กับ$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting เล็ง$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting ทำมุม 150° กับ$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting ทำมุมสัมพันธ์กับ$aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign ↔ $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'อิทธิพลสูงสุดเวลา $time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return 'ทฤษฏีที่ $ordinal ของ$aspecting ถึง$aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting ใน$aspectingSign · $aspected ใน$aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return 'ตรงองศาเวลา $time';
-  }
 
   @override
   String get astrologyPlanetSun => 'อาทิตย์';
