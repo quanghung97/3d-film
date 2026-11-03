@@ -21,8 +21,23 @@ void main() {
       'ios/Runner/Base.lproj/LaunchScreen.storyboard',
     ).readAsStringSync();
     expect(storyboard, contains('launchScreen="YES"'));
+    expect(storyboard, isNot(contains('image="LaunchImage"')));
     expect(storyboard, contains('contentMode="scaleAspectFill"'));
     expect(storyboard, contains('red="0.023529411764705882"'));
     expect(File('assets/splash_ios.png').existsSync(), isTrue);
+    expect(config, contains('ios: true'));
+    // PNG IHDR color type 6 retains alpha in the full-screen overlay.
+    expect(
+      File(
+        'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png',
+      ).readAsBytesSync()[25],
+      6,
+    );
+    expect(
+      File('assets/splash_ios.png').readAsBytesSync(),
+      File(
+        'ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png',
+      ).readAsBytesSync(),
+    );
   });
 }

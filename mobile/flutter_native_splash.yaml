@@ -1,5 +1,5 @@
 flutter_native_splash:
-  ios: false
+  ios: true
   web: false
   color_android: "#1A1A1A"
   image_android: "assets/android_splash.png"
