@@ -323,15 +323,27 @@ void main() {
         tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
         'Save 4 Synastry profiles total (1 free + 3 with Pro)',
       );
+      expect(
+        AppLocalizations.of(
+          tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
+        )!.proAskPriestDaily,
+        'Ask the Priest 8× every day',
+      );
       if (const bool.fromEnvironment('CAPTURE_PAYWALL_SAVINGS_UI')) {
         final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
           RegExp(r'[^0-9]'),
           '',
         );
-        await tester.ensureVisible(find.byKey(PaywallKey.savedProfilesFeature));
+        await tester.drag(
+          find.byKey(PaywallKey.featureChipsScroll),
+          const Offset(800, 0),
+        );
         await tester.pumpAndSettle();
-        await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-          'paywall--saved-profile-quota--iphone-14-pro-max--en--western--$timestamp',
+        final binding = IntegrationTestWidgetsFlutterBinding.instance;
+        await binding.convertFlutterSurfaceToImage();
+        await tester.pump();
+        await binding.takeScreenshot(
+          'paywall--conversation-quota--pixel-6-pro--en--western--$timestamp',
         );
         await tester.pumpWidget(
           _routerHarness(authBloc, router, locale: const Locale('vi')),
@@ -341,10 +353,13 @@ void main() {
           tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
           'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)',
         );
-        await tester.ensureVisible(find.byKey(PaywallKey.savedProfilesFeature));
+        await tester.drag(
+          find.byKey(PaywallKey.featureChipsScroll),
+          const Offset(800, 0),
+        );
         await tester.pumpAndSettle();
         await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-          'paywall--saved-profile-quota--iphone-14-pro-max--vi--western--$timestamp',
+          'paywall--conversation-quota--pixel-6-pro--vi--western--$timestamp',
         );
       }
       await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));

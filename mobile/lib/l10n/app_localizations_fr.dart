@@ -1955,7 +1955,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Accédez à des calculs métaphysiques approfondis et aux horoscopes quotidiens.';
 
   @override
-  String get proAskPriestDaily => 'Consultez le Prêtre 5 fois par jour';
+  String get proAskPriestDaily => 'Consultez le Prêtre 8 fois par jour';
 
   @override
   String get proExplorePersonalProfiles =>

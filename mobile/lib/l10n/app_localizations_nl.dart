@@ -1941,7 +1941,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.';
 
   @override
-  String get proAskPriestDaily => 'Stel de Priester elke dag 5 vragen';
+  String get proAskPriestDaily => 'Stel de Priester elke dag 8 vragen';
 
   @override
   String get proExplorePersonalProfiles =>

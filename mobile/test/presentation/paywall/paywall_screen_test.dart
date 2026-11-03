@@ -35,6 +35,14 @@ void main() {
     });
   });
 
+  for (final locale in AppLocalizations.supportedLocales) {
+    test('Pro conversation allowance is eight daily in $locale', () async {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(l10n.proAskPriestDaily, contains('8'));
+      expect(l10n.proAskPriestDaily, isNot(contains('5')));
+    });
+  }
+
   testWidgets('calculates annual savings from Store prices', (tester) async {
     final iap = _FakeIapService();
     final bloc = PaywallBloc(
@@ -218,7 +226,7 @@ void main() {
         AppLocalizations.of(
           tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
         )!.proAskPriestDaily,
-        'Ask the Priest 5× every day',
+        'Ask the Priest 8× every day',
       );
       expect(
         tester

@@ -58,6 +58,34 @@ const _captureEvidence = bool.fromEnvironment('CAPTURE_UI_EVIDENCE');
 void main() {
   setUpAll(loadUiEvidenceFonts);
 
+  testWidgets('composer clears Android navigation and keyboard insets', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetViewInsets);
+    final bloc = _bloc(_Repository(_detail(messages: [_message('safe-area')])));
+    addTearDown(bloc.close);
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await tester.pumpWidget(_harness(bloc));
+    await _settle(tester);
+    final input = find.byKey(ConversationComposeKey.inputBar);
+    final height =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getRect(input).bottom, lessThanOrEqualTo(height - 48));
+    if (_captureEvidence) {
+      await tester.runAsync(() => _capture(tester, 'android-navigation-48'));
+    }
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await _settle(tester);
+    expect(tester.getRect(input).bottom, lessThanOrEqualTo(height - 300));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('acknowledges a completed result only after foreground render', (
     tester,
   ) async {

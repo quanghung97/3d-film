@@ -256,6 +256,34 @@ describe('ConversationGenerationService', () => {
     expect(returned).toHaveBeenCalledTimes(1);
   });
 
+  it('logs the Core error code and message with the failed assistant id', async () => {
+    const harness = makeHarness([
+      {
+        kind: 'error',
+        event: { code: 'MODEL_UNAVAILABLE', message: 'provider unavailable' },
+      },
+    ]);
+    const logger = { warn: jest.fn() };
+    const service = new ConversationGenerationService(
+      harness.em,
+      harness.vedic,
+      harness.quota,
+      harness.notifications,
+      logger,
+    );
+
+    await service.generate(harness.assistant.id);
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        assistantMessageId: harness.assistant.id,
+        errorType: 'ConversationGenerationFailure',
+        errorCode: 'MODEL_UNAVAILABLE',
+      }),
+      expect.stringContaining('provider unavailable'),
+    );
+  });
+
   it('propagates worker cancellation without appending, completing or refunding after abort', async () => {
     const harness = makeHarness([]);
     const controller = new AbortController();
@@ -963,7 +991,8 @@ describe('ConversationGenerationService', () => {
         harness.user.journalAiOptin = true;
         harness.conversation.engineSessionId = engineSessionId;
         harness.em.find.mockImplementation(async (entity) => {
-          if (entity === JournalEntry) return [{ body: 'Private journal body' }];
+          if (entity === JournalEntry)
+            return [{ body: 'Private journal body' }];
           if (entity === LifeEvent) {
             return [{ description: 'Private life event' }];
           }

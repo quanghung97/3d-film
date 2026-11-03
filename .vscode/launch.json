@@ -10,7 +10,7 @@
             "type": "dart",
             "args": [
                 "--dart-define",
-                "BASE_URL=https://api-astara-dev.geniport.com/api/v1",
+                "BASE_URL=https://api-astara.geniport.com/api/v1",
             ],
             "program": "mobile/lib/main.dart"
         },

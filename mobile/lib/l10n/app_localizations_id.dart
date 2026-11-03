@@ -1935,7 +1935,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Buka perhitungan metafisik mendalam dan horoskop harian.';
 
   @override
-  String get proAskPriestDaily => 'Tanya The Priest 5× setiap hari';
+  String get proAskPriestDaily => 'Tanya The Priest 8× setiap hari';
 
   @override
   String get proExplorePersonalProfiles =>

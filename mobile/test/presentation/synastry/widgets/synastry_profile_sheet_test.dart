@@ -24,6 +24,24 @@ const _captureBoundary = ValueKey<String>('synastryProfileSheet.evidence');
 void main() {
   setUpAll(loadUiEvidenceFonts);
 
+  testWidgets('profile sheet clears Android navigation buttons', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    final search = AddressSearchBloc(_DelayedBirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (_, _, _) {}));
+    await tester.pump();
+    expect(
+      tester.getRect(find.byKey(SynastryKey.profileSheet)).bottom,
+      lessThanOrEqualTo(844 - 48),
+    );
+  });
+
   for (final (size, keyboard, locale, textScale) in const [
     (Size(390, 844), 300.0, Locale('en'), 1.0),
     (Size(320, 720), 280.0, Locale('vi'), 1.3),

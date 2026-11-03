@@ -1,9 +1,13 @@
 flutter_native_splash:
-  background_image: "assets/splash.png"
+  ios: false
+  web: false
+  color_android: "#1A1A1A"
+  image_android: "assets/android_splash.png"
+  android_gravity: center
   background_image_ios: "assets/splash_ios.png"
   ios_content_mode: scaleAspectFill
   fullscreen: true
 
   android_12:
-    color: "#000000"
-    image: "assets/app_icon.png"
+    color: "#1A1A1A"
+    image: "assets/android_splash_android12.png"

@@ -1222,6 +1222,47 @@ describe('ConversationService realtime conversations', () => {
     expect(result.latestEventSequence).toBe(7);
   });
 
+  it.each([1, 3])(
+    'resets the Core session only for first-turn retry (ordinal %s)',
+    async (ordinal) => {
+      const conversation = {
+        id: 'conversation-1',
+        userId: USER.id,
+        engineSessionId: 'old-engine-session',
+        currentLatitude: 21.0285,
+        currentLongitude: 105.8542,
+      };
+      const userMessage = {
+        id: 'user-1',
+        ordinal,
+        quotaState: MessageQuotaState.CONSUMED,
+      };
+      const assistant = {
+        id: 'assistant-1',
+        status: MessageStatus.FAILED,
+        latestEventSequence: 7,
+      };
+      em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+        if (entity === Message)
+          return Promise.resolve(
+            where?.replyToMessageId ? assistant : userMessage,
+          );
+        if (entity === Conversation) return Promise.resolve(conversation);
+        if (entity === User) return Promise.resolve(USER);
+        return Promise.resolve(null);
+      });
+
+      await service.retryGeneration(USER.id, conversation.id, userMessage.id);
+
+      expect(conversation.engineSessionId).toBe(
+        ordinal === 1 ? undefined : 'old-engine-session',
+      );
+      expect(conversation.currentLatitude).toBe(21.0285);
+      expect(conversation.currentLongitude).toBe(105.8542);
+      expect(assistant.latestEventSequence).toBe(7);
+    },
+  );
+
   it('rejects retrying a turn whose assistant reply is not failed', async () => {
     em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
       if (entity === Message) {

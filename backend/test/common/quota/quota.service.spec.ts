@@ -92,7 +92,7 @@ describe('QuotaService', () => {
 
   describe.each([
     ['free', 3],
-    ['pro', 5],
+    ['pro', 8],
   ])('conversation daily policy (%s)', (tier, cap) => {
     it('enforces the explicit allowance and resets at local midnight', async () => {
       const { service, store } =
@@ -468,6 +468,18 @@ describe('QuotaService', () => {
   // product decision that has been retuned mid-flight before, and restating
   // it here only produced failures that outlived the change.
   describe('remaining', () => {
+    it('allows three daily conversations for free and eight for pro', async () => {
+      const { service: freeService } = makeFreeService();
+      const { service: proService } = makePremiumService();
+
+      await expect(
+        freeService.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 3, limit: 3 });
+      await expect(
+        proService.remaining(premiumUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 8, limit: 8 });
+    });
+
     it('reports the full tier limit before anything is reserved', async () => {
       const { service } = makeFreeService();
 

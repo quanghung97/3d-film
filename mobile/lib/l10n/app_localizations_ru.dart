@@ -1951,7 +1951,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте подробные метафизические расчёты и ежедневные гороскопы.';
 
   @override
-  String get proAskPriestDaily => 'Задавайте Наставнику 5 вопроса в день';
+  String get proAskPriestDaily => 'Задавайте Наставнику 8 вопроса в день';
 
   @override
   String get proExplorePersonalProfiles =>

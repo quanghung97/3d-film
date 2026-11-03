@@ -45,7 +45,12 @@ void main() {
         await flush();
         expect(h.repository.calls, [choice]);
         expect(h.bloc.state.acknowledgedLanguage, choice);
-        expect(h.bloc.state.languageAcknowledgementRevision, greaterThan(0));
+        expect(
+          h.bloc.state.languageAcknowledgementRevision,
+          0,
+          reason:
+              'Login keeps the active local language without restarting Home',
+        );
         expect((await h.store.read())?.cachedUser.language, choice.code);
         await h.bloc.close();
       },

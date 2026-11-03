@@ -64,6 +64,22 @@ void main() {
   );
 
   group('detail screen', () {
+    testWidgets('reading viewport clears Android navigation buttons', (
+      tester,
+    ) async {
+      await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7, 21));
+      tester.view.padding = const FakeViewPadding(bottom: 144);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 144);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await tester.pump();
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(
+        tester.getRect(find.byKey(HomeKey.transitOrbitDetailScrollable)).bottom,
+        lessThanOrEqualTo(height - 144 / tester.view.devicePixelRatio),
+      );
+    });
     testWidgets('shows the date, countdown, headline and full reading', (
       tester,
     ) async {

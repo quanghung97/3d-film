@@ -1878,7 +1878,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => '심층 형이상학 계산과 매일의 운세를 만나보세요.';
 
   @override
-  String get proAskPriestDaily => '매일 프리스트에게 5회 질문';
+  String get proAskPriestDaily => '매일 프리스트에게 8회 질문';
 
   @override
   String get proExplorePersonalProfiles =>

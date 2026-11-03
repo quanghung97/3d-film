@@ -105,7 +105,7 @@ void main() {
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
 
-  testWidgets('keeps Home hidden until the initial transit data is ready', (
+  testWidgets('shows Home immediately while the initial transit data loads', (
     tester,
   ) async {
     _setViewport(tester);
@@ -113,7 +113,19 @@ void main() {
     transitRepository.pendingUpcoming = pending.future;
     await tester.pumpWidget(_harness(transitRepository: transitRepository));
     await tester.pump();
-    expect(find.byKey(HomeKey.screen), findsNothing);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home',
+        state: 'initial-transit-loading-without-splash',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
     pending.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.screen), findsOneWidget);

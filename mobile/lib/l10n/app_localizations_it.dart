@@ -1948,7 +1948,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sblocca calcoli metafisici approfonditi e oroscopi giornalieri.';
 
   @override
-  String get proAskPriestDaily => 'Chiedi al Sacerdote 5 volte al giorno';
+  String get proAskPriestDaily => 'Chiedi al Sacerdote 8 volte al giorno';
 
   @override
   String get proExplorePersonalProfiles =>

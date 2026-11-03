@@ -2747,7 +2747,7 @@ abstract class AppLocalizations {
   /// No description provided for @proAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 5× every day'**
+  /// **'Ask the Priest 8× every day'**
   String get proAskPriestDaily;
 
   /// No description provided for @proExplorePersonalProfiles.

@@ -501,15 +501,23 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             ),
           );
           final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+          final bottomInset = keyboard > 0
+              ? keyboard
+              : MediaQuery.paddingOf(context).bottom;
           return Scaffold(
             key: ConversationDetailKey.screen,
             resizeToAvoidBottomInset: false,
             body: state.hasLocationPermission
                 ? Stack(
                     children: [
-                      transcript,
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: transcript,
+                      ),
                       Positioned(
-                        bottom: keyboard,
+                        bottom: bottomInset,
                         left: 0,
                         right: 0,
                         child: composer,
@@ -524,7 +532,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.only(bottom: keyboard),
+                        padding: EdgeInsets.only(bottom: bottomInset),
                         child: Column(
                           children: [
                             Expanded(child: transcript),

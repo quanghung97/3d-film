@@ -1911,7 +1911,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
 
   @override
-  String get proAskPriestDaily => 'Hỏi The Priest 5 lần mỗi ngày';
+  String get proAskPriestDaily => 'Hỏi The Priest 8 lần mỗi ngày';
 
   @override
   String get proExplorePersonalProfiles =>

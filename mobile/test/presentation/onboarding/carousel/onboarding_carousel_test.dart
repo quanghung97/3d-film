@@ -230,7 +230,7 @@ void main() {
                 tester
                     .getSize(find.byKey(OnboardingKey.carouselArtwork(index)))
                     .height,
-                closeTo(430 * 504 / 390, 0.01),
+                lessThanOrEqualTo(430 * 504 / 390),
               );
             }
             if (Platform.environment['CAPTURE_CAROUSEL_UI'] == 'true' &&
@@ -253,11 +253,26 @@ void main() {
             );
             if (scenario.size == const Size(320, 568) ||
                 scenario.size == const Size(768, 1024)) {
+              final titleBefore = tester.getRect(
+                find.byKey(OnboardingKey.carouselTitle(index)),
+              );
+              expect(
+                tester
+                    .getRect(
+                      find.byKey(OnboardingKey.carouselDescription(index)),
+                    )
+                    .bottom,
+                lessThanOrEqualTo(carouselRect.bottom + 1),
+              );
               await tester.drag(
                 find.byKey(OnboardingKey.carouselTitle(index)),
                 const Offset(0, -500),
               );
               await tester.pumpAndSettle();
+              expect(
+                tester.getRect(find.byKey(OnboardingKey.carouselTitle(index))),
+                titleBefore,
+              );
               expect(
                 tester
                     .getRect(

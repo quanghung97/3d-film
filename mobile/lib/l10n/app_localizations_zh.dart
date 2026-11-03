@@ -1857,7 +1857,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => '解锁深入的玄学计算与每日运势。';
 
   @override
-  String get proAskPriestDaily => '每天向祭司提问 5 次';
+  String get proAskPriestDaily => '每天向祭司提问 8 次';
 
   @override
   String get proExplorePersonalProfiles => '共可保存 4 份合盘档案（免费 1 份，Pro 额外增加 3 份）';

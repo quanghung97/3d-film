@@ -600,6 +600,8 @@ export class ConversationService {
       assistant.status = MessageStatus.QUEUED;
       // Drop the failed attempt's partial text so the new answer is not appended to it.
       assistant.content = '';
+      // A failed first turn must restart Core with the full chart/location context.
+      if (userMessage.ordinal === 1) conversation.engineSessionId = undefined;
       assistant.attemptCount = 0;
       assistant.failureCode = undefined;
       assistant.failedAt = undefined;
