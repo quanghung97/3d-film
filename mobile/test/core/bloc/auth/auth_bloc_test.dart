@@ -1844,14 +1844,14 @@ final class _PaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }
@@ -1869,14 +1869,14 @@ final class _QueuedPaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }

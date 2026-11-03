@@ -17,7 +17,7 @@ class PaymentRepositoryImpl implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async => guardFailure(() async {
     final response = await _api.verify(
@@ -33,7 +33,7 @@ class PaymentRepositoryImpl implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async => guardFailure(() async {
     final response = await _api.restore(
