@@ -11,8 +11,6 @@ import type {
 
 @Injectable()
 export class VedicBasicInfoService {
-  private readonly cache = new Map<string, BasicInfoSource>();
-
   constructor(private readonly i18n: I18nService) {}
 
   getCatalog(
@@ -47,17 +45,8 @@ export class VedicBasicInfoService {
     mode: BasicInfoMode,
     language: BasicInfoLanguage,
   ): BasicInfoSource {
-    const key = `${mode}:${language}`;
-    let source = this.cache.get(key);
-    if (!source) {
-      source = this.i18n.translate<string, BasicInfoSource>(
-        `basic-info-${mode}`,
-        {
-          lang: language,
-        },
-      );
-      this.cache.set(key, source);
-    }
-    return source;
+    return this.i18n.translate<string, BasicInfoSource>(`basic-info-${mode}`, {
+      lang: language,
+    });
   }
 }

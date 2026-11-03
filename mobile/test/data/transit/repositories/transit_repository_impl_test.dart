@@ -1,5 +1,4 @@
 import 'package:astara/core/network/api_exception.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/data/transit/repositories/transit_repository_impl.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
@@ -8,16 +7,6 @@ import 'package:astara/domain/core/failures/app_failure.dart';
 import '../../../support/fake_transit_api.dart';
 
 void main() {
-  test('passes the typed astrology mode to the latest read', () async {
-    final api = FakeTransitApi();
-    final repository = TransitRepositoryImpl(api);
-
-    await repository.loadLatest(AstrologyMode.vedic);
-    expect(api.lastRequestedMode, 'vedic');
-    await repository.loadLatest(AstrologyMode.western);
-    expect(api.lastRequestedMode, 'western');
-  });
-
   test('forwards the language captured for each upcoming read', () async {
     final api = FakeTransitApi();
     final repository = TransitRepositoryImpl(api);

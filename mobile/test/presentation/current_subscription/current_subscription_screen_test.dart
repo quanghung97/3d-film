@@ -287,14 +287,14 @@ final class _StubPaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async => _snapshot;
 
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async => _snapshot;
 }

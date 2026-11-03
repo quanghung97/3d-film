@@ -200,7 +200,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         final provider = event.purchase.provider;
         final productId = event.purchase.productId;
         if (provider == null ||
-            productId == null ||
+            (productId == null && provider != StorePaymentProvider.google) ||
             event.purchase.receiptData.trim().isEmpty) {
           await _finishTransaction(event.purchase);
           _reportVerifyFailure(
@@ -253,7 +253,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           // revenue. A restore recovers a plan already paid for, and reporting
           // it here would double-count it.
           if (event.purchase.status == IapPurchaseStatus.purchased) {
-            _reportRevenue(productId);
+            final verifiedProductId =
+                snapshot.subscription?.currentProductId ?? productId;
+            if (verifiedProductId != null) _reportRevenue(verifiedProductId);
           } else if (_verifiedRestores.add(event.purchase)) {
             unawaited(_eventTracking.reportRestoreSucceeded(plansRestored: 1));
           }
@@ -324,7 +326,18 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     if (_awaitingRestorePurchases.remove(purchase)) return true;
     if (_restoreInFlight) return true;
     final productId = purchase.productId;
-    if (productId == null) return false;
+    if (productId == null) {
+      if (purchase.provider != StorePaymentProvider.google ||
+          _awaitingProductIds.isEmpty) {
+        return false;
+      }
+      // Google returns the shared subscription without a base plan. Only an
+      // explicit in-flight buy accepts it; the backend resolves the token.
+      if (purchase.status != IapPurchaseStatus.pending) {
+        _awaitingProductIds.clear();
+      }
+      return true;
+    }
     if (purchase.status == IapPurchaseStatus.pending) {
       return _awaitingProductIds.contains(productId);
     }

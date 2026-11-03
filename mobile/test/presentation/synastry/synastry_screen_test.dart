@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,8 +25,55 @@ import 'package:astara/presentation/synastry/keys/synastry_key.dart';
 import 'package:astara/presentation/synastry/synastry_screen.dart';
 
 import 'support/synastry_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('loading saved partners keeps the existing card placeholders', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final pending = Completer<void>();
+    final repository = _SynastryRepository()..pendingProfiles = pending.future;
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: SynastryKey.captureBoundary,
+        child: _harness(bloc, search),
+      ),
+    );
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(SynastryKey.addProfile), findsOneWidget);
+    expect(find.byKey(SynastryKey.emptyProfiles), findsNothing);
+    for (var index = 0; index < 3; index++) {
+      expect(find.byKey(SynastryKey.loadingCard(index)), findsOneWidget);
+    }
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        SynastryKey.captureBoundary,
+        screen: 'synastry',
+        state:
+            '${const String.fromEnvironment('TRANSIT_RETIREMENT_PHASE', defaultValue: 'after')}-loading',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(SynastryKey.emptyProfiles), findsOneWidget);
+    expect(find.byKey(SynastryKey.loadingCard(0)), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty Synastry tab offers one partner profile form', (
     tester,
   ) async {
@@ -259,11 +308,16 @@ extension on SynastryProfile {
 
 class _SynastryRepository implements ISynastryRepository {
   final profiles = <SynastryProfile>[];
+  Future<void>? pendingProfiles;
   int submitCount = 0;
   SynastryRelationshipIntent? lastIntent;
 
   @override
-  Future<List<SynastryProfile>> getProfiles() async => profiles;
+  Future<List<SynastryProfile>> getProfiles() async {
+    await pendingProfiles;
+    return profiles;
+  }
+
   @override
   Future<SynastryWallet> getWallet() async => const SynastryWallet(
     turnsRemaining: 1,

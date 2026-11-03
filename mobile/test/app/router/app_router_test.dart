@@ -103,7 +103,6 @@ import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpreta
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
@@ -1989,11 +1988,6 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<RectificationEntryCubit>(
     () => RectificationEntryCubit(FakeRectificationRepository()),
   );
-  // Same for the transit overview above it, which reads its feed as soon as
-  // the Home tab mounts.
-  sl.registerFactory<HomeTransitBloc>(
-    () => HomeTransitBloc(FakeTransitRepository()),
-  );
   sl.registerFactory<HomeUpcomingTransitsCubit>(
     () => HomeUpcomingTransitsCubit(
       FakeTransitRepository(),
@@ -2658,14 +2652,14 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }

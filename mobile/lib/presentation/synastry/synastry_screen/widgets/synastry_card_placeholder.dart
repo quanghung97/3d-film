@@ -4,13 +4,9 @@ import 'package:astara/common/widgets/app_dialog_bg.dart';
 import 'package:astara/common/widgets/shimmer/app_shimmer_box.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 
-/// One transit row standing in for a reading that has not arrived yet.
-///
-/// Built on the same parchment frame and padding as [HomeTransitCard], so
-/// the section keeps its height and the rows do not jump when the feed
-/// lands — only the copy inside them resolves.
-class HomeTransitCardPlaceholder extends StatelessWidget {
-  const HomeTransitCardPlaceholder({super.key});
+/// A saved-partner reading row while Synastry loads.
+class SynastryCardPlaceholder extends StatelessWidget {
+  const SynastryCardPlaceholder({super.key});
 
   @override
   Widget build(BuildContext context) {

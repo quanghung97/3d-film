@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// Stable selectors for the Synastry tab, profile form and letters.
 abstract final class SynastryKey {
+  static ValueKey<String> loadingCard(int index) =>
+      ValueKey<String>('synastry.loadingCard.$index');
+
   static const screen = ValueKey<String>('synastry.screen');
   static const captureBoundary = ValueKey<String>('synastry.captureBoundary');
 

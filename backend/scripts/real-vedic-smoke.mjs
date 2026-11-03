@@ -1,7 +1,6 @@
 // Real integration smoke test for the Vedic partner client against the
 // core-vedic DEV backend (no mocks). Exercises:
-//   - REST: findOrCreateCustomer, createChart, createCompatibility,
-//           getPanchangaEvents, getPanchangaAspects
+//   - REST: findOrCreateCustomer, createChart, createCompatibility
 //   - gRPC (public-vedic-sdk JyotishClient): deepDive, compatibilityNarrative
 //
 // Config is read from backend/.env (the real dev endpoints + PARTNER_API_KEY).
@@ -71,34 +70,6 @@ async function restPost(path, body) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
-    ...fetchTimeout(30_000),
-  });
-  const text = await res.text();
-  let json;
-  try {
-    json = text ? JSON.parse(text) : {};
-  } catch {
-    json = { _raw: text };
-  }
-  if (!res.ok) {
-    const err = new Error(
-      `REST ${res.status} ${path} :: ${json.error || text.slice(0, 200)}` +
-        (json.details ? ` :: details=${JSON.stringify(json.details).slice(0, 300)}` : ''),
-    );
-    err.status = res.status;
-    err.code = json.code;
-    throw err;
-  }
-  return json;
-}
-
-async function restGet(path, query) {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(query)) {
-    if (v !== undefined && v !== '') params.set(k, String(v));
-  }
-  const res = await fetch(`${REST_BASE}${path}?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${PARTNER_API_KEY}` },
     ...fetchTimeout(30_000),
   });
   const text = await res.text();
@@ -287,54 +258,6 @@ async function main() {
     } catch (e) {
       record('gRPC compatibilityNarrative', false, e.message);
     }
-  }
-
-  // 6) panchanga events
-  const today = new Date();
-  const fmt = (d) => d.toISOString().slice(0, 10);
-  const from = fmt(today);
-  const to = fmt(new Date(today.getTime() + 7 * 86400_000));
-  try {
-    const r = await restGet('/partner/panchanga/events', {
-      from,
-      to,
-      timezone: TEST_SUBJECT.timezone,
-      limit: 10,
-    });
-    const arr = Array.isArray(r.data) ? r.data : [];
-    record(
-      'REST getPanchangaEvents',
-      true,
-      `count=${arr.length} (raw keys: ${Object.keys(r).join(',')})`,
-    );
-    log(
-      '        RAW panchanga/events (first 600): ' +
-        JSON.stringify(r).slice(0, 600),
-    );
-  } catch (e) {
-    record('REST getPanchangaEvents', false, e.message);
-  }
-
-  // 7) panchanga aspects (wider window — aspect cycles are long)
-  try {
-    const aw = new Date(today.getTime() + 60 * 86400_000)
-      .toISOString()
-      .slice(0, 10);
-    const r = await restGet('/partner/panchanga/aspects', {
-      from,
-      to: aw,
-      timezone: TEST_SUBJECT.timezone,
-      limit: 10,
-    });
-    const arr = Array.isArray(r.transitAspects) ? r.transitAspects : [];
-    record(
-      'REST getPanchangaAspects',
-      true,
-      `count=${arr.length} (raw keys: ${Object.keys(r).join(',')})`,
-    );
-    log('        RAW panchanga/aspects: ' + JSON.stringify(r).slice(0, 800));
-  } catch (e) {
-    record('REST getPanchangaAspects', false, e.message);
   }
 
   log('\n=== Summary ===');

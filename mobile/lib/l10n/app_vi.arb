@@ -197,14 +197,6 @@
   "@homeGreetingFallback": {
     "description": "Lời chào Trang chủ khi chưa có tên hồ sơ"
   },
-  "homeTransitEmpty": "Hiện chưa có vận trình nào. Hãy thử tải lại sau.",
-  "@homeTransitEmpty": {
-    "description": "Home transit message when the feed contains no event or aspect rows"
-  },
-  "homeTransitLoadFailed": "Không thể tải tổng quan vận trình. Vui lòng thử lại.",
-  "@homeTransitLoadFailed": {
-    "description": "Home transit message when the feed request fails; a retry button follows"
-  },
   "homeUpcomingTransitsEmpty": "Không có vận trình lớn nào trong 3 tháng tới.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -212,10 +204,6 @@
   "homeUpcomingTransitsLoadFailed": "Không thể tải các vận trình sắp tới. Vui lòng thử lại.",
   "@homeUpcomingTransitsLoadFailed": {
     "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
-  },
-  "homeTransitOverviewTitle": "Tổng quan vận trình",
-  "@homeTransitOverviewTitle": {
-    "description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"
   },
   "homeTransitOrbitLabel": "Dòng thời gian vận trình",
   "@homeTransitOrbitLabel": {
@@ -306,38 +294,6 @@
   "homeTransitTitle": "{planet} ở {position}",
   "@homeTransitTitle": {
     "description": "Tiêu đề thẻ vận trình ở Trang chủ: hành tinh nào đang ở đâu"
-  },
-  "homeTransitReadingSignChange": "Bước vào cung mới",
-  "@homeTransitReadingSignChange": {
-    "description": "Dòng luận giải của thẻ vận trình khi đổi cung"
-  },
-  "homeTransitReadingNakshatraChange": "Bước vào nakshatra mới",
-  "@homeTransitReadingNakshatraChange": {
-    "description": "Dòng luận giải của thẻ vận trình khi đổi nakshatra"
-  },
-  "homeTransitReadingPadaChange": "Chuyển sang pada mới",
-  "@homeTransitReadingPadaChange": {
-    "description": "Dòng luận giải của thẻ vận trình khi đổi pada"
-  },
-  "homeTransitReadingRetrograde": "Bắt đầu nghịch hành",
-  "@homeTransitReadingRetrograde": {
-    "description": "Dòng luận giải của thẻ vận trình khi hành tinh nghịch hành"
-  },
-  "homeTransitReadingDirect": "Trở lại thuận hành",
-  "@homeTransitReadingDirect": {
-    "description": "Dòng luận giải của thẻ vận trình khi hành tinh thuận hành trở lại"
-  },
-  "homeTransitReadingUnknown": "Đang có chuyển dịch",
-  "@homeTransitReadingUnknown": {
-    "description": "Dòng luận giải khi bản dựng này chưa biết loại sự kiện"
-  },
-  "homeTransitReadingWesternSignChange": "Bước vào {sign}",
-  "@homeTransitReadingWesternSignChange": {
-    "description": "Dòng luận giải chế độ western khi đổi cung"
-  },
-  "homeTransitReadingWesternWithinSign": "Đang đi qua {sign}",
-  "@homeTransitReadingWesternWithinSign": {
-    "description": "Dòng luận giải chế độ western cho sự kiện đổi nakshatra/pada — western không có khái niệm này nên báo là vẫn đang đi trong cung"
   },
   "transitDetailEventMovementSign": "{planet} vừa chuyển từ {fromSign} sang {toSign}.",
   "@transitDetailEventMovementSign": {
@@ -1033,54 +989,6 @@
   "homeTransitTimingEnded": "Vừa kết thúc",
   "@homeTransitTimingEnded": {
     "description": "Nhãn cuối thẻ vận trình khi khoảng hiệu lực đã đóng"
-  },
-  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected}: Liên kết Drishti (kiểu giao hội)",
-  "@homeTransitAspectWesternConjunction": {
-    "description": "Tiêu đề thẻ góc chiếu ở chế độ western. Cách gọi western do backend suy ra từ nhà Drishti, không phải tính theo hoàng kinh"
-  },
-  "homeTransitAspectWesternSextile": "{aspecting} → {aspected}: Liên kết Drishti (kiểu lục hợp)",
-  "@homeTransitAspectWesternSextile": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 60 độ"
-  },
-  "homeTransitAspectWesternSquare": "{aspecting} → {aspected}: Liên kết Drishti (kiểu vuông góc)",
-  "@homeTransitAspectWesternSquare": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 90 độ"
-  },
-  "homeTransitAspectWesternTrine": "{aspecting} → {aspected}: Liên kết Drishti (kiểu tam hợp)",
-  "@homeTransitAspectWesternTrine": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 120 độ"
-  },
-  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected}: Liên kết Drishti (kiểu đối đỉnh)",
-  "@homeTransitAspectWesternOpposition": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 180 độ"
-  },
-  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected}: Liên kết Drishti (kiểu bất đồng vị)",
-  "@homeTransitAspectWesternQuincunx": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western cho Drishti nhà 8 — western không có góc chính tương ứng, họ quincunx 150 độ là gần nhất"
-  },
-  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected}: Liên kết Drishti",
-  "@homeTransitAspectWesternUnknown": {
-    "description": "Tiêu đề thẻ góc chiếu chế độ western khi backend chưa quy được nhà Drishti sang góc western. Vẫn hiển thị được thay vì bỏ trống dòng"
-  },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
-  "@homeTransitAspectWesternSubtitle": {
-    "description": "Dòng thứ hai của thẻ góc chiếu chế độ western: hai cung liên quan"
-  },
-  "homeTransitAspectWesternPeak": "Đỉnh Drishti: {time}",
-  "@homeTransitAspectWesternPeak": {
-    "description": "Nhãn cuối thẻ góc chiếu chế độ western. Cố ý không dùng chữ 'chính xác': mốc thời gian này là thời điểm Drishti chính xác của engine đối tác, không phải thời điểm chính xác của một góc chiếu western tính theo độ"
-  },
-  "homeTransitAspectVedicTitle": "{aspecting} chiếu Drishti thứ {ordinal} tới {aspected}",
-  "@homeTransitAspectVedicTitle": {
-    "description": "Tiêu đề thẻ góc chiếu ở chế độ vedic. Tiếng Việt dùng số thường vì dấu hiệu thứ tự nằm ở chữ 'thứ' phía trước"
-  },
-  "homeTransitAspectVedicSubtitle": "{aspecting} ở {aspectingSign} · {aspected} ở {aspectedSign}",
-  "@homeTransitAspectVedicSubtitle": {
-    "description": "Dòng thứ hai của thẻ góc chiếu chế độ vedic: vị trí từng hành tinh. Nêu riêng từng hành tinh vì Drishti có chiều"
-  },
-  "homeTransitAspectVedicExact": "Chính xác lúc {time}",
-  "@homeTransitAspectVedicExact": {
-    "description": "Nhãn cuối thẻ góc chiếu chế độ vedic. Dùng 'chính xác' được vì engine đối tác định nghĩa đây là thời điểm Drishti chính xác"
   },
   "astrologyPlanetSun": "Mặt Trời",
   "@astrologyPlanetSun": {

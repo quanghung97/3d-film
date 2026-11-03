@@ -77,7 +77,10 @@ function harness(overrides = {}) {
 }
 
 describe('notification-id delivery commands', () => {
-  it.each(Object.values(NotificationType))(
+  const activeTypes = Object.values(NotificationType).filter(
+    (type) => type !== NotificationType.CAREER_UPDATE,
+  );
+  it.each(activeTypes)(
     'uses the full saved template for stored category %s',
     async (type) => {
       const ctx = harness({ type });
@@ -317,6 +320,47 @@ describe('notification-id delivery commands', () => {
     expect(getTier).toHaveBeenCalledWith('u1');
     expect(sendEach).toHaveBeenCalledTimes(1);
   });
+
+  it.each([true, false])(
+    'cancels a queued career update regardless of push preference (%s)',
+    async (receivesPush) => {
+      const { job, canReceivePush, sendEach, em, findByUser, translate } =
+        harness({ type: NotificationType.CAREER_UPDATE });
+      canReceivePush.mockResolvedValue(receivesPush);
+
+      await job.handle({ notificationId: 'n1' });
+
+      expect(sendEach).not.toHaveBeenCalled();
+      expect(findByUser).not.toHaveBeenCalled();
+      expect(translate).not.toHaveBeenCalled();
+      expect(em.nativeUpdate).toHaveBeenCalledWith(
+        Notification,
+        { id: 'n1' },
+        expect.objectContaining({ status: 'cancelled' }),
+      );
+    },
+  );
+
+  it.each([undefined, { type: NotificationType.CAREER_UPDATE }])(
+    'suppresses a legacy career update command (%j)',
+    async (data) => {
+      const { job, sendEach, findByUser, translate } = harness();
+
+      await job.handle({
+        notificationId: 'legacy-career',
+        userId: 'u1',
+        lang: 'en',
+        titleKey: 'notifications.career-update.title',
+        bodyKey: 'notifications.career-update.body',
+        args: {},
+        data,
+      });
+
+      expect(sendEach).not.toHaveBeenCalled();
+      expect(findByUser).not.toHaveBeenCalled();
+      expect(translate).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     { status: 'cancelled' },

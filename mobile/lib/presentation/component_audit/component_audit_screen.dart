@@ -21,9 +21,6 @@ import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/conversation/entities/conversation_message.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
-import 'package:astara/domain/transit/entities/transit_event.dart';
-import 'package:astara/domain/transit/entities/transit_feed.dart';
-import 'package:astara/domain/transit/i_transit_repository.dart';
 import 'package:astara/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 import 'package:astara/common/widgets/message_bubble/app_message_bubble.dart';
@@ -33,7 +30,6 @@ import 'package:astara/common/widgets/progress/app_segmented_progress.dart';
 import 'package:astara/common/widgets/app_search_icon.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
-import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
@@ -49,8 +45,6 @@ import 'package:astara_markdown/astara_markdown.dart'
         TableStyle;
 import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_assistant_message_row.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_user_message_row.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
-import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:astara/presentation/notification/widgets/notification_card.dart';
 import 'package:astara/presentation/notification/widgets/notification_detail_sheet.dart';
 import 'package:astara/presentation/component_audit/cubit/component_audit_cubit.dart';
@@ -245,20 +239,6 @@ class _AuditState {
   final String label;
   final String? note;
   final WidgetBuilder build;
-}
-
-class _AuditTransitRepository implements ITransitRepository {
-  const _AuditTransitRepository(this.feed);
-
-  final TransitFeed feed;
-
-  @override
-  Future<TransitFeed> loadLatest(AstrologyMode mode) async => feed;
-
-  @override
-  Future<List<TransitEvent>> loadUpcoming({
-    required String languageCode,
-  }) async => const <TransitEvent>[];
 }
 
 class _NotificationCardAuditPreview extends StatelessWidget {
@@ -944,64 +924,6 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Overlay, drag up to dismiss',
         note: 'Shows the real overlay toast, which auto-dismisses after 3s',
         build: (context) => const _ToastOverlayDemo(),
-      ),
-    ],
-  ),
-  _AuditEntry(
-    id: 'homeTransitOverview',
-    name: 'HomeTransitOverview',
-    summary: 'Shimmer, loaded, empty and failed feed',
-    states: [
-      _AuditState(
-        label: 'Loading',
-        build: (context) => BlocProvider<HomeTransitBloc>(
-          create: (_) =>
-              HomeTransitBloc(const _AuditTransitRepository(TransitFeed())),
-          child: const HomeTransitOverview(mode: AstrologyMode.western),
-        ),
-      ),
-      _AuditState(
-        label: 'Loaded',
-        build: (context) {
-          final event = TransitEvent(
-            id: 'audit-moon',
-            planet: AstrologyPlanet.moon,
-            type: TransitEventType.signChange,
-            sign: ZodiacSign.taurus,
-            nakshatra: 'Rohini',
-            occursAt: DateTime(2026, 9, 25, 9),
-          );
-          return BlocProvider<HomeTransitBloc>(
-            create: (_) => HomeTransitBloc(
-              _AuditTransitRepository(TransitFeed(events: [event])),
-              initialState: HomeTransitState(
-                status: AppBlocStatus.success,
-                events: [event],
-              ),
-            ),
-            child: const HomeTransitOverview(mode: AstrologyMode.western),
-          );
-        },
-      ),
-      _AuditState(
-        label: 'Empty',
-        build: (context) => BlocProvider<HomeTransitBloc>(
-          create: (_) => HomeTransitBloc(
-            const _AuditTransitRepository(TransitFeed()),
-            initialState: const HomeTransitState(status: AppBlocStatus.success),
-          ),
-          child: const HomeTransitOverview(mode: AstrologyMode.western),
-        ),
-      ),
-      _AuditState(
-        label: 'Failure',
-        build: (context) => BlocProvider<HomeTransitBloc>(
-          create: (_) => HomeTransitBloc(
-            const _AuditTransitRepository(TransitFeed()),
-            initialState: const HomeTransitState(status: AppBlocStatus.failure),
-          ),
-          child: const HomeTransitOverview(mode: AstrologyMode.western),
-        ),
       ),
     ],
   ),

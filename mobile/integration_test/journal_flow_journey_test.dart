@@ -42,7 +42,6 @@ import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -121,9 +120,6 @@ void main() {
     );
     // The Home tab (index 0) mounts on the way to the journal tab, so it
     // needs its own cubits — this journey never interacts with Home itself.
-    sl.registerFactory<HomeTransitBloc>(
-      () => HomeTransitBloc(FakeTransitRepository()),
-    );
     sl.registerFactory<HomeUpcomingTransitsCubit>(
       () => HomeUpcomingTransitsCubit(
         FakeTransitRepository(),
@@ -618,14 +614,14 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }

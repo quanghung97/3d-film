@@ -166,18 +166,6 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
-  /// Home transit message when the feed contains no event or aspect rows
-  ///
-  /// In en, this message translates to:
-  /// **'No transits to show right now. Try loading again later.'**
-  String get homeTransitEmpty;
-
-  /// Home transit message when the feed request fails; a retry button follows
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t load the transit overview. Please try again.'**
-  String get homeTransitLoadFailed;
-
   /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
   ///
   /// In en, this message translates to:
@@ -189,12 +177,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t load your upcoming transits. Please try again.'**
   String get homeUpcomingTransitsLoadFailed;
-
-  /// Ribbon heading above the Home transit list
-  ///
-  /// In en, this message translates to:
-  /// **'Transit overview'**
-  String get homeTransitOverviewTitle;
 
   /// Accessibility label for the Home transit orbit; swiping up or down moves between transits
   ///
@@ -363,54 +345,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{planet} in {position}'**
   String homeTransitTitle(String planet, String position);
-
-  /// Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose
-  ///
-  /// In en, this message translates to:
-  /// **'Entering a new sign'**
-  String get homeTransitReadingSignChange;
-
-  /// Reading line of a Home transit card for a nakshatra change
-  ///
-  /// In en, this message translates to:
-  /// **'Entering a new nakshatra'**
-  String get homeTransitReadingNakshatraChange;
-
-  /// Reading line of a Home transit card for a pada change
-  ///
-  /// In en, this message translates to:
-  /// **'Moving into a new pada'**
-  String get homeTransitReadingPadaChange;
-
-  /// Reading line of a Home transit card for a planet turning retrograde
-  ///
-  /// In en, this message translates to:
-  /// **'Turning retrograde'**
-  String get homeTransitReadingRetrograde;
-
-  /// Reading line of a Home transit card for a planet resuming direct motion
-  ///
-  /// In en, this message translates to:
-  /// **'Resuming direct motion'**
-  String get homeTransitReadingDirect;
-
-  /// Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render
-  ///
-  /// In en, this message translates to:
-  /// **'Transit shift'**
-  String get homeTransitReadingUnknown;
-
-  /// Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead
-  ///
-  /// In en, this message translates to:
-  /// **'Entering {sign}'**
-  String homeTransitReadingWesternSignChange(String sign);
-
-  /// Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign
-  ///
-  /// In en, this message translates to:
-  /// **'Moving through {sign}'**
-  String homeTransitReadingWesternWithinSign(String sign);
 
   /// Deterministic transit reading from structured partner data
   ///
@@ -995,90 +929,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Just ended'**
   String get homeTransitTimingEnded;
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (conjunction-style)'**
-  String homeTransitAspectWesternConjunction(String aspecting, String aspected);
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (sextile-style)'**
-  String homeTransitAspectWesternSextile(String aspecting, String aspected);
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (square-style)'**
-  String homeTransitAspectWesternSquare(String aspecting, String aspected);
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (trine-style)'**
-  String homeTransitAspectWesternTrine(String aspecting, String aspected);
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (opposition-style)'**
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected);
-
-  /// Display-only Western-style type mapped from a Parashara Drishti house, not a measured longitude-based Western aspect. Preserve Drishti provenance and casting-to-receiving direction.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link (quincunx-style)'**
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected);
-
-  /// Neutral headline for a Parashara Drishti link without a known display type. Preserve Drishti provenance and casting-to-receiving direction; do not imply a measured Western aspect.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} → {aspected}: Drishti link'**
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected);
-
-  /// Casting-to-receiving sign positions for a Parashara Drishti link. Preserve the directional arrow; this is not a measured longitude-based Western aspect.
-  ///
-  /// In en, this message translates to:
-  /// **'{aspectingSign} → {aspectedSign}'**
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  );
-
-  /// Peak time of the Parashara Drishti link supplied by the engine, not the exact time of a measured longitude-based Western aspect.
-  ///
-  /// In en, this message translates to:
-  /// **'Drishti peak: {time}'**
-  String homeTransitAspectWesternPeak(String time);
-
-  /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting}\'s {ordinal} Drishti to {aspected}'**
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  );
-
-  /// Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional
-  ///
-  /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} · {aspected} in {aspectedSign}'**
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  );
-
-  /// Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment
-  ///
-  /// In en, this message translates to:
-  /// **'Exact at {time}'**
-  String homeTransitAspectVedicExact(String time);
 
   /// Name of the Sun in astrology copy
   ///

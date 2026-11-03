@@ -866,7 +866,6 @@ Future<_Harness> _pump(
   sl.registerSingleton<NotificationNavigationService>(navigation);
   sl.registerSingleton<IJournalRepository>(journal);
   sl.registerFactory(dependencies.createNotificationStatus);
-  sl.registerFactory(dependencies.createHomeTransit);
   sl.registerFactory(dependencies.createUpcomingTransits);
   sl.registerFactory(dependencies.createCalendarMuhurta);
   sl.registerFactory(dependencies.createCalendarMonth);

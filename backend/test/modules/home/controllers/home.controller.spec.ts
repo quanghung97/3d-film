@@ -8,6 +8,7 @@ import {
   PATH_METADATA,
 } from '@nestjs/common/constants';
 import { DECORATORS, DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import request from 'supertest';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { HomeController } from '@/modules/home/controllers/home.controller';
@@ -33,9 +34,51 @@ describe('HomeController', () => {
       providers: [{ provide: HomeService, useValue: homeService }],
     })
       .overrideGuard(JwtAuthGuard)
-      .useValue({ canActivate: () => true })
+      .useValue({
+        canActivate: (context) => {
+          context.switchToHttp().getRequest().user = { userId: 'u1' };
+          return true;
+        },
+      })
       .compile();
     controller = moduleRef.get(HomeController);
+  });
+
+  it.each([
+    '/home',
+    '/transit-news/latest',
+    '/transit-news/events',
+    '/transit-news/aspects',
+  ])('returns 404 for the retired GET %s route', async (route) => {
+    const app = moduleRef.createNestApplication();
+    try {
+      await app.init();
+      await request(app.getHttpServer()).get(route).expect(404);
+      const document = SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().build(),
+      );
+      expect(document.paths[route]).toBeUndefined();
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('keeps GET /home/upcoming-transits available for the signed-in user', async () => {
+    const expected = { cards: [], asOf: '2026-11-02T00:00:00Z', empty: true };
+    homeService.getUpcomingTransits.mockResolvedValue(expected);
+    const app = moduleRef.createNestApplication();
+    try {
+      await app.init();
+      const response = await request(app.getHttpServer())
+        .get('/home/upcoming-transits')
+        .query({ language: 'vi' })
+        .expect(200);
+      expect(response.body).toEqual(expected);
+      expect(homeService.getUpcomingTransits).toHaveBeenCalledWith('u1', 'vi');
+    } finally {
+      await app.close();
+    }
   });
 
   it('publishes the Core minimum-two fallback kind in the LifeMap OpenAPI contract', async () => {

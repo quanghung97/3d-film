@@ -42,7 +42,6 @@ import 'package:astara/domain/location/i_location_manager.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -102,7 +101,6 @@ HomeDependencies homeDependenciesFixture({
       notificationPermissionManager ?? GrantedNotificationPermissionManager(),
       notifications,
     ),
-    createHomeTransit: () => HomeTransitBloc(transits),
     createUpcomingTransits: () => HomeUpcomingTransitsCubit(
       transits,
       upcomingTransitCache ?? FakeUpcomingTransitCache(),

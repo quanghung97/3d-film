@@ -21,36 +21,6 @@ class _TransitApi implements TransitApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResponse<TransitNewsResponse>> getLatest(String mode) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'mode': mode};
-    final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResponse<TransitNewsResponse>>(
-      Options(method: 'GET', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/transit-news/latest',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResponse<TransitNewsResponse> _value;
-    try {
-      _value = ApiResponse<TransitNewsResponse>.fromJson(
-        _result.data!,
-        (json) => TransitNewsResponse.fromJson(json as Map<String, dynamic>),
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
   Future<ApiResponse<UpcomingTransitsResponse>> getUpcomingTransits(
     String languageCode,
   ) async {

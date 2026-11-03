@@ -31,7 +31,6 @@ import 'package:astara/presentation/nav_chart/life_map_planet_detail/life_map_pl
 import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
@@ -815,7 +814,6 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
           auth.cacheSessionRevision == revision,
     );
   },
-  createHomeTransit: sl.call<HomeTransitBloc>,
   createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
   createCalendarMuhurta: sl.call<CalendarMuhurtaCubit>,
   createCalendarMonth: sl.call<CalendarMonthCubit>,

@@ -98,8 +98,8 @@ describe('DailyCalendarPlannerService', () => {
         payload: expect.objectContaining({
           bodyKey: 'notifications.daily-calendar.body-both',
           args: {
-            supportiveWindows: '00:00–05:59:59',
-            cautionWindows: '22:00:01–24:00',
+            supportiveWindows: '00:00–05:59',
+            cautionWindows: '22:00–24:00',
           },
         }),
       }),

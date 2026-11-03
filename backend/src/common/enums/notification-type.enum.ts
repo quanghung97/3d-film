@@ -17,7 +17,7 @@ export enum NotificationType {
   PRO_UPSELL = 'pro-upsell',
   /** N-TIP-01 — weekly "bạn có biết" Vedic tip. */
   VEDIC_TIP = 'vedic-tip',
-  /** N-CAREER-01 — weekly career/finance transit digest. */
+  /** Retired Transit News digest; retained for stored notification history. */
   CAREER_UPDATE = 'career-update',
   DASHA_UPCOMING = 'dasha-upcoming',
   UPCOMING_EVENT = 'upcoming-event',

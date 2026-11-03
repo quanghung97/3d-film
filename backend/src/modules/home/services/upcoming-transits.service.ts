@@ -115,7 +115,7 @@ export class UpcomingTransitsService {
 
   /**
    * The first partner page. A gRPC failure or unary timeout here becomes the
-   * catalog's `AI-001` (503), as the transit-news reads do — left alone, the
+   * catalog's `AI-001` (503) — left alone, the
    * global filter would scrub it to a 500.
    */
   private async readFirstPage(

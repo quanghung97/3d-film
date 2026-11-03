@@ -10,10 +10,6 @@ import type {
   FindOrCreateCustomerDto,
   GetDashaTimelineDto,
   DashaTimelineResult,
-  PanchangaAspect,
-  PanchangaAspectsQuery,
-  PanchangaEvent,
-  PanchangaEventsQuery,
   VedicTip,
   BasicInfoMode,
   CalculateNumerologyInput,
@@ -175,56 +171,6 @@ export class VedicRestClient {
       throw await this.toError(res);
     }
     return true;
-  }
-
-  /**
-   * GET /partner/panchanga/events — daily Gochara transit facts for a
-   * time-range. `limit` defaults to 100 (max) for news fetching; a 14-day
-   * window can't trip the server's 180-day `VAL-005` cap, so it isn't
-   * special-cased. Non-2xx → `VedicRestError`. Returns the `data` array
-   * from the `{ data, meta }` JSON envelope.
-   */
-  async getPanchangaEvents(q: PanchangaEventsQuery): Promise<PanchangaEvent[]> {
-    const json = await this.get<{ data: PanchangaEvent[] }>(
-      '/partner/panchanga/events',
-      {
-        from: q.from,
-        to: q.to,
-        timezone: q.timezone,
-        mode: q.mode,
-        planets: q.planets?.join(','),
-        excludePlanets: q.excludePlanets?.join(','),
-        eventTypes: q.eventTypes?.join(','),
-        page: q.page ?? 1,
-        limit: q.limit ?? 100,
-      },
-    );
-    return json.data;
-  }
-
-  /**
-   * GET /partner/panchanga/aspects — transit-transit Drishti aspect cycles for
-   * a time-range. Same query/contract as `getPanchangaEvents`; returns the
-   * `data` array from the `{ data, meta }` JSON envelope.
-   */
-  async getPanchangaAspects(
-    q: PanchangaAspectsQuery,
-  ): Promise<PanchangaAspect[]> {
-    const json = await this.get<{ data: PanchangaAspect[] }>(
-      '/partner/panchanga/aspects',
-      {
-        from: q.from,
-        to: q.to,
-        timezone: q.timezone,
-        mode: q.mode,
-        aspectingPlanets: q.aspectingPlanets?.join(','),
-        aspectedPlanets: q.aspectedPlanets?.join(','),
-        aspectTypes: q.aspectTypes?.join(','),
-        page: q.page ?? 1,
-        limit: q.limit ?? 100,
-      },
-    );
-    return json.data;
   }
 
   /** GET with query-string building + the shared 2xx/`VedicRestError` contract. */

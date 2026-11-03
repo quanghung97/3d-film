@@ -18,7 +18,7 @@ import 'package:astara/domain/synastry/entities/synastry_profile.dart';
 import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:astara/presentation/synastry/synastry_screen/widgets/synastry_card_shimmers.dart';
 import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:astara/presentation/synastry/keys/synastry_key.dart';
@@ -253,7 +253,7 @@ class SynastryScreen extends StatelessWidget {
                   ),
                   SizedBox(height: AppSpacing.xl),
                   if (state.status.isLoading && state.profiles.isEmpty)
-                    const AppCardShimmers()
+                    const SynastryCardShimmers()
                   else ...[
                     if (state.profiles.isEmpty)
                       const KeyedSubtree(

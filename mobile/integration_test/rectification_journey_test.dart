@@ -8,7 +8,6 @@ import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
@@ -102,7 +101,6 @@ void main() {
       () => JournalListBloc(home.journalRepository),
     );
     sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
-    sl.registerFactory<HomeTransitBloc>(home.createHomeTransit);
     sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
     sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);
     sl.registerFactory(home.createCalendarMonth);
@@ -449,14 +447,14 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }

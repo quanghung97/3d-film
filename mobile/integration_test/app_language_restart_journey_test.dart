@@ -30,6 +30,7 @@ import 'package:astara/presentation/notification/cubit/notification_badge_cubit.
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_transit_repository.dart';
+import '../test/support/upcoming_transit_fixtures.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/fake_upcoming_transit_cache.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
@@ -331,7 +332,7 @@ final class _LocalizedTransitRepository extends FakeTransitRepository {
   }) async {
     await super.loadUpcoming(languageCode: languageCode);
     return [
-      FakeTransitRepository.defaultEvents.last.copyWith(
+      UpcomingTransitFixtures.transits.first.copyWith(
         id: 'language-transit',
         occursAt: DateTime.now().add(const Duration(days: 1)),
         title: '$languageCode transit title',
@@ -536,13 +537,13 @@ final class _PaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
 }

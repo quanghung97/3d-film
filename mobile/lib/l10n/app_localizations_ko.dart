@@ -29,20 +29,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeGreetingFallback => '안녕하세요!';
 
   @override
-  String get homeTransitEmpty => '지금 표시할 트랜짓이 없어요. 나중에 다시 불러와 주세요.';
-
-  @override
-  String get homeTransitLoadFailed => '트랜짓 요약을 불러오지 못했어요. 다시 시도해 주세요.';
-
-  @override
   String get homeUpcomingTransitsEmpty => '앞으로 3개월간 주요 트랜짓이 없어요.';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       '다가오는 트랜짓을 불러오지 못했어요. 다시 시도해 주세요.';
-
-  @override
-  String get homeTransitOverviewTitle => '트랜짓 요약';
 
   @override
   String get homeTransitOrbitLabel => '트랜짓 타임라인';
@@ -199,34 +190,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$position의 $planet';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => '새로운 별자리로 진입';
-
-  @override
-  String get homeTransitReadingNakshatraChange => '새로운 나크샤트라로 진입';
-
-  @override
-  String get homeTransitReadingPadaChange => '새로운 파다로 이동';
-
-  @override
-  String get homeTransitReadingRetrograde => '역행 시작';
-
-  @override
-  String get homeTransitReadingDirect => '순행 재개';
-
-  @override
-  String get homeTransitReadingUnknown => '트랜짓 변화';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return '$sign 진입';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return '$sign 통과 중';
   }
 
   @override
@@ -695,81 +658,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => '방금 종료';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting → $aspected: 드리슈티 관계(컨정션형)';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계(섹스타일형)';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계(스퀘어형)';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계(트라인형)';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계(오포지션형)';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계(퀸컨스형)';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting → $aspected: 드리슈티 관계';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign → $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return '드리슈티 최고 시점: $time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspecting의 $aspected 대상 $ordinal 드리슈티';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign의 $aspecting · $aspectedSign의 $aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return '$time에 정확히 형성';
-  }
 
   @override
   String get astrologyPlanetSun => '태양';

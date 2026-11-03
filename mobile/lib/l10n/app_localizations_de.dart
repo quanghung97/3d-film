@@ -29,23 +29,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeGreetingFallback => 'Hallo!';
 
   @override
-  String get homeTransitEmpty =>
-      'Zurzeit sind keine Transite verfügbar. Versuche es später noch einmal.';
-
-  @override
-  String get homeTransitLoadFailed =>
-      'Die Transitübersicht konnte nicht geladen werden. Bitte versuche es erneut.';
-
-  @override
   String get homeUpcomingTransitsEmpty =>
       'In den nächsten 3 Monaten gibt es keine größeren Transite.';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       'Deine kommenden Transite konnten nicht geladen werden. Bitte versuche es erneut.';
-
-  @override
-  String get homeTransitOverviewTitle => 'Transitübersicht';
 
   @override
   String get homeTransitOrbitLabel => 'Transit-Zeitachse';
@@ -203,35 +192,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$planet in $position';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => 'Eintritt in ein neues Zeichen';
-
-  @override
-  String get homeTransitReadingNakshatraChange =>
-      'Eintritt in ein neues Nakshatra';
-
-  @override
-  String get homeTransitReadingPadaChange => 'Wechsel in ein neues Pada';
-
-  @override
-  String get homeTransitReadingRetrograde => 'Beginn der Rückläufigkeit';
-
-  @override
-  String get homeTransitReadingDirect => 'Wieder direktläufig';
-
-  @override
-  String get homeTransitReadingUnknown => 'Transitwechsel';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return 'Eintritt in $sign';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return 'Durchgang durch $sign';
   }
 
   @override
@@ -712,81 +672,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => 'Gerade beendet';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting in Konjunktion mit $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting im Sextil zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting im Quadrat zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting im Trigon zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting in Opposition zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting im Quinkunx zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting im Aspekt zu $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign ↔ $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'Höhepunkt um $time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$ordinal Drishti von $aspecting auf $aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting in $aspectingSign · $aspected in $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return 'Exakt um $time';
-  }
 
   @override
   String get astrologyPlanetSun => 'Sonne';

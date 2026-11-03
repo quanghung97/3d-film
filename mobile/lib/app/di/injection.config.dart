@@ -128,8 +128,6 @@ import '../../presentation/nav_conversation/conversation_detail/bloc/conversatio
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i252;
-import '../../presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart'
-    as _i751;
 import '../../presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart'
     as _i1046;
 import '../../presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart'
@@ -546,9 +544,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i6.CalendarMonthCubit>(
       () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
-    );
-    gh.factory<_i751.HomeTransitBloc>(
-      () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(

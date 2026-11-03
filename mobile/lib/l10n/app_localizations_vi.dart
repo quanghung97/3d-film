@@ -29,23 +29,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGreetingFallback => 'Xin chào!';
 
   @override
-  String get homeTransitEmpty =>
-      'Hiện chưa có vận trình nào. Hãy thử tải lại sau.';
-
-  @override
-  String get homeTransitLoadFailed =>
-      'Không thể tải tổng quan vận trình. Vui lòng thử lại.';
-
-  @override
   String get homeUpcomingTransitsEmpty =>
       'Không có vận trình lớn nào trong 3 tháng tới.';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       'Không thể tải các vận trình sắp tới. Vui lòng thử lại.';
-
-  @override
-  String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override
   String get homeTransitOrbitLabel => 'Dòng thời gian vận trình';
@@ -201,34 +190,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$planet ở $position';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => 'Bước vào cung mới';
-
-  @override
-  String get homeTransitReadingNakshatraChange => 'Bước vào nakshatra mới';
-
-  @override
-  String get homeTransitReadingPadaChange => 'Chuyển sang pada mới';
-
-  @override
-  String get homeTransitReadingRetrograde => 'Bắt đầu nghịch hành';
-
-  @override
-  String get homeTransitReadingDirect => 'Trở lại thuận hành';
-
-  @override
-  String get homeTransitReadingUnknown => 'Đang có chuyển dịch';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return 'Bước vào $sign';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return 'Đang đi qua $sign';
   }
 
   @override
@@ -711,81 +672,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => 'Vừa kết thúc';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu giao hội)';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu lục hợp)';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu vuông góc)';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu tam hợp)';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu đối đỉnh)';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti (kiểu bất đồng vị)';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting → $aspected: Liên kết Drishti';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign → $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'Đỉnh Drishti: $time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspecting chiếu Drishti thứ $ordinal tới $aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting ở $aspectingSign · $aspected ở $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return 'Chính xác lúc $time';
-  }
 
   @override
   String get astrologyPlanetSun => 'Mặt Trời';

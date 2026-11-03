@@ -5,7 +5,6 @@ import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_cha
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
-import 'package:astara/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
@@ -27,7 +26,6 @@ class HomeDependencies {
   const HomeDependencies({
     required this.createNotificationStatus,
     required this.createConversationAsk,
-    required this.createHomeTransit,
     required this.createUpcomingTransits,
     required this.createCalendarMuhurta,
     required this.createCalendarMonth,
@@ -50,9 +48,6 @@ class HomeDependencies {
 
   /// Shell-owned: Profile's notification setting state, loaded on entry.
   final NotificationStatusCubit Function() createNotificationStatus;
-
-  /// Shell-owned: today's transit feed, started with the user's mode.
-  final HomeTransitBloc Function() createHomeTransit;
 
   /// Shell-owned: the Home orbit's upcoming transits, refreshed at event
   /// boundaries, after 24 hours, or when chart/presentation context changes.

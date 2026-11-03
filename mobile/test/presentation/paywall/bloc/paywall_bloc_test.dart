@@ -106,9 +106,13 @@ void main() {
     },
   );
 
-  test('a shared Android SKU restore without a plan fails closed', () async {
+  test('Android restore resolves its base plan through the backend', () async {
     final iap = _FakeIapService();
-    final payment = _ConfigurablePaymentRepository();
+    final payment = _ConfigurablePaymentRepository(
+      snapshot: const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+      ),
+    );
     final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
     addTearDown(bloc.close);
     addTearDown(iap.dispose);
@@ -119,18 +123,22 @@ void main() {
       receiptData: 'restore-proof',
     );
     iap.restoreFuture = Future.value([purchase]);
-    final failure = bloc.stream.firstWhere(
-      (state) => state.purchaseStatus == AppBlocStatus.failure,
+    final success = bloc.stream.firstWhere(
+      (state) => state.purchaseStatus == AppBlocStatus.success,
     );
     bloc.add(const PaywallEvent.restoreRequested());
-    await failure;
+    await success;
     expect(payment.restoredProduct, isNull);
     expect(iap.completedPurchases, [purchase]);
   });
 
   test('unprompted shared Android SKU never reaches the backend', () async {
     final iap = _FakeIapService();
-    final payment = _ConfigurablePaymentRepository();
+    final payment = _ConfigurablePaymentRepository(
+      snapshot: const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+      ),
+    );
     final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
     addTearDown(bloc.close);
     addTearDown(iap.dispose);
@@ -148,9 +156,13 @@ void main() {
     expect(iap.completedPurchases, [purchase]);
   });
 
-  test('a forged Android product marker cannot select a plan', () async {
+  test('Android purchase without a base plan exits loading', () async {
     final iap = _FakeIapService();
-    final payment = _ConfigurablePaymentRepository();
+    final payment = _ConfigurablePaymentRepository(
+      snapshot: const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+      ),
+    );
     final bloc = PaywallBloc(iap, payment, const NoopAnalyticsService());
     addTearDown(bloc.close);
     addTearDown(iap.dispose);
@@ -168,7 +180,10 @@ void main() {
     );
     iap.emitPurchase(purchase);
     await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.purchaseStatus, AppBlocStatus.success);
     expect(payment.verifiedProduct, isNull);
+    iap.emitPurchase(purchase);
+    await Future<void>.delayed(Duration.zero);
     expect(iap.completedPurchases, [purchase]);
   });
 
@@ -510,7 +525,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> verify({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async {
     verifiedProduct = productRef;
@@ -521,7 +536,7 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   @override
   Future<PaymentStateSnapshotEntity> restore({
     required StorePaymentProvider provider,
-    required StoreProductId productRef,
+    required StoreProductId? productRef,
     required String receiptData,
   }) async {
     restoredProduct = productRef;

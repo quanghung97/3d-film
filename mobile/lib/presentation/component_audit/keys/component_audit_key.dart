@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 /// Test keys for the component audit gallery
 /// (`lib/presentation/component_audit/component_audit_screen.dart`).
 abstract final class ComponentAuditKey {
+  static const captureBoundary = ValueKey<String>(
+    'componentAudit.captureBoundary',
+  );
+
   /// The scrollable list of component entries on the index screen.
   static const list = ValueKey<String>('componentAudit.list');
 

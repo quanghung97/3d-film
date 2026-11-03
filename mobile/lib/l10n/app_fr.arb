@@ -26,14 +26,6 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
-  "homeTransitEmpty": "Aucun transit à afficher pour le moment. Réessayez plus tard.",
-  "@homeTransitEmpty": {
-    "description": "Home transit message when the feed contains no event or aspect rows"
-  },
-  "homeTransitLoadFailed": "Impossible de charger l’aperçu des transits. Veuillez réessayer.",
-  "@homeTransitLoadFailed": {
-    "description": "Home transit message when the feed request fails; a retry button follows"
-  },
   "homeUpcomingTransitsEmpty": "Aucun transit majeur dans les 3 prochains mois.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -41,10 +33,6 @@
   "homeUpcomingTransitsLoadFailed": "Impossible de charger vos prochains transits. Veuillez réessayer.",
   "@homeUpcomingTransitsLoadFailed": {
     "description": "Shown in place of the Home transit orbit when loading the upcoming transits fails; a retry button follows"
-  },
-  "homeTransitOverviewTitle": "Aperçu des transits",
-  "@homeTransitOverviewTitle": {
-    "description": "Ribbon heading above the Home transit list"
   },
   "homeTransitOrbitLabel": "Chronologie des transits",
   "@homeTransitOrbitLabel": {
@@ -248,50 +236,6 @@
       "position": {
         "type": "String",
         "example": "Rohini"
-      }
-    }
-  },
-  "homeTransitReadingSignChange": "Entrée dans un nouveau signe",
-  "@homeTransitReadingSignChange": {
-    "description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"
-  },
-  "homeTransitReadingNakshatraChange": "Entrée dans un nouveau nakshatra",
-  "@homeTransitReadingNakshatraChange": {
-    "description": "Reading line of a Home transit card for a nakshatra change"
-  },
-  "homeTransitReadingPadaChange": "Passage à un nouveau pada",
-  "@homeTransitReadingPadaChange": {
-    "description": "Reading line of a Home transit card for a pada change"
-  },
-  "homeTransitReadingRetrograde": "Début de rétrogradation",
-  "@homeTransitReadingRetrograde": {
-    "description": "Reading line of a Home transit card for a planet turning retrograde"
-  },
-  "homeTransitReadingDirect": "Reprise du mouvement direct",
-  "@homeTransitReadingDirect": {
-    "description": "Reading line of a Home transit card for a planet resuming direct motion"
-  },
-  "homeTransitReadingUnknown": "Changement de transit",
-  "@homeTransitReadingUnknown": {
-    "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
-  },
-  "homeTransitReadingWesternSignChange": "Entrée en {sign}",
-  "@homeTransitReadingWesternSignChange": {
-    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
-    "placeholders": {
-      "sign": {
-        "type": "String",
-        "example": "Taurus"
-      }
-    }
-  },
-  "homeTransitReadingWesternWithinSign": "Traversée de {sign}",
-  "@homeTransitReadingWesternWithinSign": {
-    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
-    "placeholders": {
-      "sign": {
-        "type": "String",
-        "example": "Taurus"
       }
     }
   },
@@ -999,178 +943,6 @@
   "homeTransitTimingEnded": "Vient de se terminer",
   "@homeTransitTimingEnded": {
     "description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"
-  },
-  "homeTransitAspectWesternConjunction": "{aspecting} → {aspected} : lien de Drishti (type conjonction)",
-  "@homeTransitAspectWesternConjunction": {
-    "description": "Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternSextile": "{aspecting} → {aspected} : lien de Drishti (type sextile)",
-  "@homeTransitAspectWesternSextile": {
-    "description": "Western-mode headline of a Home aspect card for a 60-degree equivalent",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternSquare": "{aspecting} → {aspected} : lien de Drishti (type carré)",
-  "@homeTransitAspectWesternSquare": {
-    "description": "Western-mode headline of a Home aspect card for a 90-degree equivalent",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternTrine": "{aspecting} → {aspected} : lien de Drishti (type trigone)",
-  "@homeTransitAspectWesternTrine": {
-    "description": "Western-mode headline of a Home aspect card for a 120-degree equivalent",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternOpposition": "{aspecting} → {aspected} : lien de Drishti (type opposition)",
-  "@homeTransitAspectWesternOpposition": {
-    "description": "Western-mode headline of a Home aspect card for a 180-degree equivalent",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternQuincunx": "{aspecting} → {aspected} : lien de Drishti (type quinconce)",
-  "@homeTransitAspectWesternQuincunx": {
-    "description": "Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Mars"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternUnknown": "{aspecting} → {aspected} : lien de Drishti",
-  "@homeTransitAspectWesternUnknown": {
-    "description": "Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectWesternSubtitle": "{aspectingSign} → {aspectedSign}",
-  "@homeTransitAspectWesternSubtitle": {
-    "description": "Western-mode second line of a Home aspect card: the two signs involved",
-    "placeholders": {
-      "aspectingSign": {
-        "type": "String",
-        "example": "Aries"
-      },
-      "aspectedSign": {
-        "type": "String",
-        "example": "Libra"
-      }
-    }
-  },
-  "homeTransitAspectWesternPeak": "Pic de Drishti : {time}",
-  "@homeTransitAspectWesternPeak": {
-    "description": "Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "09:50"
-      }
-    }
-  },
-  "homeTransitAspectVedicTitle": "Drishti {ordinal} de {aspecting} vers {aspected}",
-  "@homeTransitAspectVedicTitle": {
-    "description": "Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "ordinal": {
-        "type": "String",
-        "example": "7th"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      }
-    }
-  },
-  "homeTransitAspectVedicSubtitle": "{aspecting} en {aspectingSign} · {aspected} en {aspectedSign}",
-  "@homeTransitAspectVedicSubtitle": {
-    "description": "Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional",
-    "placeholders": {
-      "aspecting": {
-        "type": "String",
-        "example": "Moon"
-      },
-      "aspectingSign": {
-        "type": "String",
-        "example": "Aries"
-      },
-      "aspected": {
-        "type": "String",
-        "example": "Mercury"
-      },
-      "aspectedSign": {
-        "type": "String",
-        "example": "Libra"
-      }
-    }
-  },
-  "homeTransitAspectVedicExact": "Exact à {time}",
-  "@homeTransitAspectVedicExact": {
-    "description": "Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "09:50"
-      }
-    }
   },
   "astrologyPlanetSun": "Soleil",
   "@astrologyPlanetSun": {

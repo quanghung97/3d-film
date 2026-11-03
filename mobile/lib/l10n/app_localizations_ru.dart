@@ -29,23 +29,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeGreetingFallback => 'Здравствуйте!';
 
   @override
-  String get homeTransitEmpty =>
-      'Сейчас нет транзитов для отображения. Попробуйте загрузить их позже.';
-
-  @override
-  String get homeTransitLoadFailed =>
-      'Не удалось загрузить обзор транзитов. Попробуйте ещё раз.';
-
-  @override
   String get homeUpcomingTransitsEmpty =>
       'В ближайшие 3 месяца значимых транзитов нет.';
 
   @override
   String get homeUpcomingTransitsLoadFailed =>
       'Не удалось загрузить предстоящие транзиты. Попробуйте ещё раз.';
-
-  @override
-  String get homeTransitOverviewTitle => 'Обзор транзитов';
 
   @override
   String get homeTransitOrbitLabel => 'Хронология транзитов';
@@ -206,34 +195,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String homeTransitTitle(String planet, String position) {
     return '$planet — $position';
-  }
-
-  @override
-  String get homeTransitReadingSignChange => 'Переход в новый знак';
-
-  @override
-  String get homeTransitReadingNakshatraChange => 'Переход в новую накшатру';
-
-  @override
-  String get homeTransitReadingPadaChange => 'Переход в новую паду';
-
-  @override
-  String get homeTransitReadingRetrograde => 'Начало ретроградного движения';
-
-  @override
-  String get homeTransitReadingDirect => 'Возобновление прямого движения';
-
-  @override
-  String get homeTransitReadingUnknown => 'Изменение транзита';
-
-  @override
-  String homeTransitReadingWesternSignChange(String sign) {
-    return 'Вход в знак $sign';
-  }
-
-  @override
-  String homeTransitReadingWesternWithinSign(String sign) {
-    return 'Движение по знаку $sign';
   }
 
   @override
@@ -713,81 +674,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeTransitTimingEnded => 'Только что завершился';
-
-  @override
-  String homeTransitAspectWesternConjunction(
-    String aspecting,
-    String aspected,
-  ) {
-    return '$aspecting — соединение — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
-    return '$aspecting — секстиль — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
-    return '$aspecting — квадратура — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
-    return '$aspecting — трин — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
-    return '$aspecting — оппозиция — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting — квиконс — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
-    return '$aspecting — аспект — $aspected';
-  }
-
-  @override
-  String homeTransitAspectWesternSubtitle(
-    String aspectingSign,
-    String aspectedSign,
-  ) {
-    return '$aspectingSign ↔ $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectWesternPeak(String time) {
-    return 'Пик в $time';
-  }
-
-  @override
-  String homeTransitAspectVedicTitle(
-    String aspecting,
-    String ordinal,
-    String aspected,
-  ) {
-    return '$aspecting: дришти $ordinal к планете $aspected';
-  }
-
-  @override
-  String homeTransitAspectVedicSubtitle(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-  ) {
-    return '$aspecting: знак $aspectingSign · $aspected: знак $aspectedSign';
-  }
-
-  @override
-  String homeTransitAspectVedicExact(String time) {
-    return 'Точный аспект в $time';
-  }
 
   @override
   String get astrologyPlanetSun => 'Солнце';

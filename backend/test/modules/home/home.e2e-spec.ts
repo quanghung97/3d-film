@@ -8,7 +8,6 @@ import { App } from 'supertest/types';
 
 import { AppModule } from '../../../src/app.module';
 import { configureApp } from '../../../src/app.setup';
-import { TokenService } from '../../../src/common/security/services/token.service';
 import { User } from '../../../src/modules/users/entities/user.entity';
 import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
 import { BirthData } from '../../../src/modules/identity/entities/birth-data.entity';
@@ -20,19 +19,9 @@ import {
   ENTITLEMENT_READER,
   type EntitlementReader,
 } from '../../../src/common/security/entitlement-reader';
-import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
 import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
-
-async function* asyncGen(events: any[]) {
-  for (const e of events) yield e;
-  if (
-    !events.some((event) => event.kind === 'done' || event.kind === 'error')
-  ) {
-    yield { kind: 'done', event: { sessionId: 'engine-e2e', tokenUsage: {} } };
-  }
-}
 
 describe('Home (e2e, F10)', () => {
   let app: INestApplication<App>;
@@ -42,8 +31,6 @@ describe('Home (e2e, F10)', () => {
   let notifMock: { sendToUser: jest.Mock };
   let restMock: {
     createCompatibility: jest.Mock;
-    getPanchangaEvents: jest.Mock;
-    getPanchangaAspects: jest.Mock;
   };
   let entitlementMock: EntitlementReader;
 
@@ -131,8 +118,6 @@ describe('Home (e2e, F10)', () => {
       createCompatibility: jest.fn(() =>
         Promise.resolve({ compatibilityId: 'comp-e2e-1' }),
       ),
-      getPanchangaEvents: jest.fn(() => Promise.resolve([])),
-      getPanchangaAspects: jest.fn(() => Promise.resolve([])),
     };
     entitlementMock = {
       getTier: jest.fn(() => Promise.resolve('pro')),
@@ -177,42 +162,34 @@ describe('Home (e2e, F10)', () => {
   afterAll(async () => {
     const em = orm.em.fork();
     await em.nativeDelete(BirthData, { ownerUserId: { $in: seededUserIds } });
-    await em.nativeDelete(Interpretation, { userId: { $in: seededUserIds } });
     await em.nativeDelete(UserOnboarding, { userId: { $in: seededUserIds } });
     await em.nativeDelete(User, { id: { $in: seededUserIds } });
     await app.close();
   });
 
-  it('GET /api/v1/home first visit -> hero summary (generated), flips visited flag', async () => {
-    grpcMock.deepDive.mockReturnValue(
-      asyncGen([{ kind: 'text_delta', event: { content: 'home summary' } }]),
-    );
-    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
-
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/home')
+  it.each([
+    '/api/v1/home',
+    '/api/v1/transit-news/latest',
+    '/api/v1/transit-news/events',
+    '/api/v1/transit-news/aspects',
+  ])('GET %s is retired', async (route) => {
+    await request(app.getHttpServer())
+      .get(route)
       .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    expect(res.body.data.hero).toBe('summary');
-    expect(res.body.data.content).toBeTruthy();
-    expect(res.body.data.content.content).toContain('home summary');
+      .expect(404);
   });
 
-  it('GET /api/v1/home second visit -> hero transit-news (not re-flipped)', async () => {
-    restMock.getPanchangaEvents.mockReturnValue(
-      Promise.resolve([{ id: 'evt-1', title: 'Mars enters Leo' }]),
-    );
-    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
-
+  it('GET /api/v1/home/upcoming-transits retains the empty state for an unlinked chart', async () => {
     const res = await request(app.getHttpServer())
-      .get('/api/v1/home')
+      .get('/api/v1/home/upcoming-transits')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.data.hero).toBe('transit-news');
-    expect(res.body.data.news).toBeTruthy();
-    expect(res.body.data.news.events).toHaveLength(1);
+    expect(res.body.data).toEqual({
+      cards: [],
+      asOf: expect.any(String),
+      empty: true,
+    });
   });
 
   it('GET /api/v1/home/lifemap/chart returns the stored chart result', async () => {
@@ -223,54 +200,6 @@ describe('Home (e2e, F10)', () => {
 
     expect(res.body.data.chartResult.mode).toBe('vedic');
     expect(res.body.data.chartResult.houses[0].meaning).toBe('Self');
-  });
-
-  it('GET /api/v1/transit-news/latest (empty panchanga) -> 200, empty:true (not 5xx)', async () => {
-    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
-    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
-
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/transit-news/latest')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    expect(res.body.data.empty).toBe(true);
-    expect(res.body.data.events).toHaveLength(0);
-  });
-
-  it('GET /api/v1/transit-news/latest (mocked panchanga) -> 200, events returned', async () => {
-    restMock.getPanchangaEvents.mockReturnValue(
-      Promise.resolve([{ id: 'evt-2', title: 'Venus retrograde' }]),
-    );
-    restMock.getPanchangaAspects.mockReturnValue(
-      Promise.resolve([
-        {
-          pairKey: 'Saturn:Venus:7th House',
-          aspectingPlanet: 'Saturn',
-          aspectedPlanet: 'Venus',
-          aspectType: '7th House',
-          aspectHouse: 7,
-          exactAtUtc: '2026-09-21T02:50:00.000Z',
-          aspectingSign: 'Aries',
-          aspectedSign: 'Libra',
-        },
-      ]),
-    );
-
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/transit-news/latest')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    expect(res.body.data.empty).toBe(false);
-    expect(res.body.data.events).toHaveLength(1);
-    expect(res.body.data.aspects).toHaveLength(1);
-    // The Western label is derived server-side so the client never maps
-    // Drishti houses itself.
-    expect(res.body.data.aspects[0].westernEquivalentAspectType).toBe(
-      'OPPOSITION',
-    );
-    expect(res.body.data.aspects[0].aspectSource).toBe('PARASHARA_DRISHTI');
   });
 
   it('GET /api/v1/home/tabs (free) locks all but summary + selected_interest', async () => {
@@ -297,103 +226,5 @@ describe('Home (e2e, F10)', () => {
       .expect(200);
 
     res.body.data.forEach((t) => expect(t.locked).toBe(false));
-  });
-
-  it('GET /api/v1/transit-news/events -> 200, event-only shape, aspects NOT queried', async () => {
-    restMock.getPanchangaEvents.mockReturnValue(
-      Promise.resolve([{ id: 'evt-e', title: 'Mars enters Leo' }]),
-    );
-    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
-    restMock.getPanchangaEvents.mockClear();
-    restMock.getPanchangaAspects.mockClear();
-
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/transit-news/events')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    expect(res.body.data.events).toHaveLength(1);
-    expect(res.body.data.aspects).toBeUndefined();
-    expect(typeof res.body.data.asOf).toBe('string');
-    expect(res.body.data.empty).toBe(false);
-    expect(restMock.getPanchangaEvents).toHaveBeenCalledTimes(1);
-    expect(restMock.getPanchangaAspects).not.toHaveBeenCalled();
-  });
-
-  it('GET /api/v1/transit-news/events forwards comma-separated filters', async () => {
-    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
-    restMock.getPanchangaEvents.mockClear();
-    restMock.getPanchangaAspects.mockClear();
-
-    await request(app.getHttpServer())
-      .get('/api/v1/transit-news/events')
-      .query({ planets: 'sun,moon', eventTypes: 'sunrise' })
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    const arg = restMock.getPanchangaEvents.mock.calls[0][0];
-    expect(arg.planets).toEqual(['sun', 'moon']);
-    expect(arg.eventTypes).toEqual(['sunrise']);
-  });
-
-  it('GET /api/v1/transit-news/events rejects an invalid `from` (400)', async () => {
-    await request(app.getHttpServer())
-      .get('/api/v1/transit-news/events')
-      .query({ from: 'not-a-date' })
-      .set('Authorization', `Bearer ${token}`)
-      .expect(400);
-  });
-
-  it('GET /api/v1/transit-news/aspects -> 200, aspect-only shape, events NOT queried', async () => {
-    restMock.getPanchangaAspects.mockReturnValue(
-      Promise.resolve([
-        {
-          pairKey: 'Mars:Mercury:8th House',
-          aspectingPlanet: 'Mars',
-          aspectedPlanet: 'Mercury',
-          aspectType: '8th House',
-          aspectHouse: 8,
-          exactAtUtc: '2026-09-21T02:50:00.000Z',
-          aspectingSign: 'Aries',
-          aspectedSign: 'Scorpio',
-        },
-      ]),
-    );
-    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
-    restMock.getPanchangaEvents.mockClear();
-    restMock.getPanchangaAspects.mockClear();
-
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/transit-news/aspects')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    expect(res.body.data.aspects).toHaveLength(1);
-    expect(res.body.data.events).toBeUndefined();
-    expect(typeof res.body.data.asOf).toBe('string');
-    expect(res.body.data.empty).toBe(false);
-    // 8th-house Drishti has no Western major aspect; the 150-degree quincunx
-    // family is the nearest real one, and Mars casts this routinely.
-    expect(res.body.data.aspects[0].westernEquivalentAspectType).toBe(
-      'QUINCUNX',
-    );
-    expect(restMock.getPanchangaAspects).toHaveBeenCalledTimes(1);
-    expect(restMock.getPanchangaEvents).not.toHaveBeenCalled();
-  });
-
-  it('GET /api/v1/transit-news/aspects forwards aspect filters', async () => {
-    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
-    restMock.getPanchangaEvents.mockClear();
-    restMock.getPanchangaAspects.mockClear();
-
-    await request(app.getHttpServer())
-      .get('/api/v1/transit-news/aspects')
-      .query({ aspectingPlanets: 'jupiter', aspectTypes: 'Trine' })
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-
-    const arg = restMock.getPanchangaAspects.mock.calls[0][0];
-    expect(arg.aspectingPlanets).toEqual(['jupiter']);
-    expect(arg.aspectTypes).toEqual(['Trine']);
   });
 });

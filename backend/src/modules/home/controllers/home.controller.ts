@@ -20,11 +20,6 @@ import { CurrentUserId } from '@common/decorators';
 
 import { HomeService } from '../services/home.service';
 import {
-  TransitNewsAspectsQueryDto,
-  TransitNewsAspectsResponseDto,
-  TransitNewsEventsQueryDto,
-  TransitNewsLatestQueryDto,
-  TransitNewsLatestResponseDto,
   LifeMapChartResponseDto,
   LifeMapChartRequestDto,
   UpcomingTransitsResponseDto,
@@ -34,8 +29,6 @@ import {
 /**
  * F10 home routes (owner-only, JWT-protected).
  *
- *   GET /home                 → hero (summary on 1st visit, transit-news after)
- *   GET /transit-news/latest  → panchanga news (same shape for all users; empty OK)
  *   GET /home/upcoming-transits → the user's next 30 days of transits (empty OK)
  *   GET /home/tabs            → 6 tab gating flags for the user's tier
  */
@@ -45,70 +38,6 @@ import {
 @UseGuards(JwtAuthGuard)
 export class HomeController {
   constructor(private readonly homeService: HomeService) {}
-
-  @Get('home')
-  @ApiOperation({
-    summary:
-      'Home hero — life-map summary on first visit, transit-news afterwards',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'hero payload (summary|transit-news)',
-  })
-  @ApiResponse({ status: 401, description: 'AUTH-001 / AUTH-003' })
-  @ApiResponse({ status: 503, description: 'AI-001 — engine unavailable' })
-  async getHero(@CurrentUserId() userId: string) {
-    return this.homeService.getHero(userId);
-  }
-
-  @Get('transit-news/latest')
-  @ApiOperation({
-    summary: 'Latest panchanga transit-news for the user (empty state is OK)',
-  })
-  @ApiResponse({
-    status: 200,
-    type: TransitNewsLatestResponseDto,
-    description: '{ events, aspects, asOf, empty } — empty → {empty:true}',
-  })
-  async getTransitNewsLatest(
-    @CurrentUserId() userId: string,
-    @Query() query: TransitNewsLatestQueryDto,
-  ) {
-    return this.homeService.getTransitNewsLatest(userId, query.mode);
-  }
-
-  @Get('transit-news/events')
-  @ApiOperation({
-    summary:
-      'Panchanga transit-news EVENTS for the user (event-scoped filters)',
-  })
-  @ApiResponse({
-    status: 200,
-    description: '{ events, asOf, empty } — empty → {empty:true}',
-  })
-  async getTransitNewsEvents(
-    @CurrentUserId() userId: string,
-    @Query() query: TransitNewsEventsQueryDto,
-  ) {
-    return this.homeService.getTransitNewsEvents(userId, query);
-  }
-
-  @Get('transit-news/aspects')
-  @ApiOperation({
-    summary:
-      'Panchanga transit-news ASPECTS for the user (aspect-scoped filters)',
-  })
-  @ApiResponse({
-    status: 200,
-    type: TransitNewsAspectsResponseDto,
-    description: '{ aspects, asOf, empty } — empty → {empty:true}',
-  })
-  async getTransitNewsAspects(
-    @CurrentUserId() userId: string,
-    @Query() query: TransitNewsAspectsQueryDto,
-  ) {
-    return this.homeService.getTransitNewsAspects(userId, query);
-  }
 
   @Get('home/upcoming-transits')
   @ApiOperation({

@@ -148,7 +148,7 @@ describe('Astara basic info HTTP contract', () => {
       .set('Authorization', 'Bearer user-test-token');
   }
 
-  it('caches the source catalog per mode and locale without cross-language pollution', async () => {
+  it('resolves each source catalog per request without cross-language pollution', async () => {
     const translate = jest.spyOn(i18n, 'translate');
     const catalogReads = () =>
       translate.mock.calls.filter(([key]) => key.startsWith('basic-info-'));
@@ -164,9 +164,9 @@ describe('Astara basic info HTTP contract', () => {
       await get('planets', `mode=${mode}`)
         .set('Accept-Language', language)
         .expect(200);
-      expect(catalogReads()).toHaveLength(reads);
+      expect(catalogReads()).toHaveLength(reads + 2);
     }
-    expect(catalogReads()).toHaveLength(CONTEXTS.length);
+    expect(catalogReads()).toHaveLength(CONTEXTS.length * 3);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -237,7 +237,7 @@ describe('Astara basic info HTTP contract', () => {
     },
   );
 
-  it('does not let a filtered request replace the complete cached catalog', async () => {
+  it('does not let a filtered request replace the complete source catalog', async () => {
     await get('houses', 'mode=vedic&ids=12,1').expect(200);
     const { body } = await get('houses', 'mode=vedic').expect(200);
     expect(body.data.items).toEqual(expectedItems('vedic', 'en', 'houses'));
