@@ -78,13 +78,13 @@ describe('daily calendar summary', () => {
     expect(result.windows).toHaveLength(5);
   });
 
-  it('preserves nonzero seconds in preview labels', () => {
+  it('formats preview labels as 24-hour HH:mm while preserving second-level windows', () => {
     expect(
-      dailyCalendarSummary(day(period('supportive', '09:15:21', '10:30:00'))),
+      dailyCalendarSummary(day(period('supportive', '09:15:21', '13:30:59'))),
     ).toEqual({
-      supportiveWindows: '09:15:21–10:30',
+      supportiveWindows: '09:15–13:30',
       cautionWindows: '',
-      windows: [period('supportive', '09:15:21', '10:30:00')],
+      windows: [period('supportive', '09:15:21', '13:30:59')],
     });
   });
 
@@ -94,7 +94,7 @@ describe('daily calendar summary', () => {
       const result = dailyCalendarSummary(
         day(period('caution', '21:59:59', midnight)),
       );
-      expect(result.cautionWindows).toBe('21:59:59–24:00');
+      expect(result.cautionWindows).toBe('21:59–24:00');
       expect(result.windows).toEqual([
         period('caution', '21:59:59', '24:00:00'),
       ]);
@@ -125,7 +125,7 @@ describe('daily calendar summary', () => {
     });
   });
 
-  it('preserves second-level boundaries outside the former activity range', () => {
+  it('omits seconds in early and late previews while preserving original boundaries', () => {
     expect(
       dailyCalendarSummary(
         day(
@@ -134,8 +134,8 @@ describe('daily calendar summary', () => {
         ),
       ),
     ).toEqual({
-      supportiveWindows: '00:00:01–06:59:59',
-      cautionWindows: '22:00:01–23:59:59',
+      supportiveWindows: '00:00–06:59',
+      cautionWindows: '22:00–23:59',
       windows: [
         period('supportive', '00:00:01', '06:59:59'),
         period('caution', '22:00:01', '23:59:59'),

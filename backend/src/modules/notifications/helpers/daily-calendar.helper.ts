@@ -25,8 +25,7 @@ function clockTime(seconds: number): string {
 }
 
 function preview(windows: DailyCalendarWindow[]): string {
-  const label = (time: string) =>
-    time.endsWith(':00') ? time.slice(0, -3) : time;
+  const label = (time: string) => time.slice(0, 5);
   const text = windows
     .slice(0, 2)
     .map(({ startTime, endTime }) => `${label(startTime)}–${label(endTime)}`)
