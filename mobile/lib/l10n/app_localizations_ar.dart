@@ -1939,7 +1939,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.';
 
   @override
-  String get proAskPriestDaily => 'اسأل المرشد 5 مرات يوميًا';
+  String get proAskPriestDaily => 'اسأل المرشد 8 مرات يوميًا';
 
   @override
   String get proExplorePersonalProfiles =>

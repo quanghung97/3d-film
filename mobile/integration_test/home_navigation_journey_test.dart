@@ -162,6 +162,7 @@ void main() {
         ];
       await tester.pumpWidget(_harness(transitRepository: repository));
       await tester.pump();
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
       expect(find.byKey(HomeKey.transitOrbitLoading), findsOneWidget);
       gate.complete();
       await tester.pumpAndSettle();

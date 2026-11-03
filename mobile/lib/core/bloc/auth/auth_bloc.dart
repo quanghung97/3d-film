@@ -600,6 +600,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _invalidateTimezoneSync();
     _invalidateLanguageSync();
     _confirmedTimezone = event.user.timezone;
+    // Login adopts the already rendered local language; server synchronization
+    // must not treat that same choice as a new UI-language change.
+    _acknowledgedLanguage = _effectiveLanguage;
     final adoptionSession = _languageSessionId;
     final adoptionRevision = _localAuthSession.sessionRevision;
     await _clearOwnerCachesIfAccountChanged(state.user?.id, event.user.id);

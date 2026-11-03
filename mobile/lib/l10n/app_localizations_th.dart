@@ -1924,7 +1924,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน';
 
   @override
-  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 5 ครั้ง';
+  String get proAskPriestDaily => 'ถามผู้ชี้แนะได้วันละ 8 ครั้ง';
 
   @override
   String get proExplorePersonalProfiles =>

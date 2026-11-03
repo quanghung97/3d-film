@@ -1940,7 +1940,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।';
 
   @override
-  String get proAskPriestDaily => 'हर दिन ज्योतिषी से 5 बार पूछें';
+  String get proAskPriestDaily => 'हर दिन ज्योतिषी से 8 बार पूछें';
 
   @override
   String get proExplorePersonalProfiles =>

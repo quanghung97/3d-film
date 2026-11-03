@@ -1952,7 +1952,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schalte tiefgehende metaphysische Berechnungen und tägliche Horoskope frei.';
 
   @override
-  String get proAskPriestDaily => 'Frage den Priester 5-mal täglich';
+  String get proAskPriestDaily => 'Frage den Priester 8-mal täglich';
 
   @override
   String get proExplorePersonalProfiles =>

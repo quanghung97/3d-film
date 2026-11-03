@@ -97,7 +97,6 @@ class TransitOrbitDetailScreen extends StatelessWidget {
           Positioned.fill(child: TransitDetailBackdrop(planet: event.planet)),
           TransitDetailPlanet(event: event),
           SafeArea(
-            bottom: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

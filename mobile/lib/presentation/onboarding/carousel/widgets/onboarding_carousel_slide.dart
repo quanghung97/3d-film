@@ -33,73 +33,82 @@ class OnboardingCarouselSlide extends StatelessWidget {
           constraints.maxWidth * 504 / 390,
           math.min(context.h(504), viewportHeight * 504 / 844),
         );
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Column(
-              children: [
-                //* Artwork Section: Play the active slide's decorative video.
-                SizedBox(
-                  height: artworkHeight,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      OnboardingCarouselVideo(
-                        key: OnboardingKey.carouselArtwork(index),
-                        videoReadyKey: OnboardingKey.carouselVideoReady(index),
-                        asset: slide.artwork,
-                        active: active,
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: artworkHeight * 145 / 504,
-                        child: DecoratedBox(
-                          key: OnboardingKey.carouselArtworkFade(index),
-                          decoration: const BoxDecoration(
-                            gradient: AppGradients.onboardingArtworkFade,
+        final compact = constraints.maxWidth > constraints.maxHeight;
+        return Column(
+          children: [
+            //* Artwork Section: Play the active slide's decorative video.
+            Flexible(
+              child: SizedBox(
+                height: artworkHeight,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    OnboardingCarouselVideo(
+                      key: OnboardingKey.carouselArtwork(index),
+                      videoReadyKey: OnboardingKey.carouselVideoReady(index),
+                      asset: slide.artwork,
+                      active: active,
+                    ),
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: FractionallySizedBox(
+                          widthFactor: 1,
+                          heightFactor: 145 / 504,
+                          child: DecoratedBox(
+                            key: OnboardingKey.carouselArtworkFade(index),
+                            decoration: const BoxDecoration(
+                              gradient: AppGradients.onboardingArtworkFade,
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                //* Copy Section: Explain the feature in the selected locale.
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    context.w(24),
-                    context.h(27),
-                    context.w(24),
-                    context.h(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        slide.title,
-                        key: OnboardingKey.carouselTitle(index),
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.title.displayRegular.copyWith(
-                          color: AppColors.firstGlimpseTitle,
-                        ),
-                      ),
-                      SizedBox(height: context.h(16)),
-                      Text(
-                        slide.description,
-                        key: OnboardingKey.carouselDescription(index),
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.body.text3Intrinsic.copyWith(
-                          color: context.appColors.text.onOverlaySecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            //* Copy Section: Explain the feature in the selected locale.
+            Flexible(
+              flex: compact ? 1 : 0,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: constraints.maxWidth,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      context.w(24),
+                      compact ? 0 : context.h(27),
+                      context.w(24),
+                      compact ? 0 : context.h(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          slide.title,
+                          key: OnboardingKey.carouselTitle(index),
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.title.displayRegular
+                              .copyWith(color: AppColors.firstGlimpseTitle),
+                        ),
+                        SizedBox(height: compact ? 0 : context.h(16)),
+                        Text(
+                          slide.description,
+                          key: OnboardingKey.carouselDescription(index),
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.body.text3Intrinsic.copyWith(
+                            color: context.appColors.text.onOverlaySecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

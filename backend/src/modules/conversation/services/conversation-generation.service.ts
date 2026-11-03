@@ -821,6 +821,16 @@ export class ConversationGenerationService {
     signal?: AbortSignal,
   ): Promise<void> {
     this.logger?.warn?.(
+      {
+        assistantMessageId,
+        errorType: reason instanceof Error ? reason.name : typeof reason,
+        errorCode:
+          reason instanceof ConversationGenerationFailure
+            ? reason.code
+            : reason instanceof Error && 'code' in reason
+              ? reason.code
+              : undefined,
+      },
       `conversation-generate-reply: generation failed for ${assistantMessageId}: ${
         reason instanceof Error ? reason.message : String(reason)
       }`,

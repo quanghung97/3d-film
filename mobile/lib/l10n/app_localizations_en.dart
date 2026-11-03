@@ -1931,7 +1931,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlock deep metaphysical calculations and daily horoscopes.';
 
   @override
-  String get proAskPriestDaily => 'Ask the Priest 5× every day';
+  String get proAskPriestDaily => 'Ask the Priest 8× every day';
 
   @override
   String get proExplorePersonalProfiles =>
