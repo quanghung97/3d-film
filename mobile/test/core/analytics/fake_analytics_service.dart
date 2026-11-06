@@ -1,4 +1,5 @@
 import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
@@ -50,6 +51,12 @@ class FakeAnalyticsService implements IAnalyticsService {
   final events = <LoggedEvent>[];
   final userProperties = <LoggedUserProperty>[];
   final purchases = <LoggedPurchase>[];
+  final screens = <AnalyticsScreen>[];
+
+  @override
+  Future<void> logScreenView(AnalyticsScreen screen) async {
+    screens.add(screen);
+  }
 
   /// Names in the order they were logged — the usual assertion.
   List<String> get names => events.map((e) => e.name).toList();

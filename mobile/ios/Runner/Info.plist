@@ -56,6 +56,8 @@
 		<string>ccbf67cde8c3bc3588e11ef12e49d7f5</string>
 		<key>FacebookDisplayName</key>
 		<string>Astara</string>
+		<key>FirebaseAutomaticScreenReportingEnabled</key>
+		<false/>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>LSRequiresIPhoneOS</key>

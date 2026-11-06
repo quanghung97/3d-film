@@ -18,8 +18,10 @@ class AppDialogWrapper {
   static Future<T?> showFullHeightDialog<T>({
     required BuildContext context,
     required DialogContentBuilder content,
+    RouteSettings? routeSettings,
   }) {
     return showGeneralDialog<T>(
+      routeSettings: routeSettings,
       context: context,
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 300),

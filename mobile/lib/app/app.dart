@@ -8,6 +8,7 @@ import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/notifications/push_notification_coordinator.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
 import 'package:astara/common/failures/sign_out_reason_display.dart';
@@ -80,7 +81,8 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   late final AppLanguageManager _appLanguageManager =
       widget.appLanguageManager ?? sl<AppLanguageManager>();
   late final GoRouter _router =
-      widget.routerConfig ?? buildAppRouter(_authBloc);
+      widget.routerConfig ??
+      buildAppRouter(_authBloc, analytics: sl<IAnalyticsService>());
   String? _activeLanguage;
   bool _restartingUi = false;
   bool _restartScheduled = false;

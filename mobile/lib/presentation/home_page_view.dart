@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/core/analytics/screen_view_tracker.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
@@ -51,6 +53,7 @@ class HomePageView extends StatelessWidget {
     this.initialCalendarTab = CalendarTab.personalized,
     this.user,
     this.notificationNavigation,
+    this.screenTracking,
     super.key,
   });
 
@@ -69,6 +72,7 @@ class HomePageView extends StatelessWidget {
   final UserEntity? user;
 
   final NotificationNavigationService? notificationNavigation;
+  final ScreenViewTracker? screenTracking;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +106,7 @@ class HomePageView extends StatelessWidget {
         dependencies: dependencies,
         user: user,
         notificationNavigation: notificationNavigation,
+        screenTracking: screenTracking,
       ),
     );
   }
@@ -112,11 +117,13 @@ class _HomeScreenView extends StatefulWidget {
     required this.dependencies,
     this.user,
     this.notificationNavigation,
+    this.screenTracking,
   });
 
   final HomeDependencies dependencies;
   final UserEntity? user;
   final NotificationNavigationService? notificationNavigation;
+  final ScreenViewTracker? screenTracking;
 
   @override
   State<_HomeScreenView> createState() => _HomeScreenViewState();
@@ -191,6 +198,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reportSelectedScreen();
     _unbindNotificationNavigation?.call();
     final navigation = widget.notificationNavigation;
     if (navigation == null) return;
@@ -328,6 +336,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       gate.add(const JournalGateEvent.started(requirePin: true));
       final unlocked = await AppDialogWrapper.showFullHeightDialog<bool>(
         context: context,
+        routeSettings: const RouteSettings(name: Routes.journalPin),
         content: (_) => BlocProvider<JournalGateBloc>.value(
           value: gate,
           child: const JournalPinScreen(inTab: true),
@@ -454,6 +463,27 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     pages.selectPage(index);
   }
 
+  void _reportSelectedScreen() {
+    final route = ModalRoute.of(context);
+    final tracking = widget.screenTracking;
+    if (route == null || tracking == null) return;
+    final destination = AppBottomNavDestination
+        .values[context.read<HomePageControllerCubit>().state.page];
+    final screen = switch (destination) {
+      AppBottomNavDestination.home => AnalyticsScreen.home,
+      AppBottomNavDestination.ask => AnalyticsScreen.ask,
+      AppBottomNavDestination.chart => AnalyticsScreen.chart,
+      AppBottomNavDestination.profile => AnalyticsScreen.profile,
+      AppBottomNavDestination.calendar =>
+        _calendarView.state.tab != CalendarTab.journal
+            ? AnalyticsScreen.calendar
+            : _journalTab.state.authorized
+            ? AnalyticsScreen.journalList
+            : AnalyticsScreen.journalLocked,
+    };
+    tracking.setScreen(route, screen);
+  }
+
   void _reloadSelectedLifeMapReading(UserEntity user) {
     _deepDiveBlocs[_currentDomainNotifier.value]!.add(
       InterpretationDeepDiveEvent.started(user: user, isRetry: true),
@@ -500,6 +530,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         forceRefresh: widget.dependencies.forceLocalizedRefresh,
         child: MultiBlocListener(
           listeners: [
+            BlocListener<JournalTabCubit, JournalTabState>(
+              listenWhen: (previous, current) =>
+                  previous.authorized != current.authorized,
+              listener: (_, _) => _reportSelectedScreen(),
+            ),
             BlocListener<JournalListBloc, JournalListState>(
               listenWhen: (previous, current) =>
                   !previous.unlockRequired && current.unlockRequired,
@@ -540,6 +575,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
               // A sub-tab switch runs the same gate as a page change.
               listenWhen: (previous, current) => previous.tab != current.tab,
               listener: (context, state) {
+                _reportSelectedScreen();
                 final page = context.read<HomePageControllerCubit>().state.page;
                 if (page != AppBottomNavDestination.calendar.index) return;
                 if (state.tab == CalendarTab.journal) {
@@ -571,6 +607,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   previous.busyIndex != current.busyIndex,
               listenWhen: (previous, current) => previous.page != current.page,
               listener: (context, state) {
+                _reportSelectedScreen();
                 final controller = _pageController;
                 if (controller == null ||
                     !controller.hasClients ||

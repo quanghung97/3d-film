@@ -1,4 +1,5 @@
 import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
@@ -12,6 +13,9 @@ import 'package:astara/core/analytics/i_analytics_service.dart';
 /// instead; this one exists so the uninterested majority can ignore it.
 class NoopAnalyticsService implements IAnalyticsService {
   const NoopAnalyticsService();
+
+  @override
+  Future<void> logScreenView(AnalyticsScreen screen) async {}
 
   @override
   Future<void> logEvent(

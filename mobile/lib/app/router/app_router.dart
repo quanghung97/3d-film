@@ -11,6 +11,11 @@ import 'package:astara/presentation/nav_conversation/conversation_list/conversat
 import 'package:astara/presentation/nav_conversation/conversation_questions/conversation_questions_page.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/core/analytics/event_tracking_manager.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/analytics/screen_view_tracker.dart';
+import 'package:astara/app/router/analytics_route_screens.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/presentation/component_audit/component_audit_screen.dart';
@@ -152,9 +157,23 @@ const Set<String> _onboardingRequiredPaths = {
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
-GoRouter buildAppRouter(AuthBloc authBloc) {
+GoRouter buildAppRouter(
+  AuthBloc authBloc, {
+  IAnalyticsService analytics = const NoopAnalyticsService(),
+}) {
+  final screenTracking = ScreenViewTracker(
+    analytics,
+    resolveScreen: (settings) {
+      if (settings.name == Routes.paywall &&
+          authBloc.state.user?.isPro == true) {
+        return AnalyticsScreen.currentSubscription;
+      }
+      return analyticsRouteScreens[settings.name];
+    },
+  );
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: [screenTracking],
     initialLocation: Routes.splash,
     // Redirects depend on session phase, not profile/language/entitlement
     // updates. Reparsing a platform report for those updates discards transient
@@ -280,8 +299,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           GoRoute(
             path: Routes.home,
             name: Routes.home,
-            builder: (context, state) =>
-                _homeRoute(authBloc: authBloc, user: authBloc.state.user),
+            builder: (context, state) => _homeRoute(
+              authBloc: authBloc,
+              screenTracking: screenTracking,
+              user: authBloc.state.user,
+            ),
           ),
           GoRoute(
             path: Routes.conversationList,
@@ -292,6 +314,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   : null,
               child: _homeRoute(
                 authBloc: authBloc,
+                screenTracking: screenTracking,
                 initialIndex: AppBottomNavDestination.ask.index,
                 user: authBloc.state.user,
               ),
@@ -341,6 +364,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             name: Routes.calendarTab,
             builder: (context, state) => _homeRoute(
               authBloc: authBloc,
+              screenTracking: screenTracking,
               initialIndex: AppBottomNavDestination.calendar.index,
               user: authBloc.state.user,
             ),
@@ -352,6 +376,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             // opened on its PIN-locked Journal sub-tab.
             builder: (context, state) => _homeRoute(
               authBloc: authBloc,
+              screenTracking: screenTracking,
               initialIndex: AppBottomNavDestination.calendar.index,
               initialCalendarTab: CalendarTab.journal,
               user: authBloc.state.user,
@@ -627,6 +652,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: Routes.journalPinReauth,
+        name: Routes.journalPinReauth,
         redirect: (context, state) =>
             state.extra is JournalGateBloc ? null : Routes.journalPin,
         builder: (context, state) => BlocProvider.value(
@@ -781,11 +807,13 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
 /// so nothing below this boundary touches the container.
 Widget _homeRoute({
   required AuthBloc authBloc,
+  required ScreenViewTracker screenTracking,
   int initialIndex = 0,
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   UserEntity? user,
 }) => HomePageView(
   dependencies: _homeDependencies(authBloc),
+  screenTracking: screenTracking,
   notificationNavigation: sl.isRegistered<NotificationNavigationService>()
       ? sl<NotificationNavigationService>()
       : null,

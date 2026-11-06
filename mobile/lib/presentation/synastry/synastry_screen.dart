@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/scaffold/app_scaffold.dart';
 import 'package:astara/common/widgets/app_back_button.dart';
@@ -44,6 +45,7 @@ class SynastryScreen extends StatelessWidget {
     required SynastryWorkflowBloc workflow,
     required AddressSearchBloc Function() createAddressSearch,
   }) => MaterialPageRoute<void>(
+    settings: RouteSettings(name: AnalyticsScreen.synastry.screenName),
     builder: (_) => MultiBlocProvider(
       providers: [
         BlocProvider<SynastryWorkflowBloc>.value(value: workflow),
@@ -202,6 +204,9 @@ class SynastryScreen extends StatelessWidget {
 
         Navigator.of(listenerContext).push<void>(
           MaterialPageRoute<void>(
+            settings: RouteSettings(
+              name: AnalyticsScreen.synastryPending.screenName,
+            ),
             builder: (_) => BlocProvider.value(
               value: bloc,
               child: const SynastryPendingScreen(),

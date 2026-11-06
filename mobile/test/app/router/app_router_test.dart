@@ -20,6 +20,9 @@ import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/app/router/analytics_route_screens.dart';
+import '../../core/analytics/fake_analytics_service.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
@@ -111,6 +114,7 @@ import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import 'package:astara/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
+import '../../support/test_auth_bloc.dart' show testAppLanguageBloc;
 import '../../support/fake_rectification_repository.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
@@ -145,6 +149,69 @@ final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
 
 void main() {
   registerLogoutJourney();
+  testWidgets('analytics maps all production routes to stable screen names', (
+    tester,
+  ) async {
+    final auth = _TestAuthBloc();
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    Iterable<GoRoute> routes(List<RouteBase> entries) sync* {
+      for (final entry in entries) {
+        if (entry is GoRoute) yield entry;
+        yield* routes(entry.routes);
+      }
+    }
+
+    for (final route in routes(router.configuration.routes)) {
+      if (route.path == Routes.componentAudit) continue;
+      expect(route.name, isNotNull, reason: route.path);
+      expect(
+        analyticsRouteScreens.containsKey(route.name),
+        isTrue,
+        reason: route.path,
+      );
+    }
+    expect(
+      AnalyticsScreen.values.map((screen) => screen.screenName).toSet(),
+      hasLength(AnalyticsScreen.values.length),
+    );
+  });
+
+  testWidgets('analytics follows actual router tabs, root screen and back', (
+    tester,
+  ) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+    final analytics = FakeAnalyticsService();
+    final auth = _TestAuthBloc();
+    final router = buildAppRouter(auth, analytics: analytics);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    auth.setState(const AuthState.authenticated(_user));
+    await tester.pumpWidget(
+      BlocProvider<AppLanguageBloc>(
+        create: (_) => testAppLanguageBloc(),
+        child: _routerHarness(router, auth),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(analytics.screens, isNotEmpty);
+    expect(analytics.screens.last, AnalyticsScreen.home);
+    await tester.tap(find.byKey(AppBottomNavKey.tab('profile')));
+    await tester.pumpAndSettle();
+    expect(analytics.screens.last, AnalyticsScreen.profile);
+    router.push<void>(
+      Routes.ahaMoment,
+      extra: const AhaMomentRouteArgs(openPaywallOnContinue: false),
+    );
+    await tester.pumpAndSettle();
+    expect(analytics.screens.last, AnalyticsScreen.ahaMoment);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(analytics.screens.last, AnalyticsScreen.profile);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('Life Map is registered and reachable only when authenticated', (
     tester,
   ) async {

@@ -1,0 +1,43 @@
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+
+/// Route templates, never resolved URLs containing account/content identifiers.
+final analyticsRouteScreens = <String, AnalyticsScreen>{
+  Routes.splash: AnalyticsScreen.splash,
+  Routes.login: AnalyticsScreen.login,
+  Routes.onboarding: AnalyticsScreen.onboarding,
+  Routes.home: AnalyticsScreen.home,
+  Routes.calendarTab: AnalyticsScreen.calendar,
+  Routes.journalTab: AnalyticsScreen.journalLocked,
+  Routes.conversationList: AnalyticsScreen.ask,
+  Routes.lifeMap: AnalyticsScreen.lifeMap,
+  Routes.lifeMapHouseDetail: AnalyticsScreen.lifeMapHouseDetail,
+  Routes.lifeMapPlanetDetail: AnalyticsScreen.lifeMapPlanetDetail,
+  Routes.conversationHistory: AnalyticsScreen.conversationHistory,
+  Routes.conversationQuestions: AnalyticsScreen.conversationQuestions,
+  Routes.conversationDetail: AnalyticsScreen.conversationDetail,
+  Routes.notifications: AnalyticsScreen.notifications,
+  Routes.synastryLetters: AnalyticsScreen.synastryLetters,
+  Routes.synastryResult: AnalyticsScreen.synastryEnvelope,
+  Routes.synastryReadingLaunch: AnalyticsScreen.synastryReadingLaunch,
+  Routes.synastryReading: AnalyticsScreen.synastryReading,
+  Routes.paywall: AnalyticsScreen.paywall,
+  Routes.restorePurchaseConfirm: AnalyticsScreen.restorePurchase,
+  Routes.ahaMoment: AnalyticsScreen.ahaMoment,
+  Routes.journalPin: AnalyticsScreen.journalPin,
+  Routes.journalPinReauth: AnalyticsScreen.journalPinReauth,
+  Routes.journalChangePin: AnalyticsScreen.journalChangePin,
+  Routes.journalCompose: AnalyticsScreen.journalCompose,
+  Routes.journalDetail: AnalyticsScreen.journalDetail,
+  Routes.settingReadingVoice: AnalyticsScreen.settingReadingVoice,
+  Routes.settingReadingDepth: AnalyticsScreen.settingReadingDepth,
+  Routes.rectification: AnalyticsScreen.rectificationIntro,
+  Routes.rectificationScreening: AnalyticsScreen.rectificationScreening,
+  Routes.rectificationQaStart: AnalyticsScreen.rectificationQa,
+  Routes.rectificationQa: AnalyticsScreen.rectificationQa,
+  Routes.rectificationSwap: AnalyticsScreen.rectificationSwap,
+  // Full-screen routes pushed directly rather than through GoRouter.
+  AnalyticsScreen.transitDetail.screenName: AnalyticsScreen.transitDetail,
+  AnalyticsScreen.synastry.screenName: AnalyticsScreen.synastry,
+  AnalyticsScreen.synastryPending.screenName: AnalyticsScreen.synastryPending,
+};

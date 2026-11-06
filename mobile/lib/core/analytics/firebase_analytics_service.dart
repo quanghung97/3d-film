@@ -2,6 +2,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
@@ -16,6 +17,18 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   FirebaseAnalyticsService();
 
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
+
+  @override
+  Future<void> logScreenView(AnalyticsScreen screen) async {
+    try {
+      await _analytics.logScreenView(
+        screenName: screen.screenName,
+        screenClass: screen.screenClass,
+      );
+    } catch (error, stackTrace) {
+      _report('log screen "${screen.screenName}"', error, stackTrace);
+    }
+  }
 
   @override
   Future<void> logEvent(

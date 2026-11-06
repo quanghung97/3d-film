@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:astara/core/theme/app_theme_assets.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
@@ -123,6 +124,9 @@ class _TransitOrbitDetailRoute extends PageRouteBuilder<void> {
     required this.popGesture,
     required super.pageBuilder,
   }) : super(
+         settings: RouteSettings(
+           name: AnalyticsScreen.transitDetail.screenName,
+         ),
          opaque: false,
          transitionDuration: const Duration(milliseconds: 500),
          reverseTransitionDuration: const Duration(milliseconds: 400),

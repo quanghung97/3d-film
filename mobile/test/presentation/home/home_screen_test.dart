@@ -87,6 +87,8 @@ import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/upcoming_transit_fixtures.dart';
 import '../../support/notification_repository_test_stubs.dart';
 import '../../core/analytics/fake_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/core/analytics/screen_view_tracker.dart';
 import '../../visual/ui_evidence_capture.dart';
 
 const _homeHeaderCaptureBoundary = ValueKey<String>('homeHeader.evidence');
@@ -129,6 +131,40 @@ void main() {
     pending.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.screen), findsOneWidget);
+  });
+
+  testWidgets('analytics reports only selected tabs and Calendar sub-tab', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final analytics = FakeAnalyticsService();
+    final tracking = ScreenViewTracker(analytics, resolveScreen: (_) => null);
+    await tester.pumpWidget(_harness(screenTracking: tracking));
+    await tester.pumpAndSettle();
+    expect(analytics.screens, [AnalyticsScreen.home]);
+    for (final destination in AppBottomNavDestination.values.skip(1)) {
+      await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
+      await tester.pumpAndSettle();
+    }
+    expect(analytics.screens, [
+      AnalyticsScreen.home,
+      AnalyticsScreen.calendar,
+      AnalyticsScreen.ask,
+      AnalyticsScreen.chart,
+      AnalyticsScreen.profile,
+    ]);
+    await tester.tap(find.byKey(AppBottomNavKey.tab('profile')));
+    await tester.pumpAndSettle();
+    expect(analytics.screens, hasLength(5));
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await _authorizeJournalVisit(tester);
+    expect(analytics.screens.last, AnalyticsScreen.journalList);
+    await tester.tap(find.byKey(CalendarKey.personalizedTab));
+    await tester.pumpAndSettle();
+    expect(analytics.screens.last, AnalyticsScreen.calendar);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 
   testWidgets('renders the background, five tabs, and the home page', (
@@ -1353,10 +1389,12 @@ Widget _harness({
   ITransitRepository? transitRepository,
   ISynastryRepository? synastryRepository,
   FakeLifeMapChartRepository? lifeMapChartRepository,
+  ScreenViewTracker? screenTracking,
 }) {
   final resolvedAuthBloc =
       authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
   final child = HomePageView(
+    screenTracking: screenTracking,
     initialIndex: initialIndex,
     initialCalendarTab: initialCalendarTab,
     dependencies: homeDependenciesFixture(
@@ -1379,6 +1417,7 @@ Widget _harness({
       // The profile tab reads strings through the global `l10n` getter, which
       // resolves off the root navigator's context.
       navigatorKey: rootNavigatorKey,
+      navigatorObservers: [?screenTracking],
       theme: AppTheme.western,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

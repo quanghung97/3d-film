@@ -75,6 +75,8 @@ import '../test/support/fake_transit_repository.dart';
 import '../test/support/upcoming_transit_fixtures.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 import '../test/core/analytics/fake_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/core/analytics/screen_view_tracker.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -83,7 +85,9 @@ void main() {
   rahuSphereRasterTests();
 
   testWidgets('selects each Home tab through the PageView', (tester) async {
-    await tester.pumpWidget(_harness());
+    final analytics = FakeAnalyticsService();
+    final tracking = ScreenViewTracker(analytics, resolveScreen: (_) => null);
+    await tester.pumpWidget(_harness(screenTracking: tracking));
     await tester.pumpAndSettle();
 
     for (final destination in AppBottomNavDestination.values) {
@@ -113,6 +117,13 @@ void main() {
         expect(find.byKey(NavProfileKey.notificationSwitch), findsOneWidget);
       }
     }
+    expect(analytics.screens, [
+      AnalyticsScreen.home,
+      AnalyticsScreen.calendar,
+      AnalyticsScreen.ask,
+      AnalyticsScreen.chart,
+      AnalyticsScreen.profile,
+    ]);
     expect(tester.takeException(), isNull);
   });
 
@@ -906,6 +917,7 @@ Widget _routedHarness(GoRouter router) {
 Widget _harness({
   FakeTransitRepository? transitRepository,
   Locale locale = const Locale('en'),
+  ScreenViewTracker? screenTracking,
 }) {
   final journalRepository = _EmptyJournalRepository();
   // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
@@ -924,6 +936,7 @@ Widget _harness({
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
         navigatorKey: rootNavigatorKey,
+        navigatorObservers: [?screenTracking],
         theme: AppTheme.western,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -954,6 +967,7 @@ Widget _harness({
             ),
           ],
           child: HomePageView(
+            screenTracking: screenTracking,
             dependencies: homeDependenciesFixture(
               journalRepository: journalRepository,
               transitRepository: transitRepository ?? FakeTransitRepository(),

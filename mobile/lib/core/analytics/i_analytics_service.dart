@@ -1,4 +1,5 @@
 import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
@@ -16,6 +17,9 @@ import 'package:astara/core/analytics/analytics_value.dart';
 /// errors either mistake would ship as permanently missing data. The types
 /// make both unrepresentable rather than merely discouraged.
 abstract interface class IAnalyticsService {
+  /// Records Firebase's built-in screen_view with stable name/class dimensions.
+  Future<void> logScreenView(AnalyticsScreen screen);
+
   /// Records [event] with optional typed [parameters].
   ///
   /// Analytics is observational: a failure here must never surface to the user
