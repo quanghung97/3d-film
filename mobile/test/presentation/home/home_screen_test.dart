@@ -1086,6 +1086,8 @@ void chartTabJourneyTests() {
     );
     await pumpFor(const Duration(milliseconds: 800));
     expect(find.byKey(ChartKey.cyclesSection), findsOneWidget);
+    final initialMinorRequests = chartRepository.minorRequests.toList();
+    expect(initialMinorRequests, hasLength(1));
     await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
     await pumpFor(const Duration(milliseconds: 400));
     final selectedTitle = tester
@@ -1104,7 +1106,7 @@ void chartTabJourneyTests() {
       selectedTitle,
     );
     expect(chartRepository.loadCallCount, 1);
-    expect(chartRepository.minorRequests, isEmpty);
+    expect(chartRepository.minorRequests, initialMinorRequests);
 
     final card = find.byKey(ChartKey.synastryCard);
     await tester.ensureVisible(card);

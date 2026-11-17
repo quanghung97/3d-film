@@ -694,7 +694,7 @@ void main() {
       _registerNotificationBadgeCubit();
       addTearDown(sl.reset);
 
-      final authBloc = _TestAuthBloc();
+      final authBloc = _QuietAuthBloc();
       final router = buildAppRouter(authBloc);
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
@@ -736,7 +736,7 @@ void main() {
   });
 
   testWidgets(
-    'allows onboarding-required users to reach onboarding and paywall only',
+    'allows onboarding-required users to reach onboarding, paywall, restore and audit',
     (tester) async {
       final authBloc = _TestAuthBloc();
       final router = buildAppRouter(authBloc);
@@ -748,6 +748,10 @@ void main() {
 
       expect(await _redirectFor(router, context, Routes.paywall), isNull);
       expect(await _redirectFor(router, context, Routes.onboarding), isNull);
+      expect(
+        await _redirectFor(router, context, Routes.restorePurchaseConfirm),
+        isNull,
+      );
       expect(
         await _redirectFor(router, context, Routes.home),
         Routes.onboarding,
@@ -762,7 +766,7 @@ void main() {
       );
       expect(
         await _redirectFor(router, context, Routes.componentAudit),
-        Routes.onboarding,
+        isNull,
       );
       expect(
         await _redirectFor(router, context, Routes.rectification),
@@ -1825,7 +1829,7 @@ void lifeMapPriestQuestionRoutingTests() {
           () => LifeMapBasicInfoCubit(FakeLifeMapBasicInfoRepository()),
         );
         addTearDown(sl.reset);
-        final authBloc = _TestAuthBloc();
+        final authBloc = _QuietAuthBloc();
         final router = buildAppRouter(authBloc);
         addTearDown(authBloc.close);
         addTearDown(router.dispose);
