@@ -209,7 +209,7 @@
   "@homeTransitOrbitLabel": {
     "description": "Nhãn trợ năng cho quỹ đạo vận trình ở Trang chủ; vuốt lên hoặc xuống để chuyển giữa các vận trình"
   },
-  "homeTransitOrbitToday": "Hôm nay",
+  "homeTransitOrbitToday": "Hiện tại",
   "@homeTransitOrbitToday": {
     "description": "Nhãn ngày hiển thị cho vận trình đang diễn ra trên quỹ đạo ở Trang chủ"
   },

@@ -1,7 +1,8 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,7 +146,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('rotates the focused Home preview after five seconds', (
+    testWidgets('streams each Home story before dissolving to the next', (
       tester,
     ) async {
       const first = TransitEventTopic(
@@ -162,43 +163,353 @@ void main() {
         narrative: 'Small choices can help you find a better rhythm.',
         chatQuestion: 'What should I focus on at work?',
       );
-      final section = moon.copyWith(topics: const [first, second]);
-
-      await _pumpOrbit(tester, [section], initialIndex: 0);
-
-      expect(
-        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        first.title,
-      );
-      expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
-            )
-            .data,
-        first.narrative,
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
       );
 
-      await tester.pump(const Duration(seconds: 4));
-      expect(
-        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        first.title,
-      );
-      await tester.pump(const Duration(seconds: 1));
+      final semantics = tester.ensureSemantics();
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
 
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        second.title,
+        section.masterTitle,
+      );
+      expect(_topicStoryLabel(tester, section.id), first.title);
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 1300));
+      final visibleStory = _topicStoryVisibleText(tester, section.id);
+      expect(visibleStory, startsWith('A softer way'));
+      expect(visibleStory, isNot(contains('other')));
+      final streamingOpacities = _topicStoryWordOpacities(tester, section.id);
+      expect(streamingOpacities, isNotEmpty);
+      expect(
+        streamingOpacities.any(
+          (opacity) =>
+              opacity > 0 &&
+              opacity < _topicStoryFullOpacity(tester, section.id),
+        ),
+        isTrue,
       );
       expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
-            )
-            .data,
-        second.narrative,
+        streamingOpacities.last,
+        lessThan(_topicStoryFullOpacity(tester, section.id)),
       );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 900));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 3850));
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      expect(_topicStoryLabel(tester, section.id), first.title);
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(_topicStoryVisibleText(tester, section.id), isEmpty);
+      expect(_topicStoryWordOpacities(tester, section.id), everyElement(0));
+
+      await tester.pump(const Duration(milliseconds: 2200));
+
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        section.masterTitle,
+      );
+      expect(_topicStoryVisibleText(tester, section.id), second.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      expect(_topicStoryLabel(tester, section.id), second.title);
       expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('slides an overlong Home title to its ending', (tester) async {
+      const longTitle =
+          'OPENING SIGNAL invites a slower beginning as the Moon makes room '
+          'for patient choices, honest conversations, thoughtful pauses, '
+          'gentle repairs, and a clearer path toward CLOSING SIGNAL';
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(
+        masterTitle: longTitle,
+        topics: [first, second],
+      );
+      final semantics = tester.ensureSemantics();
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
+
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTitle(section.id),
+          HomeKey.transitOrbitSectionTitleViewport(section.id),
+          'OPENING SIGNAL',
+        ),
+        isTrue,
+      );
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTitle(section.id),
+          HomeKey.transitOrbitSectionTitleViewport(section.id),
+          'CLOSING SIGNAL',
+        ),
+        isFalse,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 1300));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTitle(section.id),
+          HomeKey.transitOrbitSectionTitleViewport(section.id),
+          'CLOSING SIGNAL',
+        ),
+        isTrue,
+      );
+
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('slides a long Home story to its ending and holds until 7.5s', (
+      tester,
+    ) async {
+      final longStory =
+          'OPENING STORY begins with a steady breath. '
+          '${List.filled(40, 'careful choices make room').join(' ')} '
+          'CLOSING STORY';
+      final first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: longStory,
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: [first, second]);
+      final semantics = tester.ensureSemantics();
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 1300));
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING STORY',
+        ),
+        isFalse,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 1800));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING STORY',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 3400));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING STORY',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 900));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING STORY',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('extends a short Home dwell when a resize makes it long', (
+      tester,
+    ) async {
+      const story = 'OPENING SIGNAL extends gentle care CLOSING';
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: story,
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: [first, second]);
+      final semantics = tester.ensureSemantics();
+      final bodyWidth = ValueNotifier<double>(390);
+      addTearDown(bodyWidth.dispose);
+      await _pumpOrbit(
+        tester,
+        [section],
+        initialIndex: 0,
+        bodyWidth: bodyWidth,
+        settle: false,
+      );
+      await tester.pump();
+      await _pumpInFrames(tester, const Duration(milliseconds: 3100));
+
+      expect(_topicStoryVisibleText(tester, section.id), story);
+
+      bodyWidth.value = 320;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      final narrowViewport = tester.getSize(
+        find.byKey(HomeKey.transitOrbitSectionTopicStoryViewport(section.id)),
+      );
+      expect(narrowViewport.width, inInclusiveRange(155, 160));
+      expect(_topicStoryVisibleText(tester, section.id), isNot(story));
+      expect(_topicStoryVisibleText(tester, section.id), endsWith('CLOSING'));
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 3400));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 900));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 132));
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('shortens a long Home dwell when a resize makes it short', (
+      tester,
+    ) async {
+      const story = 'OPENING SIGNAL extends gentle care CLOSING';
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: story,
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: [first, second]);
+      final semantics = tester.ensureSemantics();
+      final bodyWidth = ValueNotifier<double>(390);
+      addTearDown(bodyWidth.dispose);
+      await _pumpOrbit(
+        tester,
+        [section],
+        initialIndex: 0,
+        bodyWidth: bodyWidth,
+        settle: false,
+      );
+      await tester.pump();
+      await _pumpInFrames(tester, const Duration(milliseconds: 3100));
+
+      expect(_topicStoryVisibleText(tester, section.id), story);
+
+      bodyWidth.value = 320;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      final narrowViewport = tester.getSize(
+        find.byKey(HomeKey.transitOrbitSectionTopicStoryViewport(section.id)),
+      );
+      expect(narrowViewport.width, inInclusiveRange(155, 160));
+      expect(_topicStoryVisibleText(tester, section.id), isNot(story));
+      expect(_topicStoryVisibleText(tester, section.id), endsWith('CLOSING'));
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 400));
+
+      bodyWidth.value = 390;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_topicStoryVisibleText(tester, section.id), story);
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 2968));
+      await _pumpInFrames(tester, const Duration(milliseconds: 32));
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -219,13 +530,29 @@ void main() {
         narrative: 'Small choices can help you find a better rhythm.',
         chatQuestion: 'What should I focus on at work?',
       );
-      final section = moon.copyWith(topics: const [first, second]);
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+      );
       await _pumpOrbit(tester, [section], initialIndex: 0, isVisible: false);
+      final storyWhileHidden = tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+          )
+          .data;
 
       await tester.pump(const Duration(seconds: 5));
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        first.title,
+        section.masterTitle,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
+        storyWhileHidden,
       );
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -247,24 +574,143 @@ void main() {
         narrative: 'Small choices can help you find a better rhythm.',
         chatQuestion: 'What should I focus on at work?',
       );
-      final section = moon.copyWith(topics: const [first, second]);
-      await _pumpOrbit(tester, [section], initialIndex: 0);
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+      );
+      final semantics = tester.ensureSemantics();
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
+      await _pumpInFrames(
+        tester,
+        const Duration(seconds: 3),
+        frame: const Duration(milliseconds: 50),
+      );
+      final pausedOpacities = _topicStoryWordOpacities(tester, section.id);
+      expect(
+        pausedOpacities,
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      expect(_topicStoryVisibleText(tester, section.id), first.title);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
-      await tester.pump(const Duration(seconds: 5));
+      await _pumpInFrames(
+        tester,
+        const Duration(seconds: 5),
+        frame: const Duration(milliseconds: 50),
+      );
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        first.title,
+        section.masterTitle,
       );
+      expect(_topicStoryWordOpacities(tester, section.id), pausedOpacities);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      await tester.pump(const Duration(seconds: 5));
+      await _pumpInFrames(
+        tester,
+        const Duration(seconds: 3),
+        frame: const Duration(milliseconds: 50),
+      );
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
-        second.title,
+        section.masterTitle,
       );
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      await _pumpInFrames(
+        tester,
+        const Duration(milliseconds: 50),
+        frame: const Duration(milliseconds: 50),
+      );
+      await _pumpInFrames(tester, const Duration(milliseconds: 466));
+      await tester.pump(const Duration(milliseconds: 64));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(_topicStoryVisibleText(tester, section.id), isEmpty);
+      expect(_topicStoryWordOpacities(tester, section.id), everyElement(0));
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('keeps a single Home topic static after its introduction', (
+      tester,
+    ) async {
+      const only = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [only],
+      );
+      final semantics = tester.ensureSemantics();
+
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump(const Duration(seconds: 7));
+
+      expect(_topicStoryLabel(tester, section.id), only.title);
+      expect(_topicStoryVisibleText(tester, section.id), only.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('reduced motion keeps topic titles fully visible', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+      );
+      final semantics = tester.ensureSemantics();
+
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+
+      await tester.pump(const Duration(milliseconds: 6600));
+
+      expect(_topicStoryLabel(tester, section.id), second.title);
+      expect(
+        _topicStoryWordOpacities(tester, section.id),
+        everyElement(_topicStoryFullOpacity(tester, section.id)),
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
@@ -285,27 +731,53 @@ void main() {
         narrative: 'Small choices can help you find a better rhythm.',
         chatQuestion: 'What should I focus on at work?',
       );
-      final section = moon.copyWith(topics: const [first, second]);
-      await _pumpOrbit(tester, [section], initialIndex: 0);
-      await tester.pump(const Duration(seconds: 5));
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+      );
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
+      await _pumpInFrames(tester, const Duration(milliseconds: 6600));
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        section.masterTitle,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
         second.title,
       );
 
       await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
       await tester.pumpAndSettle();
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       await tester.pump(const Duration(seconds: 5));
       await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(
         _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        section.masterTitle,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
         second.title,
       );
 
-      await tester.pump(const Duration(seconds: 5));
+      await _pumpInFrames(tester, const Duration(milliseconds: 6600));
       expect(
-        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
         first.title,
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -414,6 +886,102 @@ void main() {
         findsNothing,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('wraps excess topic tabs into centered rows of three', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final topics = List.generate(
+        8,
+        (index) => TransitEventTopic(
+          topicId: 'topic-$index',
+          label: 'Topic ${index + 1}',
+          title: 'Reading for topic ${index + 1}',
+          narrative: 'Narrative for topic ${index + 1}.',
+          chatQuestion: 'Ask about topic ${index + 1}?',
+        ),
+      );
+      final event = moon.copyWith(topics: topics);
+
+      await _pumpDetail(tester, event, now: DateTime(2026, 3, 7));
+
+      void expectCenteredRows() {
+        final tabRects =
+            [
+              for (final topic in topics)
+                tester.getRect(
+                  find.byKey(HomeKey.transitOrbitDetailTopicTab(topic.topicId)),
+                ),
+            ]..sort((a, b) {
+              final vertical = a.top.compareTo(b.top);
+              return vertical == 0 ? a.left.compareTo(b.left) : vertical;
+            });
+        final rows = <List<Rect>>[];
+        for (final rect in tabRects) {
+          if (rows.isEmpty || (rows.last.first.top - rect.top).abs() > 1) {
+            rows.add([rect]);
+          } else {
+            rows.last.add(rect);
+          }
+        }
+
+        expect(rows.map((row) => row.length), [3, 3, 2]);
+        final lastRow = rows.last;
+        final tabsRect = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+        );
+        expect(
+          (lastRow.first.left + lastRow.last.right) / 2,
+          closeTo(tabsRect.center.dx, 1),
+        );
+      }
+
+      expectCenteredRows();
+
+      final selectedTopic = topics[6];
+      final selectedTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(selectedTopic.topicId),
+      );
+      await tester.ensureVisible(selectedTab);
+      await tester.tap(selectedTab);
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<AppSegmentedTabs>(
+              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+            )
+            .selectedIndex,
+        6,
+      );
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+        selectedTopic.title,
+      );
+      expect(tester.takeException(), isNull);
+
+      for (final width in [320.0, 600.0]) {
+        tester.view.physicalSize = Size(width, 844);
+        await tester.pump();
+        expectCenteredRows();
+        expect(
+          tester
+              .widget<AppSegmentedTabs>(
+                find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+              )
+              .selectedIndex,
+          6,
+        );
+        expect(
+          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+          selectedTopic.title,
+        );
+        expect(tester.takeException(), isNull);
+      }
     });
 
     testWidgets('opens with the Home preview topic selected', (tester) async {
@@ -1657,6 +2225,89 @@ String? _text(WidgetTester tester, Key key) {
   return text.data ?? text.textSpan?.toPlainText();
 }
 
+String _topicStoryLabel(WidgetTester tester, String sectionId) => tester
+    .getSemantics(find.byKey(HomeKey.transitOrbitSectionTopicStory(sectionId)))
+    .getSemanticsData()
+    .label;
+
+String _topicStoryVisibleText(WidgetTester tester, String sectionId) => tester
+    .widget<RichText>(
+      find.byKey(HomeKey.transitOrbitSectionTopicStoryText(sectionId)),
+    )
+    .text
+    .toPlainText();
+
+bool _phraseIntersectsViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase,
+) {
+  final finder = find.byKey(textKey);
+  final currentText = switch (tester.widget(finder)) {
+    final Text text => text.data ?? text.textSpan?.toPlainText() ?? '',
+    final RichText text => text.text.toPlainText(),
+    _ => throw StateError('Expected a Text or RichText widget for $textKey'),
+  };
+  final start = currentText.indexOf(phrase);
+  if (start < 0) return false;
+
+  final paragraphFinder = tester.widget(finder) is RichText
+      ? finder
+      : find.descendant(of: finder, matching: find.byType(RichText));
+  final paragraph = tester.renderObject(paragraphFinder) as RenderParagraph;
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: start + phrase.length),
+  );
+  final viewport = tester.getRect(find.byKey(viewportKey));
+  return boxes.any((box) {
+    final local = box.toRect();
+    final visible = Rect.fromPoints(
+      paragraph.localToGlobal(local.topLeft),
+      paragraph.localToGlobal(local.bottomRight),
+    ).intersect(viewport);
+    return visible.width > 1 && visible.height > 1;
+  });
+}
+
+double _topicStoryFullOpacity(WidgetTester tester, String sectionId) =>
+    (tester
+                .widget<RichText>(
+                  find.byKey(
+                    HomeKey.transitOrbitSectionTopicStoryText(sectionId),
+                  ),
+                )
+                .text
+            as TextSpan)
+        .style!
+        .color!
+        .a;
+
+Future<void> _pumpInFrames(
+  WidgetTester tester,
+  Duration duration, {
+  Duration frame = const Duration(milliseconds: 16),
+}) async {
+  var elapsed = Duration.zero;
+  while (elapsed < duration) {
+    final remaining = duration - elapsed;
+    final step = remaining < frame ? remaining : frame;
+    await tester.pump(step);
+    elapsed += step;
+  }
+}
+
+List<double> _topicStoryWordOpacities(WidgetTester tester, String sectionId) {
+  final richText = tester.widget<RichText>(
+    find.byKey(HomeKey.transitOrbitSectionTopicStoryText(sectionId)),
+  );
+  final spans = (richText.text as TextSpan).children!.whereType<TextSpan>();
+  return [
+    for (final span in spans)
+      if (span.text?.trim().isNotEmpty ?? false) span.style!.color!.a,
+  ];
+}
+
 String _assetName(WidgetTester tester, Key key) =>
     (tester.widget<Image>(find.byKey(key)).image as AssetImage).assetName;
 
@@ -1714,6 +2365,8 @@ Future<void> _pumpOrbit(
   List<TransitEvent> sections, {
   required int initialIndex,
   bool isVisible = true,
+  bool settle = true,
+  ValueListenable<double>? bodyWidth,
 }) async {
   _phone(tester);
   final resources =
@@ -1722,27 +2375,34 @@ Future<void> _pumpOrbit(
           () => RahuSphereResources.load(const ImageConfiguration()),
         )
       : null;
-  await tester.pumpWidget(
-    RepaintBoundary(
-      key: _rahuMotionEvidence,
-      child: _app(
-        home: Scaffold(
-          body: HomeTransitOrbitScope(
-            sections: sections,
-            initialIndex: initialIndex,
-            loadRahuResources: (_) async => resources!,
-            child: Builder(
-              builder: (context) => HomeTransitOrbit(
-                isVisible: isVisible,
-                onViewDetail: (event) => Navigator.of(
-                  context,
-                ).push(TransitOrbitDetailScreen.route(event)),
-              ),
-            ),
-          ),
-        ),
+  final orbit = HomeTransitOrbitScope(
+    sections: sections,
+    initialIndex: initialIndex,
+    loadRahuResources: (_) async => resources!,
+    child: Builder(
+      builder: (context) => HomeTransitOrbit(
+        isVisible: isVisible,
+        onViewDetailTopic: (event, topicId) => Navigator.of(
+          context,
+        ).push(TransitOrbitDetailScreen.route(event, initialTopicId: topicId)),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  final body = bodyWidth == null
+      ? orbit
+      : ValueListenableBuilder<double>(
+          valueListenable: bodyWidth,
+          child: orbit,
+          builder: (context, width, child) => Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: width, child: child),
+          ),
+        );
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _rahuMotionEvidence,
+      child: _app(home: Scaffold(body: body)),
+    ),
+  );
+  if (settle) await tester.pumpAndSettle();
 }

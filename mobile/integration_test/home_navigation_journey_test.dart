@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -211,10 +212,15 @@ void main() {
   testWidgets('keeps the previewed topic selected when detail opens', (
     tester,
   ) async {
-    const first = TransitEventTopic(
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    final first = TransitEventTopic(
       topicId: 'relationships',
       label: 'Relationships',
-      title: 'A softer way to meet each other',
+      title:
+          'OPENING STORY begins with a steady breath. '
+          '${List.filled(40, 'careful choices make room').join(' ')} '
+          'CLOSING STORY',
       narrative: 'You can make room for a steadier conversation.',
       chatQuestion: 'How can I meet them with care?',
     );
@@ -225,39 +231,33 @@ void main() {
       narrative: 'Small choices can help you find a better rhythm.',
       chatQuestion: 'What should I focus on at work?',
     );
+    final topics = [
+      first,
+      second,
+      for (var index = 2; index < 8; index++)
+        TransitEventTopic(
+          topicId: 'topic-$index',
+          label: 'Topic ${index + 1}',
+          title: 'Reading for topic ${index + 1}',
+          narrative: 'Narrative for topic ${index + 1}.',
+          chatQuestion: 'Ask about topic ${index + 1}?',
+        ),
+    ];
     final event = UpcomingTransitFixtures.transits.first.copyWith(
       masterTitle: 'The Moon opens a new chapter',
-      topics: const [first, second],
+      topics: topics,
     );
 
     await tester.pumpWidget(
       _harness(transitRepository: FakeTransitRepository()..upcoming = [event]),
     );
-    await tester.pumpAndSettle();
+    await _pumpInFrames(tester, const Duration(milliseconds: 3100));
 
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
           .data,
-      first.title,
-    );
-    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 5));
-    expect(
-      tester
-          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
-          .data,
-      first.title,
-    );
-    await tester.tap(find.byKey(AppBottomNavKey.tab('home')));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 5));
-    expect(
-      tester
-          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
-          .data,
-      second.title,
+      event.masterTitle,
     );
     expect(
       tester
@@ -265,7 +265,104 @@ void main() {
             find.byKey(HomeKey.transitOrbitSectionDescription(event.id)),
           )
           .data,
-      second.narrative,
+      first.title,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
+          )
+          .getSemanticsData()
+          .label,
+      first.title,
+    );
+    expect(
+      _phraseIntersectsViewport(
+        tester,
+        HomeKey.transitOrbitSectionTopicStoryText(event.id),
+        HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
+        'CLOSING STORY',
+      ),
+      isTrue,
+    );
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 7));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      event.masterTitle,
+    );
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitSectionDescription(event.id)),
+          )
+          .data,
+      first.title,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
+          )
+          .getSemanticsData()
+          .label,
+      first.title,
+    );
+    expect(
+      _phraseIntersectsViewport(
+        tester,
+        HomeKey.transitOrbitSectionTopicStoryText(event.id),
+        HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
+        'CLOSING STORY',
+      ),
+      isTrue,
+    );
+    await tester.tap(find.byKey(AppBottomNavKey.tab('home')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
+          )
+          .getSemanticsData()
+          .label,
+      first.title,
+    );
+    expect(
+      _phraseIntersectsViewport(
+        tester,
+        HomeKey.transitOrbitSectionTopicStoryText(event.id),
+        HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
+        'CLOSING STORY',
+      ),
+      isTrue,
+    );
+    await _pumpInFrames(tester, const Duration(milliseconds: 4100));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      event.masterTitle,
+    );
+    final previewStory = tester
+        .getSemantics(
+          find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
+        )
+        .getSemanticsData()
+        .label;
+    expect(previewStory, second.title);
+    const previewTopic = second;
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitSectionDescription(event.id)),
+          )
+          .data,
+      previewTopic.title,
     );
 
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
@@ -279,7 +376,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
           .data,
-      second.title,
+      previewTopic.title,
     );
     expect(
       tester
@@ -287,27 +384,56 @@ void main() {
             find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
           )
           .data,
-      second.narrative,
+      previewTopic.narrative,
     );
     expect(
-      find.byKey(HomeKey.transitOrbitDetailSuggestion(second.chatQuestion)),
+      find.byKey(
+        HomeKey.transitOrbitDetailSuggestion(previewTopic.chatQuestion),
+      ),
       findsOneWidget,
+    );
+
+    final laterTopic = topics.reversed.firstWhere(
+      (topic) => topic.topicId != previewTopic.topicId,
+    );
+    final laterTopicTab = find.byKey(
+      HomeKey.transitOrbitDetailTopicTab(laterTopic.topicId),
+    );
+    await tester.ensureVisible(laterTopicTab);
+    await tester.tap(laterTopicTab);
+    await tester.pump();
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
+          .data,
+      laterTopic.title,
+    );
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+          )
+          .data,
+      laterTopic.narrative,
     );
     await tester.pump(const Duration(seconds: 5));
     await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
           .data,
-      second.title,
+      event.masterTitle,
     );
-    await tester.pump(const Duration(seconds: 5));
     expect(
       tester
-          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
-          .data,
-      first.title,
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
+          )
+          .getSemanticsData()
+          .label,
+      previewTopic.title,
     );
     expect(tester.takeException(), isNull);
   });
@@ -1015,6 +1141,50 @@ Widget _routedHarness(GoRouter router) {
       ),
     ),
   );
+}
+
+Future<void> _pumpInFrames(WidgetTester tester, Duration duration) async {
+  const frame = Duration(milliseconds: 100);
+  var elapsed = Duration.zero;
+  while (elapsed < duration) {
+    final remaining = duration - elapsed;
+    final step = remaining < frame ? remaining : frame;
+    await tester.pump(step);
+    elapsed += step;
+  }
+}
+
+bool _phraseIntersectsViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase,
+) {
+  final finder = find.byKey(textKey);
+  final currentText = switch (tester.widget(finder)) {
+    final Text text => text.data ?? text.textSpan?.toPlainText() ?? '',
+    final RichText text => text.text.toPlainText(),
+    _ => throw StateError('Expected a Text or RichText widget for $textKey'),
+  };
+  final start = currentText.indexOf(phrase);
+  if (start < 0) return false;
+
+  final paragraphFinder = tester.widget(finder) is RichText
+      ? finder
+      : find.descendant(of: finder, matching: find.byType(RichText));
+  final paragraph = tester.renderObject(paragraphFinder) as RenderParagraph;
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: start + phrase.length),
+  );
+  final viewport = tester.getRect(find.byKey(viewportKey));
+  return boxes.any((box) {
+    final local = box.toRect();
+    final visible = Rect.fromPoints(
+      paragraph.localToGlobal(local.topLeft),
+      paragraph.localToGlobal(local.bottomRight),
+    ).intersect(viewport);
+    return visible.width > 1 && visible.height > 1;
+  });
 }
 
 /// Stands in for `app_router.dart`'s Home composition boundary: the journey

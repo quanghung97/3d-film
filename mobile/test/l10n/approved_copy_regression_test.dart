@@ -27,8 +27,45 @@ const approvedLockedCopy = <String, String>{
       'Để đọc lại thư luận giải tương hợp này, hãy gia hạn hoặc kích hoạt lại gói đăng ký đủ điều kiện.',
 };
 
+const currentTransitCopy = <String, String>{
+  'ar': 'الآن',
+  'de': 'Aktuell',
+  'en': 'Now',
+  'es': 'Ahora',
+  'fr': 'En cours',
+  'hi': 'अभी',
+  'id': 'Saat ini',
+  'it': 'Ora',
+  'ja': '現在',
+  'ko': '현재',
+  'nl': 'Nu',
+  'pl': 'Teraz',
+  'pt': 'Agora',
+  'ru': 'Сейчас',
+  'th': 'ขณะนี้',
+  'tr': 'Şu an',
+  'vi': 'Hiện tại',
+  'zh': '当前',
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('current transit copy covers every supported locale', () {
+    expect(
+      currentTransitCopy.keys.toSet(),
+      AppLocalizations.supportedLocales
+          .map((locale) => locale.languageCode)
+          .toSet(),
+    );
+  });
+
+  for (final entry in currentTransitCopy.entries) {
+    test('ongoing transit date copy is localized in ${entry.key}', () async {
+      final l10n = await AppLocalizations.delegate.load(Locale(entry.key));
+      expect(l10n.homeTransitOrbitToday, entry.value);
+    });
+  }
+
   for (final entry in approvedDepthCopy.entries) {
     test('deep reading and expired access copy in ${entry.key}', () async {
       final l10n = await AppLocalizations.delegate.load(Locale(entry.key));

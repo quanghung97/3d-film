@@ -40,7 +40,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeTransitOrbitLabel => 'गोचर की समयरेखा';
 
   @override
-  String get homeTransitOrbitToday => 'आज';
+  String get homeTransitOrbitToday => 'अभी';
 
   @override
   String get homeTransitOrbitTimingPast => 'बीता हुआ';

@@ -38,7 +38,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeTransitOrbitLabel => '行运时间线';
 
   @override
-  String get homeTransitOrbitToday => '今天';
+  String get homeTransitOrbitToday => '当前';
 
   @override
   String get homeTransitOrbitTimingPast => '过去';

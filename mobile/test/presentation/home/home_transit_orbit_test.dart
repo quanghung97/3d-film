@@ -9,6 +9,7 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/gen/assets.gen.dart';
@@ -245,6 +246,249 @@ void main() {
     expect(find.byKey(HomeKey.transitOrbitPlanet('sun')), findsNothing);
     expect(find.byKey(HomeKey.transitOrbitPlanet('mars')), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the master title and streams story words accessibly', (
+    tester,
+  ) async {
+    const first = TransitEventTopic(
+      topicId: 'first',
+      label: 'First',
+      title: 'a\u0302\u0301 topic title',
+      narrative: 'First topic narrative',
+      chatQuestion: 'Ask about the first topic',
+    );
+    const second = TransitEventTopic(
+      topicId: 'second',
+      label: 'Second',
+      title: 'Second topic title',
+      narrative: 'Second topic narrative',
+      chatQuestion: 'Ask about the second topic',
+    );
+    final section = moon.copyWith(
+      masterTitle: 'Shared master title',
+      topics: const [first, second],
+    );
+
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, sections: [section], settle: false);
+
+    final title = find.byKey(HomeKey.transitOrbitSectionTitle(section.id));
+    final story = find.byKey(
+      HomeKey.transitOrbitSectionTopicStoryText(section.id),
+    );
+    expect(tester.widget<Text>(title).data, 'Shared master title');
+    final initialStory = tester.widget<RichText>(story);
+    expect(initialStory.text.toPlainText(), isEmpty);
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(section.id)),
+          )
+          .label,
+      first.title,
+    );
+
+    await tester.pump(const Duration(milliseconds: 1300));
+    final streamingStory = tester.widget<RichText>(story);
+    final wordSpans = (streamingStory.text as TextSpan).children!
+        .cast<TextSpan>()
+        .where((span) => span.toPlainText().trim().isNotEmpty)
+        .toList();
+    final fullStoryOpacity = tester
+        .widget<AstaraMarkdown>(
+          find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+        )
+        .style!
+        .color!
+        .a;
+    expect(
+      streamingStory.text.toPlainText(),
+      startsWith('a\u0302\u0301 topic'),
+    );
+    expect(streamingStory.text.toPlainText(), isNot(first.title));
+    expect(wordSpans.length, greaterThan(1));
+    expect(wordSpans[0].style!.color!.a, closeTo(fullStoryOpacity, 0.001));
+    expect(
+      wordSpans
+          .skip(1)
+          .every(
+            (span) =>
+                span.style!.color!.a > 0 &&
+                span.style!.color!.a < fullStoryOpacity,
+          ),
+      isTrue,
+    );
+
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(section.id)),
+          )
+          .label,
+      first.title,
+    );
+    await tester.pump(const Duration(milliseconds: 1200));
+    final completeStory = tester.widget<RichText>(
+      find.byKey(HomeKey.transitOrbitSectionTopicStoryText(section.id)),
+    );
+    expect(completeStory.text.toPlainText(), first.title);
+    expect(
+      (completeStory.text as TextSpan).children!
+          .cast<TextSpan>()
+          .where((span) => span.toPlainText().trim().isNotEmpty)
+          .every((span) => span.style!.color!.a == fullStoryOpacity),
+      isTrue,
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(
+      tester
+          .widget<RichText>(
+            find.byKey(HomeKey.transitOrbitSectionTopicStoryText(section.id)),
+          )
+          .text
+          .toPlainText(),
+      first.title,
+      reason: 'a single topic settles after its intro without dissolving',
+    );
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('reduced motion shows full topic titles and keeps rotation', (
+    tester,
+  ) async {
+    const first = TransitEventTopic(
+      topicId: 'first',
+      label: 'First',
+      title: 'A steady first direction',
+      narrative: 'First topic narrative',
+      chatQuestion: 'Ask about the first topic',
+    );
+    const second = TransitEventTopic(
+      topicId: 'second',
+      label: 'Second',
+      title: 'A thoughtful second choice',
+      narrative: 'Second topic narrative',
+      chatQuestion: 'Ask about the second topic',
+    );
+    final section = moon.copyWith(
+      masterTitle: 'Shared master title',
+      topics: const [first, second],
+    );
+
+    await _pump(
+      tester,
+      sections: [section],
+      settle: false,
+      disableAnimations: true,
+    );
+    final storyKey = HomeKey.transitOrbitSectionTopicStoryText(section.id);
+    expect(
+      tester.widget<RichText>(find.byKey(storyKey)).text.toPlainText(),
+      first.title,
+    );
+    await tester.pump(const Duration(milliseconds: 6499));
+    expect(
+      tester.widget<RichText>(find.byKey(storyKey)).text.toPlainText(),
+      first.title,
+    );
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(
+      tester.widget<RichText>(find.byKey(storyKey)).text.toPlainText(),
+      second.title,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(section.id)),
+          )
+          .label,
+      second.title,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('scales topic preview geometry after a mounted resize', (
+    tester,
+  ) async {
+    final section = moon.copyWith(masterTitle: 'Shared master title');
+    await _pump(tester, sections: [section], settle: false);
+
+    final gapKey = HomeKey.transitOrbitSectionTitleStoryGap(section.id);
+    final before = tester.getSize(find.byKey(gapKey)).height;
+    tester.view.physicalSize = const Size(960, 2100);
+    await tester.pump();
+    final after = tester.getSize(find.byKey(gapKey)).height;
+
+    expect(after, isNot(before));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('streams unspaced CJK titles in short grapheme groups', (
+    tester,
+  ) async {
+    const first = TransitEventTopic(
+      topicId: 'first',
+      label: 'First',
+      title: '関係の変化と新たな選択',
+      narrative: 'First topic narrative',
+      chatQuestion: 'Ask about the first topic',
+    );
+    final section = moon.copyWith(
+      masterTitle: 'Shared master title',
+      topics: const [first],
+    );
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, sections: [section], settle: false);
+    await tester.pump(const Duration(milliseconds: 1000));
+
+    final story = tester.widget<RichText>(
+      find.byKey(HomeKey.transitOrbitSectionTopicStoryText(section.id)),
+    );
+    final chunks = (story.text as TextSpan).children!
+        .cast<TextSpan>()
+        .where((span) => span.toPlainText().isNotEmpty)
+        .toList();
+    final fullStoryOpacity = tester
+        .widget<AstaraMarkdown>(
+          find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+        )
+        .style!
+        .color!
+        .a;
+    expect(story.text.toPlainText(), startsWith('関係の変化と'));
+    expect(story.text.toPlainText(), isNot(first.title));
+    expect(chunks, hasLength(6));
+    expect(chunks.map((span) => span.toPlainText()).join(), '関係の変化と');
+    expect(
+      chunks.take(3).every((span) => span.style!.color!.a == fullStoryOpacity),
+      isTrue,
+    );
+    expect(
+      chunks
+          .skip(3)
+          .every(
+            (span) =>
+                span.style!.color!.a > 0 &&
+                span.style!.color!.a < fullStoryOpacity,
+          ),
+      isTrue,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitSectionTopicStory(section.id)),
+          )
+          .label,
+      first.title,
+    );
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('lower preview fades every Markdown run and restores focus', (
@@ -906,7 +1150,7 @@ void main() {
     expect(asked, ['moon-1']);
   });
 
-  testWidgets('localizes the links and ongoing date label', (tester) async {
+  testWidgets('localizes the links and current date label', (tester) async {
     await _pump(
       tester,
       sections: [
@@ -929,7 +1173,7 @@ void main() {
     );
     expect(
       _text(tester, HomeKey.transitOrbitSectionMonth('moon-1')),
-      'Hôm nay',
+      'Hiện tại',
     );
   });
 
@@ -1045,6 +1289,8 @@ Future<void> _pump(
   bool inScrollingPage = true,
   Size size = const Size(390, 844),
   TextScaler textScaler = TextScaler.noScaling,
+  bool settle = true,
+  bool disableAnimations = false,
   Future<RahuSphereResources> Function(ImageConfiguration)? loadRahuResources,
 }) async {
   tester.view
@@ -1062,7 +1308,10 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: textScaler,
+            disableAnimations: disableAnimations,
+          ),
           child: child!,
         ),
         home: Scaffold(
@@ -1099,5 +1348,5 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

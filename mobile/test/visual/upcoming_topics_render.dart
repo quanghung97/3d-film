@@ -35,8 +35,66 @@ void main() {
         (tester) =>
             _captureUpcomingTopics(tester, locale: locale, viewport: viewport),
       );
+      testWidgets(
+        'captures long Home title and story windows ${viewport.name} $locale',
+        (tester) => _captureLongTopicWindows(
+          tester,
+          locale: locale,
+          viewport: viewport,
+        ),
+      );
     }
   }
+}
+
+Future<void> _captureLongTopicWindows(
+  WidgetTester tester, {
+  required String locale,
+  required _CaptureViewport viewport,
+}) async {
+  tester.view
+    ..physicalSize = Size(viewport.width.toDouble(), viewport.height.toDouble())
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final event = _eventFor(locale, longPreview: true);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _captureBoundaryKey,
+      child: ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.vedic,
+          locale: Locale(locale),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: HomeTransitOrbitScope(
+              sections: [event],
+              child: const HomeTransitOrbit(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await _waitForImages(tester, settle: false);
+  await tester.pump();
+
+  await _pumpInFrames(tester, const Duration(milliseconds: 300));
+  await _capture(tester, viewport, locale, 'long-title-story-head');
+  await _pumpInFrames(tester, const Duration(milliseconds: 500));
+  await _capture(tester, viewport, locale, 'long-title-story-midpoint');
+  await _pumpInFrames(tester, const Duration(milliseconds: 650));
+  await _capture(tester, viewport, locale, 'long-master-title-tail');
+  await _pumpInFrames(tester, const Duration(milliseconds: 1650));
+  await _capture(tester, viewport, locale, 'long-topic-story-tail');
+  await _pumpInFrames(tester, const Duration(milliseconds: 3384));
+  await _capture(tester, viewport, locale, 'long-topic-story-dwell-6.5s');
+  await _pumpInFrames(tester, const Duration(milliseconds: 900));
+  await _capture(tester, viewport, locale, 'long-topic-story-dwell-7.4s');
+  expect(tester.takeException(), isNull);
 }
 
 Future<void> _loadEvidenceFonts() async {
@@ -65,6 +123,7 @@ Future<void> _captureUpcomingTopics(
   addTearDown(tester.view.reset);
 
   final event = _eventFor(locale);
+  final firstTopicPrefix = locale == 'vi' ? 'Hướng đi' : 'A steadier';
   await tester.pumpWidget(
     RepaintBoundary(
       key: _captureBoundaryKey,
@@ -96,26 +155,72 @@ Future<void> _captureUpcomingTopics(
       ),
     ),
   );
-  await tester.pumpAndSettle();
-  await _waitForImages(tester);
+  await _waitForImages(tester, settle: false);
+  await tester.pump();
 
   final previewTitle = find.byKey(HomeKey.transitOrbitSectionTitle(event.id));
   final previewNarrative = find.byKey(
-    HomeKey.transitOrbitSectionDescription(event.id),
+    HomeKey.transitOrbitSectionTopicStoryText(event.id),
   );
   expect(previewTitle, findsOneWidget);
   expect(previewNarrative, findsOneWidget);
-  expect(tester.widget<Text>(previewTitle).data, event.topics.first.title);
-  await _capture(tester, viewport, locale, 'home-preview-topic-career');
+  expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  expect(
+    tester.widget<RichText>(previewNarrative).text.toPlainText(),
+    isEmpty,
+    reason: 'the story waits through its intro delay',
+  );
+  await tester.pump(const Duration(milliseconds: 300));
+  await _capture(tester, viewport, locale, 'home-preview-master-title-intro');
 
-  await tester.pump(const Duration(seconds: 5));
-  await tester.pump();
-  expect(tester.widget<Text>(previewTitle).data, event.topics[1].title);
+  await tester.pump(const Duration(milliseconds: 1000));
+  expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  final streamingStory = tester
+      .widget<RichText>(previewNarrative)
+      .text
+      .toPlainText();
+  expect(streamingStory, isNotEmpty);
+  expect(streamingStory, startsWith(firstTopicPrefix));
+  expect(streamingStory, isNot(event.topics.first.title));
+  await _capture(tester, viewport, locale, 'home-preview-career-stream-1.3s');
+
+  await tester.pump(const Duration(milliseconds: 900));
+  expect(
+    tester.widget<RichText>(previewNarrative).text.toPlainText(),
+    event.topics.first.title,
+  );
+  await _capture(tester, viewport, locale, 'home-preview-career-full-2.2s');
+
+  await _pumpInFrames(
+    tester,
+    const Duration(milliseconds: 3849),
+    frame: const Duration(milliseconds: 50),
+  );
+  await _capture(tester, viewport, locale, 'home-preview-career-hold-6.049s');
+  await tester.pump(const Duration(milliseconds: 1));
+  await _pumpInFrames(tester, const Duration(milliseconds: 225));
+  await _capture(tester, viewport, locale, 'home-preview-dissolve-midpoint');
+  await _pumpInFrames(tester, const Duration(milliseconds: 225));
+  await tester.pump(const Duration(milliseconds: 16));
+  await tester.pump(const Duration(milliseconds: 50));
+  expect(
+    tester.widget<RichText>(previewNarrative).text.toPlainText(),
+    isEmpty,
+    reason: 'the next topic starts its own story intro',
+  );
+  await _capture(tester, viewport, locale, 'home-preview-relationships-next');
+  await tester.pump(const Duration(milliseconds: 1300));
+  final nextStreamingStory = tester
+      .widget<RichText>(previewNarrative)
+      .text
+      .toPlainText();
+  expect(nextStreamingStory, isNotEmpty);
+  expect(nextStreamingStory, isNot(event.topics[1].title));
   await _capture(
     tester,
     viewport,
     locale,
-    'home-preview-topic-relationships-5s',
+    'home-preview-relationships-stream-1.3s',
   );
 
   await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
@@ -178,17 +283,45 @@ Future<void> _waitForImage(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
-Future<void> _waitForImages(WidgetTester tester) async {
+Future<void> _pumpInFrames(
+  WidgetTester tester,
+  Duration duration, {
+  Duration frame = const Duration(milliseconds: 16),
+}) async {
+  var elapsed = Duration.zero;
+  while (elapsed < duration) {
+    final remaining = duration - elapsed;
+    final step = remaining < frame ? remaining : frame;
+    await tester.pump(step);
+    elapsed += step;
+  }
+}
+
+Future<void> _waitForImages(WidgetTester tester, {bool settle = true}) async {
   final images = find.byType(Image);
   final count = images.evaluate().length;
   for (var index = 0; index < count; index++) {
     await _waitForImage(tester, images.at(index));
   }
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
-TransitEvent _eventFor(String locale) {
+TransitEvent _eventFor(String locale, {bool longPreview = false}) {
   final isVietnamese = locale == 'vi';
+  final masterTitle = longPreview
+      ? isVietnamese
+            ? 'Mặt Trăng mở ra một hướng đi vững vàng khi bạn dành sự chú tâm cho những lựa chọn chân thành, những cuộc trò chuyện sâu sắc, và cuối cùng tìm thấy TÍN HIỆU CUỐI'
+            : 'The Moon opens a steadier path as you give your attention to honest choices, thoughtful conversations, gentle repairs, and finally discover the CLOSING SIGNAL'
+      : isVietnamese
+      ? 'Chọn điều xứng đáng với sự chú tâm của bạn'
+      : 'Choose what deserves your attention';
+  final firstTopicTitle = longPreview
+      ? isVietnamese
+            ? 'MỞ ĐẦU là một nhịp chậm để lắng nghe những điều quan trọng. ${List.filled(24, 'Bước nhỏ và rõ ràng tạo nên sự tin cậy lâu dài.').join(' ')} CÂU CHUYỆN CUỐI'
+            : 'OPENING STORY starts with a steady breath. ${List.filled(24, 'Small deliberate choices create trust over time.').join(' ')} CLOSING STORY'
+      : isVietnamese
+      ? 'Hướng đi vững vàng hơn'
+      : 'A steadier direction';
   return TransitEvent(
     id: 'moon-topics',
     planet: AstrologyPlanet.moon,
@@ -202,15 +335,13 @@ TransitEvent _eventFor(String locale) {
     description: isVietnamese
         ? 'Mặt Trăng đi qua Swati, giúp bạn buông những kỳ vọng cũ.'
         : 'The Moon enters Swati, loosening old expectations.',
-    masterTitle: isVietnamese
-        ? 'Chọn điều xứng đáng với sự chú tâm của bạn'
-        : 'Choose what deserves your attention',
+    masterTitle: masterTitle,
     house: 10,
     topics: [
       TransitEventTopic(
         topicId: 'career',
         label: isVietnamese ? 'Công việc' : 'Career',
-        title: isVietnamese ? 'Hướng đi vững vàng hơn' : 'A steadier direction',
+        title: firstTopicTitle,
         narrative: isVietnamese
             ? 'Hãy chọn công việc tạo nên giá trị lâu dài. Những bước nhỏ và rõ ràng sẽ giúp nỗ lực của bạn được tin cậy.'
             : 'Choose work that compounds over time. Small, deliberate steps turn effort into trust.',
@@ -258,8 +389,8 @@ Future<void> _capture(
       '${twoDigits(now.hour)}${twoDigits(now.minute)}${twoDigits(now.second)}-'
       '${now.millisecond.toString().padLeft(3, '0')}';
   final path =
-      '../.ui-workspace/upcoming-topics/app_screenshots/'
-      'upcoming-topics--$state--${viewport.name}--$locale--vedic--$stamp.png';
+      '../.ui-workspace/transit-preview/app_screenshots/'
+      'home-transit-preview--$state--${viewport.name}--$locale--vedic--$stamp.png';
   final file = File(path);
   file.parent.createSync(recursive: true);
   if (file.existsSync()) {

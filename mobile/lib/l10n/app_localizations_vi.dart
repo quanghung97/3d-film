@@ -40,7 +40,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Dòng thời gian vận trình';
 
   @override
-  String get homeTransitOrbitToday => 'Hôm nay';
+  String get homeTransitOrbitToday => 'Hiện tại';
 
   @override
   String get homeTransitOrbitTimingPast => 'Đã xảy ra';

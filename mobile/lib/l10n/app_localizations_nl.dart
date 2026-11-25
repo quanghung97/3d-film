@@ -40,7 +40,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Tijdlijn van transits';
 
   @override
-  String get homeTransitOrbitToday => 'Vandaag';
+  String get homeTransitOrbitToday => 'Nu';
 
   @override
   String get homeTransitOrbitTimingPast => 'Voorbij';

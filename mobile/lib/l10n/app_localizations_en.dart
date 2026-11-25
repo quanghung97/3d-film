@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Transit timeline';
 
   @override
-  String get homeTransitOrbitToday => 'Today';
+  String get homeTransitOrbitToday => 'Now';
 
   @override
   String get homeTransitOrbitTimingPast => 'Past';

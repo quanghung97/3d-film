@@ -40,7 +40,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Хронология транзитов';
 
   @override
-  String get homeTransitOrbitToday => 'Сегодня';
+  String get homeTransitOrbitToday => 'Сейчас';
 
   @override
   String get homeTransitOrbitTimingPast => 'Прошедшие';

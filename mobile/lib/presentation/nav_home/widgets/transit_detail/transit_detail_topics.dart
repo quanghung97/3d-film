@@ -69,6 +69,7 @@ class _TransitDetailTopicsState extends State<TransitDetailTopics> {
       topic: selectedTopic,
       tabs: AppSegmentedTabs(
         key: HomeKey.transitOrbitDetailTopicTabs,
+        maxItemsPerRow: 3,
         items: [
           for (final topic in topics)
             AppSegmentedTabItem(

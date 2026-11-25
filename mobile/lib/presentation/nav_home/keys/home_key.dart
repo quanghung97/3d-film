@@ -122,6 +122,12 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitSectionTitle(String id) =>
       ValueKey<String>('home.transitOrbitSectionTitle.$id');
 
+  static ValueKey<String> transitOrbitSectionTitleViewport(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTitleViewport.$id');
+
+  static ValueKey<String> transitOrbitSectionTitleStoryGap(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTitleStoryGap.$id');
+
   /// A section's localized timing badge beside its date or previous title.
   static ValueKey<String> transitOrbitSectionTiming(String id) =>
       ValueKey<String>('home.transitOrbitSectionTiming.$id');
@@ -136,6 +142,17 @@ abstract final class HomeKey {
   /// A section's reading, hidden in the compact previous-section slot.
   static ValueKey<String> transitOrbitSectionDescription(String id) =>
       ValueKey<String>('home.transitOrbitSectionDescription.$id');
+
+  /// A topic preview whose visible text may be typed in but whose semantics
+  /// always expose the complete title.
+  static ValueKey<String> transitOrbitSectionTopicStory(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTopicStory.$id');
+
+  static ValueKey<String> transitOrbitSectionTopicStoryText(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTopicStoryText.$id');
+
+  static ValueKey<String> transitOrbitSectionTopicStoryViewport(String id) =>
+      ValueKey<String>('home.transitOrbitSectionTopicStoryViewport.$id');
 
   /// The focused section's "View detail" link.
   static ValueKey<String> transitOrbitViewDetail(String id) =>

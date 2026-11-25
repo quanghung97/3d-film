@@ -40,7 +40,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeTransitOrbitLabel => 'Linimasa transit';
 
   @override
-  String get homeTransitOrbitToday => 'Hari ini';
+  String get homeTransitOrbitToday => 'Saat ini';
 
   @override
   String get homeTransitOrbitTimingPast => 'Sudah berlalu';

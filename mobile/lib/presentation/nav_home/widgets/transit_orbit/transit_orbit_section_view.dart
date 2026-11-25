@@ -1,6 +1,5 @@
 import 'dart:async';
-import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -22,6 +21,7 @@ import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit
 import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_layout.dart';
 import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_link.dart';
 import 'package:astara_markdown/astara_markdown.dart';
+import 'transit_orbit_measured_word_window.dart';
 
 /// One section's text on the orbit, drawn for its offset [offset] from the
 /// focus (see [TransitOrbitLayout]).
@@ -75,16 +75,48 @@ class TransitOrbitSectionView extends StatefulWidget {
       _TransitOrbitSectionViewState();
 }
 
-class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
-    with WidgetsBindingObserver {
-  static const _focusTolerance = 0.001;
-  static const _rotationInterval = Duration(seconds: 5);
+enum _TopicCyclePhase {
+  intro,
+  hold,
+  extraHold,
+  dissolve,
+  reducedHold,
+  reducedExtraHold,
+  static,
+}
 
-  final _random = math.Random();
-  Timer? _rotation;
+class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
+    with WidgetsBindingObserver, TickerProviderStateMixin {
+  static const _focusTolerance = 0.001;
+  static const _topicIntroDuration = Duration(milliseconds: 2200);
+  static const _titleIntroDuration = Duration(milliseconds: 600);
+  static const _storyIntroDelay = Duration(milliseconds: 400);
+  static const _storyIntroDuration = Duration(milliseconds: 1800);
+  static const _titleSlideDuration = Duration(milliseconds: 800);
+  static const _topicExitDuration = Duration(milliseconds: 450);
+  static const _topicHoldDuration = Duration(milliseconds: 3850);
+  static const _longStoryExtraHold = Duration(seconds: 1);
+  static const _topicCycleDuration = Duration(milliseconds: 6500);
+  static const _cycleTimerInterval = Duration(milliseconds: 50);
+
+  late final AnimationController _introController =
+      AnimationController(vsync: this, duration: _topicIntroDuration)
+        ..addListener(_onCycleTick)
+        ..addStatusListener(_onIntroStatusChanged);
+  late final AnimationController _exitController =
+      AnimationController(vsync: this, duration: _topicExitDuration)
+        ..addListener(_onCycleTick)
+        ..addStatusListener(_onExitStatusChanged);
   String? _selectedTopicId;
+  _TopicCyclePhase _phase = _TopicCyclePhase.intro;
+  Timer? _cycleTimer;
+  Timer? _cycleAccountingTimer;
+  Duration _cycleTimerRemaining = _topicHoldDuration;
   bool _appIsResumed = true;
   bool _routeIsCurrent = true;
+  bool _reduceMotion = false;
+  bool _didReadMotionPreference = false;
+  bool _topicStoryOverflows = false;
 
   @override
   void initState() {
@@ -101,6 +133,15 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_didReadMotionPreference && _reduceMotion != reduceMotion) {
+      _reduceMotion = reduceMotion;
+      _resetTopicCycle();
+    } else {
+      _reduceMotion = reduceMotion;
+      if (!_didReadMotionPreference && reduceMotion) _resetTopicCycle();
+    }
+    _didReadMotionPreference = true;
     _updateRotation();
   }
 
@@ -111,6 +152,8 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
       (topic) => topic.topicId == _selectedTopicId,
     )) {
       _selectFirstTopic();
+    } else if (oldWidget.section.topics != widget.section.topics) {
+      _resetTopicCycle();
     }
     _updateRotation();
   }
@@ -124,6 +167,30 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   void _selectFirstTopic() {
     final topics = widget.section.topics;
     _selectedTopicId = topics.isEmpty ? null : topics.first.topicId;
+    _resetTopicCycle();
+  }
+
+  void _resetTopicCycle() {
+    _cycleTimer?.cancel();
+    _cycleTimer = null;
+    _cycleAccountingTimer?.cancel();
+    _cycleAccountingTimer = null;
+    _introController
+      ..stop()
+      ..value = 0;
+    _exitController
+      ..stop()
+      ..value = 0;
+    _phase = switch (widget.section.topics.length) {
+      0 => _TopicCyclePhase.static,
+      1 when _reduceMotion => _TopicCyclePhase.static,
+      1 => _TopicCyclePhase.intro,
+      _ when _reduceMotion => _TopicCyclePhase.reducedHold,
+      _ => _TopicCyclePhase.intro,
+    };
+    _cycleTimerRemaining = _phase == _TopicCyclePhase.reducedHold
+        ? _topicCycleDuration
+        : _topicHoldDuration;
   }
 
   TransitEventTopic? get _selectedTopic {
@@ -136,29 +203,196 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   }
 
   void _updateRotation() {
-    final shouldRotate =
-        widget.section.topics.length > 1 &&
+    final shouldRun =
+        widget.section.topics.isNotEmpty &&
         widget.offset.abs() < _focusTolerance &&
         widget.isVisible &&
         _appIsResumed &&
         _routeIsCurrent;
-    if (!shouldRotate) {
-      _rotation?.cancel();
-      _rotation = null;
+    if (!shouldRun) {
+      _pauseCycle();
       return;
     }
-    _rotation ??= Timer.periodic(_rotationInterval, (_) {
-      if (!mounted) return;
-      final topics = widget.section.topics;
-      if (topics.length < 2) return;
-      final current = topics.indexWhere(
-        (topic) => topic.topicId == _selectedTopicId,
-      );
-      final currentIndex = current < 0 ? 0 : current;
-      final choice = _random.nextInt(topics.length - 1);
-      final nextIndex = choice >= currentIndex ? choice + 1 : choice;
-      setState(() => _selectedTopicId = topics[nextIndex].topicId);
+    _resumeCycle();
+  }
+
+  void _pauseCycle() {
+    switch (_phase) {
+      case _TopicCyclePhase.intro:
+        _introController.stop();
+        break;
+      case _TopicCyclePhase.hold:
+      case _TopicCyclePhase.extraHold:
+      case _TopicCyclePhase.reducedHold:
+      case _TopicCyclePhase.reducedExtraHold:
+        _cycleTimer?.cancel();
+        _cycleTimer = null;
+        _cycleAccountingTimer?.cancel();
+        _cycleAccountingTimer = null;
+        break;
+      case _TopicCyclePhase.dissolve:
+        _exitController.stop();
+        break;
+      case _TopicCyclePhase.static:
+        break;
+    }
+  }
+
+  void _resumeCycle() {
+    switch (_phase) {
+      case _TopicCyclePhase.intro:
+        if (!_introController.isAnimating) _introController.forward();
+        break;
+      case _TopicCyclePhase.hold:
+      case _TopicCyclePhase.extraHold:
+      case _TopicCyclePhase.reducedHold:
+      case _TopicCyclePhase.reducedExtraHold:
+        if (_cycleTimer == null) _startCycleTimer(_cycleTimerRemaining);
+        break;
+      case _TopicCyclePhase.dissolve:
+        if (!_exitController.isAnimating) _exitController.forward();
+        break;
+      case _TopicCyclePhase.static:
+        break;
+    }
+  }
+
+  void _startCycleTimer(Duration duration) {
+    _cycleTimerRemaining = duration;
+    if (duration <= Duration.zero) {
+      _cycleTimer = Timer(Duration.zero, _onCycleTimer);
+      return;
+    }
+    _cycleAccountingTimer = Timer.periodic(
+      _cycleTimerInterval,
+      _onCycleTimerTick,
+    );
+    _cycleTimer = Timer(duration, _onCycleTimer);
+  }
+
+  void _onCycleTimerTick(Timer timer) {
+    _cycleTimerRemaining -= _cycleTimerInterval;
+    if (_cycleTimerRemaining.isNegative) {
+      _cycleTimerRemaining = Duration.zero;
+      timer.cancel();
+      _cycleAccountingTimer = null;
+    }
+  }
+
+  void _onCycleTimer() {
+    _cycleTimer = null;
+    _cycleAccountingTimer?.cancel();
+    _cycleAccountingTimer = null;
+    _cycleTimerRemaining = Duration.zero;
+    if (!_canRunCycle) return;
+    if (_phase == _TopicCyclePhase.reducedHold) {
+      if (_topicStoryOverflows) {
+        setState(() => _phase = _TopicCyclePhase.reducedExtraHold);
+        _startCycleTimer(_longStoryExtraHold);
+      } else {
+        _advanceTopic();
+      }
+    } else if (_phase == _TopicCyclePhase.reducedExtraHold) {
+      _advanceTopic();
+    } else if (_phase == _TopicCyclePhase.hold) {
+      if (_topicStoryOverflows) {
+        setState(() => _phase = _TopicCyclePhase.extraHold);
+        _startCycleTimer(_longStoryExtraHold);
+      } else {
+        _beginDissolve();
+      }
+    } else if (_phase == _TopicCyclePhase.extraHold) {
+      _beginDissolve();
+    }
+  }
+
+  void _beginDissolve() {
+    setState(() => _phase = _TopicCyclePhase.dissolve);
+    if (_canRunCycle) _exitController.forward(from: 0);
+  }
+
+  void _onIntroStatusChanged(AnimationStatus status) {
+    if (status != AnimationStatus.completed || !_canRunCycle) return;
+    if (widget.section.topics.length == 1) {
+      setState(() => _phase = _TopicCyclePhase.static);
+      return;
+    }
+    setState(() => _phase = _TopicCyclePhase.hold);
+    _startCycleTimer(_topicHoldDuration);
+  }
+
+  void _onExitStatusChanged(AnimationStatus status) {
+    if (status == AnimationStatus.completed && _canRunCycle) {
+      _advanceTopic();
+    }
+  }
+
+  bool get _canRunCycle =>
+      widget.section.topics.isNotEmpty &&
+      widget.offset.abs() < _focusTolerance &&
+      widget.isVisible &&
+      _appIsResumed &&
+      _routeIsCurrent;
+
+  void _advanceTopic() {
+    final topics = widget.section.topics;
+    if (topics.length < 2) return;
+    final currentIndex = topics.indexWhere(
+      (topic) => topic.topicId == _selectedTopicId,
+    );
+    final nextIndex =
+        ((currentIndex < 0 ? 0 : currentIndex) + 1) % topics.length;
+    setState(() {
+      _selectedTopicId = topics[nextIndex].topicId;
+      _resetTopicCycle();
     });
+    _updateRotation();
+  }
+
+  double get _titleIntroProgress {
+    if (_reduceMotion) return 1;
+    final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
+    return (elapsed / _titleIntroDuration.inMicroseconds).clamp(0.0, 1.0);
+  }
+
+  double get _storyIntroProgress {
+    if (_reduceMotion) return 1;
+    final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
+    return ((elapsed - _storyIntroDelay.inMicroseconds) /
+            _storyIntroDuration.inMicroseconds)
+        .clamp(0.0, 1.0);
+  }
+
+  double get _titleWindowProgress {
+    if (_reduceMotion) return 1;
+    final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
+    return ((elapsed - _titleIntroDuration.inMicroseconds) /
+            _titleSlideDuration.inMicroseconds)
+        .clamp(0.0, 1.0);
+  }
+
+  void _onTopicStoryWindowOverflowChanged(bool overflows) {
+    if (!mounted || _topicStoryOverflows == overflows) return;
+    setState(() => _topicStoryOverflows = overflows);
+    if (!overflows &&
+        (_phase == _TopicCyclePhase.extraHold ||
+            _phase == _TopicCyclePhase.reducedExtraHold)) {
+      _cycleTimer?.cancel();
+      _cycleTimer = null;
+      _cycleAccountingTimer?.cancel();
+      _cycleAccountingTimer = null;
+      _cycleTimerRemaining = Duration.zero;
+      if (_canRunCycle) _onCycleTimer();
+    }
+  }
+
+  double get _dissolveProgress =>
+      _reduceMotion || _phase != _TopicCyclePhase.dissolve
+      ? 0
+      : _exitController.value;
+
+  void _onCycleTick() {
+    if (mounted) setState(() {});
   }
 
   void _openDetail() {
@@ -181,13 +415,18 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
 
   @override
   void dispose() {
-    _rotation?.cancel();
+    _cycleTimer?.cancel();
+    _cycleAccountingTimer?.cancel();
+    _introController.dispose();
+    _exitController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Register for ScreenUtil metric changes; the app disables autoRebuild.
+    ScreenUtilPlus.of(context);
     final section = widget.section;
     final offset = widget.offset;
     final selectedTopic = _selectedTopic;
@@ -235,6 +474,9 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     // Keys go on the dominant layout only, so each stays unique mid-turn.
     final focusDominant = focusWeight >= neighbourWeight;
     final isFocused = offset.round() == 0;
+    final titleIntroProgress = isFocused ? _titleIntroProgress : 1.0;
+    final storyIntroProgress = isFocused ? _storyIntroProgress : 1.0;
+    final dissolveProgress = isFocused ? _dissolveProgress : 0.0;
     final scale = 1.r;
     final hasDetailAction =
         widget.onViewDetail != null || widget.onViewDetailTopic != null;
@@ -301,7 +543,15 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
               opacity: focusWeight,
               child: _FocusedLayout(
                 section: section,
-                topic: selectedTopic,
+                topicTitle: selectedTopic?.title,
+                titleIntroProgress: titleIntroProgress,
+                titleWindowProgress: isFocused ? _titleWindowProgress : 1,
+                storyIntroProgress: storyIntroProgress,
+                dissolveProgress: dissolveProgress,
+                reduceMotion: _reduceMotion,
+                onStoryWindowOverflowChanged: focusDominant
+                    ? _onTopicStoryWindowOverflowChanged
+                    : null,
                 keyed: focusDominant,
                 morph: _Morph(
                   shift:
@@ -324,7 +574,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
               opacity: neighbourWeight,
               child: _NeighbourLayout(
                 section: section,
-                topic: selectedTopic,
+                topicTitle: selectedTopic?.title,
                 keyed: !focusDominant,
                 isPrevious: isPrevious,
                 morph: _Morph(
@@ -383,7 +633,13 @@ class _DateSpace extends StatelessWidget {
 class _FocusedLayout extends StatelessWidget {
   const _FocusedLayout({
     required this.section,
-    required this.topic,
+    required this.topicTitle,
+    required this.titleIntroProgress,
+    required this.titleWindowProgress,
+    required this.storyIntroProgress,
+    required this.dissolveProgress,
+    required this.reduceMotion,
+    required this.onStoryWindowOverflowChanged,
     required this.keyed,
     required this.morph,
     required this.linksOpacity,
@@ -392,7 +648,13 @@ class _FocusedLayout extends StatelessWidget {
   });
 
   final TransitEvent section;
-  final TransitEventTopic? topic;
+  final String? topicTitle;
+  final double titleIntroProgress;
+  final double titleWindowProgress;
+  final double storyIntroProgress;
+  final double dissolveProgress;
+  final bool reduceMotion;
+  final ValueChanged<bool>? onStoryWindowOverflowChanged;
   final bool keyed;
   final _Morph morph;
   final double linksOpacity;
@@ -404,9 +666,12 @@ class _FocusedLayout extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
-    final description = topic?.narrative ?? section.description;
+    final description = topicTitle ?? section.description;
     final descriptionStyle = body.text4Normal140.copyWith(
       color: textColors.whiteSecondary,
+    );
+    final titleStyle = body.text3Normal140.semibold.copyWith(
+      color: textColors.white,
     );
     final onViewDetail = this.onViewDetail;
     final onAsk = this.onAsk;
@@ -421,36 +686,69 @@ class _FocusedLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _OrbitTitle(
-                section: section,
-                topic: topic,
-                keyed: keyed,
-                style: body.text3Normal140.semibold.copyWith(
-                  color: textColors.white,
+              _TopicTitleStoryExit(
+                progress: topicTitle == null ? 0 : dissolveProgress,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _OrbitTitle(
+                      section: section,
+                      keyed: keyed,
+                      style: titleStyle,
+                      introProgress: topicTitle == null
+                          ? 1
+                          : titleIntroProgress,
+                      windowProgress: titleWindowProgress,
+                      reduceMotion: reduceMotion,
+                    ),
+                    SizedBox(
+                      key: keyed
+                          ? HomeKey.transitOrbitSectionTitleStoryGap(section.id)
+                          : null,
+                      height: 8.r,
+                    ),
+                    if (description != null) ...[
+                      _OrbitHero(
+                        tag: TransitOrbitHero.description(section.id),
+                        enabled: keyed,
+                        child: topicTitle == null
+                            ? AppMarkdown(
+                                description,
+                                rendererKey: keyed
+                                    ? HomeKey.transitOrbitSectionDescription(
+                                        section.id,
+                                      )
+                                    : null,
+                                surface: AppMarkdownSurface.dark,
+                                style: descriptionStyle,
+                                styleSheet: _orbitDescriptionStyleSheet(
+                                  context,
+                                  descriptionStyle,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : _TopicStoryPreview(
+                                sectionId: section.id,
+                                fullText: topicTitle!,
+                                progress: storyIntroProgress,
+                                keyed: keyed,
+                                surface: AppMarkdownSurface.dark,
+                                style: descriptionStyle,
+                                styleSheet: _orbitDescriptionStyleSheet(
+                                  context,
+                                  descriptionStyle,
+                                ),
+                                reduceMotion: reduceMotion,
+                                onWindowOverflowChanged:
+                                    onStoryWindowOverflowChanged,
+                              ),
+                      ),
+                      SizedBox(height: 8.r),
+                    ],
+                  ],
                 ),
               ),
-              SizedBox(height: 8.r),
-              if (description != null) ...[
-                _OrbitHero(
-                  tag: TransitOrbitHero.description(section.id),
-                  enabled: keyed,
-                  child: AppMarkdown(
-                    description,
-                    rendererKey: keyed
-                        ? HomeKey.transitOrbitSectionDescription(section.id)
-                        : null,
-                    surface: AppMarkdownSurface.dark,
-                    style: descriptionStyle,
-                    styleSheet: _orbitDescriptionStyleSheet(
-                      context,
-                      descriptionStyle,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(height: 8.r),
-              ],
               // Spans the column (auto-layout FILL) so the links right-align
               // against it rather than against each other.
               Opacity(
@@ -500,14 +798,14 @@ class _FocusedLayout extends StatelessWidget {
 class _NeighbourLayout extends StatelessWidget {
   const _NeighbourLayout({
     required this.section,
-    required this.topic,
+    required this.topicTitle,
     required this.keyed,
     required this.isPrevious,
     required this.morph,
   });
 
   final TransitEvent section;
-  final TransitEventTopic? topic;
+  final String? topicTitle;
   final bool keyed;
   final bool isPrevious;
   final _Morph morph;
@@ -522,13 +820,12 @@ class _NeighbourLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
-    final description = topic?.narrative ?? section.description;
+    final description = topicTitle ?? section.description;
     final descriptionStyle = body.text5Normal140.copyWith(
       color: textColors.whiteSecondary,
     );
     final title = _OrbitTitle(
       section: section,
-      topic: topic,
       keyed: keyed,
       style: body.text4Normal140.semibold.copyWith(color: textColors.white),
     );
@@ -573,20 +870,35 @@ class _NeighbourLayout extends StatelessWidget {
                   child: _OrbitHero(
                     tag: TransitOrbitHero.description(section.id),
                     enabled: keyed,
-                    child: AppMarkdown(
-                      description,
-                      rendererKey: keyed
-                          ? HomeKey.transitOrbitSectionDescription(section.id)
-                          : null,
-                      surface: AppMarkdownSurface.dark,
-                      style: descriptionStyle,
-                      styleSheet: _orbitDescriptionStyleSheet(
-                        context,
-                        descriptionStyle,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: topicTitle == null
+                        ? AppMarkdown(
+                            description,
+                            rendererKey: keyed
+                                ? HomeKey.transitOrbitSectionDescription(
+                                    section.id,
+                                  )
+                                : null,
+                            surface: AppMarkdownSurface.dark,
+                            style: descriptionStyle,
+                            styleSheet: _orbitDescriptionStyleSheet(
+                              context,
+                              descriptionStyle,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : _TopicStoryPreview(
+                            sectionId: section.id,
+                            fullText: topicTitle!,
+                            progress: 1,
+                            keyed: keyed,
+                            surface: AppMarkdownSurface.dark,
+                            style: descriptionStyle,
+                            styleSheet: _orbitDescriptionStyleSheet(
+                              context,
+                              descriptionStyle,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -640,32 +952,175 @@ AstaraMarkdownStyleSheet _orbitDescriptionStyleSheet(
 class _OrbitTitle extends StatelessWidget {
   const _OrbitTitle({
     required this.section,
-    required this.topic,
     required this.keyed,
     required this.style,
+    this.introProgress = 1,
+    this.windowProgress = 0,
+    this.reduceMotion = false,
   });
 
   final TransitEvent section;
-  final TransitEventTopic? topic;
   final bool keyed;
   final TextStyle style;
+  final double introProgress;
+  final double windowProgress;
+  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final masterTitle = section.masterTitle?.trim();
+    final text = masterTitle != null && masterTitle.isNotEmpty
+        ? masterTitle
+        : section.headline(l10n, context.appThemeAssets.mode);
+    final progress = Curves.easeOutCubic.transform(
+      introProgress.clamp(0.0, 1.0),
+    );
+    final startLetterSpacing = 0.8.sp;
+    final targetLetterSpacing = style.letterSpacing ?? 0;
+    final displayStyle = style.copyWith(
+      letterSpacing: lerpDouble(
+        startLetterSpacing,
+        targetLetterSpacing,
+        progress,
+      ),
+    );
+    final hasMarkdown = _containsMarkdownSyntax(text);
+    final previewStyleSheet = _orbitDescriptionStyleSheet(context, style);
+    final titlePreview = TransitOrbitMeasuredWordWindow(
+      key: ValueKey<String>('${section.id}.masterTitle'),
+      text: text,
+      style: displayStyle,
+      measureStyle: style.copyWith(letterSpacing: targetLetterSpacing),
+      maxLines: 2,
+      progress: windowProgress,
+      mode: TransitOrbitWordWindowMode.title,
+      reduceMotion: reduceMotion,
+      markdown: hasMarkdown,
+      styleSheet: previewStyleSheet,
+      viewportKey: keyed
+          ? HomeKey.transitOrbitSectionTitleViewport(section.id)
+          : null,
+      textKey: keyed ? HomeKey.transitOrbitSectionTitle(section.id) : null,
+    );
     return _OrbitHero(
       tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
-      child: Text(
-        topic?.title ?? section.headline(l10n, context.appThemeAssets.mode),
-        key: keyed ? HomeKey.transitOrbitSectionTitle(section.id) : null,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: style,
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(
+          sigmaX: 4.r * (1 - progress),
+          sigmaY: 4.r * (1 - progress),
+        ),
+        child: Opacity(
+          opacity: progress,
+          alwaysIncludeSemantics: true,
+          child: titlePreview,
+        ),
       ),
     );
   }
 }
+
+class _TopicTitleStoryExit extends StatelessWidget {
+  const _TopicTitleStoryExit({required this.progress, required this.child});
+
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dissolveProgress = progress.clamp(0.0, 1.0);
+    final blur = 4.r * dissolveProgress;
+    return Transform.translate(
+      offset: Offset(0, -6.h * dissolveProgress),
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: Opacity(opacity: 1 - dissolveProgress, child: child),
+      ),
+    );
+  }
+}
+
+/// Streams a topic title by word while reserving its full Markdown height.
+class _TopicStoryPreview extends StatelessWidget {
+  const _TopicStoryPreview({
+    required this.sectionId,
+    required this.fullText,
+    required this.progress,
+    required this.keyed,
+    required this.surface,
+    required this.style,
+    required this.styleSheet,
+    this.reduceMotion = false,
+    this.onWindowOverflowChanged,
+  });
+
+  final String sectionId;
+  final String fullText;
+  final double progress;
+  final bool keyed;
+  final AppMarkdownSurface surface;
+  final TextStyle style;
+  final AstaraMarkdownStyleSheet styleSheet;
+  final bool reduceMotion;
+  final ValueChanged<bool>? onWindowOverflowChanged;
+
+  Widget _markdown(String text, {Key? rendererKey}) => AppMarkdown(
+    text,
+    rendererKey: rendererKey,
+    surface: surface,
+    style: style,
+    styleSheet: styleSheet,
+    maxLines: 3,
+    overflow: TextOverflow.ellipsis,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.topLeft,
+      children: [
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: Opacity(
+              opacity: 0,
+              child: _markdown(
+                fullText,
+                rendererKey: keyed
+                    ? HomeKey.transitOrbitSectionDescription(sectionId)
+                    : null,
+              ),
+            ),
+          ),
+        ),
+        TransitOrbitMeasuredWordWindow(
+          key: ValueKey<String>('$sectionId.topicTitle'),
+          text: fullText,
+          style: style,
+          maxLines: 3,
+          progress: progress,
+          mode: TransitOrbitWordWindowMode.stream,
+          reduceMotion: reduceMotion,
+          markdown: true,
+          styleSheet: styleSheet,
+          viewportKey: keyed
+              ? HomeKey.transitOrbitSectionTopicStoryViewport(sectionId)
+              : null,
+          textKey: keyed
+              ? HomeKey.transitOrbitSectionTopicStoryText(sectionId)
+              : null,
+          semanticsKey: keyed
+              ? HomeKey.transitOrbitSectionTopicStory(sectionId)
+              : null,
+          onOverflowChanged: onWindowOverflowChanged,
+        ),
+      ],
+    );
+  }
+}
+
+bool _containsMarkdownSyntax(String text) =>
+    RegExp(r'[*_`#\[\]|$>]|(^|\n)\s*[-+]\s|(^|\n)\s*\d+\.\s').hasMatch(text);
 
 class _TimingBadge extends StatelessWidget {
   const _TimingBadge({

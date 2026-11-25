@@ -38,8 +38,12 @@ class AppSegmentedTabs extends StatelessWidget {
     this.scrollable = false,
     this.isTransparent = false,
     this.itemPadding,
+    this.maxItemsPerRow,
     super.key,
-  });
+  }) : assert(
+         maxItemsPerRow == null || maxItemsPerRow > 0,
+         'maxItemsPerRow must be positive',
+       );
 
   final List<AppSegmentedTabItem> items;
   final int selectedIndex;
@@ -52,6 +56,9 @@ class AppSegmentedTabs extends StatelessWidget {
 
   /// Padding inside each tab; 16pt across and 8pt down when null.
   final EdgeInsetsGeometry? itemPadding;
+
+  /// Maximum tabs per centered row in the non-scrollable layout.
+  final int? maxItemsPerRow;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +107,61 @@ class AppSegmentedTabs extends StatelessWidget {
                   ],
                 ],
               ),
+            )
+          : maxItemsPerRow != null && items.length > maxItemsPerRow!
+          ? LayoutBuilder(
+              builder: (context, constraints) {
+                final count = maxItemsPerRow!;
+                final separatorWidth = 9.w;
+                final itemWidth =
+                    (constraints.maxWidth - separatorWidth * (count - 1)) /
+                    count;
+                return Column(
+                  children: [
+                    for (
+                      var start = 0;
+                      start < items.length;
+                      start += count
+                    ) ...[
+                      if (start > 0) SizedBox(height: 4.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (
+                            var index = start;
+                            index < items.length && index < start + count;
+                            index++
+                          ) ...[
+                            if (index > start)
+                              SizedBox(
+                                width: separatorWidth,
+                                child: Center(
+                                  child: Container(
+                                    height: 23.h,
+                                    width: 1.w,
+                                    color: colors.text.base.white,
+                                  ),
+                                ),
+                              ),
+                            SizedBox(
+                              width: itemWidth,
+                              child: _AppSegmentedTab(
+                                key: items[index].itemKey,
+                                label: items[index].label,
+                                isActive: index == selectedIndex,
+                                onTap: () => onChanged(index),
+                                needPro: items[index].needPro,
+                                isExpanded: items[index].isExpanded,
+                                padding: itemPadding,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ],
+                );
+              },
             )
           : Row(
               children: [

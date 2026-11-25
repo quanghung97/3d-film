@@ -38,7 +38,7 @@
   "@homeTransitOrbitLabel": {
     "description": "Accessibility label for the Home transit orbit; swiping up or down moves between transits"
   },
-  "homeTransitOrbitToday": "Vandaag",
+  "homeTransitOrbitToday": "Nu",
   "@homeTransitOrbitToday": {
     "description": "Date label shown for an ongoing transit in the Home orbit"
   },

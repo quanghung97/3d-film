@@ -40,7 +40,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeTransitOrbitLabel => 'เส้นเวลาดาวจร';
 
   @override
-  String get homeTransitOrbitToday => 'วันนี้';
+  String get homeTransitOrbitToday => 'ขณะนี้';
 
   @override
   String get homeTransitOrbitTimingPast => 'ที่ผ่านมา';

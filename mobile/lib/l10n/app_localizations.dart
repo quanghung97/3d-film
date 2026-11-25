@@ -187,7 +187,7 @@ abstract class AppLocalizations {
   /// Date label shown for an ongoing transit in the Home orbit
   ///
   /// In en, this message translates to:
-  /// **'Today'**
+  /// **'Now'**
   String get homeTransitOrbitToday;
 
   /// Badge beside the date or upper-item title on the transit orbit when its entity timing is just_happened
