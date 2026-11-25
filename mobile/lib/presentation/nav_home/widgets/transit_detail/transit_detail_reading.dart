@@ -9,6 +9,7 @@ import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme_assets.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit_hero.dart';
@@ -26,12 +27,16 @@ class TransitDetailReading extends StatefulWidget {
     required this.event,
     required this.onAsk,
     required this.onAskAboutSelection,
+    this.topic,
+    this.tabs,
     super.key,
   });
 
   final TransitEvent event;
   final ValueChanged<String>? onAsk;
   final ValueChanged<String>? onAskAboutSelection;
+  final TransitEventTopic? topic;
+  final Widget? tabs;
 
   @override
   State<TransitDetailReading> createState() => _TransitDetailReadingState();
@@ -96,9 +101,17 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
     final readingStyle = AppReadingMarkdownStyle.body(context);
     final markdownStyle = AppReadingMarkdownStyle.styleSheet(context);
     final event = widget.event;
-    final description = event.description;
+    final topic = widget.topic;
+    final description = topic?.narrative ?? event.description;
+    final questions = topic == null
+        ? event.chatQuestions
+        : [topic.chatQuestion];
     final astroNote = event.astroNote?.trim();
     final hasAstroNote = astroNote != null && astroNote.isNotEmpty;
+    final masterTitle = topic == null ? null : event.masterTitle?.trim();
+    final headline = masterTitle != null && masterTitle.isNotEmpty
+        ? masterTitle
+        : event.headline(l10n, context.appThemeAssets.mode);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,13 +121,25 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
           transitionOnUserGestures: true,
           flightShuttleBuilder: TransitOrbitHero.morphShuttle,
           child: Text(
-            event.headline(l10n, context.appThemeAssets.mode),
+            headline,
             key: HomeKey.transitOrbitDetailTitle,
             textAlign: TextAlign.center,
             style: body.text2Intrinsic.copyWith(color: colors.text.base.white),
           ),
         ),
-        SizedBox(height: 24.r),
+        if (widget.tabs case final tabs?) ...[SizedBox(height: 24.r), tabs],
+        if (topic case final selectedTopic?) ...[
+          SizedBox(height: 16.r),
+          Text(
+            selectedTopic.title,
+            key: HomeKey.transitOrbitDetailTopicTitle,
+            style: body.text3Intrinsic.semibold.copyWith(
+              color: colors.text.base.white,
+            ),
+          ),
+          SizedBox(height: 12.r),
+        ] else
+          SizedBox(height: 24.r),
         Theme(
           // The selection handles and cursor take the app's yellow
           // (the selected bottom-nav label's colour) rather than
@@ -146,7 +171,9 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                         if (description != null)
                           AppMarkdown(
                             description,
-                            rendererKey: HomeKey.transitOrbitDetailDescription,
+                            rendererKey: topic == null
+                                ? HomeKey.transitOrbitDetailDescription
+                                : HomeKey.transitOrbitDetailTopicNarrative,
                             surface: AppMarkdownSurface.dark,
                             style: readingStyle,
                             styleSheet: markdownStyle,
@@ -154,7 +181,7 @@ class _TransitDetailReadingState extends State<TransitDetailReading> {
                         if (description != null) SizedBox(height: 24.r),
                         SelectionContainer.disabled(
                           child: TransitDetailAskSection(
-                            questions: event.chatQuestions,
+                            questions: questions,
                             onAsk: widget.onAsk,
                           ),
                         ),

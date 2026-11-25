@@ -23,10 +23,21 @@ import 'package:astara/presentation/nav_home/widgets/transit_orbit/transit_orbit
 /// and out of focus while the planet swings away and the next one rises in.
 /// Reads its sections and turn from the enclosing [HomeTransitOrbitScope].
 class HomeTransitOrbit extends StatefulWidget {
-  const HomeTransitOrbit({this.onViewDetail, this.onAsk, super.key});
+  const HomeTransitOrbit({
+    this.isVisible = true,
+    this.onViewDetail,
+    this.onViewDetailTopic,
+    this.onAsk,
+    this.onAskTopic,
+    super.key,
+  });
 
+  /// Whether Home is the selected tab in its retained PageView.
+  final bool isVisible;
   final ValueChanged<TransitEvent>? onViewDetail;
+  final void Function(TransitEvent, String?)? onViewDetailTopic;
   final ValueChanged<TransitEvent>? onAsk;
+  final void Function(TransitEvent, String?)? onAskTopic;
 
   @override
   State<HomeTransitOrbit> createState() => _HomeTransitOrbitState();
@@ -35,12 +46,22 @@ class HomeTransitOrbit extends StatefulWidget {
 class _HomeTransitOrbitState extends State<HomeTransitOrbit> {
   bool _openingRahu = false;
 
-  Future<void> _viewDetail(TransitEvent event) async {
-    final callback = widget.onViewDetail;
-    if (callback == null) return;
+  void _openDetail(TransitEvent event, String? topicId) {
+    final topicCallback = widget.onViewDetailTopic;
+    if (topicCallback != null) {
+      topicCallback(event, topicId);
+    } else {
+      widget.onViewDetail?.call(event);
+    }
+  }
+
+  Future<void> _viewDetail(TransitEvent event, String? topicId) async {
+    if (widget.onViewDetail == null && widget.onViewDetailTopic == null) {
+      return;
+    }
     if (event.planet != AstrologyPlanet.rahu ||
         MediaQuery.disableAnimationsOf(context)) {
-      callback(event);
+      _openDetail(event, topicId);
       return;
     }
     if (_openingRahu) return;
@@ -54,7 +75,7 @@ class _HomeTransitOrbitState extends State<HomeTransitOrbit> {
           !scope.sections.any((section) => section.id == event.id)) {
         return;
       }
-      widget.onViewDetail?.call(event);
+      _openDetail(event, topicId);
     } catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
@@ -76,6 +97,15 @@ class _HomeTransitOrbitState extends State<HomeTransitOrbit> {
       }
     } finally {
       _openingRahu = false;
+    }
+  }
+
+  void _ask(TransitEvent event, String? topicId) {
+    final topicCallback = widget.onAskTopic;
+    if (topicCallback != null) {
+      topicCallback(event, topicId);
+    } else {
+      widget.onAsk?.call(event);
     }
   }
 
@@ -153,9 +183,16 @@ class _HomeTransitOrbitState extends State<HomeTransitOrbit> {
             child: _OrbitFrame(
               sections: sections,
               position: scope.position.value,
+              isVisible: widget.isVisible,
               onFocus: scope.focus,
-              onViewDetail: widget.onViewDetail == null ? null : _viewDetail,
-              onAsk: widget.onAsk,
+              onViewDetail:
+                  widget.onViewDetail == null &&
+                      widget.onViewDetailTopic == null
+                  ? null
+                  : _viewDetail,
+              onAsk: widget.onAsk == null && widget.onAskTopic == null
+                  ? null
+                  : _ask,
             ),
           );
         },
@@ -170,6 +207,7 @@ class _OrbitFrame extends StatelessWidget {
   const _OrbitFrame({
     required this.sections,
     required this.position,
+    required this.isVisible,
     required this.onFocus,
     required this.onViewDetail,
     required this.onAsk,
@@ -177,9 +215,10 @@ class _OrbitFrame extends StatelessWidget {
 
   final List<TransitEvent> sections;
   final double position;
+  final bool isVisible;
   final ValueChanged<int> onFocus;
-  final ValueChanged<TransitEvent>? onViewDetail;
-  final ValueChanged<TransitEvent>? onAsk;
+  final void Function(TransitEvent, String?)? onViewDetail;
+  final void Function(TransitEvent, String?)? onAsk;
 
   @override
   Widget build(BuildContext context) {
@@ -214,9 +253,10 @@ class _OrbitFrame extends StatelessWidget {
               child: TransitOrbitSectionView(
                 section: section,
                 offset: index - position,
+                isVisible: isVisible,
                 onFocus: () => onFocus(index),
-                onViewDetail: onViewDetail,
-                onAsk: onAsk,
+                onViewDetailTopic: onViewDetail,
+                onAskTopic: onAsk,
               ),
             ),
           ],

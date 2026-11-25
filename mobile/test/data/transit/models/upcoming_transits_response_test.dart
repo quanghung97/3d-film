@@ -133,6 +133,94 @@ void main() {
     );
   });
 
+  test('retains rework topics through the response and upcoming cache', () {
+    final topic = <String, dynamic>{
+      'topicId': 'career',
+      'label': 'Career',
+      'title': 'A steadier direction',
+      'narrative': 'Choose the work that compounds over time.',
+      'chatQuestion': 'What should I prioritize at work?',
+    };
+    final response = UpcomingTransitsResponse.fromJson({
+      'cards': [
+        FakeTransitApi.upcomingCardJson()
+          ..['masterTitle'] = 'The long view'
+          ..['house'] = 10
+          ..['topics'] = [topic],
+      ],
+    });
+
+    final encodedResponse =
+        jsonDecode(jsonEncode(response.toJson())) as Map<String, dynamic>;
+    final encodedCard =
+        (encodedResponse['cards'] as List<dynamic>).single
+            as Map<String, dynamic>;
+    expect(encodedCard['masterTitle'], 'The long view');
+    expect(encodedCard['house'], 10);
+    expect(encodedCard['topics'], [topic]);
+
+    final event = response.toEntities().single;
+    expect(event.masterTitle, 'The long view');
+    expect(event.house, 10);
+    expect(
+      event.topics
+          .map(
+            (topic) => [
+              topic.topicId,
+              topic.label,
+              topic.title,
+              topic.narrative,
+              topic.chatQuestion,
+            ],
+          )
+          .toList(),
+      [
+        [
+          'career',
+          'Career',
+          'A steadier direction',
+          'Choose the work that compounds over time.',
+          'What should I prioritize at work?',
+        ],
+      ],
+    );
+    final encodedCache =
+        jsonDecode(jsonEncode(event.toCacheRecord().toJson()))
+            as Map<String, dynamic>;
+    expect(encodedCache['masterTitle'], 'The long view');
+    expect(encodedCache['house'], 10);
+    expect(encodedCache['topics'], [topic]);
+
+    final restored =
+        jsonDecode(
+              jsonEncode(
+                CachedUpcomingTransit.fromJson(
+                  encodedCache,
+                ).toEntity().toCacheRecord().toJson(),
+              ),
+            )
+            as Map<String, dynamic>;
+    expect(restored['masterTitle'], 'The long view');
+    expect(restored['house'], 10);
+    expect(restored['topics'], [topic]);
+  });
+
+  test('older cache entries default to no rework topics', () {
+    final oldEvent = UpcomingTransitsResponse.fromJson({
+      'cards': [FakeTransitApi.upcomingCardJson()],
+    }).toEntities().single;
+    final oldRecord = oldEvent.toCacheRecord().toJson()
+      ..remove('masterTitle')
+      ..remove('house')
+      ..remove('topics');
+
+    final restored = CachedUpcomingTransit.fromJson(oldRecord).toJson();
+
+    expect(restored['masterTitle'], isNull);
+    expect(restored['house'], isNull);
+    expect(restored['topics'], isEmpty);
+  });
+
   List<TransitEvent> map(List<Map<String, dynamic>> cards) =>
       UpcomingTransitsResponse.fromJson(
         FakeTransitApi.upcomingTransitsPayload(cards: cards),
@@ -247,6 +335,21 @@ void main() {
 
   test('old backend cards keep working without why', () {
     expect(map([FakeTransitApi.upcomingCardJson()]).single.why, isNull);
+  });
+
+  test('legacy cards keep their flat reading without rework topics', () {
+    final card = FakeTransitApi.upcomingCardJson()
+      ..remove('house')
+      ..remove('masterTitle')
+      ..remove('topics');
+    final event = map([card]).single;
+
+    expect(event.title, 'Steady work, lasting results');
+    expect(event.description, 'Saturn settles into your 12th house.');
+    expect(event.chatQuestions, ['What should I let go of this season?']);
+    expect(event.masterTitle, isNull);
+    expect(event.house, isNull);
+    expect(event.topics, isEmpty);
   });
 
   test(

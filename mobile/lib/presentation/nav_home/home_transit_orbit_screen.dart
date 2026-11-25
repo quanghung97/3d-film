@@ -30,7 +30,10 @@ import 'package:astara/presentation/notification/cubit/notification_badge_cubit.
 /// they load, or when there are none or they fail, the orbit area says so
 /// instead.
 class HomeTransitOrbitScreen extends StatelessWidget {
-  const HomeTransitOrbitScreen({super.key});
+  const HomeTransitOrbitScreen({this.isVisible = true, super.key});
+
+  /// Whether Home is the selected tab in its retained PageView.
+  final bool isVisible;
 
   /// Opens the notification center and reloads the unread badge once the
   /// user returns, as `HomeScreen` does.
@@ -56,9 +59,21 @@ class HomeTransitOrbitScreen extends StatelessWidget {
     question: question,
   );
 
+  String? _chatQuestionForTopic(TransitEvent event, String? topicId) {
+    if (topicId == null) return null;
+    for (final topic in event.topics) {
+      if (topic.topicId == topicId) return topic.chatQuestion;
+    }
+    return null;
+  }
+
   /// Opens the transit's detail over the orbit, where the user can ask about
   /// the whole transit or about a passage selected in it.
-  void _onViewDetail(BuildContext context, TransitEvent event) {
+  void _onViewDetail(
+    BuildContext context,
+    TransitEvent event, {
+    String? topicId,
+  }) {
     final cubit = context.read<HomeUpcomingTransitsCubit>();
     TransitEvent current() => switch (cubit.state) {
       HomeUpcomingTransitsSuccess(:final transits) => transits.firstWhere(
@@ -70,6 +85,7 @@ class HomeTransitOrbitScreen extends StatelessWidget {
     Navigator.of(context).push(
       TransitOrbitDetailScreen.route(
         current(),
+        initialTopicId: topicId,
         eventUpdates: cubit.stream.expand(
           (state) => switch (state) {
             HomeUpcomingTransitsSuccess(:final transits) => transits.where(
@@ -163,9 +179,14 @@ class HomeTransitOrbitScreen extends StatelessWidget {
                               .refresh(),
                         ),
                         HomeUpcomingTransitsSuccess() => HomeTransitOrbit(
-                          onViewDetail: (section) =>
-                              _onViewDetail(context, section),
-                          onAsk: (section) => _ask(context, section),
+                          isVisible: isVisible,
+                          onViewDetailTopic: (section, topicId) =>
+                              _onViewDetail(context, section, topicId: topicId),
+                          onAskTopic: (section, topicId) => _ask(
+                            context,
+                            section,
+                            question: _chatQuestionForTopic(section, topicId),
+                          ),
                         ),
                       },
                     ),

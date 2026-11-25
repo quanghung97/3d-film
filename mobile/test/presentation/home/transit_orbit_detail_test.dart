@@ -5,11 +5,13 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astara/common/widgets/app_segmented_tabs.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/gen/assets.gen.dart';
@@ -141,6 +143,333 @@ void main() {
         Assets.images.transitOrbit.planetMoon.path,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('rotates the focused Home preview after five seconds', (
+      tester,
+    ) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: const [first, second]);
+
+      await _pumpOrbit(tester, [section], initialIndex: 0);
+
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        first.title,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
+        first.narrative,
+      );
+
+      await tester.pump(const Duration(seconds: 4));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        first.title,
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        second.title,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitSectionDescription(section.id)),
+            )
+            .data,
+        second.narrative,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pauses Home preview rotation when its tab is not selected', (
+      tester,
+    ) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: const [first, second]);
+      await _pumpOrbit(tester, [section], initialIndex: 0, isVisible: false);
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        first.title,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pauses Home preview rotation while the app is backgrounded', (
+      tester,
+    ) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: const [first, second]);
+      await _pumpOrbit(tester, [section], initialIndex: 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        first.title,
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        second.title,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pauses Home preview rotation while detail is on top', (
+      tester,
+    ) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final section = moon.copyWith(topics: const [first, second]);
+      await _pumpOrbit(tester, [section], initialIndex: 0);
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        second.title,
+      );
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+      await tester.pumpAndSettle();
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        second.title,
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        _text(tester, HomeKey.transitOrbitSectionTitle(section.id)),
+        first.title,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('topic tabs show matching reading and Ask question', (
+      tester,
+    ) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final event = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+        chatQuestions: const ['Legacy card question'],
+      );
+
+      await _pumpDetail(tester, event, now: DateTime(2026, 3, 7));
+
+      expect(_text(tester, HomeKey.transitOrbitDetailTitle), event.masterTitle);
+      expect(find.byKey(HomeKey.transitOrbitDetailTopicTabs), findsOneWidget);
+      expect(
+        tester
+            .widget<AppSegmentedTabs>(
+              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+            )
+            .selectedIndex,
+        0,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicTab(second.topicId)),
+        findsOneWidget,
+      );
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), first.title);
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        first.narrative,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(first.chatQuestion)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          HomeKey.transitOrbitDetailSuggestion('Legacy card question'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+
+      final secondTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(second.topicId),
+      );
+      await tester.ensureVisible(secondTab);
+      await tester.tap(secondTab);
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<AppSegmentedTabs>(
+              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+            )
+            .selectedIndex,
+        1,
+      );
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        second.narrative,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(second.chatQuestion)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(first.chatQuestion)),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('opens with the Home preview topic selected', (tester) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Relationships',
+        title: 'A softer way to meet each other',
+        narrative: 'You can make room for a steadier conversation.',
+        chatQuestion: 'How can I meet them with care?',
+      );
+      const second = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final event = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: const [first, second],
+      );
+
+      await _pumpDetail(
+        tester,
+        event,
+        initialTopicId: second.topicId,
+        now: DateTime(2026, 3, 7),
+      );
+
+      final tabs = tester.widget<AppSegmentedTabs>(
+        find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+      );
+      expect(tabs.selectedIndex, 1);
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        second.narrative,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(second.topicId)),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
+          matching: find.byType(Image),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('reading Markdown uses the Life Map palette and hierarchy', (
@@ -1354,6 +1683,7 @@ void _phone(WidgetTester tester) {
 Future<void> _pumpDetail(
   WidgetTester tester,
   TransitEvent event, {
+  String? initialTopicId,
   DateTime? now,
   DateTime Function()? clock,
   Locale locale = const Locale('en'),
@@ -1368,6 +1698,7 @@ Future<void> _pumpDetail(
         key: _homeMarkdownEvidence,
         child: TransitOrbitDetailScreen(
           event: event,
+          initialTopicId: initialTopicId,
           onAsk: onAsk,
           onAskAboutSelection: onAskAboutSelection,
           clock: clock ?? () => now!,
@@ -1382,6 +1713,7 @@ Future<void> _pumpOrbit(
   WidgetTester tester,
   List<TransitEvent> sections, {
   required int initialIndex,
+  bool isVisible = true,
 }) async {
   _phone(tester);
   final resources =
@@ -1401,6 +1733,7 @@ Future<void> _pumpOrbit(
             loadRahuResources: (_) async => resources!,
             child: Builder(
               builder: (context) => HomeTransitOrbit(
+                isVisible: isVisible,
                 onViewDetail: (event) => Navigator.of(
                   context,
                 ).push(TransitOrbitDetailScreen.route(event)),

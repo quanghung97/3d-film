@@ -39,6 +39,17 @@ _UpcomingTransitCardResponse _$UpcomingTransitCardResponseFromJson(
   milestones: UpcomingTransitMilestonesResponse.fromJson(
     json['milestones'] as Map<String, dynamic>,
   ),
+  masterTitle: json['masterTitle'] as String?,
+  house: (json['house'] as num?)?.toInt(),
+  topics:
+      (json['topics'] as List<dynamic>?)
+          ?.map(
+            (e) => UpcomingTransitTopicResponse.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList() ??
+      const <UpcomingTransitTopicResponse>[],
   timing:
       $enumDecodeNullable(
         _$UpcomingTransitTimingEnumMap,
@@ -85,6 +96,9 @@ Map<String, dynamic> _$UpcomingTransitCardResponseToJson(
   'astroNote': instance.astroNote,
   'sortAtUtc': instance.sortAtUtc,
   'milestones': instance.milestones,
+  'masterTitle': instance.masterTitle,
+  'house': instance.house,
+  'topics': instance.topics,
   'timing': _$UpcomingTransitTimingEnumMap[instance.timing]!,
   'chatQuestions': instance.chatQuestions,
   'planet': const UpcomingTransitPlanetConverter().toJson(instance.planet),
@@ -126,6 +140,26 @@ const _$ZodiacSignEnumMap = {
   ZodiacSign.pisces: 'Pisces',
   ZodiacSign.purvaBhadrapadaNakshatra: 'Purva Bhadrapada Nakshatra',
   ZodiacSign.unknown: 'unknown',
+};
+
+_UpcomingTransitTopicResponse _$UpcomingTransitTopicResponseFromJson(
+  Map<String, dynamic> json,
+) => _UpcomingTransitTopicResponse(
+  topicId: json['topicId'] as String,
+  label: json['label'] as String,
+  title: json['title'] as String,
+  narrative: json['narrative'] as String,
+  chatQuestion: json['chatQuestion'] as String,
+);
+
+Map<String, dynamic> _$UpcomingTransitTopicResponseToJson(
+  _UpcomingTransitTopicResponse instance,
+) => <String, dynamic>{
+  'topicId': instance.topicId,
+  'label': instance.label,
+  'title': instance.title,
+  'narrative': instance.narrative,
+  'chatQuestion': instance.chatQuestion,
 };
 
 _UpcomingTransitMilestonesResponse _$UpcomingTransitMilestonesResponseFromJson(

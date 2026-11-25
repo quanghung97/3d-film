@@ -7,6 +7,7 @@ import 'transit_detail_countdown.dart';
 import 'transit_detail_date_chip.dart';
 import 'transit_detail_milestones.dart';
 import 'transit_detail_reading.dart';
+import 'transit_detail_topics.dart';
 
 /// The scrollable content of a transit detail, beneath its fixed top bar.
 class TransitDetailBody extends StatelessWidget {
@@ -15,10 +16,12 @@ class TransitDetailBody extends StatelessWidget {
     required this.clock,
     required this.onAsk,
     required this.onAskAboutSelection,
+    this.initialTopicId,
     super.key,
   });
 
   final TransitEvent event;
+  final String? initialTopicId;
   final DateTime Function() clock;
   final ValueChanged<String>? onAsk;
   final ValueChanged<String>? onAskAboutSelection;
@@ -51,11 +54,19 @@ class TransitDetailBody extends StatelessWidget {
           ),
         ),
         SizedBox(height: 24.r),
-        TransitDetailReading(
-          event: event,
-          onAsk: onAsk,
-          onAskAboutSelection: onAskAboutSelection,
-        ),
+        if (event.topics.isEmpty)
+          TransitDetailReading(
+            event: event,
+            onAsk: onAsk,
+            onAskAboutSelection: onAskAboutSelection,
+          )
+        else
+          TransitDetailTopics(
+            event: event,
+            initialTopicId: initialTopicId,
+            onAsk: onAsk,
+            onAskAboutSelection: onAskAboutSelection,
+          ),
         SizedBox(height: 24.r),
         TransitDetailMilestones(event: event),
       ],

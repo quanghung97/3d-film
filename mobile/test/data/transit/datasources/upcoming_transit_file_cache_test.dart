@@ -87,6 +87,29 @@ void main() {
     expect(legacy.existsSync(), isFalse);
   });
 
+  test('version-3 snapshots without topic metadata are a miss', () async {
+    final legacyTransit = transits.first.toCacheRecord().toJson()
+      ..remove('masterTitle')
+      ..remove('house')
+      ..remove('topics');
+    final legacy = await storeRecord({
+      'version': 3,
+      'transits': [legacyTransit],
+      'fetchedAt': fetchedAt.toIso8601String(),
+      'contextKey': contextKey,
+    });
+
+    expect(
+      await readTransits(
+        ownerUserId: 'user-1',
+        mode: AstrologyMode.western,
+        languageCode: 'en',
+      ),
+      isNull,
+    );
+    expect(legacy.existsSync(), isFalse);
+  });
+
   test('snapshots with missing freshness metadata are a miss', () async {
     for (final missingField in ['fetchedAt', 'contextKey']) {
       final record = {
@@ -130,7 +153,7 @@ void main() {
           envelope: await storedFiles().single.readAsString(),
         );
     final json = jsonDecode(plaintext) as Map<String, dynamic>;
-    expect(json['version'], 3);
+    expect(json['version'], 4);
     expect(json['fetchedAt'], localFetchedAt.toUtc().toIso8601String());
     expect(json['contextKey'], contextKey);
 

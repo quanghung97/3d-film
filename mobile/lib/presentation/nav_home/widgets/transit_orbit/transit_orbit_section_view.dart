@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_theme_assets.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -29,13 +32,16 @@ import 'package:astara_markdown/astara_markdown.dart';
 /// While turning, the date stays a single label that only fades, and the
 /// focused content glides and shrinks onto the neighbouring layout's place
 /// as the two cross-fade, so the text reads as one block changing slot.
-class TransitOrbitSectionView extends StatelessWidget {
+class TransitOrbitSectionView extends StatefulWidget {
   const TransitOrbitSectionView({
     required this.section,
     required this.offset,
     required this.onFocus,
+    this.isVisible = true,
     this.onViewDetail,
+    this.onViewDetailTopic,
     this.onAsk,
+    this.onAskTopic,
     super.key,
   });
 
@@ -44,10 +50,15 @@ class TransitOrbitSectionView extends StatelessWidget {
   /// This section's offset from the focus.
   final double offset;
 
+  /// Whether Home is the selected tab in its retained PageView.
+  final bool isVisible;
+
   /// Turns the orbit to this section when no detail action is supplied.
   final VoidCallback onFocus;
   final ValueChanged<TransitEvent>? onViewDetail;
+  final void Function(TransitEvent, String?)? onViewDetailTopic;
   final ValueChanged<TransitEvent>? onAsk;
+  final void Function(TransitEvent, String?)? onAskTopic;
 
   /// Where each layout puts its content relative to the date's top-left, in
   /// design pixels: under it when focused (`Frame 1000004535`) or next
@@ -60,10 +71,131 @@ class TransitOrbitSectionView extends StatelessWidget {
   static const _neighbourScale = 14 / 16;
 
   @override
+  State<TransitOrbitSectionView> createState() =>
+      _TransitOrbitSectionViewState();
+}
+
+class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
+    with WidgetsBindingObserver {
+  static const _focusTolerance = 0.001;
+  static const _rotationInterval = Duration(seconds: 5);
+
+  final _random = math.Random();
+  Timer? _rotation;
+  String? _selectedTopicId;
+  bool _appIsResumed = true;
+  bool _routeIsCurrent = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _appIsResumed =
+        lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
+    _selectFirstTopic();
+    _updateRotation();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    _updateRotation();
+  }
+
+  @override
+  void didUpdateWidget(covariant TransitOrbitSectionView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.section.topics.any(
+      (topic) => topic.topicId == _selectedTopicId,
+    )) {
+      _selectFirstTopic();
+    }
+    _updateRotation();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appIsResumed = state == AppLifecycleState.resumed;
+    _updateRotation();
+  }
+
+  void _selectFirstTopic() {
+    final topics = widget.section.topics;
+    _selectedTopicId = topics.isEmpty ? null : topics.first.topicId;
+  }
+
+  TransitEventTopic? get _selectedTopic {
+    final topics = widget.section.topics;
+    if (topics.isEmpty) return null;
+    final index = topics.indexWhere(
+      (topic) => topic.topicId == _selectedTopicId,
+    );
+    return topics[index < 0 ? 0 : index];
+  }
+
+  void _updateRotation() {
+    final shouldRotate =
+        widget.section.topics.length > 1 &&
+        widget.offset.abs() < _focusTolerance &&
+        widget.isVisible &&
+        _appIsResumed &&
+        _routeIsCurrent;
+    if (!shouldRotate) {
+      _rotation?.cancel();
+      _rotation = null;
+      return;
+    }
+    _rotation ??= Timer.periodic(_rotationInterval, (_) {
+      if (!mounted) return;
+      final topics = widget.section.topics;
+      if (topics.length < 2) return;
+      final current = topics.indexWhere(
+        (topic) => topic.topicId == _selectedTopicId,
+      );
+      final currentIndex = current < 0 ? 0 : current;
+      final choice = _random.nextInt(topics.length - 1);
+      final nextIndex = choice >= currentIndex ? choice + 1 : choice;
+      setState(() => _selectedTopicId = topics[nextIndex].topicId);
+    });
+  }
+
+  void _openDetail() {
+    final callback = widget.onViewDetailTopic;
+    if (callback != null) {
+      callback(widget.section, _selectedTopic?.topicId);
+    } else {
+      widget.onViewDetail?.call(widget.section);
+    }
+  }
+
+  void _ask() {
+    final callback = widget.onAskTopic;
+    if (callback != null) {
+      callback(widget.section, _selectedTopic?.topicId);
+    } else {
+      widget.onAsk?.call(widget.section);
+    }
+  }
+
+  @override
+  void dispose() {
+    _rotation?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final section = widget.section;
+    final offset = widget.offset;
+    final selectedTopic = _selectedTopic;
     final travel = offset.abs().clamp(0.0, 1.0);
     final isPrevious = offset < 0;
-    final neighbourContent = isPrevious ? _previousContent : _nextContent;
+    final neighbourContent = isPrevious
+        ? TransitOrbitSectionView._previousContent
+        : TransitOrbitSectionView._nextContent;
     // Mid-turn both layouts draw their content at one shared point, width
     // and type size (16px × focusScale equals 14px × neighbourScale), so
     // their text wraps alike and the cross-fade reads as a single block.
@@ -71,12 +203,12 @@ class TransitOrbitSectionView extends StatelessWidget {
     // round it instead of cutting across it.
     final contentAt = Offset(
       lerpDouble(
-        _focusedContent.dx,
+        TransitOrbitSectionView._focusedContent.dx,
         neighbourContent.dx,
         Curves.easeOutCubic.transform(travel),
       )!,
       lerpDouble(
-        _focusedContent.dy,
+        TransitOrbitSectionView._focusedContent.dy,
         neighbourContent.dy,
         Curves.easeInCubic.transform(travel),
       )!,
@@ -88,21 +220,31 @@ class TransitOrbitSectionView extends StatelessWidget {
           : TransitOrbitLayout.nextContentWidth,
       travel,
     )!;
-    final focusScale = lerpDouble(1, _neighbourScale, travel)!;
-    final neighbourScale = lerpDouble(1 / _neighbourScale, 1, travel)!;
+    final focusScale = lerpDouble(
+      1,
+      TransitOrbitSectionView._neighbourScale,
+      travel,
+    )!;
+    final neighbourScale = lerpDouble(
+      1 / TransitOrbitSectionView._neighbourScale,
+      1,
+      travel,
+    )!;
     final focusWeight = TransitOrbitLayout.focusWeight(offset);
     final neighbourWeight = TransitOrbitLayout.neighbourWeight(offset);
     // Keys go on the dominant layout only, so each stays unique mid-turn.
     final focusDominant = focusWeight >= neighbourWeight;
     final isFocused = offset.round() == 0;
     final scale = 1.r;
+    final hasDetailAction =
+        widget.onViewDetail != null || widget.onViewDetailTopic != null;
 
     return GestureDetector(
       key: HomeKey.transitOrbitSection(section.id),
       behavior: HitTestBehavior.opaque,
-      onTap: onViewDetail == null
-          ? (isFocused ? null : onFocus)
-          : () => onViewDetail!(section),
+      onTap: hasDetailAction
+          ? _openDetail
+          : (isFocused ? null : widget.onFocus),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -159,17 +301,22 @@ class TransitOrbitSectionView extends StatelessWidget {
               opacity: focusWeight,
               child: _FocusedLayout(
                 section: section,
+                topic: selectedTopic,
                 keyed: focusDominant,
                 morph: _Morph(
-                  shift: (contentAt - _focusedContent) * scale,
+                  shift:
+                      (contentAt - TransitOrbitSectionView._focusedContent) *
+                      scale,
                   scale: focusScale,
                   width: contentWidth / focusScale * scale,
                 ),
                 // The links belong to the focus alone; they leave first and
                 // arrive last.
                 linksOpacity: (1 - travel / 0.35).clamp(0.0, 1.0),
-                onViewDetail: onViewDetail,
-                onAsk: onAsk,
+                onViewDetail: hasDetailAction ? _openDetail : null,
+                onAsk: widget.onAskTopic != null || widget.onAsk != null
+                    ? _ask
+                    : null,
               ),
             ),
           if (neighbourWeight > 0)
@@ -177,6 +324,7 @@ class TransitOrbitSectionView extends StatelessWidget {
               opacity: neighbourWeight,
               child: _NeighbourLayout(
                 section: section,
+                topic: selectedTopic,
                 keyed: !focusDominant,
                 isPrevious: isPrevious,
                 morph: _Morph(
@@ -235,6 +383,7 @@ class _DateSpace extends StatelessWidget {
 class _FocusedLayout extends StatelessWidget {
   const _FocusedLayout({
     required this.section,
+    required this.topic,
     required this.keyed,
     required this.morph,
     required this.linksOpacity,
@@ -243,18 +392,19 @@ class _FocusedLayout extends StatelessWidget {
   });
 
   final TransitEvent section;
+  final TransitEventTopic? topic;
   final bool keyed;
   final _Morph morph;
   final double linksOpacity;
-  final ValueChanged<TransitEvent>? onViewDetail;
-  final ValueChanged<TransitEvent>? onAsk;
+  final VoidCallback? onViewDetail;
+  final VoidCallback? onAsk;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
-    final description = section.description;
+    final description = topic?.narrative ?? section.description;
     final descriptionStyle = body.text4Normal140.copyWith(
       color: textColors.whiteSecondary,
     );
@@ -273,6 +423,7 @@ class _FocusedLayout extends StatelessWidget {
             children: [
               _OrbitTitle(
                 section: section,
+                topic: topic,
                 keyed: keyed,
                 style: body.text3Normal140.semibold.copyWith(
                   color: textColors.white,
@@ -321,9 +472,7 @@ class _FocusedLayout extends StatelessWidget {
                         labelKey: keyed
                             ? HomeKey.transitOrbitViewDetail(section.id)
                             : null,
-                        onTap: onViewDetail == null
-                            ? null
-                            : () => onViewDetail(section),
+                        onTap: onViewDetail,
                       ),
                       SizedBox(height: 4.r),
                       TransitOrbitLink(
@@ -331,7 +480,7 @@ class _FocusedLayout extends StatelessWidget {
                         labelKey: keyed
                             ? HomeKey.transitOrbitAsk(section.id)
                             : null,
-                        onTap: onAsk == null ? null : () => onAsk(section),
+                        onTap: onAsk,
                       ),
                     ],
                   ),
@@ -351,12 +500,14 @@ class _FocusedLayout extends StatelessWidget {
 class _NeighbourLayout extends StatelessWidget {
   const _NeighbourLayout({
     required this.section,
+    required this.topic,
     required this.keyed,
     required this.isPrevious,
     required this.morph,
   });
 
   final TransitEvent section;
+  final TransitEventTopic? topic;
   final bool keyed;
   final bool isPrevious;
   final _Morph morph;
@@ -371,12 +522,13 @@ class _NeighbourLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = context.textTheme.body;
     final textColors = context.appColors.text.base;
-    final description = section.description;
+    final description = topic?.narrative ?? section.description;
     final descriptionStyle = body.text5Normal140.copyWith(
       color: textColors.whiteSecondary,
     );
     final title = _OrbitTitle(
       section: section,
+      topic: topic,
       keyed: keyed,
       style: body.text4Normal140.semibold.copyWith(color: textColors.white),
     );
@@ -488,11 +640,13 @@ AstaraMarkdownStyleSheet _orbitDescriptionStyleSheet(
 class _OrbitTitle extends StatelessWidget {
   const _OrbitTitle({
     required this.section,
+    required this.topic,
     required this.keyed,
     required this.style,
   });
 
   final TransitEvent section;
+  final TransitEventTopic? topic;
   final bool keyed;
   final TextStyle style;
 
@@ -503,7 +657,7 @@ class _OrbitTitle extends StatelessWidget {
       tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
       child: Text(
-        section.headline(l10n, context.appThemeAssets.mode),
+        topic?.title ?? section.headline(l10n, context.appThemeAssets.mode),
         key: keyed ? HomeKey.transitOrbitSectionTitle(section.id) : null,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,

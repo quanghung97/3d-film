@@ -4,6 +4,7 @@ import 'package:astara/data/transit/models/responses/transit_narrative_window_re
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/shared/extensions/string_extensions.dart';
 
@@ -32,7 +33,7 @@ abstract class UpcomingTransitsResponse with _$UpcomingTransitsResponse {
 
 /// Wire shape of one `UpcomingTransitCardDto`.
 ///
-/// Only what the orbit, detail and ask flow use is modelled; `kind`, `house`,
+/// Only what the orbit, detail and ask flow use is modelled; `kind`,
 /// `highlighted`, `resonance` and the other milestones are deliberately
 /// skipped. Text the partner has none of arrives as `''`.
 @freezed
@@ -64,6 +65,18 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
 
     /// The transit's window under `milestones`.
     required UpcomingTransitMilestonesResponse milestones,
+
+    /// Shared heading for the card's topics under `masterTitle`; absent on
+    /// older backend responses.
+    String? masterTitle,
+
+    /// Routed transit house under `house`, from 1 through 12 when available.
+    int? house,
+
+    /// Ordered editorial angles under `topics`; empty or absent for older
+    /// responses. Each angle supplies its own title, story and chat question.
+    @Default(<UpcomingTransitTopicResponse>[])
+    List<UpcomingTransitTopicResponse> topics,
 
     /// Classification under `timing`: just_happened, ongoing or future,
     /// relative to the partner's query anchor. Missing/null defaults to
@@ -98,6 +111,31 @@ abstract class UpcomingTransitCardResponse with _$UpcomingTransitCardResponse {
 
   factory UpcomingTransitCardResponse.fromJson(Map<String, dynamic> json) =>
       _$UpcomingTransitCardResponseFromJson(json);
+}
+
+/// Wire shape of one `UpcomingTransitTopic` in a reworked card.
+@freezed
+abstract class UpcomingTransitTopicResponse
+    with _$UpcomingTransitTopicResponse {
+  const factory UpcomingTransitTopicResponse({
+    /// Stable identifier for this topic under `topicId`.
+    required String topicId,
+
+    /// Short navigation label under `label`.
+    required String label,
+
+    /// Topic-specific editorial heading under `title`.
+    required String title,
+
+    /// Topic-specific reading under `narrative`.
+    required String narrative,
+
+    /// Suggested question under `chatQuestion`.
+    required String chatQuestion,
+  }) = _UpcomingTransitTopicResponse;
+
+  factory UpcomingTransitTopicResponse.fromJson(Map<String, dynamic> json) =>
+      _$UpcomingTransitTopicResponseFromJson(json);
 }
 
 /// Wire shape of a card's `milestones`; `earlierMilestoneMissing` is unused.
@@ -154,6 +192,19 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
     title: _present(title),
     description: _present(narrative),
     astroNote: _present(astroNote),
+    masterTitle: masterTitle,
+    house: house,
+    topics: topics
+        .map(
+          (topic) => TransitEventTopic(
+            topicId: topic.topicId,
+            label: topic.label,
+            title: topic.title,
+            narrative: topic.narrative,
+            chatQuestion: topic.chatQuestion,
+          ),
+        )
+        .toList(growable: false),
     why: why?.toEntity(),
     chatQuestions: chatQuestions
         .where((question) => !question.isNullOrBlank)

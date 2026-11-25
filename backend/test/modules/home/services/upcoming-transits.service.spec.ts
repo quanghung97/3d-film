@@ -17,7 +17,7 @@ import { User } from '@/modules/users/entities/user.entity';
 
 const AS_OF = '2026-10-04T00:00:00.000Z';
 
-/** A partner card as `public-vedic-sdk@0.2.3` maps it off the wire. */
+/** A partner card as `public-vedic-sdk@0.3.0` maps it off the wire. */
 function makeCard(overrides: Record<string, unknown> = {}) {
   return {
     id: 'card-mars-leo',
@@ -387,6 +387,37 @@ describe('UpcomingTransitsService.getUpcoming', () => {
       expect(res.cards[0]).not.toHaveProperty('chatQuestion');
     },
   );
+
+  it('maps topic rework fields while retaining the legacy flat card fields', async () => {
+    const masterTitle = 'Mars through your fifth house';
+    const topics = [
+      {
+        topicId: 'creativity',
+        label: 'Creativity',
+        title: 'Make room for bold ideas',
+        narrative: 'Your creative life gets a fresh burst of energy.',
+        chatQuestion: 'How can I use this energy creatively?',
+      },
+    ];
+    const legacyFields = {
+      title: 'Mars enters Leo',
+      narrative: 'Drive gathers around your creative life.',
+      chatQuestions: ['How can I use this drive well?'],
+    };
+    const { service } = await setup({
+      upcomingTransits: jest
+        .fn()
+        .mockResolvedValue(
+          page([makeCard({ masterTitle, topics, ...legacyFields })]),
+        ),
+    });
+
+    const response = await service.getUpcoming('u1');
+
+    expect(response.cards[0]).toEqual(
+      expect.objectContaining({ masterTitle, topics, ...legacyFields }),
+    );
+  });
 
   it('returns an empty result without calling the partner when the user has no birth data', async () => {
     const { service, vedic } = await setup({ birth: null });

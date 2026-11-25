@@ -27,7 +27,7 @@ export class UpcomingTransitCacheService {
     fetch: () => Promise<UpcomingTransitsResponseDto>,
   ): Promise<UpcomingTransitsResponseDto> {
     const cacheKey = createHash('sha256')
-      .update(JSON.stringify({ version: 1, userId, sourceVersion, ...request }))
+      .update(JSON.stringify({ version: 2, userId, sourceVersion, ...request }))
       .digest('hex');
     const pending = this.inFlight.get(cacheKey);
     if (pending) return pending;

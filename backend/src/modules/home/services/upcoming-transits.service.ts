@@ -154,6 +154,10 @@ export class UpcomingTransitsService {
       house: fact.house,
       title: card.title,
       narrative: card.narrative,
+      ...(card.masterTitle !== undefined
+        ? { masterTitle: card.masterTitle }
+        : {}),
+      ...(card.topics !== undefined ? { topics: card.topics } : {}),
       astroNote: card.astroNote,
       chatQuestions: card.chatQuestions,
       highlighted: card.highlighted,

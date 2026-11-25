@@ -19,6 +19,8 @@ import 'package:astara/common/widgets/keys/app_streaming_markdown_v2_key.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:astara/domain/conversation/entities/conversation_detail.dart';
@@ -551,31 +553,39 @@ void main() {
     testWidgets('asks the Priest about a whole Home transit from '
         '${viaDetail ? 'its detail' : 'the orbit'}, starting from its '
         'suggested question', (tester) async {
+      const topic = TransitEventTopic(
+        topicId: 'work',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final question = topic.chatQuestion;
+      final event = UpcomingTransitFixtures.transits.first.copyWith(
+        topics: const [topic],
+        chatQuestions: const ['Legacy flat question'],
+      );
       final repository = _RealtimeConversationRepository();
       final cache = _ConversationCache();
       final router = _buildRouter(
         repository,
         cache,
         initialLocation: Routes.home,
+        upcomingEvents: [event],
       );
       addTearDown(router.dispose);
 
       await tester.pumpWidget(_harness(router));
       await tester.pumpAndSettle();
 
-      final event = UpcomingTransitFixtures.transits.first;
       if (viaDetail) {
         await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
         await tester.pumpAndSettle();
         await tester.ensureVisible(
-          find.byKey(
-            HomeKey.transitOrbitDetailSuggestion(event.chatQuestions.last),
-          ),
+          find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),
         );
         await tester.tap(
-          find.byKey(
-            HomeKey.transitOrbitDetailSuggestion(event.chatQuestions.last),
-          ),
+          find.byKey(HomeKey.transitOrbitDetailSuggestion(question)),
         );
       } else {
         await tester.tap(find.byKey(HomeKey.transitOrbitAsk(event.id)));
@@ -590,7 +600,7 @@ void main() {
             .widget<TextField>(find.byKey(ConversationComposeKey.questionField))
             .controller
             ?.text,
-        viaDetail ? event.chatQuestions.last : event.chatQuestions.first,
+        question,
       );
       expect(repository.createdInputs, isEmpty);
 
@@ -598,10 +608,7 @@ void main() {
       await _pumpUntil(tester, () => repository.createdInputs.isNotEmpty);
 
       final input = repository.createdInputs.single;
-      expect(
-        input.message,
-        viaDetail ? event.chatQuestions.last : event.chatQuestions.first,
-      );
+      expect(input.message, question);
       expect(input.quote, isNull);
       expect(input.transit?.eventId, event.id);
       expect(input.transit?.astroNote, event.astroNote);
@@ -625,6 +632,7 @@ GoRouter _buildRouter(
   _ConversationCache cache, {
   String initialLocation = Routes.conversationList,
   IPaymentRepository? paymentRepository,
+  List<TransitEvent>? upcomingEvents,
 }) => GoRouter(
   initialLocation: initialLocation,
   routes: [
@@ -650,7 +658,7 @@ GoRouter _buildRouter(
               BlocProvider(
                 create: (_) =>
                     HomeUpcomingTransitsCubit(
-                      FakeTransitRepository(),
+                      FakeTransitRepository(upcoming: upcomingEvents),
                       FakeUpcomingTransitCache(),
                     )..load(
                       ownerUserId: 'user-1',

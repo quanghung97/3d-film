@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { createHash } from 'node:crypto';
 import { jest } from '@jest/globals';
 import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { User } from '@/modules/users/entities/user.entity';
@@ -108,6 +109,47 @@ describe('UpcomingTransitCacheService freshness', () => {
     jest.setSystemTime(new Date('2026-10-20T09:00:00.000Z'));
     await cache.getOrFetch('user', 0, request, fetch);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('refetches a valid version-1 snapshot so new topic responses are not shadowed', async () => {
+    const { cache, snapshots } = setup();
+    const oldCacheKey = createHash('sha256')
+      .update(
+        JSON.stringify({
+          version: 1,
+          userId: 'user',
+          sourceVersion: 0,
+          ...request,
+        }),
+      )
+      .digest('hex');
+    snapshots.set(oldCacheKey, {
+      cacheKey: oldCacheKey,
+      response: response([{ id: 'legacy-card' }]),
+      fetchedAt: NOW,
+      expiresAt: new Date('2026-10-20T09:00:00.000Z'),
+    });
+    const topics = [
+      {
+        topicId: 'creativity',
+        label: 'Creativity',
+        title: 'Make room for bold ideas',
+        narrative: 'Your creative life gets a fresh burst of energy.',
+        chatQuestion: 'How can I use this energy creatively?',
+      },
+    ];
+    const freshResponse = response([
+      { id: 'topic-card', masterTitle: 'Mars in your fifth house', topics },
+    ]);
+    const fetch = jest.fn(async () => freshResponse);
+
+    const result = await cache.getOrFetch('user', 0, request, fetch);
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(result.cards[0]).toEqual(
+      expect.objectContaining({ id: 'topic-card', topics }),
+    );
+    expect(snapshots.size).toBe(2);
   });
 
   it('coalesces simultaneous triggers within one instance', async () => {

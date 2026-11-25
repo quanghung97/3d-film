@@ -26,6 +26,26 @@ Map<String, dynamic> _$UpcomingTransitCacheRecordToJson(
   'contextKey': instance.contextKey,
 };
 
+_CachedUpcomingTransitTopic _$CachedUpcomingTransitTopicFromJson(
+  Map<String, dynamic> json,
+) => _CachedUpcomingTransitTopic(
+  topicId: json['topicId'] as String,
+  label: json['label'] as String,
+  title: json['title'] as String,
+  narrative: json['narrative'] as String,
+  chatQuestion: json['chatQuestion'] as String,
+);
+
+Map<String, dynamic> _$CachedUpcomingTransitTopicToJson(
+  _CachedUpcomingTransitTopic instance,
+) => <String, dynamic>{
+  'topicId': instance.topicId,
+  'label': instance.label,
+  'title': instance.title,
+  'narrative': instance.narrative,
+  'chatQuestion': instance.chatQuestion,
+};
+
 _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   Map<String, dynamic> json,
 ) => _CachedUpcomingTransit(
@@ -50,6 +70,16 @@ _CachedUpcomingTransit _$CachedUpcomingTransitFromJson(
   title: json['title'] as String?,
   description: json['description'] as String?,
   astroNote: json['astroNote'] as String?,
+  masterTitle: json['masterTitle'] as String?,
+  house: (json['house'] as num?)?.toInt(),
+  topics:
+      (json['topics'] as List<dynamic>?)
+          ?.map(
+            (e) =>
+                CachedUpcomingTransitTopic.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const <CachedUpcomingTransitTopic>[],
   why: json['why'] == null
       ? null
       : UpcomingTransitWhyResponse.fromJson(
@@ -85,6 +115,9 @@ Map<String, dynamic> _$CachedUpcomingTransitToJson(
   'title': instance.title,
   'description': instance.description,
   'astroNote': instance.astroNote,
+  'masterTitle': instance.masterTitle,
+  'house': instance.house,
+  'topics': instance.topics,
   'why': instance.why,
   'chatQuestions': instance.chatQuestions,
   'entryAt': instance.entryAt?.toIso8601String(),

@@ -200,6 +200,17 @@ abstract final class HomeKey {
   static const transitOrbitDetailTitle = ValueKey<String>(
     'home.transitOrbitDetailTitle',
   );
+  static const transitOrbitDetailTopicTabs = ValueKey<String>(
+    'home.transitOrbitDetailTopicTabs',
+  );
+  static ValueKey<String> transitOrbitDetailTopicTab(String topicId) =>
+      ValueKey<String>('home.transitOrbitDetailTopicTab.$topicId');
+  static const transitOrbitDetailTopicTitle = ValueKey<String>(
+    'home.transitOrbitDetailTopicTitle',
+  );
+  static const transitOrbitDetailTopicNarrative = ValueKey<String>(
+    'home.transitOrbitDetailTopicNarrative',
+  );
   static const transitOrbitDetailScrollable = ValueKey<String>(
     'home.transitOrbitDetailScrollable',
   );

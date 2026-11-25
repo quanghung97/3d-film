@@ -22,6 +22,7 @@ import 'package:astara/presentation/nav_home/widgets/transit_detail/transit_deta
 class TransitOrbitDetailScreen extends StatelessWidget {
   const TransitOrbitDetailScreen({
     required this.event,
+    this.initialTopicId,
     this.onAsk,
     this.onAskAboutSelection,
     this.clock,
@@ -29,6 +30,9 @@ class TransitOrbitDetailScreen extends StatelessWidget {
   });
 
   final TransitEvent event;
+
+  /// Topic selected in the Home preview when this detail was opened.
+  final String? initialTopicId;
 
   /// Runs on the suggested question; null disables its action.
   final ValueChanged<String>? onAsk;
@@ -47,6 +51,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
     TransitEvent event, {
     Stream<TransitEvent>? eventUpdates,
     AstrologyMode? mode,
+    String? initialTopicId,
     ValueChanged<String>? onAsk,
     ValueChanged<String>? onAskAboutSelection,
   }) {
@@ -73,6 +78,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
             initialData: event,
             builder: (context, snapshot) => TransitOrbitDetailScreen(
               event: snapshot.data ?? event,
+              initialTopicId: initialTopicId,
               onAsk: onAsk,
               onAskAboutSelection: onAskAboutSelection,
             ),
@@ -105,6 +111,7 @@ class TransitOrbitDetailScreen extends StatelessWidget {
                 Expanded(
                   child: TransitDetailBody(
                     event: event,
+                    initialTopicId: initialTopicId,
                     clock: clock ?? DateTime.now,
                     onAsk: onAsk,
                     onAskAboutSelection: onAskAboutSelection,

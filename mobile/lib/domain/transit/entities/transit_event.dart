@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/transit_why.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/domain/transit/entities/transit_narrative_window.dart';
@@ -103,6 +104,15 @@ abstract class TransitEvent with _$TransitEvent {
     /// period lord), when an upcoming-transit card supplies one. Given to The
     /// Priest as context when the user asks about the transit.
     String? astroNote,
+
+    /// Shared heading for the card's ordered editorial topics, when supplied.
+    String? masterTitle,
+
+    /// Routed transit house, from 1 through 12, when supplied.
+    int? house,
+
+    /// Editorial angles for the detail; empty for older or unreworked cards.
+    @Default(<TransitEventTopic>[]) List<TransitEventTopic> topics,
 
     /// Structured chart connections for the detail; absent on older cards.
     TransitWhy? why,

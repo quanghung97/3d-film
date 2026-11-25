@@ -4,6 +4,7 @@ import type {
   UpcomingTransitResonance,
   UpcomingTransitTiming,
   UpcomingTransitNarrativeWindow,
+  UpcomingTransitTopic,
 } from 'public-vedic-sdk';
 import { UpcomingTransitWhyDto } from './upcoming-transit-why.dto';
 
@@ -18,6 +19,18 @@ export class UpcomingTransitNarrativeWindowDto implements UpcomingTransitNarrati
   precision!: UpcomingTransitNarrativeWindow['precision'];
   @ApiProperty({ description: 'transition | trigger | background' })
   role!: UpcomingTransitNarrativeWindow['role'];
+}
+
+export class UpcomingTransitTopicDto implements UpcomingTransitTopic {
+  @ApiProperty() topicId!: string;
+
+  @ApiProperty() label!: string;
+
+  @ApiProperty() title!: string;
+
+  @ApiProperty() narrative!: string;
+
+  @ApiProperty() chatQuestion!: string;
 }
 
 /** A card's timing. The partner's `''` (no such milestone) is served as null. */
@@ -122,4 +135,10 @@ export class UpcomingTransitCardDto {
 
   @ApiPropertyOptional({ type: UpcomingTransitNarrativeWindowDto })
   narrativeWindow?: UpcomingTransitNarrativeWindowDto;
+
+  @ApiPropertyOptional({ example: 'Mars through your fifth house' })
+  masterTitle?: string;
+
+  @ApiPropertyOptional({ type: [UpcomingTransitTopicDto] })
+  topics?: UpcomingTransitTopicDto[];
 }

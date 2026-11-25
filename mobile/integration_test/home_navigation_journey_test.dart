@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -206,6 +207,110 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('keeps the previewed topic selected when detail opens', (
+    tester,
+  ) async {
+    const first = TransitEventTopic(
+      topicId: 'relationships',
+      label: 'Relationships',
+      title: 'A softer way to meet each other',
+      narrative: 'You can make room for a steadier conversation.',
+      chatQuestion: 'How can I meet them with care?',
+    );
+    const second = TransitEventTopic(
+      topicId: 'work',
+      label: 'Work',
+      title: 'A clearer direction at work',
+      narrative: 'Small choices can help you find a better rhythm.',
+      chatQuestion: 'What should I focus on at work?',
+    );
+    final event = UpcomingTransitFixtures.transits.first.copyWith(
+      masterTitle: 'The Moon opens a new chapter',
+      topics: const [first, second],
+    );
+
+    await tester.pumpWidget(
+      _harness(transitRepository: FakeTransitRepository()..upcoming = [event]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      first.title,
+    );
+    await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      first.title,
+    );
+    await tester.tap(find.byKey(AppBottomNavKey.tab('home')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      second.title,
+    );
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitSectionDescription(event.id)),
+          )
+          .data,
+      second.narrative,
+    );
+
+    await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
+      event.masterTitle,
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
+          .data,
+      second.title,
+    );
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+          )
+          .data,
+      second.narrative,
+    );
+    expect(
+      find.byKey(HomeKey.transitOrbitDetailSuggestion(second.chatQuestion)),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      second.title,
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+          .data,
+      first.title,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('shows timing badges and opens any orbit item directly', (
     tester,

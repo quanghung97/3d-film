@@ -620,7 +620,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 final tabBodies = [
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                    child: const HomeTransitOrbitScreen(),
+                    child: HomeTransitOrbitScreen(
+                      isVisible:
+                          pageState.page == AppBottomNavDestination.home.index,
+                    ),
                   ),
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),

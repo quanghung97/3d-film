@@ -4,6 +4,7 @@ import 'package:astara/data/transit/models/responses/transit_narrative_window_re
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 
 part 'upcoming_transit_cache_record.freezed.dart';
@@ -33,7 +34,31 @@ abstract class UpcomingTransitCacheRecord with _$UpcomingTransitCacheRecord {
       _$UpcomingTransitCacheRecordFromJson(json);
 
   /// The layout this build writes and reads.
-  static const currentVersion = 3;
+  static const currentVersion = 4;
+}
+
+/// One editorial angle cached with an upcoming transit.
+@freezed
+abstract class CachedUpcomingTransitTopic with _$CachedUpcomingTransitTopic {
+  const factory CachedUpcomingTransitTopic({
+    /// Stable topic identifier under `topicId`.
+    required String topicId,
+
+    /// Short topic label under `label`.
+    required String label,
+
+    /// Editorial heading under `title`.
+    required String title,
+
+    /// Topic-specific story under `narrative`.
+    required String narrative,
+
+    /// Topic's suggested question under `chatQuestion`.
+    required String chatQuestion,
+  }) = _CachedUpcomingTransitTopic;
+
+  factory CachedUpcomingTransitTopic.fromJson(Map<String, dynamic> json) =>
+      _$CachedUpcomingTransitTopicFromJson(json);
 }
 
 /// One cached upcoming transit: the [TransitEvent] fields an upcoming card
@@ -78,6 +103,16 @@ abstract class CachedUpcomingTransit with _$CachedUpcomingTransit {
     /// The technical note under `astroNote`; null when the card had none.
     String? astroNote,
 
+    /// Shared topic heading under `masterTitle`; null in older cache records.
+    String? masterTitle,
+
+    /// Routed transit house under `house`; null in older cache records.
+    int? house,
+
+    /// Editorial angles under `topics`; empty when absent from older records.
+    @Default(<CachedUpcomingTransitTopic>[])
+    List<CachedUpcomingTransitTopic> topics,
+
     /// Chart connections under `why`; null for existing version-1 records.
     UpcomingTransitWhyResponse? why,
 
@@ -116,6 +151,19 @@ extension TransitEventCacheMapping on TransitEvent {
     title: title,
     description: description,
     astroNote: astroNote,
+    masterTitle: masterTitle,
+    house: house,
+    topics: topics
+        .map(
+          (topic) => CachedUpcomingTransitTopic(
+            topicId: topic.topicId,
+            label: topic.label,
+            title: topic.title,
+            narrative: topic.narrative,
+            chatQuestion: topic.chatQuestion,
+          ),
+        )
+        .toList(growable: false),
     why: why?.toResponse(),
     chatQuestions: chatQuestions,
     entryAt: entryAt?.toUtc(),
@@ -139,6 +187,19 @@ extension CachedUpcomingTransitMapping on CachedUpcomingTransit {
     title: title,
     description: description,
     astroNote: astroNote,
+    masterTitle: masterTitle,
+    house: house,
+    topics: topics
+        .map(
+          (topic) => TransitEventTopic(
+            topicId: topic.topicId,
+            label: topic.label,
+            title: topic.title,
+            narrative: topic.narrative,
+            chatQuestion: topic.chatQuestion,
+          ),
+        )
+        .toList(growable: false),
     why: why?.toEntity(),
     chatQuestions: chatQuestions,
     entryAt: entryAt?.toLocal(),
