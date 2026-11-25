@@ -224,9 +224,11 @@ void main() {
       narrative: 'You can make room for a steadier conversation.',
       chatQuestion: 'How can I meet them with care?',
     );
+    const longTabLabel =
+        'LONG LABEL START — mindful MIDDLE LABEL — patient care LONG LABEL END';
     const second = TransitEventTopic(
       topicId: 'work',
-      label: 'Work',
+      label: longTabLabel,
       title: 'A clearer direction at work',
       narrative: 'Small choices can help you find a better rhythm.',
       chatQuestion: 'What should I focus on at work?',
@@ -281,7 +283,7 @@ void main() {
         tester,
         HomeKey.transitOrbitSectionTopicStoryText(event.id),
         HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
-        'CLOSING STORY',
+        'OPENING STORY',
       ),
       isTrue,
     );
@@ -316,7 +318,7 @@ void main() {
         tester,
         HomeKey.transitOrbitSectionTopicStoryText(event.id),
         HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
-        'CLOSING STORY',
+        'OPENING STORY',
       ),
       isTrue,
     );
@@ -337,7 +339,7 @@ void main() {
         tester,
         HomeKey.transitOrbitSectionTopicStoryText(event.id),
         HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
-        'CLOSING STORY',
+        'OPENING STORY',
       ),
       isTrue,
     );
@@ -366,11 +368,29 @@ void main() {
     );
 
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await _pumpInFrames(tester, const Duration(milliseconds: 500));
 
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
       event.masterTitle,
+    );
+    final previewTabLabel = tester.widget<Text>(
+      find.byKey(HomeKey.transitOrbitDetailTopicTabLabel(previewTopic.topicId)),
+    );
+    expect(previewTabLabel.data, longTabLabel);
+    expect(previewTabLabel.maxLines, 1);
+    expect(previewTabLabel.overflow, isNot(TextOverflow.ellipsis));
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(
+              HomeKey.transitOrbitDetailTopicTab(previewTopic.topicId),
+            ),
+          )
+          .getSemanticsData()
+          .label,
+      longTabLabel,
     );
     expect(
       tester

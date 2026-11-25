@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -29,6 +31,8 @@ import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
 import 'support/home_markdown_fixture.dart';
 
+var _hasUiArabicFallback = false;
+
 void main() {
   setUpAll(() async {
     await loadUiEvidenceFonts();
@@ -41,6 +45,16 @@ void main() {
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {
       await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+    final arabicEvidenceFont = File('/System/Library/Fonts/SFArabic.ttf');
+    if (arabicEvidenceFont.existsSync()) {
+      await (FontLoader('UiArabicFallback')..addFont(
+            arabicEvidenceFont.readAsBytes().then(
+              (bytes) => bytes.buffer.asByteData(),
+            ),
+          ))
+          .load();
+      _hasUiArabicFallback = true;
     }
   });
   final moon = TransitEvent(
@@ -235,7 +249,9 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('slides an overlong Home title to its ending', (tester) async {
+    testWidgets('keeps an overlong Home title anchored at its beginning', (
+      tester,
+    ) async {
       const longTitle =
           'OPENING SIGNAL invites a slower beginning as the Moon makes room '
           'for patient choices, honest conversations, thoughtful pauses, '
@@ -262,6 +278,27 @@ void main() {
       await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
       await tester.pump();
 
+      final titleFinder = find.byKey(
+        HomeKey.transitOrbitSectionTitle(section.id),
+      );
+      final initialTitle = tester.widget<Text>(titleFinder);
+      expect(initialTitle.maxLines, 2);
+      expect(initialTitle.overflow, TextOverflow.ellipsis);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTitle(section.id),
+          HomeKey.transitOrbitSectionTitleViewport(section.id),
+          'OPENING SIGNAL',
+        ),
+        isTrue,
+      );
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 1300));
+      await tester.pump(const Duration(milliseconds: 150));
+      final settledTitle = tester.widget<Text>(titleFinder);
+      expect(settledTitle.maxLines, 2);
+      expect(settledTitle.overflow, TextOverflow.ellipsis);
       expect(
         _phraseIntersectsViewport(
           tester,
@@ -281,24 +318,12 @@ void main() {
         isFalse,
       );
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 1300));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          HomeKey.transitOrbitSectionTitle(section.id),
-          HomeKey.transitOrbitSectionTitleViewport(section.id),
-          'CLOSING SIGNAL',
-        ),
-        isTrue,
-      );
-
       expect(tester.takeException(), isNull);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('slides a long Home story to its ending and holds until 7.5s', (
+    testWidgets('keeps a long Home story at its beginning on a 6.5s cycle', (
       tester,
     ) async {
       final longStory =
@@ -337,6 +362,12 @@ void main() {
 
       await _pumpInFrames(tester, const Duration(milliseconds: 1800));
       expect(_topicStoryLabel(tester, section.id), first.title);
+      final storyText = tester.widget<RichText>(
+        find.byKey(HomeKey.transitOrbitSectionTopicStoryText(section.id)),
+      );
+      expect(storyText.maxLines, 3);
+      expect(storyText.overflow, TextOverflow.ellipsis);
+      expect(_topicStoryVisibleText(tester, section.id), startsWith('OPENING'));
       expect(
         _phraseIntersectsViewport(
           tester,
@@ -344,11 +375,12 @@ void main() {
           HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
           'CLOSING STORY',
         ),
-        isTrue,
+        isFalse,
       );
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 3400));
+      await _pumpInFrames(tester, const Duration(milliseconds: 3300));
       expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(_topicStoryVisibleText(tester, section.id), startsWith('OPENING'));
       expect(
         _phraseIntersectsViewport(
           tester,
@@ -356,30 +388,17 @@ void main() {
           HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
           'CLOSING STORY',
         ),
-        isTrue,
+        isFalse,
       );
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 900));
-      expect(_topicStoryLabel(tester, section.id), first.title);
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          HomeKey.transitOrbitSectionTopicStoryText(section.id),
-          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
-          'CLOSING STORY',
-        ),
-        isTrue,
-      );
-
-      await _pumpInFrames(tester, const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 32));
+      await _pumpInFrames(tester, const Duration(milliseconds: 200));
       expect(_topicStoryLabel(tester, section.id), second.title);
       expect(tester.takeException(), isNull);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('extends a short Home dwell when a resize makes it long', (
+    testWidgets('keeps the story beginning and 6.5s cycle at narrow width', (
       tester,
     ) async {
       const story = 'OPENING SIGNAL extends gentle care CLOSING';
@@ -420,11 +439,15 @@ void main() {
         find.byKey(HomeKey.transitOrbitSectionTopicStoryViewport(section.id)),
       );
       expect(narrowViewport.width, inInclusiveRange(155, 160));
-      expect(_topicStoryVisibleText(tester, section.id), isNot(story));
-      expect(_topicStoryVisibleText(tester, section.id), endsWith('CLOSING'));
-
-      await _pumpInFrames(tester, const Duration(milliseconds: 3400));
-      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'OPENING SIGNAL',
+        ),
+        isTrue,
+      );
       expect(
         _phraseIntersectsViewport(
           tester,
@@ -432,11 +455,12 @@ void main() {
           HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
           'CLOSING',
         ),
-        isTrue,
+        isFalse,
       );
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 900));
+      await _pumpInFrames(tester, const Duration(milliseconds: 3200));
       expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(_topicStoryVisibleText(tester, section.id), startsWith('OPENING'));
       expect(
         _phraseIntersectsViewport(
           tester,
@@ -444,17 +468,17 @@ void main() {
           HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
           'CLOSING',
         ),
-        isTrue,
+        isFalse,
       );
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 132));
+      await _pumpInFrames(tester, const Duration(milliseconds: 300));
       expect(_topicStoryLabel(tester, section.id), second.title);
       expect(tester.takeException(), isNull);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('shortens a long Home dwell when a resize makes it short', (
+    testWidgets('keeps the Home cycle when a mounted resize becomes wide', (
       tester,
     ) async {
       const story = 'OPENING SIGNAL extends gentle care CLOSING';
@@ -495,8 +519,24 @@ void main() {
         find.byKey(HomeKey.transitOrbitSectionTopicStoryViewport(section.id)),
       );
       expect(narrowViewport.width, inInclusiveRange(155, 160));
-      expect(_topicStoryVisibleText(tester, section.id), isNot(story));
-      expect(_topicStoryVisibleText(tester, section.id), endsWith('CLOSING'));
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'OPENING SIGNAL',
+        ),
+        isTrue,
+      );
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          HomeKey.transitOrbitSectionTopicStoryText(section.id),
+          HomeKey.transitOrbitSectionTopicStoryViewport(section.id),
+          'CLOSING',
+        ),
+        isFalse,
+      );
 
       await _pumpInFrames(tester, const Duration(milliseconds: 400));
 
@@ -752,7 +792,8 @@ void main() {
       );
 
       await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       await tester.pump(const Duration(seconds: 5));
       await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
@@ -806,7 +847,13 @@ void main() {
         chatQuestions: const ['Legacy card question'],
       );
 
-      await _pumpDetail(tester, event, now: DateTime(2026, 3, 7));
+      await _pumpDetail(
+        tester,
+        event,
+        now: DateTime(2026, 3, 7),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(_text(tester, HomeKey.transitOrbitDetailTitle), event.masterTitle);
       expect(find.byKey(HomeKey.transitOrbitDetailTopicTabs), findsOneWidget);
@@ -907,7 +954,13 @@ void main() {
       );
       final event = moon.copyWith(topics: topics);
 
-      await _pumpDetail(tester, event, now: DateTime(2026, 3, 7));
+      await _pumpDetail(
+        tester,
+        event,
+        now: DateTime(2026, 3, 7),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
 
       void expectCenteredRows() {
         final tabRects =
@@ -984,6 +1037,478 @@ void main() {
       }
     });
 
+    for (final viewport in [const Size(320, 700), const Size(390, 844)]) {
+      testWidgets('marquees long topic labels but leaves short labels still at '
+          '${viewport.width.toInt()} px', (tester) async {
+        const longLabel =
+            'BẮT ĐẦU — cuộc trò chuyện bình tĩnh mở ra lựa chọn mới — '
+            'Ở GIỮA — con đường rõ ràng — KẾT THÚC';
+        const longTopic = TransitEventTopic(
+          topicId: 'long-label',
+          label: longLabel,
+          title: 'Reading for the long label topic',
+          narrative: 'A longer topic can still have an easy-to-find reading.',
+          chatQuestion: 'How can I explore this topic?',
+        );
+        const shortTopic = TransitEventTopic(
+          topicId: 'short-label',
+          label: 'Công việc',
+          title: 'A clearer direction at work',
+          narrative: 'Small choices can help you find a better rhythm.',
+          chatQuestion: 'What should I focus on at work?',
+        );
+        final event = moon.copyWith(topics: const [longTopic, shortTopic]);
+        await _pumpDetail(
+          tester,
+          event,
+          now: DateTime(2026, 3, 7),
+          locale: const Locale('vi'),
+          settle: false,
+        );
+        tester.view
+          ..physicalSize = Size(viewport.width * 3, viewport.height * 3)
+          ..devicePixelRatio = 3;
+        await tester.pump();
+        await _prepareTopicMarqueeEvidence(tester);
+
+        final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+          longTopic.topicId,
+        );
+        final longViewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
+          longTopic.topicId,
+        );
+        final shortTabKey = HomeKey.transitOrbitDetailTopicTab(
+          shortTopic.topicId,
+        );
+        final shortLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+          shortTopic.topicId,
+        );
+        final longLabelFinder = find.byKey(longLabelKey);
+        final shortLabelFinder = find.byKey(shortLabelKey);
+        final longLabelWidget = tester.widget<Text>(longLabelFinder);
+
+        expect(longLabelWidget.data, longLabel);
+        expect(longLabelWidget.maxLines, 1);
+        expect(longLabelWidget.overflow, isNot(TextOverflow.ellipsis));
+        expect(longLabelWidget.semanticsLabel, longLabel);
+        expect(
+          _phraseIntersectsViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'BẮT ĐẦU',
+          ),
+          isTrue,
+        );
+        expect(
+          _phraseIntersectsViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'Ở GIỮA',
+          ),
+          isFalse,
+        );
+        expect(
+          _phraseIntersectsViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'KẾT THÚC',
+          ),
+          isFalse,
+        );
+
+        await tester.pump(const Duration(milliseconds: 500));
+        final shortLabelPositionInViewport = tester
+            .getRect(shortLabelFinder)
+            .shift(-tester.getRect(find.byKey(longViewportKey)).topLeft);
+        void expectShortLabelStillInPlace() {
+          final currentPosition = tester
+              .getRect(shortLabelFinder)
+              .shift(-tester.getRect(find.byKey(longViewportKey)).topLeft);
+          expect(
+            currentPosition.left,
+            closeTo(shortLabelPositionInViewport.left, 1),
+          );
+          expect(
+            currentPosition.top,
+            closeTo(shortLabelPositionInViewport.top, 1),
+          );
+          expect(
+            currentPosition.width,
+            closeTo(shortLabelPositionInViewport.width, 1),
+          );
+          expect(
+            currentPosition.height,
+            closeTo(shortLabelPositionInViewport.height, 1),
+          );
+        }
+
+        await _captureTopicMarqueeEvidence(
+          tester,
+          'selected-start-${viewport.width.toInt()}',
+          locale: 'vi',
+        );
+        final initialLabelPosition = tester.getRect(longLabelFinder);
+        expect(
+          _phraseIntersectsViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'BẮT ĐẦU',
+          ),
+          isTrue,
+        );
+
+        final timeToMiddle = await _pumpUntilPhraseFullyContainedInViewport(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          'Ở GIỮA',
+        );
+        expect(timeToMiddle, greaterThan(const Duration(seconds: 2)));
+        expect(
+          _phraseIntersectsViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'Ở GIỮA',
+          ),
+          isTrue,
+        );
+        final middleLabelPosition = tester.getRect(longLabelFinder);
+        expect(middleLabelPosition.left, lessThan(initialLabelPosition.left));
+        expectShortLabelStillInPlace();
+        await _captureTopicMarqueeEvidence(
+          tester,
+          'selected-middle-${viewport.width.toInt()}',
+          locale: 'vi',
+        );
+
+        final timeToEnd = await _pumpUntilMarqueeEndpoint(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          TextDirection.ltr,
+        );
+        expect(timeToEnd, greaterThan(const Duration(seconds: 2)));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          tester.getRect(longLabelFinder).right,
+          closeTo(tester.getRect(find.byKey(longViewportKey)).right, 1),
+        );
+        expect(
+          _phraseFullyContainedInViewport(
+            tester,
+            longLabelKey,
+            longViewportKey,
+            'KẾT THÚC',
+          ),
+          isTrue,
+        );
+        expect(
+          tester.getRect(longLabelFinder).left,
+          lessThan(middleLabelPosition.left),
+        );
+        expectShortLabelStillInPlace();
+        await _captureTopicMarqueeEvidence(
+          tester,
+          'selected-end-${viewport.width.toInt()}',
+          locale: 'vi',
+        );
+
+        await tester.tap(find.byKey(shortTabKey));
+        await tester.pump();
+        expect(
+          tester
+              .widget<AppSegmentedTabs>(
+                find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+              )
+              .selectedIndex,
+          1,
+        );
+        expect(
+          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+          shortTopic.title,
+        );
+        await _captureTopicMarqueeEvidence(
+          tester,
+          'unselected-end-${viewport.width.toInt()}',
+          locale: 'vi',
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('reduced motion stops topic label marquee but allows scrolling', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      const longLabel =
+          'LONG LABEL START — mindful MIDDLE LABEL — patient care LONG LABEL END';
+      const longTopic = TransitEventTopic(
+        topicId: 'long-label',
+        label: longLabel,
+        title: 'Reading for the long label topic',
+        narrative: 'A longer topic can still have an easy-to-find reading.',
+        chatQuestion: 'How can I explore this topic?',
+      );
+      const shortTopic = TransitEventTopic(
+        topicId: 'short-label',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final event = moon.copyWith(topics: const [longTopic, shortTopic]);
+      await _pumpDetail(
+        tester,
+        event,
+        now: DateTime(2026, 3, 7),
+        settle: false,
+      );
+      await tester.pump();
+
+      final longTabKey = HomeKey.transitOrbitDetailTopicTab(longTopic.topicId);
+      final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+        longTopic.topicId,
+      );
+      final longViewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
+        longTopic.topicId,
+      );
+      final longLabelWidget = tester.widget<Text>(find.byKey(longLabelKey));
+      expect(longLabelWidget.data, longLabel);
+      expect(longLabelWidget.maxLines, 1);
+      expect(longLabelWidget.overflow, isNot(TextOverflow.ellipsis));
+      expect(longLabelWidget.semanticsLabel, longLabel);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          'LONG LABEL START',
+        ),
+        isTrue,
+      );
+      final initialLabelPosition = tester.getRect(find.byKey(longLabelKey));
+      await tester.pump(const Duration(seconds: 20));
+      expect(tester.getRect(find.byKey(longLabelKey)), initialLabelPosition);
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          'LONG LABEL START',
+        ),
+        isTrue,
+      );
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          'LONG LABEL END',
+        ),
+        isFalse,
+      );
+
+      await tester.drag(find.byKey(longTabKey), const Offset(-1200, 0));
+      await tester.pump();
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          longLabelKey,
+          longViewportKey,
+          'LONG LABEL END',
+        ),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('marquees RTL topic labels from their start toward the end', (
+      tester,
+    ) async {
+      const longLabel =
+          'بداية العنوان — محادثات هادئة تكشف اختيارات جديدة — منتصف العنوان — عناية متوازنة وطريق واضح نحو نهاية العنوان';
+      const longTopic = TransitEventTopic(
+        topicId: 'long-label',
+        label: longLabel,
+        title: 'Reading for the long label topic',
+        narrative: 'A longer topic can still have an easy-to-find reading.',
+        chatQuestion: 'How can I explore this topic?',
+      );
+      const shortTopic = TransitEventTopic(
+        topicId: 'short-label',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final event = moon.copyWith(topics: const [longTopic, shortTopic]);
+      await _pumpDetail(
+        tester,
+        event,
+        now: DateTime(2026, 3, 7),
+        locale: const Locale('ar'),
+        theme:
+            const bool.fromEnvironment('CAPTURE_UI_EVIDENCE') &&
+                _hasUiArabicFallback
+            ? AppTheme.vedic.copyWith(
+                textTheme: AppTheme.vedic.textTheme.apply(
+                  fontFamilyFallback: const ['UiArabicFallback'],
+                ),
+              )
+            : null,
+        settle: false,
+      );
+      await tester.pump();
+      await _prepareTopicMarqueeEvidence(tester);
+
+      final labelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+        longTopic.topicId,
+      );
+      final viewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
+        longTopic.topicId,
+      );
+      final labelWidget = tester.widget<Text>(find.byKey(labelKey));
+      expect(labelWidget.data, longLabel);
+      expect(labelWidget.semanticsLabel, longLabel);
+      expect(labelWidget.maxLines, 1);
+      expect(labelWidget.overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        _phraseFullyContainedInViewport(tester, labelKey, viewportKey, 'بداية'),
+        isTrue,
+      );
+      expect(
+        _phraseIntersectsViewport(
+          tester,
+          labelKey,
+          viewportKey,
+          'نهاية العنوان',
+        ),
+        isFalse,
+      );
+      await _captureTopicMarqueeEvidence(tester, 'rtl-start-390', locale: 'ar');
+
+      final initialLeft = tester.getRect(find.byKey(labelKey)).left;
+      await _pumpUntilPhraseFullyContainedInViewport(
+        tester,
+        labelKey,
+        viewportKey,
+        'منتصف',
+      );
+      final middleLeft = tester.getRect(find.byKey(labelKey)).left;
+      expect(middleLeft, greaterThan(initialLeft));
+      await _captureTopicMarqueeEvidence(
+        tester,
+        'rtl-middle-390',
+        locale: 'ar',
+      );
+      await _pumpUntilMarqueeEndpoint(
+        tester,
+        labelKey,
+        viewportKey,
+        TextDirection.rtl,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        tester.getRect(find.byKey(labelKey)).left,
+        closeTo(tester.getRect(find.byKey(viewportKey)).left, 1),
+      );
+      expect(
+        tester.getRect(find.byKey(labelKey)).left,
+        greaterThan(middleLeft),
+      );
+      await _captureTopicMarqueeEvidence(tester, 'rtl-end-390', locale: 'ar');
+      if (_hasUiArabicFallback) {
+        expect(
+          _phraseFullyContainedInViewport(
+            tester,
+            labelKey,
+            viewportKey,
+            'نهاية',
+          ),
+          isTrue,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pauses the topic label while detail is scrolled away', (
+      tester,
+    ) async {
+      const longLabel =
+          'LONG LABEL START — mindful MIDDLE LABEL — patient care LONG LABEL END';
+      final longTopic = TransitEventTopic(
+        topicId: 'long-label',
+        label: longLabel,
+        title: 'Reading for the long label topic',
+        narrative: List.filled(
+          30,
+          'A thoughtful reading leaves room for patient choices and care.',
+        ).join(' '),
+        chatQuestion: 'How can I explore this topic?',
+      );
+      const shortTopic = TransitEventTopic(
+        topicId: 'short-label',
+        label: 'Work',
+        title: 'A clearer direction at work',
+        narrative: 'Small choices can help you find a better rhythm.',
+        chatQuestion: 'What should I focus on at work?',
+      );
+      final event = moon.copyWith(topics: [longTopic, shortTopic]);
+      await _pumpDetail(
+        tester,
+        event,
+        now: DateTime(2026, 3, 7),
+        settle: false,
+      );
+      await tester.pump();
+
+      final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+        longTopic.topicId,
+      );
+      final viewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
+        longTopic.topicId,
+      );
+      double labelPosition() =>
+          tester.getRect(find.byKey(longLabelKey)).left -
+          tester.getRect(find.byKey(viewportKey)).left;
+      await _pumpUntilPhraseIntersectsViewport(
+        tester,
+        longLabelKey,
+        viewportKey,
+        'MIDDLE LABEL',
+      );
+
+      const scrollableKey = HomeKey.transitOrbitDetailScrollable;
+      final scrollableRect = tester.getRect(find.byKey(scrollableKey));
+      await tester.drag(find.byKey(scrollableKey), const Offset(0, -700));
+      await tester.pump();
+      final hiddenViewport = tester.getRect(find.byKey(viewportKey));
+      expect(hiddenViewport.bottom, lessThan(scrollableRect.top));
+      final positionWhileHidden = labelPosition();
+
+      await tester.pump(const Duration(seconds: 3));
+      expect(labelPosition(), closeTo(positionWhileHidden, 0.5));
+
+      await tester.ensureVisible(find.byKey(viewportKey));
+      await tester.pump();
+      final returnedViewport = tester.getRect(find.byKey(viewportKey));
+      expect(returnedViewport.bottom, greaterThan(scrollableRect.top));
+      expect(returnedViewport.top, lessThan(scrollableRect.bottom));
+      expect(labelPosition(), closeTo(positionWhileHidden, 0.5));
+      await tester.pump(const Duration(seconds: 2));
+      expect(labelPosition(), lessThan(positionWhileHidden));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('opens with the Home preview topic selected', (tester) async {
       const first = TransitEventTopic(
         topicId: 'relationships',
@@ -1009,7 +1534,9 @@ void main() {
         event,
         initialTopicId: second.topicId,
         now: DateTime(2026, 3, 7),
+        settle: false,
       );
+      await tester.pump(const Duration(milliseconds: 500));
 
       final tabs = tester.widget<AppSegmentedTabs>(
         find.byKey(HomeKey.transitOrbitDetailTopicTabs),
@@ -2172,6 +2699,36 @@ void nodeDetailMotionTests() {
 
 const _rahuMotionEvidence = ValueKey<String>('test.rahuMotionEvidence');
 
+Future<void> _prepareTopicMarqueeEvidence(WidgetTester tester) async {
+  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
+  await tester.runAsync(() async {
+    final context = tester.element(find.byKey(_homeMarkdownEvidence));
+    await Future.wait([
+      precacheImage(
+        Assets.images.transitOrbit.backgroundMoon.provider(),
+        context,
+      ),
+      precacheImage(Assets.images.transitOrbit.planetMoon.provider(), context),
+    ]);
+  });
+  await tester.pump();
+}
+
+Future<void> _captureTopicMarqueeEvidence(
+  WidgetTester tester,
+  String state, {
+  String locale = 'en',
+}) => tester.runAsync(
+  () => captureUiEvidence(
+    tester,
+    _homeMarkdownEvidence,
+    screen: 'transit-detail-topic-marquee',
+    state: state,
+    locale: locale,
+    theme: 'vedic',
+  ),
+);
+
 Future<void> _captureRahuMotion(WidgetTester tester, String state) async {
   if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
   await tester.runAsync(
@@ -2242,7 +2799,34 @@ bool _phraseIntersectsViewport(
   Key textKey,
   Key viewportKey,
   String phrase,
-) {
+) => _phraseMatchesViewport(
+  tester,
+  textKey,
+  viewportKey,
+  phrase,
+  fullyContained: false,
+);
+
+bool _phraseFullyContainedInViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase,
+) => _phraseMatchesViewport(
+  tester,
+  textKey,
+  viewportKey,
+  phrase,
+  fullyContained: true,
+);
+
+bool _phraseMatchesViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase, {
+  required bool fullyContained,
+}) {
   final finder = find.byKey(textKey);
   final currentText = switch (tester.widget(finder)) {
     final Text text => text.data ?? text.textSpan?.toPlainText() ?? '',
@@ -2260,14 +2844,107 @@ bool _phraseIntersectsViewport(
     TextSelection(baseOffset: start, extentOffset: start + phrase.length),
   );
   final viewport = tester.getRect(find.byKey(viewportKey));
-  return boxes.any((box) {
+  final rects = boxes.map((box) {
     final local = box.toRect();
-    final visible = Rect.fromPoints(
+    return Rect.fromPoints(
       paragraph.localToGlobal(local.topLeft),
       paragraph.localToGlobal(local.bottomRight),
-    ).intersect(viewport);
+    );
+  });
+  if (fullyContained) {
+    return rects.isNotEmpty &&
+        rects.every((rect) {
+          final visible = rect.intersect(viewport);
+          return rect.width - visible.width <= 0.5 &&
+              rect.height - visible.height <= 0.5;
+        });
+  }
+  return rects.any((rect) {
+    final visible = rect.intersect(viewport);
     return visible.width > 1 && visible.height > 1;
   });
+}
+
+Future<Duration> _pumpUntilPhraseIntersectsViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase, {
+  Duration step = const Duration(milliseconds: 250),
+  Duration timeout = const Duration(seconds: 45),
+}) async {
+  var elapsed = Duration.zero;
+  while (elapsed < timeout) {
+    if (_phraseIntersectsViewport(tester, textKey, viewportKey, phrase)) {
+      return elapsed;
+    }
+    final remaining = timeout - elapsed;
+    final frame = remaining < step ? remaining : step;
+    await tester.pump(frame);
+    elapsed += frame;
+  }
+  if (_phraseIntersectsViewport(tester, textKey, viewportKey, phrase)) {
+    return elapsed;
+  }
+  fail('Timed out after $timeout waiting for "$phrase" in the tab viewport.');
+}
+
+Future<Duration> _pumpUntilPhraseFullyContainedInViewport(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  String phrase, {
+  Duration step = const Duration(milliseconds: 250),
+  Duration timeout = const Duration(seconds: 45),
+}) async {
+  var elapsed = Duration.zero;
+  while (elapsed < timeout) {
+    if (_phraseFullyContainedInViewport(tester, textKey, viewportKey, phrase)) {
+      return elapsed;
+    }
+    final remaining = timeout - elapsed;
+    final frame = remaining < step ? remaining : step;
+    await tester.pump(frame);
+    elapsed += frame;
+  }
+  if (_phraseFullyContainedInViewport(tester, textKey, viewportKey, phrase)) {
+    return elapsed;
+  }
+  fail(
+    'Timed out after $timeout waiting for the full "$phrase" phrase in the tab viewport.',
+  );
+}
+
+Future<Duration> _pumpUntilMarqueeEndpoint(
+  WidgetTester tester,
+  Key textKey,
+  Key viewportKey,
+  TextDirection direction, {
+  Duration step = const Duration(milliseconds: 250),
+  Duration timeout = const Duration(seconds: 45),
+}) async {
+  final textFinder = find.byKey(textKey);
+  final viewportFinder = find.byKey(viewportKey);
+  bool atEndpoint() {
+    final text = tester.getRect(textFinder);
+    final viewport = tester.getRect(viewportFinder);
+    return direction == TextDirection.ltr
+        ? (text.right - viewport.right).abs() <= 1
+        : (text.left - viewport.left).abs() <= 1;
+  }
+
+  var elapsed = Duration.zero;
+  while (elapsed < timeout) {
+    if (atEndpoint()) return elapsed;
+    final remaining = timeout - elapsed;
+    final frame = remaining < step ? remaining : step;
+    await tester.pump(frame);
+    elapsed += frame;
+  }
+  if (atEndpoint()) return elapsed;
+  fail(
+    'Timed out after $timeout waiting for the topic label marquee endpoint.',
+  );
 }
 
 double _topicStoryFullOpacity(WidgetTester tester, String sectionId) =>
@@ -2311,17 +2988,20 @@ List<double> _topicStoryWordOpacities(WidgetTester tester, String sectionId) {
 String _assetName(WidgetTester tester, Key key) =>
     (tester.widget<Image>(find.byKey(key)).image as AssetImage).assetName;
 
-Widget _app({required Widget home, Locale locale = const Locale('en')}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: AppTheme.vedic,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: home,
-      ),
-    );
+Widget _app({
+  required Widget home,
+  Locale locale = const Locale('en'),
+  ThemeData? theme,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: theme ?? AppTheme.vedic,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: home,
+  ),
+);
 
 void _phone(WidgetTester tester) {
   if (tester.binding is LiveTestWidgetsFlutterBinding) return;
@@ -2338,13 +3018,16 @@ Future<void> _pumpDetail(
   DateTime? now,
   DateTime Function()? clock,
   Locale locale = const Locale('en'),
+  ThemeData? theme,
   ValueChanged<String>? onAsk,
   ValueChanged<String>? onAskAboutSelection,
+  bool settle = true,
 }) async {
   _phone(tester);
   await tester.pumpWidget(
     _app(
       locale: locale,
+      theme: theme,
       home: RepaintBoundary(
         key: _homeMarkdownEvidence,
         child: TransitOrbitDetailScreen(
@@ -2357,7 +3040,7 @@ Future<void> _pumpDetail(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 Future<void> _pumpOrbit(

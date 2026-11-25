@@ -75,15 +75,7 @@ class TransitOrbitSectionView extends StatefulWidget {
       _TransitOrbitSectionViewState();
 }
 
-enum _TopicCyclePhase {
-  intro,
-  hold,
-  extraHold,
-  dissolve,
-  reducedHold,
-  reducedExtraHold,
-  static,
-}
+enum _TopicCyclePhase { intro, hold, dissolve, reducedHold, static }
 
 class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     with WidgetsBindingObserver, TickerProviderStateMixin {
@@ -92,10 +84,8 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   static const _titleIntroDuration = Duration(milliseconds: 600);
   static const _storyIntroDelay = Duration(milliseconds: 400);
   static const _storyIntroDuration = Duration(milliseconds: 1800);
-  static const _titleSlideDuration = Duration(milliseconds: 800);
   static const _topicExitDuration = Duration(milliseconds: 450);
   static const _topicHoldDuration = Duration(milliseconds: 3850);
-  static const _longStoryExtraHold = Duration(seconds: 1);
   static const _topicCycleDuration = Duration(milliseconds: 6500);
   static const _cycleTimerInterval = Duration(milliseconds: 50);
 
@@ -116,7 +106,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   bool _routeIsCurrent = true;
   bool _reduceMotion = false;
   bool _didReadMotionPreference = false;
-  bool _topicStoryOverflows = false;
 
   @override
   void initState() {
@@ -222,9 +211,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
         _introController.stop();
         break;
       case _TopicCyclePhase.hold:
-      case _TopicCyclePhase.extraHold:
       case _TopicCyclePhase.reducedHold:
-      case _TopicCyclePhase.reducedExtraHold:
         _cycleTimer?.cancel();
         _cycleTimer = null;
         _cycleAccountingTimer?.cancel();
@@ -244,9 +231,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
         if (!_introController.isAnimating) _introController.forward();
         break;
       case _TopicCyclePhase.hold:
-      case _TopicCyclePhase.extraHold:
       case _TopicCyclePhase.reducedHold:
-      case _TopicCyclePhase.reducedExtraHold:
         if (_cycleTimer == null) _startCycleTimer(_cycleTimerRemaining);
         break;
       case _TopicCyclePhase.dissolve:
@@ -286,22 +271,8 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     _cycleTimerRemaining = Duration.zero;
     if (!_canRunCycle) return;
     if (_phase == _TopicCyclePhase.reducedHold) {
-      if (_topicStoryOverflows) {
-        setState(() => _phase = _TopicCyclePhase.reducedExtraHold);
-        _startCycleTimer(_longStoryExtraHold);
-      } else {
-        _advanceTopic();
-      }
-    } else if (_phase == _TopicCyclePhase.reducedExtraHold) {
       _advanceTopic();
     } else if (_phase == _TopicCyclePhase.hold) {
-      if (_topicStoryOverflows) {
-        setState(() => _phase = _TopicCyclePhase.extraHold);
-        _startCycleTimer(_longStoryExtraHold);
-      } else {
-        _beginDissolve();
-      }
-    } else if (_phase == _TopicCyclePhase.extraHold) {
       _beginDissolve();
     }
   }
@@ -361,29 +332,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     return ((elapsed - _storyIntroDelay.inMicroseconds) /
             _storyIntroDuration.inMicroseconds)
         .clamp(0.0, 1.0);
-  }
-
-  double get _titleWindowProgress {
-    if (_reduceMotion) return 1;
-    final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
-    return ((elapsed - _titleIntroDuration.inMicroseconds) /
-            _titleSlideDuration.inMicroseconds)
-        .clamp(0.0, 1.0);
-  }
-
-  void _onTopicStoryWindowOverflowChanged(bool overflows) {
-    if (!mounted || _topicStoryOverflows == overflows) return;
-    setState(() => _topicStoryOverflows = overflows);
-    if (!overflows &&
-        (_phase == _TopicCyclePhase.extraHold ||
-            _phase == _TopicCyclePhase.reducedExtraHold)) {
-      _cycleTimer?.cancel();
-      _cycleTimer = null;
-      _cycleAccountingTimer?.cancel();
-      _cycleAccountingTimer = null;
-      _cycleTimerRemaining = Duration.zero;
-      if (_canRunCycle) _onCycleTimer();
-    }
   }
 
   double get _dissolveProgress =>
@@ -545,13 +493,9 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
                 section: section,
                 topicTitle: selectedTopic?.title,
                 titleIntroProgress: titleIntroProgress,
-                titleWindowProgress: isFocused ? _titleWindowProgress : 1,
                 storyIntroProgress: storyIntroProgress,
                 dissolveProgress: dissolveProgress,
                 reduceMotion: _reduceMotion,
-                onStoryWindowOverflowChanged: focusDominant
-                    ? _onTopicStoryWindowOverflowChanged
-                    : null,
                 keyed: focusDominant,
                 morph: _Morph(
                   shift:
@@ -635,11 +579,9 @@ class _FocusedLayout extends StatelessWidget {
     required this.section,
     required this.topicTitle,
     required this.titleIntroProgress,
-    required this.titleWindowProgress,
     required this.storyIntroProgress,
     required this.dissolveProgress,
     required this.reduceMotion,
-    required this.onStoryWindowOverflowChanged,
     required this.keyed,
     required this.morph,
     required this.linksOpacity,
@@ -650,11 +592,9 @@ class _FocusedLayout extends StatelessWidget {
   final TransitEvent section;
   final String? topicTitle;
   final double titleIntroProgress;
-  final double titleWindowProgress;
   final double storyIntroProgress;
   final double dissolveProgress;
   final bool reduceMotion;
-  final ValueChanged<bool>? onStoryWindowOverflowChanged;
   final bool keyed;
   final _Morph morph;
   final double linksOpacity;
@@ -698,8 +638,6 @@ class _FocusedLayout extends StatelessWidget {
                       introProgress: topicTitle == null
                           ? 1
                           : titleIntroProgress,
-                      windowProgress: titleWindowProgress,
-                      reduceMotion: reduceMotion,
                     ),
                     SizedBox(
                       key: keyed
@@ -740,8 +678,6 @@ class _FocusedLayout extends StatelessWidget {
                                   descriptionStyle,
                                 ),
                                 reduceMotion: reduceMotion,
-                                onWindowOverflowChanged:
-                                    onStoryWindowOverflowChanged,
                               ),
                       ),
                       SizedBox(height: 8.r),
@@ -955,16 +891,12 @@ class _OrbitTitle extends StatelessWidget {
     required this.keyed,
     required this.style,
     this.introProgress = 1,
-    this.windowProgress = 0,
-    this.reduceMotion = false,
   });
 
   final TransitEvent section;
   final bool keyed;
   final TextStyle style;
   final double introProgress;
-  final double windowProgress;
-  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
@@ -991,11 +923,9 @@ class _OrbitTitle extends StatelessWidget {
       key: ValueKey<String>('${section.id}.masterTitle'),
       text: text,
       style: displayStyle,
-      measureStyle: style.copyWith(letterSpacing: targetLetterSpacing),
       maxLines: 2,
-      progress: windowProgress,
+      progress: 1,
       mode: TransitOrbitWordWindowMode.title,
-      reduceMotion: reduceMotion,
       markdown: hasMarkdown,
       styleSheet: previewStyleSheet,
       viewportKey: keyed
@@ -1007,11 +937,13 @@ class _OrbitTitle extends StatelessWidget {
       tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
       child: ImageFiltered(
+        key: keyed ? HomeKey.transitOrbitSectionTitleBlur(section.id) : null,
         imageFilter: ImageFilter.blur(
           sigmaX: 4.r * (1 - progress),
           sigmaY: 4.r * (1 - progress),
         ),
         child: Opacity(
+          key: keyed ? HomeKey.transitOrbitSectionTitleFade(section.id) : null,
           opacity: progress,
           alwaysIncludeSemantics: true,
           child: titlePreview,
@@ -1052,7 +984,6 @@ class _TopicStoryPreview extends StatelessWidget {
     required this.style,
     required this.styleSheet,
     this.reduceMotion = false,
-    this.onWindowOverflowChanged,
   });
 
   final String sectionId;
@@ -1063,7 +994,6 @@ class _TopicStoryPreview extends StatelessWidget {
   final TextStyle style;
   final AstaraMarkdownStyleSheet styleSheet;
   final bool reduceMotion;
-  final ValueChanged<bool>? onWindowOverflowChanged;
 
   Widget _markdown(String text, {Key? rendererKey}) => AppMarkdown(
     text,
@@ -1112,7 +1042,6 @@ class _TopicStoryPreview extends StatelessWidget {
           semanticsKey: keyed
               ? HomeKey.transitOrbitSectionTopicStory(sectionId)
               : null,
-          onOverflowChanged: onWindowOverflowChanged,
         ),
       ],
     );

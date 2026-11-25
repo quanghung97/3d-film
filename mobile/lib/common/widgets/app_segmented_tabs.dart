@@ -4,12 +4,16 @@ import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
+import 'app_segmented_tab_overflow_label.dart';
 
 /// One tab in an [AppSegmentedTabs] row.
 class AppSegmentedTabItem {
   const AppSegmentedTabItem({
     required this.label,
     this.itemKey,
+    this.labelKey,
+    this.labelViewportKey,
+    this.animateOverflow = false,
     this.needPro = false,
     this.isExpanded = false,
   });
@@ -20,6 +24,15 @@ class AppSegmentedTabItem {
   /// Key supplied by the owning feature for test selection (testing.md —
   /// shared widgets accept explicit keys rather than importing feature keys).
   final Key? itemKey;
+
+  /// Optional key for the visible label.
+  final Key? labelKey;
+
+  /// Optional key for the clipped label viewport.
+  final Key? labelViewportKey;
+
+  /// Slides labels that exceed their tab's available width.
+  final bool animateOverflow;
 
   /// Whether this tab requires a Pro subscription.
   final bool needPro;
@@ -85,6 +98,9 @@ class AppSegmentedTabs extends StatelessWidget {
                     _AppSegmentedTab(
                       key: items[index].itemKey,
                       label: items[index].label,
+                      labelKey: items[index].labelKey,
+                      labelViewportKey: items[index].labelViewportKey,
+                      animateOverflow: items[index].animateOverflow,
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
@@ -148,6 +164,9 @@ class AppSegmentedTabs extends StatelessWidget {
                               child: _AppSegmentedTab(
                                 key: items[index].itemKey,
                                 label: items[index].label,
+                                labelKey: items[index].labelKey,
+                                labelViewportKey: items[index].labelViewportKey,
+                                animateOverflow: items[index].animateOverflow,
                                 isActive: index == selectedIndex,
                                 onTap: () => onChanged(index),
                                 needPro: items[index].needPro,
@@ -170,6 +189,9 @@ class AppSegmentedTabs extends StatelessWidget {
                     child: _AppSegmentedTab(
                       key: items[index].itemKey,
                       label: items[index].label,
+                      labelKey: items[index].labelKey,
+                      labelViewportKey: items[index].labelViewportKey,
+                      animateOverflow: items[index].animateOverflow,
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
@@ -200,6 +222,9 @@ class AppSegmentedTabs extends StatelessWidget {
 class _AppSegmentedTab extends StatelessWidget {
   const _AppSegmentedTab({
     required this.label,
+    required this.labelKey,
+    required this.labelViewportKey,
+    required this.animateOverflow,
     required this.isActive,
     required this.onTap,
     required this.needPro,
@@ -210,6 +235,9 @@ class _AppSegmentedTab extends StatelessWidget {
 
   final EdgeInsetsGeometry? padding;
   final String label;
+  final Key? labelKey;
+  final Key? labelViewportKey;
+  final bool animateOverflow;
   final bool isActive;
   final VoidCallback onTap;
   final bool needPro;
@@ -255,6 +283,9 @@ class _AppSegmentedTab extends StatelessWidget {
                       Expanded(
                         child: _buildLabel(
                           label: label,
+                          labelKey: labelKey,
+                          labelViewportKey: labelViewportKey,
+                          animateOverflow: animateOverflow,
                           needPro: needPro,
                           context: context,
                           colors: colors,
@@ -264,6 +295,9 @@ class _AppSegmentedTab extends StatelessWidget {
                       Flexible(
                         child: _buildLabel(
                           label: label,
+                          labelKey: labelKey,
+                          labelViewportKey: labelViewportKey,
+                          animateOverflow: animateOverflow,
                           needPro: needPro,
                           context: context,
                           colors: colors,
@@ -288,18 +322,34 @@ class _AppSegmentedTab extends StatelessWidget {
 
   Widget _buildLabel({
     required String label,
+    required Key? labelKey,
+    required Key? labelViewportKey,
+    required bool animateOverflow,
     required bool needPro,
     required BuildContext context,
     required AppColors colors,
   }) {
-    return Text(
-      label,
-      style: context.textTheme.body.text4Intrinsic.copyWith(
-        color: colors.text.base.white.withValues(alpha: needPro ? 0.5 : 1.0),
-      ),
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    final style = context.textTheme.body.text4Intrinsic.copyWith(
+      color: colors.text.base.white.withValues(alpha: needPro ? 0.5 : 1.0),
+    );
+
+    if (!animateOverflow) {
+      return Text(
+        label,
+        key: labelKey,
+        style: style,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return AppSegmentedTabOverflowLabel(
+      key: ValueKey<String>(label),
+      label: label,
+      labelKey: labelKey,
+      labelViewportKey: labelViewportKey,
+      style: style,
     );
   }
 }

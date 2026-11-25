@@ -248,6 +248,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('keeps Home title blur and letter spacing during its intro', (
+    tester,
+  ) async {
+    const longTitle =
+        'OPENING SIGNAL invites a slower beginning as the Moon makes room '
+        'for patient choices, honest conversations, thoughtful pauses, '
+        'gentle repairs, and a clearer path toward CLOSING SIGNAL';
+    const first = TransitEventTopic(
+      topicId: 'relationships',
+      label: 'Relationships',
+      title: 'A softer way to meet each other',
+      narrative: 'You can make room for a steadier conversation.',
+      chatQuestion: 'How can I meet them with care?',
+    );
+    const second = TransitEventTopic(
+      topicId: 'work',
+      label: 'Work',
+      title: 'A clearer direction at work',
+      narrative: 'Small choices can help you find a better rhythm.',
+      chatQuestion: 'What should I focus on at work?',
+    );
+    final section = moon.copyWith(
+      masterTitle: longTitle,
+      topics: const [first, second],
+    );
+
+    await _pump(tester, sections: [section], settle: false);
+    final titleFinder = find.byKey(
+      HomeKey.transitOrbitSectionTitle(section.id),
+    );
+    final blurFinder = find.byKey(
+      HomeKey.transitOrbitSectionTitleBlur(section.id),
+    );
+    final fadeFinder = find.byKey(
+      HomeKey.transitOrbitSectionTitleFade(section.id),
+    );
+    await tester.pump();
+
+    final openingTitle = tester.widget<Text>(titleFinder);
+    expect(openingTitle.data, startsWith('OPENING SIGNAL'));
+    expect(openingTitle.maxLines, 2);
+    expect(openingTitle.overflow, TextOverflow.ellipsis);
+    final openingLetterSpacing = openingTitle.style!.letterSpacing!;
+    expect(openingLetterSpacing, closeTo(0.8.sp, 0.001));
+    expect(
+      tester.widget<ImageFiltered>(blurFinder).imageFilter.toString(),
+      startsWith('ImageFilter.blur('),
+    );
+    expect(tester.widget<Opacity>(fadeFinder).opacity, closeTo(0, 0.001));
+
+    await tester.pump(const Duration(milliseconds: 300));
+    final fadingTitle = tester.widget<Text>(titleFinder);
+    expect(fadingTitle.style!.letterSpacing, lessThan(openingLetterSpacing));
+    expect(tester.widget<Opacity>(fadeFinder).opacity, inExclusiveRange(0, 1));
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    final anchoredTitle = tester.widget<Text>(titleFinder);
+    expect(anchoredTitle.data, startsWith('OPENING SIGNAL'));
+    expect(anchoredTitle.maxLines, 2);
+    expect(anchoredTitle.overflow, TextOverflow.ellipsis);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('keeps the master title and streams story words accessibly', (
     tester,
   ) async {

@@ -75,6 +75,11 @@ class _TransitDetailTopicsState extends State<TransitDetailTopics> {
             AppSegmentedTabItem(
               label: topic.label,
               itemKey: HomeKey.transitOrbitDetailTopicTab(topic.topicId),
+              labelKey: HomeKey.transitOrbitDetailTopicTabLabel(topic.topicId),
+              labelViewportKey: HomeKey.transitOrbitDetailTopicTabViewport(
+                topic.topicId,
+              ),
+              animateOverflow: true,
               isExpanded: true,
             ),
         ],

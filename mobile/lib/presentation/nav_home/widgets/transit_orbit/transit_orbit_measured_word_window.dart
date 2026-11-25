@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara_markdown/astara_markdown.dart';
 
-/// Selects whether a measured text window scrolls a title or reveals a story.
+/// Selects whether a preview shows full text or reveals a story by word.
 enum TransitOrbitWordWindowMode {
-  /// Slides a title through a bounded two-line window.
+  /// Shows the full text in a bounded, ellipsized viewport.
   title,
 
   /// Reveals a story progressively while preserving its full semantics.
   stream,
 }
 
-/// Measures text for a bounded word window used by orbit titles and stories.
+/// Renders a bounded orbit preview without shifting its visible text.
 class TransitOrbitMeasuredWordWindow extends StatefulWidget {
   const TransitOrbitMeasuredWordWindow({
     required this.text,
@@ -19,20 +18,17 @@ class TransitOrbitMeasuredWordWindow extends StatefulWidget {
     required this.maxLines,
     required this.progress,
     required this.mode,
-    required this.reduceMotion,
+    this.reduceMotion = false,
     this.markdown = false,
     this.styleSheet,
-    this.measureStyle,
     this.viewportKey,
     this.textKey,
     this.semanticsKey,
-    this.onOverflowChanged,
     super.key,
   });
 
   final String text;
   final TextStyle style;
-  final TextStyle? measureStyle;
   final int maxLines;
   final double progress;
   final TransitOrbitWordWindowMode mode;
@@ -42,7 +38,6 @@ class TransitOrbitMeasuredWordWindow extends StatefulWidget {
   final Key? viewportKey;
   final Key? textKey;
   final Key? semanticsKey;
-  final ValueChanged<bool>? onOverflowChanged;
 
   @override
   State<TransitOrbitMeasuredWordWindow> createState() =>
@@ -52,106 +47,54 @@ class TransitOrbitMeasuredWordWindow extends StatefulWidget {
 class _TransitOrbitMeasuredWordWindowState
     extends State<TransitOrbitMeasuredWordWindow> {
   _MeasuredWordLayout? _layout;
-  double? _layoutWidth;
   TextStyle? _layoutStyle;
-  TextDirection? _layoutDirection;
-  TextScaler? _layoutTextScaler;
-  Locale? _layoutLocale;
   String? _layoutText;
-  int? _layoutMaxLines;
   bool? _layoutMarkdown;
   AstaraMarkdownStyleSheet? _layoutStyleSheet;
   ColorScheme? _layoutColorScheme;
-  bool? _reportedOverflow;
 
-  _MeasuredWordLayout _measure({
-    required double width,
-    required TextDirection direction,
-    required TextScaler textScaler,
-    required Locale? locale,
-    required ColorScheme colorScheme,
-  }) {
-    final measureStyle = widget.measureStyle ?? widget.style;
+  _MeasuredWordLayout _layoutFor(ColorScheme colorScheme) {
+    final style = widget.style;
     if (_layout != null &&
-        _layoutWidth == width &&
-        _layoutStyle == measureStyle &&
-        _layoutDirection == direction &&
-        _layoutTextScaler == textScaler &&
-        _layoutLocale == locale &&
+        _layoutStyle == style &&
         _layoutText == widget.text &&
-        _layoutMaxLines == widget.maxLines &&
         _layoutMarkdown == widget.markdown &&
         _layoutStyleSheet == widget.styleSheet &&
         _layoutColorScheme == colorScheme) {
       return _layout!;
     }
-    _layoutWidth = width;
-    _layoutStyle = measureStyle;
-    _layoutDirection = direction;
-    _layoutTextScaler = textScaler;
-    _layoutLocale = locale;
+    _layoutStyle = style;
     _layoutText = widget.text;
-    _layoutMaxLines = widget.maxLines;
     _layoutMarkdown = widget.markdown;
     _layoutStyleSheet = widget.styleSheet;
     _layoutColorScheme = colorScheme;
-    _reportedOverflow = null;
-    _layout = _MeasuredWordLayout.measure(
-      style: measureStyle,
-      runs: widget.markdown
-          ? _markdownWindowRuns(
-              widget.text,
-              measureStyle,
-              widget.styleSheet,
-              colorScheme,
-            )
-          : [_StyledWindowRun(widget.text, measureStyle)],
-      width: width,
-      maxLines: widget.maxLines,
-      direction: direction,
-      textScaler: textScaler,
-      locale: locale,
+    _layout = _MeasuredWordLayout(
+      words: _wordWindowTokens(
+        widget.markdown
+            ? _markdownWindowRuns(
+                widget.text,
+                style,
+                widget.styleSheet,
+                colorScheme,
+              )
+            : [_StyledWindowRun(widget.text, style)],
+      ),
     );
     return _layout!;
-  }
-
-  void _reportOverflow(bool value) {
-    final callback = widget.onOverflowChanged;
-    if (callback == null || _reportedOverflow == value) return;
-    _reportedOverflow = value;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _reportedOverflow == value) callback(value);
-    });
   }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final width = constraints.maxWidth.isFinite
-          ? constraints.maxWidth
-          : ScreenUtilPlus().screenWidth;
-      final textScaler = MediaQuery.textScalerOf(context);
-      final locale = Localizations.maybeLocaleOf(context);
       final direction = Directionality.of(context);
-      final layout = _measure(
-        width: width,
-        direction: direction,
-        textScaler: textScaler,
-        locale: locale,
-        colorScheme: Theme.of(context).colorScheme,
-      );
+      final textScaler = MediaQuery.textScalerOf(context);
+      final layout = _layoutFor(Theme.of(context).colorScheme);
+      final width = constraints.maxWidth.isFinite ? constraints.maxWidth : null;
 
       if (widget.mode == TransitOrbitWordWindowMode.title) {
-        final range = layout.titleRange(
-          progress: widget.progress,
-          reduceMotion: widget.reduceMotion,
-        );
         final visible = widget.markdown
             ? Text.rich(
-                TextSpan(
-                  style: widget.style,
-                  children: layout.spansForRange(range.$1, range.$2),
-                ),
+                TextSpan(style: widget.style, children: layout.spansForRange()),
                 key: widget.textKey,
                 semanticsLabel: layout.plainText,
                 maxLines: widget.maxLines,
@@ -159,7 +102,7 @@ class _TransitOrbitMeasuredWordWindowState
                 style: widget.style,
               )
             : Text(
-                layout.textForRange(range.$1, range.$2),
+                layout.plainText,
                 key: widget.textKey,
                 semanticsLabel: layout.plainText,
                 maxLines: widget.maxLines,
@@ -167,22 +110,17 @@ class _TransitOrbitMeasuredWordWindowState
                 style: widget.style,
               );
         return SizedBox(
-          width: constraints.maxWidth.isFinite ? width : null,
+          width: width,
           child: ClipRect(key: widget.viewportKey, child: visible),
         );
       }
 
-      final needsSlide = layout.needsSlide;
-      _reportOverflow(needsSlide);
       final revealed = widget.reduceMotion
           ? layout.words.length.toDouble()
           : (widget.progress.clamp(0.0, 1.0) * layout.words.length);
       final end = revealed.ceil().clamp(0, layout.words.length);
-      final start = widget.reduceMotion
-          ? layout.startsForEnd[layout.words.length]
-          : layout.startsForEnd[end];
       final spans = <TextSpan>[];
-      for (var index = start; index < end; index++) {
+      for (var index = 0; index < end; index++) {
         final opacity = widget.reduceMotion
             ? 1.0
             : (revealed - index).clamp(0.0, 1.0);
@@ -200,15 +138,12 @@ class _TransitOrbitMeasuredWordWindowState
         }
       }
       return SizedBox(
-        width: constraints.maxWidth.isFinite ? width : null,
+        width: width,
         child: Semantics(
           key: widget.semanticsKey,
-          container: widget.mode == TransitOrbitWordWindowMode.stream,
-          label: widget.mode == TransitOrbitWordWindowMode.stream
-              ? layout.plainText
-              : null,
+          container: true,
+          label: layout.plainText,
           child: ExcludeSemantics(
-            excluding: widget.mode == TransitOrbitWordWindowMode.stream,
             child: ClipRect(
               key: widget.viewportKey,
               child: RichText(
@@ -248,115 +183,16 @@ class _WindowWord {
 }
 
 class _MeasuredWordLayout {
-  const _MeasuredWordLayout({
-    required this.words,
-    required this.startsForEnd,
-    required this.endsForStart,
-  });
+  const _MeasuredWordLayout({required this.words});
 
   final List<_WindowWord> words;
-  final List<int> startsForEnd;
-  final List<int> endsForStart;
 
   String get plainText => words.map((word) => word.text).join();
 
-  bool get needsSlide =>
-      words.isNotEmpty &&
-      (startsForEnd.last > 0 || endsForStart.first < words.length);
-
-  (int, int) titleRange({
-    required double progress,
-    required bool reduceMotion,
-  }) {
-    if (!needsSlide) return (0, words.length);
-    final tailStart = startsForEnd.last;
-    final start = reduceMotion
-        ? tailStart
-        : (progress.clamp(0.0, 1.0) * tailStart).round();
-    final end = reduceMotion ? words.length : endsForStart[start];
-    return (start, end);
-  }
-
-  String textForRange(int start, int end) =>
-      words.skip(start).take(end - start).map((word) => word.text).join();
-
-  List<TextSpan> spansForRange(int start, int end) => [
-    for (final word in words.skip(start).take(end - start))
+  List<TextSpan> spansForRange() => [
+    for (final word in words)
       for (final run in word.runs) TextSpan(text: run.text, style: run.style),
   ];
-
-  factory _MeasuredWordLayout.measure({
-    required TextStyle style,
-    required List<_StyledWindowRun> runs,
-    required double width,
-    required int maxLines,
-    required TextDirection direction,
-    required TextScaler textScaler,
-    required Locale? locale,
-  }) {
-    var words = _wordWindowTokens(runs);
-    if (words.isEmpty) {
-      return const _MeasuredWordLayout(
-        words: [],
-        startsForEnd: [0],
-        endsForStart: [],
-      );
-    }
-
-    bool fits(List<_WindowWord> candidate, int start, int end) {
-      final painter = TextPainter(
-        text: TextSpan(
-          style: style,
-          children: [
-            for (final word in candidate.skip(start).take(end - start))
-              for (final run in word.runs)
-                TextSpan(text: run.text, style: run.style),
-          ],
-        ),
-        textDirection: direction,
-        textScaler: textScaler,
-        locale: locale,
-        maxLines: maxLines,
-      )..layout(maxWidth: width);
-      final result = !painter.didExceedMaxLines;
-      painter.dispose();
-      return result;
-    }
-
-    final splitLongWords = <_WindowWord>[];
-    for (final word in words) {
-      if (word.text.trim().isNotEmpty && !fits([word], 0, 1)) {
-        splitLongWords.addAll(_splitWordToGraphemes(word));
-      } else {
-        splitLongWords.add(word);
-      }
-    }
-    words = splitLongWords;
-
-    final startsForEnd = <int>[0];
-    var start = 0;
-    for (var end = 1; end <= words.length; end++) {
-      while (start < end - 1 && !fits(words, start, end)) {
-        start++;
-      }
-      startsForEnd.add(start);
-    }
-
-    final endsForStart = List<int>.filled(words.length, words.length);
-    var end = words.length;
-    for (var wordStart = words.length - 1; wordStart >= 0; wordStart--) {
-      while (end > wordStart + 1 && !fits(words, wordStart, end)) {
-        end--;
-      }
-      endsForStart[wordStart] = end;
-    }
-
-    return _MeasuredWordLayout(
-      words: words,
-      startsForEnd: startsForEnd,
-      endsForStart: endsForStart,
-    );
-  }
 }
 
 List<_WindowWord> _wordWindowTokens(List<_StyledWindowRun> runs) {
@@ -410,12 +246,6 @@ List<_WindowWord> _wordWindowTokens(List<_StyledWindowRun> runs) {
   }
   return words;
 }
-
-List<_WindowWord> _splitWordToGraphemes(_WindowWord word) => [
-  for (final run in word.runs)
-    for (final grapheme in run.text.characters)
-      _WindowWord([_StyledWindowRun(grapheme, run.style)]),
-];
 
 List<_StyledWindowRun> _markdownWindowRuns(
   String text,

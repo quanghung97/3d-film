@@ -36,8 +36,8 @@ void main() {
             _captureUpcomingTopics(tester, locale: locale, viewport: viewport),
       );
       testWidgets(
-        'captures long Home title and story windows ${viewport.name} $locale',
-        (tester) => _captureLongTopicWindows(
+        'captures ellipsis for long Home title and story ${viewport.name} $locale',
+        (tester) => _captureLongPreviewTruncation(
           tester,
           locale: locale,
           viewport: viewport,
@@ -47,7 +47,7 @@ void main() {
   }
 }
 
-Future<void> _captureLongTopicWindows(
+Future<void> _captureLongPreviewTruncation(
   WidgetTester tester, {
   required String locale,
   required _CaptureViewport viewport,
@@ -83,17 +83,53 @@ Future<void> _captureLongTopicWindows(
   await tester.pump();
 
   await _pumpInFrames(tester, const Duration(milliseconds: 300));
-  await _capture(tester, viewport, locale, 'long-title-story-head');
-  await _pumpInFrames(tester, const Duration(milliseconds: 500));
-  await _capture(tester, viewport, locale, 'long-title-story-midpoint');
-  await _pumpInFrames(tester, const Duration(milliseconds: 650));
-  await _capture(tester, viewport, locale, 'long-master-title-tail');
-  await _pumpInFrames(tester, const Duration(milliseconds: 1650));
-  await _capture(tester, viewport, locale, 'long-topic-story-tail');
-  await _pumpInFrames(tester, const Duration(milliseconds: 3384));
-  await _capture(tester, viewport, locale, 'long-topic-story-dwell-6.5s');
-  await _pumpInFrames(tester, const Duration(milliseconds: 900));
-  await _capture(tester, viewport, locale, 'long-topic-story-dwell-7.4s');
+  final previewTitle = find.byKey(HomeKey.transitOrbitSectionTitle(event.id));
+  final previewStory = find.byKey(
+    HomeKey.transitOrbitSectionTopicStoryText(event.id),
+  );
+  expect(previewTitle, findsOneWidget);
+  expect(previewStory, findsOneWidget);
+  expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  expect(tester.widget<Text>(previewTitle).maxLines, 2);
+  expect(tester.widget<Text>(previewTitle).overflow, TextOverflow.ellipsis);
+  await _capture(tester, viewport, locale, 'long-title-blur-fade-0.3s');
+
+  await _pumpInFrames(tester, const Duration(milliseconds: 300));
+  expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  expect(tester.widget<Text>(previewTitle).maxLines, 2);
+  expect(tester.widget<Text>(previewTitle).overflow, TextOverflow.ellipsis);
+  await _capture(tester, viewport, locale, 'long-title-ellipsis-settled-0.6s');
+
+  await _pumpInFrames(tester, const Duration(milliseconds: 1600));
+  final completeStory = tester
+      .widget<RichText>(previewStory)
+      .text
+      .toPlainText();
+  expect(completeStory, event.topics.first.title);
+  expect(tester.widget<RichText>(previewStory).maxLines, 3);
+  expect(tester.widget<RichText>(previewStory).overflow, TextOverflow.ellipsis);
+  await _capture(tester, viewport, locale, 'long-story-ellipsis-final-2.2s');
+
+  await _pumpInFrames(tester, const Duration(milliseconds: 3849));
+  expect(
+    tester.widget<RichText>(previewStory).text.toPlainText(),
+    event.topics.first.title,
+  );
+  await _capture(tester, viewport, locale, 'long-story-ellipsis-hold-6.049s');
+
+  await tester.pump(const Duration(milliseconds: 1));
+  await _pumpInFrames(tester, const Duration(milliseconds: 225));
+  await _capture(tester, viewport, locale, 'long-preview-dissolve-midpoint');
+  await _pumpInFrames(tester, const Duration(milliseconds: 225));
+  await tester.pump(const Duration(milliseconds: 16));
+  await tester.pump(const Duration(milliseconds: 50));
+  expect(
+    tester.widget<RichText>(previewStory).text.toPlainText(),
+    isEmpty,
+    reason: 'the next topic begins at the fixed 6.5-second cycle',
+  );
+  expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  await _capture(tester, viewport, locale, 'long-preview-next-topic-6.566s');
   expect(tester.takeException(), isNull);
 }
 
@@ -389,7 +425,7 @@ Future<void> _capture(
       '${twoDigits(now.hour)}${twoDigits(now.minute)}${twoDigits(now.second)}-'
       '${now.millisecond.toString().padLeft(3, '0')}';
   final path =
-      '../.ui-workspace/transit-preview/app_screenshots/'
+      '../.ui-workspace/transit-preview-no-sliding/app_screenshots/'
       'home-transit-preview--$state--${viewport.name}--$locale--vedic--$stamp.png';
   final file = File(path);
   file.parent.createSync(recursive: true);
