@@ -968,7 +968,7 @@ class _OrbitTitle extends StatelessWidget {
       key: ValueKey<String>('${section.id}.masterTitle'),
       text: text,
       style: displayStyle,
-      maxLines: 2,
+      maxLines: 3,
       progress: 1,
       mode: TransitOrbitWordWindowMode.title,
       markdown: hasMarkdown,

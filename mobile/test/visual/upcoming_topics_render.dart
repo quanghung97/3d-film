@@ -19,6 +19,8 @@ import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_
 import 'package:astara/presentation/nav_home/widgets/transit_orbit/home_transit_orbit_scope.dart';
 
 const _captureBoundaryKey = ValueKey<String>('upcomingTopics.captureBoundary');
+const _titleThreeLinesEvidenceDirectory =
+    '../.ui-workspace/home-transit-title-three-lines/app_screenshots';
 const _viewports = <_CaptureViewport>[
   _CaptureViewport(width: 390, height: 844, name: '390x844'),
   _CaptureViewport(width: 320, height: 700, name: '320x700'),
@@ -90,7 +92,7 @@ Future<void> _captureLongPreviewTruncation(
   expect(previewTitle, findsOneWidget);
   expect(previewStory, findsOneWidget);
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
-  expect(tester.widget<Text>(previewTitle).maxLines, 2);
+  expect(tester.widget<Text>(previewTitle).maxLines, 3);
   expect(tester.widget<Text>(previewTitle).overflow, TextOverflow.ellipsis);
   await _capture(
     tester,
@@ -101,7 +103,7 @@ Future<void> _captureLongPreviewTruncation(
 
   await _pumpInFrames(tester, const Duration(milliseconds: 300));
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
-  expect(tester.widget<Text>(previewTitle).maxLines, 2);
+  expect(tester.widget<Text>(previewTitle).maxLines, 3);
   expect(tester.widget<Text>(previewTitle).overflow, TextOverflow.ellipsis);
   await _capture(tester, viewport, locale, 'long-title-ellipsis-settled-0.6s');
 
@@ -113,7 +115,14 @@ Future<void> _captureLongPreviewTruncation(
   expect(completeStory, event.topics.first.title);
   expect(tester.widget<RichText>(previewStory).maxLines, 3);
   expect(tester.widget<RichText>(previewStory).overflow, TextOverflow.ellipsis);
-  await _capture(tester, viewport, locale, 'long-story-ellipsis-final-2.2s');
+  _expectTitleAndStoryDoNotOverlap(tester, previewTitle, previewStory);
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'long-title-three-lines-story-visible',
+    outputDirectory: locale == 'vi' ? _titleThreeLinesEvidenceDirectory : null,
+  );
 
   await _pumpInFrames(tester, const Duration(milliseconds: 3849));
   expect(
@@ -139,6 +148,7 @@ Future<void> _captureLongPreviewTruncation(
     reason: 'the next topic begins at the fixed 6.5-second cycle',
   );
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
+  expect(tester.widget<Text>(previewTitle).maxLines, 3);
   await _capture(
     tester,
     viewport,
@@ -245,7 +255,14 @@ Future<void> _captureUpcomingTopics(
     tester.widget<RichText>(previewNarrative).text.toPlainText(),
     event.topics.first.title,
   );
-  await _capture(tester, viewport, locale, 'home-preview-career-full-2.2s');
+  _expectTitleAndStoryDoNotOverlap(tester, previewTitle, previewNarrative);
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'short-title-three-line-limit-story-visible',
+    outputDirectory: locale == 'vi' ? _titleThreeLinesEvidenceDirectory : null,
+  );
 
   await _pumpInFrames(
     tester,
@@ -455,8 +472,9 @@ Future<void> _capture(
   WidgetTester tester,
   _CaptureViewport viewport,
   String locale,
-  String state,
-) async {
+  String state, {
+  String? outputDirectory,
+}) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_captureBoundaryKey),
   );
@@ -473,7 +491,7 @@ Future<void> _capture(
       '${twoDigits(now.hour)}${twoDigits(now.minute)}${twoDigits(now.second)}-'
       '${now.millisecond.toString().padLeft(3, '0')}';
   final path =
-      '../.ui-workspace/home-title-once/app_screenshots/'
+      '${outputDirectory ?? '../.ui-workspace/home-title-once/app_screenshots'}/'
       'home-transit-preview--$state--${viewport.name}--$locale--vedic--$stamp.png';
   final file = File(path);
   file.parent.createSync(recursive: true);
@@ -481,6 +499,16 @@ Future<void> _capture(
     throw StateError('Refusing to overwrite existing screenshot: $path');
   }
   file.writeAsBytesSync(data!.buffer.asUint8List());
+}
+
+void _expectTitleAndStoryDoNotOverlap(
+  WidgetTester tester,
+  Finder title,
+  Finder story,
+) {
+  final titleRect = tester.getRect(title);
+  final storyRect = tester.getRect(story);
+  expect(titleRect.bottom, lessThanOrEqualTo(storyRect.top));
 }
 
 class _CaptureViewport {

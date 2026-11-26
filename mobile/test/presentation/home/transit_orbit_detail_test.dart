@@ -328,7 +328,7 @@ void main() {
         HomeKey.transitOrbitSectionTitle(section.id),
       );
       final initialTitle = tester.widget<Text>(titleFinder);
-      expect(initialTitle.maxLines, 2);
+      expect(initialTitle.maxLines, 3);
       expect(initialTitle.overflow, TextOverflow.ellipsis);
       expect(
         _phraseIntersectsViewport(
@@ -343,7 +343,7 @@ void main() {
       await _pumpInFrames(tester, const Duration(milliseconds: 1300));
       await tester.pump(const Duration(milliseconds: 150));
       final settledTitle = tester.widget<Text>(titleFinder);
-      expect(settledTitle.maxLines, 2);
+      expect(settledTitle.maxLines, 3);
       expect(settledTitle.overflow, TextOverflow.ellipsis);
       expect(
         _phraseIntersectsViewport(

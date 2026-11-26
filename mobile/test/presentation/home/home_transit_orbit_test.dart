@@ -288,7 +288,7 @@ void main() {
 
     final openingTitle = tester.widget<Text>(titleFinder);
     expect(openingTitle.data, startsWith('OPENING SIGNAL'));
-    expect(openingTitle.maxLines, 2);
+    expect(openingTitle.maxLines, 3);
     expect(openingTitle.overflow, TextOverflow.ellipsis);
     final openingLetterSpacing = openingTitle.style!.letterSpacing!;
     expect(openingLetterSpacing, closeTo(0.8.sp, 0.001));
@@ -306,7 +306,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     final anchoredTitle = tester.widget<Text>(titleFinder);
     expect(anchoredTitle.data, startsWith('OPENING SIGNAL'));
-    expect(anchoredTitle.maxLines, 2);
+    expect(anchoredTitle.maxLines, 3);
     expect(anchoredTitle.overflow, TextOverflow.ellipsis);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1160,7 +1160,7 @@ void main() {
     final title = tester.widget<Text>(
       find.byKey(HomeKey.transitOrbitSectionTitle(sun.id)),
     );
-    expect(title.maxLines, 2);
+    expect(title.maxLines, 3);
     expect(title.overflow, TextOverflow.ellipsis);
     expect(tester.takeException(), isNull);
   });
