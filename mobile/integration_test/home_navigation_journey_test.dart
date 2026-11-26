@@ -215,7 +215,6 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final first = TransitEventTopic(
       topicId: 'relationships',
       label: 'Relationships',
@@ -331,7 +330,9 @@ void main() {
       ),
       isTrue,
     );
-    await _pumpInFrames(tester, const Duration(milliseconds: 4100));
+    // Start the wait after the initial Home state is confirmed instead of
+    // assuming the orbit cycle began during harness setup.
+    await _pumpInFrames(tester, const Duration(milliseconds: 6500 + 200));
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
@@ -363,6 +364,7 @@ void main() {
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
     await tester.pump();
     await _pumpInFrames(tester, const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitOrbitDetailTitle)).data,
@@ -372,17 +374,8 @@ void main() {
       find.byKey(HomeKey.transitOrbitDetailTopicTabLabel(previewTopic.topicId)),
     );
     expect(previewTabLabel.data, longTabLabel);
-    expect(previewTabLabel.overflow, isNot(TextOverflow.ellipsis));
-    expect(
-      tester
-          .renderObject<RenderParagraph>(
-            find.byKey(
-              HomeKey.transitOrbitDetailTopicTabLabel(previewTopic.topicId),
-            ),
-          )
-          .didExceedMaxLines,
-      isFalse,
-    );
+    expect(previewTabLabel.maxLines, 2);
+    expect(previewTabLabel.overflow, TextOverflow.ellipsis);
     expect(
       tester
           .getSemantics(
@@ -416,11 +409,33 @@ void main() {
     );
 
     final laterTopic = topics[2];
-    await tester.drag(
-      find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-      const Offset(-240, 0),
+    final topicScrollable = find.byKey(HomeKey.transitOrbitDetailTopicTabs);
+    final laterTab = find.byKey(
+      HomeKey.transitOrbitDetailTopicTab(laterTopic.topicId),
     );
-    await _pumpInFrames(tester, const Duration(milliseconds: 500));
+    final topicScrollState = Scrollable.of(tester.element(laterTab));
+    final scrollOffsetBefore = topicScrollState.position.pixels;
+    await tester.timedDrag(
+      topicScrollable,
+      const Offset(-120, 0),
+      const Duration(milliseconds: 1200),
+    );
+    await _pumpInFrames(tester, const Duration(milliseconds: 1000));
+    var scrollSettleElapsed = Duration.zero;
+    while (topicScrollState.position.isScrollingNotifier.value &&
+        scrollSettleElapsed < const Duration(seconds: 2)) {
+      const step = Duration(milliseconds: 50);
+      await tester.pump(step);
+      scrollSettleElapsed += step;
+    }
+    final viewportRect = tester.getRect(topicScrollable);
+    final laterTabRect = tester.getRect(laterTab);
+    expect(topicScrollState.position.pixels, greaterThan(scrollOffsetBefore));
+    expect(topicScrollState.position.isScrollingNotifier.value, isFalse);
+    expect(laterTabRect.left, greaterThanOrEqualTo(viewportRect.left));
+    expect(laterTabRect.right, lessThanOrEqualTo(viewportRect.right));
+    await tester.tap(laterTab);
+    await _pumpInFrames(tester, const Duration(milliseconds: 300));
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
@@ -437,32 +452,17 @@ void main() {
     );
     expect(
       tester
-          .getSemantics(
-            find.byKey(HomeKey.transitOrbitDetailTopicTab(laterTopic.topicId)),
-          )
+          .getSemantics(laterTab)
           .getSemanticsData()
           .flagsCollection
           .isSelected,
       Tristate.isTrue,
     );
-    await tester.tap(find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton));
-    await _pumpInFrames(tester, const Duration(milliseconds: 300));
     expect(
-      tester
-          .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
-          .data,
-      previewTopic.title,
+      find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton),
+      findsNothing,
     );
-    expect(
-      tester
-          .widget<AstaraMarkdown>(
-            find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-          )
-          .data,
-      previewTopic.narrative,
-    );
-    await tester.tap(find.byKey(HomeKey.transitOrbitDetailTopicNextButton));
-    await _pumpInFrames(tester, const Duration(milliseconds: 300));
+    expect(find.byKey(HomeKey.transitOrbitDetailTopicNextButton), findsNothing);
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
@@ -489,6 +489,7 @@ void main() {
       previewTopic.title,
     );
     expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 
   testWidgets('shows timing badges and opens any orbit item directly', (

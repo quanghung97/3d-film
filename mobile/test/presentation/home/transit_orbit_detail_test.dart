@@ -870,8 +870,73 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
+    testWidgets('opens Home detail on its distant selected topic', (
+      tester,
+    ) async {
+      final topics = [
+        for (var index = 0; index < 6; index++)
+          TransitEventTopic(
+            topicId: 'topic-$index',
+            label: 'Topic ${index + 1}',
+            title: 'Reading for topic ${index + 1}',
+            narrative: 'Narrative for topic ${index + 1}.',
+            chatQuestion: 'Ask about topic ${index + 1}?',
+          ),
+      ];
+      final section = moon.copyWith(
+        masterTitle: 'The Moon opens a new chapter',
+        topics: topics,
+      );
+      final selectedTopic = topics[4];
+      final semantics = tester.ensureSemantics();
+
+      await _pumpOrbit(tester, [section], initialIndex: 0, settle: false);
+      await tester.pump();
+      // Controller status changes resolve on the next 16 ms frame, so allow
+      // a small frame-boundary cushion after four nominal 6.5 s cycles.
+      await _pumpInFrames(tester, const Duration(milliseconds: 6500 * 4 + 200));
+      expect(_topicStoryLabel(tester, section.id), selectedTopic.title);
+
+      await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(section.id)));
+      await tester.pump();
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+
+      const scrollKey = HomeKey.transitOrbitDetailTopicTabs;
+      final scrollRect = tester.getRect(find.byKey(scrollKey));
+      final selectedKey = HomeKey.transitOrbitDetailTopicTab(
+        selectedTopic.topicId,
+      );
+      final selectedRect = tester.getRect(find.byKey(selectedKey));
+      expect(selectedRect.left, greaterThanOrEqualTo(scrollRect.left));
+      expect(selectedRect.right, lessThanOrEqualTo(scrollRect.right));
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+        selectedTopic.title,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        selectedTopic.narrative,
+      );
+      expect(
+        tester
+                .getSemantics(find.byKey(selectedKey))
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets(
-      'centers one active topic between arrows with a stable full label',
+      'shows two full topic tabs and a partial next tab with two-line labels',
       (tester) async {
         const previousTopic = TransitEventTopic(
           topicId: 'relationships',
@@ -889,14 +954,22 @@ void main() {
         );
         const nextTopic = TransitEventTopic(
           topicId: 'wellbeing',
-          label: 'Sức khỏe và nhịp sống',
+          label:
+              'Sức khỏe và nhịp sống trong gia đình, cộng đồng và những năm tiếp theo',
           title: 'Tìm nhịp sống phù hợp hơn',
           narrative: 'Bạn có thể ưu tiên những điều nuôi dưỡng mình.',
           chatQuestion: 'Điều gì giúp tôi thấy cân bằng?',
         );
+        const lastTopic = TransitEventTopic(
+          topicId: 'purpose',
+          label: 'Mục đích sống',
+          title: 'Điều gì tiếp thêm ý nghĩa',
+          narrative: 'Hãy để những điều quan trọng dẫn lối.',
+          chatQuestion: 'Điều gì quan trọng với tôi?',
+        );
         final event = moon.copyWith(
           masterTitle: 'Một chương mới của Mặt Trăng',
-          topics: const [previousTopic, activeTopic, nextTopic],
+          topics: const [activeTopic, previousTopic, nextTopic, lastTopic],
           chatQuestions: const ['Câu hỏi chung'],
         );
 
@@ -918,11 +991,30 @@ void main() {
         final activeLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
           activeTopic.topicId,
         );
-        _expectTopicCarousel(
-          tester,
-          activeTopic: activeTopic,
-          previousTopic: previousTopic,
-          nextTopic: nextTopic,
+        final scrollRect = tester.getRect(find.byKey(carouselKey));
+        final activeRect = tester.getRect(find.byKey(activeTabKey));
+        final secondTabRect = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailTopicTab(previousTopic.topicId)),
+        );
+        final nextTabRect = tester.getRect(
+          find.byKey(HomeKey.transitOrbitDetailTopicTab(nextTopic.topicId)),
+        );
+        expect(activeRect.left, greaterThanOrEqualTo(scrollRect.left));
+        expect(activeRect.right, lessThanOrEqualTo(scrollRect.right));
+        expect(secondTabRect.left, greaterThanOrEqualTo(scrollRect.left));
+        expect(secondTabRect.right, lessThanOrEqualTo(scrollRect.right));
+        final nextVisibleFraction =
+            nextTabRect.intersect(scrollRect).width / nextTabRect.width;
+        expect(nextVisibleFraction, inInclusiveRange(0.2, 0.5));
+        expect(activeRect.height, secondTabRect.height);
+        expect(secondTabRect.height, nextTabRect.height);
+        expect(
+          find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton),
+          findsNothing,
+        );
+        expect(
+          find.byKey(HomeKey.transitOrbitDetailTopicNextButton),
+          findsNothing,
         );
         expect(
           tester
@@ -943,15 +1035,19 @@ void main() {
 
         final label = tester.widget<Text>(find.byKey(activeLabelKey));
         expect(label.data, activeTopic.label);
-        expect(label.overflow, isNot(TextOverflow.ellipsis));
+        expect(label.maxLines, 2);
+        expect(label.overflow, TextOverflow.ellipsis);
         expect(
           tester
-              .renderObject<RenderParagraph>(find.byKey(activeLabelKey))
+              .renderObject<RenderParagraph>(
+                find.byKey(
+                  HomeKey.transitOrbitDetailTopicTabLabel(nextTopic.topicId),
+                ),
+              )
               .didExceedMaxLines,
-          isFalse,
+          isTrue,
         );
         final labelRect = tester.getRect(find.byKey(activeLabelKey));
-        final activeRect = tester.getRect(find.byKey(activeTabKey));
         expect(labelRect.left, greaterThanOrEqualTo(activeRect.left));
         expect(labelRect.right, lessThanOrEqualTo(activeRect.right));
         expect(labelRect.top, greaterThanOrEqualTo(activeRect.top));
@@ -975,24 +1071,33 @@ void main() {
           findsOneWidget,
         );
 
-        final initialLabelRect = tester.getRect(find.byKey(activeLabelKey));
-        await tester.pump(const Duration(seconds: 5));
-        expect(tester.getRect(find.byKey(activeLabelKey)), initialLabelRect);
-
         for (final width in [320.0, 390.0]) {
           tester.view.physicalSize = Size(width * 3, 844 * 3);
           await tester.pump();
-          _expectTopicCarousel(
-            tester,
-            activeTopic: activeTopic,
-            previousTopic: previousTopic,
-            nextTopic: nextTopic,
+          final viewportRect = tester.getRect(find.byKey(carouselKey));
+          final activeTabRect = tester.getRect(find.byKey(activeTabKey));
+          final secondRect = tester.getRect(
+            find.byKey(
+              HomeKey.transitOrbitDetailTopicTab(previousTopic.topicId),
+            ),
           );
+          final nextRect = tester.getRect(
+            find.byKey(HomeKey.transitOrbitDetailTopicTab(nextTopic.topicId)),
+          );
+          expect(activeTabRect.right, lessThanOrEqualTo(viewportRect.right));
+          expect(secondRect.left, greaterThanOrEqualTo(viewportRect.left));
+          expect(secondRect.right, lessThanOrEqualTo(viewportRect.right));
+          expect(
+            nextRect.intersect(viewportRect).width / nextRect.width,
+            inInclusiveRange(0.2, 0.5),
+          );
+          expect(activeTabRect.height, secondRect.height);
+          expect(secondRect.height, nextRect.height);
           expect(
             tester
                 .renderObject<RenderParagraph>(find.byKey(activeLabelKey))
                 .didExceedMaxLines,
-            isFalse,
+            isTrue,
           );
           expect(tester.takeException(), isNull);
         }
@@ -1003,7 +1108,7 @@ void main() {
       },
     );
 
-    testWidgets('swiping the topic carousel updates the active reading', (
+    testWidgets('scrolls freely and tapping a visible tab does not recenter', (
       tester,
     ) async {
       const first = TransitEventTopic(
@@ -1022,12 +1127,20 @@ void main() {
       );
       const third = TransitEventTopic(
         topicId: 'wellbeing',
-        label: 'Sức khỏe',
+        label:
+            'Sức khỏe và nhịp sống trong gia đình, cộng đồng và những năm tiếp theo',
         title: 'Tìm nhịp sống phù hợp hơn',
         narrative: 'Bạn có thể ưu tiên những điều nuôi dưỡng mình.',
         chatQuestion: 'Điều gì giúp tôi thấy cân bằng?',
       );
-      final event = moon.copyWith(topics: const [first, second, third]);
+      const fourth = TransitEventTopic(
+        topicId: 'purpose',
+        label: 'Mục đích',
+        title: 'Điều gì tiếp thêm ý nghĩa',
+        narrative: 'Hãy để những điều quan trọng dẫn lối.',
+        chatQuestion: 'Điều gì quan trọng với tôi?',
+      );
+      final event = moon.copyWith(topics: const [first, second, third, fourth]);
 
       final semantics = tester.ensureSemantics();
       await _pumpDetail(
@@ -1041,6 +1154,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       final carousel = find.byKey(HomeKey.transitOrbitDetailTopicTabs);
+      final firstTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(first.topicId),
+      );
+      final secondTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(second.topicId),
+      );
+      final firstRectBeforeScroll = tester.getRect(firstTab);
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), first.title);
       expect(
         tester
@@ -1051,8 +1171,26 @@ void main() {
         first.narrative,
       );
 
-      await tester.drag(carousel, const Offset(-240, 0));
+      final gesture = await tester.startGesture(tester.getCenter(carousel));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.up();
       await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      final firstRectAfterScroll = tester.getRect(firstTab);
+      expect(firstRectAfterScroll.left, lessThan(firstRectBeforeScroll.left));
+      final secondRectBeforeTap = tester.getRect(secondTab);
+      expect(
+        secondRectBeforeTap.intersect(tester.getRect(carousel)).width,
+        greaterThan(0),
+      );
+
+      await tester.tap(secondTab);
+      await _pumpInFrames(tester, const Duration(milliseconds: 300));
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       expect(
         tester
@@ -1076,54 +1214,42 @@ void main() {
             Tristate.isTrue,
         isTrue,
       );
+      expect(tester.getRect(secondTab), secondRectBeforeTap);
 
-      await tester.drag(carousel, const Offset(-240, 0));
-      await _pumpInFrames(tester, const Duration(milliseconds: 500));
-      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), third.title);
-      expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-            )
-            .data,
-        third.narrative,
+      final rebuiltEvent = event.copyWith(topics: event.topics.toList());
+      await tester.pumpWidget(
+        _app(
+          locale: const Locale('vi'),
+          home: RepaintBoundary(
+            key: _homeMarkdownEvidence,
+            child: TransitOrbitDetailScreen(
+              event: rebuiltEvent,
+              initialTopicId: first.topicId,
+              clock: () => DateTime(2026, 3, 7),
+            ),
+          ),
+        ),
       );
-      expect(
-        find.byKey(HomeKey.transitOrbitDetailSuggestion(third.chatQuestion)),
-        findsOneWidget,
-      );
-      expect(
-        tester
-                .getSemantics(
-                  find.byKey(HomeKey.transitOrbitDetailTopicTab(third.topicId)),
-                )
-                .getSemanticsData()
-                .flagsCollection
-                .isSelected ==
-            Tristate.isTrue,
-        isTrue,
-      );
-
-      await tester.drag(carousel, const Offset(240, 0));
-      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(tester.getRect(secondTab), secondRectBeforeTap);
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
-      await tester.drag(carousel, const Offset(240, 0));
-      await _pumpInFrames(tester, const Duration(milliseconds: 500));
-      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), first.title);
+
       expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-            )
-            .data,
-        first.narrative,
+        find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton),
+        findsNothing,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicNextButton),
+        findsNothing,
       );
       expect(tester.takeException(), isNull);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('opens centered on the Home preview topic', (tester) async {
+    testWidgets('opens with a distant Home preview topic visible', (
+      tester,
+    ) async {
       const first = TransitEventTopic(
         topicId: 'relationships',
         label: 'Relationships',
@@ -1138,27 +1264,144 @@ void main() {
         narrative: 'Small choices can help you find a better rhythm.',
         chatQuestion: 'What should I focus on at work?',
       );
+      final topics = [
+        first,
+        second,
+        for (var index = 2; index < 6; index++)
+          TransitEventTopic(
+            topicId: 'topic-$index',
+            label: 'Topic ${index + 1}',
+            title: 'Reading for topic ${index + 1}',
+            narrative: 'Narrative for topic ${index + 1}.',
+            chatQuestion: 'Ask about topic ${index + 1}?',
+          ),
+      ];
+      final previewTopic = topics.last;
       final event = moon.copyWith(
         masterTitle: 'The Moon opens a new chapter',
-        topics: const [first, second],
+        topics: topics,
       );
 
       final semantics = tester.ensureSemantics();
       await _pumpDetail(
         tester,
         event,
-        initialTopicId: second.topicId,
+        initialTopicId: previewTopic.topicId,
         now: DateTime(2026, 3, 7),
         settle: false,
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      _expectTopicCarousel(
-        tester,
-        activeTopic: second,
-        previousTopic: first,
-        canGoNext: false,
+      final scrollRect = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailTopicTabs),
       );
+      final selectedTabKey = HomeKey.transitOrbitDetailTopicTab(
+        previewTopic.topicId,
+      );
+      final selectedTabRect = tester.getRect(find.byKey(selectedTabKey));
+      expect(selectedTabRect.left, greaterThanOrEqualTo(scrollRect.left));
+      expect(selectedTabRect.right, lessThanOrEqualTo(scrollRect.right));
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+        previewTopic.title,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        previewTopic.narrative,
+      );
+      expect(
+        tester
+                .getSemantics(find.byKey(selectedTabKey))
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton),
+        findsNothing,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicNextButton),
+        findsNothing,
+      );
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('RTL topic tabs follow language direction', (tester) async {
+      const first = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'العلاقات',
+        title: 'مساحة أهدأ للحوار',
+        narrative: 'يمكن للحوار أن يترك مساحة أكبر لكل منكما.',
+        chatQuestion: 'كيف أبدأ هذا الحوار؟',
+      );
+      const second = TransitEventTopic(
+        topicId: 'finance',
+        label: 'المال والموارد المشتركة',
+        title: 'ترتيب الموارد معًا بوضوح',
+        narrative: 'خطوة صغيرة تساعدكما على فهم احتياجاتكما.',
+        chatQuestion: 'من أين أبدأ؟',
+      );
+      const third = TransitEventTopic(
+        topicId: 'wellbeing',
+        label: 'الصحة وإيقاع الحياة',
+        title: 'العثور على إيقاع أكثر ملاءمة',
+        narrative: 'يمكنك إعطاء الأولوية لما يغذيك.',
+        chatQuestion: 'ما الذي يساعدني على التوازن؟',
+      );
+      final event = moon.copyWith(topics: const [first, second, third]);
+
+      final semantics = tester.ensureSemantics();
+      await _pumpDetail(
+        tester,
+        event,
+        initialTopicId: first.topicId,
+        now: DateTime(2026, 3, 7),
+        locale: const Locale('ar'),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final viewport = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+      );
+      final firstTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(first.topicId),
+      );
+      final secondTab = find.byKey(
+        HomeKey.transitOrbitDetailTopicTab(second.topicId),
+      );
+      final firstRect = tester.getRect(firstTab);
+      final secondRect = tester.getRect(secondTab);
+      expect(firstRect.center.dx, greaterThan(viewport.center.dx));
+      expect(secondRect.center.dx, lessThan(firstRect.center.dx));
+      expect(
+        tester
+                .getSemantics(firstTab)
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton),
+        findsNothing,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailTopicNextButton),
+        findsNothing,
+      );
+
+      await tester.tap(secondTab);
+      await _pumpInFrames(tester, const Duration(milliseconds: 300));
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       expect(
         tester
@@ -1168,298 +1411,20 @@ void main() {
             .data,
         second.narrative,
       );
+      expect(tester.getRect(secondTab), secondRect);
       expect(
         tester
-                .getSemantics(
-                  find.byKey(
-                    HomeKey.transitOrbitDetailTopicTab(second.topicId),
-                  ),
-                )
+                .getSemantics(secondTab)
                 .getSemanticsData()
                 .flagsCollection
                 .isSelected ==
             Tristate.isTrue,
         isTrue,
-      );
-      expect(
-        _topicArrowEnabled(
-          tester,
-          HomeKey.transitOrbitDetailTopicPreviousButton,
-        ),
-        isTrue,
-      );
-      expect(
-        _topicArrowEnabled(tester, HomeKey.transitOrbitDetailTopicNextButton),
-        isFalse,
-      );
-      semantics.dispose();
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets('RTL previous and next arrows follow topic order', (
-      tester,
-    ) async {
-      const previousTopic = TransitEventTopic(
-        topicId: 'relationships',
-        label: 'العلاقات',
-        title: 'مساحة أهدأ للحوار',
-        narrative: 'يمكن للحوار أن يترك مساحة أكبر لكل منكما.',
-        chatQuestion: 'كيف أبدأ هذا الحوار؟',
-      );
-      const activeTopic = TransitEventTopic(
-        topicId: 'finance',
-        label: 'المال والموارد المشتركة',
-        title: 'ترتيب الموارد معًا بوضوح',
-        narrative: 'خطوة صغيرة تساعدكما على فهم احتياجاتكما.',
-        chatQuestion: 'من أين أبدأ؟',
-      );
-      const nextTopic = TransitEventTopic(
-        topicId: 'wellbeing',
-        label: 'الصحة وإيقاع الحياة',
-        title: 'العثور على إيقاع أكثر ملاءمة',
-        narrative: 'يمكنك إعطاء الأولوية لما يغذيك.',
-        chatQuestion: 'ما الذي يساعدني على التوازن؟',
-      );
-      final event = moon.copyWith(
-        topics: const [previousTopic, activeTopic, nextTopic],
-      );
-
-      final semantics = tester.ensureSemantics();
-      await _pumpDetail(
-        tester,
-        event,
-        initialTopicId: activeTopic.topicId,
-        now: DateTime(2026, 3, 7),
-        locale: const Locale('ar'),
-        settle: false,
-      );
-      await tester.pump(const Duration(milliseconds: 500));
-
-      _expectTopicCarousel(
-        tester,
-        activeTopic: activeTopic,
-        previousTopic: previousTopic,
-        nextTopic: nextTopic,
-        direction: TextDirection.rtl,
-      );
-      final activeRect = tester.getRect(
-        find.byKey(HomeKey.transitOrbitDetailTopicTab(activeTopic.topicId)),
-      );
-      const previousButton = HomeKey.transitOrbitDetailTopicPreviousButton;
-      const nextButton = HomeKey.transitOrbitDetailTopicNextButton;
-      final previousButtonRect = tester.getRect(find.byKey(previousButton));
-      final nextButtonRect = tester.getRect(find.byKey(nextButton));
-      expect(previousButtonRect.center.dx, greaterThan(activeRect.center.dx));
-      expect(nextButtonRect.center.dx, lessThan(activeRect.center.dx));
-      await tester.tap(find.byKey(previousButton));
-      await _pumpInFrames(tester, const Duration(milliseconds: 500));
-      expect(
-        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-        previousTopic.title,
-      );
-      expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-            )
-            .data,
-        previousTopic.narrative,
-      );
-      expect(
-        tester
-                .getSemantics(
-                  find.byKey(
-                    HomeKey.transitOrbitDetailTopicTab(previousTopic.topicId),
-                  ),
-                )
-                .getSemanticsData()
-                .flagsCollection
-                .isSelected ==
-            Tristate.isTrue,
-        isTrue,
-      );
-      expect(find.byKey(previousButton), findsNothing);
-      expect(_topicArrowEnabled(tester, nextButton), isTrue);
-
-      await tester.tap(find.byKey(nextButton));
-      await _pumpInFrames(tester, const Duration(milliseconds: 500));
-      expect(
-        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-        activeTopic.title,
-      );
-      expect(
-        tester
-            .widget<AstaraMarkdown>(
-              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-            )
-            .data,
-        activeTopic.narrative,
       );
       expect(tester.takeException(), isNull);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
-
-    testWidgets(
-      'previous and next topic arrows disappear at the ends and update the reading',
-      (tester) async {
-        const first = TransitEventTopic(
-          topicId: 'relationships',
-          label: 'Tình cảm',
-          title: 'Một cuộc trò chuyện dịu dàng hơn',
-          narrative: 'Hãy để cuộc trò chuyện có thêm không gian.',
-          chatQuestion: 'Làm sao để trò chuyện nhẹ nhàng hơn?',
-        );
-        const middle = TransitEventTopic(
-          topicId: 'finance',
-          label: 'Tài chính và nguồn lực chung',
-          title: 'Cùng sắp xếp nguồn lực rõ ràng',
-          narrative: 'Một bước nhỏ giúp hai người hiểu nhau hơn.',
-          chatQuestion: 'Tôi nên bắt đầu từ đâu?',
-        );
-        const last = TransitEventTopic(
-          topicId: 'wellbeing',
-          label: 'Sức khỏe',
-          title: 'Tìm nhịp sống phù hợp hơn',
-          narrative: 'Bạn có thể ưu tiên những điều nuôi dưỡng mình.',
-          chatQuestion: 'Điều gì giúp tôi thấy cân bằng?',
-        );
-        final event = moon.copyWith(topics: const [first, middle, last]);
-
-        final semantics = tester.ensureSemantics();
-        await _pumpDetail(
-          tester,
-          event,
-          initialTopicId: middle.topicId,
-          now: DateTime(2026, 3, 7),
-          locale: const Locale('vi'),
-          settle: false,
-        );
-        await tester.pump(const Duration(milliseconds: 500));
-
-        const previousButton = HomeKey.transitOrbitDetailTopicPreviousButton;
-        const nextButton = HomeKey.transitOrbitDetailTopicNextButton;
-        const previousSlot = HomeKey.transitOrbitDetailTopicPreviousSlot;
-        const nextSlot = HomeKey.transitOrbitDetailTopicNextSlot;
-        expect(find.byKey(previousButton), findsOneWidget);
-        expect(find.byKey(nextButton), findsOneWidget);
-        expect(_topicArrowEnabled(tester, previousButton), isTrue);
-        expect(_topicArrowEnabled(tester, nextButton), isTrue);
-        expect(
-          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-          middle.title,
-        );
-        expect(
-          tester
-              .widget<AstaraMarkdown>(
-                find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-              )
-              .data,
-          middle.narrative,
-        );
-        _expectTopicCarousel(
-          tester,
-          activeTopic: middle,
-          previousTopic: first,
-          nextTopic: last,
-        );
-
-        final activeRect = tester.getRect(
-          find.byKey(HomeKey.transitOrbitDetailTopicTab(middle.topicId)),
-        );
-        final previousRect = tester.getRect(find.byKey(previousButton));
-        final nextRect = tester.getRect(find.byKey(nextButton));
-        final previousSlotRect = tester.getRect(find.byKey(previousSlot));
-        final nextSlotRect = tester.getRect(find.byKey(nextSlot));
-        expect(previousSlotRect.size, const Size(48, 48));
-        expect(nextSlotRect.size, const Size(48, 48));
-        expect(previousRect, previousSlotRect);
-        expect(nextRect, nextSlotRect);
-        expect(previousRect.center.dx, lessThan(activeRect.center.dx));
-        expect(nextRect.center.dx, greaterThan(activeRect.center.dx));
-        expect(
-          tester.getSemantics(find.byKey(previousButton)).rect.height,
-          greaterThanOrEqualTo(48),
-        );
-        expect(
-          tester.getSemantics(find.byKey(nextButton)).rect.height,
-          greaterThanOrEqualTo(48),
-        );
-
-        await tester.tap(find.byKey(previousButton));
-        await _pumpInFrames(tester, const Duration(milliseconds: 300));
-        expect(
-          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-          first.title,
-        );
-        expect(
-          tester
-              .widget<AstaraMarkdown>(
-                find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-              )
-              .data,
-          first.narrative,
-        );
-        expect(find.byKey(previousButton), findsNothing);
-        expect(_topicArrowEnabled(tester, nextButton), isTrue);
-        expect(tester.getRect(find.byKey(previousSlot)), previousSlotRect);
-        expect(tester.getRect(find.byKey(nextSlot)), nextSlotRect);
-        _expectTopicCarousel(
-          tester,
-          activeTopic: first,
-          nextTopic: middle,
-          canGoPrevious: false,
-        );
-
-        await tester.tap(find.byKey(nextButton));
-        await _pumpInFrames(tester, const Duration(milliseconds: 300));
-        await tester.tap(find.byKey(nextButton));
-        await _pumpInFrames(tester, const Duration(milliseconds: 300));
-        expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), last.title);
-        expect(
-          tester
-              .widget<AstaraMarkdown>(
-                find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
-              )
-              .data,
-          last.narrative,
-        );
-        expect(_topicArrowEnabled(tester, previousButton), isTrue);
-        expect(find.byKey(nextButton), findsNothing);
-        expect(tester.getRect(find.byKey(previousSlot)), previousSlotRect);
-        expect(tester.getRect(find.byKey(nextSlot)), nextSlotRect);
-        _expectTopicCarousel(
-          tester,
-          activeTopic: last,
-          previousTopic: middle,
-          canGoNext: false,
-        );
-
-        await tester.drag(
-          find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-          const Offset(240, 0),
-        );
-        await _pumpInFrames(tester, const Duration(milliseconds: 1200));
-        expect(
-          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-          middle.title,
-        );
-        expect(_topicArrowEnabled(tester, previousButton), isTrue);
-        expect(_topicArrowEnabled(tester, nextButton), isTrue);
-        expect(tester.getRect(find.byKey(previousSlot)), previousSlotRect);
-        expect(tester.getRect(find.byKey(nextSlot)), nextSlotRect);
-        _expectTopicCarousel(
-          tester,
-          activeTopic: middle,
-          previousTopic: first,
-          nextTopic: last,
-        );
-
-        expect(tester.takeException(), isNull);
-        semantics.dispose();
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
 
     testWidgets('reading Markdown uses the Life Map palette and hierarchy', (
       tester,
@@ -2786,110 +2751,6 @@ List<double> _topicStoryWordOpacities(WidgetTester tester, String sectionId) {
     for (final span in spans)
       if (span.text?.trim().isNotEmpty ?? false) span.style!.color!.a,
   ];
-}
-
-void _expectTopicCarousel(
-  WidgetTester tester, {
-  required TransitEventTopic activeTopic,
-  TransitEventTopic? previousTopic,
-  TransitEventTopic? nextTopic,
-  TextDirection direction = TextDirection.ltr,
-  bool canGoPrevious = true,
-  bool canGoNext = true,
-}) {
-  const viewportKey = HomeKey.transitOrbitDetailTopicTabs;
-  final viewportRect = tester.getRect(find.byKey(viewportKey));
-  final screenWidth =
-      tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  final activeKey = HomeKey.transitOrbitDetailTopicTab(activeTopic.topicId);
-  final activeRect = tester.getRect(find.byKey(activeKey));
-  final activeSemantics = tester.getSemantics(find.byKey(activeKey));
-  expect(activeRect.width / screenWidth, inInclusiveRange(0.6, 0.7));
-  expect(activeRect.center.dx, closeTo(viewportRect.center.dx, 1));
-  expect(activeSemantics.getSemanticsData().flagsCollection.isButton, isFalse);
-  expect(
-    activeSemantics.getSemanticsData().flagsCollection.isSelected ==
-        Tristate.isTrue,
-    isTrue,
-  );
-  expect(
-    _topicLabelOpacity(
-      tester,
-      HomeKey.transitOrbitDetailTopicTabLabel(activeTopic.topicId),
-    ),
-    closeTo(1, 0.001),
-  );
-  const previousButtonKey = HomeKey.transitOrbitDetailTopicPreviousButton;
-  const nextButtonKey = HomeKey.transitOrbitDetailTopicNextButton;
-  const previousSlotKey = HomeKey.transitOrbitDetailTopicPreviousSlot;
-  const nextSlotKey = HomeKey.transitOrbitDetailTopicNextSlot;
-  final previousSlotRect = tester.getRect(find.byKey(previousSlotKey));
-  final nextSlotRect = tester.getRect(find.byKey(nextSlotKey));
-  expect(previousSlotRect.size, const Size(48, 48));
-  expect(nextSlotRect.size, const Size(48, 48));
-  expect(previousSlotRect.overlaps(activeRect), isFalse);
-  expect(nextSlotRect.overlaps(activeRect), isFalse);
-
-  void expectButton(Key buttonKey, bool isAvailable, Rect slotRect) {
-    final buttonFinder = find.byKey(buttonKey);
-    if (!isAvailable) {
-      expect(buttonFinder, findsNothing);
-      return;
-    }
-    expect(buttonFinder, findsOneWidget);
-    expect(tester.getRect(buttonFinder), slotRect);
-    expect(tester.widget<IconButton>(buttonFinder).tooltip, isNotEmpty);
-    final semantics = tester.getSemantics(buttonFinder).getSemanticsData();
-    expect(semantics.flagsCollection.isButton, isTrue);
-    expect(semantics.flagsCollection.isEnabled, Tristate.isTrue);
-    expect(semantics.rect.width, greaterThanOrEqualTo(48));
-    expect(semantics.rect.height, greaterThanOrEqualTo(48));
-  }
-
-  expectButton(previousButtonKey, canGoPrevious, previousSlotRect);
-  expectButton(nextButtonKey, canGoNext, nextSlotRect);
-  void expectFadedNeighbor(TransitEventTopic topic) {
-    final tabKey = HomeKey.transitOrbitDetailTopicTab(topic.topicId);
-    final labelKey = HomeKey.transitOrbitDetailTopicTabLabel(topic.topicId);
-    final tabRect = tester.getRect(find.byKey(tabKey));
-    final visibleRect = tabRect.intersect(viewportRect);
-    final semantics = tester.getSemantics(find.byKey(tabKey));
-    expect(visibleRect.width, greaterThan(0));
-    expect(visibleRect.width / tabRect.width, lessThanOrEqualTo(0.15));
-    expect(
-      semantics.getSemanticsData().flagsCollection.isSelected ==
-          Tristate.isTrue,
-      isFalse,
-    );
-    expect(_topicLabelOpacity(tester, labelKey), inInclusiveRange(0.2, 0.5));
-  }
-
-  if (previousTopic != null) expectFadedNeighbor(previousTopic);
-  if (nextTopic != null) expectFadedNeighbor(nextTopic);
-  if (direction == TextDirection.ltr) {
-    expect(previousSlotRect.center.dx, lessThan(activeRect.center.dx));
-    expect(nextSlotRect.center.dx, greaterThan(activeRect.center.dx));
-  } else {
-    expect(previousSlotRect.center.dx, greaterThan(activeRect.center.dx));
-    expect(nextSlotRect.center.dx, lessThan(activeRect.center.dx));
-  }
-}
-
-bool _topicArrowEnabled(WidgetTester tester, Key key) =>
-    tester
-        .getSemantics(find.byKey(key))
-        .getSemanticsData()
-        .flagsCollection
-        .isEnabled ==
-    Tristate.isTrue;
-
-double _topicLabelOpacity(WidgetTester tester, Key key) {
-  var opacity = 1.0;
-  tester.element(find.byKey(key)).visitAncestorElements((ancestor) {
-    if (ancestor.widget case final Opacity layer) opacity *= layer.opacity;
-    return true;
-  });
-  return opacity;
 }
 
 String _assetName(WidgetTester tester, Key key) =>
