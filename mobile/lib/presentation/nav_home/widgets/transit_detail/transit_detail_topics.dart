@@ -9,7 +9,7 @@ import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'transit_detail_reading.dart';
 
-/// Shows one centered topic with neighboring topics as faded previews.
+/// Shows one centered topic with directional controls and swipe navigation.
 class TransitDetailTopics extends StatefulWidget {
   const TransitDetailTopics({
     required this.event,
@@ -29,7 +29,7 @@ class TransitDetailTopics extends StatefulWidget {
 }
 
 class _TransitDetailTopicsState extends State<TransitDetailTopics> {
-  static const _topicPageViewportFraction = 0.78;
+  static const _topicPageViewportFraction = 0.9;
   static const _neighborOpacity = 0.32;
   // Keep the target at a usable logical-pixel minimum on narrow screens.
   static const _minimumTopicHitTarget = 48.0;
@@ -102,31 +102,11 @@ class _TransitDetailTopicsState extends State<TransitDetailTopics> {
     }
   }
 
-  void _selectTopicAtPosition(double dx, double viewportWidth) {
-    final currentPage = _topicPageController.hasClients
-        ? _topicPageController.page ?? _selectedTopicIndex.toDouble()
-        : _selectedTopicIndex.toDouble();
-    final direction = Directionality.of(context);
-    final directionFactor = direction == TextDirection.rtl ? -1.0 : 1.0;
-    final pageWidth = viewportWidth * _topicPageViewportFraction;
-    final targetIndex =
-        (currentPage + (dx - viewportWidth / 2) / pageWidth * directionFactor)
-            .round();
-    if (targetIndex < 0 ||
-        targetIndex >= widget.event.topics.length ||
-        targetIndex == _selectedTopicIndex) {
-      return;
-    }
-    _showTopic(targetIndex);
-  }
-
   double _measureCarouselHeight(
     BuildContext context,
-    double carouselWidth,
+    double labelWidth,
     TextStyle labelStyle,
   ) {
-    final pageWidth = carouselWidth * _topicPageViewportFraction;
-    final labelWidth = pageWidth - 16.w;
     final textDirection = Directionality.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
     final locale = Localizations.maybeLocaleOf(context);
@@ -159,6 +139,14 @@ class _TransitDetailTopicsState extends State<TransitDetailTopics> {
     final selectedIndex = _selectedTopicIndex;
     final selectedTopic = topics[selectedIndex];
     final colors = context.appColors;
+    final materialLocalizations = MaterialLocalizations.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final previousIcon = isRtl
+        ? Assets.images.lifeCycles.chevronRight
+        : Assets.images.lifeCycles.chevronLeft;
+    final nextIcon = isRtl
+        ? Assets.images.lifeCycles.chevronLeft
+        : Assets.images.lifeCycles.chevronRight;
     final labelStyle = context.textTheme.body.text4Intrinsic.semibold.copyWith(
       color: colors.text.base.white,
     );
@@ -169,127 +157,157 @@ class _TransitDetailTopicsState extends State<TransitDetailTopics> {
       tabs: LayoutBuilder(
         builder: (context, constraints) {
           final carouselWidth = constraints.maxWidth;
+          final pageViewportWidth = carouselWidth - 2 * _minimumTopicHitTarget;
+          final cardWidth = pageViewportWidth * _topicPageViewportFraction;
+          final labelHorizontalInset = 8.w;
           final cardHeight = _measureCarouselHeight(
             context,
-            carouselWidth,
+            cardWidth - labelHorizontalInset * 2,
             labelStyle,
           );
           final hitTargetHeight = cardHeight < _minimumTopicHitTarget
               ? _minimumTopicHitTarget
               : cardHeight;
-          return SizedBox(
-            height: hitTargetHeight,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) => _selectTopicAtPosition(
-                details.localPosition.dx,
-                carouselWidth,
-              ),
-              child: PageView.builder(
-                key: HomeKey.transitOrbitDetailTopicTabs,
-                controller: _topicPageController,
-                itemCount: topics.length,
-                onPageChanged: _onPageChanged,
-                itemBuilder: (context, index) {
-                  final topic = topics[index];
-                  return AnimatedBuilder(
-                    animation: _topicPageController,
-                    builder: (context, child) {
-                      final page = _topicPageController.hasClients
-                          ? _topicPageController.page ??
-                                selectedIndex.toDouble()
-                          : selectedIndex.toDouble();
-                      final distance = (page - index).abs();
-                      final proximity = (1 - distance).clamp(0.0, 1.0);
-                      final opacity =
-                          _neighborOpacity + (1 - _neighborOpacity) * proximity;
-                      final isSelected = index == selectedIndex;
-                      void onTap() => _showTopic(index);
+          Widget arrowSlot({
+            required Key slotKey,
+            required Key buttonKey,
+            required String tooltip,
+            required SvgGenImage icon,
+            VoidCallback? onPressed,
+          }) => SizedBox(
+            key: slotKey,
+            width: kMinInteractiveDimension,
+            height: kMinInteractiveDimension,
+            child: onPressed == null
+                ? null
+                : IconButton(
+                    key: buttonKey,
+                    tooltip: tooltip,
+                    onPressed: onPressed,
+                    icon: icon.svg(
+                      width: 24.r,
+                      height: 24.r,
+                      colorFilter: ColorFilter.mode(
+                        colors.icon.white,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
+          );
 
-                      return Opacity(
-                        opacity: opacity,
-                        child: Semantics(
-                          key: HomeKey.transitOrbitDetailTopicTab(
-                            topic.topicId,
-                          ),
-                          label: topic.label,
-                          button: true,
-                          selected: isSelected,
-                          onTap: onTap,
-                          child: ExcludeSemantics(
+          final previousButton = arrowSlot(
+            slotKey: HomeKey.transitOrbitDetailTopicPreviousSlot,
+            buttonKey: HomeKey.transitOrbitDetailTopicPreviousButton,
+            tooltip: materialLocalizations.previousPageTooltip,
+            icon: previousIcon,
+            onPressed: selectedIndex > 0
+                ? () => _showTopic(selectedIndex - 1)
+                : null,
+          );
+          final nextButton = arrowSlot(
+            slotKey: HomeKey.transitOrbitDetailTopicNextSlot,
+            buttonKey: HomeKey.transitOrbitDetailTopicNextButton,
+            tooltip: materialLocalizations.nextPageTooltip,
+            icon: nextIcon,
+            onPressed: selectedIndex < topics.length - 1
+                ? () => _showTopic(selectedIndex + 1)
+                : null,
+          );
+          return SizedBox(
+            width: carouselWidth,
+            height: hitTargetHeight,
+            child: Row(
+              children: [
+                previousButton,
+                Expanded(
+                  child: PageView.builder(
+                    key: HomeKey.transitOrbitDetailTopicTabs,
+                    controller: _topicPageController,
+                    itemCount: topics.length,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      final topic = topics[index];
+                      return AnimatedBuilder(
+                        animation: _topicPageController,
+                        builder: (context, _) {
+                          final page = _topicPageController.hasClients
+                              ? _topicPageController.page ??
+                                    selectedIndex.toDouble()
+                              : selectedIndex.toDouble();
+                          final proximity = (1 - (page - index).abs()).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          final opacity =
+                              _neighborOpacity +
+                              (1 - _neighborOpacity) * proximity;
+                          final isSelected = index == selectedIndex;
+                          return Opacity(
+                            opacity: opacity,
                             child: Center(
                               child: SizedBox(
-                                width:
-                                    carouselWidth * _topicPageViewportFraction,
+                                width: cardWidth,
                                 height: cardHeight,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.xxs,
+                                child: Semantics(
+                                  key: HomeKey.transitOrbitDetailTopicTab(
+                                    topic.topicId,
                                   ),
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      Positioned.fill(
-                                        child: isSelected
-                                            ? Assets
-                                                  .images
-                                                  .imageJournalButtonOrnateBg
-                                                  .image(
-                                                    fit: BoxFit.fill,
-                                                    color: Colors.black
-                                                        .withValues(
-                                                          alpha: 0.35,
-                                                        ),
-                                                    colorBlendMode:
-                                                        BlendMode.srcATop,
-                                                  )
-                                            : DecoratedBox(
-                                                decoration: BoxDecoration(
-                                                  color: colors.text.base.white
-                                                      .withValues(alpha: 0.04),
-                                                  border: Border.all(
-                                                    color: colors
-                                                        .text
-                                                        .base
-                                                        .white
-                                                        .withValues(
-                                                          alpha: 0.35,
-                                                        ),
-                                                    width: 1.w,
-                                                  ),
-                                                ),
-                                              ),
+                                  label: topic.label,
+                                  selected: isSelected,
+                                  container: true,
+                                  child: ExcludeSemantics(
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.xxs,
                                       ),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 8.w,
-                                          vertical: 6.h,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            topic.label,
-                                            key:
-                                                HomeKey.transitOrbitDetailTopicTabLabel(
-                                                  topic.topicId,
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Positioned.fill(
+                                            child: Assets
+                                                .images
+                                                .imageJournalButtonOrnateBg
+                                                .image(
+                                                  fit: BoxFit.fill,
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.35),
+                                                  colorBlendMode:
+                                                      BlendMode.srcATop,
                                                 ),
-                                            style: labelStyle,
-                                            textAlign: TextAlign.center,
-                                            overflow: TextOverflow.clip,
                                           ),
-                                        ),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: labelHorizontalInset,
+                                              vertical: 6.h,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                topic.label,
+                                                key:
+                                                    HomeKey.transitOrbitDetailTopicTabLabel(
+                                                      topic.topicId,
+                                                    ),
+                                                style: labelStyle,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.clip,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+                nextButton,
+              ],
             ),
           );
         },

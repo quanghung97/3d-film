@@ -230,6 +230,24 @@ abstract final class HomeKey {
   static const transitOrbitDetailTopicTabs = ValueKey<String>(
     'home.transitOrbitDetailTopicTabs',
   );
+
+  static const transitOrbitDetailTopicPreviousSlot = ValueKey<String>(
+    'home.transitOrbitDetailTopicPreviousSlot',
+  );
+
+  static const transitOrbitDetailTopicNextSlot = ValueKey<String>(
+    'home.transitOrbitDetailTopicNextSlot',
+  );
+
+  /// Moves the detail carousel to the previous topic.
+  static const transitOrbitDetailTopicPreviousButton = ValueKey<String>(
+    'home.transitOrbitDetailTopicPreviousButton',
+  );
+
+  /// Moves the detail carousel to the next topic.
+  static const transitOrbitDetailTopicNextButton = ValueKey<String>(
+    'home.transitOrbitDetailTopicNextButton',
+  );
   static ValueKey<String> transitOrbitDetailTopicTab(String topicId) =>
       ValueKey<String>('home.transitOrbitDetailTopicTab.$topicId');
   static ValueKey<String> transitOrbitDetailTopicTabLabel(String topicId) =>

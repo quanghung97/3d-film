@@ -445,6 +445,30 @@ void main() {
           .isSelected,
       Tristate.isTrue,
     );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailTopicPreviousButton));
+    await _pumpInFrames(tester, const Duration(milliseconds: 300));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
+          .data,
+      previewTopic.title,
+    );
+    expect(
+      tester
+          .widget<AstaraMarkdown>(
+            find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+          )
+          .data,
+      previewTopic.narrative,
+    );
+    await tester.tap(find.byKey(HomeKey.transitOrbitDetailTopicNextButton));
+    await _pumpInFrames(tester, const Duration(milliseconds: 300));
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
+          .data,
+      laterTopic.title,
+    );
     await tester.pump(const Duration(seconds: 5));
     await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
     await tester.pump();
