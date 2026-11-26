@@ -312,6 +312,130 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('replays the title intro when its transit returns to focus', (
+    tester,
+  ) async {
+    const first = TransitEventTopic(
+      topicId: 'relationships',
+      label: 'Relationships',
+      title: 'A softer way to meet each other',
+      narrative: 'You can make room for a steadier conversation.',
+      chatQuestion: 'How can I meet them with care?',
+    );
+    const second = TransitEventTopic(
+      topicId: 'work',
+      label: 'Work',
+      title: 'A clearer direction at work',
+      narrative: 'Small choices can help you find a better rhythm.',
+      chatQuestion: 'What should I focus on at work?',
+    );
+    final section = moon.copyWith(
+      masterTitle: 'Shared master title',
+      topics: const [first, second],
+    );
+    final focusedSections = [sun, section, mars];
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      sections: focusedSections,
+      initialIndex: 1,
+      settle: false,
+    );
+
+    final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
+    final fadeKey = HomeKey.transitOrbitSectionTitleFade(section.id);
+    final blurKey = HomeKey.transitOrbitSectionTitleBlur(section.id);
+    await tester.pump();
+    expect(
+      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
+      closeTo(0, 0.001),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    final originalFocusValue = tester
+        .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
+        .getSemanticsData()
+        .value;
+    final settledLetterSpacing = tester
+        .widget<Text>(find.byKey(titleKey))
+        .style!
+        .letterSpacing!;
+    expect(
+      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
+      closeTo(1, 0.001),
+    );
+    expect(
+      tester.widget<ImageFiltered>(find.byKey(blurKey)).imageFilter.toString(),
+      startsWith('ImageFilter.blur(0.0, 0.0'),
+    );
+
+    final focusedNode = tester.getSemantics(
+      find.byKey(HomeKey.transitOrbitSemantics),
+    );
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        viewId: tester.view.viewId,
+        nodeId: focusedNode.id,
+        type: SemanticsAction.increase,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
+          .getSemanticsData()
+          .value,
+      isNot(originalFocusValue),
+    );
+
+    final nextFocusedNode = tester.getSemantics(
+      find.byKey(HomeKey.transitOrbitSemantics),
+    );
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        viewId: tester.view.viewId,
+        nodeId: nextFocusedNode.id,
+        type: SemanticsAction.decrease,
+      ),
+    );
+    var returnedFocusValue = tester
+        .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
+        .getSemanticsData()
+        .value;
+    var returnedTitleOpacity = tester
+        .widget<Opacity>(find.byKey(fadeKey))
+        .opacity;
+    for (
+      var frame = 0;
+      frame < 120 &&
+          (returnedFocusValue != originalFocusValue ||
+              returnedTitleOpacity >= 1);
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 16));
+      returnedFocusValue = tester
+          .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
+          .getSemanticsData()
+          .value;
+      returnedTitleOpacity = tester
+          .widget<Opacity>(find.byKey(fadeKey))
+          .opacity;
+    }
+
+    expect(returnedFocusValue, originalFocusValue);
+    expect(returnedTitleOpacity, lessThan(1));
+    expect(
+      tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
+      greaterThan(settledLetterSpacing),
+    );
+    expect(
+      tester.widget<ImageFiltered>(find.byKey(blurKey)).imageFilter.toString(),
+      isNot(startsWith('ImageFilter.blur(0.0, 0.0')),
+    );
+
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('keeps the master title and streams story words accessibly', (
     tester,
   ) async {
@@ -449,6 +573,25 @@ void main() {
       disableAnimations: true,
     );
     final storyKey = HomeKey.transitOrbitSectionTopicStoryText(section.id);
+    final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
+    expect(
+      tester
+          .widget<Opacity>(
+            find.byKey(HomeKey.transitOrbitSectionTitleFade(section.id)),
+          )
+          .opacity,
+      closeTo(1, 0.001),
+    );
+    expect(
+      tester
+          .widget<ImageFiltered>(
+            find.byKey(HomeKey.transitOrbitSectionTitleBlur(section.id)),
+          )
+          .imageFilter
+          .toString(),
+      startsWith('ImageFilter.blur(0.0, 0.0'),
+    );
+    expect(tester.widget<Text>(find.byKey(titleKey)).data, section.masterTitle);
     expect(
       tester.widget<RichText>(find.byKey(storyKey)).text.toPlainText(),
       first.title,
@@ -470,6 +613,68 @@ void main() {
           )
           .label,
       second.title,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('pauses the focused title intro in the background', (
+    tester,
+  ) async {
+    const topic = TransitEventTopic(
+      topicId: 'relationships',
+      label: 'Relationships',
+      title: 'A softer way to meet each other',
+      narrative: 'You can make room for a steadier conversation.',
+      chatQuestion: 'How can I meet them with care?',
+    );
+    final section = moon.copyWith(
+      masterTitle: 'Shared master title',
+      topics: const [topic],
+    );
+    await _pump(tester, sections: [section], settle: false);
+
+    final fadeKey = HomeKey.transitOrbitSectionTitleFade(section.id);
+    final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    final openingOpacity = tester.widget<Opacity>(find.byKey(fadeKey)).opacity;
+    expect(openingOpacity, inExclusiveRange(0, 1));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    final pausedOpacity = tester.widget<Opacity>(find.byKey(fadeKey)).opacity;
+    final pausedLetterSpacing = tester
+        .widget<Text>(find.byKey(titleKey))
+        .style!
+        .letterSpacing!;
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.widget<Opacity>(find.byKey(fadeKey)).opacity, pausedOpacity);
+    expect(
+      tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
+      pausedLetterSpacing,
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    for (var frame = 0; frame < 6; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final resumedLetterSpacing = tester
+        .widget<Text>(find.byKey(titleKey))
+        .style!
+        .letterSpacing!;
+    expect(
+      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
+      greaterThan(pausedOpacity),
+    );
+    expect(resumedLetterSpacing, lessThan(pausedLetterSpacing));
+    for (var frame = 0; frame < 7; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(
+      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
+      closeTo(1, 0.001),
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

@@ -29,36 +29,47 @@ class TransitDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     key: HomeKey.transitOrbitDetailScrollable,
-    padding: EdgeInsets.fromLTRB(24.r, 48.r, 24.r, 32.r),
+    padding: EdgeInsets.symmetric(vertical: 48.r).copyWith(bottom: 32.r),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TransitDetailDateChip(event: event),
-        ),
-        SizedBox(height: 12.r),
-        Hero(
-          key: HomeKey.transitOrbitDetailCountdownHero,
-          tag: TransitOrbitHero.countdown(event.id),
-          transitionOnUserGestures: true,
-          flightShuttleBuilder: TransitOrbitHero.morphShuttle,
-          child: TransitDetailCountdown(
-            occursAt: event.narrativeWindow == null
-                ? event.entryAt ??
-                      event.exactAt ??
-                      event.exitAt ??
-                      event.occursAt
-                : event.occursAt,
-            clock: clock,
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.r),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TransitDetailDateChip(event: event),
+              ),
+              SizedBox(height: 12.r),
+              Hero(
+                key: HomeKey.transitOrbitDetailCountdownHero,
+                tag: TransitOrbitHero.countdown(event.id),
+                transitionOnUserGestures: true,
+                flightShuttleBuilder: TransitOrbitHero.morphShuttle,
+                child: TransitDetailCountdown(
+                  occursAt: event.narrativeWindow == null
+                      ? event.entryAt ??
+                            event.exactAt ??
+                            event.exitAt ??
+                            event.occursAt
+                      : event.occursAt,
+                  clock: clock,
+                ),
+              ),
+            ],
           ),
         ),
         SizedBox(height: 24.r),
         if (event.topics.isEmpty)
-          TransitDetailReading(
-            event: event,
-            onAsk: onAsk,
-            onAskAboutSelection: onAskAboutSelection,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.r),
+            child: TransitDetailReading(
+              event: event,
+              onAsk: onAsk,
+              onAskAboutSelection: onAskAboutSelection,
+            ),
           )
         else
           TransitDetailTopics(
@@ -68,7 +79,10 @@ class TransitDetailBody extends StatelessWidget {
             onAskAboutSelection: onAskAboutSelection,
           ),
         SizedBox(height: 24.r),
-        TransitDetailMilestones(event: event),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.r),
+          child: TransitDetailMilestones(event: event),
+        ),
       ],
     ),
   );

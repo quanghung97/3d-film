@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -261,6 +263,10 @@ void main() {
           .data,
       event.masterTitle,
     );
+    final settledTitleLetterSpacing = tester
+        .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
+        .style!
+        .letterSpacing!;
     expect(
       tester
           .widget<AstaraMarkdown>(
@@ -290,6 +296,9 @@ void main() {
     await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 7));
+    await tester.tap(find.byKey(AppBottomNavKey.tab('home')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitSectionTitle(event.id)))
@@ -304,27 +313,6 @@ void main() {
           .data,
       first.title,
     );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(HomeKey.transitOrbitSectionTopicStory(event.id)),
-          )
-          .getSemanticsData()
-          .label,
-      first.title,
-    );
-    expect(
-      _phraseIntersectsViewport(
-        tester,
-        HomeKey.transitOrbitSectionTopicStoryText(event.id),
-        HomeKey.transitOrbitSectionTopicStoryViewport(event.id),
-        'OPENING STORY',
-      ),
-      isTrue,
-    );
-    await tester.tap(find.byKey(AppBottomNavKey.tab('home')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
     expect(
       tester
           .getSemantics(
@@ -366,6 +354,11 @@ void main() {
           .data,
       previewTopic.title,
     );
+    _expectHomeTitleStable(
+      tester,
+      event,
+      letterSpacing: settledTitleLetterSpacing,
+    );
 
     await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
     await tester.pump();
@@ -379,8 +372,17 @@ void main() {
       find.byKey(HomeKey.transitOrbitDetailTopicTabLabel(previewTopic.topicId)),
     );
     expect(previewTabLabel.data, longTabLabel);
-    expect(previewTabLabel.maxLines, 1);
     expect(previewTabLabel.overflow, isNot(TextOverflow.ellipsis));
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.byKey(
+              HomeKey.transitOrbitDetailTopicTabLabel(previewTopic.topicId),
+            ),
+          )
+          .didExceedMaxLines,
+      isFalse,
+    );
     expect(
       tester
           .getSemantics(
@@ -413,15 +415,12 @@ void main() {
       findsOneWidget,
     );
 
-    final laterTopic = topics.reversed.firstWhere(
-      (topic) => topic.topicId != previewTopic.topicId,
+    final laterTopic = topics[2];
+    await tester.drag(
+      find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+      const Offset(-240, 0),
     );
-    final laterTopicTab = find.byKey(
-      HomeKey.transitOrbitDetailTopicTab(laterTopic.topicId),
-    );
-    await tester.ensureVisible(laterTopicTab);
-    await tester.tap(laterTopicTab);
-    await tester.pump();
+    await _pumpInFrames(tester, const Duration(milliseconds: 500));
     expect(
       tester
           .widget<Text>(find.byKey(HomeKey.transitOrbitDetailTopicTitle))
@@ -435,6 +434,16 @@ void main() {
           )
           .data,
       laterTopic.narrative,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(HomeKey.transitOrbitDetailTopicTab(laterTopic.topicId)),
+          )
+          .getSemanticsData()
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
     );
     await tester.pump(const Duration(seconds: 5));
     await tester.tap(find.byKey(HomeKey.transitOrbitDetailBack));
@@ -1172,6 +1181,42 @@ Future<void> _pumpInFrames(WidgetTester tester, Duration duration) async {
     await tester.pump(step);
     elapsed += step;
   }
+}
+
+void _expectHomeTitleStable(
+  WidgetTester tester,
+  TransitEvent section, {
+  required double letterSpacing,
+}) {
+  final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
+  final title = tester.widget<Text>(find.byKey(titleKey));
+  expect(title.data, section.masterTitle);
+  expect(title.style!.letterSpacing, closeTo(letterSpacing, 0.001));
+  expect(_combinedAncestorOpacity(tester, titleKey), closeTo(1, 0.001));
+
+  final imageFilters = <ImageFiltered>[];
+  tester.element(find.byKey(titleKey)).visitAncestorElements((ancestor) {
+    if (ancestor.widget case final ImageFiltered imageFiltered) {
+      imageFilters.add(imageFiltered);
+    }
+    return true;
+  });
+  expect(imageFilters, isNotEmpty);
+  for (final imageFiltered in imageFilters) {
+    expect(
+      imageFiltered.imageFilter.toString(),
+      startsWith('ImageFilter.blur(0.0, 0.0'),
+    );
+  }
+}
+
+double _combinedAncestorOpacity(WidgetTester tester, Key key) {
+  var opacity = 1.0;
+  tester.element(find.byKey(key)).visitAncestorElements((ancestor) {
+    if (ancestor.widget case final Opacity layer) opacity *= layer.opacity;
+    return true;
+  });
+  return opacity;
 }
 
 bool _phraseIntersectsViewport(

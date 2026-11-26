@@ -225,6 +225,8 @@ abstract final class HomeKey {
   static const transitOrbitDetailTitle = ValueKey<String>(
     'home.transitOrbitDetailTitle',
   );
+
+  /// The horizontal topic carousel in Transit Detail.
   static const transitOrbitDetailTopicTabs = ValueKey<String>(
     'home.transitOrbitDetailTopicTabs',
   );
@@ -232,8 +234,6 @@ abstract final class HomeKey {
       ValueKey<String>('home.transitOrbitDetailTopicTab.$topicId');
   static ValueKey<String> transitOrbitDetailTopicTabLabel(String topicId) =>
       ValueKey<String>('home.transitOrbitDetailTopicTabLabel.$topicId');
-  static ValueKey<String> transitOrbitDetailTopicTabViewport(String topicId) =>
-      ValueKey<String>('home.transitOrbitDetailTopicTabViewport.$topicId');
   static const transitOrbitDetailTopicTitle = ValueKey<String>(
     'home.transitOrbitDetailTopicTitle',
   );

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -8,7 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astara/common/widgets/app_segmented_tabs.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
@@ -31,8 +30,6 @@ import '../../support/markdown_contrast.dart';
 import '../../visual/ui_evidence_capture.dart';
 import 'support/home_markdown_fixture.dart';
 
-var _hasUiArabicFallback = false;
-
 void main() {
   setUpAll(() async {
     await loadUiEvidenceFonts();
@@ -45,16 +42,6 @@ void main() {
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {
       await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-    }
-    final arabicEvidenceFont = File('/System/Library/Fonts/SFArabic.ttf');
-    if (arabicEvidenceFont.existsSync()) {
-      await (FontLoader('UiArabicFallback')..addFont(
-            arabicEvidenceFont.readAsBytes().then(
-              (bytes) => bytes.buffer.asByteData(),
-            ),
-          ))
-          .load();
-      _hasUiArabicFallback = true;
     }
   });
   final moon = TransitEvent(
@@ -194,6 +181,12 @@ void main() {
 
       await _pumpInFrames(tester, const Duration(milliseconds: 1300));
       final visibleStory = _topicStoryVisibleText(tester, section.id);
+      final settledTitleLetterSpacing = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitOrbitSectionTitle(section.id)),
+          )
+          .style!
+          .letterSpacing!;
       expect(visibleStory, startsWith('A softer way'));
       expect(visibleStory, isNot(contains('other')));
       final streamingOpacities = _topicStoryWordOpacities(tester, section.id);
@@ -210,6 +203,11 @@ void main() {
         streamingOpacities.last,
         lessThan(_topicStoryFullOpacity(tester, section.id)),
       );
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
 
       await _pumpInFrames(tester, const Duration(milliseconds: 900));
       expect(_topicStoryLabel(tester, section.id), first.title);
@@ -225,12 +223,30 @@ void main() {
       );
       expect(_topicStoryLabel(tester, section.id), first.title);
 
-      await _pumpInFrames(tester, const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 225));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+      await tester.pump(const Duration(milliseconds: 225));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+      await _pumpInFrames(tester, const Duration(milliseconds: 225));
+
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 16));
       expect(_topicStoryLabel(tester, section.id), second.title);
       expect(_topicStoryVisibleText(tester, section.id), isEmpty);
       expect(_topicStoryWordOpacities(tester, section.id), everyElement(0));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
 
       await tester.pump(const Duration(milliseconds: 2200));
 
@@ -245,6 +261,36 @@ void main() {
       );
       expect(_topicStoryLabel(tester, section.id), second.title);
       expect(tester.takeException(), isNull);
+
+      await _pumpInFrames(tester, const Duration(milliseconds: 3850));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+      await tester.pump(const Duration(milliseconds: 225));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+      await tester.pump(const Duration(milliseconds: 225));
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+      await _pumpInFrames(tester, const Duration(milliseconds: 225));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_topicStoryLabel(tester, section.id), first.title);
+      expect(_topicStoryVisibleText(tester, section.id), isEmpty);
+      _expectHomeTitleStable(
+        tester,
+        section,
+        letterSpacing: settledTitleLetterSpacing,
+      );
+
       semantics.dispose();
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -824,55 +870,177 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('topic tabs show matching reading and Ask question', (
+    testWidgets(
+      'centers one active topic with faded previews and a stable full label',
+      (tester) async {
+        const previousTopic = TransitEventTopic(
+          topicId: 'relationships',
+          label: 'Tình cảm và các mối quan hệ',
+          title: 'Một cuộc trò chuyện dịu dàng hơn',
+          narrative: 'Hãy để cuộc trò chuyện có thêm không gian.',
+          chatQuestion: 'Làm sao để trò chuyện nhẹ nhàng hơn?',
+        );
+        const activeTopic = TransitEventTopic(
+          topicId: 'finance',
+          label: 'Tài chính và nguồn lực chung',
+          title: 'Cùng sắp xếp nguồn lực rõ ràng',
+          narrative: 'Một bước nhỏ giúp hai người hiểu nhau hơn.',
+          chatQuestion: 'Tôi nên bắt đầu từ đâu?',
+        );
+        const nextTopic = TransitEventTopic(
+          topicId: 'wellbeing',
+          label: 'Sức khỏe và nhịp sống',
+          title: 'Tìm nhịp sống phù hợp hơn',
+          narrative: 'Bạn có thể ưu tiên những điều nuôi dưỡng mình.',
+          chatQuestion: 'Điều gì giúp tôi thấy cân bằng?',
+        );
+        final event = moon.copyWith(
+          masterTitle: 'Một chương mới của Mặt Trăng',
+          topics: const [previousTopic, activeTopic, nextTopic],
+          chatQuestions: const ['Câu hỏi chung'],
+        );
+
+        final semantics = tester.ensureSemantics();
+        await _pumpDetail(
+          tester,
+          event,
+          initialTopicId: activeTopic.topicId,
+          now: DateTime(2026, 3, 7),
+          locale: const Locale('vi'),
+          settle: false,
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+
+        const carouselKey = HomeKey.transitOrbitDetailTopicTabs;
+        final activeTabKey = HomeKey.transitOrbitDetailTopicTab(
+          activeTopic.topicId,
+        );
+        final activeLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
+          activeTopic.topicId,
+        );
+        _expectTopicCarousel(
+          tester,
+          previousTopic: previousTopic,
+          activeTopic: activeTopic,
+          nextTopic: nextTopic,
+        );
+        expect(
+          tester
+                  .getSemantics(find.byKey(activeTabKey))
+                  .getSemanticsData()
+                  .flagsCollection
+                  .isSelected ==
+              Tristate.isTrue,
+          isTrue,
+        );
+        expect(
+          tester
+              .getSemantics(find.byKey(activeTabKey))
+              .getSemanticsData()
+              .label,
+          activeTopic.label,
+        );
+
+        final label = tester.widget<Text>(find.byKey(activeLabelKey));
+        expect(label.data, activeTopic.label);
+        expect(label.overflow, isNot(TextOverflow.ellipsis));
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.byKey(activeLabelKey))
+              .didExceedMaxLines,
+          isFalse,
+        );
+        final labelRect = tester.getRect(find.byKey(activeLabelKey));
+        final activeRect = tester.getRect(find.byKey(activeTabKey));
+        expect(labelRect.left, greaterThanOrEqualTo(activeRect.left));
+        expect(labelRect.right, lessThanOrEqualTo(activeRect.right));
+        expect(labelRect.top, greaterThanOrEqualTo(activeRect.top));
+        expect(labelRect.bottom, lessThanOrEqualTo(activeRect.bottom));
+        expect(
+          _text(tester, HomeKey.transitOrbitDetailTitle),
+          event.masterTitle,
+        );
+        expect(
+          tester
+              .widget<AstaraMarkdown>(
+                find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+              )
+              .data,
+          activeTopic.narrative,
+        );
+        expect(
+          find.byKey(
+            HomeKey.transitOrbitDetailSuggestion(activeTopic.chatQuestion),
+          ),
+          findsOneWidget,
+        );
+
+        final initialLabelRect = tester.getRect(find.byKey(activeLabelKey));
+        await tester.pump(const Duration(seconds: 5));
+        expect(tester.getRect(find.byKey(activeLabelKey)), initialLabelRect);
+
+        for (final width in [320.0, 390.0]) {
+          tester.view.physicalSize = Size(width * 3, 844 * 3);
+          await tester.pump();
+          _expectTopicCarousel(
+            tester,
+            previousTopic: previousTopic,
+            activeTopic: activeTopic,
+            nextTopic: nextTopic,
+          );
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.byKey(activeLabelKey))
+                .didExceedMaxLines,
+            isFalse,
+          );
+          expect(tester.takeException(), isNull);
+        }
+
+        expect(find.byKey(carouselKey), findsOneWidget);
+        semantics.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets('swiping the topic carousel updates the active reading', (
       tester,
     ) async {
       const first = TransitEventTopic(
         topicId: 'relationships',
-        label: 'Relationships',
-        title: 'A softer way to meet each other',
-        narrative: 'You can make room for a steadier conversation.',
-        chatQuestion: 'How can I meet them with care?',
+        label: 'Tình cảm',
+        title: 'Một cuộc trò chuyện dịu dàng hơn',
+        narrative: 'Hãy để cuộc trò chuyện có thêm không gian.',
+        chatQuestion: 'Làm sao để trò chuyện nhẹ nhàng hơn?',
       );
       const second = TransitEventTopic(
-        topicId: 'work',
-        label: 'Work',
-        title: 'A clearer direction at work',
-        narrative: 'Small choices can help you find a better rhythm.',
-        chatQuestion: 'What should I focus on at work?',
+        topicId: 'finance',
+        label: 'Tài chính và nguồn lực chung',
+        title: 'Cùng sắp xếp nguồn lực rõ ràng',
+        narrative: 'Một bước nhỏ giúp hai người hiểu nhau hơn.',
+        chatQuestion: 'Tôi nên bắt đầu từ đâu?',
       );
-      final event = moon.copyWith(
-        masterTitle: 'The Moon opens a new chapter',
-        topics: const [first, second],
-        chatQuestions: const ['Legacy card question'],
+      const third = TransitEventTopic(
+        topicId: 'wellbeing',
+        label: 'Sức khỏe',
+        title: 'Tìm nhịp sống phù hợp hơn',
+        narrative: 'Bạn có thể ưu tiên những điều nuôi dưỡng mình.',
+        chatQuestion: 'Điều gì giúp tôi thấy cân bằng?',
       );
+      final event = moon.copyWith(topics: const [first, second, third]);
 
+      final semantics = tester.ensureSemantics();
       await _pumpDetail(
         tester,
         event,
+        initialTopicId: first.topicId,
         now: DateTime(2026, 3, 7),
+        locale: const Locale('vi'),
         settle: false,
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(_text(tester, HomeKey.transitOrbitDetailTitle), event.masterTitle);
-      expect(find.byKey(HomeKey.transitOrbitDetailTopicTabs), findsOneWidget);
-      expect(
-        tester
-            .widget<AppSegmentedTabs>(
-              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-            )
-            .selectedIndex,
-        0,
-      );
-      expect(
-        find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(HomeKey.transitOrbitDetailTopicTab(second.topicId)),
-        findsOneWidget,
-      );
+      final carousel = find.byKey(HomeKey.transitOrbitDetailTopicTabs);
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), first.title);
       expect(
         tester
@@ -882,39 +1050,9 @@ void main() {
             .data,
         first.narrative,
       );
-      expect(
-        find.byKey(HomeKey.transitOrbitDetailSuggestion(first.chatQuestion)),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          HomeKey.transitOrbitDetailSuggestion('Legacy card question'),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
-          matching: find.byType(Image),
-        ),
-        findsOneWidget,
-      );
 
-      final secondTab = find.byKey(
-        HomeKey.transitOrbitDetailTopicTab(second.topicId),
-      );
-      await tester.ensureVisible(secondTab);
-      await tester.tap(secondTab);
-      await tester.pump();
-
-      expect(
-        tester
-            .widget<AppSegmentedTabs>(
-              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-            )
-            .selectedIndex,
-        1,
-      );
+      await tester.drag(carousel, const Offset(-240, 0));
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       expect(
         tester
@@ -924,592 +1062,72 @@ void main() {
             .data,
         second.narrative,
       );
+
+      final contentRect = tester.getRect(
+        find.byKey(HomeKey.transitOrbitDetailTitle),
+      );
+      final nextTopicRect = tester
+          .getRect(
+            find.byKey(HomeKey.transitOrbitDetailTopicTab(third.topicId)),
+          )
+          .intersect(tester.getRect(carousel));
+      expect(nextTopicRect.width, inInclusiveRange(35, 43));
+      expect(nextTopicRect.center.dx, greaterThan(contentRect.right));
+      await tester.tapAt(nextTopicRect.center);
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), third.title);
       expect(
-        find.byKey(HomeKey.transitOrbitDetailSuggestion(second.chatQuestion)),
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        third.narrative,
+      );
+      expect(
+        find.byKey(HomeKey.transitOrbitDetailSuggestion(third.chatQuestion)),
         findsOneWidget,
       );
       expect(
-        find.byKey(HomeKey.transitOrbitDetailSuggestion(first.chatQuestion)),
-        findsNothing,
+        tester
+                .getSemantics(
+                  find.byKey(HomeKey.transitOrbitDetailTopicTab(third.topicId)),
+                )
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
       );
-      expect(tester.takeException(), isNull);
-    });
 
-    testWidgets('wraps excess topic tabs into centered rows of three', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-      final topics = List.generate(
-        8,
-        (index) => TransitEventTopic(
-          topicId: 'topic-$index',
-          label: 'Topic ${index + 1}',
-          title: 'Reading for topic ${index + 1}',
-          narrative: 'Narrative for topic ${index + 1}.',
-          chatQuestion: 'Ask about topic ${index + 1}?',
-        ),
-      );
-      final event = moon.copyWith(topics: topics);
+      await tester.drag(carousel, const Offset(240, 0));
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
 
-      await _pumpDetail(
-        tester,
-        event,
-        now: DateTime(2026, 3, 7),
-        settle: false,
-      );
-      await tester.pump(const Duration(milliseconds: 500));
-
-      void expectCenteredRows() {
-        final tabRects =
-            [
-              for (final topic in topics)
-                tester.getRect(
-                  find.byKey(HomeKey.transitOrbitDetailTopicTab(topic.topicId)),
-                ),
-            ]..sort((a, b) {
-              final vertical = a.top.compareTo(b.top);
-              return vertical == 0 ? a.left.compareTo(b.left) : vertical;
-            });
-        final rows = <List<Rect>>[];
-        for (final rect in tabRects) {
-          if (rows.isEmpty || (rows.last.first.top - rect.top).abs() > 1) {
-            rows.add([rect]);
-          } else {
-            rows.last.add(rect);
-          }
-        }
-
-        expect(rows.map((row) => row.length), [3, 3, 2]);
-        final lastRow = rows.last;
-        final tabsRect = tester.getRect(
-          find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-        );
-        expect(
-          (lastRow.first.left + lastRow.last.right) / 2,
-          closeTo(tabsRect.center.dx, 1),
-        );
-      }
-
-      expectCenteredRows();
-
-      final selectedTopic = topics[6];
-      final selectedTab = find.byKey(
-        HomeKey.transitOrbitDetailTopicTab(selectedTopic.topicId),
-      );
-      await tester.ensureVisible(selectedTab);
-      await tester.tap(selectedTab);
-      await tester.pump();
-
+      final previousTopicRect = tester
+          .getRect(
+            find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
+          )
+          .intersect(tester.getRect(carousel));
+      expect(previousTopicRect.width, inInclusiveRange(35, 43));
+      expect(previousTopicRect.center.dx, lessThan(contentRect.left));
+      await tester.tapAt(previousTopicRect.center);
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), first.title);
       expect(
         tester
-            .widget<AppSegmentedTabs>(
-              find.byKey(HomeKey.transitOrbitDetailTopicTabs),
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
             )
-            .selectedIndex,
-        6,
-      );
-      expect(
-        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-        selectedTopic.title,
+            .data,
+        first.narrative,
       );
       expect(tester.takeException(), isNull);
-
-      for (final width in [320.0, 600.0]) {
-        tester.view.physicalSize = Size(width, 844);
-        await tester.pump();
-        expectCenteredRows();
-        expect(
-          tester
-              .widget<AppSegmentedTabs>(
-                find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-              )
-              .selectedIndex,
-          6,
-        );
-        expect(
-          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-          selectedTopic.title,
-        );
-        expect(tester.takeException(), isNull);
-      }
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    for (final viewport in [const Size(320, 700), const Size(390, 844)]) {
-      testWidgets('marquees long topic labels but leaves short labels still at '
-          '${viewport.width.toInt()} px', (tester) async {
-        const longLabel =
-            'BẮT ĐẦU — cuộc trò chuyện bình tĩnh mở ra lựa chọn mới — '
-            'Ở GIỮA — con đường rõ ràng — KẾT THÚC';
-        const longTopic = TransitEventTopic(
-          topicId: 'long-label',
-          label: longLabel,
-          title: 'Reading for the long label topic',
-          narrative: 'A longer topic can still have an easy-to-find reading.',
-          chatQuestion: 'How can I explore this topic?',
-        );
-        const shortTopic = TransitEventTopic(
-          topicId: 'short-label',
-          label: 'Công việc',
-          title: 'A clearer direction at work',
-          narrative: 'Small choices can help you find a better rhythm.',
-          chatQuestion: 'What should I focus on at work?',
-        );
-        final event = moon.copyWith(topics: const [longTopic, shortTopic]);
-        await _pumpDetail(
-          tester,
-          event,
-          now: DateTime(2026, 3, 7),
-          locale: const Locale('vi'),
-          settle: false,
-        );
-        tester.view
-          ..physicalSize = Size(viewport.width * 3, viewport.height * 3)
-          ..devicePixelRatio = 3;
-        await tester.pump();
-        await _prepareTopicMarqueeEvidence(tester);
-
-        final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
-          longTopic.topicId,
-        );
-        final longViewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
-          longTopic.topicId,
-        );
-        final shortTabKey = HomeKey.transitOrbitDetailTopicTab(
-          shortTopic.topicId,
-        );
-        final shortLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
-          shortTopic.topicId,
-        );
-        final longLabelFinder = find.byKey(longLabelKey);
-        final shortLabelFinder = find.byKey(shortLabelKey);
-        final longLabelWidget = tester.widget<Text>(longLabelFinder);
-
-        expect(longLabelWidget.data, longLabel);
-        expect(longLabelWidget.maxLines, 1);
-        expect(longLabelWidget.overflow, isNot(TextOverflow.ellipsis));
-        expect(longLabelWidget.semanticsLabel, longLabel);
-        expect(
-          _phraseIntersectsViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'BẮT ĐẦU',
-          ),
-          isTrue,
-        );
-        expect(
-          _phraseIntersectsViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'Ở GIỮA',
-          ),
-          isFalse,
-        );
-        expect(
-          _phraseIntersectsViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'KẾT THÚC',
-          ),
-          isFalse,
-        );
-
-        await tester.pump(const Duration(milliseconds: 500));
-        final shortLabelPositionInViewport = tester
-            .getRect(shortLabelFinder)
-            .shift(-tester.getRect(find.byKey(longViewportKey)).topLeft);
-        void expectShortLabelStillInPlace() {
-          final currentPosition = tester
-              .getRect(shortLabelFinder)
-              .shift(-tester.getRect(find.byKey(longViewportKey)).topLeft);
-          expect(
-            currentPosition.left,
-            closeTo(shortLabelPositionInViewport.left, 1),
-          );
-          expect(
-            currentPosition.top,
-            closeTo(shortLabelPositionInViewport.top, 1),
-          );
-          expect(
-            currentPosition.width,
-            closeTo(shortLabelPositionInViewport.width, 1),
-          );
-          expect(
-            currentPosition.height,
-            closeTo(shortLabelPositionInViewport.height, 1),
-          );
-        }
-
-        await _captureTopicMarqueeEvidence(
-          tester,
-          'selected-start-${viewport.width.toInt()}',
-          locale: 'vi',
-        );
-        final initialLabelPosition = tester.getRect(longLabelFinder);
-        expect(
-          _phraseIntersectsViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'BẮT ĐẦU',
-          ),
-          isTrue,
-        );
-
-        final timeToMiddle = await _pumpUntilPhraseFullyContainedInViewport(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          'Ở GIỮA',
-        );
-        expect(timeToMiddle, greaterThan(const Duration(seconds: 2)));
-        expect(
-          _phraseIntersectsViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'Ở GIỮA',
-          ),
-          isTrue,
-        );
-        final middleLabelPosition = tester.getRect(longLabelFinder);
-        expect(middleLabelPosition.left, lessThan(initialLabelPosition.left));
-        expectShortLabelStillInPlace();
-        await _captureTopicMarqueeEvidence(
-          tester,
-          'selected-middle-${viewport.width.toInt()}',
-          locale: 'vi',
-        );
-
-        final timeToEnd = await _pumpUntilMarqueeEndpoint(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          TextDirection.ltr,
-        );
-        expect(timeToEnd, greaterThan(const Duration(seconds: 2)));
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(
-          tester.getRect(longLabelFinder).right,
-          closeTo(tester.getRect(find.byKey(longViewportKey)).right, 1),
-        );
-        expect(
-          _phraseFullyContainedInViewport(
-            tester,
-            longLabelKey,
-            longViewportKey,
-            'KẾT THÚC',
-          ),
-          isTrue,
-        );
-        expect(
-          tester.getRect(longLabelFinder).left,
-          lessThan(middleLabelPosition.left),
-        );
-        expectShortLabelStillInPlace();
-        await _captureTopicMarqueeEvidence(
-          tester,
-          'selected-end-${viewport.width.toInt()}',
-          locale: 'vi',
-        );
-
-        await tester.tap(find.byKey(shortTabKey));
-        await tester.pump();
-        expect(
-          tester
-              .widget<AppSegmentedTabs>(
-                find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-              )
-              .selectedIndex,
-          1,
-        );
-        expect(
-          _text(tester, HomeKey.transitOrbitDetailTopicTitle),
-          shortTopic.title,
-        );
-        await _captureTopicMarqueeEvidence(
-          tester,
-          'unselected-end-${viewport.width.toInt()}',
-          locale: 'vi',
-        );
-        expect(tester.takeException(), isNull);
-      });
-    }
-
-    testWidgets('reduced motion stops topic label marquee but allows scrolling', (
-      tester,
-    ) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      const longLabel =
-          'LONG LABEL START — mindful MIDDLE LABEL — patient care LONG LABEL END';
-      const longTopic = TransitEventTopic(
-        topicId: 'long-label',
-        label: longLabel,
-        title: 'Reading for the long label topic',
-        narrative: 'A longer topic can still have an easy-to-find reading.',
-        chatQuestion: 'How can I explore this topic?',
-      );
-      const shortTopic = TransitEventTopic(
-        topicId: 'short-label',
-        label: 'Work',
-        title: 'A clearer direction at work',
-        narrative: 'Small choices can help you find a better rhythm.',
-        chatQuestion: 'What should I focus on at work?',
-      );
-      final event = moon.copyWith(topics: const [longTopic, shortTopic]);
-      await _pumpDetail(
-        tester,
-        event,
-        now: DateTime(2026, 3, 7),
-        settle: false,
-      );
-      await tester.pump();
-
-      final longTabKey = HomeKey.transitOrbitDetailTopicTab(longTopic.topicId);
-      final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
-        longTopic.topicId,
-      );
-      final longViewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
-        longTopic.topicId,
-      );
-      final longLabelWidget = tester.widget<Text>(find.byKey(longLabelKey));
-      expect(longLabelWidget.data, longLabel);
-      expect(longLabelWidget.maxLines, 1);
-      expect(longLabelWidget.overflow, isNot(TextOverflow.ellipsis));
-      expect(longLabelWidget.semanticsLabel, longLabel);
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          'LONG LABEL START',
-        ),
-        isTrue,
-      );
-      final initialLabelPosition = tester.getRect(find.byKey(longLabelKey));
-      await tester.pump(const Duration(seconds: 20));
-      expect(tester.getRect(find.byKey(longLabelKey)), initialLabelPosition);
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          'LONG LABEL START',
-        ),
-        isTrue,
-      );
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          'LONG LABEL END',
-        ),
-        isFalse,
-      );
-
-      await tester.drag(find.byKey(longTabKey), const Offset(-1200, 0));
-      await tester.pump();
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          longLabelKey,
-          longViewportKey,
-          'LONG LABEL END',
-        ),
-        isTrue,
-      );
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('marquees RTL topic labels from their start toward the end', (
-      tester,
-    ) async {
-      const longLabel =
-          'بداية العنوان — محادثات هادئة تكشف اختيارات جديدة — منتصف العنوان — عناية متوازنة وطريق واضح نحو نهاية العنوان';
-      const longTopic = TransitEventTopic(
-        topicId: 'long-label',
-        label: longLabel,
-        title: 'Reading for the long label topic',
-        narrative: 'A longer topic can still have an easy-to-find reading.',
-        chatQuestion: 'How can I explore this topic?',
-      );
-      const shortTopic = TransitEventTopic(
-        topicId: 'short-label',
-        label: 'Work',
-        title: 'A clearer direction at work',
-        narrative: 'Small choices can help you find a better rhythm.',
-        chatQuestion: 'What should I focus on at work?',
-      );
-      final event = moon.copyWith(topics: const [longTopic, shortTopic]);
-      await _pumpDetail(
-        tester,
-        event,
-        now: DateTime(2026, 3, 7),
-        locale: const Locale('ar'),
-        theme:
-            const bool.fromEnvironment('CAPTURE_UI_EVIDENCE') &&
-                _hasUiArabicFallback
-            ? AppTheme.vedic.copyWith(
-                textTheme: AppTheme.vedic.textTheme.apply(
-                  fontFamilyFallback: const ['UiArabicFallback'],
-                ),
-              )
-            : null,
-        settle: false,
-      );
-      await tester.pump();
-      await _prepareTopicMarqueeEvidence(tester);
-
-      final labelKey = HomeKey.transitOrbitDetailTopicTabLabel(
-        longTopic.topicId,
-      );
-      final viewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
-        longTopic.topicId,
-      );
-      final labelWidget = tester.widget<Text>(find.byKey(labelKey));
-      expect(labelWidget.data, longLabel);
-      expect(labelWidget.semanticsLabel, longLabel);
-      expect(labelWidget.maxLines, 1);
-      expect(labelWidget.overflow, isNot(TextOverflow.ellipsis));
-      expect(
-        _phraseFullyContainedInViewport(tester, labelKey, viewportKey, 'بداية'),
-        isTrue,
-      );
-      expect(
-        _phraseIntersectsViewport(
-          tester,
-          labelKey,
-          viewportKey,
-          'نهاية العنوان',
-        ),
-        isFalse,
-      );
-      await _captureTopicMarqueeEvidence(tester, 'rtl-start-390', locale: 'ar');
-
-      final initialLeft = tester.getRect(find.byKey(labelKey)).left;
-      await _pumpUntilPhraseFullyContainedInViewport(
-        tester,
-        labelKey,
-        viewportKey,
-        'منتصف',
-      );
-      final middleLeft = tester.getRect(find.byKey(labelKey)).left;
-      expect(middleLeft, greaterThan(initialLeft));
-      await _captureTopicMarqueeEvidence(
-        tester,
-        'rtl-middle-390',
-        locale: 'ar',
-      );
-      await _pumpUntilMarqueeEndpoint(
-        tester,
-        labelKey,
-        viewportKey,
-        TextDirection.rtl,
-      );
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        tester.getRect(find.byKey(labelKey)).left,
-        closeTo(tester.getRect(find.byKey(viewportKey)).left, 1),
-      );
-      expect(
-        tester.getRect(find.byKey(labelKey)).left,
-        greaterThan(middleLeft),
-      );
-      await _captureTopicMarqueeEvidence(tester, 'rtl-end-390', locale: 'ar');
-      if (_hasUiArabicFallback) {
-        expect(
-          _phraseFullyContainedInViewport(
-            tester,
-            labelKey,
-            viewportKey,
-            'نهاية',
-          ),
-          isTrue,
-        );
-      }
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('pauses the topic label while detail is scrolled away', (
-      tester,
-    ) async {
-      const longLabel =
-          'LONG LABEL START — mindful MIDDLE LABEL — patient care LONG LABEL END';
-      final longTopic = TransitEventTopic(
-        topicId: 'long-label',
-        label: longLabel,
-        title: 'Reading for the long label topic',
-        narrative: List.filled(
-          30,
-          'A thoughtful reading leaves room for patient choices and care.',
-        ).join(' '),
-        chatQuestion: 'How can I explore this topic?',
-      );
-      const shortTopic = TransitEventTopic(
-        topicId: 'short-label',
-        label: 'Work',
-        title: 'A clearer direction at work',
-        narrative: 'Small choices can help you find a better rhythm.',
-        chatQuestion: 'What should I focus on at work?',
-      );
-      final event = moon.copyWith(topics: [longTopic, shortTopic]);
-      await _pumpDetail(
-        tester,
-        event,
-        now: DateTime(2026, 3, 7),
-        settle: false,
-      );
-      await tester.pump();
-
-      final longLabelKey = HomeKey.transitOrbitDetailTopicTabLabel(
-        longTopic.topicId,
-      );
-      final viewportKey = HomeKey.transitOrbitDetailTopicTabViewport(
-        longTopic.topicId,
-      );
-      double labelPosition() =>
-          tester.getRect(find.byKey(longLabelKey)).left -
-          tester.getRect(find.byKey(viewportKey)).left;
-      await _pumpUntilPhraseIntersectsViewport(
-        tester,
-        longLabelKey,
-        viewportKey,
-        'MIDDLE LABEL',
-      );
-
-      const scrollableKey = HomeKey.transitOrbitDetailScrollable;
-      final scrollableRect = tester.getRect(find.byKey(scrollableKey));
-      await tester.drag(find.byKey(scrollableKey), const Offset(0, -700));
-      await tester.pump();
-      final hiddenViewport = tester.getRect(find.byKey(viewportKey));
-      expect(hiddenViewport.bottom, lessThan(scrollableRect.top));
-      final positionWhileHidden = labelPosition();
-
-      await tester.pump(const Duration(seconds: 3));
-      expect(labelPosition(), closeTo(positionWhileHidden, 0.5));
-
-      await tester.ensureVisible(find.byKey(viewportKey));
-      await tester.pump();
-      final returnedViewport = tester.getRect(find.byKey(viewportKey));
-      expect(returnedViewport.bottom, greaterThan(scrollableRect.top));
-      expect(returnedViewport.top, lessThan(scrollableRect.bottom));
-      expect(labelPosition(), closeTo(positionWhileHidden, 0.5));
-      await tester.pump(const Duration(seconds: 2));
-      expect(labelPosition(), lessThan(positionWhileHidden));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('opens with the Home preview topic selected', (tester) async {
+    testWidgets('opens centered on the Home preview topic', (tester) async {
       const first = TransitEventTopic(
         topicId: 'relationships',
         label: 'Relationships',
@@ -1529,6 +1147,7 @@ void main() {
         topics: const [first, second],
       );
 
+      final semantics = tester.ensureSemantics();
       await _pumpDetail(
         tester,
         event,
@@ -1538,10 +1157,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      final tabs = tester.widget<AppSegmentedTabs>(
-        find.byKey(HomeKey.transitOrbitDetailTopicTabs),
-      );
-      expect(tabs.selectedIndex, 1);
+      _expectTopicCarousel(tester, activeTopic: second, previousTopic: first);
       expect(_text(tester, HomeKey.transitOrbitDetailTopicTitle), second.title);
       expect(
         tester
@@ -1552,19 +1168,126 @@ void main() {
         second.narrative,
       );
       expect(
-        find.descendant(
-          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(second.topicId)),
-          matching: find.byType(Image),
-        ),
-        findsOneWidget,
+        tester
+                .getSemantics(
+                  find.byKey(
+                    HomeKey.transitOrbitDetailTopicTab(second.topicId),
+                  ),
+                )
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
       );
       expect(
-        find.descendant(
-          of: find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
-          matching: find.byType(Image),
-        ),
-        findsNothing,
+        tester
+                .getSemantics(
+                  find.byKey(HomeKey.transitOrbitDetailTopicTab(first.topicId)),
+                )
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected !=
+            Tristate.isTrue,
+        isTrue,
       );
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('taps the RTL topic preview to switch the active reading', (
+      tester,
+    ) async {
+      const previousTopic = TransitEventTopic(
+        topicId: 'relationships',
+        label: 'العلاقات',
+        title: 'مساحة أهدأ للحوار',
+        narrative: 'يمكن للحوار أن يترك مساحة أكبر لكل منكما.',
+        chatQuestion: 'كيف أبدأ هذا الحوار؟',
+      );
+      const activeTopic = TransitEventTopic(
+        topicId: 'finance',
+        label: 'المال والموارد المشتركة',
+        title: 'ترتيب الموارد معًا بوضوح',
+        narrative: 'خطوة صغيرة تساعدكما على فهم احتياجاتكما.',
+        chatQuestion: 'من أين أبدأ؟',
+      );
+      const nextTopic = TransitEventTopic(
+        topicId: 'wellbeing',
+        label: 'الصحة وإيقاع الحياة',
+        title: 'العثور على إيقاع أكثر ملاءمة',
+        narrative: 'يمكنك إعطاء الأولوية لما يغذيك.',
+        chatQuestion: 'ما الذي يساعدني على التوازن؟',
+      );
+      final event = moon.copyWith(
+        topics: const [previousTopic, activeTopic, nextTopic],
+      );
+
+      final semantics = tester.ensureSemantics();
+      await _pumpDetail(
+        tester,
+        event,
+        initialTopicId: activeTopic.topicId,
+        now: DateTime(2026, 3, 7),
+        locale: const Locale('ar'),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final carousel = find.byKey(HomeKey.transitOrbitDetailTopicTabs);
+      _expectTopicCarousel(
+        tester,
+        previousTopic: previousTopic,
+        activeTopic: activeTopic,
+        nextTopic: nextTopic,
+      );
+      final previousTopicRect = tester
+          .getRect(
+            find.byKey(
+              HomeKey.transitOrbitDetailTopicTab(previousTopic.topicId),
+            ),
+          )
+          .intersect(tester.getRect(carousel));
+      expect(
+        previousTopicRect.center.dx,
+        greaterThan(tester.getRect(carousel).center.dx),
+      );
+      expect(
+        previousTopicRect.center.dx,
+        greaterThan(
+          tester.getRect(find.byKey(HomeKey.transitOrbitDetailTitle)).right,
+        ),
+      );
+      await tester.tapAt(previousTopicRect.center);
+      await _pumpInFrames(tester, const Duration(milliseconds: 500));
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailTopicTitle),
+        previousTopic.title,
+      );
+      expect(
+        tester
+            .widget<AstaraMarkdown>(
+              find.byKey(HomeKey.transitOrbitDetailTopicNarrative),
+            )
+            .data,
+        previousTopic.narrative,
+      );
+      expect(
+        tester
+                .getSemantics(
+                  find.byKey(
+                    HomeKey.transitOrbitDetailTopicTab(previousTopic.topicId),
+                  ),
+                )
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('reading Markdown uses the Life Map palette and hierarchy', (
@@ -2699,36 +2422,6 @@ void nodeDetailMotionTests() {
 
 const _rahuMotionEvidence = ValueKey<String>('test.rahuMotionEvidence');
 
-Future<void> _prepareTopicMarqueeEvidence(WidgetTester tester) async {
-  if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
-  await tester.runAsync(() async {
-    final context = tester.element(find.byKey(_homeMarkdownEvidence));
-    await Future.wait([
-      precacheImage(
-        Assets.images.transitOrbit.backgroundMoon.provider(),
-        context,
-      ),
-      precacheImage(Assets.images.transitOrbit.planetMoon.provider(), context),
-    ]);
-  });
-  await tester.pump();
-}
-
-Future<void> _captureTopicMarqueeEvidence(
-  WidgetTester tester,
-  String state, {
-  String locale = 'en',
-}) => tester.runAsync(
-  () => captureUiEvidence(
-    tester,
-    _homeMarkdownEvidence,
-    screen: 'transit-detail-topic-marquee',
-    state: state,
-    locale: locale,
-    theme: 'vedic',
-  ),
-);
-
 Future<void> _captureRahuMotion(WidgetTester tester, String state) async {
   if (!const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) return;
   await tester.runAsync(
@@ -2782,6 +2475,40 @@ String? _text(WidgetTester tester, Key key) {
   return text.data ?? text.textSpan?.toPlainText();
 }
 
+void _expectHomeTitleStable(
+  WidgetTester tester,
+  TransitEvent section, {
+  required double letterSpacing,
+}) {
+  final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
+  final title = tester.widget<Text>(find.byKey(titleKey));
+  expect(title.data, section.masterTitle);
+  expect(title.style!.letterSpacing, closeTo(letterSpacing, 0.001));
+  expect(_combinedAncestorOpacity(tester, titleKey), closeTo(1, 0.001));
+
+  final imageFilters = <ImageFiltered>[];
+  tester.element(find.byKey(titleKey)).visitAncestorElements((ancestor) {
+    if (ancestor.widget case final ImageFiltered imageFiltered) {
+      imageFilters.add(imageFiltered);
+    }
+    return true;
+  });
+  expect(imageFilters, isNotEmpty);
+  for (final imageFiltered in imageFilters) {
+    final filter = imageFiltered.imageFilter.toString();
+    expect(filter, startsWith('ImageFilter.blur(0.0, 0.0'));
+  }
+}
+
+double _combinedAncestorOpacity(WidgetTester tester, Key key) {
+  var opacity = 1.0;
+  tester.element(find.byKey(key)).visitAncestorElements((ancestor) {
+    if (ancestor.widget case final Opacity layer) opacity *= layer.opacity;
+    return true;
+  });
+  return opacity;
+}
+
 String _topicStoryLabel(WidgetTester tester, String sectionId) => tester
     .getSemantics(find.byKey(HomeKey.transitOrbitSectionTopicStory(sectionId)))
     .getSemanticsData()
@@ -2805,19 +2532,6 @@ bool _phraseIntersectsViewport(
   viewportKey,
   phrase,
   fullyContained: false,
-);
-
-bool _phraseFullyContainedInViewport(
-  WidgetTester tester,
-  Key textKey,
-  Key viewportKey,
-  String phrase,
-) => _phraseMatchesViewport(
-  tester,
-  textKey,
-  viewportKey,
-  phrase,
-  fullyContained: true,
 );
 
 bool _phraseMatchesViewport(
@@ -2865,88 +2579,6 @@ bool _phraseMatchesViewport(
   });
 }
 
-Future<Duration> _pumpUntilPhraseIntersectsViewport(
-  WidgetTester tester,
-  Key textKey,
-  Key viewportKey,
-  String phrase, {
-  Duration step = const Duration(milliseconds: 250),
-  Duration timeout = const Duration(seconds: 45),
-}) async {
-  var elapsed = Duration.zero;
-  while (elapsed < timeout) {
-    if (_phraseIntersectsViewport(tester, textKey, viewportKey, phrase)) {
-      return elapsed;
-    }
-    final remaining = timeout - elapsed;
-    final frame = remaining < step ? remaining : step;
-    await tester.pump(frame);
-    elapsed += frame;
-  }
-  if (_phraseIntersectsViewport(tester, textKey, viewportKey, phrase)) {
-    return elapsed;
-  }
-  fail('Timed out after $timeout waiting for "$phrase" in the tab viewport.');
-}
-
-Future<Duration> _pumpUntilPhraseFullyContainedInViewport(
-  WidgetTester tester,
-  Key textKey,
-  Key viewportKey,
-  String phrase, {
-  Duration step = const Duration(milliseconds: 250),
-  Duration timeout = const Duration(seconds: 45),
-}) async {
-  var elapsed = Duration.zero;
-  while (elapsed < timeout) {
-    if (_phraseFullyContainedInViewport(tester, textKey, viewportKey, phrase)) {
-      return elapsed;
-    }
-    final remaining = timeout - elapsed;
-    final frame = remaining < step ? remaining : step;
-    await tester.pump(frame);
-    elapsed += frame;
-  }
-  if (_phraseFullyContainedInViewport(tester, textKey, viewportKey, phrase)) {
-    return elapsed;
-  }
-  fail(
-    'Timed out after $timeout waiting for the full "$phrase" phrase in the tab viewport.',
-  );
-}
-
-Future<Duration> _pumpUntilMarqueeEndpoint(
-  WidgetTester tester,
-  Key textKey,
-  Key viewportKey,
-  TextDirection direction, {
-  Duration step = const Duration(milliseconds: 250),
-  Duration timeout = const Duration(seconds: 45),
-}) async {
-  final textFinder = find.byKey(textKey);
-  final viewportFinder = find.byKey(viewportKey);
-  bool atEndpoint() {
-    final text = tester.getRect(textFinder);
-    final viewport = tester.getRect(viewportFinder);
-    return direction == TextDirection.ltr
-        ? (text.right - viewport.right).abs() <= 1
-        : (text.left - viewport.left).abs() <= 1;
-  }
-
-  var elapsed = Duration.zero;
-  while (elapsed < timeout) {
-    if (atEndpoint()) return elapsed;
-    final remaining = timeout - elapsed;
-    final frame = remaining < step ? remaining : step;
-    await tester.pump(frame);
-    elapsed += frame;
-  }
-  if (atEndpoint()) return elapsed;
-  fail(
-    'Timed out after $timeout waiting for the topic label marquee endpoint.',
-  );
-}
-
 double _topicStoryFullOpacity(WidgetTester tester, String sectionId) =>
     (tester
                 .widget<RichText>(
@@ -2983,6 +2615,65 @@ List<double> _topicStoryWordOpacities(WidgetTester tester, String sectionId) {
     for (final span in spans)
       if (span.text?.trim().isNotEmpty ?? false) span.style!.color!.a,
   ];
+}
+
+void _expectTopicCarousel(
+  WidgetTester tester, {
+  required TransitEventTopic activeTopic,
+  TransitEventTopic? previousTopic,
+  TransitEventTopic? nextTopic,
+}) {
+  const viewportKey = HomeKey.transitOrbitDetailTopicTabs;
+  final viewportRect = tester.getRect(find.byKey(viewportKey));
+  final screenWidth =
+      tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  final activeKey = HomeKey.transitOrbitDetailTopicTab(activeTopic.topicId);
+  final activeRect = tester.getRect(find.byKey(activeKey));
+  final activeSemantics = tester.getSemantics(find.byKey(activeKey));
+  expect(activeRect.width / screenWidth, inInclusiveRange(0.75, 0.81));
+  expect(activeRect.center.dx, closeTo(viewportRect.center.dx, 1));
+  expect(activeSemantics.rect.height, greaterThanOrEqualTo(48));
+  expect(
+    activeSemantics.getSemanticsData().flagsCollection.isSelected ==
+        Tristate.isTrue,
+    isTrue,
+  );
+  expect(
+    _topicLabelOpacity(
+      tester,
+      HomeKey.transitOrbitDetailTopicTabLabel(activeTopic.topicId),
+    ),
+    closeTo(1, 0.001),
+  );
+
+  void expectFadedPeek(TransitEventTopic topic) {
+    final tabKey = HomeKey.transitOrbitDetailTopicTab(topic.topicId);
+    final labelKey = HomeKey.transitOrbitDetailTopicTabLabel(topic.topicId);
+    final tabRect = tester.getRect(find.byKey(tabKey));
+    final visibleRect = tabRect.intersect(viewportRect);
+    final tabSemantics = tester.getSemantics(find.byKey(tabKey));
+    expect(
+      tabSemantics.getSemanticsData().flagsCollection.isSelected !=
+          Tristate.isTrue,
+      isTrue,
+    );
+    expect(tabSemantics.rect.height, greaterThanOrEqualTo(48));
+    expect(visibleRect.width, greaterThan(0));
+    expect(visibleRect.width / tabRect.width, lessThanOrEqualTo(0.15));
+    expect(_topicLabelOpacity(tester, labelKey), inInclusiveRange(0.2, 0.5));
+  }
+
+  if (previousTopic != null) expectFadedPeek(previousTopic);
+  if (nextTopic != null) expectFadedPeek(nextTopic);
+}
+
+double _topicLabelOpacity(WidgetTester tester, Key key) {
+  var opacity = 1.0;
+  tester.element(find.byKey(key)).visitAncestorElements((ancestor) {
+    if (ancestor.widget case final Opacity layer) opacity *= layer.opacity;
+    return true;
+  });
+  return opacity;
 }
 
 String _assetName(WidgetTester tester, Key key) =>

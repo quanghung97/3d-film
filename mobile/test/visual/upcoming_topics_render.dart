@@ -92,7 +92,12 @@ Future<void> _captureLongPreviewTruncation(
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
   expect(tester.widget<Text>(previewTitle).maxLines, 2);
   expect(tester.widget<Text>(previewTitle).overflow, TextOverflow.ellipsis);
-  await _capture(tester, viewport, locale, 'long-title-blur-fade-0.3s');
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-long-title-focused-blur-fade-0.3s',
+  );
 
   await _pumpInFrames(tester, const Duration(milliseconds: 300));
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
@@ -119,7 +124,12 @@ Future<void> _captureLongPreviewTruncation(
 
   await tester.pump(const Duration(milliseconds: 1));
   await _pumpInFrames(tester, const Duration(milliseconds: 225));
-  await _capture(tester, viewport, locale, 'long-preview-dissolve-midpoint');
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-long-story-dissolve-midpoint',
+  );
   await _pumpInFrames(tester, const Duration(milliseconds: 225));
   await tester.pump(const Duration(milliseconds: 16));
   await tester.pump(const Duration(milliseconds: 50));
@@ -129,7 +139,12 @@ Future<void> _captureLongPreviewTruncation(
     reason: 'the next topic begins at the fixed 6.5-second cycle',
   );
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
-  await _capture(tester, viewport, locale, 'long-preview-next-topic-6.566s');
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-long-next-topic-title-retained-6.566s',
+  );
   expect(tester.takeException(), isNull);
 }
 
@@ -207,7 +222,12 @@ Future<void> _captureUpcomingTopics(
     reason: 'the story waits through its intro delay',
   );
   await tester.pump(const Duration(milliseconds: 300));
-  await _capture(tester, viewport, locale, 'home-preview-master-title-intro');
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-short-title-focused-blur-fade-0.3s',
+  );
 
   await tester.pump(const Duration(milliseconds: 1000));
   expect(tester.widget<Text>(previewTitle).data, event.masterTitle);
@@ -235,7 +255,12 @@ Future<void> _captureUpcomingTopics(
   await _capture(tester, viewport, locale, 'home-preview-career-hold-6.049s');
   await tester.pump(const Duration(milliseconds: 1));
   await _pumpInFrames(tester, const Duration(milliseconds: 225));
-  await _capture(tester, viewport, locale, 'home-preview-dissolve-midpoint');
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-short-story-dissolve-midpoint',
+  );
   await _pumpInFrames(tester, const Duration(milliseconds: 225));
   await tester.pump(const Duration(milliseconds: 16));
   await tester.pump(const Duration(milliseconds: 50));
@@ -244,7 +269,14 @@ Future<void> _captureUpcomingTopics(
     isEmpty,
     reason: 'the next topic starts its own story intro',
   );
-  await _capture(tester, viewport, locale, 'home-preview-relationships-next');
+  final titleFade = find.byKey(HomeKey.transitOrbitSectionTitleFade(event.id));
+  expect(tester.widget<Opacity>(titleFade).opacity, 1);
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-short-next-topic-title-retained-6.566s',
+  );
   await tester.pump(const Duration(milliseconds: 1300));
   final nextStreamingStory = tester
       .widget<RichText>(previewNarrative)
@@ -257,6 +289,22 @@ Future<void> _captureUpcomingTopics(
     viewport,
     locale,
     'home-preview-relationships-stream-1.3s',
+  );
+  await _pumpInFrames(
+    tester,
+    const Duration(milliseconds: 4909),
+    frame: const Duration(milliseconds: 50),
+  );
+  expect(
+    tester.widget<RichText>(previewNarrative).text.toPlainText(),
+    event.topics[1].title,
+  );
+  expect(tester.widget<Opacity>(titleFade).opacity, 1);
+  await _capture(
+    tester,
+    viewport,
+    locale,
+    'after-later-topic-story-dissolve-title-clear-12.775s',
   );
 
   await tester.tap(find.byKey(HomeKey.transitOrbitViewDetail(event.id)));
@@ -425,7 +473,7 @@ Future<void> _capture(
       '${twoDigits(now.hour)}${twoDigits(now.minute)}${twoDigits(now.second)}-'
       '${now.millisecond.toString().padLeft(3, '0')}';
   final path =
-      '../.ui-workspace/transit-preview-no-sliding/app_screenshots/'
+      '../.ui-workspace/home-title-once/app_screenshots/'
       'home-transit-preview--$state--${viewport.name}--$locale--vedic--$stamp.png';
   final file = File(path);
   file.parent.createSync(recursive: true);

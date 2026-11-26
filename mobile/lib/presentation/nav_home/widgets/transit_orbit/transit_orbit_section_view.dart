@@ -93,11 +93,16 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
       AnimationController(vsync: this, duration: _topicIntroDuration)
         ..addListener(_onCycleTick)
         ..addStatusListener(_onIntroStatusChanged);
+  late final AnimationController _titleIntroController = AnimationController(
+    vsync: this,
+    duration: _titleIntroDuration,
+  )..addListener(_onCycleTick);
   late final AnimationController _exitController =
       AnimationController(vsync: this, duration: _topicExitDuration)
         ..addListener(_onCycleTick)
         ..addStatusListener(_onExitStatusChanged);
   String? _selectedTopicId;
+  bool _titleWasCentered = false;
   _TopicCyclePhase _phase = _TopicCyclePhase.intro;
   Timer? _cycleTimer;
   Timer? _cycleAccountingTimer;
@@ -137,6 +142,12 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   @override
   void didUpdateWidget(covariant TransitOrbitSectionView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.section.id != widget.section.id) {
+      _titleWasCentered = false;
+      _titleIntroController
+        ..stop()
+        ..value = 1;
+    }
     if (!widget.section.topics.any(
       (topic) => topic.topicId == _selectedTopicId,
     )) {
@@ -192,6 +203,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   }
 
   void _updateRotation() {
+    _updateTitleIntro();
     final shouldRun =
         widget.section.topics.isNotEmpty &&
         widget.offset.abs() < _focusTolerance &&
@@ -203,6 +215,44 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
       return;
     }
     _resumeCycle();
+  }
+
+  void _updateTitleIntro() {
+    final isCentered =
+        widget.section.topics.isNotEmpty &&
+        widget.offset.abs() < _focusTolerance;
+    if (!isCentered) {
+      if (_titleWasCentered || _titleIntroController.value != 1) {
+        _titleWasCentered = false;
+        _titleIntroController
+          ..stop()
+          ..value = 1;
+      }
+      return;
+    }
+
+    if (_reduceMotion) {
+      _titleWasCentered = true;
+      _titleIntroController
+        ..stop()
+        ..value = 1;
+      return;
+    }
+
+    if (!_titleWasCentered) {
+      _titleWasCentered = true;
+      _titleIntroController
+        ..stop()
+        ..value = 0;
+    }
+
+    final shouldRun = widget.isVisible && _appIsResumed && _routeIsCurrent;
+    if (!shouldRun) {
+      _titleIntroController.stop();
+    } else if (!_titleIntroController.isAnimating &&
+        _titleIntroController.value < 1) {
+      _titleIntroController.forward();
+    }
   }
 
   void _pauseCycle() {
@@ -322,8 +372,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
 
   double get _titleIntroProgress {
     if (_reduceMotion) return 1;
-    final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
-    return (elapsed / _titleIntroDuration.inMicroseconds).clamp(0.0, 1.0);
+    return _titleIntroController.value;
   }
 
   double get _storyIntroProgress {
@@ -366,6 +415,7 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     _cycleTimer?.cancel();
     _cycleAccountingTimer?.cancel();
     _introController.dispose();
+    _titleIntroController.dispose();
     _exitController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -626,101 +676,96 @@ class _FocusedLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _TopicTitleStoryExit(
-                progress: topicTitle == null ? 0 : dissolveProgress,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _OrbitTitle(
-                      section: section,
-                      keyed: keyed,
-                      style: titleStyle,
-                      introProgress: topicTitle == null
-                          ? 1
-                          : titleIntroProgress,
-                    ),
-                    SizedBox(
-                      key: keyed
-                          ? HomeKey.transitOrbitSectionTitleStoryGap(section.id)
-                          : null,
-                      height: 8.r,
-                    ),
-                    if (description != null) ...[
-                      _OrbitHero(
+              _OrbitTitle(
+                section: section,
+                keyed: keyed,
+                style: titleStyle,
+                introProgress: topicTitle == null ? 1 : titleIntroProgress,
+              ),
+              SizedBox(
+                key: keyed
+                    ? HomeKey.transitOrbitSectionTitleStoryGap(section.id)
+                    : null,
+                height: 8.r,
+              ),
+              if (description != null) ...[
+                topicTitle == null
+                    ? _OrbitHero(
                         tag: TransitOrbitHero.description(section.id),
                         enabled: keyed,
-                        child: topicTitle == null
-                            ? AppMarkdown(
-                                description,
-                                rendererKey: keyed
-                                    ? HomeKey.transitOrbitSectionDescription(
-                                        section.id,
-                                      )
-                                    : null,
-                                surface: AppMarkdownSurface.dark,
-                                style: descriptionStyle,
-                                styleSheet: _orbitDescriptionStyleSheet(
-                                  context,
-                                  descriptionStyle,
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              )
-                            : _TopicStoryPreview(
-                                sectionId: section.id,
-                                fullText: topicTitle!,
-                                progress: storyIntroProgress,
-                                keyed: keyed,
-                                surface: AppMarkdownSurface.dark,
-                                style: descriptionStyle,
-                                styleSheet: _orbitDescriptionStyleSheet(
-                                  context,
-                                  descriptionStyle,
-                                ),
-                                reduceMotion: reduceMotion,
-                              ),
+                        child: AppMarkdown(
+                          description,
+                          rendererKey: keyed
+                              ? HomeKey.transitOrbitSectionDescription(
+                                  section.id,
+                                )
+                              : null,
+                          surface: AppMarkdownSurface.dark,
+                          style: descriptionStyle,
+                          styleSheet: _orbitDescriptionStyleSheet(
+                            context,
+                            descriptionStyle,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      )
+                    : _TopicTitleStoryExit(
+                        progress: dissolveProgress,
+                        child: _OrbitHero(
+                          tag: TransitOrbitHero.description(section.id),
+                          enabled: keyed,
+                          child: _TopicStoryPreview(
+                            sectionId: section.id,
+                            fullText: topicTitle!,
+                            progress: storyIntroProgress,
+                            keyed: keyed,
+                            surface: AppMarkdownSurface.dark,
+                            style: descriptionStyle,
+                            styleSheet: _orbitDescriptionStyleSheet(
+                              context,
+                              descriptionStyle,
+                            ),
+                            reduceMotion: reduceMotion,
+                          ),
+                        ),
                       ),
-                      SizedBox(height: 8.r),
-                    ],
-                  ],
-                ),
-              ),
-              // Spans the column (auto-layout FILL) so the links right-align
-              // against it rather than against each other.
-              Opacity(
-                opacity: linksOpacity,
-                child: Container(
-                  width: double.infinity,
-                  // Let accessible text use the full existing column before
-                  // wrapping; the next orbit slot must remain unobscured.
-                  padding: EdgeInsets.symmetric(
-                    horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
-                        ? 0
-                        : 24.r,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      TransitOrbitLink(
-                        label: l10n.homeTransitOrbitViewDetail,
-                        labelKey: keyed
-                            ? HomeKey.transitOrbitViewDetail(section.id)
-                            : null,
-                        onTap: onViewDetail,
-                      ),
-                      SizedBox(height: 4.r),
-                      TransitOrbitLink(
-                        label: l10n.homeTransitOrbitAsk,
-                        labelKey: keyed
-                            ? HomeKey.transitOrbitAsk(section.id)
-                            : null,
-                        onTap: onAsk,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                SizedBox(height: 8.r),
+              ],
             ],
+          ),
+        ),
+        // Spans the column (auto-layout FILL) so the links right-align
+        // against it rather than against each other.
+        Opacity(
+          opacity: linksOpacity,
+          child: Container(
+            width: double.infinity,
+            // Let accessible text use the full existing column before
+            // wrapping; the next orbit slot must remain unobscured.
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
+                  ? 0
+                  : 24.r,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                TransitOrbitLink(
+                  label: l10n.homeTransitOrbitViewDetail,
+                  labelKey: keyed
+                      ? HomeKey.transitOrbitViewDetail(section.id)
+                      : null,
+                  onTap: onViewDetail,
+                ),
+                SizedBox(height: 4.r),
+                TransitOrbitLink(
+                  label: l10n.homeTransitOrbitAsk,
+                  labelKey: keyed ? HomeKey.transitOrbitAsk(section.id) : null,
+                  onTap: onAsk,
+                ),
+              ],
+            ),
           ),
         ),
       ],
