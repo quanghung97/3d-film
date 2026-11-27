@@ -248,71 +248,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('keeps Home title blur and letter spacing during its intro', (
-    tester,
-  ) async {
-    const longTitle =
-        'OPENING SIGNAL invites a slower beginning as the Moon makes room '
-        'for patient choices, honest conversations, thoughtful pauses, '
-        'gentle repairs, and a clearer path toward CLOSING SIGNAL';
-    const first = TransitEventTopic(
-      topicId: 'relationships',
-      label: 'Relationships',
-      title: 'A softer way to meet each other',
-      narrative: 'You can make room for a steadier conversation.',
-      chatQuestion: 'How can I meet them with care?',
-    );
-    const second = TransitEventTopic(
-      topicId: 'work',
-      label: 'Work',
-      title: 'A clearer direction at work',
-      narrative: 'Small choices can help you find a better rhythm.',
-      chatQuestion: 'What should I focus on at work?',
-    );
-    final section = moon.copyWith(
-      masterTitle: longTitle,
-      topics: const [first, second],
-    );
-
-    await _pump(tester, sections: [section], settle: false);
-    final titleFinder = find.byKey(
-      HomeKey.transitOrbitSectionTitle(section.id),
-    );
-    final blurFinder = find.byKey(
-      HomeKey.transitOrbitSectionTitleBlur(section.id),
-    );
-    final fadeFinder = find.byKey(
-      HomeKey.transitOrbitSectionTitleFade(section.id),
-    );
-    await tester.pump();
-
-    final openingTitle = tester.widget<Text>(titleFinder);
-    expect(openingTitle.data, startsWith('OPENING SIGNAL'));
-    expect(openingTitle.maxLines, 3);
-    expect(openingTitle.overflow, TextOverflow.ellipsis);
-    final openingLetterSpacing = openingTitle.style!.letterSpacing!;
-    expect(openingLetterSpacing, closeTo(0.8.sp, 0.001));
-    expect(
-      tester.widget<ImageFiltered>(blurFinder).imageFilter.toString(),
-      startsWith('ImageFilter.blur('),
-    );
-    expect(tester.widget<Opacity>(fadeFinder).opacity, closeTo(0, 0.001));
-
-    await tester.pump(const Duration(milliseconds: 300));
-    final fadingTitle = tester.widget<Text>(titleFinder);
-    expect(fadingTitle.style!.letterSpacing, lessThan(openingLetterSpacing));
-    expect(tester.widget<Opacity>(fadeFinder).opacity, inExclusiveRange(0, 1));
-
-    await tester.pump(const Duration(milliseconds: 1200));
-    final anchoredTitle = tester.widget<Text>(titleFinder);
-    expect(anchoredTitle.data, startsWith('OPENING SIGNAL'));
-    expect(anchoredTitle.maxLines, 3);
-    expect(anchoredTitle.overflow, TextOverflow.ellipsis);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('replays the title intro when its transit returns to focus', (
+  testWidgets('keeps the focused Home title steady while the orbit turns', (
     tester,
   ) async {
     const first = TransitEventTopic(
@@ -333,40 +269,43 @@ void main() {
       masterTitle: 'Shared master title',
       topics: const [first, second],
     );
-    final focusedSections = [sun, section, mars];
-    final semantics = tester.ensureSemantics();
     await _pump(
       tester,
-      sections: focusedSections,
+      sections: [sun, section, mars],
       initialIndex: 1,
       settle: false,
     );
 
     final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
-    final fadeKey = HomeKey.transitOrbitSectionTitleFade(section.id);
-    final blurKey = HomeKey.transitOrbitSectionTitleBlur(section.id);
-    await tester.pump();
-    expect(
-      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
-      closeTo(0, 0.001),
-    );
-    await tester.pump(const Duration(milliseconds: 600));
-    final originalFocusValue = tester
-        .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
-        .getSemanticsData()
-        .value;
-    final settledLetterSpacing = tester
+    final letterSpacing = tester
         .widget<Text>(find.byKey(titleKey))
         .style!
-        .letterSpacing!;
-    expect(
-      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
-      closeTo(1, 0.001),
+        .letterSpacing;
+    expect(letterSpacing, isNotNull);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureBoundary,
+        screen: 'home-transit-orbit',
+        state: const String.fromEnvironment(
+          'UI_EVIDENCE_STATE',
+          defaultValue: 'after-title-settles',
+        ),
+        locale: 'en',
+        theme: 'vedic',
+      ),
     );
     expect(
-      tester.widget<ImageFiltered>(find.byKey(blurKey)).imageFilter.toString(),
-      startsWith('ImageFilter.blur(0.0, 0.0'),
+      tester.widget<Text>(find.byKey(titleKey)).data,
+      'Shared master title',
     );
+    expect(
+      tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
+      letterSpacing,
+    );
+    expect(_hasTitleBlur(tester, titleKey), isFalse);
 
     final focusedNode = tester.getSemantics(
       find.byKey(HomeKey.transitOrbitSemantics),
@@ -378,15 +317,7 @@ void main() {
         type: SemanticsAction.increase,
       ),
     );
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
-          .getSemanticsData()
-          .value,
-      isNot(originalFocusValue),
-    );
-
+    await tester.pump(const Duration(milliseconds: 400));
     final nextFocusedNode = tester.getSemantics(
       find.byKey(HomeKey.transitOrbitSemantics),
     );
@@ -397,42 +328,17 @@ void main() {
         type: SemanticsAction.decrease,
       ),
     );
-    var returnedFocusValue = tester
-        .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
-        .getSemanticsData()
-        .value;
-    var returnedTitleOpacity = tester
-        .widget<Opacity>(find.byKey(fadeKey))
-        .opacity;
-    for (
-      var frame = 0;
-      frame < 120 &&
-          (returnedFocusValue != originalFocusValue ||
-              returnedTitleOpacity >= 1);
-      frame++
-    ) {
-      await tester.pump(const Duration(milliseconds: 16));
-      returnedFocusValue = tester
-          .getSemantics(find.byKey(HomeKey.transitOrbitSemantics))
-          .getSemanticsData()
-          .value;
-      returnedTitleOpacity = tester
-          .widget<Opacity>(find.byKey(fadeKey))
-          .opacity;
-    }
+    await tester.pump(const Duration(milliseconds: 500));
 
-    expect(returnedFocusValue, originalFocusValue);
-    expect(returnedTitleOpacity, lessThan(1));
+    expect(
+      tester.widget<Text>(find.byKey(titleKey)).data,
+      'Shared master title',
+    );
     expect(
       tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
-      greaterThan(settledLetterSpacing),
+      letterSpacing,
     );
-    expect(
-      tester.widget<ImageFiltered>(find.byKey(blurKey)).imageFilter.toString(),
-      isNot(startsWith('ImageFilter.blur(0.0, 0.0')),
-    );
-
-    semantics.dispose();
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -574,23 +480,6 @@ void main() {
     );
     final storyKey = HomeKey.transitOrbitSectionTopicStoryText(section.id);
     final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
-    expect(
-      tester
-          .widget<Opacity>(
-            find.byKey(HomeKey.transitOrbitSectionTitleFade(section.id)),
-          )
-          .opacity,
-      closeTo(1, 0.001),
-    );
-    expect(
-      tester
-          .widget<ImageFiltered>(
-            find.byKey(HomeKey.transitOrbitSectionTitleBlur(section.id)),
-          )
-          .imageFilter
-          .toString(),
-      startsWith('ImageFilter.blur(0.0, 0.0'),
-    );
     expect(tester.widget<Text>(find.byKey(titleKey)).data, section.masterTitle);
     expect(
       tester.widget<RichText>(find.byKey(storyKey)).text.toPlainText(),
@@ -618,7 +507,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('pauses the focused title intro in the background', (
+  testWidgets('keeps the focused title unchanged in the background', (
     tester,
   ) async {
     const topic = TransitEventTopic(
@@ -634,47 +523,29 @@ void main() {
     );
     await _pump(tester, sections: [section], settle: false);
 
-    final fadeKey = HomeKey.transitOrbitSectionTitleFade(section.id);
     final titleKey = HomeKey.transitOrbitSectionTitle(section.id);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    final openingOpacity = tester.widget<Opacity>(find.byKey(fadeKey)).opacity;
-    expect(openingOpacity, inExclusiveRange(0, 1));
-
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await tester.pump();
-    final pausedOpacity = tester.widget<Opacity>(find.byKey(fadeKey)).opacity;
-    final pausedLetterSpacing = tester
+    final letterSpacing = tester
         .widget<Text>(find.byKey(titleKey))
         .style!
-        .letterSpacing!;
+        .letterSpacing;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
     await tester.pump(const Duration(seconds: 3));
-    expect(tester.widget<Opacity>(find.byKey(fadeKey)).opacity, pausedOpacity);
+    expect(
+      tester.widget<Text>(find.byKey(titleKey)).data,
+      'Shared master title',
+    );
     expect(
       tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
-      pausedLetterSpacing,
+      letterSpacing,
     );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    for (var frame = 0; frame < 6; frame++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    final resumedLetterSpacing = tester
-        .widget<Text>(find.byKey(titleKey))
-        .style!
-        .letterSpacing!;
+    await tester.pump(const Duration(milliseconds: 600));
     expect(
-      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
-      greaterThan(pausedOpacity),
-    );
-    expect(resumedLetterSpacing, lessThan(pausedLetterSpacing));
-    for (var frame = 0; frame < 7; frame++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(
-      tester.widget<Opacity>(find.byKey(fadeKey)).opacity,
-      closeTo(1, 0.001),
+      tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
+      letterSpacing,
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1507,6 +1378,15 @@ TransitEvent _section(String id, AstrologyPlanet planet, DateTime occursAt) =>
       title: id,
       description: '$id reading',
     );
+
+bool _hasTitleBlur(WidgetTester tester, Key titleKey) {
+  var hasBlur = false;
+  tester.element(find.byKey(titleKey)).visitAncestorElements((ancestor) {
+    hasBlur |= ancestor.widget is ImageFiltered;
+    return !hasBlur;
+  });
+  return hasBlur;
+}
 
 String? _text(WidgetTester tester, Key key) {
   final text = tester.widget<Text>(find.byKey(key));

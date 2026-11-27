@@ -81,7 +81,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   static const _focusTolerance = 0.001;
   static const _topicIntroDuration = Duration(milliseconds: 2200);
-  static const _titleIntroDuration = Duration(milliseconds: 600);
   static const _storyIntroDelay = Duration(milliseconds: 400);
   static const _storyIntroDuration = Duration(milliseconds: 1800);
   static const _topicExitDuration = Duration(milliseconds: 450);
@@ -93,16 +92,11 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
       AnimationController(vsync: this, duration: _topicIntroDuration)
         ..addListener(_onCycleTick)
         ..addStatusListener(_onIntroStatusChanged);
-  late final AnimationController _titleIntroController = AnimationController(
-    vsync: this,
-    duration: _titleIntroDuration,
-  )..addListener(_onCycleTick);
   late final AnimationController _exitController =
       AnimationController(vsync: this, duration: _topicExitDuration)
         ..addListener(_onCycleTick)
         ..addStatusListener(_onExitStatusChanged);
   String? _selectedTopicId;
-  bool _titleWasCentered = false;
   _TopicCyclePhase _phase = _TopicCyclePhase.intro;
   Timer? _cycleTimer;
   Timer? _cycleAccountingTimer;
@@ -142,12 +136,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   @override
   void didUpdateWidget(covariant TransitOrbitSectionView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.section.id != widget.section.id) {
-      _titleWasCentered = false;
-      _titleIntroController
-        ..stop()
-        ..value = 1;
-    }
     if (!widget.section.topics.any(
       (topic) => topic.topicId == _selectedTopicId,
     )) {
@@ -203,7 +191,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
   }
 
   void _updateRotation() {
-    _updateTitleIntro();
     final shouldRun =
         widget.section.topics.isNotEmpty &&
         widget.offset.abs() < _focusTolerance &&
@@ -215,44 +202,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
       return;
     }
     _resumeCycle();
-  }
-
-  void _updateTitleIntro() {
-    final isCentered =
-        widget.section.topics.isNotEmpty &&
-        widget.offset.abs() < _focusTolerance;
-    if (!isCentered) {
-      if (_titleWasCentered || _titleIntroController.value != 1) {
-        _titleWasCentered = false;
-        _titleIntroController
-          ..stop()
-          ..value = 1;
-      }
-      return;
-    }
-
-    if (_reduceMotion) {
-      _titleWasCentered = true;
-      _titleIntroController
-        ..stop()
-        ..value = 1;
-      return;
-    }
-
-    if (!_titleWasCentered) {
-      _titleWasCentered = true;
-      _titleIntroController
-        ..stop()
-        ..value = 0;
-    }
-
-    final shouldRun = widget.isVisible && _appIsResumed && _routeIsCurrent;
-    if (!shouldRun) {
-      _titleIntroController.stop();
-    } else if (!_titleIntroController.isAnimating &&
-        _titleIntroController.value < 1) {
-      _titleIntroController.forward();
-    }
   }
 
   void _pauseCycle() {
@@ -370,11 +319,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     _updateRotation();
   }
 
-  double get _titleIntroProgress {
-    if (_reduceMotion) return 1;
-    return _titleIntroController.value;
-  }
-
   double get _storyIntroProgress {
     if (_reduceMotion) return 1;
     final elapsed = _introController.value * _topicIntroDuration.inMicroseconds;
@@ -415,7 +359,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     _cycleTimer?.cancel();
     _cycleAccountingTimer?.cancel();
     _introController.dispose();
-    _titleIntroController.dispose();
     _exitController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -472,7 +415,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
     // Keys go on the dominant layout only, so each stays unique mid-turn.
     final focusDominant = focusWeight >= neighbourWeight;
     final isFocused = offset.round() == 0;
-    final titleIntroProgress = isFocused ? _titleIntroProgress : 1.0;
     final storyIntroProgress = isFocused ? _storyIntroProgress : 1.0;
     final dissolveProgress = isFocused ? _dissolveProgress : 0.0;
     final scale = 1.r;
@@ -542,7 +484,6 @@ class _TransitOrbitSectionViewState extends State<TransitOrbitSectionView>
               child: _FocusedLayout(
                 section: section,
                 topicTitle: selectedTopic?.title,
-                titleIntroProgress: titleIntroProgress,
                 storyIntroProgress: storyIntroProgress,
                 dissolveProgress: dissolveProgress,
                 reduceMotion: _reduceMotion,
@@ -628,7 +569,6 @@ class _FocusedLayout extends StatelessWidget {
   const _FocusedLayout({
     required this.section,
     required this.topicTitle,
-    required this.titleIntroProgress,
     required this.storyIntroProgress,
     required this.dissolveProgress,
     required this.reduceMotion,
@@ -641,7 +581,6 @@ class _FocusedLayout extends StatelessWidget {
 
   final TransitEvent section;
   final String? topicTitle;
-  final double titleIntroProgress;
   final double storyIntroProgress;
   final double dissolveProgress;
   final bool reduceMotion;
@@ -676,12 +615,7 @@ class _FocusedLayout extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _OrbitTitle(
-                section: section,
-                keyed: keyed,
-                style: titleStyle,
-                introProgress: topicTitle == null ? 1 : titleIntroProgress,
-              ),
+              _OrbitTitle(section: section, keyed: keyed, style: titleStyle),
               SizedBox(
                 key: keyed
                     ? HomeKey.transitOrbitSectionTitleStoryGap(section.id)
@@ -935,13 +869,11 @@ class _OrbitTitle extends StatelessWidget {
     required this.section,
     required this.keyed,
     required this.style,
-    this.introProgress = 1,
   });
 
   final TransitEvent section;
   final bool keyed;
   final TextStyle style;
-  final double introProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -950,24 +882,12 @@ class _OrbitTitle extends StatelessWidget {
     final text = masterTitle != null && masterTitle.isNotEmpty
         ? masterTitle
         : section.headline(l10n, context.appThemeAssets.mode);
-    final progress = Curves.easeOutCubic.transform(
-      introProgress.clamp(0.0, 1.0),
-    );
-    final startLetterSpacing = 0.8.sp;
-    final targetLetterSpacing = style.letterSpacing ?? 0;
-    final displayStyle = style.copyWith(
-      letterSpacing: lerpDouble(
-        startLetterSpacing,
-        targetLetterSpacing,
-        progress,
-      ),
-    );
     final hasMarkdown = _containsMarkdownSyntax(text);
     final previewStyleSheet = _orbitDescriptionStyleSheet(context, style);
     final titlePreview = TransitOrbitMeasuredWordWindow(
       key: ValueKey<String>('${section.id}.masterTitle'),
       text: text,
-      style: displayStyle,
+      style: style,
       maxLines: 3,
       progress: 1,
       mode: TransitOrbitWordWindowMode.title,
@@ -981,19 +901,7 @@ class _OrbitTitle extends StatelessWidget {
     return _OrbitHero(
       tag: TransitOrbitHero.title(section.id),
       enabled: keyed,
-      child: ImageFiltered(
-        key: keyed ? HomeKey.transitOrbitSectionTitleBlur(section.id) : null,
-        imageFilter: ImageFilter.blur(
-          sigmaX: 4.r * (1 - progress),
-          sigmaY: 4.r * (1 - progress),
-        ),
-        child: Opacity(
-          key: keyed ? HomeKey.transitOrbitSectionTitleFade(section.id) : null,
-          opacity: progress,
-          alwaysIncludeSemantics: true,
-          child: titlePreview,
-        ),
-      ),
+      child: titlePreview,
     );
   }
 }

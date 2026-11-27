@@ -730,6 +730,22 @@ void main() {
         find.byKey(HomeKey.transitOrbitPlanet(sections[index].planet.name)),
         findsOneWidget,
       );
+      final titleKey = HomeKey.transitOrbitSectionTitle(sections[index].id);
+      final titleSpacing = tester
+          .widget<Text>(find.byKey(titleKey))
+          .style!
+          .letterSpacing;
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        tester.widget<Text>(find.byKey(titleKey)).style!.letterSpacing,
+        titleSpacing,
+        reason: 'the focused Home title stays steady after an orbit swipe',
+      );
+      expect(
+        _hasTitleBlur(tester, titleKey),
+        isFalse,
+        reason: 'the title has no blur layer after an orbit swipe',
+      );
     }
 
     // There is nothing past the last transit; the orbit stays put.
@@ -1279,6 +1295,15 @@ bool _phraseIntersectsViewport(
 
 /// Stands in for `app_router.dart`'s Home composition boundary: the journey
 /// resolves the shell's dependencies once, here, exactly as the route does.
+bool _hasTitleBlur(WidgetTester tester, Key titleKey) {
+  var hasBlur = false;
+  tester.element(find.byKey(titleKey)).visitAncestorElements((ancestor) {
+    hasBlur |= ancestor.widget is ImageFiltered;
+    return !hasBlur;
+  });
+  return hasBlur;
+}
+
 Widget _harness({
   FakeTransitRepository? transitRepository,
   Locale locale = const Locale('en'),

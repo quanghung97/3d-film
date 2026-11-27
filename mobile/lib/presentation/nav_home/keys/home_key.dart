@@ -125,14 +125,6 @@ abstract final class HomeKey {
   static ValueKey<String> transitOrbitSectionTitleViewport(String id) =>
       ValueKey<String>('home.transitOrbitSectionTitleViewport.$id');
 
-  /// The focused title's blur-filtered intro.
-  static ValueKey<String> transitOrbitSectionTitleBlur(String id) =>
-      ValueKey<String>('home.transitOrbitSectionTitleBlur.$id');
-
-  /// The focused title's fading intro.
-  static ValueKey<String> transitOrbitSectionTitleFade(String id) =>
-      ValueKey<String>('home.transitOrbitSectionTitleFade.$id');
-
   static ValueKey<String> transitOrbitSectionTitleStoryGap(String id) =>
       ValueKey<String>('home.transitOrbitSectionTitleStoryGap.$id');
 

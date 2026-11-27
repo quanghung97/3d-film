@@ -286,8 +286,6 @@ Future<void> _captureUpcomingTopics(
     isEmpty,
     reason: 'the next topic starts its own story intro',
   );
-  final titleFade = find.byKey(HomeKey.transitOrbitSectionTitleFade(event.id));
-  expect(tester.widget<Opacity>(titleFade).opacity, 1);
   await _capture(
     tester,
     viewport,
@@ -316,7 +314,6 @@ Future<void> _captureUpcomingTopics(
     tester.widget<RichText>(previewNarrative).text.toPlainText(),
     event.topics[1].title,
   );
-  expect(tester.widget<Opacity>(titleFade).opacity, 1);
   await _capture(
     tester,
     viewport,
