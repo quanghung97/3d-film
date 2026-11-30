@@ -171,6 +171,7 @@ final class FilmAssetServer {
         'css' => 'text/css; charset=utf-8',
         'mp3' => 'audio/mpeg',
         'mp4' => 'video/mp4',
+        'glb' => 'model/gltf-binary',
         'jpg' || 'jpeg' => 'image/jpeg',
         _ => 'application/octet-stream',
       };

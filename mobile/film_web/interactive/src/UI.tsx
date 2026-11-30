@@ -10,6 +10,7 @@ import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
 import { mono, sans } from "../../src/lib/fonts";
+import { PlanetCredits } from "./PlanetCredits";
 
 declare global {
   interface Window { astaraFilmSetActive?: (active: boolean) => void }
@@ -137,9 +138,12 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   }, [stageRef, chart]);
 };
 
-const Header: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="hit" style={{ position: "absolute", left: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: mono.fontFamily, letterSpacing: 3 }}>
-  <div style={{ color: INK, fontSize: PORTRAIT ? 23 : 19 }}>ASTARA FILM</div>
-  <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
+const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> = ({ chart, onOpenCredits }) => <div className="hit film-header" style={{ position: "absolute", left: GUTTER, right: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: mono.fontFamily, letterSpacing: 3 }}>
+  <div>
+    <div style={{ color: INK, fontSize: PORTRAIT ? 23 : 19 }}>ASTARA FILM</div>
+    <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
+  </div>
+  <button className="btn hit film-credit-toggle" onClick={onOpenCredits}>MODEL CREDITS</button>
 </div>;
 
 const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
@@ -247,6 +251,7 @@ const HoverChip: React.FC = () => {
 };
 
 export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; scale: number; chart: FilmChartPayload }> = ({ stageRef, scale, chart }) => {
+  const [creditsOpen, setCreditsOpen] = useState(false);
   useTick();
   useStageInput(stageRef, chart);
   useEffect(() => { startAutoplay(chart); }, [chart]);
@@ -266,15 +271,24 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).tagName === "INPUT") return;
+      if (creditsOpen && event.key !== "Escape") return;
       if (event.key === "Escape") {
-        if (C.drawer) { C.drawer = false; bump(); }
+        if (creditsOpen) setCreditsOpen(false);
+        else if (C.drawer) { C.drawer = false; bump(); }
         else if (C.mode === "read") backToSky();
       } else if (event.key === "ArrowRight") goNext(chart);
       else if (event.key === "ArrowLeft") goPrev(chart);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [chart]);
+  }, [chart, creditsOpen]);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const previousTouchAction = stage.style.touchAction;
+    if (creditsOpen) stage.style.touchAction = "pan-y";
+    return () => { stage.style.touchAction = previousTouchAction; };
+  }, [creditsOpen, stageRef]);
 
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
   const opening = C.sceneBeat === "opening";
@@ -287,12 +301,13 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
     <CinematicOverlay reading={reading} chart={chart} />
     {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
     {!opening && !closing && <>
-      <Header chart={chart} />
+      <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
       <BodyLabels chart={chart} />
       {C.mode === "read" && reading ? <ReadingPanel key={reading.id} reading={reading} chart={chart} /> : <ExplorePanel chart={chart} />}
       {C.hover && !C.drawer && <HoverChip />}
       {C.drawer && <Drawer chart={chart} />}
     </>}
+    {creditsOpen && <PlanetCredits onClose={() => setCreditsOpen(false)} />}
     {closingHold && <ClosingControls chart={chart} />}
     {closingCardVisible && <FilmClosingCard chart={chart} />}
     {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: mono.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}

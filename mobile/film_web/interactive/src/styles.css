@@ -105,3 +105,51 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.3) 61%, transparent 67%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.3) 61%, transparent 67%);
 }
+
+.film-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.film-credit-toggle { flex: 0 0 auto; min-height: 124px; margin-top: -8px; padding: 24px 30px; font-size: 30px; letter-spacing: 1.5px; }
+.film-credits-overlay { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 80px; background: rgba(2, 3, 10, .82); backdrop-filter: blur(12px); }
+.film-credits-dialog { width: min(900px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 38px 42px 32px; border: 1px solid rgba(195, 194, 201, .3); border-radius: 24px; background: rgba(8, 12, 30, .96); box-shadow: 0 24px 90px rgba(0, 0, 0, .48); outline: none; }
+.film-credits-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.film-credits-eyebrow { color: rgba(255, 226, 190, .9); font-family: "JetBrains Mono", monospace; font-size: 16px; letter-spacing: 4px; }
+.film-credits-heading h2 { margin: 10px 0 0; color: var(--ink); font-size: 36px; line-height: 1.2; }
+.film-credits-close { padding: 8px 14px; }
+.film-credits-intro { margin: 22px 0 0; color: var(--secondary); font-size: 19px; line-height: 1.5; }
+.film-credits-list { margin-top: 20px; }
+.film-credit-item { padding: 18px 0; border-top: 1px solid rgba(195, 194, 201, .17); }
+.film-credit-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.film-credit-title-row h3 { margin: 0; color: var(--ink); font-size: 24px; }
+.film-credit-license { flex: 0 0 auto; padding: 6px 10px; border: 1px solid rgba(144, 133, 233, .5); border-radius: 999px; color: #d8d3ff; font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: 1px; }
+.film-credit-attribution, .film-credit-note { margin: 8px 0 0; color: var(--secondary); font-size: 17px; line-height: 1.4; }
+.film-credit-note { color: #aaa8b5; font-size: 15px; }
+.film-credit-url-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 10px; }
+.film-credit-url-label { color: #a6a2c8; font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 2px; }
+.film-credit-url { min-width: 0; color: #d5d2df; font-family: "JetBrains Mono", monospace; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.film-credit-copy { padding: 5px 8px; border: 1px solid rgba(195, 194, 201, .25); border-radius: 8px; background: rgba(8, 12, 30, .7); color: var(--secondary); font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 1px; }
+.film-credit-copy:hover, .film-credit-copy:focus-visible { color: var(--ink); border-color: var(--accent); outline: none; }
+.portrait .film-credits-overlay { padding: 100px 56px; }
+.portrait .film-credits-dialog { padding: 34px 30px 26px; border-radius: 28px; }
+.portrait .film-credits-eyebrow { font-size: 30px; }
+.portrait .film-credits-heading h2 { font-size: 40px; }
+.portrait .film-credits-intro { font-size: 36px; }
+.portrait .film-credit-item { padding: 20px 0; }
+.portrait .film-credit-title-row h3 { font-size: 40px; }
+.portrait .film-credit-license { font-size: 34px; }
+.portrait .film-credit-attribution { font-size: 36px; }
+.portrait .film-credit-note { font-size: 34px; }
+.portrait .film-credit-url-row { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; }
+.portrait .film-credit-url-label, .portrait .film-credit-url, .portrait .film-credit-copy { font-size: 34px; }
+.portrait .film-credit-copy { min-height: 124px; padding: 18px 20px; }
+.portrait .film-credit-toggle { font-size: 34px; }
+.portrait .film-credits-close { min-width: 124px; min-height: 124px; font-size: 36px; }
+
+@media (max-width: 680px) {
+  .film-credit-url-row { grid-template-columns: 1fr auto; }
+  .film-credit-url-label { grid-column: 1 / -1; }
+  .portrait .film-credit-url-row { grid-template-columns: 1fr auto; }
+  .portrait .film-credit-url-label { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-credits-dialog { scroll-behavior: auto; }
+}

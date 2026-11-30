@@ -19,6 +19,7 @@ import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
 import { glowTexture } from "../../src/lib/textures";
 import { mono } from "../../src/lib/fonts";
 import { focusPointForTarget } from "./project";
+import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
 
 const SKY = spaceSkyMatrix();
 const UP = new Vector3(0, 1, 0);
@@ -29,6 +30,10 @@ const RADII: Record<string, number> = {
 const TEXTURES: Record<string, string> = {
   Sun: "sun", Moon: "moon", Mercury: "mercury", Venus: "venus", Mars: "mars", Jupiter: "jupiter",
   Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
+};
+const PLANET_MODELS: Record<string, string> = {
+  Sun: "sun-hero.glb", Moon: "moon.glb", Mercury: "mercury.glb", Venus: "venus.glb", Mars: "mars.glb",
+  Jupiter: "jupiter.glb", Saturn: "saturn.glb",
 };
 
 export type Assets = { tex: Record<string, unknown>; sky: Texture; usd?: unknown; sat?: unknown };
@@ -71,23 +76,34 @@ const SunFlares: React.FC<{ radius: number; active: boolean }> = ({ radius, acti
   </group>;
 };
 
-const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; tex: Record<string, unknown>; time: number; active: boolean }> = ({ body, pos, tex, time, active }) => {
+const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget }) => {
   const planet = planetKey(body.planet);
   const radius = RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
   const node = planet === "North Node" || planet === "South Node";
   const sun = planet === "Sun";
   const color = colorOf(body.planet);
+  const targetKind = C.activeTarget?.kind;
+  const readingModel = readingTarget && (targetKind === "body" || targetKind === "period") && ["entry", "macro", "macro-sun", "manual"].includes(C.sceneBeat);
+  const modelFile = PLANET_MODELS[planet];
+  const modelExtent = radius * (planet === "Saturn" ? 4.6 : 2);
+  const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
+  const keyLightPos = model ? camPos.clone().sub(pos).normalize().multiplyScalar(radius * 3) : null;
   return <group>
-    {node
-      ? <mesh position={pos}><sphereGeometry args={[radius, 32, 24]} /><meshBasicMaterial color={planet === "North Node" ? "#090713" : "#292338"} /></mesh>
-      : <mesh position={pos} rotation={[0.2, time * 0.06, 0]}>
-        <sphereGeometry args={[radius, 48, 32]} />
-        {sun
-          ? <meshBasicMaterial map={texture} color="#fff0cf" toneMapped={false} />
-          : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.1 + (active ? 0.18 : 0)} />}
-      </mesh>}
-    {planet === "Saturn" && <mesh position={pos} rotation={[1.18, 0.25, 0.15]}>
+    {model
+      ? <group position={pos}>
+        {!sun && keyLightPos && <pointLight position={keyLightPos} color="#fff1de" intensity={3.5} distance={radius * 12} decay={2} />}
+        <group rotation={[0.2, time * 0.06, 0]}><PlanetModelInstance asset={model} time={time} reduced={C.reduced} /></group>
+      </group>
+      : node
+        ? <mesh position={pos}><sphereGeometry args={[radius, 32, 24]} /><meshBasicMaterial color={planet === "North Node" ? "#090713" : "#292338"} /></mesh>
+        : <mesh position={pos} rotation={[0.2, time * 0.06, 0]}>
+          <sphereGeometry args={[radius, 48, 32]} />
+          {sun
+            ? <meshBasicMaterial map={texture} color="#fff0cf" toneMapped={false} />
+            : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.1 + (active ? 0.18 : 0)} />}
+        </mesh>}
+    {planet === "Saturn" && !model && <mesh position={pos} rotation={[1.18, 0.25, 0.15]}>
       <ringGeometry args={[radius * 1.35, radius * 2.15, 80]} />
       <meshBasicMaterial color="#ddcba4" transparent opacity={0.62} side={DoubleSide} depthWrite={false} />
     </mesh>}
@@ -144,7 +160,7 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
   const configuredAspectIds = sceneAspectIdsFromState();
   const activeAspectIds = hasAspectBeat
     ? configuredAspectIds.length > 0 ? configuredAspectIds : C.sceneAspectId ? [C.sceneAspectId] : C.activeTarget?.kind === "aspect" ? [C.activeTarget.id] : []
-    : [];
+    : C.showAspects && C.mode === "explore" ? links.map((link) => link.id) : [];
   const activeAspectSet = new Set(activeAspectIds);
   const activeLinks = activeAspectIds.flatMap((id) => {
     const link = links.find((candidate) => candidate.id === id);
@@ -241,7 +257,8 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <Bokeh t={t} o={0.45} />
     {chart.bodies.map((body) => {
       const pos = bodyPos(body);
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} tex={a.tex} time={t} active={bodyOn(body)} /> : null;
+      const isReadingTarget = (target?.kind === "body" || target?.kind === "period") && body.id === focusedBody?.id;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} />}
     {ascPos && <group><mesh position={ascPos}><sphereGeometry args={[0.42, 24, 18]} /><meshBasicMaterial color="#c0e9ff" /></mesh><Glow pos={ascPos} color="#8fd8ff" size={4} opacity={0.82} /></group>}

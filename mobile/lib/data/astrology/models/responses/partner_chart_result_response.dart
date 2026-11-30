@@ -125,7 +125,10 @@ abstract class PartnerChartAspectResponse with _$PartnerChartAspectResponse {
   }) = _PartnerChartAspectResponse;
 
   factory PartnerChartAspectResponse.fromJson(Map<String, dynamic> json) =>
-      _$PartnerChartAspectResponseFromJson(json);
+      _$PartnerChartAspectResponseFromJson({
+        ...json,
+        'planet': _canonicalWesternNode(json['planet']),
+      });
 }
 
 /// Shared transport fields for a Vedic planet.

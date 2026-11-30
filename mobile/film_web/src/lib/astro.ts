@@ -46,7 +46,7 @@ export const ascendantLongitude = (chart: FilmChartPayload) => {
 };
 
 export const houseSignIndex = (chart: FilmChartPayload, number: number) => {
-  if (chart.mode !== "vedic" || !chart.birthTimeVerified) return null;
+  if (!chart.birthTimeVerified) return null;
   const ascendant = signIndex(chart.ascendant?.sign);
   const house = signIndex(chart.houses?.find((entry) => entry.number === number)?.sign);
   if (ascendant === null || house === null || house !== (ascendant + number - 1) % 12) return null;
@@ -66,7 +66,7 @@ export const bodyPos = (body: FilmChartPayload["bodies"][number], r = R, y = LIF
 
 export const HOUSE_MARKER_RADIUS = 29.2;
 
-/** Only verified Vedic whole-sign houses have a supported geometric anchor in this DTO. */
+/** Core Vedic's verified Vedic and Western chart outputs both use whole-sign houses. */
 export const houseMid = (chart: FilmChartPayload, number: number, r = R - 1.6, y = 0) => {
   const index = houseSignIndex(chart, number);
   return index === null ? null : lonToVec(index * 30 + 15, r, y);
