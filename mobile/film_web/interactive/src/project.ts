@@ -1,0 +1,115 @@
+import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
+import type { FilmChartPayload, FilmSceneTarget } from "./chart";
+import { bodyPos, houseMid, HOUSE_MARKER_RADIUS } from "../../src/lib/astro";
+import { setCamera, type FilmCam } from "./cam";
+import { H, W } from "./layout";
+
+export { H, W };
+
+const camera = new PerspectiveCamera(48, W / H, 0.05, 20000);
+export const applyCam = (cam: FilmCam) => {
+  camera.aspect = W / H;
+  setCamera(camera, cam);
+  camera.updateMatrixWorld();
+  return camera;
+};
+
+export const toScreen = (point: Vector3) => {
+  const projected = point.clone().project(camera);
+  return {
+    x: ((projected.x + 1) / 2) * W,
+    y: ((1 - projected.y) / 2) * H,
+    ok: projected.z > -1 && projected.z < 1,
+  };
+};
+
+const screenRadius = (point: Vector3, radius: number) => {
+  const distance = point.distanceTo(camera.position);
+  return (radius * (H / 2)) / (distance * Math.tan((camera.fov * Math.PI) / 360));
+};
+
+type ChartAspect = NonNullable<FilmChartPayload["aspects"]>[number];
+
+const aspectCurve = (aspect: ChartAspect, chart: FilmChartPayload) => {
+  const body = chart.bodies.find((candidate) => candidate.planet === aspect.sourcePlanet);
+  const from = body ? bodyPos(body) : null;
+  const to = houseMid(chart, aspect.targetHouseNumber, 44, 0.1);
+  if (!from || !to) return null;
+  const distance = from.distanceTo(to);
+  const lift = Math.min(18, 4 + distance * 0.22);
+  const middle = from.clone().lerp(to, 0.5).add(new Vector3(0, lift, 0));
+  return new CatmullRomCurve3([
+    from,
+    from.clone().lerp(middle, 0.5).add(new Vector3(0, lift * 0.25, 0)),
+    middle,
+    to.clone().lerp(middle, 0.5).add(new Vector3(0, lift * 0.25, 0)),
+    to,
+  ]);
+};
+
+const pointDistance = (x: number, y: number, points: Vector3[]) => {
+  let best = Infinity;
+  let previous: { x: number; y: number; ok: boolean } | null = null;
+  for (const point of points) {
+    const current = toScreen(point);
+    if (previous?.ok && current.ok) {
+      const dx = current.x - previous.x, dy = current.y - previous.y;
+      const length = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - previous.x) * dx + (y - previous.y) * dy) / length));
+      best = Math.min(best, Math.hypot(x - previous.x - dx * t, y - previous.y - dy * t));
+    }
+    previous = current;
+  }
+  return best;
+};
+
+/** Projects a selected reading target into the shared scene for its camera move. */
+export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmChartPayload) => {
+  if (!target || target.kind === "overview") return null;
+  if (target.kind === "body") {
+    const body = chart.bodies.find((candidate) => candidate.id === (target.bodyId ?? target.id));
+    return body ? bodyPos(body) : null;
+  }
+  if (target.kind === "house") return target.houseNumber ? houseMid(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
+  if (target.kind === "aspect") {
+    const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
+    return aspect ? aspectCurve(aspect, chart)?.getPointAt(0.5) ?? null : null;
+  }
+  const period = chart.lifePeriods?.find((candidate) => `${candidate.planet}:${candidate.start}` === target.id || candidate.planet === target.id);
+  const body = chart.bodies.find((candidate) => candidate.id === target.bodyId) ?? chart.bodies.find((candidate) => candidate.planet === period?.planet);
+  return body ? bodyPos(body) : null;
+};
+
+/** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
+export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam): { kind: "body" | "house" | "aspect"; id: string } | null => {
+  applyCam(cam);
+  const best: { current: { kind: "body" | "house" | "aspect"; id: string; distance: number } | null } = { current: null };
+  const offer = (kind: "body" | "house" | "aspect", id: string, distance: number, reach: number) => {
+    if (distance <= reach && (!best.current || distance < best.current.distance)) best.current = { kind, id, distance };
+  };
+
+  for (const body of chart.bodies) {
+    const point = bodyPos(body);
+    if (!point) continue;
+    const screen = toScreen(point);
+    if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5) * 1.3));
+  }
+
+  for (const house of chart.houses ?? []) {
+    const point = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
+    if (!point) continue;
+    const screen = toScreen(point);
+    if (screen.ok) offer("house", String(house.number), Math.hypot(screen.x - x, screen.y - y), 32);
+  }
+
+  for (const aspect of chart.aspects ?? []) {
+    const curve = aspectCurve(aspect, chart);
+    if (!curve) continue;
+    const points = curve.getSpacedPoints(48);
+    offer("aspect", aspect.id, pointDistance(x, y, points), 18);
+  }
+
+  return best.current ? { kind: best.current.kind, id: best.current.id } : null;
+};
+
+export { bodyPos };

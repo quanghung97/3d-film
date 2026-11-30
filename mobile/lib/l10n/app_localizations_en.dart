@@ -1492,6 +1492,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavProfile => 'Profile';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed =>
+      'We couldn\'t load your chart film. Please try again.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Your chart isn\'t available for Film yet.';
+
+  @override
   String get askPriestTitle => 'Ask The Priest';
 
   @override

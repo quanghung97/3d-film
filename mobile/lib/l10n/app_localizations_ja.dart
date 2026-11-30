@@ -1447,6 +1447,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bottomNavProfile => 'プロフィール';
 
   @override
+  String get bottomNavFilm => '映画';
+
+  @override
+  String get filmLoadFailed => 'チャートムービーを読み込めませんでした。もう一度お試しください。';
+
+  @override
+  String get filmChartUnavailable => 'Film 用のチャートはまだ利用できません。';
+
+  @override
   String get askPriestTitle => 'プリーストに質問する';
 
   @override

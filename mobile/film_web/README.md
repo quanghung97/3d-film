@@ -1,0 +1,22 @@
+# Astara Film Web
+
+This is the recovered interactive chartfilm frontend, vendored with the Remotion source modules it imports. It renders reusable 3D scenes and sound effects from the chart payload supplied by the native app. It does not include the old sample-chart film clips or voice recordings.
+
+## Build
+
+From this directory:
+
+```sh
+npm ci
+npm run build
+```
+
+Vite writes `index.html` and JavaScript/CSS into `../assets/film_web/`. Each production build clears only `../assets/film_web/assets/` before emitting the new hashed JS/CSS files. Static media at the bundle root is preserved and is served directly by the development server; the build does not make a second media copy. Keep `emptyOutDir` and `copyPublicDir` disabled.
+
+Run the web app locally at `http://127.0.0.1:5175/?layout=portrait` with `npm run dev`. The page waits for a chart payload from the native app before displaying the scene.
+
+## Asset credits
+
+The original UI credits the sky imagery to NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2 to ESA/Gaia/DPAC, and planet textures to Samer_Arab_S5 under CC BY 4.0. This bundle retains reusable textures and sound effects; the old chart-specific videos and narration have been removed.
+
+See [UPSTREAM-README.md](UPSTREAM-README.md) for the original frontend behavior and editing notes.

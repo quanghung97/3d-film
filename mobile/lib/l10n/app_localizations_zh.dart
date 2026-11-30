@@ -1436,6 +1436,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bottomNavProfile => '我的';
 
   @override
+  String get bottomNavFilm => '影片';
+
+  @override
+  String get filmLoadFailed => '无法加载您的星盘影片。请重试。';
+
+  @override
+  String get filmChartUnavailable => 'Film 暂无可用的星盘数据。';
+
+  @override
   String get askPriestTitle => '向祭司提问';
 
   @override

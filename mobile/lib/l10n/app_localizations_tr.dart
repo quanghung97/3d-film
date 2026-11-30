@@ -1489,6 +1489,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bottomNavProfile => 'Profil';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed =>
+      'Astroloji filmi yüklenemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get filmChartUnavailable => 'Film için haritanız henüz mevcut değil.';
+
+  @override
   String get askPriestTitle => 'Rehbere sor';
 
   @override

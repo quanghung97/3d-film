@@ -1789,6 +1789,18 @@
     "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Profil",
+  "bottomNavFilm": "Film",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "Film astrologi tidak dapat dimuat. Coba lagi.",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Bagan Anda belum tersedia untuk Film.",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },

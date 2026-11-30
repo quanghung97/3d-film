@@ -1502,6 +1502,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bottomNavProfile => 'Profil';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed =>
+      'Impossible de charger le film de votre thème astral. Réessayez.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Votre thème astral n’est pas encore disponible pour Film.';
+
+  @override
   String get askPriestTitle => 'Consulter le Prêtre';
 
   @override

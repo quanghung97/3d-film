@@ -1504,6 +1504,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bottomNavProfile => 'الملف الشخصي';
 
   @override
+  String get bottomNavFilm => 'فيلم';
+
+  @override
+  String get filmLoadFailed =>
+      'تعذّر تحميل فيلم خريطتك الفلكية. حاول مرة أخرى.';
+
+  @override
+  String get filmChartUnavailable => 'بيانات خريطتك غير متاحة لفيلم بعد.';
+
+  @override
   String get askPriestTitle => 'اسأل المرشد';
 
   @override

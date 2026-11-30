@@ -1498,6 +1498,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bottomNavProfile => 'Perfil';
 
   @override
+  String get bottomNavFilm => 'Filme';
+
+  @override
+  String get filmLoadFailed =>
+      'Não foi possível carregar o filme do seu mapa astral. Tente novamente.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Seu mapa astral ainda não está disponível no Film.';
+
+  @override
   String get askPriestTitle => 'Perguntar ao Sacerdote';
 
   @override

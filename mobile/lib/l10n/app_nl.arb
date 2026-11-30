@@ -1789,6 +1789,18 @@
     "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Profiel",
+  "bottomNavFilm": "Film",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "De astrologische film kon niet worden geladen. Probeer het opnieuw.",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Je horoscoop is nog niet beschikbaar voor Film.",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },

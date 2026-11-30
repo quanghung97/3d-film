@@ -51,6 +51,18 @@
   "chartReadingWaitingPreparing": "{domain, select, health {Đang tổng hợp góc nhìn để bạn chăm sóc sức khỏe và nhịp sống} career {Đang tổng hợp góc nhìn cho hành trình sự nghiệp của bạn} finance {Đang tổng hợp góc nhìn về cách quản lý các nguồn lực của bạn} love {Đang tổng hợp góc nhìn về sự gắn kết và thấu hiểu} spiritual {Đang tổng hợp góc nhìn cho hành trình phát triển nội tâm} other {Đang tổng hợp góc nhìn cho phần luận giải của bạn}}",
   "chartLifeAspectsTitle": "Life Aspects",
   "bottomNavProfile": "Hồ sơ",
+  "bottomNavFilm": "Film",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "Không thể tải phim lá số. Hãy thử lại.",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Lá số của bạn chưa có dữ liệu cho Film.",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "askPriestTitle": "Hỏi The Priest",
   "askPriestRemainingToday": "Còn {remaining}/{limit} lượt trong hôm nay",
   "cardSelectPro": "PRO",

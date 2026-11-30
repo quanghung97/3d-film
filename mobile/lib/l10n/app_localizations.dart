@@ -1934,6 +1934,24 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get bottomNavProfile;
 
+  /// Film tab label for the fixed chart demo
+  ///
+  /// In en, this message translates to:
+  /// **'Film'**
+  String get bottomNavFilm;
+
+  /// Message shown when chart film data or the embedded Film scene fails to load
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your chart film. Please try again.'**
+  String get filmLoadFailed;
+
+  /// Message shown when the signed-in user has no persisted chart for Film
+  ///
+  /// In en, this message translates to:
+  /// **'Your chart isn\'t available for Film yet.'**
+  String get filmChartUnavailable;
+
   /// Ask The Priest screen title
   ///
   /// In en, this message translates to:

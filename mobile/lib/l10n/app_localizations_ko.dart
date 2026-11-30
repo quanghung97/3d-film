@@ -1450,6 +1450,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bottomNavProfile => '프로필';
 
   @override
+  String get bottomNavFilm => '영화';
+
+  @override
+  String get filmLoadFailed => '차트 필름을 불러오지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get filmChartUnavailable => 'Film에 사용할 차트가 아직 없습니다.';
+
+  @override
   String get askPriestTitle => '프리스트에게 질문하기';
 
   @override

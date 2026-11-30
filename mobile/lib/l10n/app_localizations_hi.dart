@@ -1495,6 +1495,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bottomNavProfile => 'प्रोफ़ाइल';
 
   @override
+  String get bottomNavFilm => 'फ़िल्म';
+
+  @override
+  String get filmLoadFailed =>
+      'आपकी कुंडली फ़िल्म लोड नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
+  String get filmChartUnavailable =>
+      'Film के लिए आपकी कुंडली अभी उपलब्ध नहीं है।';
+
+  @override
   String get askPriestTitle => 'ज्योतिषी से पूछें';
 
   @override

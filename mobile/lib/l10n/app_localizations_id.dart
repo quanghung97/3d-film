@@ -1492,6 +1492,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get bottomNavProfile => 'Profil';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed => 'Film astrologi tidak dapat dimuat. Coba lagi.';
+
+  @override
+  String get filmChartUnavailable => 'Bagan Anda belum tersedia untuk Film.';
+
+  @override
   String get askPriestTitle => 'Tanya The Priest';
 
   @override

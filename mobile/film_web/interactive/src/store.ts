@@ -1,0 +1,39 @@
+// Shared scene/UI state. The renderer updates it on each frame; DOM panels subscribe through useTick.
+import { useSyncExternalStore } from "react";
+import type { FilmCam } from "./cam";
+import type { FilmSceneTarget } from "./chart";
+
+export type Hover = { kind: "body" | "house" | "aspect"; id: string; label: string; sub: string; x: number; y: number } | null;
+export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
+
+export const C = {
+  mode: "explore" as "explore" | "read",
+  cam: null as FilmCam | null,
+  hover: null as Hover,
+  activeTarget: null as FilmSceneTarget | null,
+  readingId: null as string | null,
+  drawer: false,
+  showAspects: false,
+  wall: 0,
+  sceneT: 0,
+  readingElapsed: 0,
+  playing: false,
+  playbackPaused: false,
+  appActive: true,
+  sceneBeat: "opening" as SceneBeat,
+  sceneAspectId: null as string | null,
+  sceneAspectIds: [] as string[],
+  closingFinished: false,
+  muted: false,
+  reduced: typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  fps: 0,
+  freeze: false,
+};
+
+if (typeof window !== "undefined" && new URLSearchParams(location.search).has("debug")) (window as unknown as { __C: typeof C }).__C = C;
+
+const listeners = new Set<() => void>();
+let tick = 0;
+export const bump = () => { tick++; listeners.forEach((listener) => listener()); };
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+export const useTick = () => useSyncExternalStore(subscribe, () => tick);

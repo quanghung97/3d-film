@@ -1789,6 +1789,18 @@
     "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Perfil",
+  "bottomNavFilm": "Filme",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "Não foi possível carregar o filme do seu mapa astral. Tente novamente.",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Seu mapa astral ainda não está disponível no Film.",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },

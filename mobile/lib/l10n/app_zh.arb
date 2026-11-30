@@ -1789,6 +1789,18 @@
     "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "我的",
+  "bottomNavFilm": "影片",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "无法加载您的星盘影片。请重试。",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Film 暂无可用的星盘数据。",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },

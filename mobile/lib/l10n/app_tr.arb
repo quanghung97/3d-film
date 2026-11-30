@@ -1789,6 +1789,18 @@
     "description": "Heading above the Chart tab's per-domain readings"
   },
   "bottomNavProfile": "Profil",
+  "bottomNavFilm": "Film",
+  "@bottomNavFilm": {
+    "description": "Film tab label for the fixed chart demo"
+  },
+  "filmLoadFailed": "Astroloji filmi yüklenemedi. Lütfen tekrar deneyin.",
+  "@filmLoadFailed": {
+    "description": "Message shown when chart film data or the embedded Film scene fails to load"
+  },
+  "filmChartUnavailable": "Film için haritanız henüz mevcut değil.",
+  "@filmChartUnavailable": {
+    "description": "Message shown when the signed-in user has no persisted chart for Film"
+  },
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },

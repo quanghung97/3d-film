@@ -1509,6 +1509,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get bottomNavProfile => 'Profil';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed =>
+      'Nie udało się wczytać filmu astrologicznego. Spróbuj ponownie.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Twój horoskop nie jest jeszcze dostępny w Film.';
+
+  @override
   String get askPriestTitle => 'Zapytaj Kapłana';
 
   @override

@@ -1464,6 +1464,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavProfile => 'Hồ sơ';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed => 'Không thể tải phim lá số. Hãy thử lại.';
+
+  @override
+  String get filmChartUnavailable => 'Lá số của bạn chưa có dữ liệu cho Film.';
+
+  @override
   String get askPriestTitle => 'Hỏi The Priest';
 
   @override

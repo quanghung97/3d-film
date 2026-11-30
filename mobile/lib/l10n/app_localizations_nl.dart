@@ -1495,6 +1495,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get bottomNavProfile => 'Profiel';
 
   @override
+  String get bottomNavFilm => 'Film';
+
+  @override
+  String get filmLoadFailed =>
+      'De astrologische film kon niet worden geladen. Probeer het opnieuw.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Je horoscoop is nog niet beschikbaar voor Film.';
+
+  @override
   String get askPriestTitle => 'Vraag het de Priester';
 
   @override

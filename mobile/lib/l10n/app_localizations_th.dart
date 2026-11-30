@@ -1486,6 +1486,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get bottomNavProfile => 'โปรไฟล์';
 
   @override
+  String get bottomNavFilm => 'ฟิล์ม';
+
+  @override
+  String get filmLoadFailed => 'โหลดภาพยนตร์ดวงชะตาไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get filmChartUnavailable => 'ยังไม่มีข้อมูลดวงชะตาสำหรับ Film';
+
+  @override
   String get askPriestTitle => 'ถามผู้ชี้แนะ';
 
   @override

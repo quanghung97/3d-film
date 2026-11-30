@@ -27,7 +27,10 @@ import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.da
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:astara/presentation/nav_calendar/cubit/calendar_view_cubit.dart';
 import 'package:astara/presentation/nav_chart/chart_screen.dart';
+import 'package:astara/presentation/film/film_screen.dart';
+import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:astara/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/home_transit_orbit_screen.dart';
@@ -474,6 +477,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       AppBottomNavDestination.ask => AnalyticsScreen.ask,
       AppBottomNavDestination.chart => AnalyticsScreen.chart,
       AppBottomNavDestination.profile => AnalyticsScreen.profile,
+      AppBottomNavDestination.film => AnalyticsScreen.film,
       AppBottomNavDestination.calendar =>
         _calendarView.state.tab != CalendarTab.journal
             ? AnalyticsScreen.calendar
@@ -671,6 +675,26 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                       child: ProfileScreen(
                         createPreferences:
                             widget.dependencies.createInterpretationPreferences,
+                      ),
+                    ),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.film.name),
+                    child: BlocSelector<AuthBloc, AuthState, FilmChartIdentity>(
+                      selector: (state) => filmChartIdentity(state.user),
+                      builder: (context, chartIdentity) => KeyedSubtree(
+                        key: ValueKey<FilmChartIdentity>(chartIdentity),
+                        child: BlocProvider<LifeMapChartBloc>(
+                          create: (_) =>
+                              widget.dependencies.createLifeMapChart()
+                                ..add(const LifeMapChartEvent.started()),
+                          child: FilmScreen(
+                            chartIdentity: chartIdentity,
+                            isActive:
+                                pageState.page ==
+                                AppBottomNavDestination.film.index,
+                          ),
+                        ),
                       ),
                     ),
                   ),

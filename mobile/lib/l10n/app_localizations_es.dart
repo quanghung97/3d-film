@@ -1505,6 +1505,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bottomNavProfile => 'Perfil';
 
   @override
+  String get bottomNavFilm => 'Cine';
+
+  @override
+  String get filmLoadFailed =>
+      'No pudimos cargar la película de tu carta astral. Inténtalo de nuevo.';
+
+  @override
+  String get filmChartUnavailable =>
+      'Tu carta aún no está disponible para Film.';
+
+  @override
   String get askPriestTitle => 'Preguntar al Sacerdote';
 
   @override

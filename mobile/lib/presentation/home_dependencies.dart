@@ -13,7 +13,7 @@ import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
-/// Everything the Home shell and its five tabs need from the container,
+/// Everything the Home shell and its six tabs need from the container,
 /// resolved once at the route composition boundary in `app_router.dart`.
 ///
 /// The tabs own controllers with different lifetimes — the shell's own, one
@@ -83,7 +83,7 @@ class HomeDependencies {
   final InterpretationPreferencesBloc Function()
   createInterpretationPreferences;
 
-  /// Life Map detail sheet: created when the sheet opens and closed with it.
+  /// Chart and Film tabs, plus Life Map detail sheets: each view owns one.
   final LifeMapChartBloc Function() createLifeMapChart;
 
   /// Journal tab: the lease the shell renews while an authorized visit is in

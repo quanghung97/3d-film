@@ -1506,6 +1506,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bottomNavProfile => 'Профиль';
 
   @override
+  String get bottomNavFilm => 'Фильм';
+
+  @override
+  String get filmLoadFailed =>
+      'Не удалось загрузить фильм по натальной карте. Попробуйте ещё раз.';
+
+  @override
+  String get filmChartUnavailable => 'Ваша карта пока недоступна для Film.';
+
+  @override
   String get askPriestTitle => 'Спросить Наставника';
 
   @override

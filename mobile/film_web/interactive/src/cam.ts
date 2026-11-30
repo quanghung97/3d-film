@@ -1,0 +1,177 @@
+import { Easing } from "remotion";
+import { Vector3 } from "three";
+import { FRAMING, PORTRAIT } from "./layout";
+
+const UP = new Vector3(0, 1, 0);
+
+export type FilmCam = { pos: Vector3; look: Vector3; fov: number; roll?: number };
+export const cloneCam = (cam: FilmCam): FilmCam => ({ pos: cam.pos.clone(), look: cam.look.clone(), fov: cam.fov, roll: cam.roll ?? 0 });
+export const mixCam = (a: FilmCam, b: FilmCam, k: number): FilmCam => ({
+  pos: a.pos.clone().lerp(b.pos, k),
+  look: a.look.clone().lerp(b.look, k),
+  fov: a.fov + (b.fov - a.fov) * k,
+  roll: (a.roll ?? 0) + ((b.roll ?? 0) - (a.roll ?? 0)) * k,
+});
+
+export const clampN = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const ease = Easing.bezier(0.45, 0, 0.25, 1);
+const cyl = (value: Vector3) => ({ theta: Math.atan2(value.x, value.z), radius: Math.hypot(value.x, value.z), y: value.y });
+const fromCyl = (theta: number, radius: number, y: number) => new Vector3(Math.sin(theta) * radius, y, Math.cos(theta) * radius);
+
+/** Interpolate between two chart-directed camera poses with a gentle orbital arc. */
+export const flyCam = (a: FilmCam, b: FilmCam, progress: number): FilmCam => {
+  const t = ease(clampN(progress, 0, 1));
+  const A = cyl(a.pos), B = cyl(b.pos);
+  let angle = B.theta - A.theta;
+  angle = ((angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  const arc = Math.sin(t * Math.PI);
+  const cam = mixCam(a, b, t);
+  cam.pos = fromCyl(
+    A.theta + angle * t,
+    A.radius + (B.radius - A.radius) * t + Math.min(18, Math.abs(angle) * 20) * arc,
+    A.y + (B.y - A.y) * t + Math.min(22, 5 + Math.abs(angle) * 26) * Math.min(1, a.pos.distanceTo(b.pos) / 30) * arc,
+  );
+  return cam;
+};
+
+/** Camera focus around a supplied chart point, independent of a particular chart. */
+export const aroundPoint = (point: Vector3, yawDeg: number, pitchDeg: number, distance: number, fov = 40): FilmCam => {
+  const inward = point.clone().setY(0).normalize().negate();
+  const yaw = (yawDeg * Math.PI) / 180, pitch = (pitchDeg * Math.PI) / 180;
+  const direction = inward.applyAxisAngle(UP, yaw);
+  const right = new Vector3().crossVectors(direction, UP).normalize();
+  const pos = point.clone().addScaledVector(direction, distance * Math.cos(pitch)).addScaledVector(UP, distance * Math.sin(pitch));
+  return { pos, look: point.clone().addScaledVector(right, -distance * 0.18 * FRAMING.side), fov };
+};
+
+/** Explore orbit shared by every chart. */
+export class Orbit {
+  static DIST = PORTRAIT ? 150 : 118;
+  static MIN = 46;
+  static MAX = PORTRAIT ? 230 : 175;
+
+  yaw = 0.55;
+  pitch = PORTRAIT ? 0.82 : 0.95;
+  dist = Orbit.DIST;
+  fov = 48;
+  roll = 0;
+  goalRoll = 0;
+  target = new Vector3();
+  targetGoal = new Vector3();
+  goal = { yaw: this.yaw, pitch: this.pitch, dist: this.dist };
+  side = 0.2 * FRAMING.side;
+  auto = true;
+  move: {
+    from: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
+    to: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
+    elapsed: number;
+  } | null = null;
+
+  adopt(cam: FilmCam) {
+    const right = new Vector3().subVectors(cam.look, cam.pos).normalize().cross(UP).normalize();
+    const offset = cam.pos.clone().sub(cam.look);
+    const distance = offset.length();
+    this.target.copy(cam.look).addScaledVector(right, -distance * this.side * 0.5);
+    this.targetGoal.copy(this.target);
+    const orbit = cam.pos.clone().sub(this.target);
+    this.dist = orbit.length();
+    this.yaw = Math.atan2(orbit.x, orbit.z);
+    this.pitch = Math.asin(clampN(orbit.y / Math.max(1e-3, this.dist), -1, 1));
+    this.fov = cam.fov;
+    this.roll = cam.roll ?? 0;
+    this.goalRoll = this.roll;
+    this.goal = { yaw: this.yaw, pitch: clampN(this.pitch, 0.35, 1.35), dist: clampN(Math.max(this.dist, Orbit.DIST * 0.82), Orbit.MIN, Orbit.MAX) };
+    this.move = null;
+  }
+
+  drag(dx: number, dy: number) {
+    this.move = null;
+    this.auto = false;
+    this.goalRoll = 0;
+    this.goal.yaw -= dx * 0.005;
+    this.goal.pitch = clampN(this.goal.pitch + dy * 0.004, 0.12, 1.5);
+  }
+
+  zoom(delta: number) {
+    this.move = null;
+    this.auto = false;
+    this.goalRoll = 0;
+    this.goal.dist = clampN(this.goal.dist * Math.exp(delta * 0.0011), Orbit.MIN, Orbit.MAX);
+  }
+
+  focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0) {
+    const destination = point ?? new Vector3();
+    this.auto = !point;
+    this.targetGoal.copy(destination);
+    this.goal = point
+      ? {
+        yaw: Math.atan2(point.x, point.z) + yawOffset,
+        pitch: clampN(pitch, 0.12, 1.5),
+        dist: clampN(distance, 24, Orbit.MAX),
+      }
+      : { yaw: 0.55, pitch: PORTRAIT ? 0.82 : 0.95, dist: Orbit.DIST };
+    this.goalRoll = point ? clampN(roll, -0.14, 0.14) : 0;
+    const from = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, roll: this.roll, target: this.target.clone() };
+    const to = { ...this.goal, roll: this.goalRoll, target: destination.clone() };
+    this.move = { from, to, elapsed: 0 };
+  }
+
+  step(dt: number, reduced: boolean): FilmCam {
+    if (this.auto && !reduced) this.goal.yaw += dt * 0.012;
+    if (this.move && !reduced) {
+      const move = this.move;
+      move.elapsed = Math.min(1.55, move.elapsed + dt);
+      const raw = move.elapsed / 1.55;
+      const t = raw * raw * (3 - 2 * raw);
+      let yawDelta = move.to.yaw - move.from.yaw;
+      yawDelta = ((yawDelta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const arc = Math.sin(t * Math.PI);
+      const yawSign = Math.sign(yawDelta) || 1;
+      this.yaw = move.from.yaw + yawDelta * t + yawSign * 0.16 * arc;
+      this.pitch = move.from.pitch + (move.to.pitch - move.from.pitch) * t + 0.11 * arc;
+      this.dist = move.from.dist + (move.to.dist - move.from.dist) * t - Math.min(12, Math.abs(move.to.dist - move.from.dist) * 0.14) * arc;
+      this.roll = move.from.roll + (move.to.roll - move.from.roll) * t + 0.045 * arc;
+      this.target.copy(move.from.target).lerp(move.to.target, t);
+      if (raw >= 1) {
+        this.yaw = move.to.yaw;
+        this.pitch = move.to.pitch;
+        this.dist = move.to.dist;
+        this.roll = move.to.roll;
+        this.target.copy(move.to.target);
+        this.move = null;
+      }
+    } else {
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
+      let yawDelta = this.goal.yaw - this.yaw;
+      yawDelta = ((yawDelta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      this.yaw += yawDelta * k;
+      this.pitch += (this.goal.pitch - this.pitch) * k;
+      this.dist += (this.goal.dist - this.dist) * k;
+      this.target.lerp(this.targetGoal, reduced ? 1 : 1 - Math.exp(-dt * 2.2));
+      this.roll += (this.goalRoll - this.roll) * k;
+      this.fov += (48 - this.fov) * k;
+      if (reduced) {
+        this.move = null;
+        this.target.copy(this.targetGoal);
+      }
+    }
+    const pos = new Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch)).multiplyScalar(this.dist).add(this.target);
+    const forward = this.target.clone().sub(pos).normalize();
+    const right = new Vector3().crossVectors(forward, UP).normalize();
+    return { pos, look: this.target.clone().addScaledVector(right, this.dist * this.side), fov: this.fov, roll: this.roll };
+  }
+}
+
+export const setCamera = (camera: import("three").PerspectiveCamera, cam: FilmCam) => {
+  camera.position.copy(cam.pos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(cam.look);
+  camera.fov = FRAMING.tan === 1
+    ? cam.fov
+    : (2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * FRAMING.tan) * 180) / Math.PI;
+  if (FRAMING.lift) camera.rotateX(-Math.atan(FRAMING.lift * Math.tan((camera.fov * Math.PI) / 360)));
+  if (cam.roll) camera.rotateZ(cam.roll);
+  camera.near = 0.05;
+  camera.far = 20000;
+  camera.updateProjectionMatrix();
+};

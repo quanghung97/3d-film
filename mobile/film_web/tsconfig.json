@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "remotion": ["./interactive/src/shims/remotion.tsx"],
+      "remotion-core": ["./interactive/src/shims/remotion-core.d.ts"],
+      "@remotion/google-fonts/BeVietnamPro": ["./interactive/src/shims/font-bevietnam.ts"],
+      "@remotion/google-fonts/JetBrainsMono": ["./interactive/src/shims/font-jetbrains.ts"]
+    },
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "include": ["interactive/src"]
+}

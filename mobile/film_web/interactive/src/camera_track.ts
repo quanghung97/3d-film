@@ -1,0 +1,258 @@
+import { Easing } from "remotion";
+import { Box3, Vector3 } from "three";
+import type { FilmSceneTarget } from "./chart";
+import type { FilmCam } from "./cam";
+
+const UP = new Vector3(0, 1, 0);
+const TAU = Math.PI * 2;
+const filmFlyEase = Easing.bezier(0.45, 0, 0.25, 1);
+const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => {
+  const k = clamp(t);
+  return k * k * (3 - 2 * k);
+};
+
+export type CameraMove = "orbitL" | "orbitR" | "push" | "crane" | "arc" | "dutch" | "rise" | "slide";
+
+export type CameraTrackOptions = {
+  /** World-space chart target, such as a planet, house marker or aspect midpoint. */
+  point: Vector3;
+  /** Rendered radius of the focused chart body, in world units. */
+  radius?: number;
+  /** One of the eight Remotion rest-camera moves. */
+  move: CameraMove;
+  /** Elapsed time as a fraction of this reading, from zero through one. */
+  progress: number;
+  /** Shot duration, used to preserve the source's minimum 24-frame macro ramp. */
+  durationSeconds?: number;
+  /** Portrait framing centers the subject, like the original 9:16 variant. */
+  portrait?: boolean;
+  /** Camera pose from the preceding shot; the source fly-in follows this real pose. */
+  start?: FilmCam;
+  /** Macro entrance and exit window, relative to the shot. */
+  macroWindow?: readonly [number, number];
+  /** Optional stable yaw origin in degrees for the macro move. */
+  macroYaw?: number;
+  /** Optional linked points; the camera pulls back to frame the whole aspect path. */
+  aspectPoints?: Vector3[];
+  /** Aspect-link entrance and exit window, relative to the shot. */
+  aspectWindow?: readonly [number, number];
+  /** Direct aspect camera blend amount when the caller already owns beat timing. */
+  aspectProgress?: number;
+  /** Stable value used to vary the macro orbit between chart readings. */
+  seed?: number;
+  /** Stable reading order, matching the source film's per-shot camera alternation. */
+  ordinal?: number;
+  /** Reverses the orbit direction for a retrograde reading. */
+  retrograde?: boolean;
+};
+
+const wrapAngle = (angle: number) => ((angle + Math.PI * 3) % TAU) - Math.PI;
+const cylindrical = (point: Vector3) => ({ theta: Math.atan2(point.x, point.z), radius: Math.hypot(point.x, point.z), y: point.y });
+const fromCylindrical = (theta: number, radius: number, y: number) => new Vector3(Math.sin(theta) * radius, y, Math.cos(theta) * radius);
+
+const mixCam = (a: FilmCam, b: FilmCam, amount: number): FilmCam => ({
+  pos: a.pos.clone().lerp(b.pos, amount),
+  look: a.look.clone().lerp(b.look, amount),
+  fov: lerp(a.fov, b.fov, amount),
+  roll: lerp(a.roll ?? 0, b.roll ?? 0, amount),
+});
+
+/** The same lifted cylindrical flight used between shots in the v8 camera path. */
+export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number): FilmCam => {
+  const t = filmFlyEase(clamp(progress));
+  const a = cylindrical(from.pos), b = cylindrical(to.pos);
+  const angle = wrapAngle(b.theta - a.theta);
+  const arc = Math.sin(Math.PI * t);
+  const lift = Math.min(22, 5 + Math.abs(angle) * 26);
+  const push = Math.min(18, Math.abs(angle) * 20);
+  const position = fromCylindrical(
+    a.theta + angle * t,
+    lerp(a.radius, b.radius, t) + push * arc,
+    lerp(a.y, b.y, t) + lift * arc * Math.min(1, from.pos.distanceTo(to.pos) / 30),
+  );
+  const aLook = cylindrical(from.look), bLook = cylindrical(to.look);
+  const lookAngle = wrapAngle(bLook.theta - aLook.theta);
+  const look = fromCylindrical(
+    aLook.theta + lookAngle * t,
+    lerp(aLook.radius, bLook.radius, t),
+    lerp(aLook.y, bLook.y, t) + lift * 0.25 * arc,
+  );
+  return { ...mixCam(from, to, t), pos: position, look };
+};
+
+/** Maps dynamic reading targets to the eight camera moves from the Remotion film. */
+export const cameraMoveForTarget = (target: FilmSceneTarget, ordinal = 0): CameraMove => {
+  const key = (target.bodyId ?? target.id).toLowerCase().replace(/[^a-z]/g, "");
+  if (target.kind === "aspect") return "arc";
+  if (target.kind === "house") return (["slide", "crane", "rise", "dutch"] as const)[(Number(target.houseNumber ?? key.replace(/\D/g, "")) + ordinal) % 4] ?? "slide";
+  if (target.kind === "period") return (["crane", "rise", "arc", "slide"] as const)[ordinal % 4];
+  const planetMoves: Record<string, CameraMove> = {
+    sun: "orbitR", moon: "rise", mercury: "push", venus: "orbitL", mars: "dutch",
+    jupiter: "slide", saturn: "crane", rahu: "arc", ketu: "orbitR",
+    northnode: "arc", southnode: "orbitR", ascendingnode: "arc", descendingnode: "orbitR",
+  };
+  if (target.kind === "overview") return "orbitL";
+  return planetMoves[key] ?? (["orbitL", "orbitR", "push", "crane", "arc", "dutch", "rise", "slide"] as const)[(ordinal + key.length) % 8];
+};
+
+/** Recreates `around()` and `restCam()` from the source using a dynamic chart point. */
+export const cameraRestForTarget = (
+  point: Vector3,
+  radius: number,
+  move: CameraMove,
+  progress: number,
+  portrait = true,
+): FilmCam => {
+  const k = clamp(progress);
+  const base = radius > 1.25 ? 8.5 : radius >= 1 ? 9 : 10;
+  const orbit = (yawDeg: number, pitchDeg: number, radii: number, fov = 40, side = 0.24, roll = 0): FilmCam => {
+    const inward = point.clone().setY(0).normalize().negate();
+    if (inward.lengthSq() < 1e-8) inward.set(0, 0, -1);
+    const yaw = (yawDeg * Math.PI) / 180;
+    const pitch = (pitchDeg * Math.PI) / 180;
+    const direction = inward.applyAxisAngle(UP, yaw);
+    const right = new Vector3().crossVectors(direction, UP).normalize();
+    const distance = Math.max(2.2, radius * radii);
+    const pos = point.clone()
+      .addScaledVector(direction, distance * Math.cos(pitch))
+      .addScaledVector(UP, distance * Math.sin(pitch));
+    const look = point.clone().addScaledVector(right, -distance * side * (portrait ? 0 : 1));
+    return { pos, look, fov, roll };
+  };
+
+  switch (move) {
+    case "orbitL": return orbit(24 - 46 * k, 8, base);
+    case "orbitR": return orbit(-26 + 48 * k, 10, base);
+    case "push": return orbit(-12 + 8 * k, 5, base * (1.25 - 0.45 * k), 40 - 6 * k);
+    case "crane": return orbit(12, 34 - 32 * k, base);
+    case "arc": return orbit(-55 + 80 * k, 18 - 10 * k, base * 1.15, 44);
+    case "dutch": return orbit(18 - 20 * k, 4, base * 0.95, 40, 0.24, 0.16 - 0.08 * k);
+    case "rise": return orbit(-8 + 14 * k, -16 + 24 * k, base, 42);
+    case "slide": {
+      const cam = orbit(0, 6, base);
+      const tangent = new Vector3().crossVectors(UP, point.clone().setY(0).normalize());
+      if (tangent.lengthSq() > 1e-8) {
+        tangent.normalize();
+        const offset = (k - 0.5) * base * 0.9 * (portrait ? 0 : 1);
+        cam.pos.addScaledVector(tangent, offset);
+        cam.look.addScaledVector(tangent, offset * 0.6);
+      }
+      return cam;
+    }
+  }
+};
+
+/** Close framing from the source MACRO camera, scaled to the current planet radius. */
+export const cameraMacroForTarget = (
+  point: Vector3,
+  radius: number,
+  progress: number,
+  seed = 0,
+  portrait = true,
+  retrograde = false,
+  yaw0Override?: number,
+): FilmCam => {
+  const k = clamp(progress);
+  const yaw0 = yaw0Override ?? ((Math.trunc(seed) * 37) % 40) - 20;
+  const yaw = (yaw0 + (retrograde ? -14 : 14) * k) * (Math.PI / 180);
+  const pitch = (6 - 4 * k) * (Math.PI / 180);
+  const inward = point.clone().setY(0).normalize().negate();
+  if (inward.lengthSq() < 1e-8) inward.set(0, 0, -1);
+  const direction = inward.applyAxisAngle(UP, yaw);
+  const right = new Vector3().crossVectors(direction, UP).normalize();
+  const distance = Math.max(2.2, radius * ((radius > 1.15 ? 4.6 : 2.7) - 0.35 * k));
+  const pos = point.clone().addScaledVector(direction, distance * Math.cos(pitch)).addScaledVector(UP, distance * Math.sin(pitch));
+  const look = point.clone().addScaledVector(right, -distance * (radius > 1.15 ? 0.2 : 0.14) * (portrait ? 0 : 1));
+  return { pos, look, fov: 34 };
+};
+
+/** Pulls back to the linked points using the original `linksCam()` composition. */
+export const cameraAspectForPoints = (points: Vector3[], progress = 0, portrait = true, ordinal = 0): FilmCam => {
+  if (points.length === 0) return { pos: new Vector3(0, 82, 88), look: new Vector3(), fov: 48 };
+  const bounds = new Box3().setFromPoints(points);
+  const center = bounds.getCenter(new Vector3());
+  const size = bounds.getSize(new Vector3()).length();
+  const outward = center.clone().setY(0);
+  const outwardDirection = outward.lengthSq() < 1 ? new Vector3(0, 0, 1) : outward.normalize();
+  const angle = ((Math.abs(Math.trunc(ordinal)) % 2) ? 1 : -1) * (0.3 - 0.25 * clamp(progress));
+  const back = outwardDirection.negate().applyAxisAngle(UP, angle);
+  const distance = Math.max(20, size * 0.82);
+  const pos = center.clone().addScaledVector(back, distance * 0.78).addScaledVector(UP, distance * 0.55);
+  const forward = center.clone().sub(pos).normalize();
+  const right = new Vector3().crossVectors(forward, UP).normalize();
+  const look = center.clone().add(new Vector3(0, 2, 0)).addScaledVector(right, distance * 0.3 * (portrait ? 0 : 1));
+  return { pos, look, fov: 50 };
+};
+
+const blendWindow = (progress: number, window: readonly [number, number], durationSeconds: number) => {
+  const ramp = Math.max(0.06, 1 / Math.max(1, durationSeconds));
+  const [start, end] = window;
+  if (end <= start) return 0;
+  const amount = clamp(Math.min(
+    (progress - start) / ramp,
+    1,
+    (end - progress) / ramp,
+  ));
+  return smooth(amount);
+};
+
+/**
+ * Full dynamic shot camera: the original move runs continuously, with optional macro and link beats,
+ * then flies into the moving shot from the real preceding camera pose over 36 frames (1.5 seconds).
+ */
+export const cameraTrackForTarget = ({
+  point,
+  radius = 0.72,
+  move,
+  progress,
+  durationSeconds = 8,
+  portrait = true,
+  start,
+  macroWindow,
+  aspectPoints,
+  aspectWindow,
+  aspectProgress,
+  macroYaw,
+  seed = 0,
+  ordinal = 0,
+  retrograde = false,
+}: CameraTrackOptions): FilmCam => {
+  const k = clamp(progress);
+  const rest = cameraRestForTarget(point, radius, move, k, portrait);
+  let target = rest;
+  const windowDuration = Math.max(1, durationSeconds);
+  if (macroWindow) {
+    const macroProgress = clamp((k - macroWindow[0]) / (macroWindow[1] - macroWindow[0]));
+    const macro = cameraMacroForTarget(point, radius, macroProgress, seed, portrait, retrograde, macroYaw);
+    target = mixCam(target, macro, blendWindow(k, macroWindow, windowDuration));
+  }
+  if (aspectPoints?.length && (aspectWindow || aspectProgress !== undefined)) {
+    const aspect = cameraAspectForPoints(aspectPoints, k, portrait, ordinal);
+    const blend = aspectProgress === undefined && aspectWindow
+      ? blendWindow(k, aspectWindow, windowDuration)
+      : smooth(aspectProgress ?? 0);
+    target = mixCam(target, aspect, blend);
+  }
+  if (!start) return target;
+  const flightDuration = Math.min(1, 1.5 / windowDuration);
+  if (k >= flightDuration) return target;
+  return cameraFlyArc(start, target, k / flightDuration);
+};
+
+/** Two-body slide used by the original twin-planet and node-axis shots. */
+export const cameraTwinForTargets = (
+  first: Vector3,
+  second: Vector3,
+  radius: number,
+  move: CameraMove,
+  progress: number,
+  window: readonly [number, number] = [0.3, 0.46],
+  portrait = true,
+): FilmCam => {
+  const k = clamp(progress);
+  const a = cameraRestForTarget(first, radius, move, k, portrait);
+  const b = cameraRestForTarget(second, radius, move, k, portrait);
+  return mixCam(a, b, smooth(clamp((k - window[0]) / (window[1] - window[0]))));
+};

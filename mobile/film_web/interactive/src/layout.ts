@@ -1,0 +1,12 @@
+const requested = new URLSearchParams(location.search).get("layout");
+
+export const PORTRAIT = requested
+  ? requested === "portrait" || requested === "916"
+  : window.innerHeight > window.innerWidth;
+export const W = PORTRAIT ? 1080 : 1920;
+export const H = PORTRAIT ? 1920 : 1080;
+export const FRAMING = {
+  side: PORTRAIT ? 0 : 1,
+  tan: PORTRAIT ? 2.15 : 1,
+  lift: PORTRAIT ? 0.42 : 0,
+};

@@ -11,6 +11,7 @@ enum AnalyticsScreen {
   ask('ask', 'ConversationAskScreen'),
   chart('chart', 'ChartScreen'),
   profile('profile', 'ProfileScreen'),
+  film('film', 'FilmScreen'),
   transitDetail('transit_detail', 'TransitOrbitDetailScreen'),
   lifeMap('life_map', 'LifeMapScreen'),
   lifeMapHouseDetail('life_map_house_detail', 'LifeMapHouseDetailScreen'),

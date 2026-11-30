@@ -126,6 +126,9 @@ dependencies:
   cryptography: 2.9.0
   lat_lng_to_timezone: ^0.2.0
   video_player: ^2.14.1
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
 
 flutter_gen:
   output: lib/gen/
@@ -205,6 +208,11 @@ flutter:
     - assets/images/synastry/
     - assets/images/transit_orbit/
     - assets/images/life_cycles/
+    - assets/film_web/index.html
+    - assets/film_web/assets/
+    - assets/film_web/sfx/
+    - assets/film_web/tex/
+    - assets/film_web/video/
 
   # Lora is the primary serif face; Manjari is the normal face.
   # Bundled fonts work offline; licenses ship alongside assets/fonts/.
