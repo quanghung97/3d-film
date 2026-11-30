@@ -29,11 +29,14 @@ void main() {
       expect(bar.bottom - tab.bottom, greaterThanOrEqualTo(inset + 12));
     }
   });
-  testWidgets('renders all five destinations', (tester) async {
+  testWidgets('renders all six destinations', (tester) async {
     await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
     await tester.pumpAndSettle();
 
-    expect(AppBottomNavDestination.values, hasLength(5));
+    expect(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.astara3d.name)),
+      findsOneWidget,
+    );
     for (final destination in AppBottomNavDestination.values) {
       expect(
         find.byKey(AppBottomNavKey.tab(destination.name)),
@@ -57,7 +60,7 @@ void main() {
             .widget<Text>(find.byKey(AppBottomNavKey.label(destination.name)))
             .data,
     ];
-    expect(labels, ['Home', 'Calendar', 'Ask', 'Cycles', 'Profile']);
+    expect(labels, ['Home', 'Calendar', 'Ask', 'Cycles', 'Profile', '3D']);
     final lefts = [
       for (final destination in destinations)
         tester.getTopLeft(find.byKey(AppBottomNavKey.tab(destination.name))).dx,
@@ -67,6 +70,23 @@ void main() {
       [...lefts]..sort(),
       reason: 'tabs render left to right in enum order',
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps six destinations within a narrow viewport', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _harness(const AppBottomNav(selectedIndex: 5), locale: const Locale('de')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(AppBottomNavDestination.values, hasLength(6));
     expect(tester.takeException(), isNull);
   });
 
@@ -196,6 +216,16 @@ void main() {
           )
           .data,
       'Chu kỳ',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              AppBottomNavKey.label(AppBottomNavDestination.astara3d.name),
+            ),
+          )
+          .data,
+      '3D',
     );
     expect(tester.takeException(), isNull);
   });

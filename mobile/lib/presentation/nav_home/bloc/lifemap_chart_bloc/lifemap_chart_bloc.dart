@@ -15,15 +15,28 @@ part 'lifemap_chart_bloc.freezed.dart';
 /// Loads the persisted chart and caches computed minor periods for its reader.
 @injectable
 class LifeMapChartBloc extends Bloc<LifeMapChartEvent, LifeMapChartState> {
-  LifeMapChartBloc(this._repository) : super(const LifeMapChartState()) {
+  @factoryMethod
+  LifeMapChartBloc(ILifeMapChartRepository repository)
+    : this._(repository, false);
+
+  /// Creates the instance used by Astara 3D's mode-free stored-chart reader.
+  LifeMapChartBloc.forStoredChart(ILifeMapChartRepository repository)
+    : this._(repository, true);
+
+  LifeMapChartBloc._(this._repository, this.useStoredChart)
+    : super(const LifeMapChartState()) {
     on<LifeMapChartStarted>(_onStarted);
     on<LifeMapChartRefreshed>(_onRefreshed);
     on<LifeMapMinorPeriodsRequested>(_onMinorPeriodsRequested);
   }
 
   final ILifeMapChartRepository _repository;
+
+  /// Uses the mode-free stored-chart endpoint and bypasses mode-scoped cache.
+  final bool useStoredChart;
   int _chartVersion = 0;
   bool _chartLoading = false;
+  bool _chartRefreshPending = false;
   final _minorLoads = <String, Object>{};
 
   Future<void> _onMinorPeriodsRequested(
@@ -104,26 +117,38 @@ class LifeMapChartBloc extends Bloc<LifeMapChartEvent, LifeMapChartState> {
   Future<void> _onRefreshed(
     LifeMapChartRefreshed event,
     Emitter<LifeMapChartState> emit,
-  ) => _load(emit);
+  ) => _load(emit, queueIfLoading: useStoredChart);
 
-  Future<void> _load(Emitter<LifeMapChartState> emit) async {
-    if (_chartLoading) return;
+  Future<void> _load(
+    Emitter<LifeMapChartState> emit, {
+    bool queueIfLoading = false,
+  }) async {
+    if (_chartLoading) {
+      if (queueIfLoading) _chartRefreshPending = true;
+      return;
+    }
     _chartLoading = true;
     final version = _chartVersion;
     bool isCurrent() => !emit.isDone && version == _chartVersion;
     try {
       if (state.status != AppBlocStatus.success) {
-        final cached = await _repository.readCachedChart();
-        if (!isCurrent()) return;
-        if (cached != null) {
-          emit(
-            state.copyWith(status: AppBlocStatus.success, chart: cached.chart),
-          );
+        if (useStoredChart) {
+          emit(state.copyWith(status: AppBlocStatus.loading, chart: null));
         } else {
-          emit(state.copyWith(status: AppBlocStatus.loading));
+          final cached = await _repository.readCachedChart();
+          if (!isCurrent()) return;
+          if (cached != null) {
+            emit(
+              state.copyWith(status: AppBlocStatus.success, chart: cached.chart),
+            );
+          } else {
+            emit(state.copyWith(status: AppBlocStatus.loading));
+          }
         }
       }
-      final chart = await _repository.loadChart();
+      final chart = useStoredChart
+          ? await _repository.loadStoredChart()
+          : await _repository.loadChart();
       if (!isCurrent()) return;
       if (state.status == AppBlocStatus.success &&
           chartContentEquals(state.chart, chart)) {
@@ -161,11 +186,19 @@ class LifeMapChartBloc extends Bloc<LifeMapChartEvent, LifeMapChartState> {
         ),
       );
     } on AppFailure catch (error) {
-      if (!isCurrent() || state.status == AppBlocStatus.success) return;
+      if (!isCurrent() ||
+          _chartRefreshPending ||
+          state.status == AppBlocStatus.success) {
+        return;
+      }
       if (!error.isCancelled) appTalker.error(error.toString());
       emit(state.copyWith(status: AppBlocStatus.failure, chart: null));
     } finally {
       _chartLoading = false;
+      if (_chartRefreshPending) {
+        _chartRefreshPending = false;
+        if (!emit.isDone) await _load(emit);
+      }
     }
   }
 }

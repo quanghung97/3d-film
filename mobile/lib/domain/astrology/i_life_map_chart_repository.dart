@@ -17,6 +17,9 @@ abstract interface class ILifeMapChartRepository {
   /// Returns null when the backend has no persisted chart result yet.
   Future<PartnerChartResult?> loadChart();
 
+  /// Returns the stored chart as saved, regardless of the current mode preference.
+  Future<PartnerChartResult?> loadStoredChart();
+
   /// Computes minor periods inside a chart-provided parent window.
   Future<List<ChartLifePeriod>> loadMinorPeriods({
     required ChartLifePeriod parent,

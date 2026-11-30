@@ -451,6 +451,12 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   }
 
   void _onNavigationTap(int index) {
+    if (index == AppBottomNavDestination.astara3d.index) {
+      final router = GoRouter.maybeOf(context);
+      if (router == null) return;
+      unawaited(router.push<void>(Routes.astara3d, extra: widget.dependencies));
+      return;
+    }
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
     if (index == AppBottomNavDestination.profile.index) {
@@ -474,6 +480,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       AppBottomNavDestination.ask => AnalyticsScreen.ask,
       AppBottomNavDestination.chart => AnalyticsScreen.chart,
       AppBottomNavDestination.profile => AnalyticsScreen.profile,
+      AppBottomNavDestination.astara3d => AnalyticsScreen.astara3d,
       AppBottomNavDestination.calendar =>
         _calendarView.state.tab != CalendarTab.journal
             ? AnalyticsScreen.calendar
@@ -673,6 +680,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                             widget.dependencies.createInterpretationPreferences,
                       ),
                     ),
+                  ),
+                  KeyedSubtree(
+                    key: HomeKey.tabBody(AppBottomNavDestination.astara3d.name),
+                    child: const SizedBox.shrink(),
                   ),
                 ];
 

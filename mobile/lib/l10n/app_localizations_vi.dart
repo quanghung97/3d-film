@@ -1461,6 +1461,115 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartLifeAspectsTitle => 'Life Aspects';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => 'Trải nghiệm 3D';
+
+  @override
+  String get threeDControls => 'Điều khiển 3D';
+
+  @override
+  String get threeDFilm => 'Phim';
+
+  @override
+  String get threeDExplore => 'Khám phá';
+
+  @override
+  String get threeDSkipOpening => 'Bỏ qua mở đầu';
+
+  @override
+  String get threeDPlay => 'Phát';
+
+  @override
+  String get threeDPause => 'Tạm dừng';
+
+  @override
+  String get threeDOverview => 'Tổng quan';
+
+  @override
+  String get threeDDiscoverHint => 'Chạm vào một hành tinh để khám phá';
+
+  @override
+  String get threeDFilmOpeningGalaxy =>
+      'Ngân Hà rộng lớn mở ra bầu trời của bạn.';
+
+  @override
+  String get threeDFilmOpeningSolarSystem =>
+      'Máy quay lướt về hệ hành tinh trong lá số.';
+
+  @override
+  String get threeDFilmBirthMomentUnknown =>
+      'Mỗi bản đồ sao mở ra từ một thời khắc riêng.';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return 'Giờ sinh được xác nhận: $date · $time.';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth =>
+      'Trái Đất đưa góc nhìn về nơi ta đang sống.';
+
+  @override
+  String get threeDFilmOpeningZodiac =>
+      'Dải hoàng đạo hé lộ lớp đầu tiên của lá số.';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return 'Liên kết từ $planet đến $house.';
+  }
+
+  @override
+  String get threeDSoundOn => 'Bật âm thanh';
+
+  @override
+  String get threeDSoundOff => 'Tắt âm thanh';
+
+  @override
+  String get threeDAssetCredits => 'Nguồn tư liệu';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => 'Bản mệnh';
+
+  @override
+  String get threeDTransit => 'Hành tinh quá cảnh';
+
+  @override
+  String get threeDTransitApproximate =>
+      'Vị trí ước tính, nội suy giữa các mốc dữ liệu hằng ngày.';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return 'Vị trí lúc $time';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'Chọn hành tinh quá cảnh';
+
+  @override
+  String get threeDChooseChartObject => 'Chọn một đối tượng trong lá số';
+
+  @override
+  String get threeDFilmTimeline => 'Dòng thời gian phim';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return '$elapsed giây trên tổng số $total giây';
+  }
+
+  @override
+  String get threeDTransitLoading => 'Đang tải vị trí hành tinh quá cảnh…';
+
+  @override
+  String get threeDTransitUnavailable =>
+      'Không có dữ liệu vị trí hành tinh quá cảnh.';
+
+  @override
   String get bottomNavProfile => 'Hồ sơ';
 
   @override

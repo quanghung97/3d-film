@@ -23,6 +23,10 @@ abstract class LifeMapChartApi {
     @Body() LifeMapChartRequest request,
   );
 
+  /// Loads the authenticated user's stored chart without applying a mode filter.
+  @GET('/home/lifemap/chart')
+  Future<ApiResponse<LifeMapChartResponse>> getStoredChart();
+
   @POST('/vedic/pratyantardasha')
   Future<ApiResponse<PratyantardashaResponse>> getMinorPeriods(
     @Body() PratyantardashaRequest request,

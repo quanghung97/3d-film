@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:astara/data/calendar/models/responses/personalized_calendar_transit_response.dart';
 import 'package:astara/domain/calendar/entities/calendar_day_summary.dart';
 import 'package:astara/shared/enums/astrology_tag.dart';
 import 'package:astara/shared/extensions/datetime_extensions.dart';
@@ -33,6 +34,10 @@ abstract class PersonalizedCalendarDayResponse
 
     /// Every original personal interval under `personalPeriods`.
     required List<PersonalCalendarPeriodResponse> personalPeriods,
+
+    /// Planet positions calculated at this local date's midnight under `transits`.
+    @Default(<PersonalizedCalendarTransitResponse>[])
+    List<PersonalizedCalendarTransitResponse> transits,
   }) = _PersonalizedCalendarDayResponse;
 
   factory PersonalizedCalendarDayResponse.fromJson(Map<String, dynamic> json) =>

@@ -13,7 +13,7 @@ abstract final class HomeKey {
     'home.upcomingEvidenceBoundary',
   );
 
-  /// The page view containing the five home destinations.
+  /// The page view containing the home destinations.
   static const content = ValueKey<String>('home.content');
 
   /// The clip that confines Home's changing backdrop to the Home page.

@@ -1444,6 +1444,108 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chartLifeAspectsTitle => '人生のテーマ';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => '3D体験';
+
+  @override
+  String get threeDControls => '3D操作';
+
+  @override
+  String get threeDFilm => '映像';
+
+  @override
+  String get threeDExplore => '探索';
+
+  @override
+  String get threeDSkipOpening => 'イントロをスキップ';
+
+  @override
+  String get threeDPlay => '再生';
+
+  @override
+  String get threeDPause => '一時停止';
+
+  @override
+  String get threeDOverview => '概要';
+
+  @override
+  String get threeDDiscoverHint => '惑星をタップして探索';
+
+  @override
+  String get threeDFilmOpeningGalaxy => '天の川があなたの空を開きます。';
+
+  @override
+  String get threeDFilmOpeningSolarSystem => 'カメラがあなたのホロスコープの惑星へと滑らかに進みます。';
+
+  @override
+  String get threeDFilmBirthMomentUnknown => 'どの出生図にも、それぞれの始まりの瞬間があります。';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return '出生時刻を確認しました: $date · $time。';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth => '地球が視点を、私たちの暮らす場所へ戻します。';
+
+  @override
+  String get threeDFilmOpeningZodiac => '黄道があなたのホロスコープの最初の層を明らかにします。';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return '$planetから$houseへのつながり。';
+  }
+
+  @override
+  String get threeDSoundOn => '音声をオンにする';
+
+  @override
+  String get threeDSoundOff => '音声をオフにする';
+
+  @override
+  String get threeDAssetCredits => 'アセットクレジット';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => '出生図';
+
+  @override
+  String get threeDTransit => 'トランジット';
+
+  @override
+  String get threeDTransitApproximate => '日次スナップショット間を補間した概算位置。';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return '$time時点の位置';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'トランジット惑星を選択';
+
+  @override
+  String get threeDChooseChartObject => '出生図の項目を選択';
+
+  @override
+  String get threeDFilmTimeline => '映像のタイムライン';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return '合計$total秒中、$elapsed秒';
+  }
+
+  @override
+  String get threeDTransitLoading => 'トランジットの位置を読み込み中…';
+
+  @override
+  String get threeDTransitUnavailable => 'トランジットの位置を利用できません。';
+
+  @override
   String get bottomNavProfile => 'プロフィール';
 
   @override

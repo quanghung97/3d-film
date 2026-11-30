@@ -15,6 +15,121 @@ import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_cha
 void main() {
   group('cache-first life cycles', () {
     test(
+      'stored chart mode bypasses preference-scoped cache and POST path',
+      () async {
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..cachedChart = (chart: _cyclesChart());
+        final bloc = LifeMapChartBloc.forStoredChart(repository);
+        addTearDown(bloc.close);
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+
+        expect(bloc.state.chart, same(repository.chart));
+        expect(repository.readCachedChartCallCount, 0);
+        expect(repository.loadStoredCallCount, 1);
+        expect(repository.loadCallCount, 0);
+      },
+    );
+
+    test(
+      'stored chart retry shows loading until the request completes',
+      () async {
+        final pending = Completer<void>();
+        final repository = FakeLifeMapChartRepository(chart: _cyclesChart())
+          ..failure = const AppFailure(AppFailureReason.network);
+        final bloc = LifeMapChartBloc.forStoredChart(repository);
+        addTearDown(bloc.close);
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        expect(bloc.state.status, AppBlocStatus.failure);
+
+        repository
+          ..failure = null
+          ..pendingLoad = pending.future;
+        bloc.add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        expect(bloc.state.status, AppBlocStatus.loading);
+        expect(bloc.state.chart, isNull);
+
+        pending.complete();
+        await _settle();
+        expect(bloc.state.status, AppBlocStatus.success);
+        expect(bloc.state.chart, same(repository.chart));
+      },
+    );
+
+    test(
+      'coalesces refreshes behind a cancelled stored-chart request',
+      () async {
+        final pending = Completer<void>();
+        final repository = _CancelledFirstStoredLoadRepository(
+          pending: pending,
+          chart: _cyclesChart(meaning: 'Current language'),
+        );
+        final bloc = LifeMapChartBloc.forStoredChart(repository);
+        final states = <LifeMapChartState>[];
+        final subscription = bloc.stream.listen(states.add);
+        addTearDown(subscription.cancel);
+        addTearDown(() async {
+          if (!pending.isCompleted) pending.complete();
+          await bloc.close();
+        });
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        expect(repository.loadStoredChartCallCount, 1);
+
+        bloc
+          ..add(const LifeMapChartEvent.refreshed())
+          ..add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        expect(repository.loadStoredChartCallCount, 1);
+        expect(bloc.state.status, AppBlocStatus.loading);
+        expect(bloc.state.chart, isNull);
+
+        pending.complete();
+        await _settle();
+        expect(repository.loadStoredChartCallCount, 2);
+        expect(
+          states.any((state) => state.status == AppBlocStatus.failure),
+          isFalse,
+        );
+        expect(bloc.state.status, AppBlocStatus.success);
+        expect(bloc.state.chart, same(repository.chart));
+      },
+    );
+
+    test(
+      'does not retry a queued refresh after the chart bloc closes',
+      () async {
+        final pending = Completer<void>();
+        final repository = _CancelledFirstStoredLoadRepository(
+          pending: pending,
+          chart: _cyclesChart(),
+        );
+        final bloc = LifeMapChartBloc.forStoredChart(repository);
+        addTearDown(() async {
+          if (!pending.isCompleted) pending.complete();
+          await bloc.close();
+        });
+
+        bloc.add(const LifeMapChartEvent.started());
+        await _settle();
+        bloc.add(const LifeMapChartEvent.refreshed());
+        await _settle();
+        expect(repository.loadStoredChartCallCount, 1);
+
+        final closing = bloc.close();
+        pending.complete();
+        await closing;
+        expect(repository.loadStoredChartCallCount, 1);
+        expect(bloc.state.chart, isNull);
+      },
+    );
+
+    test(
       'hydrates before the network and emits nothing for equal data',
       () async {
         final remote = Completer<void>();
@@ -481,5 +596,47 @@ final class _FakeLifeMapChartRepository implements ILifeMapChartRepository {
     loadCallCount++;
     if (failure != null) throw failure!;
     return response;
+  }
+
+  @override
+  Future<PartnerChartResult?> loadStoredChart() => loadChart();
+}
+
+final class _CancelledFirstStoredLoadRepository
+    implements ILifeMapChartRepository {
+  _CancelledFirstStoredLoadRepository({
+    required this.pending,
+    required this.chart,
+  });
+
+  final Completer<void> pending;
+  final PartnerChartResult chart;
+  int loadStoredChartCallCount = 0;
+
+  @override
+  Future<({PartnerChartResult? chart})?> readCachedChart() async => null;
+
+  @override
+  Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => null;
+
+  @override
+  Future<List<ChartLifePeriod>> loadMinorPeriods({
+    required ChartLifePeriod parent,
+    required AstrologyMode mode,
+  }) async => const [];
+
+  @override
+  Future<PartnerChartResult?> loadChart() async => chart;
+
+  @override
+  Future<PartnerChartResult?> loadStoredChart() async {
+    if (++loadStoredChartCallCount == 1) {
+      await pending.future;
+      throw const AppFailure(AppFailureReason.cancelled);
+    }
+    return chart;
   }
 }

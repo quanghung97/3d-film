@@ -1,5 +1,6 @@
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
+import 'package:astara/presentation/astara_3d/astara_3d_screen.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
@@ -13,7 +14,7 @@ import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 
-/// Everything the Home shell and its five tabs need from the container,
+/// Everything the Home shell and its six tabs need from the container,
 /// resolved once at the route composition boundary in `app_router.dart`.
 ///
 /// The tabs own controllers with different lifetimes — the shell's own, one
@@ -37,6 +38,9 @@ class HomeDependencies {
     required this.createInterpretationPreferences,
     required this.createLifeMapChart,
     required this.journalRepository,
+    this.createAstara3dChart,
+    this.loadAstara3dTransits,
+    this.astara3dSceneBuilder,
     this.forceLocalizedRefresh = false,
   });
 
@@ -85,6 +89,16 @@ class HomeDependencies {
 
   /// Life Map detail sheet: created when the sheet opens and closed with it.
   final LifeMapChartBloc Function() createLifeMapChart;
+
+  /// Astara 3D reads the stored chart without the preference-scoped POST mode.
+  /// Null keeps test harnesses on their existing chart repository factory.
+  final LifeMapChartBloc Function()? createAstara3dChart;
+
+  /// Loads current planet positions from the user's daily transit snapshots.
+  final Astara3dTransitLoader? loadAstara3dTransits;
+
+  /// Overrides the native renderer at the test composition boundary.
+  final Astara3dSceneBuilder? astara3dSceneBuilder;
 
   /// Journal tab: the lease the shell renews while an authorized visit is in
   /// the foreground. A repository rather than a factory — it is a singleton

@@ -30,6 +30,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  thermion_dart:
+    path: third_party/thermion/thermion_dart
+  thermion_flutter:
+    path: third_party/thermion/thermion_flutter/thermion_flutter
   flutter_localizations:
     sdk: flutter
   meta: ^1.16.0
@@ -205,6 +209,8 @@ flutter:
     - assets/images/synastry/
     - assets/images/transit_orbit/
     - assets/images/life_cycles/
+    - assets/astara_3d/
+    - assets/astara_3d/nakshatra_relic_v2/
 
   # Lora is the primary serif face; Manjari is the normal face.
   # Bundled fonts work offline; licenses ship alongside assets/fonts/.

@@ -25,8 +25,14 @@ import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/astrology/i_life_map_chart_repository.dart';
+import 'package:astara/core/services/device_timezone_service.dart';
+import 'package:astara/data/astrology/services/astara_3d_transit_service.dart';
+import 'package:astara/data/calendar/apis/calendar_api.dart';
 import 'package:astara/presentation/home_dependencies.dart';
 import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/astara_3d/astara_3d_screen.dart';
+import 'package:astara/presentation/astara_3d/model/astara_3d_session_checkpoint.dart';
 import 'package:astara/presentation/nav_chart/life_map_screen.dart';
 import 'package:astara/presentation/nav_chart/cubit/life_map_basic_info_cubit.dart';
 import 'package:astara/presentation/nav_chart/life_map_house_detail_screen.dart';
@@ -119,6 +125,7 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.astara3d,
   Routes.calendarTab,
   Routes.lifeMap,
   Routes.lifeMapHouseDetail,
@@ -161,6 +168,7 @@ GoRouter buildAppRouter(
   AuthBloc authBloc, {
   IAnalyticsService analytics = const NoopAnalyticsService(),
 }) {
+  final astara3dCheckpointStore = Astara3dSessionCheckpointStore();
   final screenTracking = ScreenViewTracker(
     analytics,
     resolveScreen: (settings) {
@@ -219,6 +227,35 @@ GoRouter buildAppRouter(
                 : null,
           ),
         ),
+      ),
+      GoRoute(
+        path: Routes.astara3d,
+        name: Routes.astara3d,
+        builder: (context, state) {
+          final dependencies = switch (state.extra) {
+            final HomeDependencies value => value,
+            _ => null,
+          };
+          final createChartBloc = dependencies == null
+              ? () => LifeMapChartBloc.forStoredChart(
+                  sl<ILifeMapChartRepository>(),
+                )
+              : dependencies.createAstara3dChart ??
+                    dependencies.createLifeMapChart;
+          return Astara3dScreen(
+            isActive: true,
+            isFullscreen: true,
+            createChartBloc: createChartBloc,
+            loadTransits:
+                dependencies?.loadAstara3dTransits ??
+                Astara3dTransitService(
+                  sl<CalendarApi>(),
+                  sl<DeviceTimezoneService>(),
+                ).load,
+            sceneBuilder: dependencies?.astara3dSceneBuilder,
+            checkpointStore: astara3dCheckpointStore,
+          );
+        },
       ),
       // Home, the Conversation list, and the detail route share one
       // `ConversationListBloc`, so the detail can refresh the list as soon as a
@@ -851,6 +888,12 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   createAddressSearch: sl.call<AddressSearchBloc>,
   createInterpretationPreferences: sl.call<InterpretationPreferencesBloc>,
   createLifeMapChart: sl.call<LifeMapChartBloc>,
+  createAstara3dChart: () =>
+      LifeMapChartBloc.forStoredChart(sl<ILifeMapChartRepository>()),
+  loadAstara3dTransits: Astara3dTransitService(
+    sl<CalendarApi>(),
+    sl<DeviceTimezoneService>(),
+  ).load,
   createUserProfile: sl.call<UserProfileBloc>,
   journalRepository: sl<IJournalRepository>(),
   forceLocalizedRefresh: sl<AppLanguageManager>().contentRevision > 0,

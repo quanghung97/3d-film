@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:astara/app/router/app_router.dart';
+import 'package:astara/app/router/analytics_route_screens.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
@@ -50,6 +51,10 @@ import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/home_dependencies.dart';
+import 'package:astara/presentation/astara_3d/astara_3d_screen.dart';
+import 'package:astara/presentation/astara_3d/audio/astara_3d_audio_controller.dart';
+import 'package:astara/presentation/astara_3d/keys/astara_3d_key.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -88,7 +93,9 @@ void main() {
   nodeDetailMotionTests();
   rahuSphereRasterTests();
 
-  testWidgets('selects each Home tab through the PageView', (tester) async {
+  testWidgets('selects each paged Home tab through the PageView', (
+    tester,
+  ) async {
     final analytics = FakeAnalyticsService();
     final tracking = ScreenViewTracker(analytics, resolveScreen: (_) => null);
     await tester.pumpWidget(_harness(screenTracking: tracking));
@@ -96,6 +103,7 @@ void main() {
 
     for (final destination in AppBottomNavDestination.values) {
       expect(find.byKey(AppBottomNavKey.tab(destination.name)), findsOneWidget);
+      if (destination == AppBottomNavDestination.astara3d) continue;
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
       await tester.pumpAndSettle();
       expect(
@@ -127,6 +135,81 @@ void main() {
       AnalyticsScreen.ask,
       AnalyticsScreen.chart,
       AnalyticsScreen.profile,
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens the 3D destination as a fullscreen route and returns', (
+    tester,
+  ) async {
+    final analytics = FakeAnalyticsService();
+    final tracking = ScreenViewTracker(
+      analytics,
+      resolveScreen: (settings) => analyticsRouteScreens[settings.name],
+    );
+    final journalRepository = _EmptyJournalRepository();
+    final dependencies = homeDependenciesFixture(
+      journalRepository: journalRepository,
+      transitRepository: FakeTransitRepository(),
+      rectificationRepository: FakeRectificationRepository(),
+    );
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      observers: [tracking],
+      initialLocation: Routes.home,
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          name: Routes.home,
+          builder: (_, _) => _routedHomeContent(
+            dependencies: dependencies,
+            screenTracking: tracking,
+          ),
+        ),
+        GoRoute(
+          path: Routes.astara3d,
+          name: Routes.astara3d,
+          builder: (_, _) => const Astara3dScreen(
+            isActive: true,
+            isFullscreen: true,
+            createAudioController: _NoopAstara3dAudioController.new,
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHomeHarness(router));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byKey(HomeKey.content, skipOffstage: false),
+      findsOneWidget,
+      reason: tester
+          .element(find.byKey(HomeKey.screen))
+          .toStringDeep(),
+    );
+    expect(_homePageIndex(tester), 0);
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.astara3d.name)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Astara3dKey.fullscreen), findsOneWidget);
+    expect(_homePageIndex(tester), 0);
+
+    await tester.tap(find.byKey(Astara3dKey.back));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Astara3dKey.fullscreen), findsNothing);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(_homePageIndex(tester), 0);
+    expect(analytics.screens, [
+      AnalyticsScreen.home,
+      AnalyticsScreen.astara3d,
+      AnalyticsScreen.home,
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -1368,6 +1451,68 @@ Widget _harness({
       ),
     ),
   );
+}
+
+Widget _routedHomeHarness(GoRouter router) => MultiBlocProvider(
+  providers: [
+    BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+    BlocProvider<AppLanguageBloc>(
+      create: (_) =>
+          testAppLanguageBloc()..add(const AppLanguageEvent.initialRequested()),
+    ),
+  ],
+  child: ScreenUtilPlusInit(
+    designSize: const Size(390, 844),
+    builder: (context, _) => MaterialApp.router(
+      routerConfig: router,
+      theme: AppTheme.western,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => BlocProvider<NotificationBadgeCubit>(
+        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
+  ),
+);
+
+Widget _routedHomeContent({
+  required HomeDependencies dependencies,
+  required ScreenViewTracker screenTracking,
+}) => MultiBlocProvider(
+  providers: [
+    BlocProvider<ConversationListBloc>(
+      create: (_) => ConversationListBloc(
+        _EmptyConversationRepository(),
+        _EmptyConversationListCache(),
+        'test-user',
+      )..add(const ConversationListEvent.started()),
+    ),
+    BlocProvider<JournalGateBloc>(
+      create: (_) => JournalGateBloc(
+        dependencies.journalRepository,
+        _UnusedSocialAuthService(),
+        TestAuthBloc(),
+        FakeAnalyticsService(),
+      ),
+    ),
+    BlocProvider<JournalListBloc>(
+      create: (_) => JournalListBloc(dependencies.journalRepository),
+    ),
+  ],
+  child: HomePageView(
+    screenTracking: screenTracking,
+    dependencies: dependencies,
+  ),
+);
+
+double _homePageIndex(WidgetTester tester) =>
+    tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page!;
+
+final class _NoopAstara3dAudioController extends Astara3dAudioController {
+  @override
+  Future<void> setActive(bool active) async {}
 }
 
 Widget _testChartScreen() {

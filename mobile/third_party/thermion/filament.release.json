@@ -1,0 +1,63 @@
+{
+  "version": "v1.81.0",
+  "releaseAssets": {
+    "ios": {
+      "url": "https://github.com/google/filament/releases/download/v1.81.0/filament-v1.81.0-ios.tgz",
+      "sha256": "faf99a72eb07b68f095d166f39722f7ebcd3ec5d1748e072f4ea5da9900a8f11"
+    },
+    "macos": {
+      "url": "https://github.com/google/filament/releases/download/v1.81.0/filament-v1.81.0-mac.tgz",
+      "sha256": "dd4dd2db2a27b188e22aac7feb39e1dd06091c5131a42cc581cf8e6d8755cc1c"
+    },
+    "android": {
+      "url": "https://github.com/google/filament/releases/download/v1.81.0/filament-v1.81.0-android-native.tgz",
+      "sha256": "9d3f29c62640b2642991dbce4cb7e8111191d8675815c0b094193746145fd68d"
+    }
+  },
+  "hostTools": {
+    "matcSha256": "d2ca20097b5aeb7e61a79f6cf4ee73386ef2d8fbaaf12e9b1ad1979110b8db8c",
+    "resgenSha256": "fea1facc5e5785c36c3a40ea425cf18e4a880da3f79e89387dd3d21ca256ce67"
+  },
+  "stbImageHeader": {
+    "url": "https://raw.githubusercontent.com/google/filament/v1.81.0/third_party/stb/stb_image.h",
+    "sha256": "6ce4516d5bef2d6dbee23e1b51c14be7e75f2a151299d1ec175ef4d0144fc345"
+  },
+  "androidPlatformHeaders": {
+    "PerformanceHintManager.h": "9f6cd25cff2213446357e758685d644a5c49128aaa31a7147c35776e8ef71b86",
+    "Systrace.h": "bc1b44234e096e0e2642ea64c27639a1742c404d293ef986d1ffbbdd1ffcc3ef",
+    "ThermalManager.h": "6c493804a40336e80a11321160d420a0b7fe373ef77792da1e2ee3f13fc518a4"
+  },
+  "bluevkHeaders": {
+    "bluevk/BlueVK.h": "a015af17b3cac987df35fb0896f4bd92497a5937e515db817203baac034ca424",
+    "vk_video/vulkan_video_codec_av1std.h": "f3ab53dbfdeb36a349f674656d50bd507f2e4b3c883343da74aace0df4f02a02",
+    "vk_video/vulkan_video_codec_av1std_decode.h": "96f923dc01cd3e266c081d88fa020525a20d63ffe4ce09a4c807a04ef3aaf97e",
+    "vk_video/vulkan_video_codec_h264std.h": "072ee6eac80e73d93bb4bfe0059f99e581fc8b55b1437236185bb4ff377914b1",
+    "vk_video/vulkan_video_codec_h264std_decode.h": "e1708b3996a740eeedb79f51d0f0e379f9bcae13566538375acaf73301023b58",
+    "vk_video/vulkan_video_codec_h264std_encode.h": "052a6e357be8d88bf4be0db1b3da5a9cc1a6011cf4b3533759ff588e1e26f9f1",
+    "vk_video/vulkan_video_codec_h265std.h": "0cbdfd6c45ee8ca902e9c961cd7e49a4d601d443ea0ef2a60a8496b127ed397c",
+    "vk_video/vulkan_video_codec_h265std_decode.h": "800946aa19d83d305d504e2e4141bc938f989e0cf8872cef97480238eefef1ea",
+    "vk_video/vulkan_video_codec_h265std_encode.h": "7239f9f4e811546639111e562a8be1ec73ad5bef1c23d5fad80889f35e125e9c",
+    "vk_video/vulkan_video_codecs_common.h": "78cf3c99d3d57afa7ab1782ec6018b4bcdbe273f2843d76e3375282db875b71e",
+    "vulkan/vk_icd.h": "6c80200a7fcc4c7da3170ef9dc674eab142c92767bfc9733c98649bce78aecb9",
+    "vulkan/vk_layer.h": "861cd0ea24c7d81b935e5726520d184dbbc00e571f9089e17a723ccbbc1944e2",
+    "vulkan/vk_platform.h": "c4cabbcf699c90cde344095ae54da9435d117951aad114ba3a540c5997d7906f",
+    "vulkan/vulkan.cppm": "402fc0a3407feb107210da6af028bde0424a33c1b304efcc8d6262a5d90dfbdd",
+    "vulkan/vulkan.h": "52297513cc6b6cc8db2921aa849f72e3f55d678b3a58a2c3eb297c02ded7a837",
+    "vulkan/vulkan_android.h": "f815593b7d20f291850b8d85e21e3d47fb123932805ba3606df631bdff4cb1e7",
+    "vulkan/vulkan_beta.h": "fd7eaa882fb01dd0b798f3d11aeba0f20fc7de1b27dff50cae0a2b8ceb3ed373",
+    "vulkan/vulkan_core.h": "50af5a157c8aab7d90dcd929a05758b4dc3e78a619f46552bfd5cde67b2d46c1",
+    "vulkan/vulkan_directfb.h": "dad1fe7c78d6d3113bc4416ee85530da221708bc2d505609e118115bf03b903f",
+    "vulkan/vulkan_fuchsia.h": "780e5d646ecc21e8884e8860be3c1afc0ac4aa165f5aaeca7cbd6238061d4a36",
+    "vulkan/vulkan_ggp.h": "fe67e4ff5d3442f4749096391a30bd4b7866f6ebf773739b06fe99a435013da5",
+    "vulkan/vulkan_ios.h": "341027604524623c7c8d9433b75d75e520f151fe691bd1bd92b212989391173b",
+    "vulkan/vulkan_macos.h": "5a2ac88f5ac809dab80a6353240302fac1d2fd7010eb377560996a12d392b030",
+    "vulkan/vulkan_metal.h": "ed0fb6ba231ec5e363487c062255667371914d7b79eb12eb39649bce0757b0d7",
+    "vulkan/vulkan_screen.h": "71bff61ec120bb60efdccf2fe7d40e64b52336232c32fbd85ae435ad23b43e54",
+    "vulkan/vulkan_vi.h": "73f34c7d87515ad6caf6d91bfad17d5d11959261f99386c14978ec7aba4d1f5a",
+    "vulkan/vulkan_wayland.h": "ebf1981d5b6cf3119f9945759e11f900918d911724bdd25ddf1706f1e323ac09",
+    "vulkan/vulkan_win32.h": "fa3a9263d1764b82b634180ec5d3010adc216108bae11c02b157f733073f87f8",
+    "vulkan/vulkan_xcb.h": "3d9c38165d2ffa24f585ae1b287ee89e32b54cc49bc28ac142f3ab92d00c8818",
+    "vulkan/vulkan_xlib.h": "e8878c1efe85ce965d3e5019c1ca48043671e1a782804c4ec68eb460d45f7042",
+    "vulkan/vulkan_xlib_xrandr.h": "b33d51ee2feb28890cb5b2db3cd4c8b0553553d81c71d6057ed91bb5029d844e"
+  }
+}

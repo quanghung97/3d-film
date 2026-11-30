@@ -36,6 +36,15 @@ _PersonalizedCalendarDayResponse _$PersonalizedCalendarDayResponseFromJson(
             PersonalCalendarPeriodResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
+  transits:
+      (json['transits'] as List<dynamic>?)
+          ?.map(
+            (e) => PersonalizedCalendarTransitResponse.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList() ??
+      const <PersonalizedCalendarTransitResponse>[],
 );
 
 Map<String, dynamic> _$PersonalizedCalendarDayResponseToJson(
@@ -44,6 +53,7 @@ Map<String, dynamic> _$PersonalizedCalendarDayResponseToJson(
   'date': instance.date,
   'dayTags': instance.dayTags.map((e) => e.toJson()).toList(),
   'personalPeriods': instance.personalPeriods.map((e) => e.toJson()).toList(),
+  'transits': instance.transits.map((e) => e.toJson()).toList(),
 };
 
 _CalendarDayTagPeriodResponse _$CalendarDayTagPeriodResponseFromJson(

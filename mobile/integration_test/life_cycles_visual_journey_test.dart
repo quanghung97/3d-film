@@ -53,6 +53,16 @@ class _CachedCyclesApi implements LifeMapChartApi {
   }
 
   @override
+  Future<ApiResponse<LifeMapChartResponse>> getStoredChart() async {
+    await chartGate?.future;
+    return ApiResponse(
+      success: true,
+      message: 'fixture',
+      data: LifeMapChartResponse.fromJson(chartCacheFixture('western')),
+    );
+  }
+
+  @override
   Future<ApiResponse<PratyantardashaResponse>> getMinorPeriods(
     PratyantardashaRequest request,
   ) async {

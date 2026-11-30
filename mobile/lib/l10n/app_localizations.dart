@@ -1928,6 +1928,192 @@ abstract class AppLocalizations {
   /// **'Life Aspects'**
   String get chartLifeAspectsTitle;
 
+  /// Bottom navigation label for the 3D chart experience.
+  ///
+  /// In en, this message translates to:
+  /// **'3D'**
+  String get bottomNav3d;
+
+  /// Heading for the interactive 3D birth chart experience.
+  ///
+  /// In en, this message translates to:
+  /// **'3D Experience'**
+  String get threeDExperience;
+
+  /// Accessible label for the 3D scene controls menu.
+  ///
+  /// In en, this message translates to:
+  /// **'3D controls'**
+  String get threeDControls;
+
+  /// Tab for the chart film timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Film'**
+  String get threeDFilm;
+
+  /// Tab for interactive chart exploration.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get threeDExplore;
+
+  /// Action that skips the cinematic opening sequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip intro'**
+  String get threeDSkipOpening;
+
+  /// Starts or resumes playback of the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get threeDPlay;
+
+  /// Pauses playback of the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get threeDPause;
+
+  /// Returns the 3D scene camera to its overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get threeDOverview;
+
+  /// Hint inviting the user to tap a planet in the 3D chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a planet to explore'**
+  String get threeDDiscoverHint;
+
+  /// Opening caption for the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'The Milky Way opens above your sky.'**
+  String get threeDFilmOpeningGalaxy;
+
+  /// Opening caption for the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera glides toward the planetary system in your chart.'**
+  String get threeDFilmOpeningSolarSystem;
+
+  /// Opening caption when a verified birth moment is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Every birth chart begins with its own moment.'**
+  String get threeDFilmBirthMomentUnknown;
+
+  /// Opening caption when a verified birth moment is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth time confirmed: {date} · {time}.'**
+  String threeDFilmBirthMomentConfirmed(String date, String time);
+
+  /// Opening caption for the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth brings the view back to the place we call home.'**
+  String get threeDFilmOpeningEarth;
+
+  /// Opening caption for the 3D chart film.
+  ///
+  /// In en, this message translates to:
+  /// **'The zodiac reveals the first layer of your chart.'**
+  String get threeDFilmOpeningZodiac;
+
+  /// Film and selected-object caption for a planet-to-house connection.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection from {planet} to {house}.'**
+  String threeDFilmAspect(String planet, String house);
+
+  /// Localized 3D media control or asset attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound on'**
+  String get threeDSoundOn;
+
+  /// Localized 3D media control or asset attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound off'**
+  String get threeDSoundOff;
+
+  /// Localized 3D media control or asset attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset credits'**
+  String get threeDAssetCredits;
+
+  /// Localized 3D media control or asset attribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/'**
+  String get threeDAssetCreditsBody;
+
+  /// Legend label for birth-chart planet positions.
+  ///
+  /// In en, this message translates to:
+  /// **'Natal'**
+  String get threeDNatal;
+
+  /// Legend label for current transiting planet positions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit'**
+  String get threeDTransit;
+
+  /// Tooltip for the approximate positions interpolated from daily snapshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate position interpolated between daily snapshots.'**
+  String get threeDTransitApproximate;
+
+  /// Labels the local time when transit positions were evaluated.
+  ///
+  /// In en, this message translates to:
+  /// **'Position at {time}'**
+  String threeDTransitEvaluatedAt(String time);
+
+  /// Action and heading for choosing a currently available transit planet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a transit planet'**
+  String get threeDSelectTransitBody;
+
+  /// Screen-reader action and heading for selecting a rendered natal chart object in the 3D scene.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chart object'**
+  String get threeDChooseChartObject;
+
+  /// Accessible name for the 3D film playback slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Film timeline'**
+  String get threeDFilmTimeline;
+
+  /// Accessible elapsed and total playback time announced by the 3D film slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{elapsed} seconds of {total} seconds'**
+  String threeDFilmPosition(int elapsed, int total);
+
+  /// Loading state for the current transit positions in the Astara 3D scene.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading transit positions…'**
+  String get threeDTransitLoading;
+
+  /// Unavailable state for current transit positions in the Astara 3D scene.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit positions are unavailable.'**
+  String get threeDTransitUnavailable;
+
   /// Bottom navigation Profile label
   ///
   /// In en, this message translates to:

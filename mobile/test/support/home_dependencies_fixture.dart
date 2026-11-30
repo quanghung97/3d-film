@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
@@ -34,6 +35,9 @@ import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/presentation/home_dependencies.dart';
+import 'package:astara/presentation/astara_3d/astara_3d_screen.dart';
+import 'package:astara/presentation/astara_3d/model/astara_3d_chart.dart';
+import 'package:astara/presentation/astara_3d/model/astara_3d_timeline.dart';
 import 'package:astara/domain/conversation/i_conversation_repository.dart';
 import 'package:astara/domain/conversation/entities/conversation_page.dart';
 import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
@@ -86,6 +90,7 @@ HomeDependencies homeDependenciesFixture({
   IConversationRepository? conversationRepository,
   ILocationManager? locationManager,
   bool forceLocalizedRefresh = false,
+  Astara3dSceneBuilder? astara3dSceneBuilder,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
   final transits = transitRepository ?? FakeTransitRepository();
@@ -132,10 +137,23 @@ HomeDependencies homeDependenciesFixture({
     createLifeMapChart: () => LifeMapChartBloc(
       lifeMapChartRepository ?? FakeLifeMapChartRepository(),
     ),
+    astara3dSceneBuilder: astara3dSceneBuilder ?? _testAstara3dSceneBuilder,
     journalRepository: journalRepository,
     forceLocalizedRefresh: forceLocalizedRefresh,
   );
 }
+
+Widget _testAstara3dSceneBuilder(
+  BuildContext context, {
+  required bool isActive,
+  required bool isExploring,
+  required Astara3dChart chart,
+  required Astara3dTimeline timeline,
+  required int positionMilliseconds,
+  required String? selectedTargetId,
+  required ValueChanged<String> onSelection,
+  required ValueChanged<Object> onError,
+}) => const ColoredBox(color: Color(0xff080b16));
 
 final class _InertConversationRepository
     with ConversationRepositoryTestStubs

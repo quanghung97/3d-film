@@ -102,6 +102,7 @@ class AppScaffold extends StatelessWidget {
     this.paddingAll,
     this.paddingAppBar,
     this.appBarContentPadding,
+    this.hasAppBarLeading = true,
     this.onBack,
     this.hasAppBar = true,
     this.showGlowSpot = false,
@@ -117,6 +118,9 @@ class AppScaffold extends StatelessWidget {
 
   /// Optional content inset for screens with a compact design app bar.
   final EdgeInsetsGeometry? appBarContentPadding;
+
+  /// Whether the app bar shows its leading back button.
+  final bool hasAppBarLeading;
 
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
@@ -171,6 +175,7 @@ class AppScaffold extends StatelessWidget {
                         description: subtitle,
                         trailing: trailing,
                         onBack: onBack,
+                        hasLeading: hasAppBarLeading,
                         titleStyle:
                             titleTextStyle ??
                             context.textTheme.body.text1.medium.copyWith(

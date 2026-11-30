@@ -130,6 +130,55 @@ void main() {
   });
 
   test(
+    'stored chart read preserves the backend mode without writing preference cache',
+    () async {
+      adapter.chart = chartCacheFixture('western');
+
+      final chart = await repository.loadStoredChart();
+
+      expect(chart?.mode, AstrologyMode.western);
+      expect(adapter.requests.single.method, 'GET');
+      expect(adapter.requests.single.path, '/home/lifemap/chart');
+      expect(await isar.lifeMapChartCacheRecords.count(), 0);
+    },
+  );
+
+  test(
+    'stored chart response is discarded after session replacement',
+    () async {
+      final started = Completer<void>();
+      final release = Completer<void>();
+      adapter.beforeResponse = () async {
+        started.complete();
+        await release.future;
+      };
+      final pending = repository.loadStoredChart();
+      await started.future;
+
+      await session.save(
+        accessToken: 'replacement-access',
+        refreshToken: 'replacement-refresh',
+        user: user.copyWith(id: 'owner-b'),
+      );
+      final rejected = expectLater(
+        pending,
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.isCancelled,
+            'cancelled',
+            isTrue,
+          ),
+        ),
+      );
+      release.complete();
+      await rejected;
+
+      expect(adapter.requests.single.method, 'GET');
+      expect(await isar.lifeMapChartCacheRecords.count(), 0);
+    },
+  );
+
+  test(
     'valid null chart and empty minor results are hits, not misses',
     () async {
       adapter.chart = {'chartResult': null};

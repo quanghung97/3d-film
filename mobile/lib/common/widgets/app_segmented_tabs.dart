@@ -16,6 +16,7 @@ class AppSegmentedTabItem {
     this.animateOverflow = false,
     this.needPro = false,
     this.isExpanded = false,
+    this.selectedSemantics = false,
   });
 
   /// Localized tab label.
@@ -38,6 +39,9 @@ class AppSegmentedTabItem {
   final bool needPro;
 
   final bool isExpanded;
+
+  /// Exposes the active tab's selected state to assistive technology.
+  final bool selectedSemantics;
 }
 
 /// A 2-tab ornate segmented control (N-1, Figma `view-selector` `332:9813`).
@@ -105,6 +109,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
                       isExpanded: items[index].isExpanded,
+                      selectedSemantics: items[index].selectedSemantics,
                       padding: itemPadding,
                     ),
                     if (index < items.length - 1)
@@ -171,6 +176,8 @@ class AppSegmentedTabs extends StatelessWidget {
                                 onTap: () => onChanged(index),
                                 needPro: items[index].needPro,
                                 isExpanded: items[index].isExpanded,
+                                selectedSemantics:
+                                    items[index].selectedSemantics,
                                 padding: itemPadding,
                               ),
                             ),
@@ -196,6 +203,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
                       isExpanded: items[index].isExpanded,
+                      selectedSemantics: items[index].selectedSemantics,
                       padding: itemPadding,
                     ),
                   ),
@@ -229,6 +237,7 @@ class _AppSegmentedTab extends StatelessWidget {
     required this.onTap,
     required this.needPro,
     required this.isExpanded,
+    required this.selectedSemantics,
     this.padding,
     super.key,
   });
@@ -242,12 +251,13 @@ class _AppSegmentedTab extends StatelessWidget {
   final VoidCallback onTap;
   final bool needPro;
   final bool isExpanded;
+  final bool selectedSemantics;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return InkWell(
+    final tab = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.xxs),
       child: ClipRRect(
@@ -318,6 +328,9 @@ class _AppSegmentedTab extends StatelessWidget {
         ),
       ),
     );
+    return selectedSemantics
+        ? Semantics(selected: isActive, child: tab)
+        : tab;
   }
 
   Widget _buildLabel({

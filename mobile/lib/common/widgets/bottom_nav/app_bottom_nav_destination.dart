@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 
-/// The five destinations in the bottom navigation bar, in Figma's order
+/// The six destinations in the bottom navigation bar, in display order
 /// (`665:6455`). [calendar] hosts the journal as a PIN-locked sub-tab.
-enum AppBottomNavDestination { home, calendar, ask, chart, profile }
+enum AppBottomNavDestination { home, calendar, ask, chart, profile, astara3d }
 
 extension AppBottomNavDestinationX on AppBottomNavDestination {
   /// The tab glyph, tinted with [tint] at [size].
@@ -27,6 +27,7 @@ extension AppBottomNavDestinationX on AppBottomNavDestination {
       AppBottomNavDestination.calendar => Assets.icons.iconNavJournal,
       AppBottomNavDestination.chart => Assets.icons.iconNavChart,
       AppBottomNavDestination.profile => Assets.icons.iconNavProfile,
+      AppBottomNavDestination.astara3d => Assets.icons.iconNavStar,
       AppBottomNavDestination.home => throw StateError('handled above'),
     };
     return asset.svg(
@@ -42,5 +43,6 @@ extension AppBottomNavDestinationX on AppBottomNavDestination {
     AppBottomNavDestination.calendar => l10n.bottomNavCalendar,
     AppBottomNavDestination.chart => l10n.bottomNavChart,
     AppBottomNavDestination.profile => l10n.bottomNavProfile,
+    AppBottomNavDestination.astara3d => l10n.bottomNav3d,
   };
 }

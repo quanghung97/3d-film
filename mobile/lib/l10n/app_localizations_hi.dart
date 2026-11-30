@@ -1492,6 +1492,114 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chartLifeAspectsTitle => 'जीवन के पहलू';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => '3D अनुभव';
+
+  @override
+  String get threeDControls => '3D नियंत्रण';
+
+  @override
+  String get threeDFilm => 'फ़िल्म';
+
+  @override
+  String get threeDExplore => 'खोजें';
+
+  @override
+  String get threeDSkipOpening => 'परिचय छोड़ें';
+
+  @override
+  String get threeDPlay => 'चलाएँ';
+
+  @override
+  String get threeDPause => 'रोकें';
+
+  @override
+  String get threeDOverview => 'अवलोकन';
+
+  @override
+  String get threeDDiscoverHint => 'खोजने के लिए किसी ग्रह पर टैप करें';
+
+  @override
+  String get threeDFilmOpeningGalaxy => 'आकाशगंगा आपके आकाश का द्वार खोलती है।';
+
+  @override
+  String get threeDFilmOpeningSolarSystem =>
+      'कैमरा आपकी कुंडली के ग्रहों की ओर बढ़ता है।';
+
+  @override
+  String get threeDFilmBirthMomentUnknown =>
+      'हर जन्म-कुंडली की शुरुआत अपने खास पल से होती है।';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return 'जन्म का समय सत्यापित है: $date · $time।';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth =>
+      'पृथ्वी का दृश्य हमें अपने घर की ओर लौटाता है।';
+
+  @override
+  String get threeDFilmOpeningZodiac =>
+      'राशिचक्र आपकी कुंडली की पहली परत दिखाता है।';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return '$planet से $house तक का संबंध।';
+  }
+
+  @override
+  String get threeDSoundOn => 'ध्वनि चालू करें';
+
+  @override
+  String get threeDSoundOff => 'ध्वनि बंद करें';
+
+  @override
+  String get threeDAssetCredits => 'संसाधन श्रेय';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => 'जन्म कुंडली';
+
+  @override
+  String get threeDTransit => 'गोचर';
+
+  @override
+  String get threeDTransitApproximate =>
+      'दैनिक स्थितियों के बीच का अनुमानित मान।';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return '$time पर स्थिति';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'गोचर ग्रह चुनें';
+
+  @override
+  String get threeDChooseChartObject => 'जन्म कुंडली का तत्व चुनें';
+
+  @override
+  String get threeDFilmTimeline => 'फ़िल्म की समय-सीमा';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return 'कुल $total सेकंड में से $elapsed सेकंड';
+  }
+
+  @override
+  String get threeDTransitLoading => 'गोचर ग्रहों की स्थिति लोड हो रही है…';
+
+  @override
+  String get threeDTransitUnavailable =>
+      'गोचर ग्रहों की स्थिति उपलब्ध नहीं है।';
+
+  @override
   String get bottomNavProfile => 'प्रोफ़ाइल';
 
   @override

@@ -72,6 +72,7 @@ import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:astara/presentation/nav_home/widgets/home_header.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/astara_3d/keys/astara_3d_key.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/nav_journal/keys/nav_journal_key.dart';
@@ -133,7 +134,7 @@ void main() {
     expect(find.byKey(HomeKey.screen), findsOneWidget);
   });
 
-  testWidgets('analytics reports only selected tabs and Calendar sub-tab', (
+  testWidgets('analytics reports selected pages, not the 3D route action', (
     tester,
   ) async {
     _setViewport(tester);
@@ -142,19 +143,27 @@ void main() {
     await tester.pumpWidget(_harness(screenTracking: tracking));
     await tester.pumpAndSettle();
     expect(analytics.screens, [AnalyticsScreen.home]);
-    for (final destination in AppBottomNavDestination.values.skip(1)) {
+    for (final destination
+        in AppBottomNavDestination.values
+            .skip(1)
+            .where(
+              (destination) => destination != AppBottomNavDestination.astara3d,
+            )) {
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
       await tester.pumpAndSettle();
     }
-    expect(analytics.screens, [
-      AnalyticsScreen.home,
-      AnalyticsScreen.calendar,
-      AnalyticsScreen.ask,
-      AnalyticsScreen.chart,
-      AnalyticsScreen.profile,
+    expect(analytics.screens.map((screen) => screen.screenName), [
+      'home',
+      'calendar',
+      'ask',
+      'chart',
+      'profile',
     ]);
-    await tester.tap(find.byKey(AppBottomNavKey.tab('profile')));
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.astara3d.name)),
+    );
     await tester.pumpAndSettle();
+    expect(find.byKey(Astara3dKey.screen), findsNothing);
     expect(analytics.screens, hasLength(5));
     await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
     await tester.pumpAndSettle();
@@ -167,7 +176,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('renders the background, five tabs, and the home page', (
+  testWidgets('renders the background, six tabs, and the home page', (
     tester,
   ) async {
     _setViewport(tester);
@@ -779,7 +788,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final destination in AppBottomNavDestination.values.skip(1)) {
+  for (final destination
+      in AppBottomNavDestination.values
+          .skip(1)
+          .where(
+            (destination) => destination != AppBottomNavDestination.astara3d,
+          )) {
     testWidgets('selects the ${destination.name} tab', (tester) async {
       _setViewport(tester);
       await tester.pumpWidget(_harness());
@@ -802,6 +816,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('3D entry does not select a Home page in a route-less harness', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.astara3d.name)),
+    );
+    await tester.pumpAndSettle();
+
+    final content = find.byKey(HomeKey.content);
+    final pageView = tester.widget<PageView>(content);
+    expect(pageView.controller!.page, 0);
+    expect(find.byKey(Astara3dKey.screen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('keeps Synastry cache when closing and reopening it from Chart', (
     tester,

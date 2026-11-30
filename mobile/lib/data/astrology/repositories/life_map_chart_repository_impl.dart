@@ -115,6 +115,14 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
     return chart;
   });
 
+  @override
+  Future<PartnerChartResult?> loadStoredChart() => guardFailure(() async {
+    final scope = await _captureScope();
+    final response = (await _api.getStoredChart()).requireData();
+    await _ensureCurrent(scope);
+    return response.toEntity();
+  });
+
   Future<_ChartCacheScope> _captureScope({AstrologyMode? mode}) async {
     final languageCode = _languageManager.languageCode;
     final contentRevision = _languageManager.contentRevision;

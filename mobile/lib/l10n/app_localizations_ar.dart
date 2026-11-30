@@ -1501,6 +1501,111 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chartLifeAspectsTitle => 'جوانب الحياة';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => 'تجربة ثلاثية الأبعاد';
+
+  @override
+  String get threeDControls => 'عناصر تحكم ثلاثية الأبعاد';
+
+  @override
+  String get threeDFilm => 'فيلم';
+
+  @override
+  String get threeDExplore => 'استكشف';
+
+  @override
+  String get threeDSkipOpening => 'تخطي المقدمة';
+
+  @override
+  String get threeDPlay => 'تشغيل';
+
+  @override
+  String get threeDPause => 'إيقاف مؤقت';
+
+  @override
+  String get threeDOverview => 'نظرة عامة';
+
+  @override
+  String get threeDDiscoverHint => 'اضغط على كوكب لاستكشافه';
+
+  @override
+  String get threeDFilmOpeningGalaxy => 'يفتح درب التبانة سماءك.';
+
+  @override
+  String get threeDFilmOpeningSolarSystem =>
+      'تنزلق الكاميرا نحو الكواكب في خريطتك.';
+
+  @override
+  String get threeDFilmBirthMomentUnknown =>
+      'تبدأ كل خريطة فلكية بلحظتها الخاصة.';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return 'تم تأكيد وقت الميلاد: $date · $time.';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth => 'يعيد كوكب الأرض المشهد إلى موطننا.';
+
+  @override
+  String get threeDFilmOpeningZodiac =>
+      'يكشف نطاق الأبراج الطبقة الأولى من خريطتك.';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return 'صلة من $planet إلى $house.';
+  }
+
+  @override
+  String get threeDSoundOn => 'تشغيل الصوت';
+
+  @override
+  String get threeDSoundOff => 'كتم الصوت';
+
+  @override
+  String get threeDAssetCredits => 'مصادر الأصول';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => 'الميلادية';
+
+  @override
+  String get threeDTransit => 'العبور';
+
+  @override
+  String get threeDTransitApproximate => 'تقدير بين بيانات يومية متتابعة.';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return 'الموضع عند $time';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'اختيار كوكب عابر';
+
+  @override
+  String get threeDChooseChartObject => 'اختر عنصرًا من الخريطة الفلكية';
+
+  @override
+  String get threeDFilmTimeline => 'المسار الزمني للفيلم';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return '$elapsed ثانية من أصل $total ثانية';
+  }
+
+  @override
+  String get threeDTransitLoading => 'جارٍ تحميل مواقع الكواكب العابرة…';
+
+  @override
+  String get threeDTransitUnavailable => 'مواقع الكواكب العابرة غير متاحة.';
+
+  @override
   String get bottomNavProfile => 'الملف الشخصي';
 
   @override

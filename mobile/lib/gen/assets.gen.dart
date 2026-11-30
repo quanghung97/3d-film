@@ -14,6 +14,45 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart' as _svg;
 import 'package:vector_graphics/vector_graphics.dart' as _vg;
 
+class $AssetsAstara3dGen {
+  const $AssetsAstara3dGen();
+
+  /// File path: assets/astara_3d/ATTRIBUTION.md
+  String get attribution => 'assets/astara_3d/ATTRIBUTION.md';
+
+  /// File path: assets/astara_3d/cosmic-ambience.m4a
+  String get cosmicAmbience => 'assets/astara_3d/cosmic-ambience.m4a';
+
+  /// File path: assets/astara_3d/earth-blue-marble-4k.webp
+  AssetGenImage get earthBlueMarble4k =>
+      const AssetGenImage('assets/astara_3d/earth-blue-marble-4k.webp');
+
+  /// File path: assets/astara_3d/milky-way-dome.glb
+  String get milkyWayDome => 'assets/astara_3d/milky-way-dome.glb';
+
+  /// File path: assets/astara_3d/saturn-rings.jpg
+  AssetGenImage get saturnRings =>
+      const AssetGenImage('assets/astara_3d/saturn-rings.jpg');
+
+  /// File path: assets/astara_3d/saturn-surface.jpg
+  AssetGenImage get saturnSurface =>
+      const AssetGenImage('assets/astara_3d/saturn-surface.jpg');
+
+  /// File path: assets/astara_3d/sun-hero.glb
+  String get sunHero => 'assets/astara_3d/sun-hero.glb';
+
+  /// List of all assets
+  List<dynamic> get values => [
+    attribution,
+    cosmicAmbience,
+    earthBlueMarble4k,
+    milkyWayDome,
+    saturnRings,
+    saturnSurface,
+    sunHero,
+  ];
+}
+
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
@@ -490,6 +529,26 @@ class $AssetsImagesGen {
   AssetGenImage get restorePurchaseDecoration =>
       const AssetGenImage('assets/images/restore_purchase_decoration.webp');
 
+  /// File path: assets/images/splash_background.webp
+  AssetGenImage get splashBackground =>
+      const AssetGenImage('assets/images/splash_background.webp');
+
+  /// File path: assets/images/splash_lower_shard.svg
+  SvgGenImage get splashLowerShard =>
+      const SvgGenImage('assets/images/splash_lower_shard.svg');
+
+  /// File path: assets/images/splash_ornament.svg
+  SvgGenImage get splashOrnament =>
+      const SvgGenImage('assets/images/splash_ornament.svg');
+
+  /// File path: assets/images/splash_upper_shard.svg
+  SvgGenImage get splashUpperShard =>
+      const SvgGenImage('assets/images/splash_upper_shard.svg');
+
+  /// File path: assets/images/splash_welcome.webp
+  AssetGenImage get splashWelcome =>
+      const AssetGenImage('assets/images/splash_welcome.webp');
+
   /// Directory path: assets/images/synastry
   $AssetsImagesSynastryGen get synastry => const $AssetsImagesSynastryGen();
 
@@ -551,6 +610,11 @@ class $AssetsImagesGen {
     ornamentalDialogBackgroundVedic,
     pinSetupBackground,
     restorePurchaseDecoration,
+    splashBackground,
+    splashLowerShard,
+    splashOrnament,
+    splashUpperShard,
+    splashWelcome,
   ];
 }
 
@@ -1128,6 +1192,7 @@ class $AssetsIconsZodiacLifemapGen {
 }
 
 abstract final class Assets {
+  static const $AssetsAstara3dGen astara3d = $AssetsAstara3dGen();
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsVideosGen videos = $AssetsVideosGen();

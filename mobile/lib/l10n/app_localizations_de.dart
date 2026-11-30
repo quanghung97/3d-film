@@ -1499,6 +1499,116 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chartLifeAspectsTitle => 'Lebensbereiche';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => '3D-Erlebnis';
+
+  @override
+  String get threeDControls => '3D-Steuerung';
+
+  @override
+  String get threeDFilm => 'Film';
+
+  @override
+  String get threeDExplore => 'Entdecken';
+
+  @override
+  String get threeDSkipOpening => 'Intro überspringen';
+
+  @override
+  String get threeDPlay => 'Abspielen';
+
+  @override
+  String get threeDPause => 'Pausieren';
+
+  @override
+  String get threeDOverview => 'Überblick';
+
+  @override
+  String get threeDDiscoverHint =>
+      'Tippe auf einen Planeten, um ihn zu erkunden';
+
+  @override
+  String get threeDFilmOpeningGalaxy =>
+      'Die Milchstraße öffnet den Blick auf deinen Sternenhimmel.';
+
+  @override
+  String get threeDFilmOpeningSolarSystem =>
+      'Die Kamera gleitet zu den Planeten in deinem Horoskop.';
+
+  @override
+  String get threeDFilmBirthMomentUnknown =>
+      'Jedes Geburtshoroskop beginnt mit einem eigenen Moment.';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return 'Geburtszeit bestätigt: $date · $time.';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth =>
+      'Die Erde richtet den Blick zurück auf unser Zuhause.';
+
+  @override
+  String get threeDFilmOpeningZodiac =>
+      'Der Tierkreis enthüllt die erste Ebene deines Horoskops.';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return 'Verbindung von $planet zu $house.';
+  }
+
+  @override
+  String get threeDSoundOn => 'Ton einschalten';
+
+  @override
+  String get threeDSoundOff => 'Ton ausschalten';
+
+  @override
+  String get threeDAssetCredits => 'Quellen und Lizenzen';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => 'Geburt';
+
+  @override
+  String get threeDTransit => 'Transit';
+
+  @override
+  String get threeDTransitApproximate =>
+      'Näherungsweise zwischen täglichen Positionen interpoliert.';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return 'Position um $time';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'Transitplaneten auswählen';
+
+  @override
+  String get threeDChooseChartObject => 'Element im Geburtshoroskop auswählen';
+
+  @override
+  String get threeDFilmTimeline => 'Film-Zeitleiste';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return '$elapsed Sekunden von insgesamt $total Sekunden';
+  }
+
+  @override
+  String get threeDTransitLoading => 'Transitpositionen werden geladen …';
+
+  @override
+  String get threeDTransitUnavailable =>
+      'Transitpositionen sind nicht verfügbar.';
+
+  @override
   String get bottomNavProfile => 'Profil';
 
   @override

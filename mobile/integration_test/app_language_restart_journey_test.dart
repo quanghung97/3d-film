@@ -451,6 +451,9 @@ final class _LocalizedChartRepository implements ILifeMapChartRepository {
   }
 
   @override
+  Future<PartnerChartResult?> loadStoredChart() => loadChart();
+
+  @override
   Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
     required ChartLifePeriod parent,
     required AstrologyMode mode,

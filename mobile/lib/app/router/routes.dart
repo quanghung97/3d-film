@@ -13,6 +13,9 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
+  /// Full-screen cinematic chart experience, pushed above the Home tab shell.
+  static const String astara3d = '/astara-3d';
+
   /// Personalized Calendar tab, including arrival from the daily digest.
   static const String calendarTab = '/calendar';
 

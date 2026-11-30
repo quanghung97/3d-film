@@ -8,6 +8,7 @@ analyzer:
     - "**/*.config.dart"
     - "**/*.mocks.dart"
     - "build/**"
+    - "third_party/thermion/**"
     - android/**
     - ios/**
     - web/**

@@ -1,0 +1,3359 @@
+{
+  "frame": "ICRS/J2000 reference directions; no proper motion applied",
+  "sources": [
+    "https://github.com/kuntayerkus/swisseph-wasm/blob/main/docs/NAKSHATRA-STARS.md",
+    "https://en.wikipedia.org/wiki/List_of_Nakshatras",
+    "https://packolkata.imd.gov.in/panchang/en/nakshatra_division"
+  ],
+  "notes": [
+    "Traditional membership is a selected variant, not a universal standard. Uttara Phalguni uses Denebola (IMD lists 93 Leo); Shatabhisha uses lambda Aquarii (IMD variant).",
+    "Connections are editorial graph edges, not physical links or a standardized constellation line set.",
+    "Display angles are fitted to sectors, not original sidereal longitudes. Distances are inverse parallax estimates, not precision distance inference.",
+    "No baked halo, bloom or transparent geometry. Warm/cool core palettes are artistic.",
+    "Authoring axes Z-up; GLB Y-up maps (x,y,z) to (x,z,-y). 0 degrees is +X, increasing toward -Z in glTF."
+  ],
+  "parameters": {
+    "radius": 10,
+    "elevation_min": 0,
+    "elevation_max": 15,
+    "depth": 0.085,
+    "fill": 0.72,
+    "rotation_deg": 0,
+    "star_size": 0.0048,
+    "line_size": 0.00085,
+    "emissive_strength": 1,
+    "no_guides": false
+  },
+  "counts": {
+    "nakshatras": 27,
+    "stars": 74,
+    "edges": 53,
+    "mesh_nodes": 28,
+    "triangles": 16720
+  },
+  "groups": [
+    {
+      "nakshatraIndex": 1,
+      "id": "Ashwini",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "beAri",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Ashwini",
+      "sector_start_deg": 0.0,
+      "sector_end_deg": 13.333333333333334,
+      "origin_gltf_yup": [
+        9.847410659026117,
+        1.3052619222005157,
+        -1.1509972315137056
+      ],
+      "projection_scale": 8.1706132311267,
+      "stars": [
+        {
+          "name": "Sheratan",
+          "ra_deg": 28.66004579,
+          "dec_deg": 20.80803147,
+          "parallax_mas": 55.6,
+          "mag_v": 2.65,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beAri",
+          "distance_pc": 17.985611510791365,
+          "distance_ly": 58.66115107913668,
+          "display_xyz_zup": [
+            9.300278244080749,
+            1.624808099088248,
+            2.158292693871161
+          ],
+          "display_xyz_gltf_yup": [
+            9.300278244080749,
+            2.158292693871161,
+            -1.624808099088248
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.8202479198583529,
+            0.5526398079974362,
+            0.14758926988301682
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            14.752660429107065,
+            9.939564892040218,
+            2.6544832712772806
+          ]
+        },
+        {
+          "name": "Mesarthim",
+          "ra_deg": 28.38256162,
+          "dec_deg": 19.29385528,
+          "parallax_mas": 19.88,
+          "mag_v": 3.88,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaAri",
+          "distance_pc": 50.30181086519115,
+          "distance_ly": 164.06237424547282,
+          "display_xyz_zup": [
+            10.28911264975085,
+            0.6298479856406287,
+            0.3779908672660907
+          ],
+          "display_xyz_gltf_yup": [
+            10.28911264975085,
+            0.3779908672660907,
+            -0.6298479856406287
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.8303809265147502,
+            0.5430671450627094,
+            0.12468196675519447
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            41.76966431160715,
+            27.31726081804373,
+            6.2717287100198424
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "beAri",
+          "gaAri"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 2,
+      "id": "Bharani",
+      "starCount": 3,
+      "edgeCount": 3,
+      "anchor": "41Ari",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Bharani",
+      "sector_start_deg": 13.333333333333334,
+      "sector_end_deg": 26.666666666666668,
+      "origin_gltf_yup": [
+        9.316534201490775,
+        1.3052619222005157,
+        -3.390941135865684
+      ],
+      "projection_scale": 5.3265317859218655,
+      "stars": [
+        {
+          "name": "35 Arietis",
+          "ra_deg": 40.86296604,
+          "dec_deg": 27.70714536,
+          "parallax_mas": 9.51,
+          "mag_v": 4.65,
+          "source": "https://en.wikipedia.org/wiki/35_Arietis",
+          "id": "35Ari",
+          "distance_pc": 105.15247108307045,
+          "distance_ly": 342.96109358569925,
+          "display_xyz_zup": [
+            9.748388534577897,
+            2.840134467712283,
+            1.1893724155569316
+          ],
+          "display_xyz_gltf_yup": [
+            9.748388534577897,
+            1.1893724155569316,
+            -2.840134467712283
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.669558556546542,
+            0.716383101901457,
+            0.19617999557895222
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            70.40573675568264,
+            75.32945340709327,
+            20.628811312192664
+          ]
+        },
+        {
+          "name": "Lilii Borea",
+          "ra_deg": 41.97725592,
+          "dec_deg": 29.24711478,
+          "parallax_mas": 19.01,
+          "mag_v": 4.51,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "39Ari",
+          "distance_pc": 52.60389268805891,
+          "distance_ly": 171.57075223566542,
+          "display_xyz_zup": [
+            8.73921585434057,
+            3.8564631508251126,
+            2.1824631225074667
+          ],
+          "display_xyz_gltf_yup": [
+            8.73921585434057,
+            2.1824631225074667,
+            -3.8564631508251126
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.6486408830091334,
+            0.7297624738190485,
+            0.21612898161661367
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            34.121035402900226,
+            38.388346860549625,
+            11.369225755739803
+          ]
+        },
+        {
+          "name": "Bharani",
+          "ra_deg": 42.49597183,
+          "dec_deg": 27.26050722,
+          "parallax_mas": 19.69,
+          "mag_v": 3.594,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "41Ari",
+          "distance_pc": 50.78720162519045,
+          "distance_ly": 165.64550533265614,
+          "display_xyz_zup": [
+            9.001505988709653,
+            3.7989535959069736,
+            0.3582613810978777
+          ],
+          "display_xyz_gltf_yup": [
+            9.001505988709653,
+            0.3582613810978777,
+            -3.7989535959069736
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.655432492379825,
+            0.7331523705699671,
+            0.18137212977855266
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            33.287582142195276,
+            37.23475726612326,
+            9.211382924253563
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "edge_ids": [
+        [
+          "35Ari",
+          "39Ari"
+        ],
+        [
+          "39Ari",
+          "41Ari"
+        ],
+        [
+          "41Ari",
+          "35Ari"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 3,
+      "id": "Krittika",
+      "starCount": 7,
+      "edgeCount": 7,
+      "anchor": "etTau",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Krittika",
+      "sector_start_deg": 26.666666666666668,
+      "sector_end_deg": 40.0,
+      "origin_gltf_yup": [
+        8.28340097365807,
+        1.3052619222005157,
+        -5.448078525870744
+      ],
+      "projection_scale": 10.137254045397952,
+      "stars": [
+        {
+          "name": "Celaeno",
+          "ra_deg": 56.20089658,
+          "dec_deg": 24.28946808,
+          "parallax_mas": 8.65,
+          "mag_v": 5.46,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "16Tau",
+          "distance_pc": 115.60693641618496,
+          "distance_ly": 377.0589595375722,
+          "display_xyz_zup": [
+            8.638475226952723,
+            4.739122633308716,
+            1.554374704817227
+          ],
+          "display_xyz_gltf_yup": [
+            8.638475226952723,
+            1.554374704817227,
+            -4.739122633308716
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.5070398657091537,
+            0.8585553279188285,
+            0.07611388496086813
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            58.617325515509094,
+            99.25495120448883,
+            8.799293059059899
+          ]
+        },
+        {
+          "name": "Electra",
+          "ra_deg": 56.21890367,
+          "dec_deg": 24.11333644,
+          "parallax_mas": 8.06,
+          "mag_v": 3.7,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "17Tau",
+          "distance_pc": 124.06947890818857,
+          "distance_ly": 404.66004962779147,
+          "display_xyz_zup": [
+            8.732176323844094,
+            4.74776479862884,
+            1.2539811141824417
+          ],
+          "display_xyz_gltf_yup": [
+            8.732176323844094,
+            1.2539811141824417,
+            -4.74776479862884
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.5075024923488536,
+            0.8585471802736498,
+            0.07306134069305664
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            62.965569770329225,
+            106.51950127464637,
+            9.06468246812117
+          ]
+        },
+        {
+          "name": "Taygeta",
+          "ra_deg": 56.30206575,
+          "dec_deg": 24.46728047,
+          "parallax_mas": 7.97,
+          "mag_v": 4.3,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "19Tau",
+          "distance_pc": 125.47051442910916,
+          "distance_ly": 409.22961104140524,
+          "display_xyz_zup": [
+            8.530926776736495,
+            4.936913012711253,
+            1.8310707279100011
+          ],
+          "display_xyz_gltf_yup": [
+            8.530926776736495,
+            1.8310707279100011,
+            -4.936913012711253
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.5049909520782602,
+            0.8595222758043068,
+            0.07877560355387508
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            63.361474539304915,
+            107.84470210844502,
+            9.884015502368266
+          ]
+        },
+        {
+          "name": "Maia",
+          "ra_deg": 56.456694,
+          "dec_deg": 24.36774622,
+          "parallax_mas": 8.51,
+          "mag_v": 3.87,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "20Tau",
+          "distance_pc": 117.50881316098707,
+          "distance_ly": 383.262044653349,
+          "display_xyz_zup": [
+            8.4255723314848,
+            5.1126170264420026,
+            1.6028701375046506
+          ],
+          "display_xyz_gltf_yup": [
+            8.4255723314848,
+            1.6028701375046506,
+            -5.1126170264420026
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.5033422545907065,
+            0.8606900750332409,
+            0.07654521201759429
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            59.14715095072931,
+            101.13866921659705,
+            8.99473701734363
+          ]
+        },
+        {
+          "name": "Merope",
+          "ra_deg": 56.58155767,
+          "dec_deg": 23.94835589,
+          "parallax_mas": 8.58,
+          "mag_v": 4.18,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "23Tau",
+          "distance_pc": 116.55011655011656,
+          "distance_ly": 380.13519813519815,
+          "display_xyz_zup": [
+            8.482376860174396,
+            5.190152495260472,
+            0.8423977799334683
+          ],
+          "display_xyz_gltf_yup": [
+            8.482376860174396,
+            0.8423977799334683,
+            -5.190152495260472
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.5033363509541123,
+            0.8613322524053215,
+            0.06898745374757725
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            58.66391036761216,
+            100.38837440621464,
+            8.040495774775904
+          ]
+        },
+        {
+          "name": "Alcyone",
+          "ra_deg": 56.87115229,
+          "dec_deg": 24.10513564,
+          "parallax_mas": 8.09,
+          "mag_v": 2.87,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "etTau",
+          "distance_pc": 123.60939431396787,
+          "distance_ly": 403.159456118665,
+          "display_xyz_zup": [
+            8.218493083653621,
+            5.634579054776816,
+            1.0133588880083582
+          ],
+          "display_xyz_gltf_yup": [
+            8.218493083653621,
+            1.0133588880083582,
+            -5.634579054776816
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.49886548221420457,
+            0.8637955347559737,
+            0.07064350494440846
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            61.66446010064334,
+            106.77324286229589,
+            8.732200858394124
+          ]
+        },
+        {
+          "name": "Atlas",
+          "ra_deg": 57.29059408,
+          "dec_deg": 24.05341675,
+          "parallax_mas": 8.53,
+          "mag_v": 3.63,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "27Tau",
+          "distance_pc": 117.2332942555686,
+          "distance_ly": 382.3634232121923,
+          "display_xyz_zup": [
+            7.832373092477818,
+            6.1420825673702355,
+            0.7735163023935779
+          ],
+          "display_xyz_gltf_yup": [
+            7.832373092477818,
+            0.7735163023935779,
+            -6.1420825673702355
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.49345516088561053,
+            0.8670838693199525,
+            0.06831960011955457
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            57.84937407803172,
+            101.65109839624299,
+            8.00933178423852
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "edge_ids": [
+        [
+          "16Tau",
+          "17Tau"
+        ],
+        [
+          "17Tau",
+          "23Tau"
+        ],
+        [
+          "23Tau",
+          "etTau"
+        ],
+        [
+          "etTau",
+          "20Tau"
+        ],
+        [
+          "20Tau",
+          "19Tau"
+        ],
+        [
+          "19Tau",
+          "16Tau"
+        ],
+        [
+          "etTau",
+          "27Tau"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 4,
+      "id": "Rohini",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "alTau",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Rohini",
+      "sector_start_deg": 40.0,
+      "sector_end_deg": 53.333333333333336,
+      "origin_gltf_yup": [
+        6.803707455257032,
+        1.3052619222005157,
+        -7.211508592363548
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Aldebaran",
+          "ra_deg": 68.98016279,
+          "dec_deg": 16.50930236,
+          "parallax_mas": 48.94,
+          "mag_v": 0.86,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alTau",
+          "distance_pc": 20.43318348998774,
+          "distance_ly": 66.6440539436044,
+          "display_xyz_zup": [
+            6.803707455257033,
+            7.211508592363549,
+            1.305261922200516
+          ],
+          "display_xyz_gltf_yup": [
+            6.803707455257033,
+            1.305261922200516,
+            -7.211508592363549
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.3439036152306943,
+            0.9341586507067567,
+            -0.09527811260195307
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            7.027045672878919,
+            19.087835118650528,
+            -1.9468351573754203
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 5,
+      "id": "Mrigashira",
+      "starCount": 3,
+      "edgeCount": 3,
+      "anchor": "laOri",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Mrigashira",
+      "sector_start_deg": 53.333333333333336,
+      "sector_end_deg": 66.66666666666667,
+      "origin_gltf_yup": [
+        4.957224306869053,
+        1.3052619222005157,
+        -8.586164364012609
+      ],
+      "projection_scale": 16.353087335309333,
+      "stars": [
+        {
+          "name": "Meissa",
+          "ra_deg": 83.78449004,
+          "dec_deg": 9.93415586,
+          "parallax_mas": 2.97,
+          "mag_v": 3.66,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "laOri",
+          "distance_pc": 336.70033670033666,
+          "distance_ly": 1098.16835016835,
+          "display_xyz_zup": [
+            5.615296861606773,
+            8.78456405603178,
+            2.384388275210832
+          ],
+          "display_xyz_gltf_yup": [
+            5.615296861606773,
+            2.384388275210832,
+            -8.78456405603178
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.10664516217830276,
+            0.9670366142184961,
+            -0.23122931506362093
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            35.90746201289655,
+            325.6015536089212,
+            -77.85498823690939
+          ]
+        },
+        {
+          "name": "ph-1Ori",
+          "ra_deg": 83.7051585,
+          "dec_deg": 9.48957994,
+          "parallax_mas": 3.0,
+          "mag_v": 4.41,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "ph-1Ori",
+          "distance_pc": 333.3333333333333,
+          "distance_ly": 1087.1866666666665,
+          "display_xyz_zup": [
+            5.96982297827859,
+            8.80295654926812,
+            1.0596349226395954
+          ],
+          "display_xyz_gltf_yup": [
+            5.96982297827859,
+            1.0596349226395954,
+            -8.80295654926812
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.10814439811788723,
+            0.9650517318261627,
+            -0.23870472147622918
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            36.04813270596241,
+            321.68391060872085,
+            -79.56824049207638
+          ]
+        },
+        {
+          "name": "Phi2 Orionis",
+          "ra_deg": 84.22662083,
+          "dec_deg": 9.29067222,
+          "parallax_mas": 28.6722,
+          "mag_v": 4.081,
+          "source": "https://en.wikipedia.org/wiki/Phi2_Orionis",
+          "id": "ph-2Ori",
+          "distance_pc": 34.87698886028976,
+          "distance_ly": 113.75339178716665,
+          "display_xyz_zup": [
+            4.0602420655100735,
+            8.36535162087583,
+            0.3409655861417241
+          ],
+          "display_xyz_gltf_yup": [
+            4.0602420655100735,
+            0.3409655861417241,
+            -8.36535162087583
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.09927445228272257,
+            0.9650721158917386,
+            -0.24244668331863856
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            3.462393966375882,
+            33.65880943533243,
+            -8.455810273318356
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "edge_ids": [
+        [
+          "laOri",
+          "ph-1Ori"
+        ],
+        [
+          "ph-1Ori",
+          "ph-2Ori"
+        ],
+        [
+          "ph-2Ori",
+          "laOri"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 6,
+      "id": "Ardra",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "alOri",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Ardra",
+      "sector_start_deg": 66.66666666666667,
+      "sector_end_deg": 80.0,
+      "origin_gltf_yup": [
+        2.843495912968076,
+        1.3052619222005157,
+        -9.49793779235194
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Betelgeuse",
+          "ra_deg": 88.792939,
+          "dec_deg": 7.407064,
+          "parallax_mas": 6.55,
+          "mag_v": 0.42,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alOri",
+          "distance_pc": 152.67175572519085,
+          "distance_ly": 497.94809160305346,
+          "display_xyz_zup": [
+            2.843495912968076,
+            9.49793779235194,
+            1.3052619222005157
+          ],
+          "display_xyz_gltf_yup": [
+            2.843495912968076,
+            1.3052619222005157,
+            -9.49793779235194
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.020889843515102376,
+            0.9609046114857414,
+            -0.276090459928175
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            3.189289086275172,
+            146.70299411996052,
+            -42.15121525620992
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 7,
+      "id": "Punarvasu",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "alGem",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Punarvasu",
+      "sector_start_deg": 80.0,
+      "sector_end_deg": 93.33333333333333,
+      "origin_gltf_yup": [
+        0.576473918387507,
+        1.3052619222005157,
+        -9.897674935856015
+      ],
+      "projection_scale": 3.169027428435025,
+      "stars": [
+        {
+          "name": "Castor",
+          "ra_deg": 113.64947163,
+          "dec_deg": 31.88828222,
+          "parallax_mas": 64.12,
+          "mag_v": 1.58,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alGem",
+          "distance_pc": 15.595757953836555,
+          "distance_ly": 50.86650031191515,
+          "display_xyz_zup": [
+            1.388731353074129,
+            9.773686735316277,
+            2.2519343258828717
+          ],
+          "display_xyz_gltf_yup": [
+            1.388731353074129,
+            2.2519343258828717,
+            -9.773686735316277
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.34059994147936395,
+            0.9237227826839325,
+            0.17529375520795504
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -5.311914246403056,
+            14.406156935182976,
+            2.733838977042343
+          ]
+        },
+        {
+          "name": "Pollux",
+          "ra_deg": 116.32895779,
+          "dec_deg": 28.02619889,
+          "parallax_mas": 96.54,
+          "mag_v": 1.14,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beGem",
+          "distance_pc": 10.358400662937642,
+          "distance_ly": 33.78454526621089,
+          "display_xyz_zup": [
+            -0.2245810289568764,
+            9.865362387879548,
+            0.36184013801231263
+          ],
+          "display_xyz_gltf_yup": [
+            -0.2245810289568764,
+            0.36184013801231263,
+            -9.865362387879548
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.39151339612592206,
+            0.9127809604946102,
+            0.11639664433515134
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -4.055452621979719,
+            9.454950906304228,
+            1.2056830778449485
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alGem",
+          "beGem"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 8,
+      "id": "Pushya",
+      "starCount": 3,
+      "edgeCount": 3,
+      "anchor": "deCnc",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Pushya",
+      "sector_start_deg": 93.33333333333333,
+      "sector_end_deg": 106.66666666666667,
+      "origin_gltf_yup": [
+        -1.7216259343480451,
+        1.3052619222005157,
+        -9.763825861650423
+      ],
+      "projection_scale": 2.732176587888937,
+      "stars": [
+        {
+          "name": "Asellus Borealis",
+          "ra_deg": 130.82145083,
+          "dec_deg": 21.46850022,
+          "parallax_mas": 18.0,
+          "mag_v": 4.652,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaCnc",
+          "distance_pc": 55.55555555555556,
+          "distance_ly": 181.19777777777776,
+          "display_xyz_zup": [
+            -1.8085358272714884,
+            9.414329219086813,
+            2.1944054608601835
+          ],
+          "display_xyz_gltf_yup": [
+            -1.8085358272714884,
+            2.1944054608601835,
+            -9.414329219086813
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6083492808213193,
+            0.7917155897427486,
+            0.05565588452693504
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -33.79718226785108,
+            43.9841994301527,
+            3.0919935848297246
+          ]
+        },
+        {
+          "name": "Asellus Australis",
+          "ra_deg": 131.17124671,
+          "dec_deg": 18.1543065,
+          "parallax_mas": 24.98,
+          "mag_v": 3.94,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deCnc",
+          "distance_pc": 40.0320256204964,
+          "distance_ly": 130.56685348278623,
+          "display_xyz_zup": [
+            -2.338407601482307,
+            9.316199690319502,
+            0.7378327432832503
+          ],
+          "display_xyz_gltf_yup": [
+            -2.338407601482307,
+            0.7378327432832503,
+            -9.316199690319502
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6255415760145739,
+            0.7801896711938698,
+            0.0013467143737130316
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -25.04169639770112,
+            31.232572906079657,
+            0.05391170431197084
+          ]
+        },
+        {
+          "name": "Theta Cancri",
+          "ra_deg": 127.898875,
+          "dec_deg": 18.09441944,
+          "parallax_mas": 7.5577,
+          "mag_v": 5.323,
+          "source": "https://en.wikipedia.org/wiki/Theta_Cancri",
+          "id": "thCnc",
+          "distance_pc": 132.31538695634916,
+          "distance_ly": 431.55457348135013,
+          "display_xyz_zup": [
+            -1.0704575810884727,
+            10.30409418580601,
+            0.3798673834749698
+          ],
+          "display_xyz_gltf_yup": [
+            -1.0704575810884727,
+            0.3798673834749698,
+            -10.30409418580601
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.583891604146514,
+            0.8117209257300168,
+            -0.013406466320965538
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -77.25784354320945,
+            107.40316838853312,
+            -1.773881778975818
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "edge_ids": [
+        [
+          "gaCnc",
+          "deCnc"
+        ],
+        [
+          "deCnc",
+          "thCnc"
+        ],
+        [
+          "thCnc",
+          "gaCnc"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 9,
+      "id": "Ashlesha",
+      "starCount": 5,
+      "edgeCount": 4,
+      "anchor": "epHya",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Ashlesha",
+      "sector_start_deg": 106.66666666666667,
+      "sector_end_deg": 120.0,
+      "origin_gltf_yup": [
+        -3.926912487336631,
+        1.3052619222005157,
+        -9.103606407971132
+      ],
+      "projection_scale": 3.095395132826959,
+      "stars": [
+        {
+          "name": "Mautinah",
+          "ra_deg": 129.41402613,
+          "dec_deg": 5.70377936,
+          "parallax_mas": 20.34,
+          "mag_v": 4.131,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deHya",
+          "distance_pc": 49.164208456243855,
+          "distance_ly": 160.3520157325467,
+          "display_xyz_zup": [
+            -3.1646846836147358,
+            9.012732803558503,
+            1.494624938903844
+          ],
+          "display_xyz_gltf_yup": [
+            -3.1646846836147358,
+            1.494624938903844,
+            -9.012732803558503
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6317761842175249,
+            0.7448504569211425,
+            -0.21460813097343068
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -31.060776018560713,
+            36.61998313279953,
+            -10.55103888758263
+          ]
+        },
+        {
+          "name": "Ashlesha",
+          "ra_deg": 131.69380096,
+          "dec_deg": 6.41880153,
+          "parallax_mas": 25.23,
+          "mag_v": 3.38,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "epHya",
+          "distance_pc": 39.63535473642489,
+          "distance_ly": 129.27308759413395,
+          "display_xyz_zup": [
+            -4.018594031742775,
+            8.382541713104342,
+            2.1273124233501606
+          ],
+          "display_xyz_gltf_yup": [
+            -4.018594031742775,
+            2.1273124233501606,
+            -8.382541713104342
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6609799376801644,
+            0.7252680264311426,
+            -0.19259234621604632
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -26.19817430361333,
+            28.74625550658512,
+            -7.633465961793353
+          ]
+        },
+        {
+          "name": "etHya",
+          "ra_deg": 130.80614579,
+          "dec_deg": 3.39866297,
+          "parallax_mas": 5.56,
+          "mag_v": 4.3,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "etHya",
+          "distance_pc": 179.8561151079137,
+          "distance_ly": 586.611510791367,
+          "display_xyz_zup": [
+            -4.484747389811952,
+            9.436036215384858,
+            0.5802431878978694
+          ],
+          "display_xyz_gltf_yup": [
+            -4.484747389811952,
+            0.5802431878978694,
+            -9.436036215384858
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6523524273706587,
+            0.71682511304119,
+            -0.24616674799227958
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -117.3295732681041,
+            128.9253800433795,
+            -44.27459496264022
+          ]
+        },
+        {
+          "name": "Rho Hydrae",
+          "ra_deg": 132.10821071,
+          "dec_deg": 5.83781342,
+          "parallax_mas": 9.21,
+          "mag_v": 4.34,
+          "source": "https://en.wikipedia.org/wiki/Rho_Hydrae",
+          "id": "rhHya",
+          "distance_pc": 108.57763300760043,
+          "distance_ly": 354.1324647122692,
+          "display_xyz_zup": [
+            -4.570490888196948,
+            8.838973081000166,
+            2.0227193483186032
+          ],
+          "display_xyz_gltf_yup": [
+            -4.570490888196948,
+            2.0227193483186032,
+            -8.838973081000166
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6670554209678642,
+            0.7175903777739215,
+            -0.2002526281567017
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -72.42729869357916,
+            77.91426468772221,
+            -21.742956368805828
+          ]
+        },
+        {
+          "name": "Al Minliar al Shuja",
+          "ra_deg": 129.68932279,
+          "dec_deg": 3.34143614,
+          "parallax_mas": 8.75,
+          "mag_v": 4.43,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "siHya",
+          "distance_pc": 114.28571428571429,
+          "distance_ly": 372.7497142857143,
+          "display_xyz_zup": [
+            -3.83733450331891,
+            9.427765522697088,
+            0.3732395250916708
+          ],
+          "display_xyz_gltf_yup": [
+            -3.83733450331891,
+            0.3732395250916708,
+            -9.427765522697088
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6375387177563472,
+            0.7280040488483045,
+            -0.2521001551409046
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -72.86156774358254,
+            83.20046272552052,
+            -28.81144630181767
+          ]
+        }
+      ],
+      "edges": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "edge_ids": [
+        [
+          "epHya",
+          "rhHya"
+        ],
+        [
+          "etHya",
+          "siHya"
+        ],
+        [
+          "deHya",
+          "epHya"
+        ],
+        [
+          "deHya",
+          "siHya"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 10,
+      "id": "Magha",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "alLeo",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Magha",
+      "sector_start_deg": 120.0,
+      "sector_end_deg": 133.33333333333334,
+      "origin_gltf_yup": [
+        -5.920498171689484,
+        1.3052619222005157,
+        -7.952609176457427
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Regulus",
+          "ra_deg": 152.09296246,
+          "dec_deg": 11.96720878,
+          "parallax_mas": 41.13,
+          "mag_v": 1.4,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alLeo",
+          "distance_pc": 24.313153415998052,
+          "distance_ly": 79.2988086554826,
+          "display_xyz_zup": [
+            -5.920498171689486,
+            7.952609176457429,
+            1.305261922200516
+          ],
+          "display_xyz_gltf_yup": [
+            -5.920498171689486,
+            1.305261922200516,
+            -7.952609176457429
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.8645020168136919,
+            0.5025638706781176,
+            0.008112879518863442
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -21.018770163231018,
+            12.218912489134878,
+            0.19724968438763532
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 11,
+      "id": "Purva_Phalguni",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "deLeo",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Purva_Phalguni",
+      "sector_start_deg": 133.33333333333334,
+      "sector_end_deg": 146.66666666666666,
+      "origin_gltf_yup": [
+        -7.594908267142728,
+        1.3052619222005157,
+        -6.372884725784741
+      ],
+      "projection_scale": 2.3223847174333248,
+      "stars": [
+        {
+          "name": "Zosma",
+          "ra_deg": 168.52708925,
+          "dec_deg": 20.52371814,
+          "parallax_mas": 55.82,
+          "mag_v": 2.53,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deLeo",
+          "distance_pc": 17.914725904693658,
+          "distance_ly": 58.42995342171264,
+          "display_xyz_zup": [
+            -6.964694459525118,
+            6.369036957188042,
+            2.159261580471785
+          ],
+          "display_xyz_gltf_yup": [
+            -6.964694459525118,
+            2.159261580471785,
+            -6.369036957188042
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.917814253289701,
+            0.31036687691354675,
+            0.24756695694942787
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -16.442390779106073,
+            5.560137529801984,
+            4.435094176808095
+          ]
+        },
+        {
+          "name": "Coxa",
+          "ra_deg": 168.56001858,
+          "dec_deg": 15.42957058,
+          "parallax_mas": 19.76,
+          "mag_v": 3.35,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "thLeo",
+          "distance_pc": 50.60728744939271,
+          "distance_ly": 165.05870445344127,
+          "display_xyz_zup": [
+            -8.167688052363854,
+            6.294014146174867,
+            0.37810324659243266
+          ],
+          "display_xyz_gltf_yup": [
+            -8.167688052363854,
+            0.37810324659243266,
+            -6.294014146174867
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9448072721667621,
+            0.2812459925198717,
+            0.16804734497252294
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -47.81413320681994,
+            14.233096787442898,
+            8.504420292131726
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "deLeo",
+          "thLeo"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 12,
+      "id": "Uttara_Phalguni",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "beLeo",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Uttara_Phalguni",
+      "sector_start_deg": 146.66666666666666,
+      "sector_end_deg": 160.0,
+      "origin_gltf_yup": [
+        -8.859874892045575,
+        1.3052619222005157,
+        -4.449596409985271
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Denebola",
+          "ra_deg": 177.26490975,
+          "dec_deg": 14.57205806,
+          "parallax_mas": 90.91,
+          "mag_v": 2.13,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beLeo",
+          "distance_pc": 10.99989000109999,
+          "distance_ly": 35.876801231987685,
+          "display_xyz_zup": [
+            -8.859874892045577,
+            4.449596409985272,
+            1.305261922200516
+          ],
+          "display_xyz_gltf_yup": [
+            -8.859874892045577,
+            1.305261922200516,
+            -4.449596409985272
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9667294666235019,
+            0.14245195680533448,
+            0.21246547569939594
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -10.633917793680585,
+            1.5669558553001264,
+            2.3370968617247385
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 13,
+      "id": "Hasta",
+      "starCount": 5,
+      "edgeCount": 5,
+      "anchor": "deCrv",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Hasta",
+      "sector_start_deg": 160.0,
+      "sector_end_deg": 173.33333333333334,
+      "origin_gltf_yup": [
+        -9.647203368225107,
+        1.3052619222005157,
+        -2.286429199988393
+      ],
+      "projection_scale": 1.130781177798799,
+      "stars": [
+        {
+          "name": "Alchiba",
+          "ra_deg": 182.10340217,
+          "dec_deg": -24.72887511,
+          "parallax_mas": 66.95,
+          "mag_v": 4.0,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alCrv",
+          "distance_pc": 14.936519790888722,
+          "distance_ly": 48.716355489171015,
+          "display_xyz_zup": [
+            -9.08811829087279,
+            2.4732101953409993,
+            0.3453656232391952
+          ],
+          "display_xyz_gltf_yup": [
+            -9.08811829087279,
+            0.3453656232391952,
+            -2.4732101953409993
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9076854753044421,
+            -0.1969864415217618,
+            -0.3705447608291643
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -13.557662065787037,
+            -2.9422918823265394,
+            -5.534649153534941
+          ]
+        },
+        {
+          "name": "Kraz",
+          "ra_deg": 188.59681183,
+          "dec_deg": -23.39676039,
+          "parallax_mas": 22.39,
+          "mag_v": 2.64,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beCrv",
+          "distance_pc": 44.662795891022775,
+          "distance_ly": 145.67038856632422,
+          "display_xyz_zup": [
+            -9.893076866334436,
+            1.6941834205677757,
+            1.0942216758993861
+          ],
+          "display_xyz_gltf_yup": [
+            -9.893076866334436,
+            1.0942216758993861,
+            -1.6941834205677757
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9074655791224432,
+            -0.28382472857657837,
+            -0.30975756028933404
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -40.52994993847446,
+            -12.676405921240658,
+            -13.834638690903708
+          ]
+        },
+        {
+          "name": "Gienah",
+          "ra_deg": 183.95154504,
+          "dec_deg": -17.54193044,
+          "parallax_mas": 21.23,
+          "mag_v": 2.58,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaCrv",
+          "distance_pc": 47.103155911446066,
+          "distance_ly": 153.629769194536,
+          "display_xyz_zup": [
+            -9.532543091333782,
+            2.911267602152945,
+            1.804281388483582
+          ],
+          "display_xyz_gltf_yup": [
+            -9.532543091333782,
+            1.804281388483582,
+            -2.911267602152945
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9512298711459546,
+            -0.18017752839750995,
+            -0.2503952685260149
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -44.80592892821265,
+            -8.486930211846913,
+            -11.794407372869284
+          ]
+        },
+        {
+          "name": "Algorab",
+          "ra_deg": 187.46606321,
+          "dec_deg": -16.51543125,
+          "parallax_mas": 37.55,
+          "mag_v": 2.94,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deCrv",
+          "distance_pc": 26.63115845539281,
+          "distance_ly": 86.85912117177097,
+          "display_xyz_zup": [
+            -9.251533793898941,
+            2.298466985866661,
+            2.182969904781526
+          ],
+          "display_xyz_gltf_yup": [
+            -9.251533793898941,
+            2.182969904781526,
+            -2.298466985866661
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9506149817197089,
+            -0.22737567149714769,
+            -0.21126159267897865
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -25.31597820824791,
+            -6.055277536541882,
+            -5.626140950172534
+          ]
+        },
+        {
+          "name": "Minkar",
+          "ra_deg": 182.53116908,
+          "dec_deg": -22.61976722,
+          "parallax_mas": 10.26,
+          "mag_v": 2.98,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "epCrv",
+          "distance_pc": 97.46588693957115,
+          "distance_ly": 317.8908382066277,
+          "display_xyz_zup": [
+            -10.141922957630879,
+            2.8816392549024568,
+            0.8178920088708429
+          ],
+          "display_xyz_gltf_yup": [
+            -10.141922957630879,
+            0.8178920088708429,
+            -2.8816392549024568
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9221769735480343,
+            -0.19039243330963362,
+            -0.33666058693619705
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -89.8807966421086,
+            -18.556767379106592,
+            -32.812922703333044
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alCrv",
+          "epCrv"
+        ],
+        [
+          "epCrv",
+          "beCrv"
+        ],
+        [
+          "beCrv",
+          "deCrv"
+        ],
+        [
+          "deCrv",
+          "gaCrv"
+        ],
+        [
+          "gaCrv",
+          "epCrv"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 14,
+      "id": "Chitra",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "alVir",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Chitra",
+      "sector_start_deg": 173.33333333333334,
+      "sector_end_deg": 186.66666666666666,
+      "origin_gltf_yup": [
+        -9.914448613738104,
+        1.3052619222005157,
+        -1.2141697760125282e-15
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Spica",
+          "ra_deg": 201.29824737,
+          "dec_deg": -11.16131947,
+          "parallax_mas": 13.06,
+          "mag_v": 0.97,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alVir",
+          "distance_pc": 76.5696784073507,
+          "distance_ly": 249.73660030627872,
+          "display_xyz_zup": [
+            -9.914448613738104,
+            1.2141697760125282e-15,
+            1.3052619222005157
+          ],
+          "display_xyz_gltf_yup": [
+            -9.914448613738104,
+            1.3052619222005157,
+            -1.2141697760125282e-15
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.9140801764888914,
+            -0.4039458070769483,
+            -0.035849907879795695
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -69.99082515228878,
+            -30.93000054187966,
+            -2.7450159172891038
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 15,
+      "id": "Swati",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "alBoo",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Swati",
+      "sector_start_deg": 186.66666666666666,
+      "sector_end_deg": 200.0,
+      "origin_gltf_yup": [
+        -9.647203368225107,
+        1.3052619222005157,
+        2.286429199988391
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Arcturus",
+          "ra_deg": 213.91530029,
+          "dec_deg": 19.18240917,
+          "parallax_mas": 88.83,
+          "mag_v": -0.05,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alBoo",
+          "distance_pc": 11.257458065968704,
+          "distance_ly": 36.71687492964088,
+          "display_xyz_zup": [
+            -9.647203368225108,
+            -2.2864291999883912,
+            1.305261922200516
+          ],
+          "display_xyz_gltf_yup": [
+            -9.647203368225108,
+            1.305261922200516,
+            2.2864291999883912
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.7837870578764438,
+            -0.3528007378920871,
+            0.511086575100723
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -8.823449936693052,
+            -3.9716395124629864,
+            5.753535687275954
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 16,
+      "id": "Vishakha",
+      "starCount": 4,
+      "edgeCount": 3,
+      "anchor": "al-2Lib",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Vishakha",
+      "sector_start_deg": 200.0,
+      "sector_end_deg": 213.33333333333334,
+      "origin_gltf_yup": [
+        -8.859874892045577,
+        1.3052619222005157,
+        4.449596409985269
+      ],
+      "projection_scale": 0.9448816868162232,
+      "stars": [
+        {
+          "name": "Zubenelgenubi",
+          "ra_deg": 222.71963787,
+          "dec_deg": -16.04177653,
+          "parallax_mas": 43.03,
+          "mag_v": 2.75,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "al-2Lib",
+          "distance_pc": 23.2396002788752,
+          "distance_ly": 75.79735068556819,
+          "display_xyz_zup": [
+            -8.790383873602085,
+            -3.535247083690268,
+            0.7717457187021444
+          ],
+          "display_xyz_gltf_yup": [
+            -8.790383873602085,
+            0.7717457187021444,
+            3.535247083690268
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.7060739342129437,
+            -0.708114260691783,
+            0.005813194473364036
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -16.408875998441637,
+            -16.456292370248267,
+            0.13509631590434665
+          ]
+        },
+        {
+          "name": "Zubeneshamali",
+          "ra_deg": 229.25172425,
+          "dec_deg": -9.38291442,
+          "parallax_mas": 17.62,
+          "mag_v": 2.62,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beLib",
+          "distance_pc": 56.75368898978433,
+          "distance_ly": 185.10556186152095,
+          "display_xyz_zup": [
+            -8.827984462914886,
+            -4.299609385872825,
+            2.156942361531585
+          ],
+          "display_xyz_gltf_yup": [
+            -8.827984462914886,
+            2.156942361531585,
+            4.299609385872825
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6440038698937844,
+            -0.7506211467169936,
+            0.14773933011590004
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -36.549595340169375,
+            -42.60051910993153,
+            8.384751992956868
+          ]
+        },
+        {
+          "name": "Zubenelakrab",
+          "ra_deg": 233.88157838,
+          "dec_deg": -14.7895355,
+          "parallax_mas": 19.99,
+          "mag_v": 3.91,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaLib",
+          "distance_pc": 50.025012506253134,
+          "distance_ly": 163.15957978989496,
+          "display_xyz_zup": [
+            -8.415879234733255,
+            -5.150525037730412,
+            1.4722712394664301
+          ],
+          "display_xyz_gltf_yup": [
+            -8.415879234733255,
+            1.4722712394664301,
+            5.150525037730412
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.5699274451621673,
+            -0.8181285999341241,
+            0.07647418663022731
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -28.510627571894318,
+            -40.92689344342793,
+            3.8256221425826578
+          ]
+        },
+        {
+          "name": "Vishakha",
+          "ra_deg": 228.05537604,
+          "dec_deg": -19.79171089,
+          "parallax_mas": 8.59,
+          "mag_v": 4.54,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "io-1Lib",
+          "distance_pc": 116.41443538998836,
+          "distance_ly": 379.6926658905704,
+          "display_xyz_zup": [
+            -9.296891516683825,
+            -4.843871819266107,
+            0.4778439078558406
+          ],
+          "display_xyz_gltf_yup": [
+            -9.296891516683825,
+            0.4778439078558406,
+            4.843871819266107
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.6289287920293511,
+            -0.7767927151847006,
+            -0.03227463698450811
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -73.21639022460432,
+            -90.42988535328296,
+            -3.757233641968348
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "edge_ids": [
+        [
+          "al-2Lib",
+          "io-1Lib"
+        ],
+        [
+          "beLib",
+          "gaLib"
+        ],
+        [
+          "gaLib",
+          "io-1Lib"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 17,
+      "id": "Anuradha",
+      "starCount": 3,
+      "edgeCount": 2,
+      "anchor": "deSco",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Anuradha",
+      "sector_start_deg": 213.33333333333334,
+      "sector_end_deg": 226.66666666666666,
+      "origin_gltf_yup": [
+        -7.5949082671427295,
+        1.3052619222005157,
+        6.372884725784739
+      ],
+      "projection_scale": 1.6690186338646928,
+      "stars": [
+        {
+          "name": "Graffias",
+          "ra_deg": 241.35929992,
+          "dec_deg": -19.80545278,
+          "parallax_mas": 8.07,
+          "mag_v": 2.62,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "be-1Sco",
+          "distance_pc": 123.91573729863693,
+          "distance_ly": 404.15861214374223,
+          "display_xyz_zup": [
+            -7.324895990337707,
+            -6.26214991282807,
+            2.207036152421887
+          ],
+          "display_xyz_gltf_yup": [
+            -7.324895990337707,
+            2.207036152421887,
+            6.26214991282807
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.4509632001536806,
+            -0.8923692373946188,
+            0.017587957780762997
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -55.881437441596105,
+            -110.57859199437655,
+            2.179424755980545
+          ]
+        },
+        {
+          "name": "Dschubba",
+          "ra_deg": 240.08335533,
+          "dec_deg": -22.62170642,
+          "parallax_mas": 6.64,
+          "mag_v": 2.32,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deSco",
+          "distance_pc": 150.60240963855424,
+          "distance_ly": 491.1987951807229,
+          "display_xyz_zup": [
+            -7.649656205960334,
+            -6.301070669200657,
+            1.377603499565464
+          ],
+          "display_xyz_gltf_yup": [
+            -7.649656205960334,
+            1.377603499565464,
+            6.301070669200657
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.46036880934001745,
+            -0.887051018133903,
+            -0.03465617714723951
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -69.33265200903878,
+            -133.59202080329865,
+            -5.219303787234867
+          ]
+        },
+        {
+          "name": "Fang",
+          "ra_deg": 239.71297183,
+          "dec_deg": -26.11410794,
+          "parallax_mas": 5.57,
+          "mag_v": 2.91,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "piSco",
+          "distance_pc": 179.53321364452424,
+          "distance_ly": 585.5583482944344,
+          "display_xyz_zup": [
+            -7.731208309796849,
+            -6.509783400293279,
+            0.37060217263298934
+          ],
+          "display_xyz_gltf_yup": [
+            -7.731208309796849,
+            0.37060217263298934,
+            6.509783400293279
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.452849520374863,
+            -0.8864664363730714,
+            -0.09541786562423121
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -81.3015296902806,
+            -159.1501681100667,
+            -17.130676054619606
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "edge_ids": [
+        [
+          "be-1Sco",
+          "deSco"
+        ],
+        [
+          "deSco",
+          "piSco"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 18,
+      "id": "Jyeshtha",
+      "starCount": 3,
+      "edgeCount": 2,
+      "anchor": "alSco",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Jyeshtha",
+      "sector_start_deg": 226.66666666666666,
+      "sector_end_deg": 240.0,
+      "origin_gltf_yup": [
+        -5.920498171689487,
+        1.3052619222005157,
+        7.9526091764574245
+      ],
+      "projection_scale": 2.601517030145841,
+      "stars": [
+        {
+          "name": "Antares",
+          "ra_deg": 247.35191542,
+          "dec_deg": -26.43200261,
+          "parallax_mas": 5.89,
+          "mag_v": 0.91,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alSco",
+          "distance_pc": 169.77928692699493,
+          "distance_ly": 553.7453310696095,
+          "display_xyz_zup": [
+            -5.8376182685540945,
+            -7.944784330054417,
+            1.5315876232072723
+          ],
+          "display_xyz_gltf_yup": [
+            -5.8376182685540945,
+            1.5315876232072723,
+            7.944784330054417
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.34481602033033903,
+            -0.935282652930266,
+            -0.07967603937992246
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -58.54261805268915,
+            -158.79162188968866,
+            -13.527341151090402
+          ]
+        },
+        {
+          "name": "Alniyat",
+          "ra_deg": 245.29714879,
+          "dec_deg": -25.59279208,
+          "parallax_mas": 4.68,
+          "mag_v": 2.89,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "siSco",
+          "distance_pc": 213.67521367521368,
+          "distance_ly": 696.9145299145299,
+          "display_xyz_zup": [
+            -6.594715933127367,
+            -7.46271437146729,
+            1.7872172570355758
+          ],
+          "display_xyz_gltf_yup": [
+            -6.594715933127367,
+            1.7872172570355758,
+            7.46271437146729
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.37690960390370676,
+            -0.9235702501359113,
+            -0.070406985087001
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -80.53624015036469,
+            -197.3440705418614,
+            -15.044227582692521
+          ]
+        },
+        {
+          "name": "taSco",
+          "ra_deg": 248.97063687,
+          "dec_deg": -28.21601708,
+          "parallax_mas": 6.88,
+          "mag_v": 2.81,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "taSco",
+          "distance_pc": 145.34883720930233,
+          "distance_ly": 474.0639534883721,
+          "display_xyz_zup": [
+            -5.207604488733248,
+            -8.357967770201817,
+            0.8225627606925873
+          ],
+          "display_xyz_gltf_yup": [
+            -5.207604488733248,
+            0.8225627606925873,
+            8.357967770201817
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.31620510757602543,
+            -0.9426806952251936,
+            -0.10661818227947711
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -45.96004470581765,
+            -137.0175429106386,
+            -15.49682881969144
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alSco",
+          "siSco"
+        ],
+        [
+          "alSco",
+          "taSco"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 19,
+      "id": "Mula",
+      "starCount": 9,
+      "edgeCount": 8,
+      "anchor": "laSco",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Mula",
+      "sector_start_deg": 240.0,
+      "sector_end_deg": 253.33333333333334,
+      "origin_gltf_yup": [
+        -3.9269124873366312,
+        1.3052619222005157,
+        9.103606407971132
+      ],
+      "projection_scale": 0.4000454120562366,
+      "stars": [
+        {
+          "name": "Wei",
+          "ra_deg": 252.54087837,
+          "dec_deg": -34.29323158,
+          "parallax_mas": 51.19,
+          "mag_v": 2.29,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "epSco",
+          "distance_pc": 19.535065442469232,
+          "distance_ly": 63.714788044539944,
+          "display_xyz_zup": [
+            -3.6029644920728505,
+            -8.348666273026208,
+            1.020254051938493
+          ],
+          "display_xyz_gltf_yup": [
+            -3.6029644920728505,
+            1.020254051938493,
+            8.348666273026208
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.24787034479255002,
+            -0.9471906894583586,
+            -0.20344554548041072
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -4.8421634067698776,
+            -18.503432105066587,
+            -3.974322044938674
+          ]
+        },
+        {
+          "name": "ze-2Sco",
+          "ra_deg": 253.64585146,
+          "dec_deg": -42.36131686,
+          "parallax_mas": 24.65,
+          "mag_v": 3.62,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "ze-2Sco",
+          "distance_pc": 40.56795131845842,
+          "distance_ly": 132.31480730223123,
+          "display_xyz_zup": [
+            -3.601489334190279,
+            -8.668954531010034,
+            0.5326314318156307
+          ],
+          "display_xyz_gltf_yup": [
+            -3.601489334190279,
+            0.5326314318156307,
+            8.668954531010034
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.2080577182661902,
+            -0.9185311724708222,
+            -0.33617327536442226
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -8.440475386052341,
+            -37.26292788928285,
+            -13.637861069550599
+          ]
+        },
+        {
+          "name": "etSco",
+          "ra_deg": 258.03831521,
+          "dec_deg": -43.23919181,
+          "parallax_mas": 44.39,
+          "mag_v": 3.33,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "etSco",
+          "distance_pc": 22.527596305474205,
+          "distance_ly": 73.47510700608244,
+          "display_xyz_zup": [
+            -3.309928994323102,
+            -8.516581205434605,
+            0.4844735532279728
+          ],
+          "display_xyz_gltf_yup": [
+            -3.309928994323102,
+            0.4844735532279728,
+            8.516581205434605
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.15098715467741208,
+            -0.9263683045405579,
+            -0.34502846761545874
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -3.4013776678849306,
+            -20.868851194876274,
+            -7.7726620323374345
+          ]
+        },
+        {
+          "name": "Sargas",
+          "ra_deg": 264.32970771,
+          "dec_deg": -42.997828,
+          "parallax_mas": 10.86,
+          "mag_v": 1.862,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "thSco",
+          "distance_pc": 92.08103130755065,
+          "distance_ly": 300.3278084714549,
+          "display_xyz_zup": [
+            -3.285018186166213,
+            -9.327926272295416,
+            0.5543792211809419
+          ],
+          "display_xyz_gltf_yup": [
+            -3.285018186166213,
+            0.5543792211809419,
+            9.327926272295416
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.07226308124512656,
+            -0.9390165785692725,
+            -0.3361932662338997
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -6.654059046512575,
+            -86.46561496954627,
+            -30.957022673471428
+          ]
+        },
+        {
+          "name": "io-1Sco",
+          "ra_deg": 266.89617138,
+          "dec_deg": -40.12699703,
+          "parallax_mas": 1.69,
+          "mag_v": 2.992,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "io-1Sco",
+          "distance_pc": 591.7159763313609,
+          "distance_ly": 1929.9171597633135,
+          "display_xyz_zup": [
+            -3.4536339666542695,
+            -10.252642394302786,
+            0.8235510663687762
+          ],
+          "display_xyz_gltf_yup": [
+            -3.4536339666542695,
+            0.8235510663687762,
+            10.252642394302786
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.04140064218185368,
+            -0.9568550360794549,
+            -0.2876011591706736
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -24.497421409380873,
+            -566.1864118813343,
+            -170.17820069270627
+          ]
+        },
+        {
+          "name": "Girtab",
+          "ra_deg": 265.62198,
+          "dec_deg": -39.02998308,
+          "parallax_mas": 6.75,
+          "mag_v": 2.386,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "kaSco",
+          "distance_pc": 148.14814814814815,
+          "distance_ly": 483.1940740740741,
+          "display_xyz_zup": [
+            -3.309151497008755,
+            -9.606868034465956,
+            0.8530275008949589
+          ],
+          "display_xyz_gltf_yup": [
+            -3.309151497008755,
+            0.8530275008949589,
+            9.606868034465956
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.05929947811954335,
+            -0.9611266170218649,
+            -0.2696649735261432
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -8.785107869561978,
+            -142.38912844768367,
+            -39.95036644831752
+          ]
+        },
+        {
+          "name": "Shaula",
+          "ra_deg": 263.40216717,
+          "dec_deg": -37.10382356,
+          "parallax_mas": 5.71,
+          "mag_v": 1.62,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "laSco",
+          "distance_pc": 175.13134851138355,
+          "distance_ly": 571.2014010507881,
+          "display_xyz_zup": [
+            -3.45797963882224,
+            -9.649748544614978,
+            0.9987564736589709
+          ],
+          "display_xyz_gltf_yup": [
+            -3.45797963882224,
+            0.9987564736589709,
+            9.649748544614978
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.09163743050057661,
+            -0.9668493637086719,
+            -0.23833776290673758
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -16.04858677768417,
+            -169.32563287367284,
+            -41.74041381904336
+          ]
+        },
+        {
+          "name": "Xamidimura",
+          "ra_deg": 252.96762963,
+          "dec_deg": -38.04738039,
+          "parallax_mas": 6.51,
+          "mag_v": 2.98,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "mu-1Sco",
+          "distance_pc": 153.60983102918587,
+          "distance_ly": 501.0076804915514,
+          "display_xyz_zup": [
+            -3.977274593073046,
+            -9.371934992402135,
+            0.8782644947699647
+          ],
+          "display_xyz_gltf_yup": [
+            -3.977274593073046,
+            0.8782644947699647,
+            9.371934992402135
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.23066855395442604,
+            -0.9359834989932087,
+            -0.2659453098458482
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -35.43295759668603,
+            -143.77626712645295,
+            -40.85181410842522
+          ]
+        },
+        {
+          "name": "Jabbah",
+          "ra_deg": 242.99889867,
+          "dec_deg": -19.46070447,
+          "parallax_mas": 6.88,
+          "mag_v": 4.0,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "nuSco",
+          "distance_pc": 145.34883720930233,
+          "distance_ly": 474.0639534883721,
+          "display_xyz_zup": [
+            -4.698831415096131,
+            -8.78782062390137,
+            2.1040091276039674
+          ],
+          "display_xyz_gltf_yup": [
+            -4.698831415096131,
+            2.1040091276039674,
+            8.78782062390137
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            -0.4280702643839415,
+            -0.9032958970001732,
+            0.02850212646303496
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            -62.21951517208453,
+            -131.2930082849089,
+            4.142750939394617
+          ]
+        }
+      ],
+      "edges": [
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "edge_ids": [
+        [
+          "io-1Sco",
+          "kaSco"
+        ],
+        [
+          "kaSco",
+          "laSco"
+        ],
+        [
+          "ze-2Sco",
+          "etSco"
+        ],
+        [
+          "thSco",
+          "io-1Sco"
+        ],
+        [
+          "epSco",
+          "mu-1Sco"
+        ],
+        [
+          "ze-2Sco",
+          "mu-1Sco"
+        ],
+        [
+          "etSco",
+          "thSco"
+        ],
+        [
+          "epSco",
+          "nuSco"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 20,
+      "id": "Purva_Ashadha",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "deSgr",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Purva_Ashadha",
+      "sector_start_deg": 253.33333333333334,
+      "sector_end_deg": 266.6666666666667,
+      "origin_gltf_yup": [
+        -1.7216259343480453,
+        1.3052619222005157,
+        9.763825861650423
+      ],
+      "projection_scale": 2.3639812884828806,
+      "stars": [
+        {
+          "name": "Kaus Media",
+          "ra_deg": 275.24851475,
+          "dec_deg": -29.82810164,
+          "parallax_mas": 9.38,
+          "mag_v": 2.668,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deSgr",
+          "distance_pc": 106.60980810234541,
+          "distance_ly": 347.71428571428567,
+          "display_xyz_zup": [
+            -1.8407433245220521,
+            -9.841878887970493,
+            2.2930344782428556
+          ],
+          "display_xyz_gltf_yup": [
+            -1.8407433245220521,
+            2.2930344782428556,
+            9.841878887970493
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.07935723661738493,
+            -0.9904525498602533,
+            -0.1127216725912763
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            8.460259767311825,
+            -105.5919562750803,
+            -12.017235883931376
+          ]
+        },
+        {
+          "name": "Kaus Australis",
+          "ra_deg": 276.04299333,
+          "dec_deg": -34.38461647,
+          "parallax_mas": 22.76,
+          "mag_v": 1.85,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "epSgr",
+          "distance_pc": 43.936731107205624,
+          "distance_ly": 143.30228471001757,
+          "display_xyz_zup": [
+            -1.5913002741722204,
+            -9.590592426403367,
+            0.35647902528887104
+          ],
+          "display_xyz_gltf_yup": [
+            -1.5913002741722204,
+            0.35647902528887104,
+            9.590592426403367
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.08687954056474463,
+            -0.9776013812204877,
+            -0.1916963350381375
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            3.817203012510748,
+            -42.95260901671738,
+            -8.422510326807446
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "deSgr",
+          "epSgr"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 21,
+      "id": "Uttara_Ashadha",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "siSgr",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Uttara_Ashadha",
+      "sector_start_deg": 266.6666666666667,
+      "sector_end_deg": 280.0,
+      "origin_gltf_yup": [
+        0.5764739183875067,
+        1.3052619222005157,
+        9.897674935856015
+      ],
+      "projection_scale": 2.9027901933912106,
+      "stars": [
+        {
+          "name": "Ascella",
+          "ra_deg": 285.65304267,
+          "dec_deg": -29.88006331,
+          "parallax_mas": 36.98,
+          "mag_v": 2.585,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "zeSgr",
+          "distance_pc": 27.041644131963224,
+          "distance_ly": 88.19794483504597,
+          "display_xyz_zup": [
+            0.8687290704059091,
+            -9.663658328603447,
+            0.35577920326365886
+          ],
+          "display_xyz_gltf_yup": [
+            0.8687290704059091,
+            0.35577920326365886,
+            9.663658328603447
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.23394538656255104,
+            -0.9641850026409572,
+            -0.12496734288747569
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            6.326267889739077,
+            -26.073147718792786,
+            -3.379322414480143
+          ]
+        },
+        {
+          "name": "Nunki",
+          "ra_deg": 283.81636042,
+          "dec_deg": -26.29672411,
+          "parallax_mas": 14.32,
+          "mag_v": 2.067,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "siSgr",
+          "distance_pc": 69.83240223463687,
+          "distance_ly": 227.76256983240222,
+          "display_xyz_zup": [
+            0.25985636462603606,
+            -10.028058506224104,
+            2.2961152671260336
+          ],
+          "display_xyz_gltf_yup": [
+            0.25985636462603606,
+            2.2961152671260336,
+            10.028058506224104
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.21409664493544117,
+            -0.9749575915285467,
+            -0.06016910626096422
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            14.950883026217959,
+            -68.08363069333427,
+            -4.201753230514261
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "zeSgr",
+          "siSgr"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 22,
+      "id": "Shravana",
+      "starCount": 3,
+      "edgeCount": 2,
+      "anchor": "alAql",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Shravana",
+      "sector_start_deg": 280.0,
+      "sector_end_deg": 293.3333333333333,
+      "origin_gltf_yup": [
+        2.843495912968076,
+        1.3052619222005157,
+        9.49793779235194
+      ],
+      "projection_scale": 2.3608617473789715,
+      "stars": [
+        {
+          "name": "Altair",
+          "ra_deg": 297.69582729,
+          "dec_deg": 8.86832119,
+          "parallax_mas": 194.95,
+          "mag_v": 0.76,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alAql",
+          "distance_pc": 5.12952038984355,
+          "distance_ly": 16.730238522698127,
+          "display_xyz_zup": [
+            2.6213647952793977,
+            -8.665741663388417,
+            1.325091707574975
+          ],
+          "display_xyz_gltf_yup": [
+            2.6213647952793977,
+            1.325091707574975,
+            8.665741663388417
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.4592212657716845,
+            -0.7413292588164166,
+            0.4894351428797834
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            2.3555848462256193,
+            -3.8026635486864153,
+            2.51056754490784
+          ]
+        },
+        {
+          "name": "Alshain",
+          "ra_deg": 298.82830233,
+          "dec_deg": 6.40676181,
+          "parallax_mas": 73.0,
+          "mag_v": 3.71,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beAql",
+          "distance_pc": 13.698630136986301,
+          "distance_ly": 44.678904109589034,
+          "display_xyz_zup": [
+            3.005490469852035,
+            -9.145447368011263,
+            0.3529928314970036
+          ],
+          "display_xyz_gltf_yup": [
+            3.005490469852035,
+            0.3529928314970036,
+            9.145447368011263
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.4791751118135636,
+            -0.7543709974549806,
+            0.4486820816761422
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            6.564042627583063,
+            -10.333849280205213,
+            6.14632988597455
+          ]
+        },
+        {
+          "name": "Tarazed",
+          "ra_deg": 296.56491787,
+          "dec_deg": 10.61326133,
+          "parallax_mas": 8.26,
+          "mag_v": 2.72,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaAql",
+          "distance_pc": 121.06537530266344,
+          "distance_ly": 394.86198547215497,
+          "display_xyz_zup": [
+            2.755679326552312,
+            -10.211081598940448,
+            2.4212690947088027
+          ],
+          "display_xyz_gltf_yup": [
+            2.755679326552312,
+            2.4212690947088027,
+            10.211081598940448
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.4395609537666391,
+            -0.7333211331298413,
+            0.5186774369769019
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            53.21561183615486,
+            -88.77979819973865,
+            62.793878568632195
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alAql",
+          "gaAql"
+        ],
+        [
+          "alAql",
+          "beAql"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 23,
+      "id": "Dhanishta",
+      "starCount": 4,
+      "edgeCount": 4,
+      "anchor": "beDel",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Dhanishta",
+      "sector_start_deg": 293.3333333333333,
+      "sector_end_deg": 306.6666666666667,
+      "origin_gltf_yup": [
+        4.957224306869053,
+        1.3052619222005157,
+        8.586164364012609
+      ],
+      "projection_scale": 3.7213448490104595,
+      "stars": [
+        {
+          "name": "Sualocin",
+          "ra_deg": 309.90953,
+          "dec_deg": 15.91207325,
+          "parallax_mas": 12.85,
+          "mag_v": 3.8,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alDel",
+          "distance_pc": 77.82101167315176,
+          "distance_ly": 253.81789883268485,
+          "display_xyz_zup": [
+            4.841821663443204,
+            -8.910189652708894,
+            1.7036695403413156
+          ],
+          "display_xyz_gltf_yup": [
+            4.841821663443204,
+            1.7036695403413156,
+            8.910189652708894
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.6169942699717929,
+            -0.5677413706823916,
+            0.5449658767644574
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            48.01511828574264,
+            -44.182207835205574,
+            42.40979585715622
+          ]
+        },
+        {
+          "name": "Rotanev",
+          "ra_deg": 309.38725542,
+          "dec_deg": 14.59508875,
+          "parallax_mas": 32.33,
+          "mag_v": 3.63,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "beDel",
+          "distance_pc": 30.93102381688834,
+          "distance_ly": 100.88339004021033,
+          "display_xyz_zup": [
+            4.123594091957918,
+            -8.750413226055915,
+            0.921440692703365
+          ],
+          "display_xyz_gltf_yup": [
+            4.123594091957918,
+            0.921440692703365,
+            8.750413226055915
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.6140818990502165,
+            -0.5859822074391652,
+            0.5287043349771241
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            18.994181845042267,
+            -18.125029614573624,
+            16.353366377269538
+          ]
+        },
+        {
+          "name": "ga-2Del",
+          "ra_deg": 311.66459754,
+          "dec_deg": 16.12428897,
+          "parallax_mas": 25.82,
+          "mag_v": 4.27,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "ga-2Del",
+          "distance_pc": 38.729666924864446,
+          "distance_ly": 126.31913245546087,
+          "display_xyz_zup": [
+            5.564699382770959,
+            -8.00655312220615,
+            1.431894993966078
+          ],
+          "display_xyz_gltf_yup": [
+            5.564699382770959,
+            1.431894993966078,
+            8.00655312220615
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.6386178821744237,
+            -0.5479699270958877,
+            0.540274152227905
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            24.733457868877757,
+            -21.222692761265982,
+            20.92463796390027
+          ]
+        },
+        {
+          "name": "deDel",
+          "ra_deg": 310.86472242,
+          "dec_deg": 15.07457703,
+          "parallax_mas": 14.61,
+          "mag_v": 4.417,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "deDel",
+          "distance_pc": 68.44626967830254,
+          "distance_ly": 223.24161533196443,
+          "display_xyz_zup": [
+            5.208281979733987,
+            -8.719701029215978,
+            0.9825438785723651
+          ],
+          "display_xyz_gltf_yup": [
+            5.208281979733987,
+            0.9825438785723651,
+            8.719701029215978
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.6317604635187362,
+            -0.5665226673728023,
+            0.5290848552806977
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            43.24164705809283,
+            -38.77636326987012,
+            36.21388468724831
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alDel",
+          "ga-2Del"
+        ],
+        [
+          "ga-2Del",
+          "deDel"
+        ],
+        [
+          "deDel",
+          "beDel"
+        ],
+        [
+          "beDel",
+          "alDel"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 24,
+      "id": "Shatabhisha",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "laAqr",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Shatabhisha",
+      "sector_start_deg": 306.6666666666667,
+      "sector_end_deg": 320.0,
+      "origin_gltf_yup": [
+        6.803707455257033,
+        1.3052619222005157,
+        7.211508592363548
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Ekkhysis",
+          "ra_deg": 343.15364338,
+          "dec_deg": -7.57959839,
+          "parallax_mas": 8.47,
+          "mag_v": 3.79,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "laAqr",
+          "distance_pc": 118.06375442739078,
+          "distance_ly": 385.07201889020064,
+          "display_xyz_zup": [
+            6.803707455257033,
+            -7.211508592363548,
+            1.3052619222005157
+          ],
+          "display_xyz_gltf_yup": [
+            6.803707455257033,
+            1.3052619222005157,
+            7.211508592363548
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.9487228701270041,
+            -0.31603699252037487,
+            -0.006747966853515308
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            112.00978395832396,
+            -37.31251387489667,
+            -0.7966903014776041
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    },
+    {
+      "nakshatraIndex": 25,
+      "id": "Purva_Bhadrapada",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "bePeg",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Purva_Bhadrapada",
+      "sector_start_deg": 320.0,
+      "sector_end_deg": 333.3333333333333,
+      "origin_gltf_yup": [
+        8.28340097365807,
+        1.3052619222005157,
+        5.448078525870743
+      ],
+      "projection_scale": 0.9183355334878958,
+      "stars": [
+        {
+          "name": "Markab",
+          "ra_deg": 346.19022271,
+          "dec_deg": 15.20526714,
+          "parallax_mas": 24.46,
+          "mag_v": 2.48,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alPeg",
+          "distance_pc": 40.88307440719542,
+          "distance_ly": 133.3426001635323,
+          "display_xyz_zup": [
+            8.013144774481386,
+            -5.771509099227382,
+            0.3621094318605462
+          ],
+          "display_xyz_gltf_yup": [
+            8.013144774481386,
+            0.3621094318605462,
+            5.771509099227382
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.9370978940469448,
+            -0.10700731278241536,
+            0.3322603978566623
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            38.311442929147375,
+            -4.374787930597521,
+            13.583826568138278
+          ]
+        },
+        {
+          "name": "Scheat",
+          "ra_deg": 345.94357275,
+          "dec_deg": 28.08278711,
+          "parallax_mas": 16.64,
+          "mag_v": 2.42,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "bePeg",
+          "distance_pc": 60.09615384615385,
+          "distance_ly": 196.00721153846152,
+          "display_xyz_zup": [
+            8.46844966056023,
+            -5.05662662852513,
+            2.2565135573349933
+          ],
+          "display_xyz_gltf_yup": [
+            8.46844966056023,
+            2.2565135573349933,
+            5.05662662852513
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.8558505687584206,
+            -0.009348472247738576,
+            0.5171386758138683
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            51.43332744942431,
+            -0.5618072264265971,
+            31.07804542150651
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "alPeg",
+          "bePeg"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 26,
+      "id": "Uttara_Bhadrapada",
+      "starCount": 2,
+      "edgeCount": 1,
+      "anchor": "alAnd",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Uttara_Bhadrapada",
+      "sector_start_deg": 333.3333333333333,
+      "sector_end_deg": 346.6666666666667,
+      "origin_gltf_yup": [
+        9.316534201490775,
+        1.3052619222005157,
+        3.390941135865683
+      ],
+      "projection_scale": 0.8234822033651039,
+      "stars": [
+        {
+          "name": "Algenib",
+          "ra_deg": 3.30896346,
+          "dec_deg": 15.18359356,
+          "parallax_mas": 8.33,
+          "mag_v": 2.84,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "gaPeg",
+          "distance_pc": 120.04801920768307,
+          "distance_ly": 391.5438175270108,
+          "display_xyz_zup": [
+            9.662368452930341,
+            -3.902634134616862,
+            0.38211135674470276
+          ],
+          "display_xyz_gltf_yup": [
+            9.662368452930341,
+            0.38211135674470276,
+            3.902634134616862
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.9634825302410837,
+            0.15529154356034414,
+            0.21814204184174338
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            115.6641692966487,
+            18.642442204122943,
+            26.187520029020813
+          ]
+        },
+        {
+          "name": "Alpheratz",
+          "ra_deg": 2.09691617,
+          "dec_deg": 29.09043111,
+          "parallax_mas": 33.62,
+          "mag_v": 2.06,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "alAnd",
+          "distance_pc": 29.744199881023203,
+          "distance_ly": 97.01249256395003,
+          "display_xyz_zup": [
+            8.876522777980066,
+            -2.876623216638621,
+            2.135507524315908
+          ],
+          "display_xyz_gltf_yup": [
+            8.876522777980066,
+            2.135507524315908,
+            2.876623216638621
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.8732682698693699,
+            0.22273083640925137,
+            0.4333514778465543
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            25.97466596874985,
+            6.624950517824253,
+            12.88969297580471
+          ]
+        }
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "edge_ids": [
+        [
+          "gaPeg",
+          "alAnd"
+        ]
+      ]
+    },
+    {
+      "nakshatraIndex": 27,
+      "id": "Revati",
+      "starCount": 1,
+      "edgeCount": 0,
+      "anchor": "zePsc",
+      "layout": "stylized_radial_depth",
+      "node": "Nakshatra_Revati",
+      "sector_start_deg": 346.6666666666667,
+      "sector_end_deg": 360.0,
+      "origin_gltf_yup": [
+        9.847410659026117,
+        1.3052619222005157,
+        1.1509972315137038
+      ],
+      "projection_scale": 0,
+      "stars": [
+        {
+          "name": "Revati",
+          "ra_deg": 18.43286396,
+          "dec_deg": 7.57535403,
+          "parallax_mas": 18.76,
+          "mag_v": 5.187,
+          "source": "https://github.com/aloistr/swisseph/blob/master/ephe/sefstars.txt",
+          "id": "zePsc",
+          "distance_pc": 53.304904051172706,
+          "distance_ly": 173.85714285714283,
+          "display_xyz_zup": [
+            9.847410659026117,
+            -1.1509972315137038,
+            1.3052619222005157
+          ],
+          "display_xyz_gltf_yup": [
+            9.847410659026117,
+            1.3052619222005157,
+            1.1509972315137038
+          ],
+          "ecliptic_unit_xyz_j2000": [
+            0.9404149176555474,
+            0.3400086859280491,
+            -0.0037250697163035
+          ],
+          "astronomical_ecliptic_xyz_pc": [
+            50.128726953920435,
+            18.124130379959972,
+            -0.1985644838114872
+          ]
+        }
+      ],
+      "edges": [],
+      "edge_ids": []
+    }
+  ]
+}

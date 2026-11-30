@@ -298,7 +298,8 @@ mixin _$PersonalizedCalendarDayResponse {
 /// Calendar day under `date` as yyyy-MM-dd.
  String get date;/// Required one to three chronological representative phases under `dayTags`.
  List<CalendarDayTagPeriodResponse> get dayTags;/// Every original personal interval under `personalPeriods`.
- List<PersonalCalendarPeriodResponse> get personalPeriods;
+ List<PersonalCalendarPeriodResponse> get personalPeriods;/// Planet positions calculated at this local date's midnight under `transits`.
+ List<PersonalizedCalendarTransitResponse> get transits;
 /// Create a copy of PersonalizedCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +313,20 @@ $PersonalizedCalendarDayResponseCopyWith<PersonalizedCalendarDayResponse> get co
 @override
 bool operator ==(Object other) {
   final _this = this as PersonalizedCalendarDayResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonalizedCalendarDayResponse&&(identical(other.date, _this.date) || other.date == _this.date)&&const DeepCollectionEquality().equals(other.dayTags, _this.dayTags)&&const DeepCollectionEquality().equals(other.personalPeriods, _this.personalPeriods));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonalizedCalendarDayResponse&&(identical(other.date, _this.date) || other.date == _this.date)&&const DeepCollectionEquality().equals(other.dayTags, _this.dayTags)&&const DeepCollectionEquality().equals(other.personalPeriods, _this.personalPeriods)&&const DeepCollectionEquality().equals(other.transits, _this.transits));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PersonalizedCalendarDayResponse;
-  return Object.hash(runtimeType,_this.date,const DeepCollectionEquality().hash(_this.dayTags),const DeepCollectionEquality().hash(_this.personalPeriods));
+  return Object.hash(runtimeType,_this.date,const DeepCollectionEquality().hash(_this.dayTags),const DeepCollectionEquality().hash(_this.personalPeriods),const DeepCollectionEquality().hash(_this.transits));
 }
 
 @override
 String toString() {
   final _this = this as PersonalizedCalendarDayResponse;
-  return 'PersonalizedCalendarDayResponse(date: ${_this.date}, dayTags: ${_this.dayTags}, personalPeriods: ${_this.personalPeriods})';
+  return 'PersonalizedCalendarDayResponse(date: ${_this.date}, dayTags: ${_this.dayTags}, personalPeriods: ${_this.personalPeriods}, transits: ${_this.transits})';
 }
 
 
@@ -336,7 +337,7 @@ abstract mixin class $PersonalizedCalendarDayResponseCopyWith<$Res>  {
   factory $PersonalizedCalendarDayResponseCopyWith(PersonalizedCalendarDayResponse value, $Res Function(PersonalizedCalendarDayResponse) _then) = _$PersonalizedCalendarDayResponseCopyWithImpl;
 @useResult
 $Res call({
- String date, List<CalendarDayTagPeriodResponse> dayTags, List<PersonalCalendarPeriodResponse> personalPeriods
+ String date, List<CalendarDayTagPeriodResponse> dayTags, List<PersonalCalendarPeriodResponse> personalPeriods, List<PersonalizedCalendarTransitResponse> transits
 });
 
 
@@ -353,12 +354,13 @@ class _$PersonalizedCalendarDayResponseCopyWithImpl<$Res>
 
 /// Create a copy of PersonalizedCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? dayTags = null,Object? personalPeriods = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? dayTags = null,Object? personalPeriods = null,Object? transits = null,}) {
   return _then(PersonalizedCalendarDayResponse(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,dayTags: null == dayTags ? _self.dayTags : dayTags // ignore: cast_nullable_to_non_nullable
 as List<CalendarDayTagPeriodResponse>,personalPeriods: null == personalPeriods ? _self.personalPeriods : personalPeriods // ignore: cast_nullable_to_non_nullable
-as List<PersonalCalendarPeriodResponse>,
+as List<PersonalCalendarPeriodResponse>,transits: null == transits ? _self.transits : transits // ignore: cast_nullable_to_non_nullable
+as List<PersonalizedCalendarTransitResponse>,
   ));
 }
 
@@ -443,10 +445,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods,  List<PersonalizedCalendarTransitResponse> transits)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarDayResponse() when $default != null:
-return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
+return $default(_that.date,_that.dayTags,_that.personalPeriods,_that.transits);case _:
   return orElse();
 
 }
@@ -464,10 +466,10 @@ return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods,  List<PersonalizedCalendarTransitResponse> transits)  $default,) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarDayResponse():
-return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
+return $default(_that.date,_that.dayTags,_that.personalPeriods,_that.transits);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -484,10 +486,10 @@ return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  List<CalendarDayTagPeriodResponse> dayTags,  List<PersonalCalendarPeriodResponse> personalPeriods,  List<PersonalizedCalendarTransitResponse> transits)?  $default,) {final _that = this;
 switch (_that) {
 case _PersonalizedCalendarDayResponse() when $default != null:
-return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
+return $default(_that.date,_that.dayTags,_that.personalPeriods,_that.transits);case _:
   return null;
 
 }
@@ -499,7 +501,7 @@ return $default(_that.date,_that.dayTags,_that.personalPeriods);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _PersonalizedCalendarDayResponse implements PersonalizedCalendarDayResponse {
-  const _PersonalizedCalendarDayResponse({required this.date, required  List<CalendarDayTagPeriodResponse> dayTags, required  List<PersonalCalendarPeriodResponse> personalPeriods}): _dayTags = dayTags,_personalPeriods = personalPeriods;
+  const _PersonalizedCalendarDayResponse({required this.date, required  List<CalendarDayTagPeriodResponse> dayTags, required  List<PersonalCalendarPeriodResponse> personalPeriods,  List<PersonalizedCalendarTransitResponse> transits = const <PersonalizedCalendarTransitResponse>[]}): _dayTags = dayTags,_personalPeriods = personalPeriods,_transits = transits;
   factory _PersonalizedCalendarDayResponse.fromJson(Map<String, dynamic> json) => _$PersonalizedCalendarDayResponseFromJson(json);
 
 /// Calendar day under `date` as yyyy-MM-dd.
@@ -522,6 +524,15 @@ class _PersonalizedCalendarDayResponse implements PersonalizedCalendarDayRespons
   return EqualUnmodifiableListView(_personalPeriods);
 }
 
+/// Planet positions calculated at this local date's midnight under `transits`.
+ final  List<PersonalizedCalendarTransitResponse> _transits;
+/// Planet positions calculated at this local date's midnight under `transits`.
+@override@JsonKey() List<PersonalizedCalendarTransitResponse> get transits {
+  if (_transits is EqualUnmodifiableListView) return _transits;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_transits);
+}
+
 
 /// Create a copy of PersonalizedCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -536,18 +547,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonalizedCalendarDayResponse&&(identical(other.date, date) || other.date == date)&&const DeepCollectionEquality().equals(other.dayTags, _dayTags)&&const DeepCollectionEquality().equals(other.personalPeriods, _personalPeriods));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonalizedCalendarDayResponse&&(identical(other.date, date) || other.date == date)&&const DeepCollectionEquality().equals(other.dayTags, _dayTags)&&const DeepCollectionEquality().equals(other.personalPeriods, _personalPeriods)&&const DeepCollectionEquality().equals(other.transits, _transits));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,date,const DeepCollectionEquality().hash(_dayTags),const DeepCollectionEquality().hash(_personalPeriods));
+    return Object.hash(runtimeType,date,const DeepCollectionEquality().hash(_dayTags),const DeepCollectionEquality().hash(_personalPeriods),const DeepCollectionEquality().hash(_transits));
 }
 
 @override
 String toString() {
-    return 'PersonalizedCalendarDayResponse(date: $date, dayTags: $dayTags, personalPeriods: $personalPeriods)';
+    return 'PersonalizedCalendarDayResponse(date: $date, dayTags: $dayTags, personalPeriods: $personalPeriods, transits: $transits)';
 }
 
 
@@ -558,7 +569,7 @@ abstract mixin class _$PersonalizedCalendarDayResponseCopyWith<$Res> implements 
   factory _$PersonalizedCalendarDayResponseCopyWith(_PersonalizedCalendarDayResponse value, $Res Function(_PersonalizedCalendarDayResponse) _then) = __$PersonalizedCalendarDayResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String date, List<CalendarDayTagPeriodResponse> dayTags, List<PersonalCalendarPeriodResponse> personalPeriods
+ String date, List<CalendarDayTagPeriodResponse> dayTags, List<PersonalCalendarPeriodResponse> personalPeriods, List<PersonalizedCalendarTransitResponse> transits
 });
 
 
@@ -575,12 +586,13 @@ class __$PersonalizedCalendarDayResponseCopyWithImpl<$Res>
 
 /// Create a copy of PersonalizedCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? dayTags = null,Object? personalPeriods = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? dayTags = null,Object? personalPeriods = null,Object? transits = null,}) {
   return _then(_PersonalizedCalendarDayResponse(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as String,dayTags: null == dayTags ? _self._dayTags : dayTags // ignore: cast_nullable_to_non_nullable
 as List<CalendarDayTagPeriodResponse>,personalPeriods: null == personalPeriods ? _self._personalPeriods : personalPeriods // ignore: cast_nullable_to_non_nullable
-as List<PersonalCalendarPeriodResponse>,
+as List<PersonalCalendarPeriodResponse>,transits: null == transits ? _self._transits : transits // ignore: cast_nullable_to_non_nullable
+as List<PersonalizedCalendarTransitResponse>,
   ));
 }
 

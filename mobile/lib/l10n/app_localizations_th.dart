@@ -1483,6 +1483,112 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chartLifeAspectsTitle => 'ด้านต่าง ๆ ของชีวิต';
 
   @override
+  String get bottomNav3d => '3D';
+
+  @override
+  String get threeDExperience => 'ประสบการณ์ 3 มิติ';
+
+  @override
+  String get threeDControls => 'การควบคุม 3D';
+
+  @override
+  String get threeDFilm => 'ภาพยนตร์';
+
+  @override
+  String get threeDExplore => 'สำรวจ';
+
+  @override
+  String get threeDSkipOpening => 'ข้ามบทนำ';
+
+  @override
+  String get threeDPlay => 'เล่น';
+
+  @override
+  String get threeDPause => 'หยุดชั่วคราว';
+
+  @override
+  String get threeDOverview => 'ภาพรวม';
+
+  @override
+  String get threeDDiscoverHint => 'แตะดาวเคราะห์เพื่อสำรวจ';
+
+  @override
+  String get threeDFilmOpeningGalaxy => 'ทางช้างเผือกเปิดเผยท้องฟ้าของคุณ';
+
+  @override
+  String get threeDFilmOpeningSolarSystem =>
+      'กล้องเคลื่อนเข้าสู่ดาวเคราะห์ในแผนภูมิของคุณอย่างนุ่มนวล';
+
+  @override
+  String get threeDFilmBirthMomentUnknown =>
+      'แผนภูมิดวงกำเนิดทุกแผนภูมิเริ่มต้นจากช่วงเวลาเฉพาะของตน';
+
+  @override
+  String threeDFilmBirthMomentConfirmed(String date, String time) {
+    return 'ยืนยันเวลาเกิดแล้ว: $date · $time';
+  }
+
+  @override
+  String get threeDFilmOpeningEarth =>
+      'โลกพาสายตากลับมายังสถานที่ที่เราเรียกว่าบ้าน';
+
+  @override
+  String get threeDFilmOpeningZodiac => 'จักรราศีเผยชั้นแรกของแผนภูมิของคุณ';
+
+  @override
+  String threeDFilmAspect(String planet, String house) {
+    return 'ความเชื่อมโยงจาก $planet ไปยัง $house';
+  }
+
+  @override
+  String get threeDSoundOn => 'เปิดเสียง';
+
+  @override
+  String get threeDSoundOff => 'ปิดเสียง';
+
+  @override
+  String get threeDAssetCredits => 'เครดิตแอสเซ็ต';
+
+  @override
+  String get threeDAssetCreditsBody =>
+      'Milky Way Skybox HDRI panorama by Aliaksandr.melas — CC BY 4.0 (https://sketchfab.com/3d-models/milky-way-skybox-hdri-panorama-b57711d6a450410ca612c4a36f08ce21). Sun by SebastianSosnowski — CC BY 4.0 (https://sketchfab.com/3d-models/sun-9ef1c68fbb944147bcfcc891d3912645). Mercury model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/mercury-0930a4f0405243f6a9f93a4da79c66b6). Mars model by Akshat — CC BY 4.0 (https://sketchfab.com/3d-models/mars-9c7bbc64d8c74acfa9ec344c0fc10e1a). Jupiter model by Mieke Roth — CC BY 4.0 (https://sketchfab.com/3d-models/jupiter-c5275eb96af245e4a8453837ac728a62). Saturn model by uperesito — CC BY 4.0 (https://sketchfab.com/3d-models/saturno-v11-5d546029721640a9ac332fb68b959e49). Earth imagery: NASA Blue Marble: Next Generation (https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/). NASA does not endorse Astara. Saturn surface and rings: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://skfb.ly/oKOqS). Moon and Venus surface textures: Solar_System_animation by Samer_Arab_S5 — CC BY 4.0 (https://sketchfab.com/3d-models/solar-system-animation-b7c69a6b655b47c99f871d5ec5aee854). Ambience: original Astara-generated audio, with no third-party samples. NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. https://svs.gsfc.nasa.gov/4851/';
+
+  @override
+  String get threeDNatal => 'ดวงกำเนิด';
+
+  @override
+  String get threeDTransit => 'ดาวจร';
+
+  @override
+  String get threeDTransitApproximate =>
+      'ตำแหน่งโดยประมาณที่คำนวณแทรกระหว่างข้อมูลรายวัน';
+
+  @override
+  String threeDTransitEvaluatedAt(String time) {
+    return 'ตำแหน่ง ณ เวลา $time';
+  }
+
+  @override
+  String get threeDSelectTransitBody => 'เลือกดาวจร';
+
+  @override
+  String get threeDChooseChartObject => 'เลือกองค์ประกอบในดวงกำเนิด';
+
+  @override
+  String get threeDFilmTimeline => 'ไทม์ไลน์ภาพยนตร์';
+
+  @override
+  String threeDFilmPosition(int elapsed, int total) {
+    return '$elapsed วินาที จากทั้งหมด $total วินาที';
+  }
+
+  @override
+  String get threeDTransitLoading => 'กำลังโหลดตำแหน่งดาวจร…';
+
+  @override
+  String get threeDTransitUnavailable => 'ไม่มีข้อมูลตำแหน่งดาวจร';
+
+  @override
   String get bottomNavProfile => 'โปรไฟล์';
 
   @override

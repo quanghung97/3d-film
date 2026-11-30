@@ -21,9 +21,14 @@ final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   PartnerChartResult? chart;
   ({PartnerChartResult? chart})? cachedChart;
   List<ChartLifePeriod>? cachedMinorPeriods;
+  int readCachedChartCallCount = 0;
+  int loadStoredCallCount = 0;
 
   @override
-  Future<({PartnerChartResult? chart})?> readCachedChart() async => cachedChart;
+  Future<({PartnerChartResult? chart})?> readCachedChart() async {
+    readCachedChartCallCount++;
+    return cachedChart;
+  }
 
   @override
   Future<List<ChartLifePeriod>?> readCachedMinorPeriods({
@@ -57,6 +62,14 @@ final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   @override
   Future<PartnerChartResult?> loadChart() async {
     loadCallCount++;
+    if (pendingLoad != null) await pendingLoad;
+    if (failure != null) throw failure!;
+    return chart;
+  }
+
+  @override
+  Future<PartnerChartResult?> loadStoredChart() async {
+    loadStoredCallCount++;
     if (pendingLoad != null) await pendingLoad;
     if (failure != null) throw failure!;
     return chart;
