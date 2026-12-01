@@ -116,12 +116,15 @@ const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
     const path = parentPath ? `${parentPath}-${index + 1}` : `${index + 1}`;
     const body = bodyFor(chart, period.planet);
     const theme = PERIOD_THEME[period.planet];
+    const meaning = period.meaning?.trim() ? period.meaning : undefined;
     result.push({
       id: `period-${path}`, kind: "fact", kicker: `LIFE CHAPTER ${path}`, label: `${period.planet} period`,
       data: `${period.start} → ${period.end}`,
-      text: theme
-        ? `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. Traditional Vedic astrology associates ${period.planet} periods with ${theme}; treat this as a symbolic theme, not a promised event.`
-        : `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. This is a time range from the chart, not a prediction.`,
+      text: meaning
+        ? meaning
+        : theme
+          ? `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. Traditional Vedic astrology associates ${period.planet} periods with ${theme}; treat this as a symbolic theme, not a promised event.`
+          : `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. This is a time range from the chart, not a prediction.`,
       group: "period", target: { kind: "period", id: path, ...(body ? { bodyId: body.id } : {}) },
     });
     if (period.children?.length) visit(period.children, path);

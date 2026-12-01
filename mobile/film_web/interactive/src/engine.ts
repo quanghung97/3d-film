@@ -461,7 +461,7 @@ export const resetForChart = () => {
   C.activeTarget = null;
   C.readingId = null;
   C.drawer = false;
-  C.showAspects = false;
+  C.showAspects = true;
   C.wall = 0;
   C.sceneT = 0;
   C.sceneBeat = "wide";

@@ -84,7 +84,7 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const sun = planet === "Sun";
   const color = colorOf(body.planet);
   const targetKind = C.activeTarget?.kind;
-  const readingModel = readingTarget && (targetKind === "body" || targetKind === "period") && ["entry", "macro", "macro-sun", "manual"].includes(C.sceneBeat);
+  const readingModel = readingTarget && (targetKind === "body" || targetKind === "period" || targetKind === "aspect") && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat);
   const modelFile = PLANET_MODELS[planet];
   const modelExtent = radius * (planet === "Saturn" ? 4.6 : 2);
   const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
@@ -257,7 +257,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <Bokeh t={t} o={0.45} />
     {chart.bodies.map((body) => {
       const pos = bodyPos(body);
-      const isReadingTarget = (target?.kind === "body" || target?.kind === "period") && body.id === focusedBody?.id;
+      const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
       return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} />}

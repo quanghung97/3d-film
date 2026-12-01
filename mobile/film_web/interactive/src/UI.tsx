@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Streamdown } from "streamdown";
+import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
@@ -25,6 +27,7 @@ const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolea
   const wordCount = tokens.reduce((count, token) => count + (token.trim() ? 1 : 0), 0);
   const [manualShownWords, setManualShownWords] = useState(C.reduced ? wordCount : 0);
   const shownWords = C.reduced ? wordCount : autoplay ? Math.min(wordCount, Math.floor(elapsed / 0.14)) : manualShownWords;
+  const isAnimating = !C.reduced && shownWords < wordCount;
 
   useEffect(() => {
     let shown = C.reduced ? wordCount : 0;
@@ -39,14 +42,20 @@ const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolea
   }, [readingId, text, wordCount, autoplay]);
 
   let wordIndex = 0;
-  return <p className="film-caption-copy" aria-label={text}>
-    {tokens.map((token, index) => {
-      if (!token.trim()) return token;
-      const visible = wordIndex++ < shownWords;
-      return <span className="film-caption-word" aria-hidden="true" key={`${readingId}-${index}`} data-visible={visible}>{token}</span>;
-    })}
-    {!C.reduced && shownWords < wordCount && <span className="film-caption-cursor" aria-hidden="true">▍</span>}
-  </p>;
+  const visibleText = tokens.map((token) => {
+    if (!token.trim()) return token;
+    return wordIndex++ < shownWords ? token : "";
+  }).join("");
+  return <div className="film-caption-copy" aria-label={text}>
+    <Streamdown
+      className="film-caption-markdown"
+      mode="streaming"
+      animated={C.reduced ? false : { animation: "blurIn", duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" }}
+      isAnimating={isAnimating}
+    >
+      {visibleText}
+    </Streamdown>
+  </div>;
 };
 
 const hoverFor = (chart: FilmChartPayload, hit: { kind: "body" | "house" | "aspect"; id: string }, x: number, y: number): Hover => {

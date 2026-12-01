@@ -13,7 +13,7 @@ export const C = {
   activeTarget: null as FilmSceneTarget | null,
   readingId: null as string | null,
   drawer: false,
-  showAspects: false,
+  showAspects: true,
   wall: 0,
   sceneT: 0,
   readingElapsed: 0,

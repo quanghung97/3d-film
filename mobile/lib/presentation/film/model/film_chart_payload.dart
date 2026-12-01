@@ -31,6 +31,7 @@ final class FilmChartPayload {
     double? birthLatitude,
     double? birthLongitude,
   }) {
+    final languageCode = locale.split('-').first;
     final bodies = <Map<String, Object?>>[];
     final seenPlanets = <AstrologyPlanet>{};
     for (final (houseNumber, planet) in _positionedPlanets(chart)) {
@@ -82,7 +83,10 @@ final class FilmChartPayload {
       houses: verifiedData?.houses,
       aspects: verifiedData?.aspects,
       lifePeriods: birthTimeVerified
-          ? [for (final period in chart.lifePeriods) ?_periodToJson(period)]
+          ? [
+              for (final period in chart.lifePeriods)
+                ?_periodToJson(period, languageCode),
+            ]
           : null,
     );
   }
@@ -326,13 +330,20 @@ Map<String, Object?>? _westernAscendant(WesternPartnerChartAscendant? source) {
   };
 }
 
-Map<String, Object?>? _periodToJson(ChartLifePeriod period) {
+Map<String, Object?>? _periodToJson(
+  ChartLifePeriod period,
+  String languageCode,
+) {
   if (period.planet == AstrologyPlanet.unknown) return null;
+  final meaning = period.meaning?[languageCode];
   return {
     'planet': period.planet.wireValue,
     'start': period.start.toYYYYMMDD(),
     'end': period.end.toYYYYMMDD(),
-    'children': [for (final child in period.children) ?_periodToJson(child)],
+    if (meaning != null && meaning.trim().isNotEmpty) 'meaning': meaning,
+    'children': [
+      for (final child in period.children) ?_periodToJson(child, languageCode),
+    ],
   };
 }
 
