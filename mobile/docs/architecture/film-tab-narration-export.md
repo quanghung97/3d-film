@@ -17,7 +17,6 @@ related:
   - ../../film_web/interactive/src/content.ts
   - ../../film_web/interactive/src/project.ts
   - ../../film_web/interactive/src/NakshatraRelicRing.tsx
-  - ../../film_web/src/fullfilm/LifeLine.tsx
   - ../../film_web/src/fullfilm/Links.tsx
   - ../../film_web/src/fullfilm/StellarParticles.tsx
   - ../../film_web/src/fullfilm/ZodiacRing.tsx
@@ -25,7 +24,7 @@ related:
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Film narration and video export
@@ -55,7 +54,6 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
 | [project.ts:90](../../film_web/interactive/src/project.ts#L90) | `hitTargetAt` | Sends taps on a gold-white sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
 | [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes major Vimshottari periods as Film Life Chapters and omits sub-periods. |
-| [LifeLine.tsx](../../film_web/src/fullfilm/LifeLine.tsx) | `LifeLineLayer` | Shows the same major-period-only timeline in the scene. |
 | [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders cyan-glowing concentric rings, twinkling ring points, Roman house markers, and warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
 | [neon.tsx:72](../../film_web/src/fullfilm/neon.tsx#L72), [97](../../film_web/src/fullfilm/neon.tsx#L97) | `Flat`, `neonCore`, `neonHalo` | Renders zodiac glyph texture layers with full additive brightness while keeping the Roman marker material path intact. |
 | [Links.tsx](../../film_web/src/fullfilm/Links.tsx) | `AspectLinks` | Draws focused aspect readings as warm-gold tubes with traveling glints and twinkling glitter points. |
@@ -157,7 +155,7 @@ Vedic Film charts use the same per-planet radial offsets, collision checks, and 
 
 `Scene3D` renders the same 27 `nakshatra_relic_v2` GLBs used by `feature/3d`. These are the only Nakshatra shapes rendered in Film: the old constellation stripe and the simple generated line-and-point overlay have been removed. Each GLB uses gold emissive contours and star points, electric-blue filaments, and layered gold/blue radial aura sprites; the natal relic uses stronger emission. Film's loopback server exposes `/models/nakshatra_relic_v2/...`; `pubspec.yaml` lists this nested folder explicitly because Flutter does not recursively bundle subfolders. Each GLB's `+Z` front is rotated inward using Film's longitude convention, where 0° points along +X.
 
-In the overview, each warm gold-white zodiac glyph maps to its house from the chart, while each Roman numeral uses the rendered house marker position. Both hit areas select the shared `house-N` reading. The selected or narrated target keeps its sign, house, and/or Nakshatra outline glowing for as long as it remains active; when the target changes, its former outline fades back to the normal ring. House hits take priority over an intersecting aspect so tapping a symbol opens the house content. The Film **LIFE CHAPTERS** list and its timeline include major Vimshottari periods only; chart sub-period data remains available to the source chart but is not exposed as Film readings.
+In the overview, each warm gold-white zodiac glyph maps to its house from the chart, while each Roman numeral uses the rendered house marker position. Both hit areas select the shared `house-N` reading. The selected or narrated target keeps its sign, house, and/or Nakshatra outline glowing for as long as it remains active; when the target changes, its former outline fades back to the normal ring. House hits take priority over an intersecting aspect so tapping a symbol opens the house content. The Film **LIFE CHAPTERS** list includes major Vimshottari periods only. Film shows the chapter reading with its planetary scene and does not add a timeline rail; chart sub-period data remains available to the source chart but is not exposed as Film readings.
 
 ### Selected and narrated target boundaries
 

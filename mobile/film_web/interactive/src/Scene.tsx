@@ -13,7 +13,6 @@ import { Nakshatra, nakAnchor } from "../../src/fullfilm/Nakshatra";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks, curveFor } from "../../src/fullfilm/Links";
 import { DignityLayer } from "../../src/fullfilm/Dignity";
-import { LifeLineLayer } from "../../src/fullfilm/LifeLine";
 import { Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
@@ -274,7 +273,6 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     {(C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={mono.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={mono.fontFamily} reduced={C.reduced} />
-    {target?.kind === "period" && <LifeLineLayer chart={chart} target={target} time={t} family={mono.fontFamily} reduced={C.reduced} />}
     {C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} reduced={C.reduced} />}
   </>;
 };
