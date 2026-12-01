@@ -4,4 +4,4 @@ These documents describe implemented runtime behavior.
 
 | Flow | Scope | Updated |
 |---|---|---|
-| [Film narration and video export](film-tab-narration-export.md) | Native system voice, synchronized WebView scene, MP4 export that continues across Home tabs | 2026-12-01 |
+| [Film narration and video export](film-tab-narration-export.md) | One-time persisted Chart Overview opening, tab-aware playback, synchronized WebView scene, and MP4 export | 2026-12-01 |

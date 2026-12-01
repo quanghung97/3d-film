@@ -15,7 +15,10 @@ abstract interface class ILifeMapChartRepository {
   });
 
   /// Returns null when the backend has no persisted chart result yet.
-  Future<PartnerChartResult?> loadChart();
+  ///
+  /// [languageCode] selects localized chart content for this read without
+  /// changing the authenticated account's saved language preference.
+  Future<PartnerChartResult?> loadChart({String? languageCode});
 
   /// Computes minor periods inside a chart-provided parent window.
   Future<List<ChartLifePeriod>> loadMinorPeriods({

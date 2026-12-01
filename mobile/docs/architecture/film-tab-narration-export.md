@@ -8,6 +8,8 @@ related:
   - ../../lib/presentation/film/film_screen.dart
   - ../../lib/presentation/film/film_asset_server.dart
   - ../../lib/presentation/film/film_narration_export.dart
+  - ../../lib/core/storage/film_opening_state.dart
+  - ../../lib/core/bloc/auth/auth_bloc.dart
   - ../../film_web/interactive/src/main.tsx
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
@@ -19,7 +21,7 @@ last-updated: 2026-12-01
 
 ## Summary
 
-Film uses the operating system voice to read chart content while the WebView advances the matching text, camera cues, aspects, and 3D scene. From a selected item in **ALL READINGS**, the viewer can export that reading as a standalone portrait video. Flutter synthesizes only its text, captures its deterministic scene, joins the speech with a short trailing pause, saves the MP4 to Photos/Gallery, and posts a completion notification when allowed.
+Film uses the operating system voice to read chart content while the WebView advances the matching text, camera cues, aspects, and 3D scene. The first Film entry auto-plays Chart Overview with its opening and closing. Film stores that it started in app preferences, so later entries and app relaunches do not replay it; logout clears the flag, and deleting the app removes it. **Play Film** and an explicitly played Chart Overview include opening and closing. Other **ALL READINGS** items play only their middle segment. From a selected **ALL READINGS** item, the viewer can export a portrait video. Flutter synthesizes its text, captures its deterministic scene, joins the speech with a short trailing pause, saves the MP4 to Photos/Gallery, and posts a completion notification when allowed.
 
 ## Entry points and key files
 
@@ -28,8 +30,9 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [home_page_view.dart:705](../../lib/presentation/home_page_view.dart#L705) | `PageView` | Keeps Home destinations in one page view; an active export survives navigation to another destination. |
 | [film_screen.dart:95](../../lib/presentation/film/film_screen.dart#L95) | `_openFilm` | Starts the bundled Film server and creates the narration/export coordinator. |
 | [film_screen.dart:178](../../lib/presentation/film/film_screen.dart#L178) | `_onBridgeMessage` | Routes WebView channel messages to the native coordinator. |
-| [film_narration_export.dart:71](../../lib/presentation/film/film_narration_export.dart#L71) | `handleWebMessage` | Dispatches preparation, playback, lifecycle, and export messages. |
-| [film_narration_export.dart:154](../../lib/presentation/film/film_narration_export.dart#L154) | `_prepare` | Builds the playback audio/timing plan and catalogs all exportable readings. |
+| [film_narration_export.dart:71](../../lib/presentation/film/film_narration_export.dart#L71) | `handleWebMessage` | Dispatches playback, lifecycle, persistent opening-state, and export messages. |
+| [film_narration_export.dart:154](../../lib/presentation/film/film_narration_export.dart#L154) | `_prepare` | Builds the playback plan and only auto-starts overview when the opening has not been played. |
+| [film_opening_state.dart](../../lib/core/storage/film_opening_state.dart) | `FilmOpeningState` | Persists the one-time opening flag; auth teardown clears it on logout. |
 | [film_narration_export.dart:293](../../lib/presentation/film/film_narration_export.dart#L293) | `_startExport` | Synthesizes the selected reading and starts the native MP4 writer. |
 | [film_asset_server.dart:127](../../lib/presentation/film/film_asset_server.dart#L127) | `beginExport` | Opens the token-scoped loopback route for frame uploads. |
 | [main.tsx:120](../../film_web/interactive/src/main.tsx#L120) | `capture` | Renders each reading timestamp, captures the WebView viewport, and uploads JPEG frames. |
@@ -54,15 +57,29 @@ sequenceDiagram
 
     Native->>UI: Send chart and locale
     UI-->>Native: narration.prepare with playback readings and export catalog
+    Native->>Native: Read persistent initial-opening flag
     loop Each playback reading
         Native->>TTS: Synthesize text for Film playback
         TTS-->>Native: Speech audio
     end
     Native->>Native: Build playback audio and reading timing plan
     Native->>Player: Load narration audio
-    Native->>UI: Install timings and start Film playback
+    Native->>UI: Install timings and auto-start overview only if opening is unseen
+    alt First Film entry
+        UI->>UI: Play Chart Overview with opening and closing
+        UI-->>Native: narration.initialOverviewPlayed when opening starts
+        Native->>Native: Persist opening as played
+    else Previously played
+        UI->>UI: Show Chart Overview without auto-play
+    end
     Player-->>Native: Audio position updates
     Native->>UI: Update reading, Streamdown text, camera, and scene
+
+    Viewer->>UI: Switch away from Film
+    UI->>Native: narration.active=false
+    Native->>Player: Pause playback
+    Viewer->>UI: Return to Film
+    UI->>Viewer: Show Resume Film when playback was paused
 
     Viewer->>UI: Choose Export Video in a selected ALL READINGS item
     UI->>Native: export.request with readingId
@@ -71,7 +88,7 @@ sequenceDiagram
     Native->>Notice: Request notification permission
     Native->>TTS: Synthesize selected reading text
     TTS-->>Native: Selected reading audio
-    Native->>Writer: Create 1080x1920, 30 fps MP4 writer with speech audio
+    Native->>Writer: Create 1080x1920, 24 fps MP4 writer with speech audio
     Native->>Server: Enable token-scoped frame upload
     UI->>UI: Lock WebView and show progress plus Cancel
     loop Each reading timestamp
@@ -101,20 +118,30 @@ sequenceDiagram
 
 ## Decisions and state
 
-The native audio player is the clock for on-screen narration. Its segment timings reveal the corresponding text and drive camera, aspect, and scene cues. Export is scoped to one selected **ALL READINGS** item: Flutter synthesizes that item's text at export time and appends a 1.25 second pause. Opening, closing, and other readings are not included in that clip.
+The native audio player is the clock for on-screen narration. Its segment timings reveal the corresponding text and drive camera, aspect, and scene cues. The first Film entry plays Chart Overview with opening and closing, then persists the opening flag. Later app launches show the overview without auto-play. Logout, session expiry, and account deletion use the auth teardown path that clears the flag; uninstalling the app removes its preferences. Explicit **Play Film** and Chart Overview playback have bookends. Other selected **ALL READINGS** items play and export only their middle segment. Flutter synthesizes the selected item's text at export time and appends a 1.25 second pause.
 
 During export, the WebView seeks the selected reading at `frameIndex / fps`. The WebGL canvas renders at output pixel density. `html2canvas` captures the stage at its actual WebView CSS size and scales that whole viewport into the 1080×1920 frame; resizing only the cloned stage would leave the WebGL canvas at its original CSS width. The loopback endpoint accepts frames only for the active random token and in order. The native writer encodes H.264 video and AAC audio.
 
-The WebView status overlay covers the stage and blocks its controls, pointer, keyboard, and gestures while export runs; Cancel remains interactive. Home navigation is outside the WebView. The Home `PageView` retains Film while another tab is active, so an export continues in Astara. Tab changes pause normal narration. When Film is inactive outside export, its WebGL canvas is unmounted to release resources; during export it stays mounted for frame rendering.
+The WebView status overlay covers the stage and blocks its controls, pointer, keyboard, and gestures while export runs; Cancel remains interactive. Home navigation is outside the WebView. The Home `PageView` retains Film while another tab is active, so an export continues in Astara. Tab changes pause normal narration; returning to Film requires an explicit resume. When Film is inactive outside export, its WebGL canvas is unmounted to release resources; during export it stays mounted for frame rendering.
+
+Film serializes JavaScript evaluations and rejects stale load generations during WebView teardown. The native narration coordinator coalesces clock messages and ignores callbacks after disposal. These app-side guards reduce teardown races around the WebView bridge; they do not change the WebKit plugin's native proxy lifetime.
 
 ```mermaid
 stateDiagram-v2
     [*] --> PreparingNarration
-    PreparingNarration --> Ready: system voice produced audio
+    PreparingNarration --> FirstOverview: voice ready and opening unseen
+    PreparingNarration --> Ready: voice ready and opening already played
     PreparingNarration --> VoiceError: synthesis failed
-    Ready --> Playing
+    FirstOverview --> Playing: opening starts and state is persisted
+    FirstOverview --> Paused: Film becomes inactive
+    Ready --> Playing: Play Film or Chart Overview
+    Ready --> Reading: select another ALL READINGS item
+    Playing --> Closing: full film or overview reaches its end
+    Closing --> Ready
     Playing --> Paused: user pause or Film inactive
-    Paused --> Playing: resume
+    Reading --> Paused: user pause or Film inactive
+    Paused --> Playing: explicit resume
+    Paused --> Reading: explicit resume
     Playing --> ExportPreparing: export selected reading
     Paused --> ExportPreparing: export selected reading
     ExportPreparing --> Capturing: permissions, TTS, writer, and route ready
@@ -126,4 +153,4 @@ stateDiagram-v2
     Restoring --> Paused: playback was paused
 ```
 
-The narration WAV and in-progress MP4 live in app temporary storage. After save, the MP4 is copied to Photos/Gallery and the temporary file is deleted. A chart or locale change cancels an active export and replaces the narration plan. Leaving Film pauses live narration and returning resumes it when it was playing.
+The narration WAV and in-progress MP4 live in app temporary storage. After save, the MP4 is copied to Photos/Gallery and the temporary file is deleted. A chart or locale change cancels an active export and replaces the narration plan. Leaving Film pauses live narration and returning shows a resume control without restarting it automatically.

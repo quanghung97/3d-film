@@ -12,6 +12,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_frames/video_frames.dart';
 
+import 'package:astara/core/storage/film_opening_state.dart';
 import 'film_asset_server.dart';
 
 final class _FilmReadingData {
@@ -38,7 +39,6 @@ final class FilmNarrationExport {
         });
     _playerStateSubscription = _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
-        _wantsPlayback = false;
         unawaited(_sendClock(_player.duration ?? _player.position));
       }
     });
@@ -47,7 +47,7 @@ final class FilmNarrationExport {
   static const _openingSeconds = 596 / 24;
   static const _closingSeconds = 209 / 24;
   static const _readingGapSeconds = 1.25;
-  static const _frameRate = 30.0;
+  static const _frameRate = 24.0;
   static const _width = 1080;
   static const _height = 1920;
 
@@ -78,17 +78,23 @@ final class FilmNarrationExport {
   bool _prepared = false;
   bool _disposed = false;
   bool _appActive = true;
-  bool _wantsPlayback = false;
   bool _resumePlayback = false;
   bool _exportActive = false;
   bool _canNotify = false;
   Duration _resumePosition = Duration.zero;
   int _exportGeneration = 0;
+  int _playbackGeneration = 0;
+  Int16List? _overviewSpeech;
+  String? _narrationAudioPath;
+  bool _playbackClockActive = false;
+  Duration? _pendingClock;
+  Future<void>? _clockSend;
   Map<String, _FilmReadingData> _exportReadings = {};
   String? _exportReadingTitle;
   String? _chartKey;
 
   Future<void> handleWebMessage(Map<String, dynamic> message) async {
+    if (_disposed) return;
     switch (message['type']) {
       case 'narration.prepare':
         final chartKey = message['chartKey'] as String? ?? '';
@@ -107,31 +113,51 @@ final class FilmNarrationExport {
         await preparation;
       case 'narration.play':
         if (!_prepared) return;
-        _wantsPlayback = true;
+        _playbackClockActive = true;
         final seconds = (message['seconds'] as num?)?.toDouble() ?? 0;
         await _player.seek(Duration(microseconds: (seconds * 1000000).round()));
         if (_appActive) {
           await _player.play();
           await _sendClock(_player.position);
         }
+      case 'narration.playFilm':
+        final seconds = (message['seconds'] as num?)?.toDouble() ?? 0;
+        await _playFilm(seconds);
+      case 'narration.playReading':
+        await _startSingleReadingPlayback(
+          readingId: message['readingId'] as String? ?? '',
+          openingDuration:
+              (message['openingDuration'] as num?)?.toDouble() ?? 0,
+          closingDuration:
+              (message['closingDuration'] as num?)?.toDouble() ?? 0,
+        );
       case 'narration.pause':
-        _wantsPlayback = false;
         await _player.pause();
         await _sendClock(_player.position);
       case 'narration.stop':
-        _wantsPlayback = false;
+        _playbackClockActive = false;
+        _playbackGeneration++;
         await _player.pause();
+      case 'narration.initialOverviewPlayed':
+        try {
+          await FilmOpeningState.markInitialOverviewPlayed();
+        } catch (_) {
+          // A preference write failure must not interrupt Film playback.
+        }
       case 'narration.active':
         _appActive = message['active'] == true;
         if (!_appActive) {
           await _player.pause();
           await _sendClock(_player.position);
-        } else if (_wantsPlayback) {
-          await _player.play();
-          await _sendClock(_player.position);
         }
       case 'export.request':
-        await _startExport(message['readingId'] as String? ?? '');
+        await _startExport(
+          message['readingId'] as String? ?? '',
+          openingDuration:
+              (message['openingDuration'] as num?)?.toDouble() ?? 0,
+          closingDuration:
+              (message['closingDuration'] as num?)?.toDouble() ?? 0,
+        );
       case 'export.captureReady':
         // The WebView has remounted its WebGL canvas for frame capture.
         break;
@@ -162,8 +188,11 @@ final class FilmNarrationExport {
     await _player.stop();
     _prepared = false;
     _audio = null;
+    _overviewSpeech = null;
+    _narrationAudioPath = null;
+    _playbackClockActive = false;
+    _playbackGeneration++;
     _exportReadings = {};
-    _wantsPlayback = false;
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);
@@ -196,8 +225,7 @@ final class FilmNarrationExport {
 
       if (Platform.isIOS) await _tts.setSharedInstance(true);
       await _tts.awaitSynthCompletion(true);
-      final locale = (message['locale'] as String?) ?? 'en-US';
-      await _tts.setLanguage(locale);
+      await _tts.setLanguage('en-US');
       await _tts.setSpeechRate(0.48);
 
       final segments = <Map<String, Object>>[];
@@ -229,6 +257,7 @@ final class FilmNarrationExport {
           throw StateError('The system voice returned no audio.');
         }
         final speech = _resample(source, sampleRate, channels);
+        if (id == 'overview') _overviewSpeech = speech;
         final speechFrames = speech.length;
         final start = audioFrames / sampleRate;
         final gapFrames = (_readingGapSeconds * sampleRate).round();
@@ -264,6 +293,7 @@ final class FilmNarrationExport {
       final audioFile = File('${workDirectory.path}/film_narration.wav');
       await _writeWav(audioFile, _audio!);
       await _player.setFilePath(audioFile.path);
+      _narrationAudioPath = audioFile.path;
       if (_disposed || chartKey != _chartKey) return;
       _prepared = true;
 
@@ -275,23 +305,145 @@ final class FilmNarrationExport {
         'totalDuration': _audio!.duration.inMicroseconds / 1000000,
         'segments': segments,
       };
+      final playInitialOverview =
+          !await FilmOpeningState.hasPlayedInitialOverview();
       await runJavaScript(
-        'window.AstaraFilm?.setNarrationPlan?.(${jsonEncode(plan)});',
+        'window.AstaraFilm?.setNarrationPlan?.(${jsonEncode(plan)}, $playInitialOverview);',
       );
     } catch (_) {
       if (_disposed || chartKey != _chartKey) return;
+      final playInitialOverview =
+          !await FilmOpeningState.hasPlayedInitialOverview();
       await runJavaScript(
-        'window.AstaraFilm?.setNarrationError?.("Voice generation is unavailable on this device.");',
+        'window.AstaraFilm?.setNarrationError?.("Voice generation is unavailable on this device.", $playInitialOverview);',
       );
     }
   }
 
-  Future<void> _sendClock(Duration position) => runJavaScript(
-    'window.AstaraFilm?.setNarrationClock?.(${position.inMicroseconds / 1000000}, ${_player.playing && _appActive});',
-  );
+  Future<void> _playFilm(double seconds) async {
+    final audioPath = _narrationAudioPath;
+    if (!_prepared || audioPath == null || _disposed) return;
+    final generation = ++_playbackGeneration;
+    _playbackClockActive = false;
+    _pendingClock = null;
+    await _player.stop();
+    await _tts.stop();
+    if (_disposed || generation != _playbackGeneration) return;
+    await _player.setFilePath(audioPath);
+    await _player.seek(Duration(microseconds: (seconds * 1000000).round()));
+    if (_disposed || generation != _playbackGeneration) return;
+    _playbackClockActive = true;
+    if (_appActive) await _player.play();
+    await _sendClock(_player.position);
+  }
 
-  Future<void> _startExport(String readingId) async {
-    if (!_prepared || _audio == null || _exportActive) return;
+  Future<void> _startSingleReadingPlayback({
+    required String readingId,
+    required double openingDuration,
+    required double closingDuration,
+  }) async {
+    if (!_prepared || _exportActive || _disposed) return;
+    final reading = _exportReadings[readingId];
+    final audio = _audio;
+    final workDirectory = _workDirectory;
+    if (reading == null || audio == null || workDirectory == null) return;
+    final generation = ++_playbackGeneration;
+    _playbackClockActive = false;
+    _pendingClock = null;
+    await _player.stop();
+    await _tts.stop();
+    if (_disposed || generation != _playbackGeneration) return;
+
+    var speech = readingId == 'overview' ? _overviewSpeech : null;
+    if (speech == null) {
+      final text = _plainText(reading.text);
+      if (text.isEmpty) return;
+      final extension = Platform.isIOS ? 'caf' : 'wav';
+      final speechFile = File(
+        '${workDirectory.path}/reading_$generation.$extension',
+      );
+      PcmAudio? source;
+      try {
+        await _tts.synthesizeToFile(text, speechFile.path, true);
+        if (_disposed || generation != _playbackGeneration) return;
+        source = await VideoFrames.decodeAudio(speechFile.path);
+      } finally {
+        await speechFile.delete().catchError((_) => speechFile);
+      }
+      if (source == null || source.samples.isEmpty) return;
+      speech = _resample(source, audio.sampleRate, audio.channels);
+    }
+    if (_disposed || generation != _playbackGeneration) return;
+
+    final channels = audio.channels;
+    final sampleRate = audio.sampleRate;
+    final openingFrames = (openingDuration * sampleRate).round() * channels;
+    final gapFrames = (_readingGapSeconds * sampleRate).round() * channels;
+    final closingFrames = (closingDuration * sampleRate).round() * channels;
+    final samples = Int16List(
+      openingFrames + speech.length + gapFrames + closingFrames,
+    )..setRange(openingFrames, openingFrames + speech.length, speech);
+    final clipAudio = PcmAudio(
+      samples,
+      sampleRate: sampleRate,
+      channels: channels,
+    );
+    final audioFile = File('${workDirectory.path}/reading_$generation.wav');
+    await _writeWav(audioFile, clipAudio);
+    await _player.setFilePath(audioFile.path);
+    if (_disposed || generation != _playbackGeneration) return;
+
+    final speechFrames = speech.length ~/ channels;
+    final plan = {
+      'readingId': readingId,
+      'openingDuration': openingFrames / channels / sampleRate,
+      'closingDuration': closingFrames / channels / sampleRate,
+      'speechDuration': speechFrames / sampleRate,
+      'duration': (speechFrames + gapFrames ~/ channels) / sampleRate,
+    };
+    await runJavaScript(
+      'window.AstaraFilm?.setSingleNarrationPlan?.(${jsonEncode(plan)});',
+    );
+    if (_disposed || generation != _playbackGeneration) return;
+    _playbackClockActive = true;
+    if (_appActive) await _player.play();
+    await _sendClock(_player.position);
+  }
+
+  Future<void> _sendClock(Duration position) {
+    if (_disposed || !_playbackClockActive) return Future<void>.value();
+    _pendingClock = position;
+    final inFlight = _clockSend;
+    if (inFlight != null) return inFlight;
+    final sending = _drainClockQueue();
+    _clockSend = sending;
+    return sending;
+  }
+
+  Future<void> _drainClockQueue() async {
+    try {
+      while (!_disposed && _playbackClockActive && _pendingClock != null) {
+        final position = _pendingClock!;
+        _pendingClock = null;
+        try {
+          await runJavaScript(
+            'window.AstaraFilm?.setNarrationClock?.(${position.inMicroseconds / 1000000}, ${_player.playing && _appActive});',
+          );
+        } catch (_) {
+          if (_disposed) return;
+        }
+      }
+    } finally {
+      _clockSend = null;
+    }
+  }
+
+  Future<void> _startExport(
+    String readingId, {
+    required double openingDuration,
+    required double closingDuration,
+  }) async {
+    if (!_prepared || _audio == null || _exportActive || _disposed) return;
     final reading = _exportReadings[readingId];
     if (reading == null) {
       await runJavaScript(
@@ -305,7 +457,6 @@ final class FilmNarrationExport {
     try {
       _resumePosition = _player.position;
       _resumePlayback = _player.playing;
-      _wantsPlayback = false;
       await _player.pause();
       await _sendClock(_resumePosition);
       if (!_isCurrentExport(generation)) return;
@@ -338,9 +489,22 @@ final class FilmNarrationExport {
       final speechFrames = speech.length ~/ _audio!.channels;
       final speechDuration = speechFrames / _audio!.sampleRate;
       final gapFrames = (_readingGapSeconds * _audio!.sampleRate).round();
+      final includeBookends = readingId == 'overview';
+      final openingFrames =
+          ((includeBookends ? openingDuration : 0) * _audio!.sampleRate)
+              .round() *
+          _audio!.channels;
+      final closingFrames =
+          ((includeBookends ? closingDuration : 0) * _audio!.sampleRate)
+              .round() *
+          _audio!.channels;
+      final readingDuration = (speechFrames + gapFrames) / _audio!.sampleRate;
       final clipSamples = Int16List(
-        speech.length + gapFrames * _audio!.channels,
-      )..setRange(0, speech.length, speech);
+        openingFrames +
+            speech.length +
+            gapFrames * _audio!.channels +
+            closingFrames,
+      )..setRange(openingFrames, openingFrames + speech.length, speech);
       final clipAudio = PcmAudio(
         clipSamples,
         sampleRate: _audio!.sampleRate,
@@ -379,6 +543,11 @@ final class FilmNarrationExport {
         'totalFrames': _totalFrames,
         'durationSeconds': durationSeconds,
         'speechDuration': speechDuration,
+        'readingDuration': readingDuration,
+        'openingDuration':
+            openingFrames / _audio!.channels / _audio!.sampleRate,
+        'closingDuration':
+            closingFrames / _audio!.channels / _audio!.sampleRate,
         'fps': _frameRate,
         'width': _width,
         'height': _height,
@@ -460,7 +629,9 @@ final class FilmNarrationExport {
     _exportGeneration++;
     assetServer.endExport();
     try {
-      await runJavaScript('window.AstaraFilm?.cancelExport?.();');
+      if (!_disposed) {
+        await runJavaScript('window.AstaraFilm?.cancelExport?.();');
+      }
     } catch (_) {
       // The WebView can already be closing during cancellation.
     }
@@ -483,18 +654,21 @@ final class FilmNarrationExport {
       await videoFile.delete().catchError((_) => videoFile);
     }
     _exportReadingTitle = null;
-    if (error != null) {
+    if (error != null && !_disposed) {
       await runJavaScript(
         'window.AstaraFilm?.setExportError?.(${jsonEncode(error)});',
       );
     }
     if (!resumePlayback) _resumePlayback = false;
-    await _restorePlayback();
+    if (_disposed) {
+      await _player.pause();
+    } else {
+      await _restorePlayback();
+    }
   }
 
   Future<void> _restorePlayback() async {
     await _player.seek(_resumePosition);
-    _wantsPlayback = _resumePlayback;
     if (_resumePlayback && _appActive) await _player.play();
     await _sendClock(_player.position);
     _resumePlayback = false;
@@ -648,9 +822,13 @@ final class FilmNarrationExport {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    await _cancelExport(null, resumePlayback: false);
+    _playbackClockActive = false;
+    _playbackGeneration++;
+    _pendingClock = null;
     await _positionSubscription?.cancel();
     await _playerStateSubscription?.cancel();
+    await _cancelExport(null, resumePlayback: false);
+    await _clockSend;
     await _player.dispose();
     await _tts.stop();
     await _workDirectory

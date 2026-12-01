@@ -55,7 +55,7 @@ final class FakeLifeMapChartRepository implements ILifeMapChartRepository {
   }
 
   @override
-  Future<PartnerChartResult?> loadChart() async {
+  Future<PartnerChartResult?> loadChart({String? languageCode}) async {
     loadCallCount++;
     if (pendingLoad != null) await pendingLoad;
     if (failure != null) throw failure!;

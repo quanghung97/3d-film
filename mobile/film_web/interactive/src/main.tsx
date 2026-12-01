@@ -10,7 +10,7 @@ import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, setFilmChart, useFilmChart } from "./chart";
 import { C } from "./store";
-import { beginFilmExportCapture, endFilmExport, installNarrationPlan, resetForChart, setFilmExportError, setFilmExportProgress, setFilmReadingTimeForExport, setNarrationClock, setNarrationError as setFilmNarrationError, startAutoplay } from "./engine";
+import { beginFilmExportCapture, endFilmExport, installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmExportError, setFilmExportProgress, setFilmReadingTimeForExport, setNarrationClock, setNarrationError as setFilmNarrationError, startInitialOverview } from "./engine";
 import html2canvas from "html2canvas";
 
 type FilmExportConfig = {
@@ -19,6 +19,9 @@ type FilmExportConfig = {
   totalFrames: number;
   durationSeconds: number;
   speechDuration: number;
+  readingDuration: number;
+  openingDuration: number;
+  closingDuration: number;
   fps: number;
   width: number;
   height: number;
@@ -30,8 +33,9 @@ declare global {
     AstaraFilm?: {
       setChart: (payload: unknown) => void;
       clearChart: () => void;
-      setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
-      setNarrationError: (message: string) => void;
+      setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0], playInitialOverview: boolean) => void;
+      setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
+      setNarrationError: (message: string, playInitialOverview: boolean) => void;
       setNarrationClock: (seconds: number, playing: boolean) => void;
       startExport: (config: FilmExportConfig) => void;
       finishExport: () => void;
@@ -44,7 +48,7 @@ declare global {
 
 /** Khung 16:9 lớn nhất vừa cửa sổ (letterbox). */
 const useStageSize = () => {
-  const calc = () => { const s = Math.min(window.innerWidth / W, window.innerHeight / H); return { w: Math.floor(W * s), h: Math.floor(H * s), s }; };
+  const calc = () => { const s = Math.min(window.innerWidth / W, window.innerHeight / H); return { w: W * s, h: H * s, s }; };
   const [size, setSize] = useState(calc);
   useEffect(() => { const on = () => setSize(calc()); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
   return size;
@@ -75,8 +79,15 @@ const App: React.FC = () => {
     window.AstaraFilm = {
       setChart: (payload) => { setFilmChart(payload); resetForChart(); },
       clearChart: () => { resetForChart(); clearFilmChart(); },
-      setNarrationPlan: (plan) => { installNarrationPlan(plan); startAutoplay(chart!); },
-      setNarrationError: (message) => { setFilmNarrationError(message); if (chart) startAutoplay(chart); },
+      setNarrationPlan: (plan, playInitialOverview) => {
+        installNarrationPlan(plan);
+        if (playInitialOverview) startInitialOverview(chart!);
+      },
+      setSingleNarrationPlan: (plan) => installSingleNarrationPlan(plan, chart!),
+      setNarrationError: (message, playInitialOverview) => {
+        setFilmNarrationError(message);
+        if (chart && playInitialOverview) startInitialOverview(chart);
+      },
       setNarrationClock,
       startExport: (config) => {
         beginFilmExportCapture();
@@ -126,8 +137,18 @@ const App: React.FC = () => {
         send({ type: "export.captureReady" });
         const element = stage.current;
         if (!element) throw new Error("Film stage is unavailable.");
-        const stageWidth = element.clientWidth;
-        const stageHeight = element.clientHeight;
+        const stageBounds = element.getBoundingClientRect();
+        const stageWidth = stageBounds.width;
+        const stageHeight = stageBounds.height;
+        const scale = Math.max(
+          exportConfig.width / stageWidth,
+          exportConfig.height / stageHeight,
+        ) + 0.01 / Math.min(stageWidth, stageHeight);
+        const frame = document.createElement("canvas");
+        frame.width = exportConfig.width;
+        frame.height = exportConfig.height;
+        const context = frame.getContext("2d");
+        if (!context) throw new Error("Film frame canvas is unavailable.");
         for (let index = 0; index < exportConfig.totalFrames; index++) {
           if (controller.signal.aborted) return;
           const clipTime = Math.min(
@@ -138,15 +159,17 @@ const App: React.FC = () => {
             exportConfig.readingId,
             clipTime,
             exportConfig.speechDuration,
-            exportConfig.durationSeconds,
+            exportConfig.readingDuration,
             chart,
+            exportConfig.openingDuration,
+            exportConfig.closingDuration,
           );
           await nextFrame();
           await nextFrame();
           const rendered = await html2canvas(element, {
             backgroundColor: "#02030a",
             logging: false,
-            scale: exportConfig.width / stageWidth,
+            scale,
             useCORS: true,
             height: stageHeight,
             width: stageWidth,
@@ -156,12 +179,21 @@ const App: React.FC = () => {
               cloneStage.classList.add("film-export-frame");
             },
           });
-          const frame = document.createElement("canvas");
-          frame.width = exportConfig.width;
-          frame.height = exportConfig.height;
-          const frameContext = frame.getContext("2d");
-          if (!frameContext) throw new Error("Could not prepare a Film frame.");
-          frameContext.drawImage(rendered, 0, 0, exportConfig.width, exportConfig.height);
+          if (rendered.width < exportConfig.width || rendered.height < exportConfig.height) {
+            throw new Error("Film capture returned an undersized frame.");
+          }
+          context.clearRect(0, 0, frame.width, frame.height);
+          context.drawImage(
+            rendered,
+            (rendered.width - frame.width) / 2,
+            (rendered.height - frame.height) / 2,
+            frame.width,
+            frame.height,
+            0,
+            0,
+            frame.width,
+            frame.height,
+          );
           const blob = await new Promise<Blob>((resolve, reject) => {
             frame.toBlob((value) => value ? resolve(value) : reject(new Error("Could not encode a Film frame.")), "image/jpeg", 0.9);
           });
@@ -177,7 +209,10 @@ const App: React.FC = () => {
         }
         send({ type: "export.complete" });
       } catch (error) {
-        if (!controller.signal.aborted) send({ type: "export.failed", message: "Could not capture the Film video." });
+        if (!controller.signal.aborted) {
+          console.error("Film export capture failed", error);
+          send({ type: "export.failed", message: "Could not capture the Film video." });
+        }
       }
     };
     void capture();

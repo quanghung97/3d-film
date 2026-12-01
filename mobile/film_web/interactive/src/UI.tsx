@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
@@ -25,43 +25,65 @@ const INK = "#f0efec";
 const SECONDARY = "#c3c2c9";
 const GUTTER = PORTRAIT ? 58 : 72;
 
+const PHRASE_COMPONENTS = {
+  "film-phrase-read": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-read">{children}</span>,
+  "film-phrase-current": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-current">{children}</span>,
+  "film-phrase-upcoming": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-upcoming">{children}</span>,
+};
+
+const PHRASE_TAGS = {
+  "film-phrase-read": [],
+  "film-phrase-current": [],
+  "film-phrase-upcoming": [],
+};
+
+const phraseWords = (phrase: string) =>
+  phrase.replace(/[\*_~`#>\[\]()]/g, "").trim().split(/\s+/).filter(Boolean).length;
+
 const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolean; elapsed: number }> = ({ readingId, text, autoplay, elapsed }) => {
-  const tokens = useMemo(() => text.split(/(\s+)/), [text]);
-  const wordCount = tokens.reduce((count, token) => count + (token.trim() ? 1 : 0), 0);
-  const [manualShownWords, setManualShownWords] = useState(C.reduced ? wordCount : 0);
-  const revealDuration = C.narrationMode && C.speechDuration > 0
-    ? C.speechDuration
-    : Math.max(0.14, wordCount * 0.14);
-  const shownWords = C.reduced ? wordCount : autoplay
-    ? Math.min(wordCount, Math.floor((elapsed / revealDuration) * wordCount))
-    : manualShownWords;
-  const isAnimating = !C.reduced && shownWords < wordCount;
-
-  useEffect(() => {
-    let shown = C.reduced ? wordCount : 0;
-    setManualShownWords(shown);
-    if (C.reduced || autoplay || wordCount === 0) return;
-    const timer = window.setInterval(() => {
-      shown = Math.min(wordCount, shown + 1);
-      setManualShownWords(shown);
-      if (shown >= wordCount) window.clearInterval(timer);
-    }, 140);
-    return () => window.clearInterval(timer);
-  }, [readingId, text, wordCount, autoplay]);
-
-  let wordIndex = 0;
-  const visibleText = tokens.map((token) => {
-    if (!token.trim()) return token;
-    return wordIndex++ < shownWords ? token : "";
+  const phrases = useMemo(() => {
+    const result: { text: string; words: number; wrap: boolean }[] = [];
+    for (const paragraph of text.split(/(\n[ \t]*\n+)/g)) {
+      if (/^\n/.test(paragraph)) {
+        result.push({ text: paragraph, words: 0, wrap: false });
+        continue;
+      }
+      for (const phrase of paragraph.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/gs) ?? [paragraph]) {
+        result.push({ text: phrase, words: phraseWords(phrase), wrap: true });
+      }
+    }
+    return result;
+  }, [text]);
+  const totalWords = phrases.reduce((total, phrase) => total + phrase.words, 0);
+  const narrating = autoplay && C.narrationMode && C.speechDuration > 0 && totalWords > 0;
+  const spokenWords = narrating
+    ? Math.min(totalWords, Math.max(0, elapsed / C.speechDuration) * totalWords)
+    : -1;
+  let wordCursor = 0;
+  const highlightedText = phrases.map(({ text: phrase, words, wrap }) => {
+    const end = wordCursor + words;
+    const state = spokenWords < 0
+      ? "upcoming"
+      : spokenWords >= end
+        ? "read"
+        : spokenWords >= wordCursor
+          ? "current"
+          : "upcoming";
+    wordCursor = end;
+    if (!wrap) return phrase;
+    return `<film-phrase-${state}>${phrase}</film-phrase-${state}>`;
   }).join("");
   return <div className="film-caption-copy" aria-label={text}>
     <Streamdown
+      key={readingId}
       className="film-caption-markdown"
       mode="streaming"
-      animated={C.reduced ? false : { animation: "blurIn", duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" }}
-      isAnimating={isAnimating}
+      allowedTags={PHRASE_TAGS}
+      components={PHRASE_COMPONENTS}
+      animated={false}
+      isAnimating={false}
     >
-      {visibleText}
+      {highlightedText}
     </Streamdown>
   </div>;
 };
@@ -168,12 +190,18 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
   </div>
 </div>;
 
-const ExportButton: React.FC<{ reading: Pick<FilmReading, "id" | "label"> }> = ({ reading }) => <button
+const ExportButton: React.FC<{ reading: Pick<FilmReading, "id" | "label">; chart: FilmChartPayload }> = ({ reading, chart }) => <button
   className="btn hit film-export-button"
   disabled={!C.narrationReady || C.exporting}
   onClick={() => {
     beginFilmExport();
-    window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "export.request", readingId: reading.id }));
+    const narration = reading.id === "overview" ? narrationConfigForChart(chart) : null;
+    window.AstaraFilmChannel?.postMessage(JSON.stringify({
+      type: "export.request",
+      readingId: reading.id,
+      openingDuration: narration?.openingDuration ?? 0,
+      closingDuration: narration?.closingDuration ?? 0,
+    }));
   }}
 >
   ↓ EXPORT VIDEO
@@ -219,7 +247,7 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-      <ExportButton reading={reading} />
+      <ExportButton reading={reading} chart={chart} />
       <button className="btn hit" onClick={backToSky}>✕ SKY</button>
       <button className="btn hit" onClick={() => start(reading.id, chart)}>↺ REPLAY</button>
       <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
@@ -252,6 +280,10 @@ const FilmClosingCard: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
 const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="film-closing-controls hit" aria-label="Closing shot controls">
   <button className="btn hit" onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause closing shot" : "Resume closing shot"}>{C.playing ? "Ⅱ PAUSE" : "▶ RESUME"}</button>
   <button className="btn hit" onClick={backToSky}>SKIP TO SKY →</button>
+</div>;
+
+const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="film-opening-controls hit" aria-label="Film opening paused">
+  <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label="Resume Film opening">▶ RESUME FILM</button>
 </div>;
 
 const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="hit" style={PORTRAIT
@@ -359,6 +391,7 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
       {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
       <CinematicOverlay reading={reading} chart={chart} />
       {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
+      {opening && C.playbackPaused && C.appActive && <OpeningResumeControl chart={chart} />}
       {!opening && !closing && <>
         <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
         <BodyLabels chart={chart} />

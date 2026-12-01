@@ -433,7 +433,7 @@ final class _LocalizedChartRepository implements ILifeMapChartRepository {
   }
 
   @override
-  Future<PartnerChartResult?> loadChart() async {
+  Future<PartnerChartResult?> loadChart({String? languageCode}) async {
     final language = manager.languageCode;
     languages.add(language);
     final chart = WesternPartnerChartResult(

@@ -96,27 +96,32 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
   });
 
   @override
-  Future<PartnerChartResult?> loadChart() => guardFailure(() async {
-    final scope = await _captureScope();
-    final response = (await _api.getChart(
-      LifeMapChartRequest(language: scope.languageCode, mode: scope.mode),
-    )).requireData();
-    await _ensureCurrent(scope);
-    final chart = response.toEntity();
-    if (chart != null && chart.mode != scope.mode) throw _cancelled;
-    await _cache.writeChart(
-      ownerUserId: scope.ownerUserId,
-      cacheKey: _chartKey(scope),
-      response: response,
-      ownerGeneration: scope.ownerGeneration,
-      isCurrent: () => _isCurrent(scope),
-    );
-    await _ensureCurrent(scope);
-    return chart;
-  });
+  Future<PartnerChartResult?> loadChart({String? languageCode}) =>
+      guardFailure(() async {
+        final scope = await _captureScope(languageCode: languageCode);
+        final response = (await _api.getChart(
+          LifeMapChartRequest(language: scope.languageCode, mode: scope.mode),
+        )).requireData();
+        await _ensureCurrent(scope);
+        final chart = response.toEntity();
+        if (chart != null && chart.mode != scope.mode) throw _cancelled;
+        await _cache.writeChart(
+          ownerUserId: scope.ownerUserId,
+          cacheKey: _chartKey(scope),
+          response: response,
+          ownerGeneration: scope.ownerGeneration,
+          isCurrent: () => _isCurrent(scope),
+        );
+        await _ensureCurrent(scope);
+        return chart;
+      });
 
-  Future<_ChartCacheScope> _captureScope({AstrologyMode? mode}) async {
-    final languageCode = _languageManager.languageCode;
+  Future<_ChartCacheScope> _captureScope({
+    AstrologyMode? mode,
+    String? languageCode,
+  }) async {
+    final appLanguageCode = _languageManager.languageCode;
+    final requestLanguageCode = languageCode ?? appLanguageCode;
     final contentRevision = _languageManager.contentRevision;
     final sessionRevision = _sessionStore.sessionRevision;
     final cacheRevision = _cache.revision;
@@ -125,7 +130,7 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
         session.cachedUser.id.isEmpty ||
         sessionRevision != _sessionStore.sessionRevision ||
         cacheRevision != _cache.revision ||
-        languageCode != _languageManager.languageCode ||
+        appLanguageCode != _languageManager.languageCode ||
         contentRevision != _languageManager.contentRevision) {
       throw _cancelled;
     }
@@ -135,9 +140,10 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
       ownerUserId: user.id,
       sessionRevision: sessionRevision,
       ownerGeneration: _cache.ownerGeneration(user.id),
-      fingerprint: _fingerprint(user, languageCode),
+      fingerprint: _fingerprint(user, requestLanguageCode),
       mode: user.astrologyMode,
-      languageCode: languageCode,
+      languageCode: requestLanguageCode,
+      appLanguageCode: appLanguageCode,
       contentRevision: contentRevision,
     );
   }
@@ -146,7 +152,7 @@ class LifeMapChartRepositoryImpl implements ILifeMapChartRepository {
     bool revisionMatches() =>
         _sessionStore.sessionRevision == scope.sessionRevision &&
         _cache.ownerGeneration(scope.ownerUserId) == scope.ownerGeneration &&
-        _languageManager.languageCode == scope.languageCode &&
+        _languageManager.languageCode == scope.appLanguageCode &&
         _languageManager.contentRevision == scope.contentRevision;
     if (!revisionMatches()) return false;
     final session = await _sessionStore.read();
@@ -192,6 +198,7 @@ final class _ChartCacheScope {
     required this.fingerprint,
     required this.mode,
     required this.languageCode,
+    required this.appLanguageCode,
     required this.contentRevision,
   });
 
@@ -201,5 +208,6 @@ final class _ChartCacheScope {
   final String fingerprint;
   final AstrologyMode mode;
   final String languageCode;
+  final String appLanguageCode;
   final int contentRevision;
 }

@@ -9,6 +9,7 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/constants/app_error_code_constants.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/core/services/device_timezone_service.dart';
+import 'package:astara/core/storage/film_opening_state.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -881,6 +882,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } catch (_) {
       // A storage failure must not skip account cache cleanup or sign-out.
     } finally {
+      try {
+        await FilmOpeningState.clear();
+      } catch (_) {
+        // Film playback state must not block account sign-out.
+      }
       await _clearProviderSession();
       await _clearOwnerCaches(ownerId);
       await _emitUnauthenticated(emit, reason: reason);
