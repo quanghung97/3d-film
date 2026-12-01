@@ -77,7 +77,7 @@ const Orrery: React.FC<{ chart: FilmChartPayload; time: number; progress: number
       {Array.from({ length: index === 2 ? 27 : 12 }, (_, i) => <Glow key={i} pos={lonToVec((i * 360) / (index === 2 ? 27 : 12), ring.radius)} color={ring.color} size={index === 2 ? 1 : 1.5} opacity={0.68} />)}
     </group>)}
     {chart.bodies.map((body) => {
-      const pos = bodyPos(body);
+      const pos = bodyPos(body, chart);
       return pos ? <Glow key={body.id} pos={pos.clone().setY(2.3)} color={colorOf(body.planet)} size={2.3} opacity={0.85} /> : null;
     })}
   </group>;

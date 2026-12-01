@@ -7,7 +7,7 @@ import { W } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
-import { R, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec } from "../../src/lib/astro";
+import { BODY_RADII, R, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { Nakshatra, nakAnchor } from "../../src/fullfilm/Nakshatra";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
@@ -21,13 +21,10 @@ import { glowTexture } from "../../src/lib/textures";
 import { mono } from "../../src/lib/fonts";
 import { focusPointForTarget } from "./project";
 import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
+import { NakshatraRelicRing } from "./NakshatraRelicRing";
 
 const SKY = spaceSkyMatrix();
 const UP = new Vector3(0, 1, 0);
-const RADII: Record<string, number> = {
-  Sun: 1.35, Moon: 0.8, Mercury: 0.58, Venus: 0.74, Mars: 0.74, Jupiter: 1.12, Saturn: 1.0,
-  Uranus: 0.86, Neptune: 0.84, Pluto: 0.72, "North Node": 0.44, "South Node": 0.44,
-};
 const TEXTURES: Record<string, string> = {
   Sun: "sun", Moon: "moon", Mercury: "mercury", Venus: "venus", Mars: "mars", Jupiter: "jupiter",
   Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
@@ -79,7 +76,7 @@ const SunFlares: React.FC<{ radius: number; active: boolean }> = ({ radius, acti
 
 const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget }) => {
   const planet = planetKey(body.planet);
-  const radius = RADII[planet] ?? 0.72;
+  const radius = BODY_RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
   const node = planet === "North Node" || planet === "South Node";
   const sun = planet === "Sun";
@@ -108,8 +105,8 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
       <ringGeometry args={[radius * 1.35, radius * 2.15, 80]} />
       <meshBasicMaterial color="#ddcba4" transparent opacity={0.62} side={DoubleSide} depthWrite={false} />
     </mesh>}
-    <mesh position={[pos.x, 0.8, pos.z]}>
-      <cylinderGeometry args={[0.008, 0.008, 1.6, 6]} />
+    <mesh position={[pos.x, pos.y / 2, pos.z]}>
+      <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
     <Glow pos={pos} color={color} size={radius * (node ? 7 : sun ? 8 : 5)} opacity={(node ? 0.48 : sun ? 0.42 : 0.14) + (active ? 0.3 : 0)} />
@@ -238,7 +235,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
   }
 
   const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : null;
-  const focusPos = focusedBody ? bodyPos(focusedBody) : null;
+  const focusPos = focusedBody ? bodyPos(focusedBody, chart) : null;
   const effectPos = target ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : "#b39aff";
   const nakScale = 0.34;
@@ -254,17 +251,18 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} camPos={cam.pos} t={t} strength={0.9} />
+    {chart.mode === "vedic" && <NakshatraRelicRing chart={chart} time={t} reduced={C.reduced} />}
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} />
     {chart.bodies.map((body) => {
-      const pos = bodyPos(body);
+      const pos = bodyPos(body, chart);
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
       return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} />}
     {ascPos && <group><mesh position={ascPos}><sphereGeometry args={[0.42, 24, 18]} /><meshBasicMaterial color="#c0e9ff" /></mesh><Glow pos={ascPos} color="#8fd8ff" size={4} opacity={0.82} /></group>}
     {hoveredBody && (() => {
-      const pos = bodyPos(hoveredBody);
+      const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
     {focusedBody && nakPos && chart.mode === "vedic" && focusLongitude !== null && C.sceneBeat !== "macro" && C.sceneBeat !== "macro-sun" &&

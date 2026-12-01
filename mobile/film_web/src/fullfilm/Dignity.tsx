@@ -58,7 +58,7 @@ const BodyStatus: React.FC<{
   showLabels: boolean;
 }> = ({ body: source, chart, time, camPos, family, progress, showLabels }) => {
   const body = source as Body;
-  const pos = bodyPos(body);
+  const pos = bodyPos(body, chart);
   if (!pos) return null;
   const radius = body.planet.toLowerCase() === "sun" ? 1.35 : 0.8;
   const toCam = camPos.clone().sub(pos).normalize();
@@ -67,7 +67,7 @@ const BodyStatus: React.FC<{
   const kinds = dignityKindsFor(body);
   const retrograde = isRetrograde(body);
   const sun = chart.bodies.find((candidate) => candidate.planet.trim().toLowerCase() === "sun");
-  const sunPos = sun ? bodyPos(sun) : null;
+  const sunPos = sun ? bodyPos(sun, chart) : null;
   const side = sunPos ? sunPos.clone().sub(pos).setY(0).normalize() : toCam.clone().setY(0).normalize();
   const blaze = front.clone().addScaledVector(side, radius * 1.25);
   const retroLabel = labelTexture("RETROGRADE", family);

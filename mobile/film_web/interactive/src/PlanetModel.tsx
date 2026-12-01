@@ -142,7 +142,7 @@ const shrinkTextures = (object: Object3D, maxEdge: number) => {
   });
 };
 
-const disposeObject = (object: Object3D) => {
+export const disposeObject = (object: Object3D) => {
   const geometries = new Set<{ dispose: () => void }>();
   const materials = new Set<{ dispose: () => void }>();
   const textures = new Set<Texture>();

@@ -32,7 +32,7 @@ type ChartAspect = NonNullable<FilmChartPayload["aspects"]>[number];
 
 const aspectCurve = (aspect: ChartAspect, chart: FilmChartPayload) => {
   const body = chart.bodies.find((candidate) => candidate.planet === aspect.sourcePlanet);
-  const from = body ? bodyPos(body) : null;
+  const from = body ? bodyPos(body, chart) : null;
   const to = houseMid(chart, aspect.targetHouseNumber, 44, 0.1);
   if (!from || !to) return null;
   const distance = from.distanceTo(to);
@@ -68,7 +68,7 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
   if (!target || target.kind === "overview") return null;
   if (target.kind === "body") {
     const body = chart.bodies.find((candidate) => candidate.id === (target.bodyId ?? target.id));
-    return body ? bodyPos(body) : null;
+    return body ? bodyPos(body, chart) : null;
   }
   if (target.kind === "house") return target.houseNumber ? houseMid(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
   if (target.kind === "aspect") {
@@ -77,7 +77,7 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
   }
   const period = chart.lifePeriods?.find((candidate) => `${candidate.planet}:${candidate.start}` === target.id || candidate.planet === target.id);
   const body = chart.bodies.find((candidate) => candidate.id === target.bodyId) ?? chart.bodies.find((candidate) => candidate.planet === period?.planet);
-  return body ? bodyPos(body) : null;
+  return body ? bodyPos(body, chart) : null;
 };
 
 /** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
@@ -89,7 +89,7 @@ export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: 
   };
 
   for (const body of chart.bodies) {
-    const point = bodyPos(body);
+    const point = bodyPos(body, chart);
     if (!point) continue;
     const screen = toScreen(point);
     if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5) * 1.3));

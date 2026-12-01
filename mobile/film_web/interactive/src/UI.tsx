@@ -224,7 +224,7 @@ const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   if (!C.cam || C.mode !== "explore") return null;
   applyCam(C.cam);
   return <>{chart.bodies.map((body) => {
-    const pos = bodyPos(body);
+    const pos = bodyPos(body, chart);
     if (!pos) return null;
     const point = toScreen(pos);
     const below = PORTRAIT ? point.y > 1120 : false;

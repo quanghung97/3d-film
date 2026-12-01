@@ -4,6 +4,12 @@ import type { FilmChartPayload } from "../../interactive/src/chart";
 export const R = 48;
 export const LIFT = 1.6;
 
+export const BODY_RADII: Record<string, number> = {
+  Sun: 1.35, Moon: 0.8, Mercury: 0.58, Venus: 0.74, Mars: 0.74, Jupiter: 1.12, Saturn: 1.0,
+  Uranus: 0.86, Neptune: 0.84, Pluto: 0.72, "North Node": 0.44, "South Node": 0.44,
+  Rahu: 0.44, Ketu: 0.44,
+};
+
 export const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
 export const SIGN_EN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 export const SIGN_VI = ["Bạch Dương", "Kim Ngưu", "Song Tử", "Cự Giải", "Sư Tử", "Xử Nữ", "Thiên Bình", "Thiên Yết", "Nhân Mã", "Ma Kết", "Bảo Bình", "Song Ngư"];
@@ -59,9 +65,85 @@ export const lonToVec = (lon: number, r = R, y = 0) => {
   return new Vector3(r * Math.cos(angle), y, -r * Math.sin(angle));
 };
 
-export const bodyPos = (body: FilmChartPayload["bodies"][number], r = R, y = LIFT) => {
+const VEDIC_PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Rahu", "Ketu"];
+const VEDIC_RADIAL_OFFSETS: Record<string, number> = {
+  Sun: -0.22, Moon: -0.29, Mars: -0.32, Mercury: -0.15, Jupiter: 0.15,
+  Venus: 0.32, Saturn: 0, Rahu: 0.29, Ketu: 0.22,
+};
+const NATAL_LAYOUT_SCALE = 5.2 / 7.08;
+const FILM_TO_NATAL_SCALE = R / (4.96 * NATAL_LAYOUT_SCALE);
+const NATAL_RADIAL_STEP = 0.025 * NATAL_LAYOUT_SCALE * FILM_TO_NATAL_SCALE;
+const NATAL_BODY_GAP = 0.012 * NATAL_LAYOUT_SCALE * FILM_TO_NATAL_SCALE;
+const NATAL_BODY_RADII: Record<string, number> = {
+  Sun: BODY_RADII.Sun, Moon: BODY_RADII.Moon, Mars: BODY_RADII.Mars, Mercury: BODY_RADII.Mercury,
+  Jupiter: BODY_RADII.Jupiter, Venus: BODY_RADII.Venus, Saturn: BODY_RADII.Saturn * 2.3,
+  Rahu: BODY_RADII.Rahu, Ketu: BODY_RADII.Ketu,
+};
+type NatalBodyPosition = { radius: number; height: number };
+const natalPositionCache = new WeakMap<FilmChartPayload, Map<string, NatalBodyPosition>>();
+
+const vedicPlanetName = (planet: string) => {
+  const name = planet.trim().toLowerCase();
+  if (name === "sun") return "Sun";
+  if (name === "moon") return "Moon";
+  if (name === "mars") return "Mars";
+  if (name === "mercury") return "Mercury";
+  if (name === "jupiter") return "Jupiter";
+  if (name === "venus") return "Venus";
+  if (name === "saturn") return "Saturn";
+  if (name === "rahu" || name === "north node") return "Rahu";
+  if (name === "ketu" || name === "south node") return "Ketu";
+  return null;
+};
+
+const natalPositionsForChart = (chart: FilmChartPayload) => {
+  const cached = natalPositionCache.get(chart);
+  if (cached) return cached;
+
+  const bodies = chart.bodies.flatMap((body, index) => {
+    const planet = vedicPlanetName(body.planet);
+    const longitude = bodyLongitude(body);
+    return planet && longitude !== null ? [{ body, index, planet, longitude }] : [];
+  }).sort((a, b) => VEDIC_PLANET_ORDER.indexOf(a.planet) - VEDIC_PLANET_ORDER.indexOf(b.planet) || a.index - b.index);
+  const result = new Map<string, NatalBodyPosition>();
+  const placed: { point: Vector3; radius: number }[] = [];
+
+  for (const body of bodies) {
+    const ownRadius = NATAL_BODY_RADII[body.planet];
+    const preferredRadius = R + VEDIC_RADIAL_OFFSETS[body.planet] * 0.45 * NATAL_LAYOUT_SCALE * FILM_TO_NATAL_SCALE;
+    let step = 0;
+    while (true) {
+      const offset = step === 0 ? 0 : Math.ceil(step / 2) * NATAL_RADIAL_STEP * (step % 2 === 1 ? 1 : -1);
+      const radius = preferredRadius + offset;
+      step++;
+      if (radius <= ownRadius) continue;
+      const point = lonToVec(body.longitude, radius);
+      const overlaps = placed.some((other) => {
+        const dx = point.x - other.point.x;
+        const dz = point.z - other.point.z;
+        const minimum = ownRadius + other.radius + NATAL_BODY_GAP;
+        return dx * dx + dz * dz < minimum * minimum;
+      });
+      if (!overlaps) {
+        result.set(body.body.id, {
+          radius,
+          height: LIFT + VEDIC_PLANET_ORDER.indexOf(body.planet) * 0.085 * NATAL_LAYOUT_SCALE * FILM_TO_NATAL_SCALE,
+        });
+        placed.push({ point, radius: ownRadius });
+        break;
+      }
+    }
+  }
+
+  natalPositionCache.set(chart, result);
+  return result;
+};
+
+export const bodyPos = (body: FilmChartPayload["bodies"][number], chart?: FilmChartPayload) => {
   const longitude = bodyLongitude(body);
-  return longitude === null ? null : lonToVec(longitude, r, y);
+  if (longitude === null) return null;
+  const position = chart?.mode === "vedic" ? natalPositionsForChart(chart).get(body.id) : undefined;
+  return lonToVec(longitude, position?.radius ?? R, position?.height ?? LIFT);
 };
 
 export const HOUSE_MARKER_RADIUS = 29.2;

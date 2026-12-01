@@ -31,7 +31,7 @@ export const chartPillars = (chart: FilmChartPayload): Pillar[] => {
   }
   for (const body of bodies) {
     if (anchors.length >= 3) break;
-    const position = bodyPos(body);
+    const position = bodyPos(body, chart);
     if (!position || anchors.some((anchor) => anchor.id === body.id)) continue;
     anchors.push({ id: body.id, name: englishPlanetName(body.planet), sign: englishSignName(body.sign), degree: body.degree, pos: position, color: colorOf(body.planet) });
   }

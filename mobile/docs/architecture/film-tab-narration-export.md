@@ -14,6 +14,9 @@ related:
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/Scene.tsx
+  - ../../film_web/interactive/src/NakshatraRelicRing.tsx
+  - ../../film_web/src/lib/astro.ts
+  - ../../film_web/src/storyboard/nakshatra-spatial-patterns.ts
 last-updated: 2026-12-01
 ---
 
@@ -40,6 +43,9 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [UI.tsx:171](../../film_web/interactive/src/UI.tsx#L171) | `ExportButton` | Starts export from the currently selected reading panel. |
 | [UI.tsx:177](../../film_web/interactive/src/UI.tsx#L177) | `ExportStatus` | Shows render progress and the cancel action. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart and planet models used by reading scenes. |
+| [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
+| [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Places 27 relic GLBs and the catalog's 3D star edges around the outside of the zodiac wheel. |
+| [nakshatra-spatial-patterns.ts](../../film_web/src/storyboard/nakshatra-spatial-patterns.ts) | `NAKSHATRA_SPATIAL_PATTERNS` | Provides the 27 groups' 74 spatial points and 53 edges used by the Film ring. |
 
 ## Runtime flow
 
@@ -123,6 +129,12 @@ The native audio player is the clock for on-screen narration. Its segment timing
 During export, the WebView seeks the selected reading at `frameIndex / fps`. The WebGL canvas renders at output pixel density. `html2canvas` captures the stage at its actual WebView CSS size and scales that whole viewport into the 1080×1920 frame; resizing only the cloned stage would leave the WebGL canvas at its original CSS width. The loopback endpoint accepts frames only for the active random token and in order. The native writer encodes H.264 video and AAC audio.
 
 The WebView status overlay covers the stage and blocks its controls, pointer, keyboard, and gestures while export runs; Cancel remains interactive. Home navigation is outside the WebView. The Home `PageView` retains Film while another tab is active, so an export continues in Astara. Tab changes pause normal narration; returning to Film requires an explicit resume. When Film is inactive outside export, its WebGL canvas is unmounted to release resources; during export it stays mounted for frame rendering.
+
+## Vedic chart and Nakshatra orbit
+
+Vedic Film charts use the same per-planet radial offsets, collision checks, and planet order as the `feature/3d` layout. The shared `bodyPos` result also positions labels, model meshes, aspects, links, and reading targets so they stay attached to the displayed planet. Western charts retain the common chart radius.
+
+`Scene3D` renders the 27 Nakshatra GLB relics on the outer zodiac orbit. Film projects the source catalog's 74 spatial star points and 53 edges into that same orbit, preserving their longitude, radial depth, and height. Natal Nakshatra lines glow gold; other lines glow white. Node lights twinkle and a bright pulse travels each connecting edge in sync with the scene clock. Reduced-motion mode holds those effects static.
 
 Film serializes JavaScript evaluations and rejects stale load generations during WebView teardown. The native narration coordinator coalesces clock messages and ignores callbacks after disposal. These app-side guards reduce teardown races around the WebView bridge; they do not change the WebKit plugin's native proxy lifetime.
 

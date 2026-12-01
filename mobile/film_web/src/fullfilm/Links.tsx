@@ -12,7 +12,7 @@ const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 export const curveFor = (l: Link, chart: FilmChartPayload) => {
   const source = chart.bodies.find((body) => planetKey(body.planet) === planetKey(l.from));
-  const a = source ? bodyPos(source) : null;
+  const a = source ? bodyPos(source, chart) : null;
   const b = houseMid(chart, l.to, 44, 0.1);
   if (!a || !b) return null;
   const d = a.distanceTo(b);
@@ -109,7 +109,7 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
   const partial = useMemo(() => pts.length > 1 ? new CatmullRomCurve3(pts.slice(0, shown + 1)) : null, [pts, shown]);
   const tip = pts[Math.min(n, shown)] ?? null;
   const source = chart.bodies.find((body) => body.planet === l.from);
-  const sourcePos = source ? bodyPos(source) : null;
+  const sourcePos = source ? bodyPos(source, chart) : null;
   const span = sourcePos && end ? sourcePos.distanceTo(end) : 0;
   // Khoảng cách từ máy tới điểm gần nhất trên đường (không phải tới tâm): zoom sát một đầu cũng tính là gần.
   const camDist = pts.length ? Math.min(...[0, 0.25, 0.5, 0.75, 1].map((u) => pts[Math.floor(u * n)].distanceTo(cam))) : 46;

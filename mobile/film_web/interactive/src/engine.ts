@@ -5,7 +5,7 @@ import { nextReadingId, previousReadingId, readingForChart, readingsForChart, ty
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
 import { CLOSING_DURATION, OPENING_DURATION } from "./FilmOpening";
-import { bodyPos, houseMid } from "../../src/lib/astro";
+import { BODY_RADII, bodyPos, houseMid } from "../../src/lib/astro";
 import { cameraMoveForTarget, cameraTrackForTarget, cameraTwinForTargets, type CameraMove } from "./camera_track";
 import { Orbit, type FilmCam } from "./cam";
 import { PORTRAIT } from "./layout";
@@ -138,15 +138,10 @@ const statusFor = (body: FilmChartPayload["bodies"][number] | null) => body?.sta
 const isCombustBody = (body: FilmChartPayload["bodies"][number] | null) => !!body?.isCombust || /combust/i.test(body?.combustType ?? "");
 const isRetrogradeBody = (body: FilmChartPayload["bodies"][number] | null) => body?.motion === "retrograde" || /retrograde/i.test(`${body?.statusCategory ?? ""} ${body?.status ?? ""}`);
 
-const BODY_RADII: Record<string, number> = {
-  Sun: 1.35, Moon: 0.8, Mercury: 0.58, Venus: 0.74, Mars: 0.74, Jupiter: 1.12, Saturn: 1.0,
-  Uranus: 0.86, Neptune: 0.84, Pluto: 0.72, "North Node": 0.44, "South Node": 0.44,
-};
-
 const aspectPointsFor = (aspect: NonNullable<FilmChartPayload["aspects"]>[number], chart: FilmChartPayload) => {
   const body = chart.bodies.find((candidate) => candidate.planet === aspect.sourcePlanet);
   if (!body) return undefined;
-  const source = bodyPos(body);
+  const source = bodyPos(body, chart);
   const destination = houseMid(chart, aspect.targetHouseNumber, 44, 0.1);
   return source && destination ? [source, destination] : undefined;
 };
@@ -166,8 +161,8 @@ const twinTargetsFor = (body: FilmChartPayload["bodies"][number] | null, chart: 
     if (north && south && (north.id === body.id || south.id === body.id)) pair = body.id === south.id ? [south, north] : [north, south];
   }
   if (!pair) return null;
-  const first = bodyPos(pair[0]);
-  const second = bodyPos(pair[1]);
+  const first = bodyPos(pair[0], chart);
+  const second = bodyPos(pair[1], chart);
   if (!first || !second) return null;
   return {
     points: [first, second] as [Vector3, Vector3],
