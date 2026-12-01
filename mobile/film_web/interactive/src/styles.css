@@ -110,7 +110,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .film-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.film-header-actions { display: flex; align-items: center; gap: 12px; }
 .film-credit-toggle { flex: 0 0 auto; min-height: 124px; margin-top: -8px; padding: 24px 30px; font-size: 30px; letter-spacing: 1.5px; }
+.film-controls { display: contents; }
+.film-export-button:disabled { cursor: not-allowed; opacity: .48; }
+.film-export-status { position: absolute; z-index: 40; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 36px; border: 0; border-radius: 0; background: rgba(6, 9, 24, .98); color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 24px; letter-spacing: 2px; pointer-events: auto; touch-action: none; user-select: none; }
+.film-export-status progress { width: 100%; height: 14px; accent-color: var(--accent); }
+.film-export-error { position: absolute; z-index: 40; left: 50%; bottom: 100px; display: flex; max-width: calc(100% - 96px); align-items: center; gap: 18px; padding: 20px 24px; transform: translateX(-50%); border: 1px solid rgba(195, 194, 201, .3); border-radius: 18px; background: rgba(6, 9, 24, .94); color: var(--ink); font-size: 20px; pointer-events: auto; }
+.film-export-frame .btn,
+.film-export-frame .film-export-status,
+.film-export-frame .film-export-error,
+.film-export-frame .film-credits-overlay,
+.film-export-frame .drawer,
+.film-export-frame .hover-chip { display: none !important; }
+.film-export-capture *, .film-export-capture *::before, .film-export-capture *::after { animation: none !important; transition: none !important; }
+.film-export-capture .film-reading,
+.film-export-capture .film-caption-kicker,
+.film-export-capture .film-caption-title,
+.film-export-capture .film-caption-data { opacity: 1 !important; filter: none !important; transform: none !important; }
 .film-credits-overlay { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 80px; background: rgba(2, 3, 10, .82); backdrop-filter: blur(12px); }
 .film-credits-dialog { width: min(900px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 38px 42px 32px; border: 1px solid rgba(195, 194, 201, .3); border-radius: 24px; background: rgba(8, 12, 30, .96); box-shadow: 0 24px 90px rgba(0, 0, 0, .48); outline: none; }
 .film-credits-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }

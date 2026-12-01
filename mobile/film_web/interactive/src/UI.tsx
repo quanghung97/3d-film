@@ -6,7 +6,7 @@ import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, goNext, goPrev, orbit, selectTarget, setFilmActive, start, startAutoplay, togglePlayback } from "./engine";
+import { backToSky, beginFilmExport, clearFilmExportError, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
@@ -15,7 +15,10 @@ import { mono, sans } from "../../src/lib/fonts";
 import { PlanetCredits } from "./PlanetCredits";
 
 declare global {
-  interface Window { astaraFilmSetActive?: (active: boolean) => void }
+  interface Window {
+    astaraFilmSetActive?: (active: boolean) => void;
+    AstaraFilmChannel?: { postMessage: (message: string) => void };
+  }
 }
 
 const INK = "#f0efec";
@@ -26,7 +29,12 @@ const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolea
   const tokens = useMemo(() => text.split(/(\s+)/), [text]);
   const wordCount = tokens.reduce((count, token) => count + (token.trim() ? 1 : 0), 0);
   const [manualShownWords, setManualShownWords] = useState(C.reduced ? wordCount : 0);
-  const shownWords = C.reduced ? wordCount : autoplay ? Math.min(wordCount, Math.floor(elapsed / 0.14)) : manualShownWords;
+  const revealDuration = C.narrationMode && C.speechDuration > 0
+    ? C.speechDuration
+    : Math.max(0.14, wordCount * 0.14);
+  const shownWords = C.reduced ? wordCount : autoplay
+    ? Math.min(wordCount, Math.floor((elapsed / revealDuration) * wordCount))
+    : manualShownWords;
   const isAnimating = !C.reduced && shownWords < wordCount;
 
   useEffect(() => {
@@ -92,6 +100,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     };
     const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const onDown = (event: PointerEvent) => {
+      if (C.exporting) return;
       if ((event.target as HTMLElement).closest(".hit")) return;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       element.setPointerCapture(event.pointerId);
@@ -99,6 +108,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (points.size === 2) { pinchDistance = spread(); if (down) down.moved = true; }
     };
     const onMove = (event: PointerEvent) => {
+      if (C.exporting) { points.clear(); down = null; return; }
       const previous = points.get(event.pointerId);
       if (previous) {
         const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
@@ -117,6 +127,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (changed) { if (hover) audio.blip("sfx/tick.mp3", 0.06, 1.2); bump(); }
     };
     const onUp = (event: PointerEvent) => {
+      if (C.exporting) { points.clear(); down = null; return; }
       if (!points.has(event.pointerId)) return;
       points.delete(event.pointerId);
       if (points.size || !down) return;
@@ -128,8 +139,8 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (hover) selectTarget(hover.kind, hover.id, chart);
     };
     const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) down = null; };
-    const onWheel = (event: WheelEvent) => { if (C.mode === "explore" && !C.drawer) { event.preventDefault(); orbit.zoom(event.deltaY); } };
-    const onLeave = () => { C.hover = null; bump(); };
+    const onWheel = (event: WheelEvent) => { if (C.exporting) return; if (C.mode === "explore" && !C.drawer) { event.preventDefault(); orbit.zoom(event.deltaY); } };
+    const onLeave = () => { if (C.exporting) return; C.hover = null; bump(); };
     element.addEventListener("pointerdown", onDown);
     element.addEventListener("pointermove", onMove);
     element.addEventListener("pointerup", onUp);
@@ -152,8 +163,34 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
     <div style={{ color: INK, fontSize: PORTRAIT ? 23 : 19 }}>ASTARA FILM</div>
     <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
   </div>
-  <button className="btn hit film-credit-toggle" onClick={onOpenCredits}>MODEL CREDITS</button>
+  <div className="film-header-actions">
+    <button className="btn hit film-credit-toggle" onClick={onOpenCredits}>MODEL CREDITS</button>
+  </div>
 </div>;
+
+const ExportButton: React.FC<{ reading: Pick<FilmReading, "id" | "label"> }> = ({ reading }) => <button
+  className="btn hit film-export-button"
+  disabled={!C.narrationReady || C.exporting}
+  onClick={() => {
+    beginFilmExport();
+    window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "export.request", readingId: reading.id }));
+  }}
+>
+  ↓ EXPORT VIDEO
+</button>;
+
+const ExportStatus: React.FC = () => {
+  if (C.exporting) return <div className="film-export-status hit" role="status">
+    <div>RENDERING VIDEO · {Math.round(C.exportProgress * 100)}%</div>
+    <progress max={1} value={C.exportProgress} />
+    <button className="btn hit" onClick={() => window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "export.cancel" }))}>CANCEL</button>
+  </div>;
+  if (C.exportError) return <div className="film-export-error hit" role="alert">
+    <span>{C.exportError}</span>
+    <button className="btn hit" onClick={clearFilmExportError}>CLOSE</button>
+  </div>;
+  return null;
+};
 
 const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   if (!C.cam || C.mode !== "explore") return null;
@@ -182,6 +219,7 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
+      <ExportButton reading={reading} />
       <button className="btn hit" onClick={backToSky}>✕ SKY</button>
       <button className="btn hit" onClick={() => start(reading.id, chart)}>↺ REPLAY</button>
       <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
@@ -263,7 +301,13 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   const [creditsOpen, setCreditsOpen] = useState(false);
   useTick();
   useStageInput(stageRef, chart);
-  useEffect(() => { startAutoplay(chart); }, [chart]);
+  useEffect(() => {
+    window.AstaraFilmChannel?.postMessage(JSON.stringify({
+      type: "narration.prepare",
+      locale: chart.locale,
+      ...narrationConfigForChart(chart),
+    }));
+  }, [chart]);
   useEffect(() => {
     let active = true;
     setFilmActive(true);
@@ -279,6 +323,11 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (C.exporting) {
+        const cancelButton = (event.target as HTMLElement).closest(".film-export-status button");
+        if (!cancelButton) event.preventDefault();
+        return;
+      }
       if ((event.target as HTMLElement).tagName === "INPUT") return;
       if (creditsOpen && event.key !== "Escape") return;
       if (event.key === "Escape") {
@@ -306,19 +355,22 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;
   return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`} style={{ width: W, height: H, transform: `scale(${scale})` }}>
-    {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
-    <CinematicOverlay reading={reading} chart={chart} />
-    {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
-    {!opening && !closing && <>
-      <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
-      <BodyLabels chart={chart} />
-      {C.mode === "read" && reading ? <ReadingPanel key={reading.id} reading={reading} chart={chart} /> : <ExplorePanel chart={chart} />}
-      {C.hover && !C.drawer && <HoverChip />}
-      {C.drawer && <Drawer chart={chart} />}
-    </>}
-    {creditsOpen && <PlanetCredits onClose={() => setCreditsOpen(false)} />}
-    {closingHold && <ClosingControls chart={chart} />}
-    {closingCardVisible && <FilmClosingCard chart={chart} />}
-    {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: mono.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}
+    <div className="film-controls" inert={C.exporting}>
+      {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
+      <CinematicOverlay reading={reading} chart={chart} />
+      {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
+      {!opening && !closing && <>
+        <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
+        <BodyLabels chart={chart} />
+        {C.mode === "read" && reading ? <ReadingPanel key={reading.id} reading={reading} chart={chart} /> : <ExplorePanel chart={chart} />}
+        {C.hover && !C.drawer && <HoverChip />}
+        {C.drawer && <Drawer chart={chart} />}
+      </>}
+      {creditsOpen && <PlanetCredits onClose={() => setCreditsOpen(false)} />}
+      {closingHold && <ClosingControls chart={chart} />}
+      {closingCardVisible && <FilmClosingCard chart={chart} />}
+      {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: mono.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}
+    </div>
+    <ExportStatus />
   </div>;
 };

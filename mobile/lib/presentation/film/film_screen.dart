@@ -13,6 +13,7 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
+import 'package:astara/presentation/film/film_narration_export.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
@@ -41,6 +42,7 @@ class FilmScreen extends StatefulWidget {
 class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   FilmAssetServer? _assetServer;
+  FilmNarrationExport? _narrationExport;
   WebViewController? _controller;
   bool _appForeground = true;
   bool _pageLoaded = false;
@@ -150,9 +152,23 @@ class _FilmScreenState extends State<FilmScreen>
 
       _assetServer = assetServer;
       _controller = controller;
+      _narrationExport = FilmNarrationExport(
+        assetServer: assetServer,
+        baseUri: uri,
+        runJavaScript: (script) async {
+          if (!mounted || generation != _loadGeneration) return;
+          await controller.runJavaScript(script);
+        },
+      );
       await controller.loadRequest(uri);
       if (mounted && generation == _loadGeneration) setState(() {});
     } catch (_) {
+      if (generation == _loadGeneration && _assetServer == assetServer) {
+        final narration = _narrationExport;
+        _narrationExport = null;
+        _assetServer = null;
+        unawaited(narration?.dispose());
+      }
       await assetServer.close();
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _loadFailed = true);
@@ -160,6 +176,17 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   void _onBridgeMessage(String message) {
+    if (message.startsWith('{')) {
+      try {
+        final payload = jsonDecode(message);
+        if (payload is Map<String, dynamic>) {
+          unawaited(_narrationExport?.handleWebMessage(payload));
+          return;
+        }
+      } on FormatException {
+        // Continue handling the existing simple Film lifecycle messages.
+      }
+    }
     switch (message) {
       case 'ready':
         if (!_webReady) {
@@ -274,6 +301,8 @@ class _FilmScreenState extends State<FilmScreen>
     ++_loadGeneration;
     final oldServer = _assetServer;
     _assetServer = null;
+    final oldNarration = _narrationExport;
+    _narrationExport = null;
     _controller = null;
     _pageLoaded = false;
     _webReady = false;
@@ -281,6 +310,7 @@ class _FilmScreenState extends State<FilmScreen>
     _chartRendered = false;
     _lastChartPayload = null;
     setState(() => _loadFailed = false);
+    await oldNarration?.dispose();
     await oldServer?.close();
     if (mounted) await _openFilm();
   }
@@ -292,6 +322,7 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_narrationExport?.dispose());
     unawaited(_assetServer?.close());
     super.dispose();
   }

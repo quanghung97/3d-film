@@ -9,11 +9,35 @@ import { Scene3D } from "./Scene";
 import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, setFilmChart, useFilmChart } from "./chart";
-import { resetForChart } from "./engine";
+import { C } from "./store";
+import { beginFilmExportCapture, endFilmExport, installNarrationPlan, resetForChart, setFilmExportError, setFilmExportProgress, setFilmReadingTimeForExport, setNarrationClock, setNarrationError as setFilmNarrationError, startAutoplay } from "./engine";
+import html2canvas from "html2canvas";
+
+type FilmExportConfig = {
+  token: string;
+  readingId: string;
+  totalFrames: number;
+  durationSeconds: number;
+  speechDuration: number;
+  fps: number;
+  width: number;
+  height: number;
+  origin: string;
+};
 
 declare global {
   interface Window {
-    AstaraFilm?: { setChart: (payload: unknown) => void; clearChart: () => void };
+    AstaraFilm?: {
+      setChart: (payload: unknown) => void;
+      clearChart: () => void;
+      setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
+      setNarrationError: (message: string) => void;
+      setNarrationClock: (seconds: number, playing: boolean) => void;
+      startExport: (config: FilmExportConfig) => void;
+      finishExport: () => void;
+      cancelExport: () => void;
+      setExportError: (message: string) => void;
+    };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
   }
 }
@@ -33,23 +57,141 @@ const App: React.FC = () => {
   const ready = !!(tex && sky && fonts);
   const { w, h, s } = useStageSize();
   const stage = useRef<HTMLDivElement>(null);
+  const [filmActive, setFilmActive] = useState(true);
+  const [exportActive, setExportActive] = useState(false);
+  const exportAbort = useRef<AbortController | null>(null);
+  const [exportMode, setExportMode] = useState(false);
+  const [exportConfig, setExportConfig] = useState<FilmExportConfig | null>(null);
+  useEffect(() => {
+    const syncRenderState = () => {
+      setFilmActive(C.appActive);
+      setExportActive(C.exporting);
+    };
+    window.addEventListener("astara-film-render-state", syncRenderState);
+    syncRenderState();
+    return () => window.removeEventListener("astara-film-render-state", syncRenderState);
+  }, []);
   useEffect(() => {
     window.AstaraFilm = {
       setChart: (payload) => { setFilmChart(payload); resetForChart(); },
       clearChart: () => { resetForChart(); clearFilmChart(); },
+      setNarrationPlan: (plan) => { installNarrationPlan(plan); startAutoplay(chart!); },
+      setNarrationError: (message) => { setFilmNarrationError(message); if (chart) startAutoplay(chart); },
+      setNarrationClock,
+      startExport: (config) => {
+        beginFilmExportCapture();
+        setExportConfig(config);
+        setExportMode(true);
+      },
+      finishExport: () => {
+        exportAbort.current?.abort();
+        exportAbort.current = null;
+        setExportConfig(null);
+        setExportMode(false);
+        endFilmExport();
+      },
+      cancelExport: () => {
+        exportAbort.current?.abort();
+        exportAbort.current = null;
+        setExportConfig(null);
+        setExportMode(false);
+        endFilmExport();
+      },
+      setExportError: (message) => {
+        exportAbort.current?.abort();
+        exportAbort.current = null;
+        setExportConfig(null);
+        setExportMode(false);
+        setFilmExportError(message);
+      },
     };
     window.AstaraFilmChannel?.postMessage("ready");
     return () => { delete window.AstaraFilm; };
-  }, []);
+  }, [chart]);
   useEffect(() => {
     if (chart && ready) window.AstaraFilmChannel?.postMessage("chartRendered");
   }, [chart, ready]);
+  useEffect(() => {
+    if (!exportMode || !exportConfig || !chart) return;
+    const controller = new AbortController();
+    exportAbort.current = controller;
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const send = (message: Record<string, unknown>) => window.AstaraFilmChannel?.postMessage(JSON.stringify(message));
+    const capture = async () => {
+      try {
+        await nextFrame();
+        await nextFrame();
+        await nextFrame();
+        if (controller.signal.aborted) return;
+        send({ type: "export.captureReady" });
+        const element = stage.current;
+        if (!element) throw new Error("Film stage is unavailable.");
+        const stageWidth = element.clientWidth;
+        const stageHeight = element.clientHeight;
+        for (let index = 0; index < exportConfig.totalFrames; index++) {
+          if (controller.signal.aborted) return;
+          const clipTime = Math.min(
+            index / exportConfig.fps,
+            Math.max(0, exportConfig.durationSeconds - 1 / exportConfig.fps),
+          );
+          setFilmReadingTimeForExport(
+            exportConfig.readingId,
+            clipTime,
+            exportConfig.speechDuration,
+            exportConfig.durationSeconds,
+            chart,
+          );
+          await nextFrame();
+          await nextFrame();
+          const rendered = await html2canvas(element, {
+            backgroundColor: "#02030a",
+            logging: false,
+            scale: exportConfig.width / stageWidth,
+            useCORS: true,
+            height: stageHeight,
+            width: stageWidth,
+            onclone: (documentClone) => {
+              const cloneStage = documentClone.querySelector(".stage") as HTMLElement | null;
+              if (!cloneStage) return;
+              cloneStage.classList.add("film-export-frame");
+            },
+          });
+          const frame = document.createElement("canvas");
+          frame.width = exportConfig.width;
+          frame.height = exportConfig.height;
+          const frameContext = frame.getContext("2d");
+          if (!frameContext) throw new Error("Could not prepare a Film frame.");
+          frameContext.drawImage(rendered, 0, 0, exportConfig.width, exportConfig.height);
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            frame.toBlob((value) => value ? resolve(value) : reject(new Error("Could not encode a Film frame.")), "image/jpeg", 0.9);
+          });
+          const response = await fetch(
+            `${exportConfig.origin}/_film-export/${exportConfig.token}/frame?index=${index}`,
+            { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob, signal: controller.signal },
+          );
+          if (!response.ok) throw new Error("The video encoder rejected a Film frame.");
+          if (index % 4 === 0 || index + 1 === exportConfig.totalFrames) {
+            setFilmExportProgress((index + 1) / exportConfig.totalFrames);
+            send({ type: "export.progress", progress: (index + 1) / exportConfig.totalFrames });
+          }
+        }
+        send({ type: "export.complete" });
+      } catch (error) {
+        if (!controller.signal.aborted) send({ type: "export.failed", message: "Could not capture the Film video." });
+      }
+    };
+    void capture();
+    return () => {
+      controller.abort();
+      if (exportAbort.current === controller) exportAbort.current = null;
+    };
+  }, [chart, exportConfig, exportMode]);
   return <div className="stage-wrap">
-    <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage} style={{ width: w, height: h, touchAction: "none" }}>
+    <div className={`stage${PORTRAIT ? " portrait" : ""}${exportMode ? " film-export-capture" : ""}`} ref={stage} style={{ width: w, height: h, touchAction: "none" }}>
       {chart && ready ? <>
-        <Canvas style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
+        {(filmActive || exportActive) && <Canvas key={exportMode ? "export-canvas" : "preview-canvas"} dpr={exportMode ? W / Math.max(1, w) : undefined} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: exportMode }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
           <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} />
-        </Canvas>
+        </Canvas>}
         <UI stageRef={stage} scale={s} chart={chart} />
       </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "JetBrains Mono, monospace", letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
     </div>

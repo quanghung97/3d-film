@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AdditiveBlending, DoubleSide, Matrix4, Quaternion, type BufferGeometry, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
+import { W } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
@@ -286,11 +287,16 @@ const CameraRig: React.FC<{ cam: FilmCam }> = ({ cam }) => {
 const Driver: React.FC = () => {
   const gl = useThree((state) => state.gl);
   const setDpr = useThree((state) => state.setDpr);
-  const state = useMemo(() => ({ low: 0, dpr: Math.min(window.devicePixelRatio, 1.5) }), []);
+  const state = useMemo(() => ({
+    low: 0,
+    dpr: C.exportCapture
+      ? W / Math.max(1, gl.domElement.clientWidth)
+      : Math.min(window.devicePixelRatio, 1.5),
+  }), [gl]);
   useMemo(() => { gl.setPixelRatio(state.dpr); }, [gl, state]);
   useFrame((_, dt) => {
     step(dt);
-    if (C.fps > 0 && C.fps < 28 && state.dpr > 1) {
+    if (!C.exportCapture && C.fps > 0 && C.fps < 28 && state.dpr > 1) {
       state.low += dt;
       if (state.low > 2) { state.dpr = 1; setDpr(1); }
     } else state.low = 0;
