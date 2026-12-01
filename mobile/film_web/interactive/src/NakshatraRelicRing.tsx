@@ -25,7 +25,7 @@ const NAKSHATRA_NAMES = [
 const RELICS = NAKSHATRA_NAMES.map((name, index) => ({
   index,
   longitude: (index + 0.5) * NAK_SPAN,
-  url: `/models/nakshatra_relic_v2/${String(index + 1).padStart(2, "0")}_${name.toLowerCase()}.glb`,
+  url: `/models/${String(index + 1).padStart(2, "0")}_${name.toLowerCase()}.glb`,
 }));
 
 type LoadedRelic = { index: number; longitude: number; object: Object3D };
