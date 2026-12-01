@@ -110,7 +110,7 @@ const aspectReadingFor = (chart: FilmChartPayload, aspect: NonNullable<FilmChart
 
 type Period = NonNullable<FilmChartPayload["lifePeriods"]>[number];
 const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
-  if (!isVedic(chart) || !chart.birthTimeVerified || !chart.lifePeriods?.length) return [];
+  if (!chart.birthTimeVerified || !chart.lifePeriods?.length) return [];
   return chart.lifePeriods.map((period: Period, index) => {
     const path = `${index + 1}`;
     const body = bodyFor(chart, period.planet);
@@ -121,9 +121,9 @@ const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
       data: `${period.start} → ${period.end}`,
       text: meaning
         ? meaning
-        : theme
+        : isVedic(chart) && theme
           ? `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. Traditional Vedic astrology associates ${period.planet} periods with ${theme}; treat this as a symbolic theme, not a promised event.`
-          : `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. This is a time range from the chart, not a prediction.`,
+          : `The supplied ${isVedic(chart) ? "Vedic" : "Western"} chart lists a ${period.planet} major period from ${period.start} to ${period.end}. This is a time range from the chart, not a prediction.`,
       group: "period", target: { kind: "period", id: path, ...(body ? { bodyId: body.id } : {}) },
     };
   });

@@ -53,7 +53,7 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [Scene.tsx:220](../../film_web/interactive/src/Scene.tsx#L220) | `LiveChart` | Passes the current `C.activeTarget` to the chart and boundary effects. |
 | [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
 | [project.ts:90](../../film_web/interactive/src/project.ts#L90) | `hitTargetAt` | Sends taps on a gold-white sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
-| [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes major Vimshottari periods as Film Life Chapters and omits sub-periods. |
+| [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes supplied Vedic and Western major periods as Film Life Chapters when birth time is verified; omits sub-periods. |
 | [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders cyan-glowing concentric rings, twinkling ring points, Roman house markers, and warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
 | [neon.tsx:72](../../film_web/src/fullfilm/neon.tsx#L72), [97](../../film_web/src/fullfilm/neon.tsx#L97) | `Flat`, `neonCore`, `neonHalo` | Renders zodiac glyph texture layers with full additive brightness while keeping the Roman marker material path intact. |
 | [Links.tsx](../../film_web/src/fullfilm/Links.tsx) | `AspectLinks` | Draws focused aspect readings as warm-gold tubes with traveling glints and twinkling glitter points. |
