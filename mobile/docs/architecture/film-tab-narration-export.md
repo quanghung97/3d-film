@@ -59,7 +59,7 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders cyan-glowing concentric rings, twinkling ring points, Roman house markers, and warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
 | [neon.tsx:72](../../film_web/src/fullfilm/neon.tsx#L72), [97](../../film_web/src/fullfilm/neon.tsx#L97) | `Flat`, `neonCore`, `neonHalo` | Renders zodiac glyph texture layers with full additive brightness while keeping the Roman marker material path intact. |
 | [Links.tsx](../../film_web/src/fullfilm/Links.tsx) | `AspectLinks` | Draws focused aspect readings as warm-gold tubes with traveling glints and twinkling glitter points. |
-| [StellarParticles.tsx](../../film_web/src/fullfilm/StellarParticles.tsx) | `StellarParticles` | Draws shader-backed gold/blue 3D dust and glitter as point clouds rather than individual sprite objects. |
+| [StellarParticles.tsx](../../film_web/src/fullfilm/StellarParticles.tsx) | `StellarParticles` | Draws shader-backed gold/blue 3D dust and glitter as larger point clouds with rhythmic size and glow pulses rather than individual sprite objects. |
 | [SelectionBoundaryVfx.tsx:168](../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx#L168) | `SelectionBoundaryVfx` | Keeps selected/narrated sign, house, and Nakshatra boundaries glowing; a previous target fades when narration or selection moves on. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Compacts the 27 relic GLBs into the former constellation band with gold/blue emissive materials and radial aura sprites. |
 | [pubspec.yaml](../../pubspec.yaml) | Film asset declarations | Includes the nested `nakshatra_relic_v2` folder so Flutter bundles all 27 GLBs for the loopback asset server. |
@@ -165,7 +165,7 @@ Chart taps resolve through `hitTargetAt` and `selectTarget`; narration also sets
 
 ### Aspect sparkle and orbit dust
 
-Overview aspect paths and focused aspect readings use warm-gold sparkle points along their chart curves. A shared shader draws the seeded points, varying their size and twinkle without per-frame React state updates. The 480 ambient gold/blue particles drift in four slow 3D flow directions and wrap through the chart volume; blue sparkle points follow the cyan concentric rings. Ambient dust, ring glints, and overview aspect glitter hold still when reduced motion is enabled.
+Overview aspect paths and focused aspect readings use warm-gold sparkle points along their chart curves. A shared shader draws the seeded points, expanding their pixels and halos on each light pulse without per-frame React state updates. Gold particles pulse faster than blue particles. The 480 ambient gold/blue particles drift in four slow 3D flow directions and wrap through the chart volume; blue sparkle points follow the cyan concentric rings. Ambient dust, ring glints, and overview aspect glitter hold still when reduced motion is enabled.
 
 ```mermaid
 flowchart TD

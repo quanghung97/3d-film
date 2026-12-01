@@ -26,6 +26,7 @@ uniform float uWrap;
 uniform vec3 uBounds;
 varying vec3 vColor;
 varying float vAlpha;
+varying float vPulse;
 void main() {
   float phase = aPhase * 6.2831853;
   vec3 p = position + aVelocity * uTime;
@@ -37,25 +38,31 @@ void main() {
   if (uWrap > 0.5) p = mod(p + uBounds, uBounds * 2.0) - uBounds;
   vec4 viewPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * viewPosition;
-  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * (620.0 / max(-viewPosition.z, 10.0)), 1.0, 24.0);
-  float twinkle = pow(max(0.0, 0.5 + 0.5 * sin(uTime * (1.8 + aPhase * 3.4) + phase)), 5.0);
+  float isBlue = step(0.85, aColor.b) * (1.0 - step(0.5, aColor.r));
+  float beat = 0.5 + 0.5 * sin(uTime * mix(2.3, 1.65, isBlue) + phase);
+  float twinkle = pow(beat, 2.6);
+  float sizePulse = 0.7 + beat * 0.8;
+  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * sizePulse * (1300.0 / max(-viewPosition.z, 10.0)), 1.0, 42.0);
   float revealed = uProgress >= 0.999 ? 1.0 : 1.0 - smoothstep(uProgress - 0.025, uProgress + 0.006, aProgress);
   vColor = aColor;
-  vAlpha = uOpacity * (0.52 + twinkle * 0.48) * revealed;
+  vAlpha = uOpacity * (0.3 + twinkle * 0.7) * revealed;
+  vPulse = beat;
 }`;
 
 const fragmentShader = /* glsl */ `
 varying vec3 vColor;
 varying float vAlpha;
+varying float vPulse;
 void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float radius = length(uv);
-  float halo = exp(-radius * 9.0) * 0.35;
-  float core = exp(-radius * 34.0) * 1.0;
+  float halo = exp(-radius * (4.3 - vPulse * 1.35)) * (0.55 + vPulse * 0.5);
+  float core = exp(-radius * 34.0) * (0.95 + vPulse * 0.45);
   float cross = (exp(-abs(uv.x) * 72.0) * exp(-abs(uv.y) * 8.0)
-    + exp(-abs(uv.y) * 72.0) * exp(-abs(uv.x) * 8.0)) * 0.17;
-  float alpha = (halo + core + cross) * vAlpha;
-  gl_FragColor = vec4(vColor, alpha);
+    + exp(-abs(uv.y) * 72.0) * exp(-abs(uv.x) * 8.0)) * (0.12 + vPulse * 0.24);
+  float edgeFade = 1.0 - smoothstep(0.34, 0.5, radius);
+  float alpha = (halo + core + cross) * vAlpha * edgeFade;
+  gl_FragColor = vec4(vColor * (1.12 + vPulse * 0.55), alpha);
 }`;
 
 const boundsDefault: [number, number, number] = [100, 36, 100];

@@ -107,7 +107,7 @@ export const ZodiacRing: React.FC<{
       {ring(g.hubA, 1.3, 0.5, 5)}
       {ring(g.hubC, 1.4, 0.54, 5)}
       <GlowMesh geo={g.spokes} color={RING_BLUE} px={0.85} o={0.34 * s * discIn} halo={0.9} />
-      <StellarParticles particles={ringSparkles} opacity={0.9 * s * discIn} reduced={reduced} />
+      <StellarParticles particles={ringSparkles} opacity={s * discIn} reduced={reduced} />
 
       {/* House được nói tới: quầng champagne nhẹ quanh số La Mã. */}
       {chart.houses?.map((house) => {
@@ -150,5 +150,5 @@ export const ZodiacRing: React.FC<{
 export const Bokeh: React.FC<{ t: number; o: number; reduced?: boolean }> = ({ o, reduced = false }) => {
   const particles = useMemo(createAmbientStardust, []);
   if (o <= 0.01) return null;
-  return <StellarParticles particles={particles} opacity={Math.min(1, o * 1.8)} reduced={reduced} wrap bounds={[78, 36, 78]} />;
+  return <StellarParticles particles={particles} opacity={Math.min(1, o * 2.1)} reduced={reduced} wrap bounds={[78, 36, 78]} />;
 };
