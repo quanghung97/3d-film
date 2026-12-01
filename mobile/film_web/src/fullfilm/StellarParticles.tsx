@@ -42,7 +42,7 @@ void main() {
   float beat = 0.5 + 0.5 * sin(uTime * mix(2.3, 1.65, isBlue) + phase);
   float twinkle = pow(beat, 2.6);
   float sizePulse = 0.7 + beat * 0.8;
-  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * sizePulse * (1300.0 / max(-viewPosition.z, 10.0)), 1.0, 21.0);
+  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * sizePulse * (1300.0 / max(-viewPosition.z, 10.0)), 1.0, 16.0);
   float revealed = uProgress >= 0.999 ? 1.0 : 1.0 - smoothstep(uProgress - 0.025, uProgress + 0.006, aProgress);
   vColor = aColor;
   vAlpha = uOpacity * (0.3 + twinkle * 0.7) * revealed;
