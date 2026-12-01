@@ -4,7 +4,7 @@
 //   dải ký hiệu: 12 ký hiệu cung glow vàng-trắng nằm phẳng trên mặt đĩa, đầu chữ hướng vào tâm
 //   vòng trong + vòng gạch đứt + vòng chính R (hành tinh nằm trên vòng này) + vạch chia 5°
 //   dải vừa chỗ của constellation art cũ: 27 Nakshatra GLB phát sáng xanh và vàng
-//   ngoài cùng: một vòng bạc + một vòng "con quay" hơi nghiêng xoay chậm
+//   ngoài cùng: một vòng cyan + một vòng "con quay" hơi nghiêng xoay chậm
 //   nan hoa: 12 đường thẳng dài cắt qua cả đĩa
 // Mọi nét là ống sáng có quầng (neon.tsx), dày cố định theo pixel nên cận hay xa đều giữ chất "nét sáng".
 // Góp ý 23/11 (lần 3b): "giảm số đường nét, giảm opacity để tránh rối" → bỏ vòng đôi, vạch 1°, 2 vòng con quay; nét mờ hơn.
@@ -16,9 +16,10 @@ import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, SIGN_GLYPHS, houseMid, lonT
 import { glowTexture } from "../lib/textures";
 import { SelectionBoundaryVfx } from "./SelectionBoundaryVfx";
 import { Flat, GlowMesh, dashGeo, neonCore, neonHalo, ringGeo, romanTex, segsGeo } from "./neon";
+import { StellarParticles, createAmbientStardust, type StellarParticle } from "./StellarParticles";
 
 const INNER = R - 3.2;
-const SILVER = "#dfe6f5";
+const RING_BLUE = "#49ccff";
 const SIGN_CORE = "#FFF8E8";
 const SIGN_HALO = "#D2BFA1";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -62,7 +63,25 @@ export const ZodiacRing: React.FC<{
   const discIn = ramp(L, 26, 58);
   const s = strength;
 
-  const ring = (geo: BufferGeometry, px: number, o: number, i: number, color = SILVER) => <GlowMesh geo={geo} color={color} px={px} o={o * s * sweep(i)} />;
+  const ring = (geo: BufferGeometry, px: number, o: number, i: number) => {
+    const shimmer = reduced ? 1 : 0.88 + 0.12 * Math.sin(t * 1.15 + i * 0.83);
+    return <GlowMesh geo={geo} color={RING_BLUE} px={px} o={o * s * sweep(i) * shimmer} halo={1.65} />;
+  };
+
+  const ringSparkles = useMemo<StellarParticle[]>(() => [HUB_A, HUB_C, INNER, R, OUT_A].flatMap((radius, ringIndex) =>
+    Array.from({ length: 14 }, (_, index) => {
+      const angle = hash(ringIndex * 100 + index * 17 + 5) * Math.PI * 2;
+      const p = lonToVec(angle * 180 / Math.PI, radius, 0.1);
+      return {
+        position: [p.x, p.y, p.z],
+        velocity: [0, 0, 0],
+        color: [0.2, 0.68 + hash(index + 7) * 0.28, 1],
+        size: 0.24 + Math.pow(hash(index + ringIndex * 43 + 13), 2) * 0.86,
+        phase: hash(index + ringIndex * 59 + 23),
+        progress: 1,
+        drift: 0,
+      };
+    })), []);
 
   return (
     <group>
@@ -72,22 +91,23 @@ export const ZodiacRing: React.FC<{
         <meshBasicMaterial color="#0d1a3a" transparent opacity={0.22 * s * discIn} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
       </mesh>
 
-      {/* Ngoài cùng: vòng con quay nghiêng, xoay lệch nhịp — tạo các cung bạc quét ngang khung. */}
+      {/* Ngoài cùng: vòng con quay nghiêng, xoay lệch nhịp — tạo các cung cyan quét ngang khung. */}
       <group rotation={[0.06 + 0.01 * Math.sin(t * 0.3), t * 0.02, -0.05]}>
-        <GlowMesh geo={g.gyro[0]} color={SILVER} px={1.6} o={0.28 * s * sweep(0)} />
+        <GlowMesh geo={g.gyro[0]} color={RING_BLUE} px={1.8} o={0.48 * s * sweep(0)} halo={1.8} />
       </group>
-      {ring(g.outA, 1.4, 0.4, 1)}
+      {ring(g.outA, 1.6, 0.5, 1)}
 
       {/* Vòng chính (hành tinh nằm trên vòng này) + vạch chia 5°, vòng trong + vòng gạch đứt. */}
-      {ring(g.main, 2.0, 0.6, 2)}
-      <GlowMesh geo={g.ticks} color={SILVER} px={0.7} o={0.3 * s * sweep(3)} halo={0.3} />
-      {ring(g.inner, 1.6, 0.45, 3)}
-      <group rotation={[0, -t * 0.03, 0]}>{ring(g.dash, 1.0, 0.35, 4)}</group>
+      {ring(g.main, 2.0, 0.68, 2)}
+      <GlowMesh geo={g.ticks} color={RING_BLUE} px={0.9} o={0.42 * s * sweep(3)} halo={1.25} />
+      {ring(g.inner, 1.7, 0.58, 3)}
+      <group rotation={[0, -t * 0.03, 0]}>{ring(g.dash, 1.1, 0.48, 4)}</group>
 
       {/* Tâm: hai vòng kẹp số La Mã. */}
-      {ring(g.hubA, 1.2, 0.4, 5)}
-      {ring(g.hubC, 1.3, 0.45, 5)}
-      <GlowMesh geo={g.spokes} color={SILVER} px={0.8} o={0.22 * s * discIn} halo={0.4} />
+      {ring(g.hubA, 1.3, 0.5, 5)}
+      {ring(g.hubC, 1.4, 0.54, 5)}
+      <GlowMesh geo={g.spokes} color={RING_BLUE} px={0.85} o={0.34 * s * discIn} halo={0.9} />
+      <StellarParticles particles={ringSparkles} opacity={0.72 * s * discIn} reduced={reduced} />
 
       {/* House được nói tới: quầng champagne nhẹ quanh số La Mã. */}
       {chart.houses?.map((house) => {
@@ -126,16 +146,9 @@ export const ZodiacRing: React.FC<{
   );
 };
 
-/** Hạt bokeh mờ lơ lửng trên đĩa (độ sâu trường ảnh như clip). Dùng ở cảnh cận/vừa của vành. */
-export const Bokeh: React.FC<{ t: number; o: number }> = ({ t, o }) => {
-  const pts = useMemo(() => Array.from({ length: 90 }, (_, i) => {
-    const a = hash(i) * Math.PI * 2, r = 22 + hash(i + 50) * 50;
-    return { p: new Vector3(Math.cos(a) * r, 1 + hash(i + 100) * 14, Math.sin(a) * r), s: 0.35 + hash(i + 200) * 1.1, ph: hash(i + 300) * 6.28 };
-  }), []);
+/** Bụi sao vàng/xanh trôi qua không gian 3D quanh lá số. */
+export const Bokeh: React.FC<{ t: number; o: number; reduced?: boolean }> = ({ o, reduced = false }) => {
+  const particles = useMemo(createAmbientStardust, []);
   if (o <= 0.01) return null;
-  return <>{pts.map((b, i) => (
-    <sprite key={i} position={[b.p.x, b.p.y + 0.6 * Math.sin(t * 0.4 + b.ph), b.p.z]} scale={[b.s, b.s, 1]}>
-      <spriteMaterial map={glowTexture()} color="#cfdcff" transparent opacity={o * (0.25 + 0.25 * Math.sin(t * 0.9 + b.ph))} blending={AdditiveBlending} depthWrite={false} />
-    </sprite>
-  ))}</>;
+  return <StellarParticles particles={particles} opacity={o} reduced={reduced} wrap />;
 };

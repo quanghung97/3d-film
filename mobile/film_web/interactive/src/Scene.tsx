@@ -22,6 +22,7 @@ import { mono } from "../../src/lib/fonts";
 import { focusPointForTarget } from "./project";
 import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
 import { NakshatraRelicRing } from "./NakshatraRelicRing";
+import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
 
 const SKY = spaceSkyMatrix();
 const UP = new Vector3(0, 1, 0);
@@ -122,6 +123,7 @@ const aspectLinks = (chart: FilmChartPayload): Link[] => (chart.aspects ?? []).m
   kind: "aspect",
 }));
 const sceneAspectIdsFromState = () => C.sceneAspectIds;
+const ASPECT_GOLD = "#ffd366";
 
 const AspectPath: React.FC<{ positions: Float32Array; pointCount: number; color: string; opacity: number }> = ({ positions, pointCount, color, opacity }) => {
   const geometry = useRef<BufferGeometry>(null);
@@ -148,11 +150,11 @@ const AspectShockwave: React.FC<{ ends: [Vector3, Vector3]; color: string; time:
 
 const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string | null }> = ({ chart, t, hover }) => {
   const links = useMemo(() => aspectLinks(chart), [chart]);
-  const curves = useMemo(() => links.flatMap((link) => {
+  const curves = useMemo(() => links.flatMap((link, index) => {
     const curve = curveFor(link, chart);
     if (!curve) return [];
     const pts = curve.getSpacedPoints(48);
-    return [{ link, id: link.id, color: colorOf(link.from), pts, positions: new Float32Array(pts.flatMap((point) => [point.x, point.y, point.z])) }];
+    return [{ link, id: link.id, color: ASPECT_GOLD, pts, glitter: createLineGlitter(pts, 30, index + 1), positions: new Float32Array(pts.flatMap((point) => [point.x, point.y, point.z])) }];
   }), [chart, links]);
   const hasAspectBeat = C.sceneBeat === "aspect" || C.sceneBeat === "manual" && C.activeTarget?.kind === "aspect";
   const configuredAspectIds = sceneAspectIdsFromState();
@@ -170,7 +172,7 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
   useEffect(() => { setAspectStartedAt(t); }, [aspectKey, C.sceneBeat]);
   const linkLength = Math.max(72, activeLinks.length * 10 + 36);
   return <>
-    {curves.map(({ id, pts, positions, color }, i) => {
+    {curves.map(({ id, pts, positions, color, glitter }, i) => {
     const readingAspect = activeAspectIds.length > 0;
     const on = hover === id || activeAspectSet.has(id);
     const beatProgress = C.reduced ? 1 : Math.min(1, Math.max(0, (t - aspectStartedAt) / (22 / 24)));
@@ -178,9 +180,11 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
     const pointCount = readingAspect && on && !C.reduced ? Math.max(2, Math.ceil(reveal * pts.length)) : pts.length;
     const k = readingAspect && on ? reveal : ((t * 0.18 + i * 0.137) % 1 + 1) % 1;
     const tip = pts[Math.min(pointCount - 1, Math.floor((pointCount - 1) * reveal))];
+      const glitterOpacity = on ? 0.95 : readingAspect || hover ? 0.16 : 0.5;
     if (detailedBeat && activeAspectSet.has(id)) return null;
     return <group key={id}>
       <AspectPath positions={positions} pointCount={pointCount} color={color} opacity={on ? 0.95 : readingAspect || hover ? 0.12 : 0.34} />
+      <StellarParticles particles={glitter} opacity={glitterOpacity} progress={on && readingAspect ? reveal : 1} reduced={C.reduced} />
       {[0, 0.13, 0.26].map((trail, index) => {
         const progress = readingAspect && on ? Math.max(0, k - trail) * (pts.length - 1) : ((k - trail + 1) % 1) * (pts.length - 1);
         return <Glow key={index} pos={on && index === 0 ? tip : pts[Math.floor(progress)]} color={color} size={on ? 2.8 - index * 0.45 : 1.4} opacity={on ? 1 - index * 0.22 : 0.55 - index * 0.12} />;
@@ -253,7 +257,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={0.9} />
     {chart.mode === "vedic" && <NakshatraRelicRing chart={chart} />}
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
-    <Bokeh t={t} o={0.45} />
+    <Bokeh t={t} o={0.45} reduced={C.reduced} />
     {chart.bodies.map((body) => {
       const pos = bodyPos(body, chart);
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;

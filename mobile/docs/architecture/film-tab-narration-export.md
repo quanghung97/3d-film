@@ -18,6 +18,8 @@ related:
   - ../../film_web/interactive/src/project.ts
   - ../../film_web/interactive/src/NakshatraRelicRing.tsx
   - ../../film_web/src/fullfilm/LifeLine.tsx
+  - ../../film_web/src/fullfilm/Links.tsx
+  - ../../film_web/src/fullfilm/StellarParticles.tsx
   - ../../film_web/src/fullfilm/ZodiacRing.tsx
   - ../../film_web/src/fullfilm/neon.tsx
   - ../../film_web/src/lib/astro.ts
@@ -48,14 +50,16 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [engine.ts:789](../../film_web/interactive/src/engine.ts#L789) | `setFilmReadingTimeForExport` | Sets the selected reading and deterministic scene state for each frame. |
 | [UI.tsx:171](../../film_web/interactive/src/UI.tsx#L171) | `ExportButton` | Starts export from the currently selected reading panel. |
 | [UI.tsx:177](../../film_web/interactive/src/UI.tsx#L177) | `ExportStatus` | Shows render progress and the cancel action. |
-| [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart and planet models used by reading scenes. |
+| [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart and planet models, ambient star dust, and glittering gold aspect paths used by reading scenes. |
 | [Scene.tsx:220](../../film_web/interactive/src/Scene.tsx#L220) | `LiveChart` | Passes the current `C.activeTarget` to the chart and boundary effects. |
 | [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
 | [project.ts:90](../../film_web/interactive/src/project.ts#L90) | `hitTargetAt` | Sends taps on a gold-white sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
 | [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes major Vimshottari periods as Film Life Chapters and omits sub-periods. |
 | [LifeLine.tsx](../../film_web/src/fullfilm/LifeLine.tsx) | `LifeLineLayer` | Shows the same major-period-only timeline in the scene. |
-| [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders Roman house markers and brighter warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
+| [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders cyan-glowing concentric rings, twinkling ring points, Roman house markers, and warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
 | [neon.tsx:72](../../film_web/src/fullfilm/neon.tsx#L72), [97](../../film_web/src/fullfilm/neon.tsx#L97) | `Flat`, `neonCore`, `neonHalo` | Renders zodiac glyph texture layers with full additive brightness while keeping the Roman marker material path intact. |
+| [Links.tsx](../../film_web/src/fullfilm/Links.tsx) | `AspectLinks` | Draws focused aspect readings as warm-gold tubes with traveling glints and twinkling glitter points. |
+| [StellarParticles.tsx](../../film_web/src/fullfilm/StellarParticles.tsx) | `StellarParticles` | Draws shader-backed gold/blue 3D dust and glitter as point clouds rather than individual sprite objects. |
 | [SelectionBoundaryVfx.tsx:168](../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx#L168) | `SelectionBoundaryVfx` | Keeps selected/narrated sign, house, and Nakshatra boundaries glowing; a previous target fades when narration or selection moves on. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Compacts the 27 relic GLBs into the former constellation band with gold/blue emissive materials and radial aura sprites. |
 | [pubspec.yaml](../../pubspec.yaml) | Film asset declarations | Includes the nested `nakshatra_relic_v2` folder so Flutter bundles all 27 GLBs for the loopback asset server. |
@@ -158,6 +162,10 @@ In the overview, each warm gold-white zodiac glyph maps to its house from the ch
 ### Selected and narrated target boundaries
 
 Chart taps resolve through `hitTargetAt` and `selectTarget`; narration also sets the current reading as `C.activeTarget`. `LiveChart` passes that target to `ZodiacRing`, which renders the associated regions. Bodies and periods outline their sign and Nakshatra, houses outline their Roman-house sector and sign, and aspects outline their source body plus destination house. The active boundary stays visible while its target remains current; a moving highlight circles it unless reduced motion is enabled. On a target change, the previous boundary fades for 0.42 seconds while the new target stays lit.
+
+### Aspect sparkle and orbit dust
+
+Overview aspect paths and focused aspect readings use warm-gold sparkle points along their chart curves. A shared shader draws the seeded points, varying their size and twinkle without per-frame React state updates. The 360 ambient gold/blue particles drift in four slow 3D flow directions and wrap through the chart volume; blue sparkle points follow the cyan concentric rings. Ambient dust, ring glints, and overview aspect glitter hold still when reduced motion is enabled.
 
 ```mermaid
 flowchart TD

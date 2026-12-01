@@ -6,8 +6,10 @@ import type { FilmChartPayload } from "../../interactive/src/chart";
 import { glowTexture, labelTexture, ringTexture, streakTexture } from "../lib/textures";
 import { bodyPos, englishSignName, houseMid } from "../lib/astro";
 import { colorOf, planetKey, type Link } from "./config";
+import { StellarParticles, createLineGlitter } from "./StellarParticles";
 
 const KIND_LABEL = "ASPECT";
+const ASPECT_GOLD = "#ffd366";
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 export const curveFor = (l: Link, chart: FilmChartPayload) => {
@@ -96,14 +98,15 @@ export const AspectDanceLayer: React.FC<{
   const local = reduced ? 3 : time - startedAt;
   const progress = Math.max(0, Math.min(1, local / 0.9));
   const fade = Math.min(1, Math.max(0, (local - 0.05) / 0.12));
-  return local > 0.12 ? <DanceFx curve={curve} time={time} progress={progress} color={colorOf(aspect.sourcePlanet)} fade={fade} /> : null;
+  return local > 0.12 ? <DanceFx curve={curve} time={time} progress={progress} color={ASPECT_GOLD} fade={fade} /> : null;
 };
 
 const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: number; t: number; family: string; i: number; cam: Vector3; showDest: boolean; hitLocal: number }> = ({ l, chart, p, fade, t, family, i, cam, showDest, hitLocal }) => {
   const curve = useMemo(() => curveFor(l, chart), [l, chart]);
-  const color = colorOf(l.from);
+  const color = l.kind === "aspect" ? ASPECT_GOLD : colorOf(l.from);
   const n = 160;
   const pts = useMemo(() => curve?.getSpacedPoints(n) ?? [], [curve]);
+  const glitter = useMemo(() => createLineGlitter(pts, 42, i + 1), [pts, i]);
   const end = houseMid(chart, l.to, 44, 0.1);
   const shown = Math.max(2, Math.floor(n * p));
   const partial = useMemo(() => pts.length > 1 ? new CatmullRomCurve3(pts.slice(0, shown + 1)) : null, [pts, shown]);
@@ -135,6 +138,7 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
         <tubeGeometry args={[partial, 96, thick * halo, 8, false]} />
         <meshBasicMaterial color={color} transparent opacity={0.22 * fade} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
       </mesh>
+      {l.kind === "aspect" && <StellarParticles particles={glitter} opacity={0.9 * fade} progress={p} />}
       {p < 1 && <sprite position={tip} scale={[2.6 * ls, 2.6 * ls, 1]}><spriteMaterial map={glowTexture()} color="#ffffff" transparent opacity={fade} blending={AdditiveBlending} depthWrite={false} /></sprite>}
       {arrived && pulses.map((q, j) => <sprite key={j} position={q} scale={[1.3 * ls, 1.3 * ls, 1]}><spriteMaterial map={glowTexture()} color={color} transparent opacity={0.9 * fade} blending={AdditiveBlending} depthWrite={false} /></sprite>)}
       {/* Điểm nhấn khi tia chạm đích (tham khảo vecteezy "cosmic dance" / "parallel universe"):
