@@ -14,8 +14,13 @@ related:
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/Scene.tsx
+  - ../../film_web/interactive/src/content.ts
+  - ../../film_web/interactive/src/project.ts
   - ../../film_web/interactive/src/NakshatraRelicRing.tsx
+  - ../../film_web/src/fullfilm/LifeLine.tsx
+  - ../../film_web/src/fullfilm/ZodiacRing.tsx
   - ../../film_web/src/lib/astro.ts
+  - ../../pubspec.yaml
   - ../../film_web/src/storyboard/nakshatra-spatial-patterns.ts
 last-updated: 2026-12-01
 ---
@@ -44,7 +49,12 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [UI.tsx:177](../../film_web/interactive/src/UI.tsx#L177) | `ExportStatus` | Shows render progress and the cancel action. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart and planet models used by reading scenes. |
 | [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
-| [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Places 27 relic GLBs and the catalog's 3D star edges around the outside of the zodiac wheel. |
+| [project.ts](../../film_web/interactive/src/project.ts) | `hitTargetAt` | Sends taps on a purple sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
+| [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes major Vimshottari periods as Film Life Chapters and omits sub-periods. |
+| [LifeLine.tsx](../../film_web/src/fullfilm/LifeLine.tsx) | `LifeLineLayer` | Shows the same major-period-only timeline in the scene. |
+| [ZodiacRing.tsx](../../film_web/src/fullfilm/ZodiacRing.tsx) | `ZodiacRing` | Renders Roman house markers and purple zodiac glyphs without the former simple 12-constellation art band. |
+| [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Compacts the 27 relic GLBs into the former constellation band with gold/blue emissive materials and radial aura sprites. |
+| [pubspec.yaml](../../pubspec.yaml) | Film asset declarations | Includes the nested `nakshatra_relic_v2` folder so Flutter bundles all 27 GLBs for the loopback asset server. |
 | [nakshatra-spatial-patterns.ts](../../film_web/src/storyboard/nakshatra-spatial-patterns.ts) | `NAKSHATRA_SPATIAL_PATTERNS` | Provides the 27 groups' 74 spatial points and 53 edges used by the Film ring. |
 
 ## Runtime flow
@@ -80,6 +90,10 @@ sequenceDiagram
     end
     Player-->>Native: Audio position updates
     Native->>UI: Update reading, Streamdown text, camera, and scene
+
+    Viewer->>UI: Tap a purple sign glyph or Roman house marker
+    UI->>UI: Resolve the displayed marker to House N
+    UI->>UI: Select the shared House N reading
 
     Viewer->>UI: Switch away from Film
     UI->>Native: narration.active=false
@@ -134,7 +148,9 @@ The WebView status overlay covers the stage and blocks its controls, pointer, ke
 
 Vedic Film charts use the same per-planet radial offsets, collision checks, and planet order as the `feature/3d` layout. The shared `bodyPos` result also positions labels, model meshes, aspects, links, and reading targets so they stay attached to the displayed planet. Western charts retain the common chart radius.
 
-`Scene3D` renders the 27 Nakshatra GLB relics on the outer zodiac orbit. Film projects the source catalog's 74 spatial star points and 53 edges into that same orbit, preserving their longitude, radial depth, and height. Natal Nakshatra lines glow gold; other lines glow white. Node lights twinkle and a bright pulse travels each connecting edge in sync with the scene clock. Reduced-motion mode holds those effects static.
+`Scene3D` renders the same 27 `nakshatra_relic_v2` GLBs used by `feature/3d`. These are the only Nakshatra shapes rendered in Film: the old constellation stripe and the simple generated line-and-point overlay have been removed. Each GLB uses gold emissive contours and star points, electric-blue filaments, and layered gold/blue radial aura sprites; the natal relic uses stronger emission. Film's loopback server exposes `/models/nakshatra_relic_v2/...`; `pubspec.yaml` lists this nested folder explicitly because Flutter does not recursively bundle subfolders. Each GLB's `+Z` front is rotated inward using Film's longitude convention, where 0° points along +X.
+
+In the overview, each purple zodiac glyph maps to its house from the chart, while each Roman numeral uses the rendered house marker position. Both hit areas select the shared `house-N` reading. House hits take priority over an intersecting aspect so tapping a symbol opens the house content. The Film **LIFE CHAPTERS** list and its timeline include major Vimshottari periods only; chart sub-period data remains available to the source chart but is not exposed as Film readings.
 
 Film serializes JavaScript evaluations and rejects stale load generations during WebView teardown. The native narration coordinator coalesces clock messages and ignores callbacks after disposal. These app-side guards reduce teardown races around the WebView bridge; they do not change the WebKit plugin's native proxy lifetime.
 

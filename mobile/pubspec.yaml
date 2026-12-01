@@ -218,6 +218,7 @@ flutter:
     - assets/film_web/index.html
     - assets/film_web/assets/
     - assets/film_web/models/
+    - assets/film_web/models/nakshatra_relic_v2/
     - assets/film_web/sfx/
     - assets/film_web/tex/
     - assets/film_web/video/

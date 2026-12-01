@@ -147,6 +147,7 @@ export const bodyPos = (body: FilmChartPayload["bodies"][number], chart?: FilmCh
 };
 
 export const HOUSE_MARKER_RADIUS = 29.2;
+export const HOUSE_GLYPH_RADIUS = 38.2;
 
 /** Core Vedic's verified Vedic and Western chart outputs both use whole-sign houses. */
 export const houseMid = (chart: FilmChartPayload, number: number, r = R - 1.6, y = 0) => {

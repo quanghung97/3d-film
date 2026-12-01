@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { bodyPos, houseMid, HOUSE_MARKER_RADIUS } from "../../src/lib/astro";
+import { bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, signIndex } from "../../src/lib/astro";
 import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
 
@@ -26,6 +26,12 @@ export const toScreen = (point: Vector3) => {
 const screenRadius = (point: Vector3, radius: number) => {
   const distance = point.distanceTo(camera.position);
   return (radius * (H / 2)) / (distance * Math.tan((camera.fov * Math.PI) / 360));
+};
+
+const visibleHousePoint = (chart: FilmChartPayload, number: number, radius: number, y: number) => {
+  const house = chart.houses?.find((candidate) => candidate.number === number);
+  const index = signIndex(house?.sign);
+  return index === null ? null : lonToVec(index * 30 + 15, radius, y);
 };
 
 type ChartAspect = NonNullable<FilmChartPayload["aspects"]>[number];
@@ -70,7 +76,7 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
     const body = chart.bodies.find((candidate) => candidate.id === (target.bodyId ?? target.id));
     return body ? bodyPos(body, chart) : null;
   }
-  if (target.kind === "house") return target.houseNumber ? houseMid(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
+  if (target.kind === "house") return target.houseNumber ? visibleHousePoint(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
   if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
     return aspect ? aspectCurve(aspect, chart)?.getPointAt(0.5) ?? null : null;
@@ -83,6 +89,29 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
 /** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
 export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam): { kind: "body" | "house" | "aspect"; id: string } | null => {
   applyCam(cam);
+  const houseHit: { id: string | null; distance: number } = { id: null, distance: Infinity };
+  const offerHouse = (id: string, distance: number, reach: number) => {
+    if (distance <= reach && distance < houseHit.distance) {
+      houseHit.id = id;
+      houseHit.distance = distance;
+    }
+  };
+
+  for (const house of chart.houses ?? []) {
+    const index = signIndex(house.sign);
+    if (index === null) continue;
+    const longitude = index * 30 + 15;
+    const glyphPoint = lonToVec(longitude, HOUSE_GLYPH_RADIUS, 0.05);
+    const glyph = toScreen(glyphPoint);
+    if (glyph.ok) offerHouse(String(house.number), Math.hypot(glyph.x - x, glyph.y - y), Math.max(30, screenRadius(glyphPoint, 8)));
+
+    const romanPoint = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
+    if (!romanPoint) continue;
+    const roman = toScreen(romanPoint);
+    if (roman.ok) offerHouse(String(house.number), Math.hypot(roman.x - x, roman.y - y), Math.max(26, screenRadius(romanPoint, 5)));
+  }
+  if (houseHit.id) return { kind: "house", id: houseHit.id };
+
   const best: { current: { kind: "body" | "house" | "aspect"; id: string; distance: number } | null } = { current: null };
   const offer = (kind: "body" | "house" | "aspect", id: string, distance: number, reach: number) => {
     if (distance <= reach && (!best.current || distance < best.current.distance)) best.current = { kind, id, distance };
@@ -93,13 +122,6 @@ export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: 
     if (!point) continue;
     const screen = toScreen(point);
     if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5) * 1.3));
-  }
-
-  for (const house of chart.houses ?? []) {
-    const point = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
-    if (!point) continue;
-    const screen = toScreen(point);
-    if (screen.ok) offer("house", String(house.number), Math.hypot(screen.x - x, screen.y - y), 32);
   }
 
   for (const aspect of chart.aspects ?? []) {

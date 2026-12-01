@@ -111,13 +111,12 @@ const aspectReadingFor = (chart: FilmChartPayload, aspect: NonNullable<FilmChart
 type Period = NonNullable<FilmChartPayload["lifePeriods"]>[number];
 const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
   if (!isVedic(chart) || !chart.birthTimeVerified || !chart.lifePeriods?.length) return [];
-  const result: FilmReading[] = [];
-  const visit = (periods: Period[], parentPath: string) => periods.forEach((period, index) => {
-    const path = parentPath ? `${parentPath}-${index + 1}` : `${index + 1}`;
+  return chart.lifePeriods.map((period: Period, index) => {
+    const path = `${index + 1}`;
     const body = bodyFor(chart, period.planet);
     const theme = PERIOD_THEME[period.planet];
     const meaning = period.meaning?.trim() ? period.meaning : undefined;
-    result.push({
+    return {
       id: `period-${path}`, kind: "fact", kicker: `LIFE CHAPTER ${path}`, label: `${period.planet} period`,
       data: `${period.start} → ${period.end}`,
       text: meaning
@@ -126,11 +125,8 @@ const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
           ? `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. Traditional Vedic astrology associates ${period.planet} periods with ${theme}; treat this as a symbolic theme, not a promised event.`
           : `The supplied Vedic chart lists a ${period.planet} period from ${period.start} to ${period.end}. This is a time range from the chart, not a prediction.`,
       group: "period", target: { kind: "period", id: path, ...(body ? { bodyId: body.id } : {}) },
-    });
-    if (period.children?.length) visit(period.children, path);
+    };
   });
-  visit(chart.lifePeriods, "");
-  return result;
 };
 
 const deeperReading = (chart: FilmChartPayload, body: FilmChartPayload["bodies"][number]): FilmReading => {

@@ -251,7 +251,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} camPos={cam.pos} t={t} strength={0.9} />
-    {chart.mode === "vedic" && <NakshatraRelicRing chart={chart} time={t} reduced={C.reduced} />}
+    {chart.mode === "vedic" && <NakshatraRelicRing chart={chart} />}
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} />
     {chart.bodies.map((body) => {

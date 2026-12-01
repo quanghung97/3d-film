@@ -10,16 +10,13 @@ type Period = NonNullable<FilmChartPayload["lifePeriods"]>[number];
 type TimelinePeriod = Period & { path: string; from: number; to: number };
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const millis = (date: string) => Date.parse(`${date}T00:00:00Z`);
-const flattened = (periods: Period[], prefix = ""): TimelinePeriod[] => periods.flatMap((period, index) => {
-  const path = prefix ? `${prefix}-${index + 1}` : `${index + 1}`;
+const majorPeriods = (periods: Period[]): TimelinePeriod[] => periods.flatMap((period, index) => {
+  const path = `${index + 1}`;
   const from = millis(period.start), to = millis(period.end);
-  return [
-    ...(Number.isFinite(from) && Number.isFinite(to) && to > from ? [{ ...period, path, from, to }] : []),
-    ...(period.children?.length ? flattened(period.children, path) : []),
-  ];
+  return Number.isFinite(from) && Number.isFinite(to) && to > from ? [{ ...period, path, from, to }] : [];
 });
 
-const currentPeriod = (chart: FilmChartPayload, target: FilmSceneTarget) => flattened(chart.lifePeriods ?? []).find((period) => period.path === target.id) ?? null;
+const currentPeriod = (periods: TimelinePeriod[], target: FilmSceneTarget) => periods.find((period) => period.path === target.id) ?? null;
 
 const Segment: React.FC<{
   period: TimelinePeriod;
@@ -65,14 +62,10 @@ export const LifeLineLayer: React.FC<{
 }> = ({ chart, target, time, family, reduced = false }) => {
   const root = useRef<Group>(null);
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
-  const allPeriods = useMemo(() => flattened(chart.lifePeriods ?? []), [chart]);
+  const allPeriods = useMemo(() => majorPeriods(chart.lifePeriods ?? []), [chart]);
   const forward = useMemo(() => new Vector3(), []);
-  const roots = useMemo(() => allPeriods.filter((period) => !period.path.includes("-")), [allPeriods]);
-  const selected = target?.kind === "period" ? currentPeriod(chart, target) : null;
-  const selectedRoot = selected ? roots.find((period) => period.path === selected.path.split("-")[0]) ?? null : null;
-  const nestedParentPath = selected?.path.includes("-") ? selected.path.slice(0, selected.path.lastIndexOf("-")) : selected?.path;
-  const nestedParent = selected ? selected.path.includes("-") ? allPeriods.find((period) => period.path === nestedParentPath) ?? null : selected : null;
-  const childPeriods = nestedParent?.children?.map((child, index) => allPeriods.find((period) => period.path === `${nestedParent.path}-${index + 1}`)).filter((period): period is TimelinePeriod => !!period) ?? [];
+  const roots = allPeriods;
+  const selected = target?.kind === "period" ? currentPeriod(allPeriods, target) : null;
   const start = roots.length ? Math.min(...roots.map((period) => period.from)) : 0;
   const end = roots.length ? Math.max(...roots.map((period) => period.to)) : 0;
   const reference = millis(chart.referenceDate);
@@ -96,7 +89,6 @@ export const LifeLineLayer: React.FC<{
   const titleMap = useMemo(() => labelTexture(title, family), [title, family]);
   const titleY = PORTRAIT ? 0.5 : -0.34;
   const rootY = PORTRAIT ? 0.34 : -0.48;
-  const childY = PORTRAIT ? 0.22 : -0.58;
   return <group ref={root}>
     <sprite position={[0, titleY, 0]} scale={[0.62, 0.065, 1]} renderOrder={19}>
       <spriteMaterial map={titleMap} color="#e4d9c8" transparent opacity={0.8 * progress} depthTest={false} depthWrite={false} />
@@ -113,24 +105,10 @@ export const LifeLineLayer: React.FC<{
       min={start}
       max={end}
       y={rootY}
-      active={selectedPath === period.path || selectedPath.startsWith(`${period.path}-`)}
+      active={selectedPath === period.path}
       progress={progress}
       family={family}
     />)}
-    {childPeriods.length > 0 && nestedParent && <group>
-      {childPeriods.map((period) => <Segment
-        key={period.path}
-        period={period}
-        x0={-0.88}
-        x1={0.88}
-        min={nestedParent.from}
-        max={nestedParent.to}
-        y={childY}
-        active={period.path === selectedPath}
-        progress={progress}
-        family={family}
-      />)}
-    </group>}
     {current && <group position={[currentX, rootY, 0]} renderOrder={24}>
       <mesh><planeGeometry args={[0.006, 0.09]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.85 * progress} depthTest={false} depthWrite={false} /></mesh>
       <sprite position={[0, 0.055, 0]} scale={[0.06, 0.06, 1]}>
