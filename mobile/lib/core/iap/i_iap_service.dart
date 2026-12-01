@@ -51,6 +51,7 @@ class IapPurchase {
     required this.provider,
     required this.productId,
     this.receiptData = '',
+    this.transactionId,
   });
 
   /// Lifecycle status reported by the Store.
@@ -64,6 +65,10 @@ class IapPurchase {
 
   /// Signed receipt / server-verification token — empty for the mock.
   final String receiptData;
+
+  /// Store transaction identifier, used by Firebase to resolve a StoreKit 2
+  /// transaction; null when the Store does not supply one.
+  final String? transactionId;
 }
 
 /// Store-agnostic in-app purchase API.

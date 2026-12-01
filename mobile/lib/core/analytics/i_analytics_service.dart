@@ -46,6 +46,11 @@ abstract interface class IAnalyticsService {
     required String currency,
   });
 
+  /// Records a verified StoreKit 2 transaction as `in_app_purchase`.
+  /// Use instead of [logPurchase] for the same App Store transaction so revenue
+  /// is not counted twice. SDK failures remain observational.
+  Future<void> logAppStoreTransaction(String transactionId);
+
   /// Sets [property] to [value], or clears it when [value] is null.
   ///
   /// [AnalyticsUserProperty.userId] is routed to the SDK's dedicated user-id

@@ -27,6 +27,15 @@ const _purchased = IapPurchase(
   provider: StorePaymentProvider.google,
   productId: StoreProductId.monthly,
   receiptData: 'opaque-proof',
+  transactionId: 'GPA.1234-5678-9012-34567',
+);
+
+const _applePurchased = IapPurchase(
+  status: IapPurchaseStatus.purchased,
+  provider: StorePaymentProvider.apple,
+  productId: StoreProductId.monthly,
+  receiptData: 'signed-proof',
+  transactionId: '123456789',
 );
 
 void main() {
@@ -52,6 +61,7 @@ void main() {
         expect(purchase.plan, 'pro');
         expect(purchase.value, 9.99);
         expect(purchase.currency, 'USD');
+        expect(analytics.appStoreTransactions, isEmpty);
       },
     );
 
@@ -115,6 +125,118 @@ void main() {
 
       expect(analytics.purchases, isEmpty);
       expect(analytics.propertyOf(AnalyticsUserProperty.plan), isNull);
+    });
+  });
+
+  group('StoreKit 2 in_app_purchase', () {
+    for (final currency in ['USD', '']) {
+      test(
+        'logs one transaction without duplicate revenue (currency: $currency)',
+        () async {
+          final analytics = FakeAnalyticsService();
+          final iap = _FakeIapService(currencyCode: currency);
+          final bloc = PaywallBloc(
+            iap,
+            _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+            analytics,
+          );
+          addTearDown(bloc.close);
+          addTearDown(iap.dispose);
+
+          await _buyMonthly(bloc, iap, purchase: _applePurchased);
+          iap.emitPurchase(_applePurchased);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(analytics.appStoreTransactions, ['123456789']);
+          expect(analytics.purchases, isEmpty);
+        },
+      );
+    }
+
+    test('backend rejection records no StoreKit revenue', () async {
+      final analytics = FakeAnalyticsService();
+      final iap = _FakeIapService();
+      final bloc = PaywallBloc(
+        iap,
+        _ConfigurablePaymentRepository(snapshot: _freeSnapshot),
+        analytics,
+      );
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+
+      await _buyMonthly(
+        bloc,
+        iap,
+        purchase: _applePurchased,
+        expectedStatus: AppBlocStatus.failure,
+      );
+
+      expect(analytics.appStoreTransactions, isEmpty);
+      expect(analytics.purchases, isEmpty);
+    });
+
+    for (final transactionId in [null, '']) {
+      test(
+        'retains purchase reporting without a Store ID ($transactionId)',
+        () async {
+          final analytics = FakeAnalyticsService();
+          final iap = _FakeIapService();
+          final bloc = PaywallBloc(
+            iap,
+            _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+            analytics,
+          );
+          addTearDown(bloc.close);
+          addTearDown(iap.dispose);
+
+          await _buyMonthly(
+            bloc,
+            iap,
+            purchase: IapPurchase(
+              status: IapPurchaseStatus.purchased,
+              provider: StorePaymentProvider.apple,
+              productId: StoreProductId.monthly,
+              receiptData: 'signed-proof',
+              transactionId: transactionId,
+            ),
+          );
+
+          expect(analytics.appStoreTransactions, isEmpty);
+          expect(analytics.purchases, hasLength(1));
+        },
+      );
+    }
+
+    test('restoring an App Store transaction records no new revenue', () async {
+      final analytics = FakeAnalyticsService();
+      final iap = _FakeIapService();
+      final bloc = PaywallBloc(
+        iap,
+        _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+        analytics,
+      );
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+      iap.restoreFuture = Future.value(const [
+        IapPurchase(
+          status: IapPurchaseStatus.restored,
+          provider: StorePaymentProvider.apple,
+          productId: StoreProductId.monthly,
+          receiptData: 'restore-proof',
+          transactionId: '123456789',
+        ),
+      ]);
+
+      bloc.add(const PaywallEvent.restoreRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.success,
+      );
+
+      expect(analytics.appStoreTransactions, isEmpty);
+      expect(analytics.purchases, isEmpty);
+      expect(analytics.parametersOf(AnalyticsEvent.restorePurchase), {
+        'plans_restored': 1,
+      });
     });
   });
 
@@ -343,7 +465,12 @@ void main() {
   });
 }
 
-Future<void> _buyMonthly(PaywallBloc bloc, _FakeIapService iap) async {
+Future<void> _buyMonthly(
+  PaywallBloc bloc,
+  _FakeIapService iap, {
+  IapPurchase purchase = _purchased,
+  AppBlocStatus expectedStatus = AppBlocStatus.success,
+}) async {
   bloc.add(const PaywallEvent.productsRequested());
   await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
   bloc.add(const PaywallEvent.purchaseRequested());
@@ -351,9 +478,9 @@ Future<void> _buyMonthly(PaywallBloc bloc, _FakeIapService iap) async {
     (state) => state.purchaseStatus == AppBlocStatus.loading,
   );
   final success = bloc.stream.firstWhere(
-    (state) => state.purchaseStatus == AppBlocStatus.success,
+    (state) => state.purchaseStatus == expectedStatus,
   );
-  iap.emitPurchase(_purchased);
+  iap.emitPurchase(purchase);
   await success;
 }
 

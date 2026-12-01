@@ -51,6 +51,7 @@ class FakeAnalyticsService implements IAnalyticsService {
   final events = <LoggedEvent>[];
   final userProperties = <LoggedUserProperty>[];
   final purchases = <LoggedPurchase>[];
+  final appStoreTransactions = <String>[];
   final screens = <AnalyticsScreen>[];
 
   @override
@@ -120,6 +121,11 @@ class FakeAnalyticsService implements IAnalyticsService {
         currency: currency,
       ),
     );
+  }
+
+  @override
+  Future<void> logAppStoreTransaction(String transactionId) async {
+    appStoreTransactions.add(transactionId);
   }
 
   @override

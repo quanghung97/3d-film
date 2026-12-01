@@ -70,6 +70,15 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   }
 
   @override
+  Future<void> logAppStoreTransaction(String transactionId) async {
+    try {
+      await _analytics.logTransaction(transactionId);
+    } catch (error, stackTrace) {
+      _report('log App Store transaction', error, stackTrace);
+    }
+  }
+
+  @override
   Future<void> setUserProperty(
     AnalyticsUserProperty property,
     AnalyticsValue? value,

@@ -10,6 +10,34 @@ import 'package:astara/core/iap/in_app_purchase_service.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
+  test('preserves the Store transaction ID for purchase analytics', () async {
+    final client = _FakeStoreClient(products: _products());
+    final service = InAppPurchaseService(
+      client: client,
+      platform: TargetPlatform.iOS,
+    );
+    addTearDown(service.dispose);
+    final update = service.purchaseUpdates.first;
+
+    client.emit([
+      PurchaseDetails(
+        purchaseID: '123456789',
+        productID: StoreProductId.monthly.wireValue,
+        verificationData: PurchaseVerificationData(
+          localVerificationData: 'proof',
+          serverVerificationData: 'proof',
+          source: 'test',
+        ),
+        transactionDate: '1',
+        status: PurchaseStatus.purchased,
+      ),
+    ]);
+
+    final purchase = await update;
+    expect(purchase.transactionId, '123456789');
+    expect(purchase.receiptData, 'proof');
+  });
+
   test(
     'Android queries the shared subscription once and selects both base plans',
     () async {

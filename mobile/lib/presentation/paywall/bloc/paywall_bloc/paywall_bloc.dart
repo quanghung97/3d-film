@@ -255,7 +255,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           if (event.purchase.status == IapPurchaseStatus.purchased) {
             final verifiedProductId =
                 snapshot.subscription?.currentProductId ?? productId;
-            if (verifiedProductId != null) _reportRevenue(verifiedProductId);
+            if (verifiedProductId != null) {
+              _reportRevenue(verifiedProductId, event.purchase);
+            }
           } else if (_verifiedRestores.add(event.purchase)) {
             unawaited(_eventTracking.reportRestoreSucceeded(plansRestored: 1));
           }
@@ -423,10 +425,17 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
   /// Sheet 1 #37 `subscription_purchase`, as Firebase's revenue event.
   ///
-  /// Skipped when the Store gave no currency: Firebase rejects a value without
-  /// one, so reporting a bare amount would lose the event entirely — and
-  /// inventing a currency would put a wrong number in revenue reporting.
-  void _reportRevenue(StoreProductId productId) {
+  /// StoreKit 2 reports its verified transaction through Firebase's native IAP
+  /// API instead of also sending `purchase`, which would double-count revenue.
+  /// Other purchases require a valid Store price and currency.
+  void _reportRevenue(StoreProductId productId, IapPurchase purchase) {
+    final transactionId = purchase.transactionId;
+    if (purchase.provider == StorePaymentProvider.apple &&
+        transactionId != null &&
+        transactionId.isNotEmpty) {
+      unawaited(_eventTracking.reportAppStorePurchaseVerified(transactionId));
+      return;
+    }
     final product = state.products
         .where((candidate) => candidate.productId == productId)
         .firstOrNull;

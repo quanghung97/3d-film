@@ -12,8 +12,9 @@
 /// `test/core/analytics/analytics_event_test.dart`.
 ///
 /// Sheet 1 #37 `subscription_purchase` is deliberately **absent**: that row is
-/// typed `purchase`, Firebase's own revenue event, and is reached through
-/// [IAnalyticsService.logPurchase] instead of a plain log.
+/// typed `purchase`, Firebase's own revenue reporting, and is reached through
+/// [IAnalyticsService.logPurchase] or [IAnalyticsService.logAppStoreTransaction]
+/// instead of a plain log.
 ///
 /// **Never** attach journal content, a PIN, a question, or anything derived
 /// from one. Identifiers such as `entry_id` and `turn_id` are uuids and carry

@@ -32,6 +32,9 @@ class NoopAnalyticsService implements IAnalyticsService {
   }) async {}
 
   @override
+  Future<void> logAppStoreTransaction(String transactionId) async {}
+
+  @override
   Future<void> setUserProperty(
     AnalyticsUserProperty property,
     AnalyticsValue? value,

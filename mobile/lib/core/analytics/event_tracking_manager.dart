@@ -294,6 +294,9 @@ class EventTrackingManager {
     currency: currency,
   );
 
+  Future<void> reportAppStorePurchaseVerified(String transactionId) =>
+      _analytics.logAppStoreTransaction(transactionId);
+
   Future<void> reportRestoreSucceeded({required int plansRestored}) => logEvent(
     AnalyticsEvent.restorePurchase,
     parameters: {
