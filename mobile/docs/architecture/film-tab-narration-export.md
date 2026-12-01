@@ -165,7 +165,7 @@ Chart taps resolve through `hitTargetAt` and `selectTarget`; narration also sets
 
 ### Aspect sparkle and orbit dust
 
-Overview aspect paths and focused aspect readings use warm-gold sparkle points along their chart curves. A shared shader draws the seeded points, varying their size and twinkle without per-frame React state updates. The 360 ambient gold/blue particles drift in four slow 3D flow directions and wrap through the chart volume; blue sparkle points follow the cyan concentric rings. Ambient dust, ring glints, and overview aspect glitter hold still when reduced motion is enabled.
+Overview aspect paths and focused aspect readings use warm-gold sparkle points along their chart curves. A shared shader draws the seeded points, varying their size and twinkle without per-frame React state updates. The 480 ambient gold/blue particles drift in four slow 3D flow directions and wrap through the chart volume; blue sparkle points follow the cyan concentric rings. Ambient dust, ring glints, and overview aspect glitter hold still when reduced motion is enabled.
 
 ```mermaid
 flowchart TD

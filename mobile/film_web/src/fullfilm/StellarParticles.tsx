@@ -37,7 +37,7 @@ void main() {
   if (uWrap > 0.5) p = mod(p + uBounds, uBounds * 2.0) - uBounds;
   vec4 viewPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * viewPosition;
-  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * (460.0 / max(-viewPosition.z, 10.0)), 1.0, 14.0);
+  gl_PointSize = aProgress > uProgress ? 0.0 : clamp(aSize * (620.0 / max(-viewPosition.z, 10.0)), 1.0, 24.0);
   float twinkle = pow(max(0.0, 0.5 + 0.5 * sin(uTime * (1.8 + aPhase * 3.4) + phase)), 5.0);
   float revealed = uProgress >= 0.999 ? 1.0 : 1.0 - smoothstep(uProgress - 0.025, uProgress + 0.006, aProgress);
   vColor = aColor;
@@ -50,10 +50,10 @@ varying float vAlpha;
 void main() {
   vec2 uv = gl_PointCoord - 0.5;
   float radius = length(uv);
-  float halo = exp(-radius * 10.0) * 0.3;
-  float core = exp(-radius * 38.0) * 0.92;
+  float halo = exp(-radius * 9.0) * 0.35;
+  float core = exp(-radius * 34.0) * 1.0;
   float cross = (exp(-abs(uv.x) * 72.0) * exp(-abs(uv.y) * 8.0)
-    + exp(-abs(uv.y) * 72.0) * exp(-abs(uv.x) * 8.0)) * 0.12;
+    + exp(-abs(uv.y) * 72.0) * exp(-abs(uv.x) * 8.0)) * 0.17;
   float alpha = (halo + core + cross) * vAlpha;
   gl_FragColor = vec4(vColor, alpha);
 }`;
@@ -114,7 +114,7 @@ const hash = (value: number) => {
   return x - Math.floor(x);
 };
 
-export const createAmbientStardust = (count = 360): StellarParticle[] => Array.from({ length: count }, (_, index) => {
+export const createAmbientStardust = (count = 480): StellarParticle[] => Array.from({ length: count }, (_, index) => {
   const stream = index % 4;
   const lane = Math.floor(index / 4);
   const a = hash(index + 11), b = hash(index + 37), c = hash(index + 73), speed = 0.45 + hash(index + 109) * 1.35;
@@ -123,6 +123,8 @@ export const createAmbientStardust = (count = 360): StellarParticle[] => Array.f
     -24 + b * 56,
     stream === 0 ? -88 + a * 176 : stream === 1 ? 90 - a * 58 : 28 + b * 62,
   ];
+  position[0] *= 0.78;
+  position[2] *= 0.78;
   const velocity: [number, number, number] = stream === 0
     ? [speed, (c - 0.5) * 0.08, (b - 0.5) * 0.22]
     : stream === 1
@@ -131,13 +133,13 @@ export const createAmbientStardust = (count = 360): StellarParticle[] => Array.f
         ? [-speed * 0.72, (c - 0.5) * 0.08, -speed]
         : [-(0.08 + c * 0.18) * speed, (b - 0.5) * 0.08, -speed];
   const tint = hash(index + 151);
-  const color: [number, number, number] = tint < 0.58 ? [1, 0.72 + hash(index + 181) * 0.2, 0.28 + hash(index + 211) * 0.24] : [0.17, 0.58 + hash(index + 241) * 0.3, 1];
+  const color: [number, number, number] = tint < 0.58 ? [1, 0.68 + hash(index + 181) * 0.22, 0.2 + hash(index + 211) * 0.25] : [0.08, 0.45 + hash(index + 241) * 0.28, 1];
   const sizeRoll = hash(index + 271);
   return {
     position,
     velocity,
     color,
-    size: 0.16 + Math.pow(sizeRoll, 2.15) * (lane % 37 === 0 ? 1.75 : 1.15),
+    size: 0.3 + Math.pow(sizeRoll, 1.7) * (lane % 29 === 0 ? 2.8 : 1.65),
     phase: hash(index + 307),
     progress: 1,
     drift: 0.12 + hash(index + 337) * 0.18,
@@ -159,7 +161,7 @@ export const createLineGlitter = (points: readonly Vector3[], count: number, see
       position: [p.x, p.y, p.z],
       velocity: [0, 0, 0],
       color: white ? [1, 0.94, 0.72] : [1, 0.72, 0.24],
-      size: 0.28 + Math.pow(hash(seed * 127 + index * 31 + 79), 2) * 1.2,
+      size: 0.42 + Math.pow(hash(seed * 127 + index * 31 + 79), 1.5) * 1.5,
       phase: hash(seed * 137 + index * 37 + 89),
       progress: roll,
       drift: 0.018,
