@@ -1,5 +1,5 @@
 // Nét sáng kiểu đoạn quay lá số (inspo/Screen Recording 2026-11-23 at 16.05.18.mov):
-// vòng bạc dày có quầng, ký hiệu cung neon tím hồng nằm phẳng trên mặt đĩa, số La Mã trắng có quầng.
+// vòng bạc dày có quầng, ký hiệu cung glow champagne-trắng nằm phẳng trên mặt đĩa, số La Mã trắng có quầng.
 // Không dùng hậu kỳ bloom: mỗi nét là một ống (torus/cylinder) vẽ cộng sáng với shader "lõi + quầng",
 // bề dày ống tính theo khoảng cách tới máy để nét giữ độ dày gần như cố định trên màn hình.
 import { useMemo } from "react";
@@ -94,13 +94,13 @@ export const romanTex = (s: string) => tex(`rm:${s}`, 256, 128, (x) => {
  * Mảng phẳng nằm trên mặt đĩa ở kinh độ `lon`, đầu chữ hướng vào tâm vành
  * (máy đứng ngoài vành nhìn vào thì đọc xuôi, như clip).
  */
-export const Flat: React.FC<{ lon: number; r: number; w: number; h: number; map: Texture; color: string | Color; o: number; y?: number }> = ({ lon, r, w, h, map, color, o, y = 0.04 }) => {
+export const Flat: React.FC<{ lon: number; r: number; w: number; h: number; map: Texture; color: string | Color; o: number; y?: number; toneMapped?: boolean }> = ({ lon, r, w, h, map, color, o, y = 0.04, toneMapped = true }) => {
   if (o <= 0.002) return null;
   return (
     <group position={lonToVec(lon, r, y)} rotation={[0, (lon * Math.PI) / 180 + Math.PI / 2, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[w, h]} />
-        <meshBasicMaterial map={map} color={color} transparent opacity={o} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
+        <meshBasicMaterial map={map} color={color} transparent opacity={o} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} toneMapped={toneMapped} />
       </mesh>
     </group>
   );

@@ -19,9 +19,10 @@ related:
   - ../../film_web/interactive/src/NakshatraRelicRing.tsx
   - ../../film_web/src/fullfilm/LifeLine.tsx
   - ../../film_web/src/fullfilm/ZodiacRing.tsx
+  - ../../film_web/src/fullfilm/neon.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-  - ../../film_web/src/storyboard/nakshatra-spatial-patterns.ts
+  - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
 last-updated: 2026-12-01
 ---
 
@@ -48,14 +49,16 @@ Film uses the operating system voice to read chart content while the WebView adv
 | [UI.tsx:171](../../film_web/interactive/src/UI.tsx#L171) | `ExportButton` | Starts export from the currently selected reading panel. |
 | [UI.tsx:177](../../film_web/interactive/src/UI.tsx#L177) | `ExportStatus` | Shows render progress and the cancel action. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart and planet models used by reading scenes. |
+| [Scene.tsx:220](../../film_web/interactive/src/Scene.tsx#L220) | `LiveChart` | Passes the current `C.activeTarget` to the chart and boundary effects. |
 | [astro.ts](../../film_web/src/lib/astro.ts) | `bodyPos` | Shares Vedic collision-avoiding planet positions across chart meshes, labels, links, and reading targets. |
-| [project.ts](../../film_web/interactive/src/project.ts) | `hitTargetAt` | Sends taps on a purple sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
+| [project.ts:90](../../film_web/interactive/src/project.ts#L90) | `hitTargetAt` | Sends taps on a gold-white sign glyph or Roman house marker to the same House N reading; symbol hits take priority where aspect lines overlap. |
 | [content.ts](../../film_web/interactive/src/content.ts) | `periodReadings` | Exposes major Vimshottari periods as Film Life Chapters and omits sub-periods. |
 | [LifeLine.tsx](../../film_web/src/fullfilm/LifeLine.tsx) | `LifeLineLayer` | Shows the same major-period-only timeline in the scene. |
-| [ZodiacRing.tsx](../../film_web/src/fullfilm/ZodiacRing.tsx) | `ZodiacRing` | Renders Roman house markers and purple zodiac glyphs without the former simple 12-constellation art band. |
+| [ZodiacRing.tsx:46](../../film_web/src/fullfilm/ZodiacRing.tsx#L46) | `ZodiacRing` | Renders Roman house markers and brighter warm gold-white zodiac glyphs without the former simple 12-constellation art band. |
+| [neon.tsx:72](../../film_web/src/fullfilm/neon.tsx#L72), [97](../../film_web/src/fullfilm/neon.tsx#L97) | `Flat`, `neonCore`, `neonHalo` | Renders zodiac glyph texture layers with full additive brightness while keeping the Roman marker material path intact. |
+| [SelectionBoundaryVfx.tsx:168](../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx#L168) | `SelectionBoundaryVfx` | Keeps selected/narrated sign, house, and Nakshatra boundaries glowing; a previous target fades when narration or selection moves on. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Compacts the 27 relic GLBs into the former constellation band with gold/blue emissive materials and radial aura sprites. |
 | [pubspec.yaml](../../pubspec.yaml) | Film asset declarations | Includes the nested `nakshatra_relic_v2` folder so Flutter bundles all 27 GLBs for the loopback asset server. |
-| [nakshatra-spatial-patterns.ts](../../film_web/src/storyboard/nakshatra-spatial-patterns.ts) | `NAKSHATRA_SPATIAL_PATTERNS` | Provides the 27 groups' 74 spatial points and 53 edges used by the Film ring. |
 
 ## Runtime flow
 
@@ -91,7 +94,7 @@ sequenceDiagram
     Player-->>Native: Audio position updates
     Native->>UI: Update reading, Streamdown text, camera, and scene
 
-    Viewer->>UI: Tap a purple sign glyph or Roman house marker
+    Viewer->>UI: Tap a gold-white sign glyph or Roman house marker
     UI->>UI: Resolve the displayed marker to House N
     UI->>UI: Select the shared House N reading
 
@@ -150,7 +153,28 @@ Vedic Film charts use the same per-planet radial offsets, collision checks, and 
 
 `Scene3D` renders the same 27 `nakshatra_relic_v2` GLBs used by `feature/3d`. These are the only Nakshatra shapes rendered in Film: the old constellation stripe and the simple generated line-and-point overlay have been removed. Each GLB uses gold emissive contours and star points, electric-blue filaments, and layered gold/blue radial aura sprites; the natal relic uses stronger emission. Film's loopback server exposes `/models/nakshatra_relic_v2/...`; `pubspec.yaml` lists this nested folder explicitly because Flutter does not recursively bundle subfolders. Each GLB's `+Z` front is rotated inward using Film's longitude convention, where 0° points along +X.
 
-In the overview, each purple zodiac glyph maps to its house from the chart, while each Roman numeral uses the rendered house marker position. Both hit areas select the shared `house-N` reading. House hits take priority over an intersecting aspect so tapping a symbol opens the house content. The Film **LIFE CHAPTERS** list and its timeline include major Vimshottari periods only; chart sub-period data remains available to the source chart but is not exposed as Film readings.
+In the overview, each warm gold-white zodiac glyph maps to its house from the chart, while each Roman numeral uses the rendered house marker position. Both hit areas select the shared `house-N` reading. The selected or narrated target keeps its sign, house, and/or Nakshatra outline glowing for as long as it remains active; when the target changes, its former outline fades back to the normal ring. House hits take priority over an intersecting aspect so tapping a symbol opens the house content. The Film **LIFE CHAPTERS** list and its timeline include major Vimshottari periods only; chart sub-period data remains available to the source chart but is not exposed as Film readings.
+
+### Selected and narrated target boundaries
+
+Chart taps resolve through `hitTargetAt` and `selectTarget`; narration also sets the current reading as `C.activeTarget`. `LiveChart` passes that target to `ZodiacRing`, which renders the associated regions. Bodies and periods outline their sign and Nakshatra, houses outline their Roman-house sector and sign, and aspects outline their source body plus destination house. The active boundary stays visible while its target remains current; a moving highlight circles it unless reduced motion is enabled. On a target change, the previous boundary fades for 0.42 seconds while the new target stays lit.
+
+```mermaid
+flowchart TD
+    Tap["Chart tap"] --> Resolve["Resolve a Film reading"]
+    Playback["Playback advances to a reading"] --> Resolve
+    Resolve --> Current["Scene uses C.activeTarget"]
+    Current --> Kind{"Target type"}
+    Kind -->|Body or period| Body["Outline the body's sign and Nakshatra"]
+    Kind -->|House| House["Outline the house and its sign"]
+    Kind -->|Aspect| Aspect["Outline the source body and target house"]
+    Body --> Active["Keep the active outline; sweep unless reduced motion"]
+    House --> Active
+    Aspect --> Active
+    Active --> Changed{"Target changed?"}
+    Changed -->|No| Active
+    Changed -->|Yes| Fade["Fade the previous target for 0.42 seconds"]
+```
 
 Film serializes JavaScript evaluations and rejects stale load generations during WebView teardown. The native narration coordinator coalesces clock messages and ignores callbacks after disposal. These app-side guards reduce teardown races around the WebView bridge; they do not change the WebKit plugin's native proxy lifetime.
 

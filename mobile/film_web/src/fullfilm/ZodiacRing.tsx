@@ -1,7 +1,7 @@
 // Vành hoàng đạo dựng lại sát đoạn quay lá số tham khảo (inspo/Screen Recording 2026-11-23 at 16.05.18.mov), lần 3.
 // Bố cục từ tâm ra ngoài, đúng như clip:
 //   tâm: hai vòng mảnh + số La Mã trắng có chân (12 nhà)
-//   dải ký hiệu: 12 ký hiệu cung neon tím hồng NẰM PHẲNG trên mặt đĩa, đầu chữ hướng vào tâm
+//   dải ký hiệu: 12 ký hiệu cung glow vàng-trắng nằm phẳng trên mặt đĩa, đầu chữ hướng vào tâm
 //   vòng trong + vòng gạch đứt + vòng chính R (hành tinh nằm trên vòng này) + vạch chia 5°
 //   dải vừa chỗ của constellation art cũ: 27 Nakshatra GLB phát sáng xanh và vàng
 //   ngoài cùng: một vòng bạc + một vòng "con quay" hơi nghiêng xoay chậm
@@ -11,15 +11,16 @@
 // intro (0..1, chỉ ở shot 4): các vòng quét vào, ký hiệu neon chập chờn rồi bừng sáng như clip.
 import { useMemo } from "react";
 import { AdditiveBlending, BufferGeometry, DoubleSide, Vector3 } from "three";
-import type { FilmChartPayload } from "../../interactive/src/chart";
+import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
 import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, SIGN_GLYPHS, houseMid, lonToVec, signIndex } from "../lib/astro";
 import { glowTexture } from "../lib/textures";
+import { SelectionBoundaryVfx } from "./SelectionBoundaryVfx";
 import { Flat, GlowMesh, dashGeo, neonCore, neonHalo, ringGeo, romanTex, segsGeo } from "./neon";
 
 const INNER = R - 3.2;
 const SILVER = "#dfe6f5";
-const NEON_CORE = "#ffc4f6";
-const NEON_HALO = "#c33dff";
+const SIGN_CORE = "#FFF8E8";
+const SIGN_HALO = "#D2BFA1";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 // Bán kính các lớp (đơn vị cảnh; R = 48).
@@ -38,10 +39,11 @@ const ignite = (local: number, start: number, seed: number) => {
 };
 
 export const ZodiacRing: React.FC<{
-  chart: FilmChartPayload; houseGlow: Record<number, number>; focusLon?: number; camPos: Vector3; t: number; strength: number;
+  chart: FilmChartPayload; houseGlow: Record<number, number>; focusLon?: number; selectedTarget: FilmSceneTarget | null;
+  reduced: boolean; camPos: Vector3; t: number; strength: number;
   /** Shot 4: frame cục bộ để diễn lại nhịp của clip (vòng quét vào → chòm sao → neon bừng). */
   intro?: number;
-}> = ({ chart, houseGlow, focusLon, camPos, t, strength, intro }) => {
+}> = ({ chart, houseGlow, focusLon, selectedTarget, reduced, camPos, t, strength, intro }) => {
   const g = useMemo(() => {
     const ticks: [Vector3, Vector3][] = [];
     for (let d = 0; d < 360; d += 5) ticks.push([lonToVec(d, R - (d % 30 === 0 ? 1.4 : 0.8)), lonToVec(d, R)]);
@@ -87,7 +89,7 @@ export const ZodiacRing: React.FC<{
       {ring(g.hubC, 1.3, 0.45, 5)}
       <GlowMesh geo={g.spokes} color={SILVER} px={0.8} o={0.22 * s * discIn} halo={0.4} />
 
-      {/* Lát nhà đang được nói tới: phủ tím rất nhẹ (clip không có lát màu). */}
+      {/* House được nói tới: quầng champagne nhẹ quanh số La Mã. */}
       {chart.houses?.map((house) => {
         const index = signIndex(house.sign);
         if (index === null) return null;
@@ -95,12 +97,12 @@ export const ZodiacRing: React.FC<{
         const pos = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
         if (!pos) return null;
         return <group key={house.id}>
-          {glow > 0.01 && <sprite position={pos} scale={[6 + glow * 2, 6 + glow * 2, 1]}><spriteMaterial map={glowTexture()} color="#9f83ff" transparent opacity={0.7 * glow * s} blending={AdditiveBlending} depthWrite={false} /></sprite>}
+          {glow > 0.01 && <sprite position={pos} scale={[6 + glow * 2, 6 + glow * 2, 1]}><spriteMaterial map={glowTexture()} color={SIGN_HALO} transparent opacity={0.7 * glow * s} blending={AdditiveBlending} depthWrite={false} /></sprite>}
           <Flat lon={index * 30 + 15} r={ROMAN_R} w={5.6} h={2.8} map={romanTex(ROMAN[house.number - 1])} color="#ffffff" o={(0.55 + 0.35 * glow) * s * discIn} />
         </group>;
       })}
 
-      {/* Ký hiệu cung neon nằm phẳng trên đĩa: quầng tím + lõi hồng trắng. */}
+      {/* Ký hiệu cung nằm phẳng trên đĩa: quầng champagne + lõi trắng ấm. */}
       {SIGN_GLYPHS.map((glyph, i) => {
         const mid = i * 30 + 15;
         const p = lonToVec(mid, GLYPH_R);
@@ -109,15 +111,17 @@ export const ZodiacRing: React.FC<{
         const focus = Math.max(0, 1 - d / 22);
         const breathe = 0.86 + 0.14 * Math.sin(t * 1.4 + i * 1.3);
         const on = intro === undefined ? 1 : ignite(L, 92 + ((i * 5) % 12) * 3, i);
-        const k = Math.min(1.1, (0.55 + 0.15 * near + 0.45 * focus) * breathe) * s * on;
+        const k = Math.min(1.18, (0.78 + 0.18 * near + 0.4 * focus) * breathe) * s * on;
         const size = 7.6 + 1.2 * focus;
         return (
           <group key={glyph}>
-            <Flat lon={mid} r={GLYPH_R} w={size * 1.7} h={size * 1.7} map={neonHalo(glyph)} color={NEON_HALO} o={0.85 * k} y={0.02} />
-            <Flat lon={mid} r={GLYPH_R} w={size} h={size} map={neonCore(glyph)} color={NEON_CORE} o={k} y={0.05} />
+            <Flat lon={mid} r={GLYPH_R} w={size * 1.7} h={size * 1.7} map={neonHalo(glyph)} color={SIGN_HALO} o={Math.min(1.35, 1.2 * k)} y={0.02} toneMapped={false} />
+            <Flat lon={mid} r={GLYPH_R} w={size} h={size} map={neonCore(glyph)} color={SIGN_CORE} o={Math.min(1.2, 1.1 * k)} y={0.05} toneMapped={false} />
           </group>
         );
       })}
+
+      <SelectionBoundaryVfx chart={chart} target={selectedTarget} reduced={reduced} time={t} />
     </group>
   );
 };

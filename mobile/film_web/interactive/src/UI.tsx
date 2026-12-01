@@ -291,7 +291,7 @@ const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div 
   : { position: "absolute", left: 1120, right: 96, top: 210, pointerEvents: "auto" }}>
   <div style={{ color: "rgba(255,226,190,0.9)", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 6 }}>YOUR SKY</div>
   <h1 style={{ fontFamily: sans.fontFamily, fontWeight: 700, fontSize: PORTRAIT ? 49 : 40, lineHeight: 1.2, margin: "16px 0", textShadow: "0 2px 25px #02030a" }}>A chart built from your details.</h1>
-  <p style={{ color: SECONDARY, fontFamily: sans.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, margin: 0 }}>Tap a planet to explore its placement. Tap a purple zodiac glyph or Roman house number to open that house reading, or browse every detail in All Readings.</p>
+  <p style={{ color: SECONDARY, fontFamily: sans.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, margin: 0 }}>Tap a planet to explore its placement. Tap a gold-white zodiac glyph or Roman house number to open that house reading, or browse every detail in All Readings.</p>
   <div style={{ color: "#8d8d99", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 18 : 15, letterSpacing: 2, marginTop: 18 }}>{PORTRAIT ? "SWIPE TO ROTATE · PINCH TO ZOOM" : "DRAG TO ROTATE · SCROLL TO ZOOM"}</div>
   <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 30 }}>
     <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE FILM" : "▶ PLAY FILM"}</button>
