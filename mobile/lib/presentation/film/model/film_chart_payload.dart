@@ -1,3 +1,4 @@
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
@@ -43,9 +44,10 @@ final class FilmChartPayload {
           !seenPlanets.add(identity)) {
         continue;
       }
+      final planetName = _filmPlanetWireValue(identity, chart.mode)!;
       bodies.add({
         'id': identity.wireValue.toLowerCase(),
-        'planet': identity.wireValue,
+        'planet': planetName,
         'sign': sign,
         if (planet.degree != null) 'degree': planet.degree,
         if (birthTimeVerified && _validHouseNumber(houseNumber))
@@ -85,7 +87,7 @@ final class FilmChartPayload {
       lifePeriods: birthTimeVerified
           ? [
               for (final period in chart.lifePeriods)
-                ?_periodToJson(period, languageCode),
+                ?_periodToJson(period, languageCode, chart.mode),
             ]
           : null,
     );
@@ -233,7 +235,7 @@ _verifiedData(PartnerChartResult chart) {
       'planets': [
         for (final planet in house.planets)
           if (planet != null && planet != AstrologyPlanet.unknown)
-            planet.wireValue,
+            _filmPlanetWireValue(planet, chart.mode)!,
       ],
     });
 
@@ -250,7 +252,7 @@ _verifiedData(PartnerChartResult chart) {
       );
       aspects.add({
         'id': duplicateIndex == 1 ? key : '$key-$duplicateIndex',
-        'sourcePlanet': sourcePlanet.wireValue,
+        'sourcePlanet': _filmPlanetWireValue(sourcePlanet, chart.mode)!,
         'targetHouseNumber': number,
         if (aspect.strength != null) 'strength': aspect.strength,
         if (aspect.houseCount != null) 'houseCount': aspect.houseCount,
@@ -325,7 +327,10 @@ Map<String, Object?>? _westernAscendant(WesternPartnerChartAscendant? source) {
     'sign': sign,
     if (source.degree != null) 'degree': source.degree,
     if (source.lunarMansion != null) 'lunarMansion': source.lunarMansion,
-    ...?_optionalField('mansionLord', _planetWireValue(source.mansionLord)),
+    ...?_optionalField(
+      'mansionLord',
+      _filmPlanetWireValue(source.mansionLord, AstrologyMode.western),
+    ),
     if (source.mansionQuarter != null) 'mansionQuarter': source.mansionQuarter,
   };
 }
@@ -333,16 +338,18 @@ Map<String, Object?>? _westernAscendant(WesternPartnerChartAscendant? source) {
 Map<String, Object?>? _periodToJson(
   ChartLifePeriod period,
   String languageCode,
+  AstrologyMode mode,
 ) {
   if (period.planet == AstrologyPlanet.unknown) return null;
   final meaning = period.meaning?[languageCode];
   return {
-    'planet': period.planet.wireValue,
+    'planet': _filmPlanetWireValue(period.planet, mode),
     'start': period.start.toYYYYMMDD(),
     'end': period.end.toYYYYMMDD(),
     if (meaning != null && meaning.trim().isNotEmpty) 'meaning': meaning,
     'children': [
-      for (final child in period.children) ?_periodToJson(child, languageCode),
+      for (final child in period.children)
+        ?_periodToJson(child, languageCode, mode),
     ],
   };
 }
@@ -351,6 +358,16 @@ String? _planetWireValue(AstrologyPlanet? planet) =>
     planet == null || planet == AstrologyPlanet.unknown
     ? null
     : planet.wireValue;
+
+String? _filmPlanetWireValue(AstrologyPlanet? planet, AstrologyMode mode) {
+  final wireValue = _planetWireValue(planet);
+  if (wireValue == null || mode == AstrologyMode.vedic) return wireValue;
+  return switch (planet) {
+    AstrologyPlanet.rahu => 'North Node',
+    AstrologyPlanet.ketu => 'South Node',
+    _ => wireValue,
+  };
+}
 
 Map<String, Object?>? _optionalField(String key, Object? value) =>
     value == null ? null : {key: value};

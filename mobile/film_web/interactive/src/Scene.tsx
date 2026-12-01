@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdditiveBlending, DoubleSide, Matrix4, Quaternion, type BufferGeometry, type Texture, Vector3 } from "three";
+import { AdditiveBlending, DoubleSide, type BufferGeometry, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { W } from "./layout";
@@ -9,7 +9,6 @@ import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
 import { BODY_RADII, R, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
-import { Nakshatra, nakAnchor } from "../../src/fullfilm/Nakshatra";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks, curveFor } from "../../src/fullfilm/Links";
 import { DignityLayer } from "../../src/fullfilm/Dignity";
@@ -24,7 +23,6 @@ import { NakshatraRelicRing } from "./NakshatraRelicRing";
 import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
 
 const SKY = spaceSkyMatrix();
-const UP = new Vector3(0, 1, 0);
 const TEXTURES: Record<string, string> = {
   Sun: "sun", Moon: "moon", Mercury: "mercury", Venus: "venus", Mars: "mars", Jupiter: "jupiter",
   Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
@@ -238,15 +236,8 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
   }
 
   const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : null;
-  const focusPos = focusedBody ? bodyPos(focusedBody, chart) : null;
   const effectPos = target ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : "#b39aff";
-  const nakScale = 0.34;
-  const q = useMemo(() => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(cam.pos, cam.look, UP)), [cam.pos.x, cam.pos.y, cam.pos.z, cam.look.x, cam.look.y, cam.look.z]);
-  const nakPos = useMemo(() => {
-    if (!focusPos || focusLongitude === null) return null;
-    return focusPos.clone().sub(nakAnchor(focusLongitude).multiplyScalar(nakScale).applyQuaternion(q));
-  }, [focusPos?.x, focusPos?.y, focusPos?.z, focusLongitude, q]);
   const ascLon = ascendantLongitude(chart);
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
 
@@ -254,7 +245,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={0.9} />
-    {chart.mode === "vedic" && <NakshatraRelicRing chart={chart} />}
+    <NakshatraRelicRing chart={chart} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} reduced={C.reduced} />
     {chart.bodies.map((body) => {
@@ -268,8 +259,6 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
       const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
-    {focusedBody && nakPos && chart.mode === "vedic" && focusLongitude !== null && C.sceneBeat !== "macro" && C.sceneBeat !== "macro-sun" &&
-      <group position={nakPos} quaternion={q} scale={nakScale}><Nakshatra lon={focusLongitude} mode={chart.mode} progress={C.reduced ? 1 : Math.min(1, C.sceneT / 1.2)} color={colorOf(focusedBody.planet)} family={mono.fontFamily} /></group>}
     {(C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={mono.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={mono.fontFamily} reduced={C.reduced} />
