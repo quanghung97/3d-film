@@ -16,7 +16,7 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
-import 'package:astara/presentation/film/film_narration_export.dart';
+import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
@@ -52,7 +52,7 @@ class _FilmScreenState extends State<FilmScreen>
   static const _filmLocaleTag = 'en-US';
 
   FilmAssetServer? _assetServer;
-  FilmNarrationExport? _narrationExport;
+  FilmNarrationController? _narration;
   WebViewController? _controller;
   bool _appForeground = true;
   bool _pageLoaded = false;
@@ -168,9 +168,7 @@ class _FilmScreenState extends State<FilmScreen>
 
       _assetServer = assetServer;
       _controller = controller;
-      _narrationExport = FilmNarrationExport(
-        assetServer: assetServer,
-        baseUri: uri,
+      _narration = FilmNarrationController(
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -181,8 +179,8 @@ class _FilmScreenState extends State<FilmScreen>
       if (mounted && generation == _loadGeneration) setState(() {});
     } catch (_) {
       if (generation == _loadGeneration && _assetServer == assetServer) {
-        final narration = _narrationExport;
-        _narrationExport = null;
+        final narration = _narration;
+        _narration = null;
         _assetServer = null;
         unawaited(narration?.dispose());
       }
@@ -197,7 +195,7 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
-          unawaited(_narrationExport?.handleWebMessage(payload));
+          unawaited(_narration?.handleWebMessage(payload));
           return;
         }
       } on FormatException {
@@ -420,8 +418,8 @@ class _FilmScreenState extends State<FilmScreen>
     await _javascriptQueue;
     final oldServer = _assetServer;
     _assetServer = null;
-    final oldNarration = _narrationExport;
-    _narrationExport = null;
+    final oldNarration = _narration;
+    _narration = null;
     _controller = null;
     _pageLoaded = false;
     _webReady = false;
@@ -444,7 +442,7 @@ class _FilmScreenState extends State<FilmScreen>
     ++_loadGeneration;
     ++_chartSendGeneration;
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_narrationExport?.dispose());
+    unawaited(_narration?.dispose());
     unawaited(_assetServer?.close());
     super.dispose();
   }

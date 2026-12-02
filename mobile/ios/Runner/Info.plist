@@ -64,8 +64,6 @@
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Astara uses your current location to personalize conversation guidance.</string>
-		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Astara saves your exported Film videos to your photo library.</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSAllowsLocalNetworking</key>

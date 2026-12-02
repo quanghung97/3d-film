@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
 import { R, SIGN_GLYPHS, bodyLongitude, bodyPos, lonToVec, signIndex } from "../lib/astro";
-import { glowTexture, glyphTexture } from "../lib/textures";
+import { glowTexture, glyphStrokeTexture } from "../lib/textures";
 import { colorOf } from "./config";
+import { ZODIAC_SIGNATURES } from "./zodiacSignatures";
 
 export type WheelStyle = "mandala" | "orrery" | "horizon" | "tunnel" | "spiral" | "constell";
 type SceneBeat = "overview" | "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
@@ -59,7 +60,7 @@ const Mandala: React.FC<{ time: number; progress: number }> = ({ time, progress 
         <meshBasicMaterial color={signColor(index)} transparent opacity={0.2 + 0.06 * Math.sin(time + index)} side={DoubleSide} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <sprite position={lonToVec(index * 30 + 15, 50, 1.4)} scale={[5 * open, 5 * open, 1]}>
-        <spriteMaterial map={glyphTexture(glyph)} color={signColor(index)} transparent opacity={0.88 * open} depthWrite={false} />
+        <spriteMaterial map={glyphStrokeTexture(index, ZODIAC_SIGNATURES[index].strokes)} color={signColor(index)} transparent opacity={0.88 * open} depthWrite={false} />
       </sprite>
     </group>;
   })}
@@ -93,7 +94,7 @@ const Horizon: React.FC<{ time: number; progress: number }> = ({ time, progress 
         <meshBasicMaterial color={signColor(index)} transparent opacity={0.56} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <sprite position={[point.x, height + 1.8, point.z]} scale={[3, 3, 1]}>
-        <spriteMaterial map={glyphTexture(glyph)} color={signColor(index)} transparent opacity={height > 0.1 ? 0.92 : 0} depthWrite={false} />
+        <spriteMaterial map={glyphStrokeTexture(index, ZODIAC_SIGNATURES[index].strokes)} color={signColor(index)} transparent opacity={height > 0.1 ? 0.92 : 0} depthWrite={false} />
       </sprite>
       <Glow pos={point.clone().setY(0.3)} color={signColor(index)} size={1.1 + 0.25 * Math.sin(time + index)} opacity={0.62} />
     </group>;
@@ -107,7 +108,7 @@ const Tunnel: React.FC<{ time: number; progress: number }> = ({ time, progress }
     const radius = 6 * smooth((progress - index * 0.02) / 0.32);
     return <group key={glyph} position={point} rotation={[0, angle - Math.PI / 2 + time * 0.025, 0]}>
       <mesh><torusGeometry args={[radius, 0.045, 6, 72, Math.PI]} /><meshBasicMaterial color={signColor(index)} transparent opacity={0.68} blending={AdditiveBlending} depthWrite={false} /></mesh>
-      <sprite position={[0, radius + 1.7, 0]} scale={[3, 3, 1]}><spriteMaterial map={glyphTexture(glyph)} color={signColor(index)} transparent opacity={progress} depthWrite={false} /></sprite>
+      <sprite position={[0, radius + 1.7, 0]} scale={[3, 3, 1]}><spriteMaterial map={glyphStrokeTexture(index, ZODIAC_SIGNATURES[index].strokes)} color={signColor(index)} transparent opacity={progress} depthWrite={false} /></sprite>
     </group>;
   })}
 </group>;
@@ -127,7 +128,7 @@ const Spiral: React.FC<{ time: number; progress: number }> = ({ time, progress }
     {SIGN_GLYPHS.map((glyph, index) => {
       const longitude = index * 30 + 15;
       return <sprite key={glyph} position={lonToVec(longitude, R + 3, spiralLift(longitude, 1))} scale={[2.8, 2.8, 1]}>
-        <spriteMaterial map={glyphTexture(glyph)} color={signColor(index)} transparent opacity={0.94} depthWrite={false} />
+        <spriteMaterial map={glyphStrokeTexture(index, ZODIAC_SIGNATURES[index].strokes)} color={signColor(index)} transparent opacity={0.94} depthWrite={false} />
       </sprite>;
     })}
   </group>;

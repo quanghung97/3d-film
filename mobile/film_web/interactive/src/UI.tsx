@@ -6,7 +6,7 @@ import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, beginFilmExport, clearFilmExportError, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
+import { backToSky, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
@@ -191,7 +191,6 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     };
     const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const onDown = (event: PointerEvent) => {
-      if (C.exporting) return;
       if ((event.target as HTMLElement).closest(".hit")) return;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       element.setPointerCapture(event.pointerId);
@@ -199,7 +198,6 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (points.size === 2) { pinchDistance = spread(); if (down) down.moved = true; }
     };
     const onMove = (event: PointerEvent) => {
-      if (C.exporting) { points.clear(); down = null; return; }
       const previous = points.get(event.pointerId);
       if (previous) {
         const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
@@ -230,7 +228,6 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (changed) { if (hover) audio.blip("sfx/tick.mp3", 0.06, 1.2); bump(); }
     };
     const onUp = (event: PointerEvent) => {
-      if (C.exporting) { points.clear(); down = null; return; }
       if (!points.has(event.pointerId)) return;
       points.delete(event.pointerId);
       if (points.size || !down) return;
@@ -244,12 +241,12 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     };
     const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) { down = null; cameraControlTaken = false; } };
     const onWheel = (event: WheelEvent) => {
-      if (C.exporting || C.drawer) return;
+      if (C.drawer) return;
       event.preventDefault();
       takeManualCameraControl();
       orbit.zoom(event.deltaY);
     };
-    const onLeave = () => { if (C.exporting) return; C.hover = null; bump(); };
+    const onLeave = () => { C.hover = null; bump(); };
     element.addEventListener("pointerdown", onDown);
     element.addEventListener("pointermove", onMove);
     element.addEventListener("pointerup", onUp);
@@ -283,36 +280,6 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
   </div>
 </div>;
 
-const ExportButton: React.FC<{ reading: Pick<FilmReading, "id" | "label">; chart: FilmChartPayload }> = ({ reading, chart }) => <button
-  className="btn hit film-export-button"
-  disabled={!C.narrationReady || C.exporting}
-  onClick={() => {
-    beginFilmExport();
-    const narration = reading.id === "overview" ? narrationConfigForChart(chart) : null;
-    window.AstaraFilmChannel?.postMessage(JSON.stringify({
-      type: "export.request",
-      readingId: reading.id,
-      openingDuration: narration?.openingDuration ?? 0,
-      closingDuration: narration?.closingDuration ?? 0,
-    }));
-  }}
->
-  ↓ EXPORT VIDEO
-</button>;
-
-const ExportStatus: React.FC = () => {
-  if (C.exporting) return <div className="film-export-status hit" role="status">
-    <div>RENDERING VIDEO · {Math.round(C.exportProgress * 100)}%</div>
-    <progress max={1} value={C.exportProgress} />
-    <button className="btn hit" onClick={() => window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "export.cancel" }))}>CANCEL</button>
-  </div>;
-  if (C.exportError) return <div className="film-export-error hit" role="alert">
-    <span>{C.exportError}</span>
-    <button className="btn hit" onClick={clearFilmExportError}>CLOSE</button>
-  </div>;
-  return null;
-};
-
 const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   if (!C.cam || C.mode !== "explore") return null;
   applyCam(C.cam);
@@ -340,7 +307,6 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-      <ExportButton reading={reading} chart={chart} />
       <button className="btn hit" onClick={backToSky}>✕ SKY</button>
       <button className="btn hit" onClick={() => start(reading.id, chart)}>↺ REPLAY</button>
       <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
@@ -448,11 +414,6 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (C.exporting) {
-        const cancelButton = (event.target as HTMLElement).closest(".film-export-status button");
-        if (!cancelButton) event.preventDefault();
-        return;
-      }
       if ((event.target as HTMLElement).tagName === "INPUT") return;
       if (creditsOpen && event.key !== "Escape") return;
       if (event.key === "Escape") {
@@ -480,7 +441,7 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;
   return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`} style={{ width: W, height: H, transform: `scale(${scale})` }}>
-    <div className="film-controls" inert={C.exporting}>
+    <div className="film-controls">
       {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
       <CinematicOverlay reading={reading} chart={chart} />
       {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
@@ -497,6 +458,5 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
       {closingCardVisible && <FilmClosingCard chart={chart} />}
       {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: normal.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}
     </div>
-    <ExportStatus />
   </div>;
 };

@@ -10,9 +10,6 @@
          Without this declaration the request silently resolves to denied and
          no push is ever shown. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
     <application
         android:label="Astara"
         android:name="${applicationName}"

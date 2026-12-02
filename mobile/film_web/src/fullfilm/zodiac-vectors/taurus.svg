@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Taurus">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 48 A32 32 0 1 1 63.99 48 Z"/>
+    <path d="M15 17 C34 17 28 48 64 48 C100 48 94 17 113 17"/>
+  </g>
+</svg>

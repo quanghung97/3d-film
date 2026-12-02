@@ -21,19 +21,18 @@ final class FilmAssetServer {
   HttpServer? _server;
   Set<String> _assets = const {};
   Future<Uri>? _startFuture;
-  String? _exportToken;
-  Future<void> Function(Uint8List jpeg, int index)? _onExportFrame;
 
   /// The base URL of the running site, including the requested portrait layout.
   Future<Uri> start() => _startFuture ??= _start();
 
   Future<Uri> _start() async {
     final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
-    _assets = manifest
-        .listAssets()
-        .where((asset) => asset.startsWith(_assetRoot))
-        .toSet()
-      ..addAll(_nativeFonts.values);
+    _assets =
+        manifest
+            .listAssets()
+            .where((asset) => asset.startsWith(_assetRoot))
+            .toSet()
+          ..addAll(_nativeFonts.values);
     if (!_assets.contains(_indexAsset)) {
       throw StateError('The bundled Film site is missing index.html.');
     }
@@ -56,10 +55,6 @@ final class FilmAssetServer {
       if (!_isLoopbackRequest(request)) {
         response.statusCode = HttpStatus.forbidden;
         response.headers.contentLength = 0;
-        return;
-      }
-      if (request.method == 'POST' &&
-          await _serveExportFrame(request, response)) {
         return;
       }
       if (request.method != 'GET' && request.method != 'HEAD') {
@@ -128,67 +123,6 @@ final class FilmAssetServer {
     }
   }
 
-  /// Opens the frame-upload route for one in-progress MP4 export.
-  void beginExport(
-    String token,
-    Future<void> Function(Uint8List jpeg, int index) onFrame,
-  ) {
-    _exportToken = token;
-    _onExportFrame = onFrame;
-  }
-
-  /// Closes the frame-upload route once export finishes or is cancelled.
-  void endExport() {
-    _exportToken = null;
-    _onExportFrame = null;
-  }
-
-  Future<bool> _serveExportFrame(
-    HttpRequest request,
-    HttpResponse response,
-  ) async {
-    final segments = request.uri.pathSegments;
-    if (segments.length != 3 ||
-        segments[0] != '_film-export' ||
-        segments[2] != 'frame') {
-      return false;
-    }
-
-    final token = _exportToken;
-    final onFrame = _onExportFrame;
-    final index = int.tryParse(request.uri.queryParameters['index'] ?? '');
-    if (token == null ||
-        segments[1] != token ||
-        onFrame == null ||
-        index == null ||
-        index < 0 ||
-        request.headers.contentType?.mimeType != 'image/jpeg' ||
-        request.contentLength > 12 * 1024 * 1024) {
-      response
-        ..statusCode = HttpStatus.badRequest
-        ..headers.contentLength = 0;
-      return true;
-    }
-
-    final bytes = BytesBuilder(copy: false);
-    var length = 0;
-    await for (final chunk in request) {
-      length += chunk.length;
-      if (length > 12 * 1024 * 1024) {
-        response
-          ..statusCode = HttpStatus.badRequest
-          ..headers.contentLength = 0;
-        return true;
-      }
-      bytes.add(chunk);
-    }
-    await onFrame(bytes.takeBytes(), index);
-    response
-      ..statusCode = HttpStatus.noContent
-      ..headers.contentLength = 0;
-    return true;
-  }
-
   bool _isLoopbackRequest(HttpRequest request) {
     final server = _server;
     if (server == null ||
@@ -252,7 +186,6 @@ final class FilmAssetServer {
 
   /// Stops the loopback server.
   Future<void> close() async {
-    endExport();
     await _server?.close(force: true);
     _server = null;
   }

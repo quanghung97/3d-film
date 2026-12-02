@@ -115,18 +115,15 @@ export const useSolarTextures = () => {
   useEffect(() => {
     const names = [...PLANETS, "moon", "sun", "saturn_ring"];
     const loader = new TextureLoader();
-    Promise.all([
-      ...names.map((n) => loader.loadAsync(staticFile(`tex/${n}.jpg`))),
-      loader.loadAsync(staticFile("planet-soft-glow.png")),
-    ])
+    Promise.all(names.map((n) => loader.loadAsync(staticFile(`tex/${n}.jpg`))))
       .then((maps) => {
         const o: Record<string, unknown> = {};
         maps.forEach((m, i) => {
           m.colorSpace = SRGBColorSpace;
           m.anisotropy = 8;
-          if (i < names.length) m.flipY = false; // texture lấy từ glTF: gốc UV ở góc trên trái
+          m.flipY = false; // texture lấy từ glTF: gốc UV ở góc trên trái
           m.needsUpdate = true;
-          o[names[i] ?? "planetHalo"] = m;
+          o[names[i]!] = m;
         });
         setTex(o);
         continueRender(h);

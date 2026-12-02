@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Scorpio">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 29 C18 17 34 23 34 39 V99"/>
+    <path d="M34 40 C34 17 60 17 60 40 V99"/>
+    <path d="M60 40 C60 17 86 17 86 40 V88 C86 111 103 113 117 96"/>
+    <path d="M101 92 L117 96 L112 112"/>
+  </g>
+</svg>

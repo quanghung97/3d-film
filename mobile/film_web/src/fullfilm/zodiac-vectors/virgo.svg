@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Virgo">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 29 C19 17 35 23 35 39 V99"/>
+    <path d="M35 40 C35 17 61 17 61 40 V99"/>
+    <path d="M61 40 C61 17 87 17 87 40 V84 C87 103 96 111 111 116"/>
+    <path d="M87 52 C103 34 119 48 115 68 C111 88 89 109 74 114"/>
+  </g>
+</svg>

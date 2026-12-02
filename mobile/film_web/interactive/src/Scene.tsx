@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdditiveBlending, DoubleSide, type BufferGeometry, type Texture, Vector3 } from "three";
+import { AdditiveBlending, CanvasTexture, DoubleSide, SRGBColorSpace, type BufferGeometry, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { W } from "./layout";
@@ -35,15 +35,40 @@ const PLANET_MODELS: Record<string, string> = {
 
 export type Assets = { tex: Record<string, unknown>; sky: Texture; usd?: unknown; sat?: unknown };
 
-const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number; map?: Texture }> = ({ pos, color, size, opacity, map }) =>
+const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number }> = ({ pos, color, size, opacity }) =>
   <sprite position={pos} scale={[size, size, 1]}>
-    <spriteMaterial map={map ?? glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
+    <spriteMaterial map={glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
   </sprite>;
 
+let planetHaloMap: CanvasTexture | null = null;
+const planetHaloTexture = () => {
+  if (planetHaloMap) return planetHaloMap;
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext("2d")!;
+  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, "rgba(255,255,255,0)");
+  gradient.addColorStop(0.42, "rgba(255,255,255,0)");
+  gradient.addColorStop(0.45, "rgba(255,255,255,0.2)");
+  gradient.addColorStop(0.48, "rgba(255,255,255,0.9)");
+  gradient.addColorStop(0.5, "rgba(255,255,255,1)");
+  gradient.addColorStop(0.53, "rgba(255,255,255,0.7)");
+  gradient.addColorStop(0.62, "rgba(255,255,255,0.48)");
+  gradient.addColorStop(0.76, "rgba(255,255,255,0.24)");
+  gradient.addColorStop(0.9, "rgba(255,255,255,0.1)");
+  gradient.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  planetHaloMap = new CanvasTexture(canvas);
+  planetHaloMap.colorSpace = SRGBColorSpace;
+  return planetHaloMap;
+};
+
 const PLANET_GLOW_COLORS: Record<string, string> = {
-  Sun: "#ffcf7b", Moon: "#c8e0ff", Mercury: "#9eb2c6", Venus: "#ffc38e", Mars: "#e97961",
-  Jupiter: "#e9b97f", Saturn: "#e4d0a3", Uranus: "#75d8d3", Neptune: "#6ba8ee", Pluto: "#bd8274",
-  "North Node": "#d7d9e6", "South Node": "#ead6b7",
+  Sun: "#ffda91", Moon: "#e4f1ff", Mercury: "#c8eaff", Venus: "#ffd2a0", Mars: "#ff806c",
+  Jupiter: "#ffd091", Saturn: "#ffe4ad", Uranus: "#8ffff0", Neptune: "#86bdff", Pluto: "#ffc1bb",
+  "North Node": "#f5f7ff", "South Node": "#f5f7ff", Rahu: "#f5f7ff", Ketu: "#f5f7ff",
 };
 
 const glowPhaseFor = (planet: string) => {
@@ -80,7 +105,7 @@ const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number
 const SunFlares: React.FC<{ radius: number; active: boolean }> = ({ radius, active }) => {
   return <group>
     {/* The original film uses a plasma close-up and soft corona, not geometric spike meshes. */}
-    <Glow pos={new Vector3()} color="#ffbf67" size={radius * (active ? 18 : 12)} opacity={active ? 0.54 : 0.28} />
+    <Glow pos={new Vector3()} color="#ffbf67" size={radius * 4} opacity={active ? 0.28 : 0.16} />
   </group>;
 };
 
@@ -92,14 +117,14 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const sun = planet === "Sun";
   const color = colorOf(body.planet);
   const glowColor = PLANET_GLOW_COLORS[planet] ?? color;
-  const haloTexture = tex.planetHalo as Texture | undefined;
   const glowPhase = useMemo(() => glowPhaseFor(planet), [planet]);
   const glowWave = (Math.sin(time * (active ? 1.4 : 0.65) + glowPhase) + 1) / 2;
-  const glowBaseOpacity = node ? 0.18 : sun ? 0.3 : 0.32;
+  const glowBaseOpacity = node ? 1.2 : sun ? 1.25 : 1.2;
   const haloNear = 1 - Math.min(1, Math.max(0, (pos.distanceTo(camPos) - 25) / 90));
-  const haloViewScale = 0.5 + 0.5 * Math.max(haloNear, active ? 0.22 : 0);
+  const haloViewScale = 0.92 + 0.08 * Math.max(haloNear, active ? 0.22 : 0);
   const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale;
-  const haloPosition = pos.clone().addScaledVector(camPos.clone().sub(pos).normalize(), -radius * 0.08);
+  const viewDirection = camPos.clone().sub(pos).normalize();
+  const haloPosition = pos.clone().addScaledVector(viewDirection, radius * 0.035);
   const targetKind = C.activeTarget?.kind;
   const readingModel = readingTarget && (targetKind === "body" || targetKind === "period" || targetKind === "aspect") && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat);
   const modelFile = PLANET_MODELS[planet];
@@ -118,7 +143,7 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
           <sphereGeometry args={[radius, 48, 32]} />
           {sun
             ? <meshBasicMaterial map={texture} color="#fff0cf" toneMapped={false} />
-            : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.1 + (active ? 0.18 : 0)} />}
+            : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.16 + (active ? 0.18 : 0)} />}
         </mesh>}
     {planet === "Saturn" && !model && <mesh position={pos} rotation={[1.18, 0.25, 0.15]}>
       <ringGeometry args={[radius * 1.35, radius * 2.15, 80]} />
@@ -128,7 +153,9 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
       <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
-    <Glow pos={haloPosition} color={glowColor} size={radius * 8} opacity={glowOpacity} map={haloTexture} />
+    <sprite position={haloPosition} scale={[radius * 4, radius * 4, 1]} renderOrder={5}>
+      <spriteMaterial map={planetHaloTexture()} color={glowColor} transparent opacity={glowOpacity} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+    </sprite>
     {sun && <group position={pos}><SunFlares radius={radius} active={active} /></group>}
     {sun && <pointLight position={pos} color="#ffe2be" intensity={4} distance={150} decay={2} />}
   </group>;
@@ -304,14 +331,12 @@ const Driver: React.FC = () => {
   const setDpr = useThree((state) => state.setDpr);
   const state = useMemo(() => ({
     low: 0,
-    dpr: C.exportCapture
-      ? W / Math.max(1, gl.domElement.clientWidth)
-      : Math.min(window.devicePixelRatio, 1.5),
+    dpr: Math.min(window.devicePixelRatio, 1.5),
   }), [gl]);
   useMemo(() => { gl.setPixelRatio(state.dpr); }, [gl, state]);
   useFrame((_, dt) => {
     step(dt);
-    if (!C.exportCapture && C.fps > 0 && C.fps < 28 && state.dpr > 1) {
+    if (C.fps > 0 && C.fps < 28 && state.dpr > 1) {
       state.low += dt;
       if (state.low > 2) { state.dpr = 1; setDpr(1); }
     } else state.low = 0;

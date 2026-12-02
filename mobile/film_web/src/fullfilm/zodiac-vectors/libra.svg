@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Libra">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 78 H44 C27 65 27 47 39 34 C52 19 76 19 89 34 C101 47 101 65 84 78 H115"/>
+    <path d="M13 101 H115"/>
+  </g>
+</svg>

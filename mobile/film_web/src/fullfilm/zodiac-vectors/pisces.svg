@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pisces">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 17 C58 45 58 83 25 111"/>
+    <path d="M103 17 C70 45 70 83 103 111"/>
+    <path d="M25 64 H103"/>
+  </g>
+</svg>

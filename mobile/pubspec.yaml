@@ -79,7 +79,6 @@ dependencies:
   astara_markdown:
     path: packages/astara_markdown
   flutter_svg: ^2.3.0
-  share_plus: ^13.3.0
   in_app_purchase: ^3.3.0
   in_app_purchase_android: ^0.5.3
 
@@ -132,9 +131,6 @@ dependencies:
   flutter_tts: ^4.2.5
   just_audio: ^0.10.6
   video_frames: ^1.3.1
-  image: ^4.13.1
-  gal: ^3.0.1
-  flutter_local_notifications: ^19.5.0
   shared_preferences: ^2.5.6
 
 flutter_gen:
@@ -152,7 +148,6 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  share_plus_platform_interface: ^7.2.0
 
   # ==========================================
   # 1. LINT
@@ -217,7 +212,6 @@ flutter:
     - assets/images/life_cycles/
     - assets/film_web/index.html
     - assets/film_web/assets/
-    - assets/film_web/planet-soft-glow.png
     - assets/film_web/models/
     - assets/film_web/sfx/
     - assets/film_web/tex/

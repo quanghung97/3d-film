@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Gemini">
+  <g fill="none" stroke="#fff8e9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 19 Q64 39 108 19"/>
+    <path d="M20 109 Q64 89 108 109"/>
+    <path d="M46 28 V100"/>
+    <path d="M82 28 V100"/>
+  </g>
+</svg>

@@ -11,7 +11,7 @@
 // intro (0..1, chỉ ở shot 4): các vòng quét vào, ký hiệu neon chập chờn rồi bừng sáng như clip.
 import { useMemo } from "react";
 import { useThree } from "@react-three/fiber";
-import { AdditiveBlending, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Float32BufferAttribute, ShaderMaterial, TubeGeometry, Vector3 } from "three";
+import { AdditiveBlending, BufferGeometry, Color, CurvePath, DoubleSide, Float32BufferAttribute, LineCurve3, ShaderMaterial, TubeGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
 import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, houseMid, lonToVec, signIndex } from "../lib/astro";
@@ -73,17 +73,16 @@ const pointForSign = (index: number, tangent: number, radial: number, height: nu
 const zodiacArt = () => ZODIAC_SIGNATURES.map((sign) => {
   const strokes = sign.strokes.map((stroke) => {
     const controls = stroke.map(([tangent, radial]) => pointForSign(sign.index, tangent, radial, SIGN_ART_HEIGHT));
-    const curve = new CatmullRomCurve3(controls, false, "centripetal", 0.5);
-    const segments = Math.max(18, (controls.length - 1) * 9);
+    const curve = new CurvePath<Vector3>();
+    controls.slice(1).forEach((point, index) => curve.add(new LineCurve3(controls[index], point)));
+    const segments = Math.max(18, (controls.length - 1) * 6);
     return new TubeGeometry(curve, segments, 0.035, 6, false);
   });
   const lines = mergeGeometries(strokes, false)!;
   strokes.forEach((stroke) => stroke.dispose());
 
   const nodes = new Map<string, readonly [number, number]>();
-  for (const stroke of sign.strokes) {
-    for (const point of stroke) nodes.set(`${point[0].toFixed(4)}:${point[1].toFixed(4)}`, point);
-  }
+  for (const point of sign.nodes) nodes.set(`${point[0].toFixed(4)}:${point[1].toFixed(4)}`, point);
   const positions: number[] = [], sizes: number[] = [], phases: number[] = [];
   [...nodes.values()].forEach(([tangent, radial], nodeIndex) => {
     const point = pointForSign(sign.index, tangent, radial, SIGN_ART_HEIGHT + 0.035);

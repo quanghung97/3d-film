@@ -29,12 +29,9 @@ type NarrationPlan = { openingDuration: number; closingDuration: number; totalDu
 let narrationPlan: NarrationPlan | null = null;
 let singleNarrationPlan: NarrationPlan | null = null;
 let singleNarrationPending = false;
-let singleNarrationPlanBeforeExport: NarrationPlan | null = null;
 let initialOverviewPending = false;
 let initialOverviewStarted = false;
 let initialOverviewPendingChart: FilmChartPayload | null = null;
-let exportReadingSegment: NarrationSegment | null = null;
-let exportReadingId: string | null = null;
 let narrationTimelineEnabled = false;
 let narrationPosition = 0;
 let narrationPositionAt = 0;
@@ -296,7 +293,6 @@ const playbackScript = (chart: FilmChartPayload) => {
 };
 
 const durationFor = (reading: FilmReading) => {
-  if (exportReadingSegment?.id === reading.id) return exportReadingSegment.duration;
   const activePlan = singleNarrationPlan ?? narrationPlan;
   const narration = activePlan?.segments.find((segment) => segment.id === reading.id);
   if (narration) return narration.duration;
@@ -641,15 +637,12 @@ export const selectTarget = (kind: "ascendant" | "body" | "house" | "aspect", id
 };
 
 export const resetForChart = () => {
-  if (C.exporting) postNative({ type: "export.cancel" });
   if (narrationPlan) postNative({ type: "narration.stop" });
   narrationPlan = null;
   singleNarrationPlan = null;
   singleNarrationPending = false;
   initialOverviewPending = false;
   initialOverviewPendingChart = null;
-  exportReadingSegment = null;
-  exportReadingId = null;
   narrationTimelineEnabled = false;
   narrationPosition = 0;
   narrationPositionAt = 0;
@@ -662,7 +655,6 @@ export const resetForChart = () => {
   playbackChart = null;
   playbackOpening = false;
   playbackClosing = false;
-  singleNarrationPlanBeforeExport = null;
   playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
@@ -773,7 +765,7 @@ export const narrationConfigForChart = (chart: FilmChartPayload) => ({
   openingDuration: C.reduced ? 0 : OPENING_DURATION,
   closingDuration: C.reduced ? 0 : CLOSING_DURATION,
   readings: playbackScript(chart).map(({ id, text }) => ({ id, text })),
-  exportReadings: readingsForChart(chart).map(({ id, label, text }) => ({ id, label, text })),
+  readingDetails: readingsForChart(chart).map(({ id, text }) => ({ id, text })),
 });
 
 export const installNarrationPlan = (plan: NarrationPlan) => {
@@ -794,7 +786,6 @@ export const setNarrationError = (message: string) => {
   narrationTimelineEnabled = false;
   C.narrationReady = false;
   C.narrationError = message;
-  C.exportError = message;
   bump();
 };
 
@@ -908,101 +899,6 @@ export const setNarrationClock = (seconds: number, playing: boolean) => {
   if (!narrationPlan && !singleNarrationPlan) return;
   narrationTimelineEnabled = true;
   applyNarrationTime(seconds, playing);
-  bump();
-};
-
-export const beginFilmExport = () => {
-  C.exporting = true;
-  C.exportProgress = 0;
-  C.exportError = null;
-  bump();
-  notifyRenderState();
-};
-
-export const beginFilmExportCapture = () => {
-  C.exportCapture = true;
-  bump();
-  notifyRenderState();
-};
-
-export const setFilmExportProgress = (progress: number) => {
-  C.exportProgress = Math.max(0, Math.min(1, progress));
-  bump();
-};
-
-export const endFilmExport = () => {
-  C.exportCapture = false;
-  C.exporting = false;
-  C.exportProgress = 0;
-  exportReadingSegment = null;
-  exportReadingId = null;
-  singleNarrationPlan = singleNarrationPlanBeforeExport;
-  singleNarrationPlanBeforeExport = null;
-  bump();
-  notifyRenderState();
-};
-
-export const setFilmExportError = (message: string) => {
-  C.exportCapture = false;
-  C.exporting = false;
-  C.exportProgress = 0;
-  C.exportError = message;
-  exportReadingSegment = null;
-  exportReadingId = null;
-  singleNarrationPlan = singleNarrationPlanBeforeExport;
-  singleNarrationPlanBeforeExport = null;
-  bump();
-  notifyRenderState();
-};
-
-export const setFilmReadingTimeForExport = (
-  readingId: string,
-  elapsedSeconds: number,
-  speechDuration: number,
-  readingDuration: number,
-  chart: FilmChartPayload,
-  openingDuration = 0,
-  closingDuration = 0,
-) => {
-  const reading = readingForChart(chart, readingId);
-  if (!reading) return;
-  if (exportReadingId !== readingId || playbackChart !== chart) {
-    singleNarrationPlanBeforeExport = singleNarrationPlan;
-    exportReadingId = readingId;
-    exportReadingSegment = { id: readingId, start: openingDuration, speechDuration, duration: readingDuration };
-    narrationTimelineEnabled = false;
-    singleNarrationPlan = {
-      openingDuration,
-      closingDuration,
-      totalDuration: openingDuration + readingDuration + closingDuration,
-      segments: [{ id: readingId, start: openingDuration, speechDuration, duration: readingDuration }],
-    };
-    playbackChart = chart;
-    playbackIndex = 0;
-    playbackOpening = openingDuration > 0;
-    playbackClosing = false;
-    C.playing = true;
-    C.playbackPaused = false;
-    audio.stop();
-    applyReading(readingId, chart);
-    audio.stop();
-    C.playing = false;
-    C.playbackPaused = true;
-    C.narrationMode = true;
-    C.speechDuration = speechDuration;
-  }
-  const localTime = Math.max(0, Math.min(singleNarrationPlan!.totalDuration, elapsedSeconds));
-  applyNarrationTime(localTime, true);
-  C.playing = false;
-  C.playbackPaused = true;
-  C.narrationMode = true;
-  C.speechDuration = speechDuration;
-  bump();
-};
-
-export const clearFilmExportError = () => {
-  C.exportError = null;
-  C.narrationError = null;
   bump();
 };
 

@@ -1,34 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:gal/gal.dart';
-import 'package:image/image.dart' as img;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_frames/video_frames.dart';
 
 import 'package:astara/core/storage/film_opening_state.dart';
-import 'film_asset_server.dart';
 
-final class _FilmReadingData {
-  const _FilmReadingData({required this.label, required this.text});
-
-  final String label;
-  final String text;
-}
-
-/// Owns Film narration audio and its native MP4 export pipeline.
-final class FilmNarrationExport {
-  FilmNarrationExport({
-    required this.assetServer,
-    required this.baseUri,
-    required this.runJavaScript,
-  }) {
+/// Owns Film narration audio and synchronized TTS playback.
+final class FilmNarrationController {
+  FilmNarrationController({required this.runJavaScript}) {
     _positionSubscription = _player
         .createPositionStream(
           steps: 3000,
@@ -47,50 +31,26 @@ final class FilmNarrationExport {
   static const _openingSeconds = 596 / 24;
   static const _closingSeconds = 209 / 24;
   static const _readingGapSeconds = 1.25;
-  static const _frameRate = 24.0;
-  static const _width = 1080;
-  static const _height = 1920;
 
-  final FilmAssetServer assetServer;
-  final Uri baseUri;
   final Future<void> Function(String script) runJavaScript;
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer();
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
-  static const _notificationChannel = AndroidNotificationChannel(
-    'film_exports',
-    'Film exports',
-    description: 'Updates when an exported Film is saved.',
-  );
 
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
-  Future<void>? _notificationsInitialization;
   Directory? _workDirectory;
   PcmAudio? _audio;
-  VideoWriter? _writer;
-  File? _videoFile;
-  Future<void> _frameWrites = Future<void>.value();
-  int _nextFrame = 0;
-  int _totalFrames = 0;
   bool _prepared = false;
   bool _disposed = false;
   bool _appActive = true;
-  bool _resumePlayback = false;
-  bool _exportActive = false;
-  bool _canNotify = false;
-  Duration _resumePosition = Duration.zero;
-  int _exportGeneration = 0;
   int _playbackGeneration = 0;
   Int16List? _overviewSpeech;
   String? _narrationAudioPath;
   bool _playbackClockActive = false;
   Duration? _pendingClock;
   Future<void>? _clockSend;
-  Map<String, _FilmReadingData> _exportReadings = {};
-  String? _exportReadingTitle;
+  Map<String, String> _readingDetails = {};
   String? _chartKey;
 
   Future<void> handleWebMessage(Map<String, dynamic> message) async {
@@ -150,28 +110,6 @@ final class FilmNarrationExport {
           await _player.pause();
           await _sendClock(_player.position);
         }
-      case 'export.request':
-        await _startExport(
-          message['readingId'] as String? ?? '',
-          openingDuration:
-              (message['openingDuration'] as num?)?.toDouble() ?? 0,
-          closingDuration:
-              (message['closingDuration'] as num?)?.toDouble() ?? 0,
-        );
-      case 'export.captureReady':
-        // The WebView has remounted its WebGL canvas for frame capture.
-        break;
-      case 'export.progress':
-        break;
-      case 'export.complete':
-        await _finishExport();
-      case 'export.cancel':
-      case 'export.failed':
-        await _cancelExport(
-          message['type'] == 'export.failed'
-              ? (message['message'] as String? ?? 'Video export failed.')
-              : null,
-        );
     }
   }
 
@@ -182,9 +120,6 @@ final class FilmNarrationExport {
   ) async {
     await previousPreparation;
     if (_disposed || chartKey != _chartKey) return;
-    if (_exportActive) {
-      await _cancelExport(null, resumePlayback: false);
-    }
     await _player.stop();
     _prepared = false;
     _audio = null;
@@ -192,7 +127,7 @@ final class FilmNarrationExport {
     _narrationAudioPath = null;
     _playbackClockActive = false;
     _playbackGeneration++;
-    _exportReadings = {};
+    _readingDetails = {};
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);
@@ -206,14 +141,11 @@ final class FilmNarrationExport {
       final readings = (message['readings'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
       if (readings.isEmpty) throw StateError('Film has no narration.');
-      final exportReadings = (message['exportReadings'] as List<dynamic>)
+      final readingDetails = (message['readingDetails'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
-      _exportReadings = {
-        for (final reading in exportReadings)
-          reading['id'] as String: _FilmReadingData(
-            label: reading['label'] as String? ?? '',
-            text: reading['text'] as String? ?? '',
-          ),
+      _readingDetails = {
+        for (final reading in readingDetails)
+          reading['id'] as String: reading['text'] as String? ?? '',
       };
 
       final temporaryDirectory = await getTemporaryDirectory();
@@ -342,8 +274,8 @@ final class FilmNarrationExport {
     required double openingDuration,
     required double closingDuration,
   }) async {
-    if (!_prepared || _exportActive || _disposed) return;
-    final reading = _exportReadings[readingId];
+    if (!_prepared || _disposed) return;
+    final reading = _readingDetails[readingId];
     final audio = _audio;
     final workDirectory = _workDirectory;
     if (reading == null || audio == null || workDirectory == null) return;
@@ -356,7 +288,7 @@ final class FilmNarrationExport {
 
     var speech = readingId == 'overview' ? _overviewSpeech : null;
     if (speech == null) {
-      final text = _plainText(reading.text);
+      final text = _plainText(reading);
       if (text.isEmpty) return;
       final extension = Platform.isIOS ? 'caf' : 'wav';
       final speechFile = File(
@@ -435,303 +367,6 @@ final class FilmNarrationExport {
       }
     } finally {
       _clockSend = null;
-    }
-  }
-
-  Future<void> _startExport(
-    String readingId, {
-    required double openingDuration,
-    required double closingDuration,
-  }) async {
-    if (!_prepared || _audio == null || _exportActive || _disposed) return;
-    final reading = _exportReadings[readingId];
-    if (reading == null) {
-      await runJavaScript(
-        'window.AstaraFilm?.setExportError?.("This reading is not available for export.");',
-      );
-      return;
-    }
-    _exportActive = true;
-    final generation = ++_exportGeneration;
-    _exportReadingTitle = reading.label;
-    try {
-      _resumePosition = _player.position;
-      _resumePlayback = _player.playing;
-      await _player.pause();
-      await _sendClock(_resumePosition);
-      if (!_isCurrentExport(generation)) return;
-      if (!await Gal.requestPermission()) {
-        await _cancelExport('Allow Photos access to save this video.');
-        return;
-      }
-      await _requestNotificationPermission();
-      if (!_isCurrentExport(generation)) return;
-
-      final text = _plainText(reading.text);
-      if (text.isEmpty) throw StateError('The selected reading has no text.');
-      final extension = Platform.isIOS ? 'caf' : 'wav';
-      final speechFile = File(
-        '${_workDirectory!.path}/export_speech.$extension',
-      );
-      PcmAudio? source;
-      try {
-        await _tts.synthesizeToFile(text, speechFile.path, true);
-        if (!_isCurrentExport(generation)) return;
-        source = await VideoFrames.decodeAudio(speechFile.path);
-      } finally {
-        await speechFile.delete().catchError((_) => speechFile);
-      }
-      if (!_isCurrentExport(generation)) return;
-      if (source == null || source.samples.isEmpty) {
-        throw StateError('The system voice returned no audio.');
-      }
-      final speech = _resample(source, _audio!.sampleRate, _audio!.channels);
-      final speechFrames = speech.length ~/ _audio!.channels;
-      final speechDuration = speechFrames / _audio!.sampleRate;
-      final gapFrames = (_readingGapSeconds * _audio!.sampleRate).round();
-      final includeBookends = readingId == 'overview';
-      final openingFrames =
-          ((includeBookends ? openingDuration : 0) * _audio!.sampleRate)
-              .round() *
-          _audio!.channels;
-      final closingFrames =
-          ((includeBookends ? closingDuration : 0) * _audio!.sampleRate)
-              .round() *
-          _audio!.channels;
-      final readingDuration = (speechFrames + gapFrames) / _audio!.sampleRate;
-      final clipSamples = Int16List(
-        openingFrames +
-            speech.length +
-            gapFrames * _audio!.channels +
-            closingFrames,
-      )..setRange(openingFrames, openingFrames + speech.length, speech);
-      final clipAudio = PcmAudio(
-        clipSamples,
-        sampleRate: _audio!.sampleRate,
-        channels: _audio!.channels,
-      );
-      final durationSeconds = clipAudio.duration.inMicroseconds / 1000000;
-      final token = List<int>.generate(
-        24,
-        (_) => Random.secure().nextInt(256),
-      ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
-      final temporaryDirectory = await getTemporaryDirectory();
-      final videoFile = File(
-        '${temporaryDirectory.path}/astara_film_${DateTime.now().microsecondsSinceEpoch}.mp4',
-      );
-      final writer = await VideoWriter.create(
-        videoFile.path,
-        width: _width,
-        height: _height,
-        frameRate: _frameRate,
-        audio: clipAudio,
-      );
-      if (!_isCurrentExport(generation)) {
-        await writer.cancel();
-        await videoFile.delete().catchError((_) => videoFile);
-        return;
-      }
-      _writer = writer;
-      _videoFile = videoFile;
-      _nextFrame = 0;
-      _frameWrites = Future<void>.value();
-      _totalFrames = (durationSeconds * _frameRate).ceil();
-      assetServer.beginExport(token, _addFrame);
-      final config = <String, Object>{
-        'token': token,
-        'readingId': readingId,
-        'totalFrames': _totalFrames,
-        'durationSeconds': durationSeconds,
-        'speechDuration': speechDuration,
-        'readingDuration': readingDuration,
-        'openingDuration':
-            openingFrames / _audio!.channels / _audio!.sampleRate,
-        'closingDuration':
-            closingFrames / _audio!.channels / _audio!.sampleRate,
-        'fps': _frameRate,
-        'width': _width,
-        'height': _height,
-        'origin': baseUri.origin,
-      };
-      await runJavaScript(
-        'window.AstaraFilm?.startExport?.(${jsonEncode(config)});',
-      );
-    } catch (_) {
-      if (_isCurrentExport(generation)) {
-        await _cancelExport(
-          'Could not prepare the selected reading for export.',
-        );
-      }
-    }
-  }
-
-  bool _isCurrentExport(int generation) =>
-      _exportActive && generation == _exportGeneration && !_disposed;
-
-  Future<void> _addFrame(Uint8List jpeg, int index) {
-    final write = _frameWrites.then((_) async {
-      final writer = _writer;
-      if (writer == null || index != _nextFrame) {
-        throw StateError('Unexpected Film frame order.');
-      }
-      final decoded = img.decodeImage(jpeg);
-      if (decoded == null ||
-          decoded.width != _width ||
-          decoded.height != _height) {
-        throw StateError('Film frame has an unexpected size.');
-      }
-      final rgba = decoded.getBytes(order: img.ChannelOrder.rgba);
-      await writer.addFrame(
-        rgba,
-        Duration(
-          microseconds: (index * Duration.microsecondsPerSecond / _frameRate)
-              .round(),
-        ),
-      );
-      _nextFrame++;
-    });
-    _frameWrites = write;
-    return write;
-  }
-
-  Future<void> _finishExport() async {
-    final writer = _writer;
-    final videoFile = _videoFile;
-    if (writer == null || videoFile == null) return;
-    try {
-      await _frameWrites;
-      if (_nextFrame != _totalFrames) {
-        throw StateError('Film export ended before all frames were written.');
-      }
-      await writer.finish();
-      _writer = null;
-      assetServer.endExport();
-      await Gal.putVideo(videoFile.path);
-      await _showSavedNotification(_exportReadingTitle ?? 'Your Film');
-      await runJavaScript('window.AstaraFilm?.finishExport?.();');
-      _videoFile = null;
-      await videoFile.delete().catchError((_) => videoFile);
-      _exportActive = false;
-      _exportGeneration++;
-      _exportReadingTitle = null;
-      await _restorePlayback();
-    } catch (_) {
-      await _cancelExport('Could not save the video to Photos.');
-    }
-  }
-
-  Future<void> _cancelExport(
-    String? error, {
-    bool resumePlayback = true,
-  }) async {
-    if (!_exportActive) return;
-    _exportActive = false;
-    _exportGeneration++;
-    assetServer.endExport();
-    try {
-      if (!_disposed) {
-        await runJavaScript('window.AstaraFilm?.cancelExport?.();');
-      }
-    } catch (_) {
-      // The WebView can already be closing during cancellation.
-    }
-    try {
-      await _tts.stop();
-    } catch (_) {
-      // TTS may already have completed or been disposed.
-    }
-    try {
-      await _frameWrites;
-    } catch (_) {
-      // A failed frame write is expected on cancellation.
-    }
-    final writer = _writer;
-    _writer = null;
-    if (writer != null) await writer.cancel();
-    final videoFile = _videoFile;
-    _videoFile = null;
-    if (videoFile != null) {
-      await videoFile.delete().catchError((_) => videoFile);
-    }
-    _exportReadingTitle = null;
-    if (error != null && !_disposed) {
-      await runJavaScript(
-        'window.AstaraFilm?.setExportError?.(${jsonEncode(error)});',
-      );
-    }
-    if (!resumePlayback) _resumePlayback = false;
-    if (_disposed) {
-      await _player.pause();
-    } else {
-      await _restorePlayback();
-    }
-  }
-
-  Future<void> _restorePlayback() async {
-    await _player.seek(_resumePosition);
-    if (_resumePlayback && _appActive) await _player.play();
-    await _sendClock(_player.position);
-    _resumePlayback = false;
-  }
-
-  Future<void> _requestNotificationPermission() async {
-    try {
-      _notificationsInitialization ??= _notifications
-          .initialize(
-            const InitializationSettings(
-              android: AndroidInitializationSettings('@mipmap/launcher_icon'),
-              iOS: DarwinInitializationSettings(
-                requestAlertPermission: false,
-                requestBadgePermission: false,
-                requestSoundPermission: false,
-              ),
-            ),
-          )
-          .then<void>((_) {});
-      await _notificationsInitialization;
-
-      if (Platform.isIOS) {
-        final result = await _notifications
-            .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin
-            >()
-            ?.requestPermissions(alert: true, sound: true);
-        _canNotify = result != false;
-      } else if (Platform.isAndroid) {
-        final android = _notifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
-        final result = await android?.requestNotificationsPermission();
-        await android?.createNotificationChannel(_notificationChannel);
-        _canNotify = result != false;
-      }
-    } catch (_) {
-      _canNotify = false;
-    }
-  }
-
-  Future<void> _showSavedNotification(String readingTitle) async {
-    if (!_canNotify) return;
-    try {
-      await _notifications.show(
-        DateTime.now().millisecondsSinceEpoch.remainder(0x7fffffff),
-        'Film video saved',
-        '$readingTitle is ready in Photos.',
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'film_exports',
-            'Film exports',
-            channelDescription: 'Updates when an exported Film is saved.',
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentSound: true,
-          ),
-        ),
-      );
-    } catch (_) {
-      // Saving the video is successful even if the OS cannot show a notice.
     }
   }
 
@@ -828,7 +463,6 @@ final class FilmNarrationExport {
     _pendingClock = null;
     await _positionSubscription?.cancel();
     await _playerStateSubscription?.cancel();
-    await _cancelExport(null, resumePlayback: false);
     await _clockSend;
     await _player.dispose();
     await _tts.stop();

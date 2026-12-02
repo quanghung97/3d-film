@@ -5,9 +5,9 @@ export const R = 48;
 export const LIFT = 1.6;
 
 export const BODY_RADII: Record<string, number> = {
-  Sun: 1.35, Moon: 0.8, Mercury: 0.58, Venus: 0.74, Mars: 0.74, Jupiter: 1.12, Saturn: 1.0,
-  Uranus: 0.86, Neptune: 0.84, Pluto: 0.72, "North Node": 0.44, "South Node": 0.44,
-  Rahu: 0.44, Ketu: 0.44,
+  Sun: 1.86, Moon: 1.1, Mercury: 0.8, Venus: 1.02, Mars: 1.02, Jupiter: 1.54, Saturn: 1.38,
+  Uranus: 1.19, Neptune: 1.16, Pluto: 0.99, "North Node": 0.61, "South Node": 0.61,
+  Rahu: 0.61, Ketu: 0.61,
 };
 
 export const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];

@@ -59,14 +59,23 @@ export const streakTexture = () =>
     c.fillRect(0, 0, 512, 64);
   });
 
-/** Ký hiệu cung. U+FE0E ép kiểu chữ (không ra emoji). */
-export const glyphTexture = (glyph: string) =>
-  make(`glyph:${glyph}`, 128, 128, (c) => {
-    c.fillStyle = "white";
-    c.font = '84px "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif';
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(`${glyph}︎`, 64, 70);
+/** White line-art texture for the canonical zodiac glyph paths. */
+export const glyphStrokeTexture = (index: number, strokes: readonly (readonly (readonly [number, number])[])[]) =>
+  make(`glyph:stroke:${index}`, 128, 128, (c) => {
+    c.strokeStyle = "white";
+    c.lineWidth = 7;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    for (const stroke of strokes) {
+      c.beginPath();
+      stroke.forEach(([pointX, pointY], pointIndex) => {
+        const x = 64 + pointX * 105;
+        const y = 64 - pointY * 105;
+        if (pointIndex === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
+      });
+      c.stroke();
+    }
   });
 
 /** Nhãn chữ mono. Gọi sau khi font đã nạp xong. */
