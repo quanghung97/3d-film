@@ -3,6 +3,7 @@ import { Vector3 } from "three";
 import { FRAMING, PORTRAIT } from "./layout";
 
 const UP = new Vector3(0, 1, 0);
+const DEFAULT_SIDE = 0.2 * FRAMING.side;
 
 export type FilmCam = { pos: Vector3; look: Vector3; fov: number; roll?: number };
 export const cloneCam = (cam: FilmCam): FilmCam => ({ pos: cam.pos.clone(), look: cam.look.clone(), fov: cam.fov, roll: cam.roll ?? 0 });
@@ -54,12 +55,14 @@ export class Orbit {
   pitch = PORTRAIT ? 0.82 : 0.95;
   dist = Orbit.DIST;
   fov = 48;
+  preserveFov = false;
+  minDistance = Orbit.MIN;
   roll = 0;
   goalRoll = 0;
   target = new Vector3();
   targetGoal = new Vector3();
   goal = { yaw: this.yaw, pitch: this.pitch, dist: this.dist };
-  side = 0.2 * FRAMING.side;
+  side = DEFAULT_SIDE;
   auto = true;
   move: {
     from: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
@@ -67,20 +70,25 @@ export class Orbit {
     elapsed: number;
   } | null = null;
 
-  adopt(cam: FilmCam) {
+  adopt(cam: FilmCam, preserveDistance = false) {
     const right = new Vector3().subVectors(cam.look, cam.pos).normalize().cross(UP).normalize();
     const offset = cam.pos.clone().sub(cam.look);
     const distance = offset.length();
-    this.target.copy(cam.look).addScaledVector(right, -distance * this.side * 0.5);
+    this.side = preserveDistance ? 0 : DEFAULT_SIDE;
+    this.target.copy(cam.look);
+    if (!preserveDistance) this.target.addScaledVector(right, -distance * this.side * 0.5);
     this.targetGoal.copy(this.target);
     const orbit = cam.pos.clone().sub(this.target);
     this.dist = orbit.length();
     this.yaw = Math.atan2(orbit.x, orbit.z);
     this.pitch = Math.asin(clampN(orbit.y / Math.max(1e-3, this.dist), -1, 1));
     this.fov = cam.fov;
+    this.preserveFov = preserveDistance;
     this.roll = cam.roll ?? 0;
     this.goalRoll = this.roll;
-    this.goal = { yaw: this.yaw, pitch: clampN(this.pitch, 0.35, 1.35), dist: clampN(Math.max(this.dist, Orbit.DIST * 0.82), Orbit.MIN, Orbit.MAX) };
+    this.minDistance = preserveDistance ? 2.2 : Orbit.MIN;
+    const targetDistance = preserveDistance ? this.dist : Math.max(this.dist, Orbit.DIST * 0.82);
+    this.goal = { yaw: this.yaw, pitch: clampN(this.pitch, preserveDistance ? 0.12 : 0.35, preserveDistance ? 1.5 : 1.35), dist: clampN(targetDistance, this.minDistance, Orbit.MAX) };
     this.move = null;
   }
 
@@ -96,10 +104,13 @@ export class Orbit {
     this.move = null;
     this.auto = false;
     this.goalRoll = 0;
-    this.goal.dist = clampN(this.goal.dist * Math.exp(delta * 0.0011), Orbit.MIN, Orbit.MAX);
+    this.goal.dist = clampN(this.goal.dist * Math.exp(delta * 0.0011), this.minDistance, Orbit.MAX);
   }
 
   focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0) {
+    this.side = DEFAULT_SIDE;
+    this.minDistance = Orbit.MIN;
+    this.preserveFov = false;
     const destination = point ?? new Vector3();
     this.auto = !point;
     this.targetGoal.copy(destination);
@@ -149,7 +160,7 @@ export class Orbit {
       this.dist += (this.goal.dist - this.dist) * k;
       this.target.lerp(this.targetGoal, reduced ? 1 : 1 - Math.exp(-dt * 2.2));
       this.roll += (this.goalRoll - this.roll) * k;
-      this.fov += (48 - this.fov) * k;
+      if (!this.preserveFov) this.fov += (48 - this.fov) * k;
       if (reduced) {
         this.move = null;
         this.target.copy(this.targetGoal);

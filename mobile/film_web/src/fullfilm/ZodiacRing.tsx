@@ -1,7 +1,7 @@
 // Vành hoàng đạo dựng lại sát đoạn quay lá số tham khảo (inspo/Screen Recording 2026-11-23 at 16.05.18.mov), lần 3.
 // Bố cục từ tâm ra ngoài, đúng như clip:
 //   tâm: hai vòng mảnh + số La Mã trắng có chân (12 nhà)
-//   dải ký hiệu: 12 ký hiệu cung glow vàng-trắng nằm phẳng trên mặt đĩa, đầu chữ hướng vào tâm
+//   dải ký hiệu: 12 nét chữ ký cung từ feature/3d, glow theo màu hành cung và dịu ở góc nhìn toàn cảnh
 //   vòng trong + vòng gạch đứt + vòng chính R (hành tinh nằm trên vòng này) + vạch chia 5°
 //   dải vừa chỗ của constellation art cũ: 27 Nakshatra GLB phát sáng xanh và vàng
 //   ngoài cùng: một vòng cyan + một vòng "con quay" hơi nghiêng xoay chậm
@@ -10,17 +10,19 @@
 // Góp ý 23/11 (lần 3b): "giảm số đường nét, giảm opacity để tránh rối" → bỏ vòng đôi, vạch 1°, 2 vòng con quay; nét mờ hơn.
 // intro (0..1, chỉ ở shot 4): các vòng quét vào, ký hiệu neon chập chờn rồi bừng sáng như clip.
 import { useMemo } from "react";
-import { AdditiveBlending, BufferGeometry, DoubleSide, Vector3 } from "three";
+import { useThree } from "@react-three/fiber";
+import { AdditiveBlending, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Float32BufferAttribute, ShaderMaterial, TubeGeometry, Vector3 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
-import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, SIGN_GLYPHS, houseMid, lonToVec, signIndex } from "../lib/astro";
+import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, houseMid, lonToVec, signIndex } from "../lib/astro";
 import { glowTexture } from "../lib/textures";
 import { SelectionBoundaryVfx } from "./SelectionBoundaryVfx";
-import { Flat, GlowMesh, dashGeo, neonCore, neonHalo, ringGeo, romanTex, segsGeo } from "./neon";
+import { Flat, GlowMesh, dashGeo, ringGeo, romanTex, segsGeo } from "./neon";
 import { StellarParticles, createAmbientStardust, type StellarParticle } from "./StellarParticles";
+import { ZODIAC_SIGNATURES } from "./zodiacSignatures";
 
 const INNER = R - 3.2;
 const RING_BLUE = "#49ccff";
-const SIGN_CORE = "#FFF8E8";
 const SIGN_HALO = "#D2BFA1";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
@@ -28,6 +30,96 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 const HUB_A = 25.5, ROMAN_R = HOUSE_MARKER_RADIUS, HUB_C = 32.2;
 const GLYPH_R = HOUSE_GLYPH_RADIUS;
 const OUT_A = R + 10.6, SPOKE_OUT = R + 22;
+const SIGN_ART_SCALE = 6.6;
+const SIGN_ART_HEIGHT = 0.12;
+
+const STAR_VERTEX_SHADER = /* glsl */ `
+uniform float uTime;
+uniform float uPixelScale;
+uniform float uOpacity;
+attribute float aSize;
+attribute float aPhase;
+varying float vTwinkle;
+void main() {
+  float wave = 0.5 + 0.5 * sin(uTime * 1.15 + aPhase);
+  vTwinkle = 0.68 + 0.32 * wave;
+  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = clamp(aSize * uPixelScale / max(1.0, -viewPosition.z) * (0.86 + wave * 0.14), 1.0, 32.0);
+  gl_Position = projectionMatrix * viewPosition;
+}`;
+
+const STAR_FRAGMENT_SHADER = /* glsl */ `
+uniform vec3 uColor;
+uniform float uOpacity;
+varying float vTwinkle;
+void main() {
+  float radius = length(gl_PointCoord - vec2(0.5));
+  float halo = exp(-radius * radius * 24.0);
+  float core = 1.0 - smoothstep(0.03, 0.17, radius);
+  float alpha = (halo * 0.48 + core * 0.88) * vTwinkle * uOpacity;
+  gl_FragColor = vec4(uColor * (0.82 + core * 0.7), alpha);
+  #include <colorspace_fragment>
+}`;
+
+const pointForSign = (index: number, tangent: number, radial: number, height: number) => {
+  const longitude = index * 30 + 15;
+  const angle = longitude * Math.PI / 180;
+  const point = lonToVec(longitude, GLYPH_R + radial * SIGN_ART_SCALE, height);
+  point.x -= Math.sin(angle) * tangent * SIGN_ART_SCALE;
+  point.z -= Math.cos(angle) * tangent * SIGN_ART_SCALE;
+  return point;
+};
+
+const zodiacArt = () => ZODIAC_SIGNATURES.map((sign) => {
+  const strokes = sign.strokes.map((stroke) => {
+    const controls = stroke.map(([tangent, radial]) => pointForSign(sign.index, tangent, radial, SIGN_ART_HEIGHT));
+    const curve = new CatmullRomCurve3(controls, false, "centripetal", 0.5);
+    const segments = Math.max(18, (controls.length - 1) * 9);
+    return new TubeGeometry(curve, segments, 0.035, 6, false);
+  });
+  const lines = mergeGeometries(strokes, false)!;
+  strokes.forEach((stroke) => stroke.dispose());
+
+  const nodes = new Map<string, readonly [number, number]>();
+  for (const stroke of sign.strokes) {
+    for (const point of stroke) nodes.set(`${point[0].toFixed(4)}:${point[1].toFixed(4)}`, point);
+  }
+  const positions: number[] = [], sizes: number[] = [], phases: number[] = [];
+  [...nodes.values()].forEach(([tangent, radial], nodeIndex) => {
+    const point = pointForSign(sign.index, tangent, radial, SIGN_ART_HEIGHT + 0.035);
+    positions.push(point.x, point.y, point.z);
+    sizes.push(nodeIndex % 4 === 0 ? 0.58 : 0.36);
+    phases.push(sign.index * 0.71 + nodeIndex * 0.93);
+  });
+  const stars = new BufferGeometry();
+  stars.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  stars.setAttribute("aSize", new Float32BufferAttribute(sizes, 1));
+  stars.setAttribute("aPhase", new Float32BufferAttribute(phases, 1));
+  return { sign, lines, stars };
+});
+
+const ZodiacStars: React.FC<{ geometry: BufferGeometry; color: string; opacity: number; time: number; reduced: boolean }> = ({ geometry, color, opacity, time, reduced }) => {
+  const { camera, gl, size } = useThree();
+  const fov = "fov" in camera ? camera.fov : 45;
+  const material = useMemo(() => new ShaderMaterial({
+    vertexShader: STAR_VERTEX_SHADER,
+    fragmentShader: STAR_FRAGMENT_SHADER,
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelScale: { value: 0 },
+      uOpacity: { value: 0 },
+      uColor: { value: new Color(color) },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    toneMapped: false,
+  }), [color]);
+  material.uniforms.uTime.value = reduced ? 0 : time;
+  material.uniforms.uOpacity.value = opacity;
+  material.uniforms.uPixelScale.value = size.height * gl.getPixelRatio() / (2 * Math.tan(fov * Math.PI / 360));
+  return <points geometry={geometry} material={material} frustumCulled={false} renderOrder={2} />;
+};
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const ramp = (x: number, a: number, b: number) => Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -56,6 +148,7 @@ export const ZodiacRing: React.FC<{
       ticks: segsGeo(ticks), spokes: segsGeo(spokes),
     };
   }, []);
+  const art = useMemo(zodiacArt, []);
 
   // Nhịp intro (frame cục bộ của shot 4). Ngoài shot 4: mọi thứ đã hiện đủ.
   const L = intro ?? 1e4;
@@ -122,21 +215,24 @@ export const ZodiacRing: React.FC<{
         </group>;
       })}
 
-      {/* Ký hiệu cung nằm phẳng trên đĩa: quầng champagne + lõi trắng ấm. */}
-      {SIGN_GLYPHS.map((glyph, i) => {
-        const mid = i * 30 + 15;
+      {/* Nét vẽ cung từ feature/3d, có quầng neon theo màu hành của cung và các điểm sáng nhấp nháy. */}
+      {art.map(({ sign, lines, stars }) => {
+        const mid = sign.index * 30 + 15;
         const p = lonToVec(mid, GLYPH_R);
         const near = 1 - Math.min(1, Math.max(0, (p.distanceTo(camPos) - 25) / 90));
         const d = focusLon === undefined ? 180 : Math.abs(((focusLon - mid + 540) % 360) - 180);
         const focus = Math.max(0, 1 - d / 22);
-        const breathe = 0.86 + 0.14 * Math.sin(t * 1.4 + i * 1.3);
-        const on = intro === undefined ? 1 : ignite(L, 92 + ((i * 5) % 12) * 3, i);
-        const k = Math.min(1.18, (0.78 + 0.18 * near + 0.4 * focus) * breathe) * s * on;
-        const size = 7.6 + 1.2 * focus;
+        // Giảm cả quầng và độ sáng khi nhìn toàn cảnh; giữ nguyên nét neon khi camera tới gần.
+        const viewScale = 0.34 + 0.66 * Math.max(near, focus);
+        const breathe = 0.86 + 0.14 * Math.sin(t * 1.4 + sign.index * 1.3);
+        const on = intro === undefined ? 1 : ignite(L, 92 + ((sign.index * 5) % 12) * 3, sign.index);
+        const k = Math.min(1.18, (0.78 + 0.18 * near + 0.4 * focus) * breathe) * s * on * viewScale;
         return (
-          <group key={glyph}>
-            <Flat lon={mid} r={GLYPH_R} w={size * 1.7} h={size * 1.7} map={neonHalo(glyph)} color={SIGN_HALO} o={Math.min(1.35, 1.2 * k)} y={0.02} toneMapped={false} />
-            <Flat lon={mid} r={GLYPH_R} w={size} h={size} map={neonCore(glyph)} color={SIGN_CORE} o={Math.min(1.2, 1.1 * k)} y={0.05} toneMapped={false} />
+          <group key={sign.name}>
+            <GlowMesh geo={lines} color={sign.accent} px={4.2 * viewScale} o={0.88 * k} halo={2.6} />
+            <GlowMesh geo={lines} color={sign.accent} px={2.1 * viewScale} o={1.08 * k} halo={1.35} />
+            <GlowMesh geo={lines} color="#fff8ec" px={0.65 * viewScale} o={0.78 * k} halo={0.7} />
+            <ZodiacStars geometry={stars} color={sign.accent} opacity={0.95 * k} time={t} reduced={reduced} />
           </group>
         );
       })}

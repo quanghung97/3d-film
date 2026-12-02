@@ -16,7 +16,8 @@ import { Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
 import { glowTexture } from "../../src/lib/textures";
-import { mono } from "../../src/lib/fonts";
+import { normal } from "../../src/lib/fonts";
+import { romanTex } from "../../src/fullfilm/neon";
 import { focusPointForTarget } from "./project";
 import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
 import { NakshatraRelicRing } from "./NakshatraRelicRing";
@@ -34,12 +35,23 @@ const PLANET_MODELS: Record<string, string> = {
 
 export type Assets = { tex: Record<string, unknown>; sky: Texture; usd?: unknown; sat?: unknown };
 
-const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number }> = ({ pos, color, size, opacity }) =>
+const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number; map?: Texture }> = ({ pos, color, size, opacity, map }) =>
   <sprite position={pos} scale={[size, size, 1]}>
-    <spriteMaterial map={glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
+    <spriteMaterial map={map ?? glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
   </sprite>;
 
-const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number }> = ({ id, pos, color, time }) => {
+const PLANET_GLOW_COLORS: Record<string, string> = {
+  Sun: "#ffcf7b", Moon: "#c8e0ff", Mercury: "#9eb2c6", Venus: "#ffc38e", Mars: "#e97961",
+  Jupiter: "#e9b97f", Saturn: "#e4d0a3", Uranus: "#75d8d3", Neptune: "#6ba8ee", Pluto: "#bd8274",
+  "North Node": "#d7d9e6", "South Node": "#ead6b7",
+};
+
+const glowPhaseFor = (planet: string) => {
+  const seed = [...planet].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 1);
+  return (seed % 1000 / 1000) * Math.PI * 2;
+};
+
+const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number; rings?: boolean }> = ({ id, pos, color, time, rings = true }) => {
   const sparks = useMemo(() => Array.from({ length: 6 }, (_, index) => {
     const seed = [...id].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, index + 1);
     const angle = (seed % 360) * Math.PI / 180;
@@ -53,12 +65,12 @@ const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number
   };
   const first = pulse(0), second = pulse(1.2);
   return <group position={pos}>
-    <group rotation={[-Math.PI / 2, 0, 0]}>
+    {rings && <group rotation={[-Math.PI / 2, 0, 0]}>
       {[first, second].map((ring, index) => <mesh key={index} scale={ring.scale} position={[0, 0, index * 0.025]}>
         <ringGeometry args={[1, 1.035, 56]} />
         <meshBasicMaterial color={color} transparent opacity={ring.opacity} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
       </mesh>)}
-    </group>
+    </group>}
     <group rotation-y={C.reduced ? 0 : time * 0.42}>
       {sparks.map((spark, index) => <Glow key={index} pos={spark} color={color} size={index % 2 ? 0.42 : 0.64} opacity={C.reduced ? 0.45 : 0.38 + Math.sin(time * 2.6 + index) * 0.16} />)}
     </group>
@@ -79,6 +91,15 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const node = planet === "North Node" || planet === "South Node";
   const sun = planet === "Sun";
   const color = colorOf(body.planet);
+  const glowColor = PLANET_GLOW_COLORS[planet] ?? color;
+  const haloTexture = tex.planetHalo as Texture | undefined;
+  const glowPhase = useMemo(() => glowPhaseFor(planet), [planet]);
+  const glowWave = (Math.sin(time * (active ? 1.4 : 0.65) + glowPhase) + 1) / 2;
+  const glowBaseOpacity = node ? 0.18 : sun ? 0.3 : 0.32;
+  const haloNear = 1 - Math.min(1, Math.max(0, (pos.distanceTo(camPos) - 25) / 90));
+  const haloViewScale = 0.5 + 0.5 * Math.max(haloNear, active ? 0.22 : 0);
+  const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale;
+  const haloPosition = pos.clone().addScaledVector(camPos.clone().sub(pos).normalize(), -radius * 0.08);
   const targetKind = C.activeTarget?.kind;
   const readingModel = readingTarget && (targetKind === "body" || targetKind === "period" || targetKind === "aspect") && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat);
   const modelFile = PLANET_MODELS[planet];
@@ -107,7 +128,7 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
       <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
-    <Glow pos={pos} color={color} size={radius * (node ? 7 : sun ? 8 : 5)} opacity={(node ? 0.48 : sun ? 0.42 : 0.14) + (active ? 0.3 : 0)} />
+    <Glow pos={haloPosition} color={glowColor} size={radius * 8} opacity={glowOpacity} map={haloTexture} />
     {sun && <group position={pos}><SunFlares radius={radius} active={active} /></group>}
     {sun && <pointLight position={pos} color="#ffe2be" intensity={4} distance={150} decay={2} />}
   </group>;
@@ -195,7 +216,7 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
       local={C.reduced ? 80 : Math.max(0, (t - aspectStartedAt) * 24)}
       len={linkLength}
       t={t}
-      family={mono.fontFamily}
+      family={normal.fontFamily}
       cam={C.cam?.pos ?? new Vector3(0, 0, 100)}
     />}
   </>;
@@ -235,17 +256,19 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     if (house) houseGlow[house] = 0.85;
   }
 
-  const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : null;
-  const effectPos = target ? focusPointForTarget(target, chart) : null;
-  const effectColor = focusedBody ? colorOf(focusedBody.planet) : "#b39aff";
   const ascLon = ascendantLongitude(chart);
+  const focusedAscendant = target?.kind === "ascendant";
+  const ascendantHovered = hover?.kind === "ascendant";
+  const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null;
+  const effectPos = target ? focusPointForTarget(target, chart) : null;
+  const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
 
   return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={0.9} />
-    <NakshatraRelicRing chart={chart} />
+    <NakshatraRelicRing chart={chart} focusLongitude={focusLongitude ?? undefined} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} reduced={C.reduced} />
     {chart.bodies.map((body) => {
@@ -253,15 +276,18 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
       return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
     })}
-    {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} />}
-    {ascPos && <group><mesh position={ascPos}><sphereGeometry args={[0.42, 24, 18]} /><meshBasicMaterial color="#c0e9ff" /></mesh><Glow pos={ascPos} color="#8fd8ff" size={4} opacity={0.82} /></group>}
+    {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
+    {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
+    {ascPos && <sprite position={ascPos} scale={[3.4, 1.7, 1]} renderOrder={12}>
+      <spriteMaterial map={romanTex("ASC")} color={focusedAscendant ? "#fff0bd" : "#d6e7ff"} transparent opacity={focusedAscendant ? 1 : 0.94} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+    </sprite>}
     {hoveredBody && (() => {
       const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
     {(C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
-    <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={mono.fontFamily} reduced={C.reduced} />
-    <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={mono.fontFamily} reduced={C.reduced} />
+    <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
+    <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={normal.fontFamily} reduced={C.reduced} />
     {C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} reduced={C.reduced} />}
   </>;
 };

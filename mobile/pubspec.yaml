@@ -217,6 +217,7 @@ flutter:
     - assets/images/life_cycles/
     - assets/film_web/index.html
     - assets/film_web/assets/
+    - assets/film_web/planet-soft-glow.png
     - assets/film_web/models/
     - assets/film_web/sfx/
     - assets/film_web/tex/

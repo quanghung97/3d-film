@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
@@ -24,11 +23,9 @@ import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/widgets/film_status_panel.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
-bool _hasEnglishPeriodMeaning(ChartLifePeriod period) {
+bool _hasEnglishMajorPeriodMeaning(ChartLifePeriod period) {
   final text = period.meaning?['en'];
-  return text != null &&
-      text.trim().isNotEmpty &&
-      period.children.every(_hasEnglishPeriodMeaning);
+  return text != null && text.trim().isNotEmpty;
 }
 
 /// Hosts the WebView scene with the authenticated user's chart payload.
@@ -299,10 +296,9 @@ class _FilmScreenState extends State<FilmScreen>
       _filmEnglishChart = null;
       _filmEnglishChartRequest = null;
     }
-    if (sourceChart.mode != AstrologyMode.vedic ||
-        !widget.chartIdentity.birthTimeVerified ||
+    if (!widget.chartIdentity.birthTimeVerified ||
         sourceChart.lifePeriods.isEmpty ||
-        sourceChart.lifePeriods.every(_hasEnglishPeriodMeaning)) {
+        sourceChart.lifePeriods.every(_hasEnglishMajorPeriodMeaning)) {
       return sourceChart;
     }
     final cached = _filmEnglishChart;

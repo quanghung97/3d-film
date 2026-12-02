@@ -11,14 +11,11 @@ import {
   Vector3,
 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
-import { NAK_SPAN } from "../../src/storyboard/placement";
 import {
-  bodyLongitude,
   HOUSE_GLYPH_RADIUS,
   HOUSE_MARKER_RADIUS,
   houseSignIndex,
   lonToVec,
-  R,
   signIndex,
 } from "../lib/astro";
 import { glowTexture } from "../lib/textures";
@@ -29,8 +26,6 @@ const HOUSE_INNER_RADIUS = HOUSE_MARKER_RADIUS - 3.7;
 const HOUSE_OUTER_RADIUS = 32.2;
 const SIGN_INNER_RADIUS = HOUSE_GLYPH_RADIUS - 4.2;
 const SIGN_OUTER_RADIUS = HOUSE_GLYPH_RADIUS + 4.2;
-const NAK_INNER_RADIUS = R + 1.6;
-const NAK_OUTER_RADIUS = R + 9.2;
 const SWEEP_SECONDS = 2.4;
 const FADE_SECONDS = 0.42;
 
@@ -68,11 +63,6 @@ const regionsForTarget = (chart: FilmChartPayload, target: FilmSceneTarget) => {
   const addBody = (body: FilmChartPayload["bodies"][number] | undefined) => {
     if (!body) return;
     addSign(signIndex(body.sign));
-    const longitude = bodyLongitude(body);
-    if (longitude === null) return;
-    const index = Math.min(26, Math.floor((((longitude % 360) + 360) % 360) / NAK_SPAN));
-    const key = `nakshatra:${index}`;
-    regions.set(key, { key, start: index * NAK_SPAN, span: NAK_SPAN, innerRadius: NAK_INNER_RADIUS, outerRadius: NAK_OUTER_RADIUS });
   };
   const bodyForPlanet = (planet: string | undefined) => chart.bodies.find((body) => body.planet === planet);
 

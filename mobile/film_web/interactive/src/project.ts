@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, signIndex } from "../../src/lib/astro";
+import { ascendantLongitude, bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, R, signIndex } from "../../src/lib/astro";
 import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
 
@@ -76,6 +76,10 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
     const body = chart.bodies.find((candidate) => candidate.id === (target.bodyId ?? target.id));
     return body ? bodyPos(body, chart) : null;
   }
+  if (target.kind === "ascendant") {
+    const longitude = ascendantLongitude(chart);
+    return longitude === null ? null : lonToVec(longitude, R, 1.6);
+  }
   if (target.kind === "house") return target.houseNumber ? visibleHousePoint(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
   if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
@@ -87,8 +91,16 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
 };
 
 /** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
-export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam): { kind: "body" | "house" | "aspect"; id: string } | null => {
+export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
   applyCam(cam);
+  const ascendant = ascendantLongitude(chart);
+  if (ascendant !== null) {
+    const point = lonToVec(ascendant, R, 1.6);
+    const screen = toScreen(point);
+    const reach = Math.max(28, screenRadius(point, 3.4));
+    if (screen.ok && Math.hypot(screen.x - x, screen.y - y) <= reach) return { kind: "ascendant", id: "ascendant" };
+  }
+
   const houseHit: { id: string | null; distance: number } = { id: null, distance: Infinity };
   const offerHouse = (id: string, distance: number, reach: number) => {
     if (distance <= reach && distance < houseHit.distance) {

@@ -13,7 +13,7 @@ const transitionFor = (reading: FilmReading | null, beat: SceneBeat) => {
   if (beat === "opening") return "flare";
   if (beat === "aspect" || reading?.target.kind === "aspect") return "streak";
   if (reading?.target.kind === "period") return "day-night";
-  if (beat === "manual") return reading?.target.kind === "body" ? "sweep" : "flare";
+  if (beat === "manual") return reading?.target.kind === "body" || reading?.target.kind === "ascendant" ? "sweep" : "flare";
   if (beat === "entry") return "flare";
   if (beat === "wide") return "sweep";
   return "iris";

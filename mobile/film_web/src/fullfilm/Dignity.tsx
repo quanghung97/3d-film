@@ -117,7 +117,7 @@ const focusedBody = (chart: FilmChartPayload, target: FilmSceneTarget | null) =>
   const bodyId = target.bodyId ?? (target.kind === "body" ? target.id : undefined);
   if (bodyId) return chart.bodies.find((body) => body.id === bodyId) ?? null;
   if (target.kind === "period") {
-    const period = chart.lifePeriods?.flatMap((entry) => [entry, ...(entry.children ?? [])]).find((entry) => entry.planet === target.id);
+    const period = chart.lifePeriods?.find((entry) => entry.planet === target.id);
     return chart.bodies.find((body) => body.planet === period?.planet) ?? null;
   }
   return null;

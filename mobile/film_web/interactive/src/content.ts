@@ -1,5 +1,7 @@
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { HOUSE_THEME, PERIOD_THEME, PLANET_FUNCTION } from "./reading-rules";
+import { ascendantLongitude } from "../../src/lib/astro";
+import { place } from "../../src/storyboard/placement";
 
 export type FilmReading = {
   id: string;
@@ -36,6 +38,36 @@ const ordinal = (number: number) => {
 const houseRow = (chart: FilmChartPayload, number: number) => chart.houses?.find((house) => house.number === number);
 const isVedic = (chart: FilmChartPayload) => chart.mode === "vedic";
 
+const ASC_NAKSHATRA_THEMES: Record<string, string> = {
+  Ashwini: "initiative and quick response",
+  Bharani: "responsibility and thresholds",
+  Krittika: "discernment and refinement",
+  Rohini: "nurturing and steady growth",
+  Mrigashira: "curiosity and the search for meaning",
+  Ardra: "inquiry and change",
+  Punarvasu: "renewal and returning to essentials",
+  Pushya: "care and dependable structure",
+  Ashlesha: "perception and integration",
+  Magha: "heritage and presence",
+  "Purva Phalguni": "creativity and enjoyment",
+  "Uttara Phalguni": "commitment and mutual support",
+  Hasta: "craft and practical skill",
+  Chitra: "design and expression",
+  Swati: "independence and adaptability",
+  Vishakha: "focus and reaching milestones",
+  Anuradha: "connection and collaboration",
+  Jyeshtha: "responsibility and clear boundaries",
+  Mula: "inquiry and foundational change",
+  "Purva Ashadha": "conviction and momentum",
+  "Uttara Ashadha": "perseverance and completion",
+  Shravana: "listening and learning",
+  Dhanishta: "rhythm and participation",
+  Shatabhisha: "research and restoration",
+  "Purva Bhadrapada": "intensity and principle",
+  "Uttara Bhadrapada": "steadiness and perspective",
+  Revati: "guidance and transition",
+};
+
 const overviewReading = (chart: FilmChartPayload): FilmReading => {
   const ascendant = chart.ascendant
     ? `Ascendant ${chart.ascendant.sign}${chart.ascendant.degree ? ` ${chart.ascendant.degree}` : ""}`
@@ -66,6 +98,21 @@ const bodyReading = (chart: FilmChartPayload, body: FilmChartPayload["bodies"][n
   return {
     id: bodyReadingId(body.id), kind: "fact", kicker: body.planet.toUpperCase(), label: `${body.planet} in ${body.sign}`,
     data: place, text, group: "body", target: { kind: "body", id: body.id, bodyId: body.id },
+  };
+};
+
+const ascendantReading = (chart: FilmChartPayload): FilmReading | null => {
+  const ascendant = chart.ascendant;
+  const longitude = ascendantLongitude(chart);
+  if (!chart.birthTimeVerified || !ascendant || longitude === null) return null;
+  const nakshatra = place(longitude);
+  const theme = ASC_NAKSHATRA_THEMES[nakshatra.name];
+  const data = [ascendant.sign, ascendant.degree, `${nakshatra.name} · Pada ${nakshatra.pada}`].filter(Boolean).join(" · ");
+  return {
+    id: "ascendant", kind: "fact", kicker: "ASC", label: `ASC in ${nakshatra.name}`,
+    data,
+    text: `The chart places ASC, its rising point, in ${ascendant.sign}${ascendant.degree ? ` at ${ascendant.degree}` : ""}. On the shared 27-Nakshatra wheel, this position falls in ${nakshatra.name}, Pada ${nakshatra.pada}. This temporary rule-based reading uses ${theme} as a symbolic lens for how you begin and meet new situations. It is for reflection, not prediction.`,
+    group: "ascendant", target: { kind: "ascendant", id: "ascendant" },
   };
 };
 
@@ -143,6 +190,7 @@ const deeperReading = (chart: FilmChartPayload, body: FilmChartPayload["bodies"]
 };
 
 export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
+  const ascendant = ascendantReading(chart);
   const bodies = chart.bodies.map((body) => bodyReading(chart, body));
   const periods = periodReadings(chart);
   const houses = (chart.houses ?? [])
@@ -152,7 +200,7 @@ export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
     .map((number) => houseReadingFor(chart, number));
   const aspects = (chart.aspects ?? []).map((aspect) => aspectReadingFor(chart, aspect));
   const deeper = chart.bodies.map((body) => deeperReading(chart, body));
-  return [overviewReading(chart), ...bodies, ...periods, ...houses, ...aspects, ...deeper];
+  return [overviewReading(chart), ...(ascendant ? [ascendant] : []), ...bodies, ...periods, ...houses, ...aspects, ...deeper];
 };
 
 export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
@@ -160,6 +208,7 @@ export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
   const houseIds = readings.filter((reading) => reading.group === "house").map((reading) => reading.id);
   const groups: ReadingGroup[] = [
     { title: "CHART OVERVIEW", ids: readings.filter((reading) => reading.group === "overview").map((reading) => reading.id) },
+    { title: "ASC", ids: readings.filter((reading) => reading.group === "ascendant").map((reading) => reading.id) },
     { title: "PLANETS", ids: readings.filter((reading) => reading.group === "body").map((reading) => reading.id) },
     { title: "LIFE CHAPTERS", ids: readings.filter((reading) => reading.group === "period").map((reading) => reading.id) },
     { title: houseIds.length === 12 ? "THE 12 HOUSES" : "HOUSES", ids: houseIds },

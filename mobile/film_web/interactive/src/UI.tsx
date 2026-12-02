@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
@@ -6,12 +6,12 @@ import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, beginFilmExport, clearFilmExportError, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, togglePlayback } from "./engine";
+import { backToSky, beginFilmExport, clearFilmExportError, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
-import { mono, sans } from "../../src/lib/fonts";
+import { normal, serif } from "../../src/lib/fonts";
 import { PlanetCredits } from "./PlanetCredits";
 
 declare global {
@@ -25,70 +25,138 @@ const INK = "#f0efec";
 const SECONDARY = "#c3c2c9";
 const GUTTER = PORTRAIT ? 58 : 72;
 
-const PHRASE_COMPONENTS = {
-  "film-phrase-read": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-read">{children}</span>,
-  "film-phrase-current": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-current">{children}</span>,
-  "film-phrase-upcoming": ({ children }: { children?: ReactNode }) => <span className="film-caption-phrase film-caption-phrase-upcoming">{children}</span>,
-};
+type MarkdownNode = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: MarkdownNode[] };
+type PhraseRange = { start: number; end: number; wordStart: number; wordEnd: number };
 
-const PHRASE_TAGS = {
-  "film-phrase-read": [],
-  "film-phrase-current": [],
-  "film-phrase-upcoming": [],
-};
+const BLOCK_TAGS = new Set(["blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "li", "p", "pre", "td", "th"]);
+const FilmHighlightContext = createContext(-1);
 
-const phraseWords = (phrase: string) =>
-  phrase.replace(/[\*_~`#>\[\]()]/g, "").trim().split(/\s+/).filter(Boolean).length;
+const readingPlainText = (markdown: string) => markdown
+  .replace(/```[\s\S]*?```/g, " ")
+  .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/(^|\s)[#>*_~`]+/g, "$1 ")
+  .replace(/[*_~`]+/g, "")
+  .replace(/(^|\n)\s*(?:[-+*]|\d+[.)])\s+/g, "$1")
+  .replace(/\s+/g, " ")
+  .trim();
 
-const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolean; elapsed: number }> = ({ readingId, text, autoplay, elapsed }) => {
-  const phrases = useMemo(() => {
-    const result: { text: string; words: number; wrap: boolean }[] = [];
-    for (const paragraph of text.split(/(\n[ \t]*\n+)/g)) {
-      if (/^\n/.test(paragraph)) {
-        result.push({ text: paragraph, words: 0, wrap: false });
-        continue;
-      }
-      for (const phrase of paragraph.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/gs) ?? [paragraph]) {
-        result.push({ text: phrase, words: phraseWords(phrase), wrap: true });
+const markdownPhraseHighlight = () => (root: MarkdownNode) => {
+  const offsets = new WeakMap<MarkdownNode, number>();
+  let plainText = "";
+  const separateBlock = () => {
+    if (plainText.length > 0 && !/\n\s*\n$/.test(plainText)) plainText += "\n\n";
+  };
+  const collectText = (node: MarkdownNode, inCodeBlock = false) => {
+    if (inCodeBlock || (node.type === "element" && node.tagName === "pre")) return;
+    if (node.type === "text" && typeof node.value === "string") {
+      offsets.set(node, plainText.length);
+      plainText += node.value;
+      return;
+    }
+    const block = node.type === "element" && BLOCK_TAGS.has(node.tagName ?? "");
+    if (block) separateBlock();
+    for (const child of node.children ?? []) collectText(child);
+    if (block) separateBlock();
+  };
+  collectText(root);
+
+  const ranges: PhraseRange[] = [];
+  let textOffset = 0;
+  let wordOffset = 0;
+  for (const paragraph of plainText.split(/(\n[ \t]*\n+)/g)) {
+    if (/^\n/.test(paragraph) || !paragraph.trim()) {
+      textOffset += paragraph.length;
+      continue;
+    }
+    for (const match of paragraph.matchAll(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/gs)) {
+      const phrase = match[0];
+      const words = phrase.trim().split(/\s+/).filter(Boolean).length;
+      if (words > 0) {
+        const start = textOffset + (match.index ?? 0);
+        ranges.push({ start, end: start + phrase.length, wordStart: wordOffset, wordEnd: wordOffset + words });
+        wordOffset += words;
       }
     }
-    return result;
-  }, [text]);
-  const totalWords = phrases.reduce((total, phrase) => total + phrase.words, 0);
+    textOffset += paragraph.length;
+  }
+
+  const wrapTextNode = (node: MarkdownNode): MarkdownNode[] => {
+    if (node.type !== "text" || typeof node.value !== "string") return [node];
+    const offset = offsets.get(node);
+    if (offset === undefined) return [node];
+    const value = node.value;
+    const pieces: MarkdownNode[] = [];
+    let cursor = 0;
+    for (const range of ranges) {
+      const start = Math.max(offset, range.start);
+      const end = Math.min(offset + value.length, range.end);
+      if (start >= end) continue;
+      const localStart = start - offset;
+      const localEnd = end - offset;
+      if (localStart > cursor) pieces.push({ type: "text", value: value.slice(cursor, localStart) });
+      pieces.push({
+        type: "element",
+        tagName: "film-phrase",
+        properties: { "data-start": range.wordStart, "data-end": range.wordEnd },
+        children: [{ type: "text", value: value.slice(localStart, localEnd) }],
+      });
+      cursor = localEnd;
+    }
+    if (cursor < value.length) pieces.push({ type: "text", value: value.slice(cursor) });
+    return pieces.length ? pieces : [node];
+  };
+  const transform = (node: MarkdownNode): MarkdownNode[] => {
+    if (node.type === "element" && node.tagName === "pre") return [node];
+    if (node.type === "text") return wrapTextNode(node);
+    if (node.children) node.children = node.children.flatMap(transform);
+    return [node];
+  };
+  root.children = (root.children ?? []).flatMap(transform);
+};
+
+const FilmPhrase: React.FC<{ children?: ReactNode; "data-start"?: unknown; "data-end"?: unknown; dataStart?: unknown; dataEnd?: unknown }> = (props) => {
+  const spokenWords = useContext(FilmHighlightContext);
+  const start = Number(props["data-start"] ?? props.dataStart ?? 0);
+  const end = Number(props["data-end"] ?? props.dataEnd ?? start);
+  const state = spokenWords < 0 ? "upcoming" : spokenWords >= end ? "read" : spokenWords >= start ? "current" : "upcoming";
+  return <span className={`film-caption-phrase film-caption-phrase-${state}`}>{props.children}</span>;
+};
+
+const PHRASE_COMPONENTS = { "film-phrase": FilmPhrase };
+const PHRASE_TAGS = { "film-phrase": ["data-start", "data-end"] };
+const PHRASE_PLUGINS = [markdownPhraseHighlight];
+
+const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolean; elapsed: number }> = ({ readingId, text, autoplay, elapsed }) => {
+  const totalWords = useMemo(() => readingPlainText(text).split(/\s+/).filter(Boolean).length, [text]);
   const narrating = autoplay && C.narrationMode && C.speechDuration > 0 && totalWords > 0;
   const spokenWords = narrating
     ? Math.min(totalWords, Math.max(0, elapsed / C.speechDuration) * totalWords)
     : -1;
-  let wordCursor = 0;
-  const highlightedText = phrases.map(({ text: phrase, words, wrap }) => {
-    const end = wordCursor + words;
-    const state = spokenWords < 0
-      ? "upcoming"
-      : spokenWords >= end
-        ? "read"
-        : spokenWords >= wordCursor
-          ? "current"
-          : "upcoming";
-    wordCursor = end;
-    if (!wrap) return phrase;
-    return `<film-phrase-${state}>${phrase}</film-phrase-${state}>`;
-  }).join("");
-  return <div className="film-caption-copy" aria-label={text}>
-    <Streamdown
-      key={readingId}
-      className="film-caption-markdown"
-      mode="streaming"
-      allowedTags={PHRASE_TAGS}
-      components={PHRASE_COMPONENTS}
-      animated={false}
-      isAnimating={false}
-    >
-      {highlightedText}
-    </Streamdown>
-  </div>;
+  return <FilmHighlightContext.Provider value={spokenWords}>
+    <div className="film-caption-copy" aria-label={text}>
+      <Streamdown
+        key={readingId}
+        className="film-caption-markdown"
+        mode="streaming"
+        rehypePlugins={PHRASE_PLUGINS}
+        allowedTags={PHRASE_TAGS}
+        components={PHRASE_COMPONENTS}
+        animated={false}
+        isAnimating={false}
+      >
+        {text}
+      </Streamdown>
+    </div>
+  </FilmHighlightContext.Provider>;
 };
 
-const hoverFor = (chart: FilmChartPayload, hit: { kind: "body" | "house" | "aspect"; id: string }, x: number, y: number): Hover => {
+const hoverFor = (chart: FilmChartPayload, hit: { kind: "ascendant" | "body" | "house" | "aspect"; id: string }, x: number, y: number): Hover => {
+  if (hit.kind === "ascendant") {
+    const ascendant = chart.ascendant;
+    const reading = readingForChart(chart, "ascendant");
+    return { kind: hit.kind, id: hit.id, label: "ASC", sub: [ascendant?.sign, ascendant?.degree, reading?.label.replace("ASC in ", "")].filter(Boolean).join(" · "), x, y };
+  }
   if (hit.kind === "body") {
     const body = chart.bodies.find((candidate) => candidate.id === hit.id)!;
     return { kind: hit.kind, id: hit.id, label: body.planet, sub: [body.sign, body.degree, body.houseNumber ? `House ${body.houseNumber}` : undefined].filter(Boolean).join(" · "), x, y };
@@ -116,6 +184,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     const points = new Map<number, { x: number; y: number }>();
     let down: { x: number; y: number; moved: boolean } | null = null;
     let pinchDistance = 0;
+    let cameraControlTaken = false;
     const local = (event: PointerEvent | WheelEvent) => {
       const rect = element.getBoundingClientRect();
       return { x: ((event.clientX - rect.left) / rect.width) * W, y: ((event.clientY - rect.top) / rect.height) * H };
@@ -126,7 +195,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if ((event.target as HTMLElement).closest(".hit")) return;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       element.setPointerCapture(event.pointerId);
-      if (points.size === 1) down = { x: event.clientX, y: event.clientY, moved: false };
+      if (points.size === 1) { down = { x: event.clientX, y: event.clientY, moved: false }; cameraControlTaken = false; }
       if (points.size === 2) { pinchDistance = spread(); if (down) down.moved = true; }
     };
     const onMove = (event: PointerEvent) => {
@@ -135,9 +204,21 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (previous) {
         const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
         points.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        if (points.size === 2) { const distance = spread(); if (C.mode === "explore") orbit.zoom((pinchDistance - distance) * 5); pinchDistance = distance; return; }
+        if (points.size === 2) {
+          if (!cameraControlTaken) { takeManualCameraControl(); cameraControlTaken = true; }
+          const distance = spread();
+          orbit.zoom((pinchDistance - distance) * 5);
+          pinchDistance = distance;
+          return;
+        }
         if (down && !down.moved && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) down.moved = true;
-        if (down?.moved && C.mode === "explore") { orbit.drag(dx, dy); C.hover = null; bump(); element.style.cursor = "grabbing"; }
+        if (down?.moved) {
+          if (!cameraControlTaken) { takeManualCameraControl(); cameraControlTaken = true; }
+          orbit.drag(dx, dy);
+          C.hover = null;
+          bump();
+          element.style.cursor = "grabbing";
+        }
         return;
       }
       if (event.pointerType !== "mouse") return;
@@ -145,7 +226,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       const point = local(event), hover = pickRef.current(point.x, point.y);
       const changed = hover?.id !== C.hover?.id || hover?.kind !== C.hover?.kind;
       C.hover = hover;
-      element.style.cursor = hover ? "pointer" : C.mode === "explore" ? "grab" : "default";
+      element.style.cursor = hover ? "pointer" : "grab";
       if (changed) { if (hover) audio.blip("sfx/tick.mp3", 0.06, 1.2); bump(); }
     };
     const onUp = (event: PointerEvent) => {
@@ -155,13 +236,19 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       if (points.size || !down) return;
       const clicked = !down.moved;
       down = null;
-      element.style.cursor = C.mode === "explore" ? "grab" : "default";
+      element.style.cursor = "grab";
+      cameraControlTaken = false;
       if (!clicked) return;
       const point = local(event), hover = pickRef.current(point.x, point.y);
       if (hover) selectTarget(hover.kind, hover.id, chart);
     };
-    const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) down = null; };
-    const onWheel = (event: WheelEvent) => { if (C.exporting) return; if (C.mode === "explore" && !C.drawer) { event.preventDefault(); orbit.zoom(event.deltaY); } };
+    const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) { down = null; cameraControlTaken = false; } };
+    const onWheel = (event: WheelEvent) => {
+      if (C.exporting || C.drawer) return;
+      event.preventDefault();
+      takeManualCameraControl();
+      orbit.zoom(event.deltaY);
+    };
     const onLeave = () => { if (C.exporting) return; C.hover = null; bump(); };
     element.addEventListener("pointerdown", onDown);
     element.addEventListener("pointermove", onMove);
@@ -180,13 +267,19 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   }, [stageRef, chart]);
 };
 
-const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> = ({ chart, onOpenCredits }) => <div className="hit film-header" style={{ position: "absolute", left: GUTTER, right: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: mono.fontFamily, letterSpacing: 3 }}>
+const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> = ({ chart, onOpenCredits }) => <div className="hit film-header" style={{ position: "absolute", left: GUTTER, right: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: normal.fontFamily, letterSpacing: 3 }}>
   <div>
     <div style={{ color: INK, fontSize: PORTRAIT ? 23 : 19 }}>ASTARA FILM</div>
     <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
   </div>
   <div className="film-header-actions">
-    <button className="btn hit film-credit-toggle" onClick={onOpenCredits}>MODEL CREDITS</button>
+    <button className="btn hit film-credit-toggle" onClick={onOpenCredits} aria-label="Model credits" title="Model credits">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M12 10.7v5.7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="12" cy="7.2" r="0.85" fill="currentColor" />
+      </svg>
+    </button>
   </div>
 </div>;
 
@@ -240,10 +333,10 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
     ? { position: "absolute", left: GUTTER, right: GUTTER, bottom: 218 }
     : { position: "absolute", left: 1060, right: 96, top: 190 };
   return <section className="hit film-reading" style={{ ...position, pointerEvents: "auto" }} aria-label="Chart reading">
-    <div className="film-caption-kicker" style={{ color: SECONDARY, fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 20 : 17, letterSpacing: 3 }}>{reading.kicker}</div>
-    <h1 className="film-caption-title" style={{ color: INK, fontFamily: sans.fontFamily, fontWeight: 700, fontSize: titleSize, lineHeight: 1.22, margin: "14px 0 0", textShadow: "0 2px 25px #02030a" }}>{reading.label}</h1>
-    <div className="film-caption-data" style={{ marginTop: 16, color: "#e1d7c6", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 22 : 18, letterSpacing: 1.5 }}>{reading.data}</div>
-    <div style={{ margin: "22px 0 0", color: SECONDARY, fontFamily: sans.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, textShadow: "0 1px 12px #02030a" }}>
+    <div className="film-caption-kicker" style={{ color: SECONDARY, fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 20 : 17, letterSpacing: 3 }}>{reading.kicker}</div>
+    <h1 className="film-caption-title" style={{ color: INK, fontFamily: serif.fontFamily, fontWeight: 700, fontSize: titleSize, lineHeight: 1.22, margin: "14px 0 0", textShadow: "0 2px 25px #02030a" }}>{reading.label}</h1>
+    <div className="film-caption-data" style={{ marginTop: 16, color: "#e1d7c6", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 22 : 18, letterSpacing: 1.5 }}>{reading.data}</div>
+    <div style={{ margin: "22px 0 0", color: SECONDARY, fontFamily: serif.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, textShadow: "0 1px 12px #02030a" }}>
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
@@ -289,10 +382,10 @@ const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) 
 const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="hit" style={PORTRAIT
   ? { position: "absolute", left: GUTTER, right: GUTTER, bottom: 240, pointerEvents: "auto" }
   : { position: "absolute", left: 1120, right: 96, top: 210, pointerEvents: "auto" }}>
-  <div style={{ color: "rgba(255,226,190,0.9)", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 6 }}>YOUR SKY</div>
-  <h1 style={{ fontFamily: sans.fontFamily, fontWeight: 700, fontSize: PORTRAIT ? 49 : 40, lineHeight: 1.2, margin: "16px 0", textShadow: "0 2px 25px #02030a" }}>A chart built from your details.</h1>
-  <p style={{ color: SECONDARY, fontFamily: sans.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, margin: 0 }}>Tap a planet to explore its placement. Tap a gold-white zodiac glyph or Roman house number to open that house reading, or browse every detail in All Readings.</p>
-  <div style={{ color: "#8d8d99", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 18 : 15, letterSpacing: 2, marginTop: 18 }}>{PORTRAIT ? "SWIPE TO ROTATE · PINCH TO ZOOM" : "DRAG TO ROTATE · SCROLL TO ZOOM"}</div>
+  <div style={{ color: "rgba(255,226,190,0.9)", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 6 }}>YOUR SKY</div>
+  <h1 style={{ fontFamily: serif.fontFamily, fontWeight: 700, fontSize: PORTRAIT ? 49 : 40, lineHeight: 1.2, margin: "16px 0", textShadow: "0 2px 25px #02030a" }}>A chart built from your details.</h1>
+  <p style={{ color: SECONDARY, fontFamily: serif.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, margin: 0 }}>Tap ASC or a planet to explore its placement. Tap a gold-white zodiac glyph or Roman house number to open that house reading, or browse every detail in All Readings.</p>
+  <div style={{ color: "#8d8d99", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 18 : 15, letterSpacing: 2, marginTop: 18 }}>{PORTRAIT ? "SWIPE TO ROTATE · PINCH TO ZOOM" : "DRAG TO ROTATE · SCROLL TO ZOOM"}</div>
   <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 30 }}>
     <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE FILM" : "▶ PLAY FILM"}</button>
     <button className="btn hit" onClick={() => { C.drawer = true; bump(); }}>☰ ALL READINGS</button>
@@ -305,7 +398,7 @@ const Drawer: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   const groups = groupsForChart(chart);
   return <div className="drawer hit">
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div style={{ fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 4, color: SECONDARY }}>ALL READINGS · {readingsForChart(chart).length}</div>
+      <div style={{ fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 4, color: SECONDARY }}>ALL READINGS · {readingsForChart(chart).length}</div>
       <button className="btn hit" onClick={() => { C.drawer = false; bump(); }}>✕ CLOSE</button>
     </div>
     {groups.map((group) => <section key={group.title}>
@@ -324,7 +417,7 @@ const Drawer: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
 const HoverChip: React.FC = () => {
   const hover = C.hover;
   if (!hover) return null;
-  return <div style={{ position: "absolute", left: Math.min(hover.x + 18, W - 440), top: Math.min(hover.y + 18, H - 100), padding: "10px 16px", borderRadius: 12, background: "rgba(6,9,24,0.88)", border: "1px solid rgba(144,133,233,0.65)", fontFamily: mono.fontFamily, fontSize: PORTRAIT ? 20 : 16, letterSpacing: 1.5, color: INK, maxWidth: 430, pointerEvents: "none" }}>
+  return <div style={{ position: "absolute", left: Math.min(hover.x + 18, W - 440), top: Math.min(hover.y + 18, H - 100), padding: "10px 16px", borderRadius: 12, background: "rgba(6,9,24,0.88)", border: "1px solid rgba(144,133,233,0.65)", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 20 : 16, letterSpacing: 1.5, color: INK, maxWidth: 430, pointerEvents: "none" }}>
     {hover.label}<div style={{ color: SECONDARY, fontSize: PORTRAIT ? 16 : 13, marginTop: 4 }}>{hover.sub}</div>
   </div>;
 };
@@ -402,7 +495,7 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
       {creditsOpen && <PlanetCredits onClose={() => setCreditsOpen(false)} />}
       {closingHold && <ClosingControls chart={chart} />}
       {closingCardVisible && <FilmClosingCard chart={chart} />}
-      {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: mono.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}
+      {import.meta.env.DEV && new URLSearchParams(location.search).has("debug") && <div style={{ position: "absolute", left: 12, bottom: 12, color: "#7f7", fontFamily: normal.fontFamily }}>{C.fps.toFixed(0)} fps · {C.mode}</div>}
     </div>
     <ExportStatus />
   </div>;

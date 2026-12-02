@@ -11,6 +11,10 @@ final class FilmAssetServer {
 
   static const _assetRoot = 'assets/film_web/';
   static const _indexAsset = '${_assetRoot}index.html';
+  static const _nativeFonts = <String, String>{
+    'fonts/Lora-Variable.ttf': 'assets/fonts/Lora-Variable.ttf',
+    'fonts/Manjari-Regular.ttf': 'assets/fonts/Manjari-Regular.ttf',
+  };
 
   final AssetBundle _bundle;
 
@@ -28,7 +32,8 @@ final class FilmAssetServer {
     _assets = manifest
         .listAssets()
         .where((asset) => asset.startsWith(_assetRoot))
-        .toSet();
+        .toSet()
+      ..addAll(_nativeFonts.values);
     if (!_assets.contains(_indexAsset)) {
       throw StateError('The bundled Film site is missing index.html.');
     }
@@ -212,7 +217,7 @@ final class FilmAssetServer {
     final relativePath = pathSegments.isEmpty
         ? 'index.html'
         : pathSegments.join('/');
-    final asset = '$_assetRoot$relativePath';
+    final asset = _nativeFonts[relativePath] ?? '$_assetRoot$relativePath';
     return _assets.contains(asset) ? asset : null;
   }
 
@@ -241,6 +246,7 @@ final class FilmAssetServer {
         'mp4' => 'video/mp4',
         'glb' => 'model/gltf-binary',
         'jpg' || 'jpeg' => 'image/jpeg',
+        'ttf' => 'font/ttf',
         _ => 'application/octet-stream',
       };
 

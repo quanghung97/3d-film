@@ -85,7 +85,7 @@ export const neonHalo = (g: string) => tex(`nh:${g}`, 256, 256, (x) => {
 });
 /** Số La Mã trắng có viền sáng (chữ có chân như clip). */
 export const romanTex = (s: string) => tex(`rm:${s}`, 256, 128, (x) => {
-  x.font = '400 96px "Times New Roman", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = '400 96px "Lora", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
   x.shadowColor = "rgba(255,255,255,0.9)"; x.shadowBlur = 10; x.fillStyle = "white";
   x.fillText(s, 128, 70);
 });

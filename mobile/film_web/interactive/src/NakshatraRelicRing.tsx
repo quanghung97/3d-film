@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { AdditiveBlending, LoadingManager, MeshStandardMaterial, type Object3D } from "three";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
+import { useFrame } from "@react-three/fiber";
+import { AdditiveBlending, LoadingManager, Matrix4, MeshStandardMaterial, Sprite, Vector3, type Mesh, type Object3D, type SpriteMaterial } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { NAK_SPAN, place } from "../../src/storyboard/placement";
 import { bodyLongitude, R, lonToVec } from "../../src/lib/astro";
@@ -30,6 +31,100 @@ const RELICS = NAKSHATRA_NAMES.map((name, index) => ({
 
 type LoadedRelic = { index: number; longitude: number; object: Object3D };
 type GlowStyle = { color: string; emissive: string; intensity: number };
+const connectionPointCache = new WeakMap<Object3D, Vector3[]>();
+
+const connectionPointsFor = (root: Object3D) => {
+  const cached = connectionPointCache.get(root);
+  if (cached) return cached;
+  root.updateWorldMatrix(true, true);
+  const toParentSpace = root.parent?.matrixWorld.clone().invert() ?? new Matrix4();
+  const vertices: Vector3[] = [];
+  root.traverse((node) => {
+    if (!node.name.toLowerCase().includes("star")) return;
+    const mesh = node as Mesh;
+    const position = mesh.geometry?.getAttribute("position");
+    if (!position) return;
+    const seen = new Set<string>();
+    for (let index = 0; index < position.count; index++) {
+      const point = new Vector3(position.getX(index), position.getY(index), position.getZ(index))
+        .applyMatrix4(node.matrixWorld)
+        .applyMatrix4(toParentSpace);
+      const key = `${point.x.toFixed(3)}:${point.y.toFixed(3)}:${point.z.toFixed(3)}`;
+      if (!seen.has(key)) { seen.add(key); vertices.push(point); }
+    }
+  });
+
+  const clusters: Vector3[][] = [];
+  for (const point of vertices) {
+    const cluster = clusters.find((candidate) => candidate.some((other) => other.distanceToSquared(point) < 0.0121));
+    if (cluster) cluster.push(point);
+    else clusters.push([point]);
+  }
+  const points = clusters.filter((cluster) => cluster.length >= 3).map((cluster) =>
+    cluster.reduce((center, point) => center.add(point), new Vector3()).multiplyScalar(1 / cluster.length));
+  if (points.length > 1) {
+    const center = points.reduce((sum, point) => sum.add(point), new Vector3()).multiplyScalar(1 / points.length);
+    points.sort((a, b) => Math.atan2(a.y - center.y, a.x - center.x) - Math.atan2(b.y - center.y, b.x - center.x));
+  }
+  connectionPointCache.set(root, points);
+  return points;
+};
+
+const TravelingConnectionGlow: FC<{ object: Object3D; time: number; reduced: boolean }> = ({ object, time, reduced }) => {
+  const points = useMemo(() => connectionPointsFor(object), [object]);
+  const sprites = useRef<(Sprite | null)[]>([]);
+  const nodeSprites = useRef<(Sprite | null)[]>([]);
+  useFrame(() => {
+    if (points.length < 2) return;
+    const phase = reduced ? 0 : ((time * 0.42) % 1 + 1) % 1;
+    nodeSprites.current.forEach((sprite, index) => {
+      if (!sprite) return;
+      const distance = Math.abs(index - phase * points.length);
+      const wrappedDistance = Math.min(distance, points.length - distance);
+      const travelingPulse = Math.max(0, 1 - wrappedDistance / 2.5);
+      const twinkle = reduced ? 0.72 : 0.5 + 0.5 * Math.sin(time * 3.2 + index * 1.73);
+      const pulse = Math.max(travelingPulse, twinkle * 0.62);
+      (sprite.material as SpriteMaterial).opacity = 0.38 + pulse * 0.62;
+      const diameter = (0.24 + pulse * 0.3) * (index % 4 === 0 ? 1.2 : 1);
+      sprite.scale.set(diameter, diameter, 1);
+    });
+    const trail = [0, 0.11, 0.22];
+    const opacity = [1, 0.82, 0.66];
+    const size = [0.48, 0.36, 0.28];
+    sprites.current.forEach((sprite, index) => {
+      if (!sprite) return;
+      const position = ((phase - trail[index] + 1) % 1) * points.length;
+      const pointIndex = Math.floor(position) % points.length;
+      sprite.position.copy(points[pointIndex]).lerp(points[(pointIndex + 1) % points.length], position - Math.floor(position));
+      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time * 4.2 + index * 1.7);
+      (sprite.material as SpriteMaterial).opacity = opacity[index] * (0.62 + pulse * 0.38);
+      const diameter = size[index] * (1.15 + pulse * 0.4);
+      sprite.scale.set(diameter, diameter, 1);
+    });
+  });
+
+  if (points.length < 2) return null;
+  return <>
+    {points.map((point, index) => <sprite
+      key={`node-${index}`}
+      ref={(sprite) => { nodeSprites.current[index] = sprite; }}
+      position={point}
+      scale={[0.5, 0.5, 1]}
+      renderOrder={11}
+    >
+      <spriteMaterial map={glowTexture()} color={index % 4 === 0 ? "#ffd45b" : index % 2 === 0 ? "#74d9ff" : "#fff5cf"} transparent opacity={0.5} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+    </sprite>)}
+    {["#74d9ff", "#ffd45b", "#fff5cf"].map((color, index) => <sprite
+      key={color}
+      ref={(sprite) => { sprites.current[index] = sprite; }}
+      position={points[0]}
+      scale={[0.82, 0.82, 1]}
+      renderOrder={12}
+    >
+      <spriteMaterial map={glowTexture()} color={color} transparent opacity={0.7} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+    </sprite>)}
+  </>;
+};
 
 const tintRelic = (object: Object3D, natal: boolean) => object.traverse((node) => {
   if (!("isMesh" in node && node.isMesh)) return;
@@ -57,8 +152,9 @@ const tintRelic = (object: Object3D, natal: boolean) => object.traverse((node) =
   }
 });
 
-export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload; focusLongitude?: number; time: number; reduced: boolean }> = ({ chart, focusLongitude, time, reduced }) => {
   const [relics, setRelics] = useState<LoadedRelic[]>([]);
+  const focusedIndex = focusLongitude === undefined ? null : place(focusLongitude).idx;
   const natalIndices = useMemo(() => new Set(chart.bodies.flatMap((body) => {
     const longitude = bodyLongitude(body);
     return longitude === null ? [] : [place(longitude).idx];
@@ -102,14 +198,18 @@ export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload }> = ({ char
     {relics.map(({ index, longitude, object }) => {
       const center = lonToVec(longitude, NAKSHATRA_RING_RADIUS, NAKSHATRA_ARTWORK_HEIGHT);
       const facing = longitude * Math.PI / 180 - Math.PI / 2;
+      const focused = index === focusedIndex;
       return <group key={index} position={center} rotation={[0, facing, 0]} scale={NAKSHATRA_RELIC_SCALE}>
-        <sprite renderOrder={4} scale={[BLUE_GLOW_SIZE, BLUE_GLOW_SIZE, 1]}>
-          <spriteMaterial map={glowTexture()} color="#238cff" transparent opacity={natalIndices.has(index) ? 0.34 : 0.25} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
-        </sprite>
-        <sprite renderOrder={5} scale={[GOLD_GLOW_SIZE, GOLD_GLOW_SIZE, 1]}>
-          <spriteMaterial map={glowTexture()} color="#ffd45b" transparent opacity={natalIndices.has(index) ? 0.36 : 0.27} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
-        </sprite>
+        {!focused && <>
+          <sprite renderOrder={4} scale={[BLUE_GLOW_SIZE, BLUE_GLOW_SIZE, 1]}>
+            <spriteMaterial map={glowTexture()} color="#238cff" transparent opacity={natalIndices.has(index) ? 0.34 : 0.25} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+          </sprite>
+          <sprite renderOrder={5} scale={[GOLD_GLOW_SIZE, GOLD_GLOW_SIZE, 1]}>
+            <spriteMaterial map={glowTexture()} color="#ffd45b" transparent opacity={natalIndices.has(index) ? 0.36 : 0.27} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+          </sprite>
+        </>}
         <primitive object={object} />
+        {focused && <TravelingConnectionGlow object={object} time={time} reduced={reduced} />}
       </group>;
     })}
   </>;

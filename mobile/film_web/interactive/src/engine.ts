@@ -13,6 +13,16 @@ import { focusPointForTarget } from "./project";
 import { C, bump, type SceneBeat } from "./store";
 
 export const orbit = new Orbit();
+let manualCameraControlActive = false;
+
+export const takeManualCameraControl = () => {
+  if ((C.mode === "read" || playbackCameraTrack) && !manualCameraControlActive) {
+    if (C.cam) orbit.adopt(C.cam, true);
+    playbackCameraTrack = null;
+    manualCameraControlActive = true;
+  }
+};
+
 let shotNumber = 0;
 type NarrationSegment = { id: string; start: number; speechDuration: number; duration: number };
 type NarrationPlan = { openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
@@ -78,7 +88,7 @@ type PlaybackCameraTrack = {
 
 const shotFor = (target: FilmSceneTarget) => {
   const seed = [...`${target.kind}:${target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, shotNumber++ * 97);
-  const distances = { overview: Orbit.DIST, body: 31, house: 39, aspect: 58, period: 34 };
+  const distances = { overview: Orbit.DIST, ascendant: 31, body: 31, house: 39, aspect: 58, period: 34 };
   const pitches = [0.22, 0.39, 0.61, 0.83];
   const rolls = [-0.075, 0, 0.075];
   return {
@@ -265,6 +275,7 @@ const eventsForBeats = (reading: FilmReading, chart: FilmChartPayload, beats: Sc
 const playbackScript = (chart: FilmChartPayload) => {
   const readings = readingsForChart(chart);
   const overview = readings.filter((reading) => reading.group === "overview");
+  const ascendant = readings.filter((reading) => reading.group === "ascendant");
   const planets = readings.filter((reading) => reading.group === "body").sort((a, b) => Number(b.label.startsWith("Sun ")) - Number(a.label.startsWith("Sun ")));
   const aspects = readings.filter((reading) => reading.group === "aspect");
   const selectedAspects: FilmReading[] = [];
@@ -281,7 +292,7 @@ const playbackScript = (chart: FilmChartPayload) => {
     if (!selectedAspects.some((selected) => selected.id === reading.id)) selectedAspects.push(reading);
   }
   const periods = readings.filter((reading) => reading.group === "period" && /^period-\d+$/.test(reading.id)).slice(0, 4);
-  return [...overview, ...planets, ...selectedAspects, ...periods];
+  return [...overview, ...ascendant, ...planets, ...selectedAspects, ...periods];
 };
 
 const durationFor = (reading: FilmReading) => {
@@ -298,6 +309,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload) => {
   if (!reading) return false;
 
   playbackOpening = false;
+  manualCameraControlActive = false;
   audio.ensure();
   C.drawer = false;
   C.hover = null;
@@ -344,6 +356,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload) => {
 };
 
 export const start = (id: string, chart: FilmChartPayload) => {
+  manualCameraControlActive = false;
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   singleNarrationPlan = null;
   singleNarrationPending = false;
@@ -404,6 +417,7 @@ const playScriptIndex = (index: number, chart: FilmChartPayload) => {
 /** Starts a short chart-specific film using the supplied reading data. */
 export const startAutoplay = (chart: FilmChartPayload) => {
   if (playbackChart === chart && C.playing && playbackIds.length > 0) return;
+  manualCameraControlActive = false;
   postNative({ type: "narration.initialOverviewPlayed" });
   if (narrationPlan) {
     singleNarrationPlan = null;
@@ -473,6 +487,7 @@ export const startAutoplay = (chart: FilmChartPayload) => {
 export const startNarrationReading = (readingId: string, chart: FilmChartPayload) => {
   const reading = readingForChart(chart, readingId);
   if (!reading || !narrationPlan || singleNarrationPending) return;
+  manualCameraControlActive = false;
 
   const withBookends = readingId === "overview";
   if (withBookends) postNative({ type: "narration.initialOverviewPlayed" });
@@ -620,7 +635,7 @@ export const setFilmActive = (active: boolean) => {
   }
 };
 
-export const selectTarget = (kind: "body" | "house" | "aspect", id: string, chart: FilmChartPayload) => {
+export const selectTarget = (kind: "ascendant" | "body" | "house" | "aspect", id: string, chart: FilmChartPayload) => {
   const reading = readingsForChart(chart).find((candidate) => candidate.target.kind === kind && candidate.target.id === id);
   if (reading) start(reading.id, chart);
 };
@@ -652,6 +667,7 @@ export const resetForChart = () => {
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
+  manualCameraControlActive = false;
   playbackEvents = [];
   C.playing = false;
   C.playbackPaused = false;
@@ -695,6 +711,7 @@ export const backToSky = () => {
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
+  manualCameraControlActive = false;
   playbackEvents = [];
   C.mode = "explore";
   C.hover = null;
@@ -796,6 +813,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
 
   if (time < plan.openingDuration) {
     if (!playbackOpening) {
+      manualCameraControlActive = false;
       playbackOpening = true;
       playbackClosing = false;
       playbackIndex = -1;
@@ -866,6 +884,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
     return;
   }
   if (!playbackClosing) {
+    manualCameraControlActive = false;
     playbackOpening = false;
     playbackClosing = true;
     playbackIndex = plan.segments.length;
@@ -995,6 +1014,7 @@ export const step = (dt: number) => {
   if (narrationTimelineEnabled && narrationPlan) {
     const elapsed = narrationIsPlaying ? (performance.now() - narrationPositionAt) / 1000 : 0;
     applyNarrationTime(narrationPosition + elapsed, narrationIsPlaying);
+    if (manualCameraControlActive && !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
     if (!C.freeze) bump();
     return;
   }

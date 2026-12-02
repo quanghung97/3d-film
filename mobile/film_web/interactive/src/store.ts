@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { FilmCam } from "./cam";
 import type { FilmSceneTarget } from "./chart";
 
-export type Hover = { kind: "body" | "house" | "aspect"; id: string; label: string; sub: string; x: number; y: number } | null;
+export type Hover = { kind: "ascendant" | "body" | "house" | "aspect"; id: string; label: string; sub: string; x: number; y: number } | null;
 export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
 
 export const C = {

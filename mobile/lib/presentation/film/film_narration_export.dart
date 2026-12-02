@@ -816,6 +816,7 @@ final class FilmNarrationExport {
       .replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1')
       .replaceAll(RegExp(r'(^|\s)[#>*_~`]+'), ' ')
       .replaceAll(RegExp(r'[*_~`]+'), '')
+      .replaceAll(RegExp(r'(^|\n)\s*(?:[-+*]|\d+[.)])\s+'), r'$1')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 

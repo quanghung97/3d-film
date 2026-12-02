@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Canvas } from "@react-three/fiber";
 import { useSolarTextures } from "../../src/opening/SolarSystem";
 import { useSkyTexture } from "../../src/opening/SkySphere";
-import { useFontsReady } from "../../src/lib/fonts";
+import { normal, useFontsReady } from "../../src/lib/fonts";
 import { Scene3D } from "./Scene";
 import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
@@ -116,9 +116,12 @@ const App: React.FC = () => {
         setFilmExportError(message);
       },
     };
-    window.AstaraFilmChannel?.postMessage("ready");
     return () => { delete window.AstaraFilm; };
   }, [chart]);
+  useEffect(() => {
+    // Keep the host's chart-send handshake independent of chart state updates.
+    window.AstaraFilmChannel?.postMessage("ready");
+  }, []);
   useEffect(() => {
     if (chart && ready) window.AstaraFilmChannel?.postMessage("chartRendered");
   }, [chart, ready]);
@@ -228,7 +231,7 @@ const App: React.FC = () => {
           <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} />
         </Canvas>}
         <UI stageRef={stage} scale={s} chart={chart} />
-      </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "JetBrains Mono, monospace", letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
+      </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
     </div>
   </div>;
 };

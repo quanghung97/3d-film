@@ -86,6 +86,7 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number): Film
 export const cameraMoveForTarget = (target: FilmSceneTarget, ordinal = 0): CameraMove => {
   const key = (target.bodyId ?? target.id).toLowerCase().replace(/[^a-z]/g, "");
   if (target.kind === "aspect") return "arc";
+  if (target.kind === "ascendant") return "orbitL";
   if (target.kind === "house") return (["slide", "crane", "rise", "dutch"] as const)[(Number(target.houseNumber ?? key.replace(/\D/g, "")) + ordinal) % 4] ?? "slide";
   if (target.kind === "period") return (["crane", "rise", "arc", "slide"] as const)[ordinal % 4];
   const planetMoves: Record<string, CameraMove> = {

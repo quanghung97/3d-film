@@ -32,7 +32,7 @@ final class FilmChartPayload {
     double? birthLatitude,
     double? birthLongitude,
   }) {
-    final languageCode = locale.split('-').first;
+    const languageCode = 'en';
     final bodies = <Map<String, Object?>>[];
     final seenPlanets = <AstrologyPlanet>{};
     for (final (houseNumber, planet) in _positionedPlanets(chart)) {
@@ -122,7 +122,7 @@ final class FilmChartPayload {
   /// Flattened aspects targeting a house; omitted when time is unverified.
   final List<Map<String, Object?>>? aspects;
 
-  /// Recursive major and sub-periods; omitted when time is unverified.
+  /// Major periods only, with English Markdown meaning; omitted when time is unverified.
   final List<Map<String, Object?>>? lifePeriods;
 
   Map<String, Object?> toJson() => {
@@ -347,10 +347,6 @@ Map<String, Object?>? _periodToJson(
     'start': period.start.toYYYYMMDD(),
     'end': period.end.toYYYYMMDD(),
     if (meaning != null && meaning.trim().isNotEmpty) 'meaning': meaning,
-    'children': [
-      for (final child in period.children)
-        ?_periodToJson(child, languageCode, mode),
-    ],
   };
 }
 

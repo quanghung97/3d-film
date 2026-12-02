@@ -15,6 +15,7 @@ import type { FilmChartPayload } from "./chart";
 import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
 import { C } from "./store";
+import { normal, serif } from "../../src/lib/fonts";
 
 const FPS = 24;
 const sec = (value: number) => Math.round(value * FPS);
@@ -327,7 +328,7 @@ const Hud: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number 
     ? `BIRTH COORDINATES · ${coordinate(chart.opening.latitude, "N", "S")} ${coordinate(chart.opening.longitude, "E", "W")}`
     : chart.opening ? "BIRTH TIME VERIFIED · LOCATION UNKNOWN" : "GENERIC SOLAR SYSTEM · BIRTH TIME UNVERIFIED";
   const dateLine = clock ? `${frame >= OT.brake ? "BIRTH MOMENT · " : ""}${clock.date}   ${clock.time}   ${clock.zone}${frame < OT.brake && frame > OT.rewind[0] ? "   ⟲" : ""}` : `${chart.mode.toUpperCase()} CHART · REFERENCE TIME UNAVAILABLE`;
-  return <div style={{ position: "absolute", left: "6%", top: "4%", zIndex: 4, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "clamp(11px, 2.5vw, 24px)", letterSpacing: "0.1em", lineHeight: 1.65, color: "rgba(214,224,255,0.72)", opacity, transform: `translateX(${shake}px)` }}>
+  return <div style={{ position: "absolute", left: "6%", top: "4%", zIndex: 4, fontFamily: normal.fontFamily, fontSize: "clamp(11px, 2.5vw, 24px)", letterSpacing: "0.1em", lineHeight: 1.65, color: "rgba(214,224,255,0.72)", opacity, transform: `translateX(${shake}px)` }}>
     <div>{place}</div>
     <div>{dateLine}</div>
   </div>;
@@ -341,7 +342,7 @@ const BigClock: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: nu
   if (opacity <= 0) return null;
   const stopped = frame >= OT.brake;
   const pulse = stopped ? 1 + 0.06 * Math.exp(-(frame - OT.brake) / 4) : 1;
-  return <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", zIndex: 4, textAlign: "center", opacity, transform: `scale(${pulse})`, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "clamp(22px, 7vw, 66px)", letterSpacing: "0.1em", color: stopped ? "#ffe2c4" : "rgba(220,230,255,0.88)", textShadow: "0 0 24px rgba(120,160,255,0.5)" }}>
+  return <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", zIndex: 4, textAlign: "center", opacity, transform: `scale(${pulse})`, fontFamily: normal.fontFamily, fontSize: "clamp(22px, 7vw, 66px)", letterSpacing: "0.1em", color: stopped ? "#ffe2c4" : "rgba(220,230,255,0.88)", textShadow: "0 0 24px rgba(120,160,255,0.5)" }}>
     {clock.date}&nbsp;&nbsp;{clock.time}
   </div>;
 };
@@ -357,10 +358,10 @@ const Caption: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, 
   const subtitle = `${chart.bodies.length} planetary placements · ${chart.mode === "vedic" ? "Vedic sidereal zodiac" : "Western tropical zodiac"}`;
   return <div style={{ position: "absolute", inset: 0, zIndex: 4, pointerEvents: "none", opacity: out }}>
     <div style={{ position: "absolute", left: "6%", right: "6%", top: "35%", textAlign: "center", opacity: titleOpacity, transform: `translateY(${(1 - titleOpacity) * 16}px)`, filter: `blur(${(1 - titleOpacity) * 5}px)` }}>
-      <div style={{ fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif", fontWeight: 700, fontSize: "clamp(32px, 8vw, 72px)", color: "rgba(255,255,255,0.96)", textShadow: "0 2px 22px rgba(3,5,14,0.9)" }}>{title}</div>
-      <div style={{ marginTop: "2.5%", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "clamp(13px, 3vw, 26px)", letterSpacing: "0.08em", color: "rgba(200,215,255,0.76)", opacity: dataOpacity }}>{subtitle}</div>
+      <div style={{ fontFamily: serif.fontFamily, fontWeight: 700, fontSize: "clamp(32px, 8vw, 72px)", color: "rgba(255,255,255,0.96)", textShadow: "0 2px 22px rgba(3,5,14,0.9)" }}>{title}</div>
+      <div style={{ marginTop: "2.5%", fontFamily: normal.fontFamily, fontSize: "clamp(13px, 3vw, 26px)", letterSpacing: "0.08em", color: "rgba(200,215,255,0.76)", opacity: dataOpacity }}>{subtitle}</div>
     </div>
-    {asc && asc.visible && chart.ascendant && <div style={{ position: "absolute", left: `${Math.min(94, Math.max(6, asc.x))}%`, top: `${Math.min(86, Math.max(10, asc.y - 9))}%`, transform: "translateX(-50%)", textAlign: "center", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "clamp(12px, 2.6vw, 22px)", letterSpacing: "0.05em", color: "rgba(255,214,170,0.92)", opacity: labelOpacity, textShadow: "0 1px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap" }}>
+    {asc && asc.visible && chart.ascendant && <div style={{ position: "absolute", left: `${Math.min(94, Math.max(6, asc.x))}%`, top: `${Math.min(86, Math.max(10, asc.y - 9))}%`, transform: "translateX(-50%)", textAlign: "center", fontFamily: normal.fontFamily, fontSize: "clamp(12px, 2.6vw, 22px)", letterSpacing: "0.05em", color: "rgba(255,214,170,0.92)", opacity: labelOpacity, textShadow: "0 1px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap" }}>
       {chart.ascendant.sign} rising<div style={{ fontSize: "1.35em", marginTop: 6 }}>↓</div>
     </div>}
   </div>;
@@ -372,11 +373,11 @@ const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({
   if (frame < OT.toc[0] - 2 || !items.length) return null;
   const opacity = interpolate(frame, [OT.toc[1] - 8, OT.toc[1] + 4], [1, 0], clamp);
   const head = interpolate(frame, [OT.toc[0], OT.toc[0] + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const font = "system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  const font = serif.fontFamily;
   return <div style={{ position: "absolute", inset: 0, zIndex: 5, opacity, pointerEvents: "none" }}>
     <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,3,10,${0.72 * head}) 0%, rgba(2,3,10,${0.45 * head}) 55%, rgba(2,3,10,0) 100%)` }} />
     <div style={{ position: "absolute", left: "7%", right: "7%", top: "20%", display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>IN THIS FILM</div>
+      <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>IN THIS FILM</div>
       <div style={{ width: "100%" }}>
         {items.map((item, index) => {
           const start = OT.toc[0] + 8 + index * 9;

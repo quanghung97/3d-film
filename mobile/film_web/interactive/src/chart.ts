@@ -41,11 +41,11 @@ export type FilmChartPayload = {
   }[];
   houses?: { id: string; number: number; sign?: string; planets: string[] }[];
   aspects?: { id: string; sourcePlanet: string; targetHouseNumber: number; strength?: string; houseCount?: number }[];
-  lifePeriods?: { planet: string; start: string; end: string; meaning?: string; children?: FilmChartPayload["lifePeriods"] }[];
+  lifePeriods?: { planet: string; start: string; end: string; meaning?: string }[];
 };
 
 export type FilmSceneTarget = {
-  kind: "overview" | "body" | "house" | "aspect" | "period";
+  kind: "overview" | "ascendant" | "body" | "house" | "aspect" | "period";
   id: string;
   bodyId?: string;
   houseNumber?: number;
@@ -198,8 +198,7 @@ const normalize = (input: unknown): FilmChartPayload => {
       if (!Array.isArray(input.lifePeriods)) throw new TypeError("Film chart lifePeriods must be an array");
       lifePeriods = input.lifePeriods.map((value) => {
         if (!isRecord(value) || typeof value.planet !== "string" || !isDate(value.start) || !isDate(value.end)) throw new TypeError("Invalid Film chart life period");
-        if (value.children !== undefined && !Array.isArray(value.children)) throw new TypeError("Film chart period children must be an array");
-        return { planet: value.planet, start: value.start, end: value.end, ...(typeof value.meaning === "string" ? { meaning: value.meaning } : {}), ...(Array.isArray(value.children) ? { children: value.children as FilmChartPayload["lifePeriods"] } : {}) };
+        return { planet: value.planet, start: value.start, end: value.end, ...(typeof value.meaning === "string" ? { meaning: value.meaning } : {}) };
       });
     }
   }
