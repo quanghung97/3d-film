@@ -60,6 +60,7 @@ jest.unstable_mockModule('@apple/app-store-server-library', () => ({
     REVOKED: 5,
   },
   AutoRenewStatus: { OFF: 0, ON: 1 },
+  OfferDiscountType: { FREE_TRIAL: 'FREE_TRIAL' },
 }));
 
 // Dynamic import is required so the unstable_mockModule call above is applied
@@ -433,6 +434,35 @@ describe('AppleAdapter', () => {
   });
 
   describe('verifyPurchase', () => {
+    it.each([
+      ['FREE_TRIAL', true],
+      ['PAY_AS_YOU_GO', false],
+      ['PAY_UP_FRONT', false],
+      [undefined, false],
+    ])(
+      'uses the verified discount payment mode %s for trial detection',
+      async (offerDiscountType, expected) => {
+        verifyAndDecodeTransaction.mockResolvedValue({
+          originalTransactionId: 'original',
+          transactionId: 'transaction',
+          productId: 'com.geniport.astara.monthly',
+          purchaseDate: Date.now(),
+          signedDate: Date.now(),
+          expiresDate: Date.now() + 60000,
+          offerType: 1,
+          offerDiscountType,
+        });
+        const input = {
+          receiptData: 'signed.jws',
+          productRef: 'com.geniport.astara.monthly',
+        };
+        expect((await adapter.verifyStorePurchase(input)).isTrial).toBe(
+          expected,
+        );
+        expect((await adapter.verifyPurchase(input)).isTrial).toBe(expected);
+      },
+    );
+
     it('maps a verified transaction to a NormalizedSubscription', async () => {
       const purchase = Date.now() - 24 * 60 * 60 * 1000; // yesterday
       const expires = Date.now() + 30 * 24 * 60 * 60 * 1000; // +30d (active)
@@ -465,7 +495,7 @@ describe('AppleAdapter', () => {
       expect(result.currentPeriodEnd).toEqual(new Date(expires));
     });
 
-    it('marks an introductory-offer transaction as a trial', async () => {
+    it('marks a free introductory-offer transaction as a trial', async () => {
       verifyAndDecodeTransaction.mockResolvedValue({
         originalTransactionId: 'orig-tx-2',
         productId: 'premium_monthly',
@@ -473,6 +503,7 @@ describe('AppleAdapter', () => {
         expiresDate: Date.UTC(2026, 1, 1),
         environment: 'Sandbox',
         offerType: 1, // INTRODUCTORY_OFFER
+        offerDiscountType: 'FREE_TRIAL',
       });
 
       const result = await adapter.verifyPurchase({

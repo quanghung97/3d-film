@@ -7,6 +7,7 @@ import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 /// Firebase-backed [IAnalyticsService].
 ///
@@ -14,7 +15,10 @@ import 'package:astara/core/analytics/i_analytics_service.dart';
 /// to be bootstrapped here.
 @LazySingleton(as: IAnalyticsService)
 class FirebaseAnalyticsService implements IAnalyticsService {
-  FirebaseAnalyticsService();
+  FirebaseAnalyticsService(this._store);
+
+  final SecureStore _store;
+  final _pendingTrials = <String>{};
 
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
 
@@ -35,7 +39,22 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     AnalyticsEvent event, {
     Map<AnalyticsParam, AnalyticsValue>? parameters,
   }) async {
+    String? trialEventId;
     try {
+      if (event == AnalyticsEvent.startTrial) {
+        final id = parameters?[AnalyticsParam.eventId]?.wireValue;
+        if (id is! String ||
+            !RegExp(r'^[a-f0-9]{64}$').hasMatch(id) ||
+            !_pendingTrials.add(id)) {
+          return;
+        }
+        trialEventId = id;
+        final key = 'analytics.start_trial.v1.$id';
+        if (await _store.read(key) != null) return;
+        // Claim before enqueue: never retry an ambiguously accepted conversion.
+        // A crash here can lose an event; Firebase custom events have no ack/dedupe API.
+        await _store.write(key, 'claimed');
+      }
       await _analytics.logEvent(
         name: event.wireName,
         parameters: parameters?.map(
@@ -44,6 +63,8 @@ class FirebaseAnalyticsService implements IAnalyticsService {
       );
     } catch (error, stackTrace) {
       _report('log "${event.wireName}"', error, stackTrace);
+    } finally {
+      if (trialEventId != null) _pendingTrials.remove(trialEventId);
     }
   }
 

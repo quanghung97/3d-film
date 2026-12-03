@@ -332,6 +332,12 @@ export class StoreClaimService {
               status: claimSnapshot.status,
               currentPeriodStart: claimSnapshot.currentPeriodStart,
               currentPeriodEnd: claimSnapshot.currentPeriodEnd,
+              trialStart: claimSnapshot.isTrial
+                ? claimSnapshot.currentPeriodStart
+                : (projection?.trialStart ?? null),
+              trialEnd: claimSnapshot.isTrial
+                ? claimSnapshot.currentPeriodEnd
+                : null,
               productRef: claimSnapshot.currentProductId,
               autoRenewing: claimSnapshot.autoRenewing,
               lineageId: lineage.id,
@@ -412,7 +418,7 @@ export class StoreClaimService {
 
     return {
       ...this.toSubscriptionDto(subscription, userId),
-      snapshot: await this.paymentState.getSnapshot(userId),
+      snapshot: await this.paymentState.getSnapshot(userId, subscription.id),
     };
   }
 
@@ -685,6 +691,8 @@ export class StoreClaimService {
       status: snapshot.status,
       currentPeriodStart: snapshot.currentPeriodStart,
       currentPeriodEnd: snapshot.currentPeriodEnd,
+      trialStart: snapshot.isTrial ? snapshot.currentPeriodStart : null,
+      trialEnd: snapshot.isTrial ? snapshot.currentPeriodEnd : null,
       productRef: snapshot.currentProductId,
       autoRenewing: snapshot.autoRenewing,
       lineageId: lockedLineage.id,
@@ -904,6 +912,11 @@ export class StoreClaimService {
       status: snapshot.status,
       currentPeriodStart: snapshot.currentPeriodStart,
       currentPeriodEnd: snapshot.currentPeriodEnd,
+      // Preserve the start used by hasConsumedTrial after the trial converts.
+      trialStart: snapshot.isTrial
+        ? snapshot.currentPeriodStart
+        : (projection.trialStart ?? null),
+      trialEnd: snapshot.isTrial ? snapshot.currentPeriodEnd : null,
       productRef: snapshot.currentProductId,
       autoRenewing: snapshot.autoRenewing,
       currentProductId: snapshot.currentProductId,

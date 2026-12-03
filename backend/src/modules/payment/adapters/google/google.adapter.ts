@@ -319,7 +319,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       currentPeriodStart: startTime,
       currentPeriodEnd: expiryTime,
       autoRenewing,
-      isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      isTrial: lineItem?.offerPhase?.freeTrial != null,
       rawReceipt,
     };
   }
@@ -404,7 +404,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       storeSnapshotId: latestTransactionId,
       revokedAt: null,
       revocationReason: null,
-      isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      isTrial: lineItem?.offerPhase?.freeTrial != null,
       // Google Play has no Family Sharing equivalent (C5).
       inAppOwnershipType: null,
       googleTokenAliases: aliases,

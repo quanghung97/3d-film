@@ -710,7 +710,50 @@ describe('GoogleAdapter', () => {
   });
 
   describe('trial detection', () => {
-    it('marks a subscription with offerDetails as trial', async () => {
+    it.each([
+      [{ freeTrial: {} }, true],
+      [{ introductoryPrice: {} }, false],
+      [{ basePrice: {} }, false],
+      [undefined, false],
+    ])(
+      'uses the current offer phase %j instead of offer ID',
+      async (offerPhase, expected) => {
+        subscriptionsV2Get.mockResolvedValue({
+          data: {
+            subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+            startTime: new Date().toISOString(),
+            latestOrderId: 'trial-order',
+            lineItems: [
+              {
+                productId: 'com.geniport.astara.monthly',
+                expiryTime: new Date(Date.now() + 60000).toISOString(),
+                autoRenewingPlan: { autoRenewEnabled: true },
+                offerDetails: { offerId: 'some-offer' },
+                offerPhase,
+              },
+            ],
+          },
+        });
+        expect(
+          (
+            await adapter.verifyStorePurchase({
+              receiptData: 'token',
+              productRef: 'com.geniport.astara.monthly',
+            })
+          ).isTrial,
+        ).toBe(expected);
+        expect(
+          (
+            await adapter.verifyPurchase({
+              receiptData: 'token',
+              productRef: 'com.geniport.astara.monthly',
+            })
+          ).isTrial,
+        ).toBe(expected);
+      },
+    );
+
+    it('marks a subscription in the free trial offer phase as trial', async () => {
       const expiry = new Date(
         Date.now() + 30 * 24 * 60 * 60 * 1000,
       ).toISOString();
@@ -725,6 +768,7 @@ describe('GoogleAdapter', () => {
               expiryTime: expiry,
               autoRenewingPlan: { autoRenewEnabled: true },
               offerDetails: { offerId: 'free_trial' },
+              offerPhase: { freeTrial: {} },
             },
           ],
         },

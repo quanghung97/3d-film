@@ -294,6 +294,20 @@ class EventTrackingManager {
     currency: currency,
   );
 
+  Future<void> reportTrialStarted({
+    required String eventId,
+    required String productId,
+    required String trialEndsAt,
+  }) => logEvent(
+    AnalyticsEvent.startTrial,
+    parameters: {
+      AnalyticsParam.eventId: AnalyticsValue.text(eventId),
+      AnalyticsParam.productId: AnalyticsValue.text(productId),
+      AnalyticsParam.plan: PaymentPlan.pro.analyticsValue,
+      AnalyticsParam.trialEndsAt: AnalyticsValue.text(trialEndsAt),
+    },
+  );
+
   Future<void> reportAppStorePurchaseVerified(String transactionId) =>
       _analytics.logAppStoreTransaction(transactionId);
 

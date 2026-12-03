@@ -193,6 +193,11 @@ enum AnalyticsEvent {
   /// #36 — the paywall opened. Param: [AnalyticsParam.reason].
   paywallView('paywall_view'),
 
+  /// #44 — a new Store purchase was verified as an active free trial.
+  /// Params: [AnalyticsParam.productId], [AnalyticsParam.plan],
+  /// [AnalyticsParam.trialEndsAt].
+  startTrial('start_trial'),
+
   /// #40 — a paid plan expired down to Free.
   /// Param: [AnalyticsParam.previousPlan].
   subscriptionDrop('subscription_drop'),

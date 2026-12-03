@@ -55,6 +55,28 @@ export class PaymentSubscriptionSnapshotDto {
   @ApiProperty({ format: 'date-time' })
   currentPeriodEnd!: string;
 
+  @ApiProperty({
+    description: 'True only for an active, Store-verified free trial.',
+  })
+  isTrial!: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'Verified trial end in UTC; null when the subscription is not in a free trial.',
+  })
+  trialEndsAt!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Opaque stable identity for this verified trial start; null outside a known active trial. Not a Firebase delivery guarantee.',
+  })
+  trialStartEventId!: string | null;
+
   @ApiProperty()
   autoRenewing!: boolean;
 

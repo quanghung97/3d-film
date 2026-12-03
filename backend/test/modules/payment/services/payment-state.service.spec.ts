@@ -37,6 +37,133 @@ function quotaStub(remaining = 1, limit = 1) {
 }
 
 describe('PaymentStateService', () => {
+  beforeEach(() => {
+    jest.spyOn(Date, 'now').mockReturnValue(new Date('2026-09-02').getTime());
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['ended', '2026-08-01', '2026-08-04'],
+    ['ending exactly now', '2026-08-30', '2026-09-02'],
+    ['not started', '2026-09-03', '2026-09-06'],
+  ])(
+    'does not expose a conversion identity for an %s trial despite stale active status',
+    async (_, start, end) => {
+      const { PaymentStateService } = await loadPaymentStateService();
+      const em = {
+        findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
+        find: jest
+          .fn()
+          .mockResolvedValue([
+            canonicalSubscription({
+              trialStart: new Date(start),
+              trialEnd: new Date(end),
+            }),
+          ]),
+      };
+      const result = await new PaymentStateService(em, quotaStub()).getSnapshot(
+        'user-1',
+      );
+      expect(result.subscription).toMatchObject({
+        isTrial: false,
+        trialEndsAt: null,
+        trialStartEventId: null,
+      });
+      expect(result.entitlement.plan).toBe('pro');
+    },
+  );
+
+  it('returns a stable opaque trial event ID across replay and trial end extensions', async () => {
+    const { PaymentStateService } = await loadPaymentStateService();
+    const subscription = canonicalSubscription({
+      trialStart: new Date('2026-09-01'),
+      trialEnd: new Date('2026-09-04'),
+    });
+    const em = {
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
+      find: jest.fn().mockResolvedValue([subscription]),
+    };
+    const service = new PaymentStateService(em, quotaStub());
+    const first = (await service.getSnapshot('user-1')).subscription
+      .trialStartEventId;
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+    subscription.trialEnd = new Date('2026-09-05');
+    expect(
+      (await service.getSnapshot('user-1')).subscription.trialStartEventId,
+    ).toBe(first);
+    subscription.trialStart = new Date('2026-10-01');
+    subscription.trialEnd = new Date('2026-10-04');
+    Date.now.mockReturnValue(new Date('2026-10-02').getTime());
+    expect(
+      (await service.getSnapshot('user-1')).subscription.trialStartEventId,
+    ).not.toBe(first);
+    subscription.isEntitling = false;
+    expect(
+      (await service.getSnapshot('user-1')).subscription.trialStartEventId,
+    ).toBeNull();
+  });
+
+  it('returns the claimed subscription context while retaining account-wide entitlement', async () => {
+    const { PaymentStateService } = await loadPaymentStateService();
+    const em = {
+      findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
+      find: jest.fn().mockResolvedValue([
+        canonicalSubscription({
+          id: 'apple-trial',
+          trialEnd: new Date('2026-09-04'),
+        }),
+        canonicalSubscription({
+          id: 'google-paid',
+          provider: 'google',
+          storeSnapshotAt: null,
+        }),
+      ]),
+    };
+    const service = new PaymentStateService(em, quotaStub());
+    const result = await service.getSnapshot('user-1', 'google-paid');
+    expect(result.subscription).toMatchObject({
+      provider: 'google',
+      isTrial: false,
+      trialEndsAt: null,
+    });
+    expect(result.entitlement.plan).toBe('pro');
+    expect(
+      (await service.getSnapshot('user-1', 'not-owned')).subscription,
+    ).toBeNull();
+  });
+
+  it.each([
+    ['active trial', 'active', true, '2026-09-04T00:00:00.000Z', true],
+    ['expired trial', 'expired', false, '2026-09-04T00:00:00.000Z', false],
+    ['revoked trial', 'revoked', false, '2026-09-04T00:00:00.000Z', false],
+    ['paid subscription', 'active', true, null, false],
+  ])(
+    'exposes verified trial context for %s',
+    async (_, status, isEntitling, trialEnd, expected) => {
+      const { PaymentStateService } = await loadPaymentStateService();
+      const em = {
+        findOne: jest.fn().mockResolvedValue({ timezone: 'UTC' }),
+        find: jest.fn().mockResolvedValue([
+          canonicalSubscription({
+            status,
+            isEntitling,
+            trialStart: trialEnd ? new Date('2026-09-01T00:00:00.000Z') : null,
+            trialEnd: trialEnd ? new Date(trialEnd) : null,
+          }),
+        ]),
+      };
+      const result = await new PaymentStateService(em, quotaStub()).getSnapshot(
+        'user-1',
+      );
+      expect(result.subscription).toMatchObject({
+        isTrial: expected,
+        trialEndsAt: expected ? trialEnd : null,
+      });
+    },
+  );
+
   it('keeps entitlement pro when another owned lineage is freshly verified as entitling', async () => {
     const module = await loadPaymentStateService();
     expect(module).not.toBeNull();
@@ -73,6 +200,9 @@ describe('PaymentStateService', () => {
         status: 'expired',
         currentPeriodStart: '2026-09-01T00:00:00.000Z',
         currentPeriodEnd: '2026-10-01T00:00:00.000Z',
+        isTrial: false,
+        trialEndsAt: null,
+        trialStartEventId: null,
         autoRenewing: true,
         pendingProductId: null,
         pendingEffectiveAt: null,

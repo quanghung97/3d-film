@@ -6,6 +6,7 @@ import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   Environment,
   AutoRenewStatus,
+  OfferDiscountType,
   SignedDataVerifier,
   VerificationException,
   VerificationStatus,
@@ -341,8 +342,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       currentPeriodStart: new Date(tx.purchaseDate ?? now),
       currentPeriodEnd: new Date(expiresMs),
       autoRenewing: true,
-      // offerType 1 = INTRODUCTORY_OFFER (free-trial style intro period).
-      isTrial: tx.offerType === 1,
+      isTrial: tx.offerDiscountType === OfferDiscountType.FREE_TRIAL,
       rawReceipt,
     };
   }
@@ -405,7 +405,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       revocationReason: transaction.revocationReason
         ? String(transaction.revocationReason)
         : null,
-      isTrial: transaction.offerType === 1,
+      isTrial: transaction.offerDiscountType === OfferDiscountType.FREE_TRIAL,
       inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 
@@ -481,7 +481,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       revocationReason: transaction.revocationReason
         ? String(transaction.revocationReason)
         : null,
-      isTrial: transaction.offerType === 1,
+      isTrial: transaction.offerDiscountType === OfferDiscountType.FREE_TRIAL,
       inAppOwnershipType: transaction.inAppOwnershipType ?? null,
     } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
 

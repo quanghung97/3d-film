@@ -103,6 +103,15 @@ abstract class PaymentSubscriptionSnapshotEntity
     /// Store-confirmed renewal preference; false does not independently mean Free.
     required bool autoRenewing,
 
+    /// Whether the backend verified this period as an active free trial.
+    @Default(false) bool isTrial,
+
+    /// UTC ISO-8601 trial end; null outside a verified active free trial.
+    String? trialEndsAt,
+
+    /// Opaque backend identity for deduplicating this verified trial start.
+    String? trialStartEventId,
+
     /// Store-confirmed next product, null when no scheduled change exists.
     StoreProductId? pendingProductId,
 

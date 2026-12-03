@@ -3,11 +3,17 @@ import { jest } from '@jest/globals';
 import { HttpStatus } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants';
 import { DECORATORS } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Test } from '@nestjs/testing';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { validate } from 'class-validator';
 
 import { PaymentController } from '@/modules/payment/controllers/payment.controller';
 import { VerifyPurchaseDto } from '@/modules/payment/dto/verify-purchase.dto';
 import { StoreClaimDto } from '@/modules/payment/dto/store-claim.dto';
+import { StoreClaimService } from '@/modules/payment/services/store-claim.service';
+import { PaymentStateService } from '@/modules/payment/services/payment-state.service';
 import {
   PaymentEntitlementDto,
   PaymentSubscriptionSnapshotDto,
@@ -27,6 +33,52 @@ describe('PaymentController', () => {
   });
 
   describe('strict Store claim DTO', () => {
+    it('generates the trial fields in the payment OpenAPI response schema', async () => {
+      const module = await Test.createTestingModule({
+        controllers: [PaymentController],
+        providers: [
+          { provide: StoreClaimService, useValue: storeClaim },
+          { provide: PaymentStateService, useValue: paymentState },
+        ],
+      })
+        .overrideGuard(JwtAuthGuard)
+        .useValue({ canActivate: () => true })
+        .overrideGuard(ThrottlerGuard)
+        .useValue({ canActivate: () => true })
+        .compile();
+      const app = module.createNestApplication();
+      try {
+        await app.init();
+        const document = SwaggerModule.createDocument(
+          app,
+          new DocumentBuilder().build(),
+        );
+        const schema =
+          document.components.schemas.PaymentSubscriptionSnapshotDto;
+        expect(schema.properties.isTrial).toMatchObject({ type: 'boolean' });
+        expect(schema.properties.trialStartEventId).toMatchObject({
+          type: 'string',
+          nullable: true,
+        });
+        expect(schema.properties.trialEndsAt).toMatchObject({
+          type: 'string',
+          format: 'date-time',
+          nullable: true,
+        });
+        expect(schema.required).toEqual(
+          expect.arrayContaining(['isTrial', 'trialEndsAt']),
+        );
+        expect(
+          document.paths['/payments/verify'].post.responses['200'],
+        ).toBeDefined();
+        expect(
+          document.paths['/payments/entitlement'].get.responses['200'],
+        ).toBeDefined();
+      } finally {
+        await app.close();
+      }
+    });
+
     it('documents the strict Store request shape', () => {
       const properties = [
         'provider',
@@ -45,10 +97,7 @@ describe('PaymentController', () => {
         expect.arrayContaining([
           expect.objectContaining({ enum: ['apple', 'google'] }),
           expect.objectContaining({
-            enum: [
-              'com.geniport.astara.monthly',
-              'com.geniport.astara.annual',
-            ],
+            enum: ['com.geniport.astara.monthly', 'com.geniport.astara.annual'],
           }),
           expect.objectContaining({ type: String }),
           expect.objectContaining({ required: false }),
@@ -120,6 +169,29 @@ describe('PaymentController', () => {
           DECORATORS.API_MODEL_PROPERTIES,
           PaymentSubscriptionSnapshotDto.prototype,
           'pendingEffectiveAt',
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          type: String,
+          format: 'date-time',
+          nullable: true,
+        }),
+      );
+    });
+
+    it('documents the additive verified trial fields in the shared payment snapshot schema', () => {
+      expect(
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES,
+          PaymentSubscriptionSnapshotDto.prototype,
+          'isTrial',
+        ),
+      ).toEqual(expect.objectContaining({ type: Boolean }));
+      expect(
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES,
+          PaymentSubscriptionSnapshotDto.prototype,
+          'trialEndsAt',
         ),
       ).toEqual(
         expect.objectContaining({

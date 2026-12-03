@@ -173,6 +173,103 @@ function rollBackPersistedOnFailure(harness) {
 
 describe('StoreClaimService', () => {
   it.each(['claim', 'webhook'])(
+    '%s writes the verified trial period when creating a fresh projection',
+    async (path) => {
+      const { StoreClaimService } = await loadStoreClaimService();
+      const snapshot = verifiedSnapshot({ isTrial: true });
+      const harness = buildHarness({ snapshot });
+      const service = new StoreClaimService(
+        harness.em,
+        harness.registry,
+        harness.planService,
+        harness.paymentState,
+        harness.entitlement,
+      );
+      if (path === 'claim') await service.claim('owner-1', claimDto());
+      else
+        await service.processStoreWebhook(
+          'apple',
+          storeWebhookEvent({ eventType: 'purchased' }),
+          async () => snapshot,
+        );
+      expect(
+        harness.persisted.find((item) => item.planId === 'plan-1'),
+      ).toMatchObject({
+        trialStart: snapshot.currentPeriodStart,
+        trialEnd: snapshot.currentPeriodEnd,
+      });
+    },
+  );
+
+  it.each(['claim', 'webhook'])(
+    '%s persists trial dates and retains consumed-trial history on a paid renewal',
+    async (path) => {
+      const { StoreClaimService } = await loadStoreClaimService();
+      const trial = verifiedSnapshot({ isTrial: true });
+      const projection = {
+        id: 'subscription-1',
+        userId: 'owner-1',
+        ...verifiedSnapshot({
+          storeSnapshotAt: new Date('2026-09-11'),
+          storeSnapshotHash: 'b'.repeat(64),
+        }),
+      };
+      const harness = buildHarness({
+        lineage: {
+          id: 'lineage-1',
+          provider: 'apple',
+          providerLineageKey: trial.providerLineageKey,
+          currentOwnerUserId: 'owner-1',
+        },
+        projection,
+        snapshot: trial,
+      });
+      const service = new StoreClaimService(
+        harness.em,
+        harness.registry,
+        harness.planService,
+        harness.paymentState,
+        harness.entitlement,
+      );
+      const submit = (snapshot, eventId) =>
+        path === 'claim'
+          ? (harness.registry
+              .resolveStore()
+              .verifyPurchase.mockResolvedValue(snapshot),
+            service.claim('owner-1', claimDto()))
+          : service.processStoreWebhook(
+              'apple',
+              storeWebhookEvent({ eventId }),
+              async () => snapshot,
+            );
+
+      await submit(trial, 'trial-event');
+      if (path === 'claim')
+        expect(harness.paymentState.getSnapshot).toHaveBeenCalledWith(
+          'owner-1',
+          projection.id,
+        );
+      expect(projection.trialStart).toEqual(trial.currentPeriodStart);
+      expect(projection.trialEnd).toEqual(trial.currentPeriodEnd);
+
+      await submit(
+        verifiedSnapshot({
+          isTrial: false,
+          currentPeriodStart: new Date('2026-10-01'),
+          currentPeriodEnd: new Date('2026-11-01'),
+          storeSnapshotAt: new Date('2026-10-01'),
+          storeSnapshotHash: 'c'.repeat(64),
+          storeSnapshotId: 'paid-renewal',
+          latestTransactionId: 'paid-renewal',
+        }),
+        'paid-event',
+      );
+      expect(projection.trialStart).toEqual(trial.currentPeriodStart);
+      expect(projection.trialEnd).toBeNull();
+    },
+  );
+
+  it.each(['claim', 'webhook'])(
     '%s delivers verified annual renewal once and ignores replay/out-of-order state',
     async (path) => {
       const { StoreClaimService } = await loadStoreClaimService();

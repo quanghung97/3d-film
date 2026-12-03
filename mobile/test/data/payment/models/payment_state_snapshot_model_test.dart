@@ -3,6 +3,60 @@ import 'package:astara/data/payment/models/responses/payment_state_snapshot_mode
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 void main() {
+  group('verified trial context', () {
+    Map<String, dynamic> subscription() => {
+      'provider': 'apple',
+      'currentProductId': 'com.geniport.astara.monthly',
+      'billingPeriod': 'monthly',
+      'status': 'active',
+      'currentPeriodStart': '2026-12-03T00:00:00.000Z',
+      'currentPeriodEnd': '2026-12-06T00:00:00.000Z',
+      'autoRenewing': true,
+    };
+
+    test(
+      'preserves the backend trial flag and UTC end through domain mapping',
+      () {
+        final model = PaymentStateSnapshotModel.fromJson({
+          'entitlement': {'plan': 'pro'},
+          'subscription': {
+            ...subscription(),
+            'isTrial': true,
+            'trialEndsAt': '2026-12-06T00:00:00.000Z',
+            'trialStartEventId': 'c' * 64,
+          },
+        });
+        final entity = paymentStateSnapshotToEntity(model);
+        expect(model.subscription?.isTrial, isTrue);
+        expect(model.subscription?.trialEndsAt, '2026-12-06T00:00:00.000Z');
+        expect(entity.subscription?.isTrial, isTrue);
+        expect(
+          entity.subscription?.trialEndsAt,
+          model.subscription?.trialEndsAt,
+        );
+        expect(entity.isPro, isTrue);
+        expect(entity.subscription?.trialStartEventId, 'c' * 64);
+      },
+    );
+
+    for (final context in <Map<String, dynamic>>[
+      {},
+      {'isTrial': false, 'trialEndsAt': null},
+    ]) {
+      test('handles old servers and non-trial subscriptions ($context)', () {
+        final entity = paymentStateSnapshotToEntity(
+          PaymentStateSnapshotModel.fromJson({
+            'entitlement': {'plan': 'pro'},
+            'subscription': <String, dynamic>{...subscription(), ...context},
+          }),
+        );
+        expect(entity.subscription?.isTrial, isFalse);
+        expect(entity.subscription?.trialEndsAt, isNull);
+        expect(entity.subscription?.trialStartEventId, isNull);
+      });
+    }
+  });
+
   test(
     'maps the raw payment snapshot with nullable subscription and pending state',
     () {

@@ -226,14 +226,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
     );
+    gh.lazySingleton<_i644.IAnalyticsService>(
+      () => _i630.FirebaseAnalyticsService(gh<_i571.SecureStore>()),
+    );
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
     );
     gh.lazySingleton<_i844.LocationPlatformAdapter>(
       () => _i1065.GeolocatorLocationAdapter(),
-    );
-    gh.lazySingleton<_i644.IAnalyticsService>(
-      () => _i630.FirebaseAnalyticsService(),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.photonDio,

@@ -908,7 +908,10 @@ mixin _$PaymentSubscriptionSnapshotModel {
  StoreSubscriptionStatus get status;/// `currentPeriodStart` is a UTC ISO-8601 timestamp retained as opaque wire text.
  String get currentPeriodStart;/// `currentPeriodEnd` is a UTC ISO-8601 timestamp retained as opaque wire text.
  String get currentPeriodEnd;/// `autoRenewing` is the Store-confirmed renewal preference.
- bool get autoRenewing;/// `pendingProductId` is null unless the Store confirmed a next product;
+ bool get autoRenewing;/// `isTrial` is the backend-verified active trial flag; older servers default to false.
+ bool get isTrial;/// `trialEndsAt` is a UTC ISO-8601 instant; null outside an active trial or on older servers.
+ String? get trialEndsAt;/// `trialStartEventId` is an opaque stable conversion key; null for unknown/non-trial state and older servers.
+ String? get trialStartEventId;/// `pendingProductId` is null unless the Store confirmed a next product;
 /// an unknown non-null identifier fails fast.
  StoreProductId? get pendingProductId;/// `pendingEffectiveAt` is null unless the Store has confirmed a pending product.
  String? get pendingEffectiveAt;
@@ -923,20 +926,20 @@ $PaymentSubscriptionSnapshotModelCopyWith<PaymentSubscriptionSnapshotModel> get 
 @override
 bool operator ==(Object other) {
   final _this = this as PaymentSubscriptionSnapshotModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotModel&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.currentProductId, _this.currentProductId) || other.currentProductId == _this.currentProductId)&&(identical(other.billingPeriod, _this.billingPeriod) || other.billingPeriod == _this.billingPeriod)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currentPeriodStart, _this.currentPeriodStart) || other.currentPeriodStart == _this.currentPeriodStart)&&(identical(other.currentPeriodEnd, _this.currentPeriodEnd) || other.currentPeriodEnd == _this.currentPeriodEnd)&&(identical(other.autoRenewing, _this.autoRenewing) || other.autoRenewing == _this.autoRenewing)&&(identical(other.pendingProductId, _this.pendingProductId) || other.pendingProductId == _this.pendingProductId)&&(identical(other.pendingEffectiveAt, _this.pendingEffectiveAt) || other.pendingEffectiveAt == _this.pendingEffectiveAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotModel&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.currentProductId, _this.currentProductId) || other.currentProductId == _this.currentProductId)&&(identical(other.billingPeriod, _this.billingPeriod) || other.billingPeriod == _this.billingPeriod)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currentPeriodStart, _this.currentPeriodStart) || other.currentPeriodStart == _this.currentPeriodStart)&&(identical(other.currentPeriodEnd, _this.currentPeriodEnd) || other.currentPeriodEnd == _this.currentPeriodEnd)&&(identical(other.autoRenewing, _this.autoRenewing) || other.autoRenewing == _this.autoRenewing)&&(identical(other.isTrial, _this.isTrial) || other.isTrial == _this.isTrial)&&(identical(other.trialEndsAt, _this.trialEndsAt) || other.trialEndsAt == _this.trialEndsAt)&&(identical(other.trialStartEventId, _this.trialStartEventId) || other.trialStartEventId == _this.trialStartEventId)&&(identical(other.pendingProductId, _this.pendingProductId) || other.pendingProductId == _this.pendingProductId)&&(identical(other.pendingEffectiveAt, _this.pendingEffectiveAt) || other.pendingEffectiveAt == _this.pendingEffectiveAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PaymentSubscriptionSnapshotModel;
-  return Object.hash(runtimeType,_this.provider,_this.currentProductId,_this.billingPeriod,_this.status,_this.currentPeriodStart,_this.currentPeriodEnd,_this.autoRenewing,_this.pendingProductId,_this.pendingEffectiveAt);
+  return Object.hash(runtimeType,_this.provider,_this.currentProductId,_this.billingPeriod,_this.status,_this.currentPeriodStart,_this.currentPeriodEnd,_this.autoRenewing,_this.isTrial,_this.trialEndsAt,_this.trialStartEventId,_this.pendingProductId,_this.pendingEffectiveAt);
 }
 
 @override
 String toString() {
   final _this = this as PaymentSubscriptionSnapshotModel;
-  return 'PaymentSubscriptionSnapshotModel(provider: ${_this.provider}, currentProductId: ${_this.currentProductId}, billingPeriod: ${_this.billingPeriod}, status: ${_this.status}, currentPeriodStart: ${_this.currentPeriodStart}, currentPeriodEnd: ${_this.currentPeriodEnd}, autoRenewing: ${_this.autoRenewing}, pendingProductId: ${_this.pendingProductId}, pendingEffectiveAt: ${_this.pendingEffectiveAt})';
+  return 'PaymentSubscriptionSnapshotModel(provider: ${_this.provider}, currentProductId: ${_this.currentProductId}, billingPeriod: ${_this.billingPeriod}, status: ${_this.status}, currentPeriodStart: ${_this.currentPeriodStart}, currentPeriodEnd: ${_this.currentPeriodEnd}, autoRenewing: ${_this.autoRenewing}, isTrial: ${_this.isTrial}, trialEndsAt: ${_this.trialEndsAt}, trialStartEventId: ${_this.trialStartEventId}, pendingProductId: ${_this.pendingProductId}, pendingEffectiveAt: ${_this.pendingEffectiveAt})';
 }
 
 
@@ -947,7 +950,7 @@ abstract mixin class $PaymentSubscriptionSnapshotModelCopyWith<$Res>  {
   factory $PaymentSubscriptionSnapshotModelCopyWith(PaymentSubscriptionSnapshotModel value, $Res Function(PaymentSubscriptionSnapshotModel) _then) = _$PaymentSubscriptionSnapshotModelCopyWithImpl;
 @useResult
 $Res call({
- StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, StoreProductId? pendingProductId, String? pendingEffectiveAt
+ StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, bool isTrial, String? trialEndsAt, String? trialStartEventId, StoreProductId? pendingProductId, String? pendingEffectiveAt
 });
 
 
@@ -964,7 +967,7 @@ class _$PaymentSubscriptionSnapshotModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentSubscriptionSnapshotModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? isTrial = null,Object? trialEndsAt = freezed,Object? trialStartEventId = freezed,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
   return _then(PaymentSubscriptionSnapshotModel(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
@@ -973,7 +976,10 @@ as StoreBillingPeriod,status: null == status ? _self.status : status // ignore: 
 as StoreSubscriptionStatus,currentPeriodStart: null == currentPeriodStart ? _self.currentPeriodStart : currentPeriodStart // ignore: cast_nullable_to_non_nullable
 as String,currentPeriodEnd: null == currentPeriodEnd ? _self.currentPeriodEnd : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
 as String,autoRenewing: null == autoRenewing ? _self.autoRenewing : autoRenewing // ignore: cast_nullable_to_non_nullable
-as bool,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
+as bool,isTrial: null == isTrial ? _self.isTrial : isTrial // ignore: cast_nullable_to_non_nullable
+as bool,trialEndsAt: freezed == trialEndsAt ? _self.trialEndsAt : trialEndsAt // ignore: cast_nullable_to_non_nullable
+as String?,trialStartEventId: freezed == trialStartEventId ? _self.trialStartEventId : trialStartEventId // ignore: cast_nullable_to_non_nullable
+as String?,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId?,pendingEffectiveAt: freezed == pendingEffectiveAt ? _self.pendingEffectiveAt : pendingEffectiveAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -1060,10 +1066,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  bool isTrial,  String? trialEndsAt,  String? trialStartEventId,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentSubscriptionSnapshotModel() when $default != null:
-return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.isTrial,_that.trialEndsAt,_that.trialStartEventId,_that.pendingProductId,_that.pendingEffectiveAt);case _:
   return orElse();
 
 }
@@ -1081,10 +1087,10 @@ return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  bool isTrial,  String? trialEndsAt,  String? trialStartEventId,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentSubscriptionSnapshotModel():
-return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.isTrial,_that.trialEndsAt,_that.trialStartEventId,_that.pendingProductId,_that.pendingEffectiveAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1101,10 +1107,10 @@ return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  bool isTrial,  String? trialEndsAt,  String? trialStartEventId,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentSubscriptionSnapshotModel() when $default != null:
-return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.isTrial,_that.trialEndsAt,_that.trialStartEventId,_that.pendingProductId,_that.pendingEffectiveAt);case _:
   return null;
 
 }
@@ -1116,7 +1122,7 @@ return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.
 @JsonSerializable(createToJson: false)
 
 class _PaymentSubscriptionSnapshotModel extends PaymentSubscriptionSnapshotModel {
-  const _PaymentSubscriptionSnapshotModel({required this.provider, required this.currentProductId, required this.billingPeriod, required this.status, required this.currentPeriodStart, required this.currentPeriodEnd, required this.autoRenewing, this.pendingProductId, this.pendingEffectiveAt}): super._();
+  const _PaymentSubscriptionSnapshotModel({required this.provider, required this.currentProductId, required this.billingPeriod, required this.status, required this.currentPeriodStart, required this.currentPeriodEnd, required this.autoRenewing, this.isTrial = false, this.trialEndsAt, this.trialStartEventId, this.pendingProductId, this.pendingEffectiveAt}): super._();
   factory _PaymentSubscriptionSnapshotModel.fromJson(Map<String, dynamic> json) => _$PaymentSubscriptionSnapshotModelFromJson(json);
 
 /// `provider` is the verifying Store; unknown values fail fast.
@@ -1134,6 +1140,12 @@ class _PaymentSubscriptionSnapshotModel extends PaymentSubscriptionSnapshotModel
 @override final  String currentPeriodEnd;
 /// `autoRenewing` is the Store-confirmed renewal preference.
 @override final  bool autoRenewing;
+/// `isTrial` is the backend-verified active trial flag; older servers default to false.
+@override@JsonKey() final  bool isTrial;
+/// `trialEndsAt` is a UTC ISO-8601 instant; null outside an active trial or on older servers.
+@override final  String? trialEndsAt;
+/// `trialStartEventId` is an opaque stable conversion key; null for unknown/non-trial state and older servers.
+@override final  String? trialStartEventId;
 /// `pendingProductId` is null unless the Store confirmed a next product;
 /// an unknown non-null identifier fails fast.
 @override final  StoreProductId? pendingProductId;
@@ -1150,18 +1162,18 @@ _$PaymentSubscriptionSnapshotModelCopyWith<_PaymentSubscriptionSnapshotModel> ge
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotModel&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotModel&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.isTrial, isTrial) || other.isTrial == isTrial)&&(identical(other.trialEndsAt, trialEndsAt) || other.trialEndsAt == trialEndsAt)&&(identical(other.trialStartEventId, trialStartEventId) || other.trialStartEventId == trialStartEventId)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+    return Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,isTrial,trialEndsAt,trialStartEventId,pendingProductId,pendingEffectiveAt);
 }
 
 @override
 String toString() {
-    return 'PaymentSubscriptionSnapshotModel(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+    return 'PaymentSubscriptionSnapshotModel(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, isTrial: $isTrial, trialEndsAt: $trialEndsAt, trialStartEventId: $trialStartEventId, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
 }
 
 
@@ -1172,7 +1184,7 @@ abstract mixin class _$PaymentSubscriptionSnapshotModelCopyWith<$Res> implements
   factory _$PaymentSubscriptionSnapshotModelCopyWith(_PaymentSubscriptionSnapshotModel value, $Res Function(_PaymentSubscriptionSnapshotModel) _then) = __$PaymentSubscriptionSnapshotModelCopyWithImpl;
 @override @useResult
 $Res call({
- StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, StoreProductId? pendingProductId, String? pendingEffectiveAt
+ StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, bool isTrial, String? trialEndsAt, String? trialStartEventId, StoreProductId? pendingProductId, String? pendingEffectiveAt
 });
 
 
@@ -1189,7 +1201,7 @@ class __$PaymentSubscriptionSnapshotModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentSubscriptionSnapshotModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? isTrial = null,Object? trialEndsAt = freezed,Object? trialStartEventId = freezed,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
   return _then(_PaymentSubscriptionSnapshotModel(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
@@ -1198,7 +1210,10 @@ as StoreBillingPeriod,status: null == status ? _self.status : status // ignore: 
 as StoreSubscriptionStatus,currentPeriodStart: null == currentPeriodStart ? _self.currentPeriodStart : currentPeriodStart // ignore: cast_nullable_to_non_nullable
 as String,currentPeriodEnd: null == currentPeriodEnd ? _self.currentPeriodEnd : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
 as String,autoRenewing: null == autoRenewing ? _self.autoRenewing : autoRenewing // ignore: cast_nullable_to_non_nullable
-as bool,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
+as bool,isTrial: null == isTrial ? _self.isTrial : isTrial // ignore: cast_nullable_to_non_nullable
+as bool,trialEndsAt: freezed == trialEndsAt ? _self.trialEndsAt : trialEndsAt // ignore: cast_nullable_to_non_nullable
+as String?,trialStartEventId: freezed == trialStartEventId ? _self.trialStartEventId : trialStartEventId // ignore: cast_nullable_to_non_nullable
+as String?,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId?,pendingEffectiveAt: freezed == pendingEffectiveAt ? _self.pendingEffectiveAt : pendingEffectiveAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

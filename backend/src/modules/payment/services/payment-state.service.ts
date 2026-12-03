@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { createHash } from 'crypto';
 
 import { QUOTA_READER, type QuotaReader } from '@common/quota/quota-reader';
 import { User } from '@/modules/users/entities/user.entity';
@@ -21,7 +22,10 @@ export class PaymentStateService {
     @Inject(QUOTA_READER) private readonly quota: QuotaReader,
   ) {}
 
-  async getSnapshot(userId: string): Promise<PaymentStateSnapshotDto> {
+  async getSnapshot(
+    userId: string,
+    subscriptionId?: string,
+  ): Promise<PaymentStateSnapshotDto> {
     const subscriptions = await this.em.find(
       Subscription,
       {
@@ -45,6 +49,11 @@ export class PaymentStateService {
       },
       null,
     );
+    const subscription =
+      subscriptionId === undefined
+        ? latest
+        : (canonical.find((candidate) => candidate.id === subscriptionId) ??
+          null);
 
     const user = await this.em.findOne(
       User,
@@ -68,7 +77,9 @@ export class PaymentStateService {
           ? 'pro'
           : 'free',
       },
-      subscription: latest ? this.toSubscriptionSnapshot(latest) : null,
+      subscription: subscription
+        ? this.toSubscriptionSnapshot(subscription)
+        : null,
       conversationQuota,
     };
   }
@@ -76,6 +87,14 @@ export class PaymentStateService {
   private toSubscriptionSnapshot(
     subscription: Subscription,
   ): PaymentSubscriptionSnapshotDto {
+    const now = Date.now();
+    const isTrial =
+      subscription.status === 'active' &&
+      subscription.isEntitling === true &&
+      subscription.trialStart != null &&
+      subscription.trialEnd != null &&
+      subscription.trialStart.getTime() <= now &&
+      subscription.trialEnd.getTime() > now;
     return {
       provider: subscription.provider as unknown as StorePaymentProvider,
       currentProductId:
@@ -85,6 +104,16 @@ export class PaymentStateService {
       status: subscription.status,
       currentPeriodStart: subscription.currentPeriodStart.toISOString(),
       currentPeriodEnd: subscription.currentPeriodEnd!.toISOString(),
+      isTrial,
+      trialEndsAt: isTrial ? subscription.trialEnd!.toISOString() : null,
+      trialStartEventId:
+        isTrial && subscription.trialStart
+          ? createHash('sha256')
+              .update(
+                `trial-start:v1:${subscription.id}:${subscription.trialStart.toISOString()}`,
+              )
+              .digest('hex')
+          : null,
       autoRenewing: subscription.autoRenewing,
       pendingProductId:
         (subscription.pendingProductId as PaymentSubscriptionSnapshotDto['pendingProductId']) ??

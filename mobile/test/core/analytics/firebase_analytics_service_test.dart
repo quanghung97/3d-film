@@ -3,12 +3,17 @@ import 'package:firebase_core/firebase_core.dart';
 // ignore: depend_on_referenced_packages
 import 'package:firebase_core_platform_interface/test.dart';
 // ignore: depend_on_referenced_packages
-import 'package:firebase_analytics_platform_interface/src/pigeon/messages.pigeon.dart';
+import 'package:firebase_analytics_platform_interface/src/pigeon/messages.pigeon.dart'
+    show FirebaseAnalyticsHostApi;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/firebase_analytics_service.dart';
+import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/analytics_param.dart';
+import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/storage/secure_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,11 +28,13 @@ void main() {
   );
   final calls = <Object?>[];
   final transactions = <Object?>[];
+  late _MemoryStore store;
 
   setUpAll(() async {
     await Firebase.initializeApp();
   });
   setUp(() {
+    store = _MemoryStore();
     calls.clear();
     transactions.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -51,12 +58,106 @@ void main() {
         .setMockDecodedMessageHandler<Object?>(transactionChannel, null);
   });
 
+  group('start_trial conversion dedupe at the Firebase SDK boundary', () {
+    final eventId = 'a' * 64;
+    Future<void> trial(FirebaseAnalyticsService service, {String? id}) =>
+        service.logEvent(
+          AnalyticsEvent.startTrial,
+          parameters: {
+            if (id != null) AnalyticsParam.eventId: AnalyticsValue.text(id),
+            AnalyticsParam.productId: const AnalyticsValue.text(
+              'com.geniport.astara.monthly',
+            ),
+            AnalyticsParam.plan: const AnalyticsValue.text('pro'),
+            AnalyticsParam.trialEndsAt: const AnalyticsValue.text(
+              '2026-12-06T00:00:00.000Z',
+            ),
+          },
+        );
+
+    test('concurrent callbacks enqueue one SDK conversion', () async {
+      final service = FirebaseAnalyticsService(store);
+      await Future.wait(List.generate(10, (_) => trial(service, id: eventId)));
+      expect(calls, hasLength(1));
+      expect(calls.single, [
+        {
+          'eventName': 'start_trial',
+          'parameters': {
+            'event_id': eventId,
+            'product_id': 'com.geniport.astara.monthly',
+            'plan': 'pro',
+            'trial_ends_at': '2026-12-06T00:00:00.000Z',
+          },
+        },
+      ]);
+    });
+
+    test(
+      'recreating the analytics service retains the conversion marker',
+      () async {
+        await trial(FirebaseAnalyticsService(store), id: eventId);
+        await trial(FirebaseAnalyticsService(store), id: eventId);
+        expect(calls, hasLength(1));
+      },
+    );
+
+    test('distinct trial identities each enqueue once', () async {
+      final service = FirebaseAnalyticsService(store);
+      await trial(service, id: eventId);
+      await trial(service, id: 'b' * 64);
+      expect(calls, hasLength(2));
+    });
+
+    test(
+      'missing or malformed backend identity cannot enqueue a campaign conversion',
+      () async {
+        final service = FirebaseAnalyticsService(store);
+        await trial(service);
+        await trial(service, id: '');
+        await trial(service, id: 'untrusted-id');
+        expect(calls, isEmpty);
+      },
+    );
+
+    test(
+      'an ambiguous SDK failure does not retry and duplicate the conversion',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(channel, (message) async {
+              calls.add(message);
+              return <Object?>['unavailable', 'Analytics unavailable', null];
+            });
+        final service = FirebaseAnalyticsService(store);
+        await trial(service, id: eventId);
+        await trial(service, id: eventId);
+        expect(calls, hasLength(1));
+      },
+    );
+
+    for (final failure in ['read', 'write']) {
+      test(
+        'storage $failure failure suppresses conversion without blocking the caller',
+        () async {
+          store.failRead = failure == 'read';
+          store.failWrite = failure == 'write';
+          final service = FirebaseAnalyticsService(store);
+          await expectLater(trial(service, id: eventId), completes);
+          expect(calls, isEmpty);
+          store.failRead = false;
+          store.failWrite = false;
+          await trial(service, id: eventId);
+          expect(calls, hasLength(1));
+        },
+      );
+    }
+  });
+
   test(
     'StoreKit 2 uses the SDK transaction API without a purchase event',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
-      await FirebaseAnalyticsService().logAppStoreTransaction('123456789');
+      await FirebaseAnalyticsService(store).logAppStoreTransaction('123456789');
 
       expect(transactions, [
         ['123456789'],
@@ -78,7 +179,7 @@ void main() {
           });
 
       await expectLater(
-        FirebaseAnalyticsService().logAppStoreTransaction('123456789'),
+        FirebaseAnalyticsService(store).logAppStoreTransaction('123456789'),
         completes,
       );
       expect(transactions, hasLength(1));
@@ -89,7 +190,9 @@ void main() {
   test(
     'screen_view uses Firebase standard name and class parameters',
     () async {
-      await FirebaseAnalyticsService().logScreenView(AnalyticsScreen.profile);
+      await FirebaseAnalyticsService(
+        store,
+      ).logScreenView(AnalyticsScreen.profile);
       expect(calls, [
         [
           {
@@ -110,8 +213,31 @@ void main() {
           return <Object?>['unavailable', 'Analytics unavailable', null];
         });
     await expectLater(
-      FirebaseAnalyticsService().logScreenView(AnalyticsScreen.home),
+      FirebaseAnalyticsService(store).logScreenView(AnalyticsScreen.home),
       completes,
     );
   });
+}
+
+final class _MemoryStore implements SecureStore {
+  final values = <String, String>{};
+  bool failRead = false;
+  bool failWrite = false;
+
+  @override
+  Future<String?> read(String key) async {
+    if (failRead) throw StateError('read unavailable');
+    return values[key];
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (failWrite) throw StateError('write unavailable');
+    values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
 }

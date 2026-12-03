@@ -7,6 +7,9 @@
 /// Parameter *values* are constructed through [AnalyticsValue], never passed
 /// as raw `Object` — see the bool note there.
 enum AnalyticsParam {
+  /// Opaque backend conversion identity, used for local dedupe and tracing.
+  eventId('event_id'),
+
   /// Identity provider used to sign up or sign in (`apple`/`google`/`email`).
   method('method'),
 
@@ -107,6 +110,9 @@ enum AnalyticsParam {
 
   /// Entitlement tier (`free`/`pro`).
   plan('plan'),
+
+  /// Backend-verified UTC ISO-8601 end of the new free trial.
+  trialEndsAt('trial_ends_at'),
 
   /// Entitlement tier held before a downgrade.
   previousPlan('previous_plan'),

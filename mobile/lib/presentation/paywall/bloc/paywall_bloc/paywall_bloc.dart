@@ -19,6 +19,8 @@ part 'paywall_event.dart';
 part 'paywall_state.dart';
 part 'paywall_bloc.freezed.dart';
 
+enum _PurchaseIntent { purchase, planChange, restore }
+
 /// Drives the Paywall screen: loads Store products, verifies terminal purchase
 /// updates through the backend, and completes native transactions only after a
 /// Pro snapshot is accepted.
@@ -46,13 +48,13 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     _analytics,
   );
   StreamSubscription<IapPurchase>? _purchaseSubscription;
-  final _processingPurchases = <IapPurchase>{};
-  final _completedPurchases = <IapPurchase>{};
-  final _retryableProofs = <(StorePaymentProvider?, StoreProductId?, String)>{};
+  final _processingPurchases = <(StorePaymentProvider?, String)>{};
+  final _completedPurchases = <(StorePaymentProvider?, String)>{};
+  final _retryableProofs = <(StorePaymentProvider?, String), _PurchaseIntent>{};
 
   /// Product IDs a user-initiated `buy()`/`changeSubscription()` is waiting
   /// on. Consumed (removed) by the matching terminal purchase update.
-  final _awaitingProductIds = <StoreProductId>{};
+  final _awaitingProductIds = <StoreProductId, _PurchaseIntent>{};
 
   /// True for the duration of an explicit restore request — covers the iOS
   /// path, where restored purchases arrive on `purchaseUpdates` *while*
@@ -62,8 +64,8 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// The exact purchases a completed restore call returned — covers the
   /// Android path, where they are `add()`-ed only *after* `restorePurchases()`
   /// resolves (i.e. after [_restoreInFlight] has already been reset).
-  final _awaitingRestorePurchases = <IapPurchase>{};
-  final _verifiedRestores = <IapPurchase>{};
+  final _awaitingRestorePurchases = <(StorePaymentProvider?, String)>{};
+  final _verifiedRestores = <(StorePaymentProvider?, String)>{};
 
   Future<void> _onProductsRequested(
     PaywallProductsRequested event,
@@ -138,6 +140,11 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     PaywallPurchaseRequested event,
     Emitter<PaywallState> emit,
   ) async {
+    if (_awaitingProductIds.isNotEmpty ||
+        _restoreInFlight ||
+        _processingPurchases.isNotEmpty) {
+      return;
+    }
     final productId = state.selectedProductId;
     if (productId == null) return;
     final product = state.products
@@ -146,11 +153,13 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     if (product == null) return;
 
     _ensurePurchaseSubscription();
-    _awaitingProductIds.add(productId);
+    final currentProductId = state.paymentState?.subscription?.currentProductId;
+    _awaitingProductIds[productId] =
+        currentProductId != null && state.paymentState?.isPro == true
+        ? _PurchaseIntent.planChange
+        : _PurchaseIntent.purchase;
     emit(state.copyWith(purchaseStatus: AppBlocStatus.loading, error: null));
     try {
-      final currentProductId =
-          state.paymentState?.subscription?.currentProductId;
       if (currentProductId != null && currentProductId != productId) {
         await _iap.changeSubscription(product);
         emit(
@@ -176,12 +185,14 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     PaywallPurchaseUpdated event,
     Emitter<PaywallState> emit,
   ) async {
-    if (_processingPurchases.contains(event.purchase) ||
-        _completedPurchases.contains(event.purchase)) {
+    final key = _purchaseKey(event.purchase);
+    if (_processingPurchases.contains(key) ||
+        _completedPurchases.contains(key)) {
       return;
     }
 
-    if (!_isExpectedPurchase(event.purchase)) {
+    final intent = _consumePurchaseIntent(event.purchase);
+    if (intent == null) {
       // Not something this screen's user just bought/restored — most likely
       // a Store-queued transaction left over from before a purchase update
       // was finished natively (see _finishTransaction). Acknowledge it so it
@@ -193,6 +204,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
       }
       return;
     }
+    final isRestore =
+        intent == _PurchaseIntent.restore ||
+        event.purchase.status == IapPurchaseStatus.restored;
 
     switch (event.purchase.status) {
       case IapPurchaseStatus.purchased:
@@ -215,12 +229,12 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           );
           return;
         }
-        _processingPurchases.add(event.purchase);
+        _processingPurchases.add(key);
         emit(
           state.copyWith(purchaseStatus: AppBlocStatus.loading, error: null),
         );
         try {
-          final snapshot = event.purchase.status == IapPurchaseStatus.restored
+          final snapshot = isRestore
               ? await _paymentRepository.restore(
                   provider: provider,
                   productRef: productId,
@@ -249,16 +263,32 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             );
             return;
           }
-          // Sheet 1 #37 is typed `purchase`: only a Store-side buy is new
-          // revenue. A restore recovers a plan already paid for, and reporting
-          // it here would double-count it.
-          if (event.purchase.status == IapPurchaseStatus.purchased) {
+          // A verified free trial starts without paid revenue. Restores never
+          // report a new trial or a new purchase.
+          if (!isRestore) {
             final verifiedProductId =
                 snapshot.subscription?.currentProductId ?? productId;
             if (verifiedProductId != null) {
-              _reportRevenue(verifiedProductId, event.purchase);
+              final subscription = snapshot.subscription;
+              if (subscription?.isTrial == true) {
+                final trialEndsAt = subscription?.trialEndsAt;
+                final eventId = subscription?.trialStartEventId;
+                if (intent == _PurchaseIntent.purchase &&
+                    trialEndsAt != null &&
+                    eventId != null &&
+                    subscription?.provider == provider &&
+                    subscription?.status == StoreSubscriptionStatus.active) {
+                  await _eventTracking.reportTrialStarted(
+                    eventId: eventId,
+                    productId: verifiedProductId.wireValue,
+                    trialEndsAt: trialEndsAt,
+                  );
+                }
+              } else {
+                _reportRevenue(verifiedProductId, event.purchase);
+              }
             }
-          } else if (_verifiedRestores.add(event.purchase)) {
+          } else if (_verifiedRestores.add(key)) {
             unawaited(_eventTracking.reportRestoreSucceeded(plansRestored: 1));
           }
           emit(
@@ -278,11 +308,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
               failure.reason == AppFailureReason.timeout ||
               failure.reason == AppFailureReason.storeVerificationUnavailable ||
               failure.reason == AppFailureReason.paymentGatewayUnavailable) {
-            _retryableProofs.add((
-              provider,
-              productId,
-              event.purchase.receiptData,
-            ));
+            _retryableProofs[key] = isRestore
+                ? _PurchaseIntent.restore
+                : intent;
           } else {
             await _finishTransaction(event.purchase);
           }
@@ -294,7 +322,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             ),
           );
         } finally {
-          _processingPurchases.remove(event.purchase);
+          _processingPurchases.remove(key);
         }
       case IapPurchaseStatus.error:
         emit(
@@ -314,34 +342,38 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
   /// Whether [purchase] is a result of a buy/restore this bloc just started,
   /// as opposed to a Store-queued transaction arriving unprompted.
-  bool _isExpectedPurchase(IapPurchase purchase) {
-    final proof = (purchase.provider, purchase.productId, purchase.receiptData);
-    if (_retryableProofs.contains(proof)) {
-      if (purchase.status == IapPurchaseStatus.pending) return true;
-      _retryableProofs.remove(proof);
-      return true;
+  _PurchaseIntent? _consumePurchaseIntent(IapPurchase purchase) {
+    final proof = _purchaseKey(purchase);
+    if (_retryableProofs.containsKey(proof)) {
+      if (purchase.status == IapPurchaseStatus.pending) {
+        return _retryableProofs[proof];
+      }
+      return _retryableProofs.remove(proof);
     }
     if (purchase.status == IapPurchaseStatus.pending &&
-        _awaitingRestorePurchases.contains(purchase)) {
-      return true;
+        _awaitingRestorePurchases.contains(_purchaseKey(purchase))) {
+      return _PurchaseIntent.restore;
     }
-    if (_awaitingRestorePurchases.remove(purchase)) return true;
-    if (_restoreInFlight) return true;
+    if (_awaitingRestorePurchases.remove(_purchaseKey(purchase))) {
+      return _PurchaseIntent.restore;
+    }
+    if (_restoreInFlight) return _PurchaseIntent.restore;
     final productId = purchase.productId;
     if (productId == null) {
       if (purchase.provider != StorePaymentProvider.google ||
           _awaitingProductIds.isEmpty) {
-        return false;
+        return null;
       }
       // Google returns the shared subscription without a base plan. Only an
       // explicit in-flight buy accepts it; the backend resolves the token.
+      final intent = _awaitingProductIds.values.first;
       if (purchase.status != IapPurchaseStatus.pending) {
         _awaitingProductIds.clear();
       }
-      return true;
+      return intent;
     }
     if (purchase.status == IapPurchaseStatus.pending) {
-      return _awaitingProductIds.contains(productId);
+      return _awaitingProductIds[productId];
     }
     return _awaitingProductIds.remove(productId);
   }
@@ -352,7 +384,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   Future<void> _finishTransaction(IapPurchase purchase) async {
     try {
       await _iap.completePurchase(purchase);
-      _completedPurchases.add(purchase);
+      _completedPurchases.add(_purchaseKey(purchase));
     } catch (error, stackTrace) {
       appTalker.error('Failed to finish Store transaction', error, stackTrace);
     }
@@ -362,6 +394,11 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     PaywallRestoreRequested event,
     Emitter<PaywallState> emit,
   ) async {
+    if (_awaitingProductIds.isNotEmpty ||
+        _restoreInFlight ||
+        _processingPurchases.isNotEmpty) {
+      return;
+    }
     _ensurePurchaseSubscription();
     // Held for the whole call, not consumed per-event like _awaitingProductIds:
     // a restore can resolve into several purchase updates, and on iOS they
@@ -382,7 +419,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         // window) so the Android path — which `add()`s only after this
         // method's `finally` has already cleared that flag — is still
         // recognized as expected.
-        _awaitingRestorePurchases.addAll(purchases);
+        _awaitingRestorePurchases.addAll(purchases.map(_purchaseKey));
         for (final purchase in purchases) {
           add(PaywallEvent.purchaseUpdated(purchase));
         }
@@ -397,6 +434,16 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     } finally {
       _restoreInFlight = false;
     }
+  }
+
+  static (StorePaymentProvider?, String) _purchaseKey(IapPurchase purchase) {
+    final id = purchase.transactionId;
+    return (
+      purchase.provider,
+      id != null && id.isNotEmpty
+          ? 'transaction:$id'
+          : 'proof:${purchase.productId}:${purchase.receiptData}',
+    );
   }
 
   /// Sheet 1 #41 `iap_verify_fail`.
