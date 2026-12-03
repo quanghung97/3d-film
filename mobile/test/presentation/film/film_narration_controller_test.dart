@@ -1,0 +1,203 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:astara/presentation/film/film_narration_controller.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:video_frames/src/messages.g.dart';
+import 'package:video_frames/video_frames.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('publishes a ready clock after resuming through buffering', () async {
+    final directory = Directory.systemTemp.createTempSync('film-clock-test-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+    const ttsChannel = MethodChannel('flutter_tts');
+    messenger.setMockMethodCallHandler(
+      pathChannel,
+      (_) async => directory.path,
+    );
+    messenger.setMockMethodCallHandler(ttsChannel, (call) async {
+      if (call.method == 'synthesizeToFile') {
+        final path = (call.arguments as Map<Object?, Object?>)['fileName'];
+        File(path as String).writeAsBytesSync([1]);
+      }
+      return 1;
+    });
+    final mediaApi = VideoFrames.mediaApi;
+    VideoFrames.mediaApi = _TestMediaApi();
+    addTearDown(() {
+      VideoFrames.mediaApi = mediaApi;
+      messenger.setMockMethodCallHandler(pathChannel, null);
+      messenger.setMockMethodCallHandler(ttsChannel, null);
+    });
+    final player = _TestPlayer(messenger)..install();
+    addTearDown(player.uninstall);
+    final scripts = <String>[];
+    final narration = FilmNarrationController(
+      runJavaScript: (script) async => scripts.add(script),
+    );
+    addTearDown(narration.dispose);
+
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'film',
+      'filmId': 'film',
+      'locale': 'en',
+      'readings': [
+        {'id': 'intro', 'text': 'The sky at birth.'},
+      ],
+      'readingDetails': <Map<String, Object>>[],
+    });
+    expect(
+      scripts.any((script) => script.contains('setNarrationPlan')),
+      isTrue,
+    );
+    const openingDuration = 596 / 24;
+    unawaited(
+      narration.handleWebMessage({
+        'type': 'narration.playFilm',
+        'filmId': 'film',
+        'seconds': openingDuration,
+      }),
+    );
+    await player.firstPlay.future.timeout(const Duration(seconds: 2));
+    expect(player.loads, 1, reason: 'Full Film reuses the prepared track');
+    expect(
+      player.seeks,
+      0,
+      reason: 'The track is already at the first reading',
+    );
+    await _waitForPlayingClock(scripts, openingDuration - 0.001);
+    await narration.handleWebMessage({'type': 'narration.pause'});
+    scripts.clear();
+
+    unawaited(
+      narration.handleWebMessage({'type': 'narration.play', 'seconds': 4.0}),
+    );
+    await player.resumed.future.timeout(const Duration(seconds: 2));
+    expect(
+      scripts.where((script) => script.contains('setNarrationClock')),
+      isEmpty,
+    );
+    await player.emitPosition(4.5);
+
+    await _waitForPlayingClock(scripts, 4.5);
+    await narration.handleWebMessage({'type': 'narration.pause'});
+  });
+}
+
+Future<void> _waitForPlayingClock(List<String> scripts, double minimum) async {
+  final clock = RegExp(r'setNarrationClock\?\.\(([\d.]+), true,');
+  bool advanced(String script) {
+    final match = clock.firstMatch(script);
+    return match != null && double.parse(match[1]!) >= minimum;
+  }
+
+  for (var i = 0; i < 20; i++) {
+    if (scripts.any(advanced)) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(scripts.any(advanced), isTrue, reason: 'Clock updates: $scripts');
+}
+
+final class _TestMediaApi extends MediaHostApi {
+  @override
+  Future<PcmAudioMessage> decodeAudio(String path) async => PcmAudioMessage(
+    pcm: Uint8List.fromList([1, 0, 2, 0]),
+    sampleRate: 44100,
+    channels: 1,
+  );
+}
+
+final class _TestPlayer {
+  _TestPlayer(this.messenger);
+
+  static const _methods = 'com.ryanheise.just_audio.methods';
+  static const _events = 'com.ryanheise.just_audio.events';
+  static const _data = 'com.ryanheise.just_audio.data';
+  static const _codec = StandardMethodCodec();
+  final TestDefaultBinaryMessenger messenger;
+  final firstPlay = Completer<void>();
+  final resumed = Completer<void>();
+  int loads = 0;
+  int seeks = 0;
+  Completer<Map<String, Object>>? _playing;
+  String? _id;
+
+  void install() {
+    messenger.setMockMethodCallHandler(const MethodChannel(_methods), (
+      call,
+    ) async {
+      if (call.method != 'init') return <String, Object>{};
+      final arguments = call.arguments as Map<Object?, Object?>;
+      final id = arguments['id']! as String;
+      _id = id;
+      messenger.setMockMethodCallHandler(
+        MethodChannel('$_events.$id'),
+        (_) async => null,
+      );
+      messenger.setMockMethodCallHandler(
+        MethodChannel('$_data.$id'),
+        (_) async => null,
+      );
+      messenger.setMockMethodCallHandler(
+        MethodChannel('$_methods.$id'),
+        _handle,
+      );
+      return null;
+    });
+  }
+
+  Future<Map<String, Object>> _handle(MethodCall call) async {
+    switch (call.method) {
+      case 'load':
+        loads++;
+        final arguments = call.arguments as Map<Object?, Object?>;
+        final start = arguments['initialPosition'] as int? ?? 0;
+        await emitPosition(start / Duration.microsecondsPerSecond);
+        return {'duration': 30000000};
+      case 'seek':
+        seeks++;
+        await emitPosition(4, buffering: true);
+      case 'play':
+        _playing = Completer<Map<String, Object>>();
+        (firstPlay.isCompleted ? resumed : firstPlay).complete();
+        return _playing!.future;
+      case 'pause':
+        _playing?.complete({});
+        _playing = null;
+    }
+    return {};
+  }
+
+  Future<void> emitPosition(double seconds, {bool buffering = false}) =>
+      messenger.handlePlatformMessage(
+        '$_events.$_id',
+        _codec.encodeSuccessEnvelope({
+          'updateTime': DateTime.now().millisecondsSinceEpoch,
+          'updatePosition': (seconds * 1000000).round(),
+          'bufferedPosition': 30000000,
+          'duration': 30000000,
+          'processingState': buffering ? 2 : 3,
+          'currentIndex': 0,
+        }),
+        (_) {},
+      );
+
+  void uninstall() {
+    _playing?.complete({});
+    for (final channel in [
+      _methods,
+      '$_methods.$_id',
+      '$_events.$_id',
+      '$_data.$_id',
+    ]) {
+      messenger.setMockMethodCallHandler(MethodChannel(channel), null);
+    }
+  }
+}

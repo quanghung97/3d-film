@@ -50,8 +50,8 @@ let playbackIndex = -1;
 let playbackRemaining = 0;
 let playbackChart: FilmChartPayload | null = null;
 let playbackOpening = false;
+let openingStartedAt = 0;
 let playbackClosing = false;
-let playbackOpeningEvents: AudioEvent[] = [];
 let playbackSceneBeats: SceneCue[] = [];
 let playbackSceneBeatIndex = -1;
 let playbackCameraTrack: PlaybackCameraTrack | null = null;
@@ -481,7 +481,6 @@ export const start = (id: string, chart: FilmChartPayload) => {
   playbackRemaining = 0;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -530,6 +529,29 @@ const playScriptIndex = (index: number, chart: FilmChartPayload) => {
   applyReading(id, chart);
 };
 
+const playFilmNarration = (filmId: string, plan: NarrationPlan, seconds: number) => {
+  const segments = playingOverview ? plan.segments.filter(({ id }) => playbackIds.includes(id)) : [];
+  const first = segments[0];
+  const last = segments.at(-1);
+  if (first && last) {
+    overviewNarrationPlan = {
+      filmId,
+      openingDuration: 0,
+      closingDuration: 0,
+      totalDuration: last.start + last.duration - first.start,
+      segments: segments.map((segment) => ({ ...segment, start: segment.start - first.start })),
+    };
+  }
+  playbackOpening = false;
+  audio.ensure();
+  narrationTimelineEnabled = true;
+  setNarrationClock(seconds, true, C.readingRate);
+  postNative({
+    type: "narration.playFilm", filmId, seconds,
+    ...(first && last ? { clipStart: first.start, clipEnd: last.start + last.duration } : {}),
+  });
+};
+
 /** Starts a short chart-specific film using the supplied reading data. */
 export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = false) => {
   const film = chart.film;
@@ -550,7 +572,6 @@ export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overvie
   playbackRemaining = 0;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -559,45 +580,26 @@ export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overvie
   C.closingFinished = false;
   C.sceneAspectId = null;
   C.sceneAspectIds = [];
+  narrationTimelineEnabled = false;
+  narrationIsPlaying = false;
   audio.stop();
-  if (narrationPlan) {
-    const segments = overview
-      ? narrationPlan.segments.filter(({ id }) => playbackIds.includes(id))
-      : [];
-    const first = segments[0];
-    const last = segments.at(-1);
-    if (first && last) {
-      overviewNarrationPlan = {
-        filmId: film.id,
-        openingDuration: 0,
-        closingDuration: 0,
-        totalDuration: last.start + last.duration - first.start,
-        segments: segments.map((segment) => ({ ...segment, start: segment.start - first.start })),
-      };
-    }
-    audio.ensure();
-    narrationTimelineEnabled = true;
-    setNarrationClock(startSeconds, true, C.readingRate);
-    postNative({
-      type: "narration.playFilm", filmId: film.id, seconds: startSeconds,
-      ...(first && last ? { clipStart: first.start, clipEnd: last.start + last.duration } : {}),
-    });
+  if (C.reduced || overview || startSeconds >= (narrationPlan?.openingDuration ?? OPENING_DURATION)) {
+    if (narrationPlan) playFilmNarration(film.id, narrationPlan, startSeconds);
+    else playScriptIndex(0, chart);
     return;
   }
-  narrationTimelineEnabled = false;
-  if (C.reduced || overview) { playScriptIndex(0, chart); return; }
+
   playbackOpening = true;
   C.mode = "explore";
+  C.narrationMode = false;
   C.readingId = null;
   C.activeTarget = null;
-  C.readingElapsed = 0;
-  C.sceneT = 0;
+  C.wall = C.sceneT = C.readingElapsed = startSeconds;
+  openingStartedAt = performance.now() - startSeconds * 1000;
   C.sceneBeat = "opening";
-  C.sceneAspectId = null;
-  playbackOpeningEvents = sfxEventsForOpening();
-  playbackEvents = playbackOpeningEvents;
-  audio.ensure();
-  audio.schedule(playbackOpeningEvents, 0);
+  playbackEvents = sfxEventsForOpening(filmChapterTitles(film).length);
+  postNative({ type: "narration.playOpening" });
+  audio.schedule(playbackEvents, startSeconds);
   bump();
 };
 
@@ -617,7 +619,6 @@ export const startNarrationReading = (readingId: string, chart: FilmChartPayload
   playbackIndex = -1;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -665,7 +666,7 @@ export const installSingleNarrationPlan = (
 };
 
 export const togglePlayback = (chart: FilmChartPayload) => {
-  if (!chart.film || !C.appActive) return;
+  if (!chart.film || !C.appActive || playbackOpening) return;
   if (filmReturnPoint?.filmId === chart.film?.id && filmReturnPoint && C.mode === "explore" && !playbackChart) {
     const saved = filmReturnPoint;
     if (narrationPlan) {
@@ -677,12 +678,12 @@ export const togglePlayback = (chart: FilmChartPayload) => {
       startAutoplay(chart, position);
     }
     else {
-      startAutoplay(chart);
-      if (!narrationTimelineEnabled && !saved.opening) playScriptIndex(saved.index, chart);
-      if (!narrationTimelineEnabled) {
+      startAutoplay(chart, saved.opening ? saved.elapsed : 0);
+      if (!saved.opening) {
+        playScriptIndex(saved.index, chart);
         C.sceneT = saved.elapsed;
         C.readingElapsed = saved.elapsed;
-        if (!saved.opening) playbackRemaining = Math.max(0, playbackRemaining - saved.elapsed);
+        playbackRemaining = Math.max(0, playbackRemaining - saved.elapsed);
       }
     }
     return;
@@ -706,7 +707,7 @@ export const togglePlayback = (chart: FilmChartPayload) => {
     bump();
     return;
   }
-  if (playbackChart === chart && (playbackOpening || playbackClosing || playbackIndex >= 0 && playbackIndex < playbackIds.length)) {
+  if (playbackChart === chart && (playbackClosing || playbackIndex >= 0 && playbackIndex < playbackIds.length)) {
     if (playingOverview && playbackRemaining <= 0) {
       startAutoplay(chart, 0, true);
       return;
@@ -715,7 +716,7 @@ export const togglePlayback = (chart: FilmChartPayload) => {
     audio.ensure();
     C.playing = true;
     C.playbackPaused = false;
-    audio.schedule(playbackOpening ? playbackOpeningEvents : playbackEvents, C.readingElapsed);
+    audio.schedule(playbackEvents, C.readingElapsed);
     bump();
     return;
   }
@@ -724,10 +725,19 @@ export const togglePlayback = (chart: FilmChartPayload) => {
 
 /** Keep the screenplay clock in step with the WebView's visible lifecycle. */
 export const setFilmActive = (active: boolean) => {
+  const returnedToFilm = active && !C.appActive;
   C.appActive = active;
   notifyRenderState();
   audio.setActive(active);
   postNative({ type: "narration.active", active });
+  if (playbackOpening) {
+    if (returnedToFilm) {
+      openingStartedAt = performance.now() - C.readingElapsed * 1000;
+      audio.schedule(playbackEvents, C.readingElapsed);
+    }
+    bump();
+    return;
+  }
   if (!active && C.playing) {
     C.playing = false;
     C.playbackPaused = true;
@@ -736,7 +746,7 @@ export const setFilmActive = (active: boolean) => {
     bump();
   } else if (active && C.playing && !C.playbackPaused) {
     audio.ensure();
-    audio.schedule(playbackOpening ? playbackOpeningEvents : playbackEvents, C.readingElapsed);
+    audio.schedule(playbackEvents, C.readingElapsed);
   }
 };
 
@@ -766,7 +776,6 @@ export const resetForChart = () => {
   playbackChart = null;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -821,7 +830,6 @@ export const backToSky = () => {
   playbackClosing = false;
   C.readingElapsed = 0;
   playbackOpening = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -904,7 +912,6 @@ export const goNext = (chart: FilmChartPayload) => {
   C.playbackPaused = false;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -925,7 +932,6 @@ export const goPrev = (chart: FilmChartPayload) => {
   C.playbackPaused = false;
   playbackOpening = false;
   playbackClosing = false;
-  playbackOpeningEvents = [];
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -1016,7 +1022,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   const chart = playbackChart;
   if (!plan || !chart) return;
   const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
-    ? plan.totalDuration : Math.max(0, seconds);
+    ? plan.totalDuration : Math.max(plan.openingDuration, seconds);
   const boundaryTime = time + NATIVE_CLOCK_RESOLUTION;
   const wasPlaying = narrationIsPlaying;
   playing = playing && time < plan.totalDuration;
@@ -1028,30 +1034,6 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.playing = playing;
   C.playbackPaused = !C.playing;
   C.narrationMode = true;
-
-  if (boundaryTime < plan.openingDuration) {
-    if (!playbackOpening) {
-      manualCameraControlActive = false;
-      playbackOpening = true;
-      playbackClosing = false;
-      playbackIndex = -1;
-      playbackCameraTrack = null;
-      C.mode = "explore";
-      C.readingId = null;
-      C.activeTarget = null;
-      C.sceneBeat = "opening";
-      C.closingFinished = false;
-      playbackOpeningEvents = [];
-    }
-    if (playing && (!wasPlaying || playbackOpeningEvents.length === 0)) {
-      const chapters = chart.film ? filmChapterTitles(chart.film).length : undefined;
-      playbackOpeningEvents = sfxEventsForOpening(chapters);
-      audio.schedule(playbackOpeningEvents, time);
-    }
-    C.sceneT = time;
-    C.readingElapsed = time;
-    return;
-  }
 
   const segmentIndex = time >= plan.totalDuration ? -1 : plan.segments.findIndex(
     (segment) => boundaryTime < segment.start + segment.duration,
@@ -1140,6 +1122,19 @@ let fpsFrames = 0;
 /** Called once per R3F frame. */
 export const step = (dt: number) => {
   if (!C.appActive || C.playbackPaused) return;
+  if (playbackOpening && playbackChart?.film) {
+    const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;
+    const elapsed = (performance.now() - openingStartedAt) / 1000;
+    if (elapsed < duration) {
+      C.wall = C.sceneT = C.readingElapsed = elapsed;
+      if (!C.freeze) bump();
+    } else if (narrationPlan) {
+      playFilmNarration(playbackChart.film.id, narrationPlan, duration);
+    } else {
+      playScriptIndex(0, playbackChart);
+    }
+    return;
+  }
   if (narrationTimelineEnabled && narrationPlan) {
     const elapsed = narrationIsPlaying ? (performance.now() - narrationPositionAt) / 1000 : 0;
     applyNarrationTime(narrationPosition + elapsed * C.readingRate, narrationIsPlaying);
@@ -1149,7 +1144,7 @@ export const step = (dt: number) => {
   }
   dt = Math.min(dt, 0.1);
   C.wall += dt;
-  if (!C.reduced || playbackOpening) C.sceneT += dt;
+  if (!C.reduced) C.sceneT += dt;
   fpsAcc += dt;
   fpsFrames++;
   if (fpsAcc > 0.5) {
@@ -1158,12 +1153,10 @@ export const step = (dt: number) => {
     fpsFrames = 0;
   }
 
-  if (!C.playing || playbackOpening || !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
+  if (!C.playing || !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
   if (C.playing && C.appActive) {
     C.readingElapsed += dt;
-    if (playbackOpening) {
-      if (C.readingElapsed >= OPENING_DURATION && playbackChart) playScriptIndex(0, playbackChart);
-    } else if (playbackClosing) {
+    if (playbackClosing) {
       if (C.readingElapsed >= CLOSING_DURATION) {
         C.sceneT = CLOSING_DURATION;
         C.playing = false;

@@ -74,7 +74,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .film-closing-card p { margin: 18px 0 0; color: var(--secondary); font-size: 26px; line-height: 1.5; }
 .film-closing-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
 .film-closing-controls { position: absolute; left: 0; right: 0; bottom: 48px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; pointer-events: auto; z-index: 8; }
-.film-opening-controls { position: absolute; left: 0; right: 0; bottom: 48px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; pointer-events: auto; z-index: 8; }
 @keyframes film-closing-enter { from { opacity: 0; transform: scale(.84) translateY(18px); filter: blur(12px); } to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
 .film-paused .film-transition,
 .film-paused .film-beat-flash,

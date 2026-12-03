@@ -372,13 +372,6 @@ const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   </div>;
 };
 
-const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
-  const label = filmLabels(chart.locale).resume;
-  return <div className="film-opening-controls hit" aria-label={label}>
-    <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label={label}>▶ {label}</button>
-  </div>;
-};
-
 const FilmPlayButton: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   const labels = filmLabels(chart.locale);
   if (!chart.film) {
@@ -488,7 +481,6 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
       {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
       <CinematicOverlay reading={reading} chart={chart} />
       {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
-      {opening && C.playbackPaused && C.appActive && <OpeningResumeControl chart={chart} />}
       {!opening && !closing && <>
         <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
         <BodyLabels chart={chart} />

@@ -33,7 +33,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'plays a committed film with system narration and opening audio',
+    'plays the opening continuously before starting prepared narration',
     (tester) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final cache = await getTemporaryDirectory();
@@ -124,10 +124,29 @@ void main() {
           const install = bridge.setNarrationPlan;
           const fail = bridge.setNarrationError;
           const clock = bridge.setNarrationClock;
-          window.filmTestClock = clock;
-          bridge.setNarrationClock = (...args) => {
-            if (!window.filmTestHoldClock) clock(...args);
+          bridge.setNarrationClock = (seconds, playing, rate) => {
+            window.filmTestNativeClock = { seconds, playing };
+            clock(seconds, playing, rate);
           };
+          const channel = window.AstaraFilmChannel;
+          const send = channel.postMessage.bind(channel);
+          window.filmTestFullFilmStarts = [];
+          channel.postMessage = message => {
+            if (message.startsWith('{')) {
+              const command = JSON.parse(message);
+              if (command.type === 'narration.playFilm') {
+                window.filmTestFullFilmStarts.push(command);
+              }
+            }
+            send(message);
+          };
+          for (const name of ['loadedmetadata', 'playing', 'waiting', 'error']) {
+            document.addEventListener(name, (event) => {
+              if (!(event.target instanceof HTMLVideoElement) ||
+                  !event.target.src.endsWith('/video/earth-dive.mp4')) return;
+              (window.filmTestEarthEvents ??= []).push(name);
+            }, true);
+          }
           bridge.setNarrationPlan = (plan) => {
             if (plan.filmId === '${_manifest.filmId}') {
               window.filmTestPlan = plan;
@@ -241,47 +260,99 @@ void main() {
         });
       }
       if (Platform.isIOS) {
-        expect(
-          await AVAudioSession().category,
-          AVAudioSessionCategory.playback,
-        );
+        await _until(tester, 'activated media audio for the opening', () async {
+          return await AVAudioSession().category ==
+              AVAudioSessionCategory.playback;
+        });
       }
       if (voiceReady) {
-        await web.runJavaScript('''
-          window.filmTestHoldClock = true;
-          window.filmTestClock(window.filmTestPlan.openingDuration - 1.5, false);
-        ''');
+        await _capture(tester, 'opening-solar-system', 'vedic');
+        await _until(tester, 'started playing the Earth dive video', () {
+          return _has(web, r'''
+            (() => {
+              const video = document.querySelector('video[src$="earth-dive.mp4"]');
+              return video !== null && !video.paused && video.currentTime > 0.3;
+            })()
+          ''');
+        });
         expect(
-          await _has(web, '''
-            document.querySelector('[data-opening-meteors="sweep"]') !== null &&
+          await _has(web, 'window.filmTestFullFilmStarts.length === 0'),
+          isTrue,
+          reason: 'The opening should run before the narration player starts',
+        );
+        await web.runJavaScript('''
+          window.AstaraFilm.setNarrationClock(4.25, false, 1);
+        ''');
+        await _until(tester, 'kept playing after a paused audio update', () {
+          return _has(web, r'''
+            (() => {
+              const video = document.querySelector('video[src$="earth-dive.mp4"]');
+              return video !== null && !video.paused && video.currentTime > 0.5 &&
+                document.querySelector('.film-opening-controls') === null;
+            })()
+          ''');
+        });
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await _until(tester, 'suspended the video while Film was inactive', () {
+          return _has(
+            web,
+            r'''document.querySelector('video[src$="earth-dive.mp4"]') === null''',
+          );
+        });
+        await web.runJavaScript('window.filmTestEarthEvents = []');
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await _until(tester, 'resumed the Earth dive automatically', () {
+          return _has(web, r'''
+            (() => {
+              const video = document.querySelector('video[src$="earth-dive.mp4"]');
+              return video !== null && !video.paused && video.currentTime > 0.75 &&
+                window.filmTestEarthEvents.includes('playing') &&
+                document.querySelector('.film-opening-controls') === null;
+            })()
+          ''');
+        });
+        await _capture(tester, 'earth-dive-automatic-resume', 'vedic');
+        await _until(tester, 'passed the Earth dive cut without pausing', () {
+          return _has(web, r'''
+            !window.filmTestEarthEvents?.includes('error') &&
+            document.querySelector('video[src$="earth-dive.mp4"], .film-opening-controls') === null
+          ''');
+        });
+        await _until(tester, 'reached the meteor sweep without pausing', () {
+          return _has(web, '''
+            document.querySelector('[data-opening-meteors]') !== null &&
+            document.querySelector('.film-opening-controls') === null &&
             !/Pisces rising/i.test(document.body.textContent)
-          '''),
-          isTrue,
-          reason: 'The late opening shows the meteor train before its stop',
-        );
-        await web.runJavaScript('''
-          window.filmTestClock(window.filmTestPlan.openingDuration - 0.2, false);
-        ''');
-        expect(
-          await _has(web, '''
-            document.querySelector('[data-opening-meteors="zoom"]') !== null
-          '''),
-          isTrue,
-          reason: 'The meteor train zooms before the first reading',
-        );
-        await web.runJavaScript('window.filmTestHoldClock = false');
+          ''');
+        });
       }
       await _until(tester, 'advanced to the first narration caption', () {
         return _has(web, '''
           (() => {
             const caption = document.querySelector('.film-caption-markdown');
             if (caption?.innerText !== $first ||
-                ($voiceReady && !caption.querySelector('.film-caption-phrase-current'))) return false;
+                ($voiceReady && (!caption.querySelector('.film-caption-phrase-current') ||
+                  window.filmTestNativeClock?.playing !== true ||
+                  window.filmTestNativeClock.seconds <= window.filmTestPlan.openingDuration + 0.15))) return false;
             document.querySelector('[aria-label="Pause film"]')?.click();
             return true;
           })()
         ''');
       });
+      if (voiceReady) {
+        expect(
+          await _has(web, '''
+            window.filmTestFullFilmStarts.length === 1 &&
+            Math.abs(window.filmTestFullFilmStarts[0].seconds - window.filmTestPlan.openingDuration) < 0.001
+          '''),
+          isTrue,
+          reason: 'The voice should start at the cut to the first reading',
+        );
+      }
       await _until(tester, 'paused the playback clock', () {
         return _has(
           web,

@@ -5,6 +5,7 @@ import 'dart:math' show max;
 import 'dart:typed_data';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -79,6 +80,23 @@ final class FilmNarrationController {
         );
         _prepareFuture = preparation;
         await preparation;
+      case 'narration.playOpening':
+        if (!_appActive) return;
+        final generation = ++_playbackGeneration;
+        _playbackClockActive = false;
+        _pendingClock = null;
+        await _player.pause();
+        if (Platform.isIOS &&
+            !_disposed &&
+            _appActive &&
+            generation == _playbackGeneration) {
+          try {
+            final session = await AudioSession.instance;
+            await session.configure(const AudioSessionConfiguration.speech());
+          } on PlatformException {
+            // WebView playback can proceed with the current audio session.
+          }
+        }
       case 'narration.play':
         if (!_prepared || !_appActive) return;
         final generation = ++_playbackGeneration;
@@ -261,12 +279,19 @@ final class FilmNarrationController {
 
       final audioFile = File('${workDirectory.path}/film_narration.wav');
       await _writeWav(audioFile, _audio!);
-      await _player.setFilePath(audioFile.path);
+      final preparedOpeningDuration = openingFrames / sampleRate;
+      await _player.setFilePath(
+        audioFile.path,
+        initialPosition: Duration(
+          microseconds:
+              (preparedOpeningDuration * Duration.microsecondsPerSecond)
+                  .round(),
+        ),
+      );
       _narrationAudioPath = audioFile.path;
       if (_disposed || chartKey != _chartKey) return;
       _prepared = true;
 
-      final preparedOpeningDuration = openingFrames / sampleRate;
       final preparedClosingDuration = closingFrames / sampleRate;
       final plan = <String, Object>{
         'filmId': ?_filmId,
@@ -337,21 +362,37 @@ final class FilmNarrationController {
     _pendingClock = null;
     try {
       await _player.pause();
-      await _tts.stop();
       if (_disposed || generation != _playbackGeneration) return;
-      final audio = AudioSource.uri(Uri.file(audioPath));
-      Duration position(double seconds) =>
-          Duration(microseconds: (seconds * 1000000).round());
-      await _player.setAudioSource(
-        clipStart != null && clipEnd != null
-            ? ClippingAudioSource(
-                child: audio,
-                start: position(clipStart),
-                end: position(clipEnd),
-              )
-            : audio,
-        initialPosition: position(seconds),
+      final uri = Uri.file(audioPath);
+      Duration position(double seconds) => Duration(
+        microseconds: (seconds * Duration.microsecondsPerSecond).round(),
       );
+      final start = position(seconds);
+      final playingClip = clipStart != null && clipEnd != null;
+      final source = _player.audioSource;
+      if (!playingClip &&
+          source is UriAudioSource &&
+          source.uri == uri &&
+          _player.processingState == ProcessingState.ready) {
+        if ((_player.position - start).abs() >=
+            const Duration(milliseconds: 1)) {
+          await _player.seek(start);
+        }
+      } else {
+        await _tts.stop();
+        if (_disposed || generation != _playbackGeneration) return;
+        final audio = AudioSource.uri(uri);
+        await _player.setAudioSource(
+          playingClip
+              ? ClippingAudioSource(
+                  child: audio,
+                  start: position(clipStart),
+                  end: position(clipEnd),
+                )
+              : audio,
+          initialPosition: start,
+        );
+      }
       await _playNarration(generation);
     } catch (_) {
       if (_disposed || generation != _playbackGeneration) return;
@@ -448,11 +489,8 @@ final class FilmNarrationController {
   Future<void> _sendClock(Duration position) {
     if (_disposed || !_playbackClockActive) return Future<void>.value();
     _pendingClock = position;
-    final inFlight = _clockSend;
-    if (inFlight != null) return inFlight;
-    final sending = _drainClockQueue();
-    _clockSend = sending;
-    return sending;
+    // A buffered tick can drain without awaiting a WebView call.
+    return _clockSend ??= Future<void>.microtask(_drainClockQueue);
   }
 
   Future<void> _drainClockQueue() async {
