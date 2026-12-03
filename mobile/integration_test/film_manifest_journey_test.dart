@@ -521,11 +521,20 @@ void main() {
                 ($voiceReady && (!caption.querySelector('.film-caption-phrase-current') ||
                   window.filmTestNativeClock?.playing !== true ||
                   window.filmTestNativeClock.seconds <= window.filmTestPlan.openingDuration + 0.15))) return false;
-            document.querySelector('[aria-label="Pause film"]')?.click();
-            return true;
+            return document.querySelector('[aria-label="Pause film"]') !== null;
           })()
         ''');
       });
+      expect(
+        await _has(web, '''
+          document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
+        '''),
+        isTrue,
+        reason: 'Full Film keeps its scene navigation during playback',
+      );
+      await web.runJavaScript('''
+        document.querySelector('[aria-label="Pause film"]').click();
+      ''');
       if (voiceReady) {
         expect(
           await _has(web, '''
@@ -700,10 +709,12 @@ void main() {
         install(plan);
       };
       const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+      window.filmTestOverviewCommands = [];
       window.AstaraFilmChannel.postMessage = message => {
         if (message.startsWith('{')) {
           const cue = JSON.parse(message);
           if (cue.type === 'narration.playFilm') window.filmTestClip = cue;
+          window.filmTestOverviewCommands.push(cue.type);
         }
         send(message);
       };
@@ -742,22 +753,98 @@ void main() {
         reason: 'Overview must use the prepared Film audio with chapter bounds',
       );
     }
+    expect(
+      await _has(web, '''
+        (() => {
+          const controls = [...document.querySelectorAll('.film-reading button')];
+          const sceneControls = controls.filter(button =>
+            ['Previous reading', 'Next reading'].includes(button.getAttribute('aria-label')) ||
+            ['✕ SKY', '↺ REPLAY'].includes(button.textContent));
+          return sceneControls.length === 4 &&
+            sceneControls.every(button => button.disabled) &&
+            document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null;
+        })()
+      '''),
+      isTrue,
+      reason:
+          'Scene controls are locked while Overview plays and Pause is available',
+    );
+    expect(
+      await _has(web, '''
+        (() => {
+          const stage = document.querySelector('.stage');
+          const capture = stage.setPointerCapture;
+          let captured = false;
+          stage.setPointerCapture = () => { captured = true; };
+          try {
+            const touch = { bubbles: true, pointerType: 'touch', pointerId: 1 };
+            stage.dispatchEvent(new PointerEvent('pointerdown', touch));
+            stage.dispatchEvent(new PointerEvent('pointerup', touch));
+          } finally {
+            stage.setPointerCapture = capture;
+          }
+          const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 50 });
+          stage.dispatchEvent(wheel);
+          return !captured && !wheel.defaultPrevented;
+        })()
+      '''),
+      isTrue,
+      reason: 'Overview leaves chart gestures inactive during playback',
+    );
+    await web.runJavaScript('''
+      window.filmTestOverviewCommands.length = 0;
+      for (const key of ['ArrowRight', 'ArrowLeft', 'Escape']) {
+        document.querySelector('.stage').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      }
+    ''');
+    expect(
+      await _has(web, '''
+        !window.filmTestOverviewCommands.some(type =>
+          ['narration.play', 'narration.seek', 'narration.stop'].includes(type)) &&
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.' &&
+        document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null
+      '''),
+      isTrue,
+      reason: 'Keyboard shortcuts cannot cut or exit a playing Overview',
+    );
+    await _until(
+      tester,
+      'advanced through Overview with scene controls locked',
+      () {
+        return _has(web, '''
+        (() => {
+          const panel = document.querySelector('.film-reading');
+          const title = panel?.querySelector('.film-caption-title');
+          return !!title && getComputedStyle(title).opacity === '1' &&
+            panel.querySelector('.film-caption-markdown')?.innerText === 'Personality comes next.' &&
+            panel.querySelector('[aria-label="Pause film"]:enabled') !== null &&
+            panel.querySelector('[aria-label="Next reading"]:disabled') !== null;
+        })()
+      ''');
+      },
+    );
+    await _capture(tester, 'overview-playing', 'western');
     await web.runJavaScript('''
       document.querySelector('[aria-label="Pause film"]').click();
     ''');
     await _until(tester, 'paused after the user pressed Pause', () {
       return _has(web, '''
-        document.querySelector('.film-reading [aria-label="Play film"]') !== null
+        document.querySelector('.film-reading [aria-label="Play film"]:enabled') !== null &&
+        document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
       ''');
     });
+    await _capture(tester, 'overview-paused', 'western');
     await web.runJavaScript('''
       document.querySelector('[aria-label="Previous reading"]').click();
     ''');
-    expect(
-      await _has(web, '''
+    await _until(
+      tester,
+      'went to the preceding Overview reading while paused',
+      () {
+        return _has(web, '''
         document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.'
-      '''),
-      isTrue,
+      ''');
+      },
     );
     for (final text in [
       'Personality comes next.',
@@ -782,13 +869,20 @@ void main() {
       '''),
       isTrue,
     );
-    await _capture(tester, 'overview-paused', 'western');
     await web.runJavaScript('''
       document.querySelector('.film-reading [aria-label="Play film"]').click();
     ''');
     await _until(tester, 'resumed on user input inside the Overview', () {
       return _has(web, '''
         document.querySelector('.film-reading [aria-label="Pause film"]') !== null &&
+        document.querySelector('.film-reading [aria-label="Next reading"]:disabled') !== null &&
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
+      ''');
+    });
+    await _until(tester, 'restored scene controls after Overview ended', () {
+      return _has(web, '''
+        document.querySelector('.film-reading [aria-label="Play film"]:enabled') !== null &&
+        document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null &&
         document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
       ''');
     });

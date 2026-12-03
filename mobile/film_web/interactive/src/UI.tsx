@@ -8,7 +8,7 @@ import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, cycleReadingRate, goNext, goPrev, narrationConfigForChart, orbit, replayReading, selectTarget, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
+import { backToSky, cycleReadingRate, goNext, goPrev, isOverviewPlaying, narrationConfigForChart, orbit, replayReading, selectTarget, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
@@ -197,13 +197,14 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     };
     const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const onDown = (event: PointerEvent) => {
-      if ((event.target as HTMLElement).closest(".hit")) return;
+      if (isOverviewPlaying() || (event.target as HTMLElement).closest(".hit")) return;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       element.setPointerCapture(event.pointerId);
       if (points.size === 1) { down = { x: event.clientX, y: event.clientY, moved: false }; cameraControlTaken = false; }
       if (points.size === 2) { pinchDistance = spread(); if (down) down.moved = true; }
     };
     const onMove = (event: PointerEvent) => {
+      if (isOverviewPlaying()) return;
       const previous = points.get(event.pointerId);
       if (previous) {
         const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
@@ -241,13 +242,13 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       down = null;
       element.style.cursor = "grab";
       cameraControlTaken = false;
-      if (!clicked) return;
+      if (!clicked || isOverviewPlaying()) return;
       const point = local(event), hover = pickRef.current(point.x, point.y);
       if (hover) selectTarget(hover.kind, hover.id, chart);
     };
     const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) { down = null; cameraControlTaken = false; } };
     const onWheel = (event: WheelEvent) => {
-      if (C.drawer) return;
+      if (C.drawer || isOverviewPlaying()) return;
       event.preventDefault();
       takeManualCameraControl();
       orbit.zoom(event.deltaY);
@@ -321,6 +322,7 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
   const vi = reading.locale === "vi";
   const locale = reading.locale ?? "en";
   const preparing = narrationPreparing(chart);
+  const sceneControlsDisabled = isOverviewPlaying();
   const playLabel = playbackLabel(locale, preparing);
   const playText = preparing || C.narrationError ? playLabel
     : C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ PHÁT" : "▶ PLAY");
@@ -335,11 +337,11 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} locale={locale} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-      <button className="btn hit" onClick={backToSky}>{vi ? "✕ BẦU TRỜI" : "✕ SKY"}</button>
-      <button className="btn hit" onClick={() => replayReading(reading, chart)}>{vi ? "↺ ĐỌC LẠI" : "↺ REPLAY"}</button>
+      <button className="btn hit" disabled={sceneControlsDisabled} onClick={backToSky}>{vi ? "✕ BẦU TRỜI" : "✕ SKY"}</button>
+      <button className="btn hit" disabled={sceneControlsDisabled} onClick={() => replayReading(reading, chart)}>{vi ? "↺ ĐỌC LẠI" : "↺ REPLAY"}</button>
       {chart.film && <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={playLabel}>{playText}</button>}
-      <button className="btn hit" onClick={() => goPrev(chart)} aria-label={vi ? "Đoạn trước" : "Previous reading"}>◀</button>
-      <button className="btn hit on" onClick={() => goNext(chart)} aria-label={vi ? "Đoạn tiếp theo" : "Next reading"}>{vi ? "TIẾP →" : "NEXT →"}</button>
+      <button className="btn hit" disabled={sceneControlsDisabled} onClick={() => goPrev(chart)} aria-label={vi ? "Đoạn trước" : "Previous reading"}>◀</button>
+      <button className={`btn hit${sceneControlsDisabled ? "" : " on"}`} disabled={sceneControlsDisabled} onClick={() => goNext(chart)} aria-label={vi ? "Đoạn tiếp theo" : "Next reading"}>{vi ? "TIẾP →" : "NEXT →"}</button>
       {reading.ruleScene && <button className="btn hit" onClick={() => cycleReadingRate(chart)} aria-label={vi ? "Đổi tốc độ đọc" : "Change reading speed"}>{C.readingRate}×</button>}
     </div>
   </section>;

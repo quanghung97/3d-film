@@ -71,6 +71,8 @@ const postNative = (message: Record<string, unknown>) => {
 
 const activeNarrationPlan = () => singleNarrationPlan ?? overviewNarrationPlan ?? narrationPlan;
 
+export const isOverviewPlaying = () => playingOverview && C.playing;
+
 const notifyRenderState = () => window.dispatchEvent(new Event("astara-film-render-state"));
 
 type SceneCue = {
@@ -465,6 +467,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
 };
 
 export const start = (id: string, chart: FilmChartPayload) => {
+  if (isOverviewPlaying()) return;
   manualCameraControlActive = false;
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   singleNarrationPlan = null;
@@ -555,7 +558,7 @@ const playFilmNarration = (filmId: string, plan: NarrationPlan, seconds: number)
 /** Starts a short chart-specific film using the supplied reading data. */
 export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = false) => {
   const film = chart.film;
-  if (!film || !C.appActive) return;
+  if (!film || !C.appActive || isOverviewPlaying()) return;
   const readings = overview ? filmOverviewReadings(film) : film.readings;
   if (!readings.length || (playbackChart === chart && C.playing && playingOverview === overview)) return;
   if (!filmReturnPoint || filmReturnPoint.filmId !== film.id) resetCameraDirections();
@@ -807,7 +810,7 @@ export const resetForChart = () => {
   bump();
 };
 
-export const backToSky = () => {
+const returnToSky = () => {
   if (!playingOverview && playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
     && (playbackOpening || playbackClosing || C.readingId && playbackChart.film.readings.some((item) => item.id === C.readingId))) {
     filmReturnPoint = {
@@ -850,7 +853,12 @@ export const backToSky = () => {
   bump();
 };
 
+export const backToSky = () => {
+  if (!isOverviewPlaying()) returnToSky();
+};
+
 const jumpWithinFilm = (chart: FilmChartPayload, direction: -1 | 1) => {
+  if (isOverviewPlaying()) return true;
   const readings = playingOverview ? filmOverviewReadings(chart.film) : chart.film?.readings ?? [];
   const current = readings.findIndex((entry) => entry.id === C.readingId);
   if (current < 0 || !chart.film) return false;
@@ -881,6 +889,7 @@ const jumpWithinFilm = (chart: FilmChartPayload, direction: -1 | 1) => {
 };
 
 export const replayReading = (reading: FilmReading, chart: FilmChartPayload) => {
+  if (isOverviewPlaying()) return;
   if (!reading.ruleScene || playbackChart !== chart || playbackIds[playbackIndex] !== reading.id) {
     start(reading.id, chart);
     return;
@@ -1004,7 +1013,7 @@ export const cycleReadingRate = (chart: FilmChartPayload) => {
 
 export const setNarrationError = (message: string) => {
   if (narrationTimelineEnabled || singleNarrationPending) {
-    backToSky();
+    returnToSky();
     filmReturnPoint = null;
   }
   narrationPlan = null;
