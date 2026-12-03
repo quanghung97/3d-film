@@ -10,6 +10,7 @@ import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
+import { releaseVietnameseVoice, synthesizeVietnameseVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
 declare global {
@@ -23,6 +24,9 @@ declare global {
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
       setNarrationError: (message: string, filmId: string) => void;
       setNarrationClock: (seconds: number, playing: boolean, rate?: number) => void;
+      synthesizeVietnameseVoice: typeof synthesizeVietnameseVoice;
+      releaseVietnameseVoice: typeof releaseVietnameseVoice;
+      resetNarrationForVoice: () => void;
     };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
   }
@@ -85,8 +89,11 @@ const App: React.FC = () => {
         if (getFilmChart()?.film?.id === filmId) setFilmNarrationError(message);
       },
       setNarrationClock,
+      synthesizeVietnameseVoice,
+      releaseVietnameseVoice,
+      resetNarrationForVoice: resetForChart,
     };
-    return () => { delete window.AstaraFilm; };
+    return () => { releaseVietnameseVoice(); delete window.AstaraFilm; };
   }, []);
   useEffect(() => {
     // Keep the host's chart-send handshake independent of chart state updates.

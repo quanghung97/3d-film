@@ -1393,6 +1393,35 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "Film voice",
+  "filmVoiceVietnamese": "Quỳnh Anh · Vietnamese",
+  "filmVoiceChecking": "Checking the voice pack…",
+  "filmVoiceDownloadSize": "Download {size} MB to use this voice offline.",
+  "filmVoiceDownloading": "Downloading… {progress}",
+  "filmVoiceInstalled": "Ready for your next Film playback.",
+  "filmVoiceDownloadFailed": "The download could not finish. Check your connection or available storage.",
+  "filmVoicePreviewFailed": "The voice preview could not play on this device.",
+  "filmVoiceRemoveFailed": "The voice pack could not be removed.",
+  "filmVoiceDownload": "Download voice",
+  "filmVoicePreview": "Play sample",
+  "filmVoiceStopPreview": "Stop sample",
+  "filmVoiceRemove": "Remove voice pack",
+  "filmVoiceClose": "Close",
+  "filmVoiceSample": "Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.",
+  "@filmVoiceDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@filmVoiceDownloading": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
   "filmLoadFailed": "We couldn't load your chart film. Please try again.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

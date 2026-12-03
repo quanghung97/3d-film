@@ -276,6 +276,9 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
     <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
   </div>
   <div className="film-header-actions">
+    {chart.locale === "vi" && !!window.AstaraFilmChannel && !C.playing && !C.playbackPaused && C.mode === "explore" && (
+      <button className="btn hit film-voice-toggle" onClick={() => window.AstaraFilmChannel?.postMessage("voiceSettings")} aria-label="Giọng đọc">Giọng đọc</button>
+    )}
     <button className="btn hit film-credit-toggle" onClick={onOpenCredits} aria-label="Model credits" title="Model credits">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" strokeWidth="1.4" />

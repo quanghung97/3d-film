@@ -1,0 +1,110 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late Directory directory;
+  late _PackAdapter adapter;
+  late FilmVoicePackStore store;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('film_voice_pack_test_');
+    adapter = _PackAdapter();
+    final dio = Dio()..httpClientAdapter = adapter;
+    addTearDown(() => dio.close(force: true));
+    addTearDown(() => directory.delete(recursive: true));
+    store = FilmVoicePackStore(
+      dio: dio,
+      directory: () async => directory,
+      assets: [
+        _asset('model.onnx', 'test model'),
+        _asset('words.txt', 'words'),
+      ],
+    );
+  });
+
+  test(
+    'installs only verified files and keeps them available after reopening',
+    () async {
+      expect(await store.isInstalled(), isFalse);
+      expect(store.downloadBytes, 15);
+      final progress = <int>[];
+      await store.install(cancelToken: CancelToken(), onProgress: progress.add);
+      expect(progress.last, 15);
+      expect(adapter.requests, ['model.onnx', 'words.txt']);
+      final reopened = FilmVoicePackStore(
+        directory: () async => directory,
+        assets: [
+          _asset('model.onnx', 'test model'),
+          _asset('words.txt', 'words'),
+        ],
+      );
+      expect(await reopened.isInstalled(), isTrue);
+      await reopened.remove();
+      expect(await reopened.isInstalled(), isFalse);
+    },
+  );
+
+  test(
+    'rejects a same-length file with a bad digest and permits retry',
+    () async {
+      adapter.files['words.txt'] = 'wrong';
+      await expectLater(
+        store.install(cancelToken: CancelToken(), onProgress: (_) {}),
+        throwsA(isA<FormatException>()),
+      );
+      expect(await store.isInstalled(), isFalse);
+      adapter.files['words.txt'] = 'words';
+      await store.install(cancelToken: CancelToken(), onProgress: (_) {});
+      expect(await store.isInstalled(), isTrue);
+    },
+  );
+
+  test('canceling after the first file leaves no installed pack', () async {
+    final token = CancelToken();
+    await expectLater(
+      store.install(cancelToken: token, onProgress: (_) => token.cancel()),
+      throwsA(isA<DioException>()),
+    );
+    expect(await store.isInstalled(), isFalse);
+    expect(adapter.requests, ['model.onnx']);
+  });
+}
+
+FilmVoiceAsset _asset(String name, String content) => (
+  name: name,
+  url: 'https://voice.example/$name',
+  bytes: content.length,
+  sha256: sha256.convert(utf8.encode(content)).toString(),
+);
+
+final class _PackAdapter implements HttpClientAdapter {
+  final files = {'model.onnx': 'test model', 'words.txt': 'words'};
+  final requests = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final name = options.uri.pathSegments.last;
+    requests.add(name);
+    return ResponseBody.fromString(
+      files[name]!,
+      HttpStatus.ok,
+      headers: {
+        Headers.contentLengthHeader: ['${files[name]!.length}'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}

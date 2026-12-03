@@ -120,6 +120,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .film-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .film-header-actions { display: flex; align-items: center; gap: 12px; }
+.film-voice-toggle { min-height: 112px; white-space: nowrap; }
 .film-credit-toggle { display: grid; flex: 0 0 124px; width: 124px; min-height: 124px; place-items: center; margin-top: -8px; padding: 0; border-color: transparent; background: transparent; color: rgba(195, 194, 201, .48); backdrop-filter: none; }
 .film-credit-toggle:hover, .film-credit-toggle:focus-visible { border-color: transparent; background: transparent; color: rgba(240, 239, 236, .9); }
 .film-credit-toggle svg { display: block; width: 48px; height: 48px; }

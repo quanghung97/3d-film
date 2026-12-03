@@ -1507,6 +1507,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bottomNavFilm => 'فيلم';
 
   @override
+  String get filmVoiceTitle => 'Film voice';
+
+  @override
+  String get filmVoiceVietnamese => 'Quỳnh Anh · Vietnamese';
+
+  @override
+  String get filmVoiceChecking => 'Checking the voice pack…';
+
+  @override
+  String filmVoiceDownloadSize(String size) {
+    return 'Download $size MB to use this voice offline.';
+  }
+
+  @override
+  String filmVoiceDownloading(String progress) {
+    return 'Downloading… $progress';
+  }
+
+  @override
+  String get filmVoiceInstalled => 'Ready for your next Film playback.';
+
+  @override
+  String get filmVoiceDownloadFailed =>
+      'The download could not finish. Check your connection or available storage.';
+
+  @override
+  String get filmVoicePreviewFailed =>
+      'The voice preview could not play on this device.';
+
+  @override
+  String get filmVoiceRemoveFailed => 'The voice pack could not be removed.';
+
+  @override
+  String get filmVoiceDownload => 'Download voice';
+
+  @override
+  String get filmVoicePreview => 'Play sample';
+
+  @override
+  String get filmVoiceStopPreview => 'Stop sample';
+
+  @override
+  String get filmVoiceRemove => 'Remove voice pack';
+
+  @override
+  String get filmVoiceClose => 'Close';
+
+  @override
+  String get filmVoiceSample =>
+      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+
+  @override
   String get filmLoadFailed =>
       'تعذّر تحميل فيلم خريطتك الفلكية. حاول مرة أخرى.';
 

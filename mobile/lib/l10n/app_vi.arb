@@ -55,6 +55,21 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "Giọng đọc Film",
+  "filmVoiceVietnamese": "Quỳnh Anh · Tiếng Việt",
+  "filmVoiceChecking": "Đang kiểm tra gói giọng đọc…",
+  "filmVoiceDownloadSize": "Tải {size} MB để dùng giọng này ngoại tuyến.",
+  "filmVoiceDownloading": "Đang tải… {progress}",
+  "filmVoiceInstalled": "Sẵn sàng cho lượt phát Film tiếp theo.",
+  "filmVoiceDownloadFailed": "Tải giọng chưa hoàn tất. Hãy kiểm tra kết nối hoặc dung lượng trống.",
+  "filmVoicePreviewFailed": "Thiết bị chưa phát được mẫu giọng này.",
+  "filmVoiceRemoveFailed": "Chưa xóa được gói giọng đọc.",
+  "filmVoiceDownload": "Tải giọng đọc",
+  "filmVoicePreview": "Nghe thử",
+  "filmVoiceStopPreview": "Dừng nghe thử",
+  "filmVoiceRemove": "Xóa gói giọng",
+  "filmVoiceClose": "Đóng",
+  "filmVoiceSample": "Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.",
   "filmLoadFailed": "Không thể tải phim lá số. Hãy thử lại.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

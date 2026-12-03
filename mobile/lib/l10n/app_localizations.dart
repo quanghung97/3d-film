@@ -1940,6 +1940,96 @@ abstract class AppLocalizations {
   /// **'Film'**
   String get bottomNavFilm;
 
+  /// No description provided for @filmVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Film voice'**
+  String get filmVoiceTitle;
+
+  /// No description provided for @filmVoiceVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Quỳnh Anh · Vietnamese'**
+  String get filmVoiceVietnamese;
+
+  /// No description provided for @filmVoiceChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the voice pack…'**
+  String get filmVoiceChecking;
+
+  /// No description provided for @filmVoiceDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {size} MB to use this voice offline.'**
+  String filmVoiceDownloadSize(String size);
+
+  /// No description provided for @filmVoiceDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {progress}'**
+  String filmVoiceDownloading(String progress);
+
+  /// No description provided for @filmVoiceInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for your next Film playback.'**
+  String get filmVoiceInstalled;
+
+  /// No description provided for @filmVoiceDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download could not finish. Check your connection or available storage.'**
+  String get filmVoiceDownloadFailed;
+
+  /// No description provided for @filmVoicePreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice preview could not play on this device.'**
+  String get filmVoicePreviewFailed;
+
+  /// No description provided for @filmVoiceRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice pack could not be removed.'**
+  String get filmVoiceRemoveFailed;
+
+  /// No description provided for @filmVoiceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download voice'**
+  String get filmVoiceDownload;
+
+  /// No description provided for @filmVoicePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sample'**
+  String get filmVoicePreview;
+
+  /// No description provided for @filmVoiceStopPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sample'**
+  String get filmVoiceStopPreview;
+
+  /// No description provided for @filmVoiceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove voice pack'**
+  String get filmVoiceRemove;
+
+  /// No description provided for @filmVoiceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get filmVoiceClose;
+
+  /// No description provided for @filmVoiceSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.'**
+  String get filmVoiceSample;
+
   /// Message shown when chart film data or the embedded Film scene fails to load
   ///
   /// In en, this message translates to:

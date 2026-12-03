@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_locale.dart';
@@ -14,6 +15,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -23,6 +25,7 @@ import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/widgets/film_status_panel.dart';
+import 'package:astara/presentation/film/widgets/film_voice_sheet.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 /// Hosts the WebView scene with the authenticated user's chart payload.
@@ -32,6 +35,7 @@ class FilmScreen extends StatefulWidget {
     required this.isActive,
     required this.chartIdentity,
     this.repository,
+    this.voicePack,
     super.key,
   });
 
@@ -44,12 +48,17 @@ class FilmScreen extends StatefulWidget {
   /// Content source supplied by the authenticated Home route.
   final IFilmRepository? repository;
 
+  /// The local Film voice asset store, supplied by device tests when isolated.
+  final FilmVoicePackStore? voicePack;
+
   @override
   State<FilmScreen> createState() => _FilmScreenState();
 }
 
 class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+  late final _voicePack = widget.voicePack ?? FilmVoicePackStore();
+  bool _voiceSheetOpen = false;
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
   WebViewController? _controller;
@@ -117,7 +126,7 @@ class _FilmScreenState extends State<FilmScreen>
   Future<void> _openFilm() async {
     final generation = ++_loadGeneration;
     _webViewClosing = false;
-    final assetServer = FilmAssetServer();
+    final assetServer = FilmAssetServer(voicePack: _voicePack);
     try {
       final uri = await assetServer.start();
       if (!mounted || generation != _loadGeneration) {
@@ -176,6 +185,7 @@ class _FilmScreenState extends State<FilmScreen>
       _assetServer = assetServer;
       _controller = controller;
       _narration = FilmNarrationController(
+        voicePack: _voicePack,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -218,9 +228,60 @@ class _FilmScreenState extends State<FilmScreen>
         unawaited(_sendChartIfReady());
       case 'retryManifest':
         unawaited(_requestManifest(retry: true));
+      case 'voiceSettings':
+        unawaited(_openVoiceSettings());
       case 'chartRendered':
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
+    }
+  }
+
+  Future<void> _openVoiceSettings() async {
+    final narration = _narration;
+    if (!mounted ||
+        !widget.isActive ||
+        !_appForeground ||
+        !_chartRendered ||
+        _filmLocale != 'vi' ||
+        _voiceSheetOpen ||
+        narration == null) {
+      return;
+    }
+    _voiceSheetOpen = true;
+    final wasInstalled = await _voicePack.isInstalled().catchError(
+      (_) => false,
+    );
+    try {
+      if (!mounted ||
+          !widget.isActive ||
+          !_appForeground ||
+          _filmLocale != 'vi' ||
+          !identical(narration, _narration)) {
+        return;
+      }
+      await AppBottomSheet.show<void>(
+        context: context,
+        builder: (context) => FilmVoiceSheet(
+          pack: _voicePack,
+          onPreview: () => narration.playVietnamesePreview(
+            AppLocalizations.of(context)!.filmVoiceSample,
+          ),
+          onStopPreview: narration.stopVoicePreview,
+          onRemove: narration.releaseVietnameseVoice,
+        ),
+      );
+      await narration.stopVoicePreview();
+      if (mounted &&
+          widget.isActive &&
+          identical(narration, _narration) &&
+          await _voicePack.isInstalled().catchError((_) => false) !=
+              wasInstalled) {
+        await narration.refreshVietnameseVoice();
+      }
+    } on PlatformException {
+      // Film can close while the sheet returns to its WebView.
+    } finally {
+      _voiceSheetOpen = false;
     }
   }
 

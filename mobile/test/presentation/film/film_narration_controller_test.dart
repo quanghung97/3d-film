@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,7 @@ void main() {
     addTearDown(player.uninstall);
     final scripts = <String>[];
     final narration = FilmNarrationController(
+      voicePack: FilmVoicePackStore(),
       runJavaScript: (script) async => scripts.add(script),
     );
     addTearDown(narration.dispose);

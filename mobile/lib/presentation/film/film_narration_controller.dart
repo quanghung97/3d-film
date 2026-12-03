@@ -11,11 +11,16 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_frames/video_frames.dart';
 
+import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/film/film_locale.dart';
+import 'package:astara/presentation/film/film_vietnamese_voice.dart';
 
 /// Owns Film narration audio and synchronized TTS playback.
 final class FilmNarrationController {
-  FilmNarrationController({required this.runJavaScript}) {
+  FilmNarrationController({
+    required this.runJavaScript,
+    required this._voicePack,
+  }) : _vietnamese = FilmVietnameseVoice(runJavaScript) {
     _positionSubscription = _player
         .createPositionStream(
           steps: 3000,
@@ -38,12 +43,18 @@ final class FilmNarrationController {
   static const _synthesisTimeout = Duration(seconds: 12);
 
   final Future<void> Function(String script) runJavaScript;
+  final FilmVoicePackStore _voicePack;
+  final FilmVietnameseVoice _vietnamese;
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer(handleAudioSessionActivation: false);
 
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
+  Map<String, dynamic>? _prepareMessage;
+  bool _usingVietnameseVoice = false;
+  AudioPlayer? _previewPlayer;
+  int _previewGeneration = 0;
   Directory? _workDirectory;
   PcmAudio? _audio;
   bool _prepared = false;
@@ -62,6 +73,8 @@ final class FilmNarrationController {
   Future<void> handleWebMessage(Map<String, dynamic> message) async {
     if (_disposed) return;
     switch (message['type']) {
+      case 'narration.voiceResult':
+        _vietnamese.accept(message);
       case 'narration.prepare':
         final chartKey = message['chartKey'] as String? ?? '';
         final filmId = message['filmId'] as String?;
@@ -70,16 +83,7 @@ final class FilmNarrationController {
           await _prepareFuture;
           return;
         }
-        _chartKey = chartKey;
-        _filmId = filmId;
-        final previousPreparation = _prepareFuture;
-        final preparation = _replaceNarration(
-          message,
-          chartKey,
-          previousPreparation,
-        );
-        _prepareFuture = preparation;
-        await preparation;
+        await _queuePreparation(message, chartKey, filmId);
       case 'narration.playOpening':
         if (!_appActive) return;
         final generation = ++_playbackGeneration;
@@ -147,22 +151,104 @@ final class FilmNarrationController {
         _appActive = message['active'] == true;
         if (!_appActive) {
           _playbackGeneration++;
+          await stopVoicePreview();
           await _player.pause();
           await _sendClock(_player.position);
+          if (_prepared && _usingVietnameseVoice) {
+            await _vietnamese.release().catchError((_) {});
+          }
         }
     }
   }
 
   /// Invalidates queued speech when Film receives a different chart.
   Future<void> clear() async {
+    _prepareMessage = null;
     _chartKey = null;
     _filmId = null;
     _prepared = false;
     _playbackClockActive = false;
     _pendingClock = null;
     _playbackGeneration++;
+    final release = _vietnamese.release().catchError((_) {});
+    await stopVoicePreview();
     await _player.pause();
+    await release;
   }
+
+  Future<void> _queuePreparation(
+    Map<String, dynamic> message,
+    String chartKey,
+    String filmId,
+  ) {
+    _prepareMessage = message;
+    _chartKey = chartKey;
+    _filmId = filmId;
+    final preparation = _replaceNarration(message, chartKey, _prepareFuture);
+    _prepareFuture = preparation;
+    return preparation;
+  }
+
+  Future<void> refreshVietnameseVoice() async {
+    final message = _prepareMessage;
+    final filmId = _filmId;
+    if (_disposed ||
+        message == null ||
+        filmId == null ||
+        normalizeFilmLocale(message['locale'] as String? ?? 'en') != 'vi') {
+      return;
+    }
+    // Let in-flight synthesis finish before replacing a timeline for the same ID.
+    await _prepareFuture;
+    if (_disposed || !identical(message, _prepareMessage)) return;
+    _prepared = false;
+    try {
+      await runJavaScript('window.AstaraFilm?.resetNarrationForVoice?.();');
+    } catch (_) {
+      if (_disposed || !identical(message, _prepareMessage)) return;
+      rethrow;
+    }
+    if (_disposed || !identical(message, _prepareMessage)) return;
+    await _queuePreparation(message, filmId, filmId);
+  }
+
+  Future<void> playVietnamesePreview(String sample) async {
+    if (_disposed || !_appActive) return;
+    final generation = ++_previewGeneration;
+    final speech = await _vietnamese.synthesize(sample);
+    if (_disposed || generation != _previewGeneration) return;
+    final cache = await getTemporaryDirectory();
+    final file = File(
+      '${cache.path}/astara_voice_preview_${DateTime.now().microsecondsSinceEpoch}.wav',
+    );
+    try {
+      await _writeWav(file, speech);
+      if (_disposed || generation != _previewGeneration) return;
+      final player = _previewPlayer ??= AudioPlayer(
+        handleAudioSessionActivation: false,
+      );
+      await player.setFilePath(file.path);
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.speech());
+      if (_disposed || generation != _previewGeneration) return;
+      if (!await session.setActive(true)) {
+        throw StateError(
+          'The Film preview audio session could not be activated.',
+        );
+      }
+      if (_disposed || generation != _previewGeneration) return;
+      await player.play();
+    } finally {
+      await file.delete().catchError((_) => file);
+    }
+  }
+
+  Future<void> stopVoicePreview() async {
+    _previewGeneration++;
+    await _previewPlayer?.stop();
+  }
+
+  Future<void> releaseVietnameseVoice() => _vietnamese.release();
 
   Future<void> _replaceNarration(
     Map<String, dynamic> message,
@@ -174,6 +260,7 @@ final class FilmNarrationController {
     await _player.stop();
     _prepared = false;
     _audio = null;
+    _usingVietnameseVoice = false;
     _narrationAudioPath = null;
     _playbackClockActive = false;
     _playbackGeneration++;
@@ -210,103 +297,137 @@ final class FilmNarrationController {
       await workDirectory.create(recursive: true);
       _workDirectory = workDirectory;
 
-      await _tts.awaitSynthCompletion(true);
-      await _setVoice(message['locale'] as String? ?? 'en');
-
-      final segments = <Map<String, Object>>[];
-      final audioParts = <Int16List>[];
-      const sampleRate = 44100;
-      const channels = 1;
-      final openingSeconds =
-          (message['openingDuration'] as num?)?.toDouble() ?? _openingSeconds;
-      final closingSeconds =
-          (message['closingDuration'] as num?)?.toDouble() ?? _closingSeconds;
-      final openingFrames = (openingSeconds * sampleRate).round();
-      var audioFrames = openingFrames;
-      audioParts.add(Int16List(openingFrames));
-
-      for (var index = 0; index < readings.length; index++) {
-        if (_disposed || chartKey != _chartKey) return;
-        final reading = readings[index];
-        final id = reading['id'] as String;
-        final text = reading['text'] as String? ?? '';
-        if (text.isEmpty) continue;
-
-        final extension = Platform.isIOS ? 'caf' : 'wav';
-        final synthesized = File(
-          '${workDirectory.path}/speech_$index.$extension',
-        );
-        final source = await _synthesizeReading(text, synthesized);
-        if (source == null || source.samples.isEmpty) {
-          throw StateError('The system voice returned no audio.');
+      final locale = message['locale'] as String? ?? 'en';
+      final canUseVietnamese =
+          normalizeFilmLocale(locale) == 'vi' &&
+          await _voicePack.isInstalled().catchError((_) => false);
+      if (canUseVietnamese) {
+        try {
+          await _buildNarration(
+            message,
+            chartKey,
+            workDirectory,
+            readings,
+            useVietnamese: true,
+          );
+          return;
+        } catch (_) {
+          if (_disposed || chartKey != _chartKey) return;
+          await _vietnamese.release().catchError((_) {});
         }
-        final speech = _resample(source, sampleRate, channels);
-        final speechFrames = speech.length;
-        final start = audioFrames / sampleRate;
-        final gapFrames = _readingGapFrames(
-          sampleRate,
-          speechFrames,
-          (reading['minimumDuration'] as num?)?.toDouble() ?? 0,
-        );
-        audioParts
-          ..add(speech)
-          ..add(Int16List(gapFrames * channels));
-        audioFrames += speechFrames + gapFrames;
-        segments.add({
-          'id': id,
-          'start': start,
-          'speechDuration': speechFrames / sampleRate,
-          'duration': (speechFrames + gapFrames) / sampleRate,
-        });
-      }
-
-      if (segments.isEmpty) {
-        throw StateError(
-          'The system voice did not produce any Film narration.',
-        );
       }
       if (_disposed || chartKey != _chartKey) return;
-      final closingFrames = (closingSeconds * sampleRate).round();
-      audioParts.add(Int16List(closingFrames * channels));
-      audioFrames += closingFrames;
-      final samples = Int16List(audioFrames * channels);
-      var offset = 0;
-      for (final part in audioParts) {
-        samples.setRange(offset, offset + part.length, part);
-        offset += part.length;
-      }
-      _audio = PcmAudio(samples, sampleRate: sampleRate, channels: channels);
-
-      final audioFile = File('${workDirectory.path}/film_narration.wav');
-      await _writeWav(audioFile, _audio!);
-      final preparedOpeningDuration = openingFrames / sampleRate;
-      await _player.setFilePath(
-        audioFile.path,
-        initialPosition: Duration(
-          microseconds:
-              (preparedOpeningDuration * Duration.microsecondsPerSecond)
-                  .round(),
-        ),
-      );
-      _narrationAudioPath = audioFile.path;
-      if (_disposed || chartKey != _chartKey) return;
-      _prepared = true;
-
-      final preparedClosingDuration = closingFrames / sampleRate;
-      final plan = <String, Object>{
-        'filmId': ?_filmId,
-        'openingDuration': preparedOpeningDuration,
-        'closingDuration': preparedClosingDuration,
-        'totalDuration': _audio!.duration.inMicroseconds / 1000000,
-        'segments': segments,
-      };
-      await runJavaScript(
-        'window.AstaraFilm?.setNarrationPlan?.(${jsonEncode(plan)});',
+      await _tts.awaitSynthCompletion(true);
+      await _setVoice(locale);
+      await _buildNarration(
+        message,
+        chartKey,
+        workDirectory,
+        readings,
+        useVietnamese: false,
       );
     } catch (_) {
       if (_disposed || chartKey != _chartKey) return;
       await _reportNarrationError();
     }
+  }
+
+  Future<void> _buildNarration(
+    Map<String, dynamic> message,
+    String chartKey,
+    Directory workDirectory,
+    List<Map<String, dynamic>> readings, {
+    required bool useVietnamese,
+  }) async {
+    final segments = <Map<String, Object>>[];
+    final audioParts = <Int16List>[];
+    const sampleRate = 44100;
+    const channels = 1;
+    final openingSeconds =
+        (message['openingDuration'] as num?)?.toDouble() ?? _openingSeconds;
+    final closingSeconds =
+        (message['closingDuration'] as num?)?.toDouble() ?? _closingSeconds;
+    final openingFrames = (openingSeconds * sampleRate).round();
+    var audioFrames = openingFrames;
+    audioParts.add(Int16List(openingFrames));
+
+    for (var index = 0; index < readings.length; index++) {
+      if (_disposed || chartKey != _chartKey) return;
+      final reading = readings[index];
+      final id = reading['id'] as String;
+      final text = reading['text'] as String? ?? '';
+      if (text.isEmpty) continue;
+
+      final extension = Platform.isIOS ? 'caf' : 'wav';
+      final synthesized = File(
+        '${workDirectory.path}/speech_$index.$extension',
+      );
+      final source = useVietnamese
+          ? await _vietnamese.synthesize(text)
+          : await _synthesizeReading(text, synthesized);
+      if (source == null || source.samples.isEmpty) {
+        throw StateError('The Film voice returned no audio.');
+      }
+      final speech = _resample(source, sampleRate, channels);
+      final speechFrames = speech.length;
+      final start = audioFrames / sampleRate;
+      final gapFrames = _readingGapFrames(
+        sampleRate,
+        speechFrames,
+        (reading['minimumDuration'] as num?)?.toDouble() ?? 0,
+      );
+      audioParts
+        ..add(speech)
+        ..add(Int16List(gapFrames * channels));
+      audioFrames += speechFrames + gapFrames;
+      segments.add({
+        'id': id,
+        'start': start,
+        'speechDuration': speechFrames / sampleRate,
+        'duration': (speechFrames + gapFrames) / sampleRate,
+      });
+    }
+
+    if (segments.isEmpty) throw StateError('The Film narration has no audio.');
+    if (_disposed || chartKey != _chartKey) return;
+    final closingFrames = (closingSeconds * sampleRate).round();
+    audioParts.add(Int16List(closingFrames * channels));
+    audioFrames += closingFrames;
+    final samples = Int16List(audioFrames * channels);
+    var offset = 0;
+    for (final part in audioParts) {
+      samples.setRange(offset, offset + part.length, part);
+      offset += part.length;
+    }
+    _audio = PcmAudio(samples, sampleRate: sampleRate, channels: channels);
+
+    final audioFile = File('${workDirectory.path}/film_narration.wav');
+    await _writeWav(audioFile, _audio!);
+    final preparedOpeningDuration = openingFrames / sampleRate;
+    await _player.setFilePath(
+      audioFile.path,
+      initialPosition: Duration(
+        microseconds: (preparedOpeningDuration * Duration.microsecondsPerSecond)
+            .round(),
+      ),
+    );
+    _narrationAudioPath = audioFile.path;
+    if (_disposed || chartKey != _chartKey) return;
+    _prepared = true;
+    _usingVietnameseVoice = useVietnamese;
+
+    final preparedClosingDuration = closingFrames / sampleRate;
+    final plan = <String, Object>{
+      'filmId': ?_filmId,
+      if (useVietnamese) 'voiceEngine': 'tiny-voca-vi',
+      'openingDuration': preparedOpeningDuration,
+      'closingDuration': preparedClosingDuration,
+      'totalDuration': _audio!.duration.inMicroseconds / 1000000,
+      'segments': segments,
+    };
+    await runJavaScript(
+      'window.AstaraFilm?.setNarrationPlan?.(${jsonEncode(plan)});',
+    );
   }
 
   Future<void> _setVoice(String locale) async {
@@ -424,8 +545,19 @@ final class FilmNarrationController {
     );
     PcmAudio? source;
     try {
-      await _setVoice(reading.locale);
-      source = await _synthesizeReading(text, speechFile);
+      if (_usingVietnameseVoice &&
+          normalizeFilmLocale(reading.locale) == 'vi') {
+        try {
+          source = await _vietnamese.synthesize(text);
+        } catch (_) {
+          if (_disposed || generation != _playbackGeneration) return;
+        }
+      }
+      if (source == null) {
+        await _tts.awaitSynthCompletion(true);
+        await _setVoice(reading.locale);
+        source = await _synthesizeReading(text, speechFile);
+      }
       if (source == null || source.samples.isEmpty) {
         throw StateError('The system voice returned no audio.');
       }
@@ -632,6 +764,8 @@ final class FilmNarrationController {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _vietnamese.cancelPending();
+    _previewGeneration++;
     _playbackClockActive = false;
     _playbackGeneration++;
     _pendingClock = null;
@@ -639,6 +773,7 @@ final class FilmNarrationController {
     await _playerStateSubscription?.cancel();
     await _clockSend;
     await _player.dispose();
+    await _previewPlayer?.dispose();
     await _tts.stop();
     await _workDirectory
         ?.delete(recursive: true)

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
@@ -18,6 +19,7 @@ import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -31,6 +33,187 @@ import '../test/support/test_auth_bloc.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('downloads and plays the Vietnamese voice in Film', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final cache = await getTemporaryDirectory();
+    final existingPreviews = _voicePreviewFiles(
+      cache,
+    ).map((file) => file.path).toSet();
+    final packDirectory = await cache.createTemp('film_voice_journey_');
+    final downloads = Dio();
+    addTearDown(() => downloads.close(force: true));
+    final pack = FilmVoicePackStore(
+      dio: downloads,
+      directory: () async => packDirectory,
+    );
+    addTearDown(() => packDirectory.delete(recursive: true));
+    final user = UserEntity(
+      id: 'vi-film-journey',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      accessMode: AccessMode.lifeMap,
+      mode: AstrologyMode.vedic,
+      birthDate: DateTime(1993, 8, 22),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(FakeLifeMapChartRepository(chart: _chart))
+      ..add(const LifeMapChartEvent.started());
+    final manifest = FilmManifest(
+      filmId: 'verified-film-vi',
+      locale: 'vi',
+      chartRevision: _manifest.chartRevision,
+      dashaAsOf: _manifest.dashaAsOf,
+      registryVersion: _manifest.registryVersion,
+      policyVersion: _manifest.policyVersion,
+      knowledgeVersion: _manifest.knowledgeVersion,
+      readings: [
+        for (final reading in _manifest.readings)
+          _reading(
+            reading.readingId,
+            reading.section,
+            reading.slot,
+            reading.sceneType,
+            reading.toJson()['sceneParams'] as Map<String, Object?>,
+            'Cung Mọc Song Ngư gợi mở một góc nhìn khác. '
+            'Ngày 15 tháng 10, bạn có thể đọc thêm về Rahu và Nakshatra.',
+          ),
+      ],
+    );
+    final film = _FilmRepository(manifest);
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FilmScreen(
+              chartIdentity: filmChartIdentity(user),
+              isActive: true,
+              repository: film,
+              voicePack: pack,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _until(
+      tester,
+      'opened',
+      () async => find.byKey(FilmKey.webView).evaluate().isNotEmpty,
+    );
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    await _until(tester, 'showed the Vietnamese voice button', () {
+      return _has(
+        web,
+        '!!document.querySelector(\'[aria-label="Giọng đọc"]\')',
+      );
+    });
+    await web.runJavaScript('''
+      (() => {
+        const bridge = window.AstaraFilm;
+        const install = bridge.setNarrationPlan;
+        const fail = bridge.setNarrationError;
+        bridge.setNarrationPlan = plan => { window.filmVoiceTestPlan = plan; install(plan); };
+        bridge.setNarrationError = (...args) => { window.filmVoiceTestFailed = true; fail(...args); };
+      })()
+    ''');
+    film.deliver.complete();
+    await _until(tester, 'prepared Vietnamese Film before the download', () {
+      return _has(
+        web,
+        '!!window.filmVoiceTestPlan || window.filmVoiceTestFailed === true',
+      );
+    });
+    expect(
+      await _has(
+        web,
+        "window.filmVoiceTestPlan?.voiceEngine === 'tiny-voca-vi'",
+      ),
+      isFalse,
+    );
+    await web.runJavaScript(
+      'document.querySelector(\'[aria-label="Giọng đọc"]\').click()',
+    );
+    final download = find.byKey(FilmKey.voiceDownload);
+    await _until(
+      tester,
+      'offered the voice pack',
+      () async => download.evaluate().isNotEmpty,
+    );
+    await _captureVietnameseVoice('before-download');
+    await tester.tap(download);
+    final preview = find.byKey(FilmKey.voicePreview);
+    await _until(
+      tester,
+      'installed the voice pack',
+      () async => preview.evaluate().isNotEmpty,
+    );
+    expect(await pack.isInstalled(), isTrue);
+    downloads.close(force: true);
+    await _captureVietnameseVoice('after-installed');
+    await tester.tap(preview);
+    List<File> previews() => _voicePreviewFiles(
+      cache,
+    ).where((file) => !existingPreviews.contains(file.path)).toList();
+    await _until(
+      tester,
+      'generated preview audio',
+      () async => previews().isNotEmpty,
+    );
+    final previewFile = previews().last;
+    final previewPcm = previewFile.openSync();
+    try {
+      previewPcm.setPositionSync(44);
+      expect(previewPcm.readSync(48000).any((byte) => byte != 0), isTrue);
+    } finally {
+      previewPcm.closeSync();
+    }
+    if (const bool.fromEnvironment('FILM_CAPTURE_UI')) {
+      await previewFile.copy('${cache.path}/film-voice-quynh-anh-sample.wav');
+    }
+    await tester.tap(find.byKey(FilmKey.voiceClose));
+    await _until(tester, 'installed the ONNX narration timeline', () {
+      return _has(
+        web,
+        "window.filmVoiceTestPlan?.voiceEngine === 'tiny-voca-vi'",
+      );
+    });
+    expect(film.locale, 'vi');
+    await web.runJavaScript('''
+      Array.from(document.querySelectorAll('button')).find((b) =>
+        b.getAttribute('aria-label') === 'Phát phim')?.click();
+    ''');
+    await _until(tester, 'played the ONNX reading', () {
+      return _has(
+        web,
+        "!!document.querySelector('.film-caption-copy .film-caption-phrase-current')",
+      );
+    });
+    if (const bool.fromEnvironment('FILM_CAPTURE_UI')) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+    }
+    await _captureVietnameseVoice('after-playing');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  }, skip: !const bool.fromEnvironment('FILM_VOICE_DEVICE_TEST'));
 
   testWidgets(
     'plays the opening continuously before starting prepared narration',
@@ -639,6 +822,30 @@ Iterable<String> _filmAudioFiles(Directory cache) sync* {
     final audio = File('${directory.path}/film_narration.wav');
     if (audio.existsSync()) yield audio.path;
   }
+}
+
+List<File> _voicePreviewFiles(Directory cache) =>
+    cache
+        .listSync()
+        .whereType<File>()
+        .where(
+          (file) =>
+              file.uri.pathSegments.last.startsWith('astara_voice_preview_') &&
+              file.lengthSync() > 44,
+        )
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+
+Future<void> _captureVietnameseVoice(String state) async {
+  if (!const bool.fromEnvironment('FILM_CAPTURE_UI')) return;
+  final stamp = DateTime.now()
+      .toIso8601String()
+      .substring(0, 19)
+      .replaceAll(RegExp('[-:]'), '')
+      .replaceFirst('T', '-');
+  await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+    'film-voice--$state--iphone-18-pro-max--vi--vedic--$stamp',
+  );
 }
 
 Future<bool> _has(WebViewController web, String script) async =>

@@ -1467,6 +1467,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmVoiceTitle => 'Giọng đọc Film';
+
+  @override
+  String get filmVoiceVietnamese => 'Quỳnh Anh · Tiếng Việt';
+
+  @override
+  String get filmVoiceChecking => 'Đang kiểm tra gói giọng đọc…';
+
+  @override
+  String filmVoiceDownloadSize(String size) {
+    return 'Tải $size MB để dùng giọng này ngoại tuyến.';
+  }
+
+  @override
+  String filmVoiceDownloading(String progress) {
+    return 'Đang tải… $progress';
+  }
+
+  @override
+  String get filmVoiceInstalled => 'Sẵn sàng cho lượt phát Film tiếp theo.';
+
+  @override
+  String get filmVoiceDownloadFailed =>
+      'Tải giọng chưa hoàn tất. Hãy kiểm tra kết nối hoặc dung lượng trống.';
+
+  @override
+  String get filmVoicePreviewFailed => 'Thiết bị chưa phát được mẫu giọng này.';
+
+  @override
+  String get filmVoiceRemoveFailed => 'Chưa xóa được gói giọng đọc.';
+
+  @override
+  String get filmVoiceDownload => 'Tải giọng đọc';
+
+  @override
+  String get filmVoicePreview => 'Nghe thử';
+
+  @override
+  String get filmVoiceStopPreview => 'Dừng nghe thử';
+
+  @override
+  String get filmVoiceRemove => 'Xóa gói giọng';
+
+  @override
+  String get filmVoiceClose => 'Đóng';
+
+  @override
+  String get filmVoiceSample =>
+      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+
+  @override
   String get filmLoadFailed => 'Không thể tải phim lá số. Hãy thử lại.';
 
   @override
