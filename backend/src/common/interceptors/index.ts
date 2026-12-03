@@ -106,6 +106,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
     const res = context.switchToHttp().getResponse<Response>();
     const url = req.originalUrl ?? req.url;
+    const logResponseBody = !req.path.endsWith('/vedic/chart-film');
     const startedAt = process.hrtime.bigint();
 
     this.logger.info(
@@ -130,7 +131,7 @@ export class LoggingInterceptor implements NestInterceptor {
               url,
               statusCode: res.statusCode,
               durationMs,
-              body: data,
+              ...(logResponseBody ? { body: data } : {}),
             },
             `<-- ${req.method} ${url} ${res.statusCode} ${durationMs}ms`,
           );

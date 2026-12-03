@@ -1,3 +1,4 @@
+import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conversation_ask_cubit.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
@@ -38,7 +39,11 @@ class HomeDependencies {
     required this.createLifeMapChart,
     required this.journalRepository,
     this.forceLocalizedRefresh = false,
+    this.filmRepository,
   });
+
+  /// Film’s authenticated content source, supplied at the route boundary.
+  final IFilmRepository? filmRepository;
 
   /// Revalidate language-keyed API content after an explicit locale switch.
   final bool forceLocalizedRefresh;

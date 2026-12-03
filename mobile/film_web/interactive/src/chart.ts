@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { resolveFilmManifest, type ResolvedFilm } from "./film-manifest";
 
 export type FilmChartPayload = {
   schemaVersion: 1;
@@ -6,6 +7,7 @@ export type FilmChartPayload = {
   locale: string;
   referenceDate: string;
   birthTimeVerified: boolean;
+  film?: ResolvedFilm;
   opening?: {
     birthDate: string;
     birthHour: number;
@@ -31,6 +33,8 @@ export type FilmChartPayload = {
     sign: string;
     degree?: string;
     houseNumber?: number;
+    nakshatra?: string;
+    pada?: number;
     motion?: "direct" | "retrograde";
     speed?: string;
     status?: string;
@@ -39,7 +43,7 @@ export type FilmChartPayload = {
     combustType?: string;
     sunDistance?: number;
   }[];
-  houses?: { id: string; number: number; sign?: string; planets: string[] }[];
+  houses?: { id: string; number: number; sign?: string; lord?: string; planets: string[] }[];
   aspects?: { id: string; sourcePlanet: string; targetHouseNumber: number; strength?: string; houseCount?: number }[];
   lifePeriods?: { planet: string; start: string; end: string; meaning?: string }[];
 };
@@ -49,6 +53,8 @@ export type FilmSceneTarget = {
   id: string;
   bodyId?: string;
   houseNumber?: number;
+  emphasizeHouse?: boolean;
+  focusNakshatra?: boolean;
 };
 
 let current: FilmChartPayload | null = null;
@@ -148,6 +154,8 @@ const normalize = (input: unknown): FilmChartPayload => {
       sign: value.sign,
       ...(optionalString(value.degree, `bodies.${value.id}.degree`) !== undefined ? { degree: value.degree as string } : {}),
       ...(houseNumber !== undefined ? { houseNumber } : {}),
+      ...(typeof value.nakshatra === "string" ? { nakshatra: value.nakshatra } : {}),
+      ...(typeof value.pada === "number" ? { pada: value.pada } : {}),
       ...(motion ? { motion } : {}),
       ...(typeof value.speed === "string" ? { speed: value.speed } : {}),
       ...(typeof value.status === "string" ? { status: value.status } : {}),
@@ -184,7 +192,7 @@ const normalize = (input: unknown): FilmChartPayload => {
       if (!Array.isArray(input.houses)) throw new TypeError("Film chart houses must be an array");
       houses = input.houses.map((value) => {
         if (!isRecord(value) || !isHouseNumber(value.number) || !Array.isArray(value.planets) || !value.planets.every((planet) => typeof planet === "string")) throw new TypeError("Invalid Film chart house");
-        return { id: typeof value.id === "string" ? value.id : `house-${value.number}`, number: value.number, ...(typeof value.sign === "string" ? { sign: value.sign } : {}), planets: value.planets as string[] };
+        return { id: typeof value.id === "string" ? value.id : `house-${value.number}`, number: value.number, ...(typeof value.sign === "string" ? { sign: value.sign } : {}), ...(typeof value.lord === "string" ? { lord: value.lord } : {}), planets: value.planets as string[] };
       });
     }
     if (input.aspects !== undefined) {
@@ -222,6 +230,13 @@ export const parseFilmChartPayload = normalize;
 export const getFilmChart = () => current;
 export const setFilmChart = (payload: unknown) => {
   current = normalize(payload);
+  notify();
+};
+export const setFilmManifest = (manifest: unknown) => {
+  if (!current) throw new TypeError("The Film chart is unavailable");
+  const film = resolveFilmManifest(manifest, current);
+  if (current.film?.id === film.id) return;
+  current = { ...current, film };
   notify();
 };
 export const clearFilmChart = () => { current = null; notify(); };

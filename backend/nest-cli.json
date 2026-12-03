@@ -6,6 +6,10 @@
     "deleteOutDir": true,
     "assets": [
       {
+        "include": "modules/vedic/proto/*.proto",
+        "watchAssets": true
+      },
+      {
         "include": "i18n/**/*.json",
         "watchAssets": true
       },

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AdditiveBlending, LoadingManager, Matrix4, MeshStandardMaterial, Sprite, Vector3, type Mesh, type Object3D, type SpriteMaterial } from "three";
+import { AdditiveBlending, Matrix4, MeshStandardMaterial, Sprite, Vector3, type Mesh, type Object3D, type SpriteMaterial } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { NAK_SPAN, place } from "../../src/storyboard/placement";
+import { NAK_SPAN, PATTERNS, place } from "../../src/storyboard/placement";
 import { bodyLongitude, R, lonToVec } from "../../src/lib/astro";
 import { glowTexture } from "../../src/lib/textures";
 import { disposeObject } from "./PlanetModel";
@@ -17,19 +17,18 @@ const NAKSHATRA_RELIC_SCALE = 0.5 * NAKSHATRA_SCALE;
 const NAKSHATRA_ARTWORK_HEIGHT = 0.28 * SOURCE_NATAL_SCALE * NAKSHATRA_SCALE;
 const BLUE_GLOW_SIZE = 2.4;
 const GOLD_GLOW_SIZE = 1.45;
-const NAKSHATRA_NAMES = [
-  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha",
-  "Magha", "Purva_Phalguni", "Uttara_Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha",
-  "Jyeshtha", "Mula", "Purva_Ashadha", "Uttara_Ashadha", "Shravana", "Dhanishta", "Shatabhisha",
-  "Purva_Bhadrapada", "Uttara_Bhadrapada", "Revati",
-] as const;
-const RELICS = NAKSHATRA_NAMES.map((name, index) => ({
+const RELICS = PATTERNS.map(({ name, p, e }, index) => ({
   index,
   longitude: (index + 0.5) * NAK_SPAN,
-  url: `/models/${String(index + 1).padStart(2, "0")}_${name.toLowerCase()}.glb`,
+  url: `/models/${String(index + 1).padStart(2, "0")}_${name.toLowerCase().replaceAll(" ", "_")}.glb`,
+  points: p.map(([x, y]) => new Vector3(x, y, 0.1)),
+  lines: new Float32Array(e.flatMap(([a, b]) => [...p[a], 0.08, ...p[b], 0.08])),
+  vertices: new Float32Array(p.flatMap(([x, y]) => [x, y, 0.1])),
 }));
 
-type LoadedRelic = { index: number; longitude: number; object: Object3D };
+export const nakshatraRelicPosition = (longitude: number) =>
+  lonToVec(RELICS[place(longitude).idx].longitude, NAKSHATRA_RING_RADIUS, NAKSHATRA_ARTWORK_HEIGHT);
+
 type GlowStyle = { color: string; emissive: string; intensity: number };
 const connectionPointCache = new WeakMap<Object3D, Vector3[]>();
 
@@ -70,8 +69,7 @@ const connectionPointsFor = (root: Object3D) => {
   return points;
 };
 
-const TravelingConnectionGlow: FC<{ object: Object3D; time: number; reduced: boolean }> = ({ object, time, reduced }) => {
-  const points = useMemo(() => connectionPointsFor(object), [object]);
+const TravelingConnectionGlow: FC<{ points: Vector3[]; time: number; reduced: boolean }> = ({ points, time, reduced }) => {
   const sprites = useRef<(Sprite | null)[]>([]);
   const nodeSprites = useRef<(Sprite | null)[]>([]);
   useFrame(() => {
@@ -152,8 +150,69 @@ const tintRelic = (object: Object3D, natal: boolean) => object.traverse((node) =
   }
 });
 
-export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload; focusLongitude?: number; time: number; reduced: boolean }> = ({ chart, focusLongitude, time, reduced }) => {
-  const [relics, setRelics] = useState<LoadedRelic[]>([]);
+const fetchRelic = async (url: string, signal: AbortSignal) => {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, { signal });
+      if (response.ok) return await response.arrayBuffer();
+      if (response.status < 500 && response.status !== 408 && response.status !== 429) return null;
+    } catch {
+      if (signal.aborted) return null;
+    }
+  }
+  return null;
+};
+
+/** The renderer owns these shared models for the lifetime of the WebView. */
+export const useNakshatraRelics = () => {
+  const [relics, setRelics] = useState<ReadonlyMap<number, Object3D>>(() => new Map());
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const loader = new GLTFLoader();
+    const loaded = new Map<number, Object3D>();
+    let next = 0;
+    const load = async () => {
+      while (next < RELICS.length && !signal.aborted) {
+        const entry = RELICS[next++];
+        const bytes = await fetchRelic(entry.url, signal);
+        if (!bytes || signal.aborted) continue;
+        let object: Object3D;
+        try {
+          ({ scene: object } = await loader.parseAsync(bytes, ""));
+        } catch {
+          continue;
+        }
+        if (signal.aborted) {
+          disposeObject(object);
+          break;
+        }
+        loaded.set(entry.index, object);
+        setRelics(new Map(loaded));
+      }
+    };
+    const timer = window.setTimeout(() => { for (let worker = 0; worker < 5; worker++) void load(); }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+      loaded.forEach(disposeObject);
+      loaded.clear();
+    };
+  }, []);
+  return relics;
+};
+
+const RelicFocusGlow: FC<{ object?: Object3D; index: number; time: number; reduced: boolean }> = ({ object, index, time, reduced }) => {
+  const points = useMemo(() => {
+    const modelPoints = object ? connectionPointsFor(object) : [];
+    return modelPoints.length >= 2 ? modelPoints : RELICS[index].points;
+  }, [object, index]);
+  return <TravelingConnectionGlow points={points} time={time} reduced={reduced} />;
+};
+
+export const NakshatraRelicRing: React.FC<{
+  chart: FilmChartPayload; models: ReadonlyMap<number, Object3D>; focusLongitude?: number; time: number; reduced: boolean;
+}> = ({ chart, models, focusLongitude, time, reduced }) => {
   const focusedIndex = focusLongitude === undefined ? null : place(focusLongitude).idx;
   const natalIndices = useMemo(() => new Set(chart.bodies.flatMap((body) => {
     const longitude = bodyLongitude(body);
@@ -161,44 +220,15 @@ export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload; focusLongit
   })), [chart]);
 
   useEffect(() => {
-    let cancelled = false;
-    const manager = new LoadingManager();
-    const loader = new GLTFLoader(manager);
-    const loaded = new Set<Object3D>();
-    const requests = RELICS.map((entry) => new Promise<LoadedRelic | null>((resolve) => {
-      loader.load(entry.url, (gltf) => {
-        const object = gltf.scene;
-        if (cancelled) {
-          disposeObject(object);
-          resolve(null);
-          return;
-        }
-        loaded.add(object);
-        resolve({ index: entry.index, longitude: entry.longitude, object });
-      }, undefined, () => resolve(null));
-    }));
-
-    void Promise.all(requests).then((items) => {
-      if (!cancelled) setRelics(items.filter((item): item is LoadedRelic => item !== null));
-    });
-
-    return () => {
-      cancelled = true;
-      manager.abort();
-      loaded.forEach(disposeObject);
-      loaded.clear();
-    };
-  }, []);
-
-  useEffect(() => {
-    for (const relic of relics) tintRelic(relic.object, natalIndices.has(relic.index));
-  }, [relics, natalIndices]);
+    models.forEach((object, index) => tintRelic(object, natalIndices.has(index)));
+  }, [models, natalIndices]);
 
   return <>
-    {relics.map(({ index, longitude, object }) => {
+    {RELICS.map(({ index, longitude, lines, vertices }) => {
       const center = lonToVec(longitude, NAKSHATRA_RING_RADIUS, NAKSHATRA_ARTWORK_HEIGHT);
       const facing = longitude * Math.PI / 180 - Math.PI / 2;
       const focused = index === focusedIndex;
+      const object = models.get(index);
       return <group key={index} position={center} rotation={[0, facing, 0]} scale={NAKSHATRA_RELIC_SCALE}>
         {!focused && <>
           <sprite renderOrder={4} scale={[BLUE_GLOW_SIZE, BLUE_GLOW_SIZE, 1]}>
@@ -208,8 +238,17 @@ export const NakshatraRelicRing: React.FC<{ chart: FilmChartPayload; focusLongit
             <spriteMaterial map={glowTexture()} color="#ffd45b" transparent opacity={natalIndices.has(index) ? 0.36 : 0.27} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </sprite>
         </>}
-        <primitive object={object} />
-        {focused && <TravelingConnectionGlow object={object} time={time} reduced={reduced} />}
+        {object ? <primitive object={object} /> : <>
+          <lineSegments>
+            <bufferGeometry><bufferAttribute attach="attributes-position" args={[lines, 3]} /></bufferGeometry>
+            <lineBasicMaterial color="#ead7a9" transparent opacity={focused ? 0.82 : 0.56} blending={AdditiveBlending} depthWrite={false} />
+          </lineSegments>
+          <points>
+            <bufferGeometry><bufferAttribute attach="attributes-position" args={[vertices, 3]} /></bufferGeometry>
+            <pointsMaterial map={glowTexture()} color="#ffeac1" size={0.22} transparent opacity={0.92} blending={AdditiveBlending} depthWrite={false} />
+          </points>
+        </>}
+        {focused && <RelicFocusGlow object={object} index={index} time={time} reduced={reduced} />}
       </group>;
     })}
   </>;

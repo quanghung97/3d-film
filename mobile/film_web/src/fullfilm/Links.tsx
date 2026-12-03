@@ -1,6 +1,6 @@
 // Đường liên kết cho góc chiếu / góc hợp / trục / chủ tinh: dày, phát sáng, có đầu sáng chạy và nhãn.
 // Ống (TubeGeometry) thay cho line 1px để nhìn rõ ở 1080p; hạt sáng chạy dọc đường cho thấy hướng chiếu.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AdditiveBlending, CatmullRomCurve3, Color, DoubleSide, Vector3 } from "three";
 import type { FilmChartPayload } from "../../interactive/src/chart";
 import { glowTexture, labelTexture, ringTexture, streakTexture } from "../lib/textures";
@@ -87,15 +87,14 @@ export const AspectDanceLayer: React.FC<{
   chart: FilmChartPayload;
   aspectId: string | null;
   time: number;
+  elapsed: number;
   reduced?: boolean;
-}> = ({ chart, aspectId, time, reduced = false }) => {
+}> = ({ chart, aspectId, time, elapsed, reduced = false }) => {
   const aspect = chart.aspects?.find((candidate) => candidate.id === aspectId);
   const link = aspect ? { id: aspect.id, from: aspect.sourcePlanet, to: aspect.targetHouseNumber, kind: "aspect" as const } : null;
   const curve = useMemo(() => link ? curveFor(link, chart) : null, [chart, link?.id]);
-  const [startedAt, setStartedAt] = useState(time);
-  useEffect(() => { setStartedAt(time); }, [aspectId]);
   if (!aspect || !link || !curve) return null;
-  const local = reduced ? 3 : time - startedAt;
+  const local = reduced ? 3 : elapsed;
   const progress = Math.max(0, Math.min(1, local / 0.9));
   const fade = Math.min(1, Math.max(0, (local - 0.05) / 0.12));
   return local > 0.12 ? <DanceFx curve={curve} time={time} progress={progress} color={ASPECT_GOLD} fade={fade} /> : null;
@@ -153,8 +152,8 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
 };
 
 /** Vẽ các liên kết lần lượt (so le 10 frame), mỗi đường mất 22 frame để vẽ xong. */
-export const AspectLinks: React.FC<{ links: Link[]; chart: FilmChartPayload; local: number; len: number; t: number; family: string; cam: Vector3 }> = ({ links, chart, local, len, t, family, cam }) => {
-  const fade = Math.min(1, Math.max(0, (len - local) / 14)) * Math.min(1, Math.max(0, local / 4));
+export const AspectLinks: React.FC<{ links: Link[]; chart: FilmChartPayload; local: number; len: number; hold?: boolean; t: number; family: string; cam: Vector3 }> = ({ links, chart, local, len, hold, t, family, cam }) => {
+  const fade = (hold ? 1 : Math.min(1, Math.max(0, (len - local) / 14))) * Math.min(1, Math.max(0, local / 4));
   if (fade <= 0) return null;
   return (
     <group>

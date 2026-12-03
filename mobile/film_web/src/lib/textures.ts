@@ -1,4 +1,4 @@
-import { CanvasTexture, SRGBColorSpace, Texture } from "three";
+import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type Texture } from "three";
 
 const cache = new Map<string, Texture>();
 
@@ -16,18 +16,41 @@ const make = (key: string, w: number, h: number, draw: (c: CanvasRenderingContex
   return tex;
 };
 
+// Upload the alpha mask directly. Enlarged Canvas2D textures can show colored speckles in WKWebView.
+const radialMask = (key: string, size: number, stops: readonly (readonly [number, number])[]) => {
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const pixels = new Uint8Array(size * size * 4).fill(255);
+  const half = size / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const radius = Math.min(1, Math.hypot(x + 0.5 - half, y + 0.5 - half) / half);
+      const end = Math.max(1, stops.findIndex(([offset]) => offset >= radius));
+      const [from, startAlpha] = stops[end - 1];
+      const [to, endAlpha] = stops[end];
+      const progress = (radius - from) / (to - from);
+      pixels[(y * size + x) * 4 + 3] = Math.round((startAlpha + (endAlpha - startAlpha) * progress) * 255);
+    }
+  }
+
+  const texture = new DataTexture(pixels, size, size);
+  texture.colorSpace = SRGBColorSpace;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  cache.set(key, texture);
+  return texture;
+};
+
 /** Quầng sáng tròn mềm, dùng cho glow cộng sáng. */
-export const glowTexture = () =>
-  make("glow", 256, 256, (c) => {
-    const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.12, "rgba(255,255,255,0.6)");
-    g.addColorStop(0.35, "rgba(255,255,255,0.16)");
-    g.addColorStop(0.65, "rgba(255,255,255,0.04)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    c.fillStyle = g;
-    c.fillRect(0, 0, 256, 256);
-  });
+export const glowTexture = () => radialMask("glow", 256, [[0, 1], [0.12, 0.6], [0.35, 0.16], [0.65, 0.04], [1, 0]]);
+
+/** Planet glow with a clear center and a soft rim. */
+export const planetHaloTexture = () => radialMask("planet-halo", 64, [
+  [0, 0], [0.42, 0], [0.45, 0.2], [0.48, 0.9], [0.5, 1], [0.53, 0.7], [0.62, 0.48], [0.76, 0.24], [0.9, 0.1], [1, 0],
+]);
 
 /** Vòng sáng mảnh (sóng lan khi hành tinh vượng). */
 export const ringTexture = () =>

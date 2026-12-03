@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -34,6 +38,7 @@ class FilmScreen extends StatefulWidget {
   const FilmScreen({
     required this.isActive,
     required this.chartIdentity,
+    this.repository,
     super.key,
   });
 
@@ -43,14 +48,15 @@ class FilmScreen extends StatefulWidget {
   /// Authenticated user and birth inputs that own the provided chart bloc.
   final FilmChartIdentity chartIdentity;
 
+  /// Content source supplied by the authenticated Home route.
+  final IFilmRepository? repository;
+
   @override
   State<FilmScreen> createState() => _FilmScreenState();
 }
 
 class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
-  static const _filmLocaleTag = 'en-US';
-
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
   WebViewController? _controller;
@@ -60,7 +66,10 @@ class _FilmScreenState extends State<FilmScreen>
   bool _chartSent = false;
   bool _chartRendered = false;
   bool _loadFailed = false;
-  String? _localeTag;
+  String _localeTag = 'en-US';
+  StreamSubscription<FilmManifest>? _filmSubscription;
+  bool _filmRequested = false;
+  int _filmGeneration = 0;
   String? _lastChartPayload;
   PartnerChartResult? _filmEnglishSourceChart;
   PartnerChartResult? _filmEnglishChart;
@@ -86,8 +95,12 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_localeTag != _filmLocaleTag) {
-      _localeTag = _filmLocaleTag;
+    final locale = Localizations.localeOf(context).languageCode == 'vi'
+        ? 'vi-VN'
+        : 'en-US';
+    if (_localeTag != locale) {
+      _localeTag = locale;
+      _invalidateManifest();
       _lastChartPayload = null;
       _chartSent = false;
       _chartRendered = false;
@@ -98,13 +111,17 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void didUpdateWidget(covariant FilmScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isActive != widget.isActive) unawaited(_syncActivity());
+    if (oldWidget.isActive != widget.isActive) {
+      unawaited(_syncActivity());
+      if (widget.isActive) unawaited(_requestManifest());
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appForeground = state == AppLifecycleState.resumed;
     unawaited(_syncActivity());
+    if (_appForeground) unawaited(_requestManifest());
   }
 
   Future<void> _openFilm() async {
@@ -209,6 +226,8 @@ class _FilmScreenState extends State<FilmScreen>
           unawaited(_syncActivity());
         }
         unawaited(_sendChartIfReady());
+      case 'retryManifest':
+        unawaited(_requestManifest(retry: true));
       case 'chartRendered':
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
@@ -239,7 +258,9 @@ class _FilmScreenState extends State<FilmScreen>
     }
 
     if (filmChartIdentity(user) != widget.chartIdentity) return;
-    final chart = await _chartForFilm(sourceChart);
+    final chart = sourceChart.mode == AstrologyMode.vedic
+        ? sourceChart
+        : await _chartForFilm(sourceChart);
     if (!mounted ||
         generation != _chartSendGeneration ||
         context.read<LifeMapChartBloc>().state.chart != sourceChart ||
@@ -251,7 +272,7 @@ class _FilmScreenState extends State<FilmScreen>
     final payload = FilmChartPayload.fromChart(
       chart: chart,
       birthTimeVerified: widget.chartIdentity.birthTimeVerified,
-      locale: _filmLocaleTag,
+      locale: chart.mode == AstrologyMode.vedic ? _localeTag : 'en-US',
       referenceDate: DateTime.now(),
       birthDate: widget.chartIdentity.birthDate,
       birthHour: widget.chartIdentity.birthHour,
@@ -263,6 +284,8 @@ class _FilmScreenState extends State<FilmScreen>
     final payloadJson = jsonEncode(payload);
     if (_chartSent && _lastChartPayload == payloadJson) return;
 
+    _invalidateManifest();
+    unawaited(_narration?.clear());
     _chartSent = false;
     _chartRendered = false;
     if (mounted) setState(() {});
@@ -281,9 +304,78 @@ class _FilmScreenState extends State<FilmScreen>
       }
       _lastChartPayload = payloadJson;
       setState(() => _chartSent = true);
+      unawaited(_requestManifest());
     } on PlatformException {
       if (mounted) setState(() => _loadFailed = true);
     }
+  }
+
+  void _invalidateManifest() {
+    _filmGeneration++;
+    _filmRequested = false;
+    unawaited(_filmSubscription?.cancel());
+    _filmSubscription = null;
+  }
+
+  Future<void> _requestManifest({bool retry = false}) async {
+    if (!mounted ||
+        !widget.isActive ||
+        !_appForeground ||
+        !_chartSent ||
+        !widget.chartIdentity.birthTimeVerified ||
+        (_filmRequested && !retry) ||
+        _filmSubscription != null) {
+      return;
+    }
+    final controller = _controller;
+    final repository = widget.repository;
+    final chart = context.read<LifeMapChartBloc>().state.chart;
+    if (controller == null ||
+        chart?.mode != AstrologyMode.vedic ||
+        filmChartIdentity(context.read<AuthBloc>().state.user) !=
+            widget.chartIdentity) {
+      return;
+    }
+
+    _filmRequested = true;
+    final generation = ++_filmGeneration;
+    final load = _loadGeneration;
+    bool isCurrent() => mounted && generation == _filmGeneration;
+    Future<void> send(String method, Object data) async {
+      if (!isCurrent()) return;
+      try {
+        await _runFilmJavaScript(
+          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))}));',
+          controller: controller,
+          generation: load,
+        );
+      } on PlatformException {
+        if (isCurrent()) setState(() => _loadFailed = true);
+      }
+    }
+
+    if (repository == null) {
+      await send('setFilmRequest', 'unavailable');
+      return;
+    }
+    await send('setFilmRequest', 'pending');
+    if (!isCurrent()) return;
+    _filmSubscription = repository
+        .watch(locale: _localeTag.split('-').first, retry: retry)
+        .listen(
+          (manifest) => unawaited(send('setManifest', manifest.toJson())),
+          onError: (Object error, StackTrace _) {
+            final unavailable =
+                error is AppFailure &&
+                error.reason == AppFailureReason.invalidResourceState;
+            unawaited(
+              send('setFilmRequest', unavailable ? 'unavailable' : 'failed'),
+            );
+          },
+          onDone: () {
+            if (isCurrent()) _filmSubscription = null;
+          },
+        );
   }
 
   Future<PartnerChartResult> _chartForFilm(
@@ -327,6 +419,8 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   Future<void> _clearChartInWeb() async {
+    _invalidateManifest();
+    unawaited(_narration?.clear());
     final controller = _controller;
     if (!_pageLoaded || !_webReady || controller == null) return;
     try {
@@ -415,6 +509,7 @@ class _FilmScreenState extends State<FilmScreen>
     _webViewClosing = true;
     ++_loadGeneration;
     ++_chartSendGeneration;
+    _invalidateManifest();
     await _javascriptQueue;
     final oldServer = _assetServer;
     _assetServer = null;
@@ -441,6 +536,7 @@ class _FilmScreenState extends State<FilmScreen>
     _webViewClosing = true;
     ++_loadGeneration;
     ++_chartSendGeneration;
+    _invalidateManifest();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_narration?.dispose());
     unawaited(_assetServer?.close());

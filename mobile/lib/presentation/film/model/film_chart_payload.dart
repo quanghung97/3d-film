@@ -50,6 +50,10 @@ final class FilmChartPayload {
         'planet': planetName,
         'sign': sign,
         if (planet.degree != null) 'degree': planet.degree,
+        if (birthTimeVerified && planet is VedicPartnerChartPlanet) ...{
+          if (planet.nakshatra != null) 'nakshatra': planet.nakshatra,
+          if (planet.pada != null) 'pada': planet.pada,
+        },
         if (birthTimeVerified && _validHouseNumber(houseNumber))
           'houseNumber': houseNumber,
         if (planet.motion != null) 'motion': planet.motion!.name,
@@ -232,6 +236,7 @@ _verifiedData(PartnerChartResult chart) {
       'id': 'house-$number',
       'number': number,
       ...?_optionalField('sign', sign),
+      ...?_optionalField('lord', _filmPlanetWireValue(house.lord, chart.mode)),
       'planets': [
         for (final planet in house.planets)
           if (planet != null && planet != AstrologyPlanet.unknown)
@@ -252,7 +257,7 @@ _verifiedData(PartnerChartResult chart) {
       );
       aspects.add({
         'id': duplicateIndex == 1 ? key : '$key-$duplicateIndex',
-        'sourcePlanet': _filmPlanetWireValue(sourcePlanet, chart.mode)!,
+        'sourcePlanet': _filmPlanetWireValue(sourcePlanet, chart.mode),
         'targetHouseNumber': number,
         if (aspect.strength != null) 'strength': aspect.strength,
         if (aspect.houseCount != null) 'houseCount': aspect.houseCount,
@@ -269,6 +274,7 @@ List<_HouseInput> _chartHouses(PartnerChartResult chart) => switch (chart) {
       _HouseInput(
         number: house.house,
         sign: house.sign,
+        lord: house.houseLord,
         planets: [
           for (final planet
               in house.planets ?? const <VedicPartnerChartPlanet>[])
@@ -282,6 +288,7 @@ List<_HouseInput> _chartHouses(PartnerChartResult chart) => switch (chart) {
       _HouseInput(
         number: house.house,
         sign: house.sign,
+        lord: house.houseLord,
         planets: [
           for (final planet
               in house.planets ?? const <WesternPartnerChartPlanet>[])
@@ -296,12 +303,14 @@ final class _HouseInput {
   const _HouseInput({
     required this.number,
     required this.sign,
+    required this.lord,
     required this.planets,
     required this.aspectedBy,
   });
 
   final int? number;
   final ZodiacSign? sign;
+  final AstrologyPlanet? lord;
   final List<AstrologyPlanet?> planets;
   final List<PartnerChartAspect>? aspectedBy;
 }

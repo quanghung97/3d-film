@@ -1,6 +1,7 @@
+import { filmChapterTitles } from "./film-manifest";
 // Shared, chart-driven port of the Remotion S01–S03 opening sequence.
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, Quaternion, Texture, Vector3 } from "three";
 import { Easing, interpolate, staticFile } from "remotion";
 import { ascendantLongitude, bodyLongitude, signIndex } from "../../src/lib/astro";
@@ -16,10 +17,12 @@ import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
 import { C } from "./store";
 import { normal, serif } from "../../src/lib/fonts";
+import {
+  OPENING_FPS as FPS, OPENING_FRAMES as TOTAL_FRAMES, OPENING_CHAPTER_FRAME, METEOR_SWEEP_FRAME, METEOR_HOLD_FRAME,
+  drawOpeningMeteors, meteorPhaseAt, meteorViewport,
+} from "./opening_meteors";
 
-const FPS = 24;
 const sec = (value: number) => Math.round(value * FPS);
-const TOTAL_FRAMES = 596;
 export const OPENING_DURATION = TOTAL_FRAMES / FPS;
 export const CLOSING_DURATION = 209 / FPS;
 const R = Math.PI / 180;
@@ -43,9 +46,7 @@ const OT = {
   eclipticDraw: [357 - sec(0.4), 357 + sec(1.6)] as const,
   title: 357 + sec(1.8),
   data: 357 + sec(2.3),
-  ascLabel: 394 - sec(0.2),
   pan: [300, TOTAL_FRAMES] as const,
-  toc: [480 + sec(0.2), TOTAL_FRAMES - sec(0.3)] as const,
   earthVideo: [sec(3.85), 132 + sec(3.7)] as const,
   fadeOut: TOTAL_FRAMES - sec(0.8),
 };
@@ -188,7 +189,7 @@ const groundCamera = (frame: number): FilmCam => {
 
 const cameraAt = (data: OpeningData, elapsed: number) => {
   const frame = Math.max(0, Math.min(TOTAL_FRAMES, elapsed * FPS));
-  return frame < OT.ground ? spaceCamera(data, frame) : groundCamera(frame);
+  return frame < OT.ground ? spaceCamera(data, frame) : groundCamera(Math.min(frame, METEOR_HOLD_FRAME));
 };
 
 /** The original 24 fps opening camera path, available to the host scene if it needs projection. */
@@ -241,7 +242,16 @@ const SkyScene: React.FC<{ data: OpeningData; frame: number; assets: FilmOpening
 export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: number; assets: FilmOpeningAssets }> = ({ chart, elapsed, assets }) => {
   const data = useMemo(() => openingDataFor(chart), [chart]);
   const frame = Math.max(0, Math.min(TOTAL_FRAMES, elapsed * FPS));
-  useFrame((state) => setCamera(state.camera as PerspectiveCamera, cameraAt(data, elapsed)));
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  useLayoutEffect(() => () => camera.clearViewOffset(), [camera]);
+  useFrame(() => {
+    setCamera(camera, cameraAt(data, elapsed));
+    const view = meteorViewport(frame);
+    if (view.scale > 1) {
+      const width = W / view.scale, height = H / view.scale;
+      camera.setViewOffset(W, H, view.x * W - width / 2, view.y * H - height / 2, width, height);
+    } else if (camera.view?.enabled) camera.clearViewOffset();
+  });
   return frame < OT.ground
     ? <SpaceScene data={data} frame={frame} assets={assets} />
     : <SkyScene data={data} frame={frame} assets={assets} />;
@@ -276,17 +286,6 @@ const birthClock = (data: OpeningData, frame: number, timezone: string) => {
 };
 
 const coordinate = (value: number, positive: string, negative: string) => `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
-const openingAscendant = (chart: FilmChartPayload) => chart.opening && chart.opening.latitude !== undefined && chart.opening.longitude !== undefined && chart.ascendant;
-
-const ascendantScreen = (chart: FilmChartPayload, elapsed: number) => {
-  if (!openingAscendant(chart)) return null;
-  const data = openingDataFor(chart), camera = new PerspectiveCamera(40, W / H, 0.05, 20000);
-  if (!data.marks) return null;
-  setCamera(camera, cameraAt(data, elapsed));
-  camera.updateMatrixWorld();
-  const point = data.marks.asc.clone().project(camera);
-  return { x: ((point.x + 1) / 2) * 100, y: ((1 - point.y) / 2) * 100, visible: point.z < 1 && Math.abs(point.x) < 1.1 && Math.abs(point.y) < 1.1 };
-};
 
 const Flash: React.FC<{ frame: number }> = ({ frame }) => {
   const [start, end] = OT.flash;
@@ -348,12 +347,11 @@ const BigClock: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: nu
 };
 
 const Caption: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, frame }) => {
+  if (frame >= OPENING_CHAPTER_FRAME) return null;
   const data = openingDataFor(chart);
   const titleOpacity = interpolate(frame, [OT.title, OT.title + 14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const dataOpacity = interpolate(frame, [OT.data, OT.data + 12], [0, 1], clamp);
-  const out = interpolate(frame, [OT.toc[0] - 10, OT.toc[0]], [1, 0], clamp);
-  const labelOpacity = interpolate(frame, [OT.ascLabel, OT.ascLabel + 12], [0, 1], clamp);
-  const asc = ascendantScreen(chart, frame / FPS);
+  const out = interpolate(frame, [OPENING_CHAPTER_FRAME - 10, OPENING_CHAPTER_FRAME], [1, 0], clamp);
   const title = data.hasCoordinates ? "A sky of your own" : "A chart of the sky";
   const subtitle = `${chart.bodies.length} planetary placements · ${chart.mode === "vedic" ? "Vedic sidereal zodiac" : "Western tropical zodiac"}`;
   return <div style={{ position: "absolute", inset: 0, zIndex: 4, pointerEvents: "none", opacity: out }}>
@@ -361,29 +359,27 @@ const Caption: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, 
       <div style={{ fontFamily: serif.fontFamily, fontWeight: 700, fontSize: "clamp(32px, 8vw, 72px)", color: "rgba(255,255,255,0.96)", textShadow: "0 2px 22px rgba(3,5,14,0.9)" }}>{title}</div>
       <div style={{ marginTop: "2.5%", fontFamily: normal.fontFamily, fontSize: "clamp(13px, 3vw, 26px)", letterSpacing: "0.08em", color: "rgba(200,215,255,0.76)", opacity: dataOpacity }}>{subtitle}</div>
     </div>
-    {asc && asc.visible && chart.ascendant && <div style={{ position: "absolute", left: `${Math.min(94, Math.max(6, asc.x))}%`, top: `${Math.min(86, Math.max(10, asc.y - 9))}%`, transform: "translateX(-50%)", textAlign: "center", fontFamily: normal.fontFamily, fontSize: "clamp(12px, 2.6vw, 22px)", letterSpacing: "0.05em", color: "rgba(255,214,170,0.92)", opacity: labelOpacity, textShadow: "0 1px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap" }}>
-      {chart.ascendant.sign} rising<div style={{ fontSize: "1.35em", marginTop: 6 }}>↓</div>
-    </div>}
   </div>;
 };
 
 const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, frame }) => {
+  if (frame < OPENING_CHAPTER_FRAME || frame >= METEOR_SWEEP_FRAME + 8) return null;
   const groups: ReadingGroup[] = groupsForChart(chart);
-  const items = groups.map((group) => group.title);
-  if (frame < OT.toc[0] - 2 || !items.length) return null;
-  const opacity = interpolate(frame, [OT.toc[1] - 8, OT.toc[1] + 4], [1, 0], clamp);
-  const head = interpolate(frame, [OT.toc[0], OT.toc[0] + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const items = chart.film ? filmChapterTitles(chart.film) : groups.map((group) => group.title);
+  if (!items.length) return null;
+  const opacity = interpolate(frame, [METEOR_SWEEP_FRAME - 8, METEOR_SWEEP_FRAME + 8], [1, 0], clamp);
+  const head = interpolate(frame, [OPENING_CHAPTER_FRAME, OPENING_CHAPTER_FRAME + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const font = serif.fontFamily;
   return <div style={{ position: "absolute", inset: 0, zIndex: 5, opacity, pointerEvents: "none" }}>
     <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,3,10,${0.72 * head}) 0%, rgba(2,3,10,${0.45 * head}) 55%, rgba(2,3,10,0) 100%)` }} />
     <div style={{ position: "absolute", left: "7%", right: "7%", top: "20%", display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>IN THIS FILM</div>
+      <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>{chart.film?.locale === "vi" ? "TRONG PHIM" : "IN THIS FILM"}</div>
       <div style={{ width: "100%" }}>
         {items.map((item, index) => {
-          const start = OT.toc[0] + 8 + index * 9;
+          const start = OPENING_CHAPTER_FRAME + 8 + index * 9;
           const reveal = interpolate(frame, [start, start + 12], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
           const sweep = interpolate(frame, [start, start + 18], [0, 1], clamp);
-          return <div key={`${groups[index].title}-${index}`} style={{ position: "relative", display: "flex", alignItems: "center", gap: "4%", height: "clamp(58px, 8.2vh, 116px)", opacity: reveal, transform: `translateX(${(1 - reveal) * -60}px)` }}>
+          return <div key={`${item}-${index}`} style={{ position: "relative", display: "flex", alignItems: "center", gap: "4%", height: "clamp(58px, 8.2vh, 116px)", opacity: reveal, transform: `translateX(${(1 - reveal) * -60}px)` }}>
             <span style={{ flex: "0 0 18%", fontFamily: font, fontWeight: 700, fontSize: "clamp(34px, 7.8vw, 84px)", color: "#ffd9a8", textShadow: "0 0 34px rgba(255,180,110,0.75)" }}>{String(index + 1).padStart(2, "0")}</span>
             <span style={{ fontFamily: font, fontWeight: 700, fontSize: "clamp(22px, 6vw, 64px)", color: "#ffffff", textShadow: "0 2px 26px rgba(3,5,14,1), 0 0 2px rgba(3,5,14,1)" }}>{item}</span>
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, height: 2, background: `linear-gradient(90deg, rgba(255,210,160,0.18) ${sweep * 100 - 2}%, rgba(255,236,210,1) ${sweep * 100}%, rgba(255,210,160,0) ${sweep * 100 + 3}%)` }} />
@@ -392,6 +388,19 @@ const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({
       </div>
     </div>
   </div>;
+};
+
+const OpeningMeteors: React.FC<{ frame: number }> = ({ frame }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const phase = meteorPhaseAt(frame);
+  useLayoutEffect(() => {
+    const element = canvas.current;
+    const context = element?.getContext("2d");
+    if (element && context) drawOpeningMeteors(context, element.width, element.height, frame);
+  }, [frame]);
+  if (!phase) return null;
+  return <canvas ref={canvas} width={W / 2} height={H / 2} aria-hidden="true" data-opening-meteors={phase}
+    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 6, pointerEvents: "none" }} />;
 };
 
 /** DOM layer for the shared opening: reused birth metadata and reading sections for every chart. */
@@ -407,5 +416,6 @@ export const FilmOpeningOverlay: React.FC<{ chart: FilmChartPayload; elapsed: nu
     <BigClock chart={chart} data={data} frame={frame} />
     <Caption chart={chart} frame={frame} />
     <TableOfContents chart={chart} frame={frame} />
+    {!C.reduced && <OpeningMeteors frame={frame} />}
   </div>;
 };

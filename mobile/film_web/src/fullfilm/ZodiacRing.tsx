@@ -148,6 +148,7 @@ export const ZodiacRing: React.FC<{
     };
   }, []);
   const art = useMemo(zodiacArt, []);
+  const planetaryFocus = selectedTarget?.kind === "body" || selectedTarget?.kind === "period" || selectedTarget?.kind === "aspect";
 
   // Nhịp intro (frame cục bộ của shot 4). Ngoài shot 4: mọi thứ đã hiện đủ.
   const L = intro ?? 1e4;
@@ -199,7 +200,7 @@ export const ZodiacRing: React.FC<{
       {ring(g.hubA, 1.3, 0.5, 5)}
       {ring(g.hubC, 1.4, 0.54, 5)}
       <GlowMesh geo={g.spokes} color={RING_BLUE} px={0.85} o={0.34 * s * discIn} halo={0.9} />
-      <StellarParticles particles={ringSparkles} opacity={s * discIn} reduced={reduced} />
+      {!planetaryFocus && <StellarParticles particles={ringSparkles} opacity={s * discIn} reduced={reduced} />}
 
       {/* House được nói tới: quầng champagne nhẹ quanh số La Mã. */}
       {chart.houses?.map((house) => {
@@ -231,7 +232,7 @@ export const ZodiacRing: React.FC<{
             <GlowMesh geo={lines} color={sign.accent} px={4.2 * viewScale} o={0.88 * k} halo={2.6} />
             <GlowMesh geo={lines} color={sign.accent} px={2.1 * viewScale} o={1.08 * k} halo={1.35} />
             <GlowMesh geo={lines} color="#fff8ec" px={0.65 * viewScale} o={0.78 * k} halo={0.7} />
-            <ZodiacStars geometry={stars} color={sign.accent} opacity={0.95 * k} time={t} reduced={reduced} />
+            {!planetaryFocus && <ZodiacStars geometry={stars} color={sign.accent} opacity={0.95 * k} time={t} reduced={reduced} />}
           </group>
         );
       })}

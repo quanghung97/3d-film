@@ -690,6 +690,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                                 ..add(const LifeMapChartEvent.started()),
                           child: FilmScreen(
                             chartIdentity: chartIdentity,
+                            repository: widget.dependencies.filmRepository,
                             isActive:
                                 pageState.page ==
                                 AppBottomNavDestination.film.index,

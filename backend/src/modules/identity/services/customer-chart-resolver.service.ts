@@ -136,6 +136,20 @@ export class CustomerChartResolverService {
     return { customerId, chartId: birthData.chartId };
   }
 
+  /** Reads the exact verified natal chart currently linked to an authenticated user. */
+  async getVerifiedChartRef(
+    userId: string,
+  ): Promise<Pick<CustomerChartRef, 'customerId' | 'chartId'>> {
+    const birth = await this.em.findOne(
+      BirthData,
+      { ownerUserId: userId, timeVerified: true },
+      { fields: ['customerId', 'chartId', 'birthTime'] },
+    );
+    if (!birth?.customerId || !birth.chartId || !birth.birthTime)
+      throw new NotFoundException('Verified chart unavailable');
+    return { customerId: birth.customerId, chartId: birth.chartId };
+  }
+
   /** Use the owned natal location when the caller cannot share current coordinates. */
   async resolveCurrentLocation(
     userId: string,

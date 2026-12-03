@@ -8,6 +8,8 @@ import {
   VedicGrpcClient,
   JYOTISH_CLIENT,
 } from './services/vedic-grpc-client.service';
+import { VedicChartFilmController } from './controllers/vedic-chart-film.controller';
+import { VedicChartFilmClient } from './services/vedic-chart-film-client.service';
 import { VedicRestClient } from './services/vedic-rest-client.service';
 import { VedicDashaService } from './services/vedic-dasha.service';
 import { VedicPeriodCacheService } from './services/vedic-period-cache.service';
@@ -53,6 +55,7 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
       inject: ['APP_CONFIG'],
     },
     VedicGrpcClient,
+    VedicChartFilmClient,
     VedicRestClient,
     VedicBasicInfoService,
     VedicDashaService,
@@ -67,6 +70,7 @@ import { VedicNumerologyController } from './controllers/vedic-numerology.contro
   ],
   controllers: [
     VedicController,
+    VedicChartFilmController,
     VedicDashaController,
     VedicBasicInfoController,
     VedicNumerologyController,

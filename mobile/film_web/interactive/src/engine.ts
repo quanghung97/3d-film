@@ -5,12 +5,18 @@ import { nextReadingId, previousReadingId, readingForChart, readingsForChart, ty
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
 import { CLOSING_DURATION, OPENING_DURATION } from "./FilmOpening";
-import { BODY_RADII, bodyPos, houseMid } from "../../src/lib/astro";
-import { cameraMoveForTarget, cameraTrackForTarget, cameraTwinForTargets, type CameraMove } from "./camera_track";
-import { Orbit, type FilmCam } from "./cam";
+import { BODY_RADII, ascendantLongitude, bodyLongitude, bodyPos, houseMid } from "../../src/lib/astro";
+import { curveFor } from "../../src/fullfilm/Links";
+import {
+  CAMERA_ENTRY_SECONDS, cameraAspectForFilm, cameraFlyArc, cameraMacroForTarget, cameraMoveForTarget, cameraNakshatraForFilm, cameraPacingForScene,
+  cameraRestForTarget, cameraSkyForFilm, cameraTrackForTarget, cameraTwinForTargets, pickCameraVariant, type CameraMove,
+} from "./camera_track";
+import { cloneCam, mixCam, Orbit, type FilmCam } from "./cam";
 import { PORTRAIT } from "./layout";
 import { focusPointForTarget } from "./project";
+import { filmChapterTitles, filmReadingSeconds, requiresManifest } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
+import { nakshatraRelicPosition } from "./NakshatraRelicRing";
 
 export const orbit = new Orbit();
 let manualCameraControlActive = false;
@@ -25,7 +31,11 @@ export const takeManualCameraControl = () => {
 
 let shotNumber = 0;
 type NarrationSegment = { id: string; start: number; speechDuration: number; duration: number };
-type NarrationPlan = { openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
+type NarrationPlan = { filmId?: string; openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
+const NATIVE_CLOCK_RESOLUTION = 0.001; // Player positions can be rounded to milliseconds.
+const LORDSHIP_HOUSE_ENTRY_SECONDS = 1.25;
+const LORDSHIP_HOUSE_PHASE_SECONDS = LORDSHIP_HOUSE_ENTRY_SECONDS + 2;
+const LORDSHIP_MINIMUM_SECONDS = LORDSHIP_HOUSE_PHASE_SECONDS + CAMERA_ENTRY_SECONDS + 3;
 let narrationPlan: NarrationPlan | null = null;
 let singleNarrationPlan: NarrationPlan | null = null;
 let singleNarrationPending = false;
@@ -47,6 +57,10 @@ let playbackSceneBeats: SceneCue[] = [];
 let playbackSceneBeatIndex = -1;
 let playbackCameraTrack: PlaybackCameraTrack | null = null;
 let playbackEvents: AudioEvent[] = [];
+let filmReturnPoint: { filmId: string; clock: number; elapsed: number; index: number; opening: boolean; narration: boolean } | null = null;
+const readingCameraChoices = new Map<string, { variant: number; start?: FilmCam }>();
+const lastVariantByScene = new Map<string, number>();
+let cameraSeed = 0;
 
 declare global {
   interface Window { AstaraFilmChannel?: { postMessage: (message: string) => void } }
@@ -63,10 +77,15 @@ type SceneCue = {
   beat: SceneBeat;
   aspectId?: string;
   aspectIds?: string[];
+  target?: FilmSceneTarget;
 };
+
+type ReadingDirection = ReturnType<typeof cameraPacingForScene> & { scene: string; variant: number; leadSeconds: number; start?: FilmCam };
 
 type PlaybackCameraTrack = {
   point: Vector3;
+  lead?: { point: Vector3; move: CameraMove };
+  direction?: ReadingDirection;
   radius: number;
   move: CameraMove;
   durationSeconds: number;
@@ -75,6 +94,7 @@ type PlaybackCameraTrack = {
   macroWindow?: readonly [number, number];
   aspectPoints?: Vector3[];
   aspectWindow?: readonly [number, number];
+  nakshatra?: Vector3;
   twinPoints?: [Vector3, Vector3];
   twinRadius?: number;
   twinWindow?: readonly [number, number, number];
@@ -115,6 +135,7 @@ const samePlanet = (left: string, right: string) => left.trim().toLowerCase().re
 const relatedAspectsFor = (reading: FilmReading, chart: FilmChartPayload, body: FilmChartPayload["bodies"][number] | null) => {
   const aspects = chart.aspects ?? [];
   const selected = reading.target.kind === "aspect" ? aspects.find((aspect) => aspect.id === reading.target.id) : undefined;
+  if (reading.ruleScene) return selected ? [selected] : [];
   const related = reading.target.kind === "aspect"
     ? selected ? aspects.filter((aspect) => aspect.sourcePlanet === selected.sourcePlanet || aspect.targetHouseNumber === selected.targetHouseNumber) : []
     : reading.target.kind === "house"
@@ -177,35 +198,71 @@ const twinTargetsFor = (body: FilmChartPayload["bodies"][number] | null, chart: 
   };
 };
 
-const mixCamera = (from: FilmCam, to: FilmCam, amount: number): FilmCam => ({
-  pos: from.pos.clone().lerp(to.pos, amount),
-  look: from.look.clone().lerp(to.look, amount),
-  fov: from.fov + (to.fov - from.fov) * amount,
-  roll: (from.roll ?? 0) + ((to.roll ?? 0) - (from.roll ?? 0)) * amount,
-});
-
 const smooth = (value: number) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
 
-const cameraTrackForReading = (reading: FilmReading, chart: FilmChartPayload, duration: number, ordinal: number): PlaybackCameraTrack | null => {
-  if (reading.target.kind === "overview") return null;
-  const point = focusPointForTarget(reading.target, chart);
-  if (!point) return null;
+const lordshipTransitionAt = (duration: number) => duration < LORDSHIP_MINIMUM_SECONDS
+  ? duration * (LORDSHIP_HOUSE_PHASE_SECONDS / LORDSHIP_MINIMUM_SECONDS)
+  : Math.max(LORDSHIP_HOUSE_PHASE_SECONDS, duration * 0.32);
+
+const resetCameraDirections = () => {
+  readingCameraChoices.clear();
+  lastVariantByScene.clear();
+  cameraSeed = Math.floor(Math.random() * 0x100000000);
+};
+
+const assignCameraVariant = (reading: FilmReading, chart: FilmChartPayload, replay = false) => {
+  const scene = reading.ruleScene!;
+  const previous = readingCameraChoices.get(reading.id);
+  if (!replay && previous) return previous;
+  const identity = `${chart.film?.id}:${reading.id}:${reading.target.id}`;
+  const seed = replay ? Math.floor(Math.random() * 0x100000000)
+    : [...identity].reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0, cameraSeed);
+  const variant = pickCameraVariant(seed, replay ? previous?.variant : lastVariantByScene.get(scene));
+  const choice = { variant, start: C.cam ? cloneCam(C.cam) : undefined };
+  readingCameraChoices.set(reading.id, choice);
+  lastVariantByScene.set(scene, variant);
+  return choice;
+};
+
+const directionForReading = (reading: FilmReading, chart: FilmChartPayload, duration: number): ReadingDirection | undefined => {
+  if (!reading.ruleScene || C.reduced) return;
+  const choice = assignCameraVariant(reading, chart);
+  const leadSeconds = reading.leadTarget ? lordshipTransitionAt(duration) : 0;
+  const spoken = C.speechDuration || filmReadingSeconds(reading.plainText ?? reading.text, reading.locale ?? "en", undefined, C.readingRate) - 1.25;
+  return { ...cameraPacingForScene(reading.ruleScene, choice.variant, Math.max(0, spoken - leadSeconds)), ...choice, scene: reading.ruleScene, leadSeconds };
+};
+
+const cameraTrackForReading = (
+  reading: FilmReading, chart: FilmChartPayload, duration: number, ordinal: number, direction: ReadingDirection | undefined, start?: FilmCam,
+): PlaybackCameraTrack | null => {
+  const overview = reading.target.kind === "overview";
+  if (overview && !direction) return null;
   const body = bodyForTarget(reading.target, chart);
+  const point = overview ? new Vector3() : direction?.scene === "PLANET_ASPECT" && body
+    ? bodyPos(body, chart) : focusPointForTarget(reading.target, chart);
+  if (!point) return null;
   const aspects = relatedAspectsFor(reading, chart, body);
-  const aspectPoints = aspects.flatMap((aspect) => aspectPointsFor(aspect, chart) ?? []);
-  const twin = twinTargetsFor(body, chart);
+  const aspectPoints = aspects.flatMap((aspect) => direction
+    ? curveFor({ id: aspect.id, from: aspect.sourcePlanet, to: aspect.targetHouseNumber, kind: "aspect" }, chart)?.getSpacedPoints(10) ?? []
+    : aspectPointsFor(aspect, chart) ?? []);
+  const twin = reading.ruleScene ? undefined : twinTargetsFor(body, chart);
   const twinWindow = twin ? [0.21, 0.315, 0.405] as const : undefined;
   const macroWindow = twin ? [0.435, 0.645] as const : [0.24, 0.57] as const;
   const aspectStart = Math.max(twin ? 0.72 : 0.62, duration > 0 ? (duration - 3.2) / duration : 0.62);
   const seed = [...`${reading.target.kind}:${reading.target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, ordinal + 97);
-  const start = C.cam ? { pos: C.cam.pos.clone(), look: C.cam.look.clone(), fov: C.cam.fov, roll: C.cam.roll ?? 0 } : undefined;
+  const leadTarget = reading.leadTarget;
+  const leadPoint = leadTarget ? focusPointForTarget(leadTarget, chart) : null;
+  const lead = leadPoint && direction ? { point: leadPoint, move: direction.move } : undefined;
+  const mansionLongitude = direction?.scene === "ASC" ? ascendantLongitude(chart)
+    : direction?.scene === "PLANET_NAKSHATRA" && body ? bodyLongitude(body) : null;
   return {
-    point,
+    point, lead, direction,
     radius: body ? BODY_RADII[body.planet] ?? 0.72 : 0.72,
-    move: cameraMoveForTarget(reading.target, ordinal),
+    nakshatra: mansionLongitude === null ? undefined : nakshatraRelicPosition(mansionLongitude),
+    move: direction?.move ?? (reading.target.focusNakshatra ? "rise" : cameraMoveForTarget(reading.target, ordinal)),
     durationSeconds: duration,
     portrait: PORTRAIT,
-    start,
+    start: direction ? direction.start : start,
     macroWindow,
     ...(aspectPoints.length ? { aspectPoints, aspectWindow: [aspectStart, 0.94] as const } : {}),
     ...(twin ? { twinPoints: twin.points, twinRadius: twin.radius, twinWindow } : {}),
@@ -215,9 +272,57 @@ const cameraTrackForReading = (reading: FilmReading, chart: FilmChartPayload, du
   };
 };
 
+const directedCamera = (track: PlaybackCameraTrack, direction: ReadingDirection, progress: number) => {
+  const elapsed = progress * track.durationSeconds;
+  const { variant, detailAt, pullBackAt, aspectAt, leadSeconds } = direction;
+  const lead = track.lead;
+  let start = track.start;
+  if (lead) {
+    const leadCam = cameraRestForTarget(lead.point, 1.1, lead.move, elapsed / leadSeconds, track.portrait);
+    if (elapsed < leadSeconds) {
+      const entryTime = Math.min(LORDSHIP_HOUSE_ENTRY_SECONDS, leadSeconds);
+      return start && elapsed < entryTime ? cameraFlyArc(start, leadCam, elapsed / entryTime) : leadCam;
+    }
+    start = leadCam;
+  }
+  const seconds = elapsed - leadSeconds;
+  const durationSeconds = track.durationSeconds - leadSeconds;
+  const k = seconds / durationSeconds;
+  const detail = detailAt === undefined ? 0 : smooth((seconds - detailAt) / 1.25)
+    * (pullBackAt === undefined ? 1 : 1 - smooth((seconds - pullBackAt) / 2.2));
+  const reveal = pullBackAt === undefined ? 0 : smooth((seconds - pullBackAt) / 2.2);
+  let camera: FilmCam;
+  if (aspectAt !== undefined && track.aspectPoints?.length) {
+    const link = cameraAspectForFilm(track.aspectPoints, k, track.portrait, variant);
+    link.pos.addScaledVector(link.pos.clone().sub(link.look), reveal * 0.24);
+    const source = cameraRestForTarget(track.point, track.radius, direction.move, k, track.portrait);
+    camera = mixCam(source, link, aspectAt === 0 ? 1 : smooth((seconds - aspectAt + 1.35) / 1.35));
+  } else if (direction.scene === "SKY") {
+    camera = cameraSkyForFilm(k, track.portrait, variant, detail);
+  } else if (track.nakshatra) {
+    camera = cameraNakshatraForFilm(track.point, track.nakshatra, track.radius, k, variant, detail, reveal);
+  } else {
+    const rest = cameraRestForTarget(track.point, track.radius, direction.move, k, track.portrait);
+    if (reveal > 0) rest.pos.addScaledVector(rest.pos.clone().sub(rest.look), reveal * 0.55);
+    camera = rest;
+    if (detailAt !== undefined && detail > 0) {
+      const detailProgress = (seconds - detailAt) / (durationSeconds - detailAt);
+      const macro = cameraMacroForTarget(track.point, track.radius, detailProgress,
+        track.seed, track.portrait, track.retrograde, [-20, 15, -2][variant]);
+      const offset = macro.pos.clone().sub(track.point);
+      offset.y += track.radius * [0, 1.8, 0.65][variant];
+      offset.setLength(Math.max(offset.length(), track.radius * [4.6, 5.8, 5.2][variant]));
+      macro.pos.copy(track.point).add(offset);
+      camera = mixCam(rest, macro, detail);
+    }
+  }
+  return start && seconds < CAMERA_ENTRY_SECONDS ? cameraFlyArc(start, camera, seconds / CAMERA_ENTRY_SECONDS) : camera;
+};
+
 const cameraAtProgress = (progress: number) => {
   if (!playbackCameraTrack) return null;
   const track = playbackCameraTrack;
+  if (track.direction) return directedCamera(track, track.direction, progress);
   const camera = cameraTrackForTarget({ ...track, progress });
   if (!track.twinPoints || !track.twinWindow) return camera;
   const [start, middle, end] = track.twinWindow;
@@ -228,13 +333,25 @@ const cameraAtProgress = (progress: number) => {
   const amount = progress < middle
     ? smooth((progress - start) / (middle - start))
     : 1 - smooth((progress - middle) / (end - middle));
-  return mixCamera(camera, twinCamera, amount);
+  return mixCam(camera, twinCamera, amount);
 };
 
-const sceneBeatsFor = (reading: FilmReading, chart: FilmChartPayload, duration: number): SceneCue[] => {
+const sceneBeatsFor = (reading: FilmReading, chart: FilmChartPayload, duration: number, direction?: ReadingDirection): SceneCue[] => {
   const body = bodyForTarget(reading.target, chart);
   const aspects = relatedAspectsFor(reading, chart, body);
   if (reading.target.kind === "overview") return [{ at: 0, beat: "wide" }];
+  if (reading.ruleScene === "PLANET_ASPECT") {
+    const at = direction?.aspectAt ?? 0;
+    const link = { at, beat: "aspect" as const, aspectId: reading.target.id };
+    return at > 0 ? [{ at: 0, beat: "entry" }, link] : [link];
+  }
+  if (reading.ruleScene) {
+    const lead = direction?.leadSeconds ?? 0;
+    const beats: SceneCue[] = [{ at: 0, beat: "entry", target: lead > 0 ? reading.leadTarget : reading.target }];
+    if (lead > 0) beats.push({ at: lead, beat: "entry", target: reading.target });
+    if (direction?.detailAt !== undefined) beats.push({ at: lead + direction.detailAt, beat: "macro", target: reading.target });
+    return beats;
+  }
   const sun = body?.planet.trim().toLowerCase() === "sun" && (reading.target.kind === "body" || reading.target.kind === "period");
   const aspectIds = aspects.map((aspect) => aspect.id);
   const aspectAt = Math.max(duration * 0.5, duration - 3.2);
@@ -270,6 +387,7 @@ const eventsForBeats = (reading: FilmReading, chart: FilmChartPayload, beats: Sc
 };
 
 const playbackScript = (chart: FilmChartPayload) => {
+  if (requiresManifest(chart)) return chart.film?.readings ?? [];
   const readings = readingsForChart(chart);
   const overview = readings.filter((reading) => reading.group === "overview");
   const ascendant = readings.filter((reading) => reading.group === "ascendant");
@@ -292,15 +410,32 @@ const playbackScript = (chart: FilmChartPayload) => {
   return [...overview, ...ascendant, ...planets, ...selectedAspects, ...periods];
 };
 
+const minimumReadingDuration = (reading: FilmReading) => reading.leadTarget && !C.reduced ? LORDSHIP_MINIMUM_SECONDS : 0;
+
 const durationFor = (reading: FilmReading) => {
   const activePlan = singleNarrationPlan ?? narrationPlan;
-  const narration = activePlan?.segments.find((segment) => segment.id === reading.id);
+  const narration = narrationTimelineEnabled ? activePlan?.segments.find((segment) => segment.id === reading.id) : undefined;
   if (narration) return narration.duration;
+  if (reading.plainText !== undefined) {
+    return Math.max(minimumReadingDuration(reading), filmReadingSeconds(reading.plainText, reading.locale ?? "en", undefined, C.readingRate));
+  }
   const words = reading.text.trim().split(/\s+/).length;
   return 2.95 + words * 0.14 + 1.25;
 };
 
-const applyReading = (readingId: string, chart: FilmChartPayload) => {
+const applySceneBeat = (seconds: number) => {
+  if (playbackSceneBeats[playbackSceneBeatIndex]?.at > seconds) playbackSceneBeatIndex = -1;
+  while (playbackSceneBeatIndex + 1 < playbackSceneBeats.length && seconds >= playbackSceneBeats[playbackSceneBeatIndex + 1].at) {
+    const beat = playbackSceneBeats[++playbackSceneBeatIndex];
+    if (beat.target) C.activeTarget = beat.target;
+    C.sceneBeat = beat.beat;
+    C.sceneBeatAt = beat.at;
+    C.sceneAspectId = beat.aspectId ?? null;
+    C.sceneAspectIds = beat.aspectIds ?? (C.sceneAspectId ? [C.sceneAspectId] : []);
+  }
+};
+
+const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: number | null = 0) => {
   const reading = readingForChart(chart, readingId);
   if (!reading) return false;
 
@@ -311,24 +446,25 @@ const applyReading = (readingId: string, chart: FilmChartPayload) => {
   C.hover = null;
   C.mode = "read";
   C.readingId = reading.id;
+  C.ruleScene = Boolean(reading.ruleScene);
   C.narrationMode = narrationTimelineEnabled;
   const activePlan = singleNarrationPlan ?? narrationPlan;
-  C.speechDuration = activePlan?.segments.find((segment) => segment.id === reading.id)?.speechDuration ?? 0;
+  C.speechDuration = narrationTimelineEnabled ? activePlan?.segments.find((segment) => segment.id === reading.id)?.speechDuration ?? 0 : 0;
   C.activeTarget = reading.target;
   C.sceneT = 0;
   C.readingElapsed = 0;
   const duration = durationFor(reading);
+  const direction = C.playing ? directionForReading(reading, chart, duration) : undefined;
   playbackSceneBeats = C.playing
-    ? sceneBeatsFor(reading, chart, duration)
+    ? sceneBeatsFor(reading, chart, duration, direction)
     : [{ at: 0, beat: "manual", ...(reading.target.kind === "aspect" ? { aspectId: reading.target.id } : {}) }];
-  playbackSceneBeatIndex = 0;
-  C.sceneBeat = playbackSceneBeats[0].beat;
-  C.sceneAspectId = playbackSceneBeats[0].aspectId ?? null;
-  C.sceneAspectIds = playbackSceneBeats[0].aspectIds ?? (C.sceneAspectId ? [C.sceneAspectId] : []);
+  playbackSceneBeatIndex = -1;
+  applySceneBeat(0);
   C.closingFinished = false;
 
   const point = focusPointForTarget(reading.target, chart);
-  playbackCameraTrack = C.playing && !C.reduced ? cameraTrackForReading(reading, chart, duration, Math.max(0, playbackIndex)) : null;
+  playbackCameraTrack = C.playing && !C.reduced
+    ? cameraTrackForReading(reading, chart, duration, Math.max(0, playbackIndex), direction, C.cam ? cloneCam(C.cam) : undefined) : null;
   if (playbackCameraTrack) C.cam = cameraAtProgress(0);
   else {
     const shot = shotFor(reading.target);
@@ -345,7 +481,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload) => {
       playbackEvents.push(...sfxEventsForScene({ kind: reading.target.kind, beat: "dignity", ordinal: shotNumber, status: body.status, statusCategory: body.statusCategory, combustType: body.combustType, isCombust: isCombustBody(body) }));
     }
   }
-  audio.schedule(playbackEvents, 0);
+  if (soundOffset !== null) audio.schedule(playbackEvents, soundOffset);
   if (C.playing) playbackRemaining = duration;
   bump();
   return true;
@@ -411,14 +547,18 @@ const playScriptIndex = (index: number, chart: FilmChartPayload) => {
 };
 
 /** Starts a short chart-specific film using the supplied reading data. */
-export const startAutoplay = (chart: FilmChartPayload) => {
+export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0) => {
+  if (requiresManifest(chart) && !chart.film) return;
   if (playbackChart === chart && C.playing && playbackIds.length > 0) return;
+  if (!filmReturnPoint || filmReturnPoint.filmId !== chart.film?.id) resetCameraDirections();
+  filmReturnPoint = null;
   manualCameraControlActive = false;
   postNative({ type: "narration.initialOverviewPlayed" });
   if (narrationPlan) {
     singleNarrationPlan = null;
     singleNarrationPending = false;
     audio.stop();
+    audio.ensure();
     playbackChart = chart;
     playbackIds = narrationPlan.segments.map((segment) => segment.id);
     playbackIndex = -1;
@@ -442,8 +582,8 @@ export const startAutoplay = (chart: FilmChartPayload) => {
     C.readingElapsed = 0;
     C.sceneAspectId = null;
     C.sceneAspectIds = [];
-    setNarrationClock(0, true);
-    postNative({ type: "narration.playFilm", seconds: 0 });
+    setNarrationClock(startSeconds, true, C.readingRate);
+    postNative({ type: "narration.playFilm", seconds: startSeconds });
     return;
   }
   narrationTimelineEnabled = false;
@@ -546,10 +686,11 @@ export const installSingleNarrationPlan = (
   playbackIndex = -1;
   narrationTimelineEnabled = true;
   narrationPosition = 0;
-  setNarrationClock(0, true);
+  setNarrationClock(0, true, C.readingRate);
 };
 
 export const startInitialOverview = (chart: FilmChartPayload) => {
+  if (requiresManifest(chart)) return;
   if (initialOverviewStarted) return;
   initialOverviewPending = true;
   initialOverviewPendingChart = chart;
@@ -568,7 +709,29 @@ export const startInitialOverview = (chart: FilmChartPayload) => {
 };
 
 export const togglePlayback = (chart: FilmChartPayload) => {
-  if (narrationPlan) {
+  if (requiresManifest(chart) && !chart.film) return;
+  if (filmReturnPoint?.filmId === chart.film?.id && filmReturnPoint && C.mode === "explore" && !playbackChart) {
+    const saved = filmReturnPoint;
+    if (narrationPlan) {
+      const reading = chart.film?.readings[saved.index];
+      const segment = narrationPlan.segments.find((entry) => entry.id === reading?.id);
+      const position = saved.narration ? saved.clock : saved.opening ? saved.elapsed
+        : segment ? segment.start + Math.min(saved.elapsed, segment.speechDuration)
+          : narrationPlan.totalDuration - narrationPlan.closingDuration;
+      startAutoplay(chart, position);
+    }
+    else {
+      startAutoplay(chart);
+      if (!narrationTimelineEnabled && !saved.opening) playScriptIndex(saved.index, chart);
+      if (!narrationTimelineEnabled) {
+        C.sceneT = saved.elapsed;
+        C.readingElapsed = saved.elapsed;
+        if (!saved.opening) playbackRemaining = Math.max(0, playbackRemaining - saved.elapsed);
+      }
+    }
+    return;
+  }
+  if (narrationPlan && (narrationTimelineEnabled || !C.playing && !C.playbackPaused || singleNarrationPending)) {
     if (singleNarrationPending) return;
     if (C.playing) postNative({ type: "narration.pause" });
     else if (narrationTimelineEnabled && singleNarrationPlan && narrationPosition >= singleNarrationPlan.totalDuration) {
@@ -604,10 +767,8 @@ export const setFilmActive = (active: boolean) => {
   C.appActive = active;
   notifyRenderState();
   audio.setActive(active);
-  if (narrationPlan) {
-    postNative({ type: "narration.active", active });
-  }
-  if (active && initialOverviewPending && narrationPlan) {
+  postNative({ type: "narration.active", active });
+  if (active && initialOverviewPending && initialOverviewPendingChart) {
     initialOverviewPending = false;
     const chart = initialOverviewPendingChart;
     initialOverviewPendingChart = null;
@@ -639,6 +800,7 @@ export const selectTarget = (kind: "ascendant" | "body" | "house" | "aspect", id
 export const resetForChart = () => {
   if (narrationPlan) postNative({ type: "narration.stop" });
   narrationPlan = null;
+  filmReturnPoint = null;
   singleNarrationPlan = null;
   singleNarrationPending = false;
   initialOverviewPending = false;
@@ -649,6 +811,7 @@ export const resetForChart = () => {
   narrationIsPlaying = false;
   audio.stop();
   shotNumber = 0;
+  resetCameraDirections();
   playbackIds = [];
   playbackIndex = -1;
   playbackRemaining = 0;
@@ -673,11 +836,13 @@ export const resetForChart = () => {
   C.hover = null;
   C.activeTarget = null;
   C.readingId = null;
+  C.ruleScene = false;
   C.drawer = false;
   C.showAspects = true;
   C.wall = 0;
   C.sceneT = 0;
   C.sceneBeat = "wide";
+  C.sceneBeatAt = 0;
   C.sceneAspectId = null;
   C.sceneAspectIds = [];
   C.closingFinished = false;
@@ -686,6 +851,13 @@ export const resetForChart = () => {
 };
 
 export const backToSky = () => {
+  if (playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
+    && (playbackOpening || playbackClosing || C.readingId && playbackChart.film.readings.some((item) => item.id === C.readingId))) {
+    filmReturnPoint = {
+      filmId: playbackChart.film.id, clock: narrationPosition, elapsed: C.readingElapsed,
+      index: playbackIndex, opening: playbackOpening, narration: narrationTimelineEnabled,
+    };
+  }
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   narrationTimelineEnabled = false;
   C.narrationMode = false;
@@ -709,7 +881,9 @@ export const backToSky = () => {
   C.hover = null;
   C.activeTarget = null;
   C.readingId = null;
+  C.ruleScene = false;
   C.sceneBeat = "wide";
+  C.sceneBeatAt = 0;
   C.sceneAspectId = null;
   C.sceneAspectIds = [];
   C.closingFinished = false;
@@ -718,7 +892,53 @@ export const backToSky = () => {
   bump();
 };
 
+const jumpWithinFilm = (chart: FilmChartPayload, direction: -1 | 1) => {
+  const current = chart.film?.readings.findIndex((entry) => entry.id === C.readingId) ?? -1;
+  if (current < 0 || !chart.film) return false;
+  const index = current + direction;
+  const next = chart.film.readings[index];
+  if (index < 0 || !next && direction < 0) return true;
+  if (narrationTimelineEnabled && narrationPlan && !singleNarrationPlan) {
+    const time = next
+      ? narrationPlan.segments.find((entry) => entry.id === next.id)?.start
+      : narrationPlan.totalDuration - narrationPlan.closingDuration;
+    if (time === undefined) return true;
+    const playing = C.playing;
+    setNarrationClock(time, playing, C.readingRate);
+    postNative({ type: playing ? "narration.play" : "narration.seek", seconds: time });
+  } else if (playbackChart === chart) {
+    const playing = C.playing;
+    C.playing = true;
+    playScriptIndex(index, chart);
+    if (!playing) {
+      C.playing = false;
+      C.playbackPaused = true;
+      audio.stop();
+    }
+  } else if (next) start(next.id, chart);
+  return true;
+};
+
+export const replayReading = (reading: FilmReading, chart: FilmChartPayload) => {
+  if (!reading.ruleScene || playbackChart !== chart || playbackIds[playbackIndex] !== reading.id) {
+    start(reading.id, chart);
+    return;
+  }
+  if (!C.reduced) assignCameraVariant(reading, chart, true);
+  if (narrationTimelineEnabled && narrationPlan && !singleNarrationPlan) {
+    const segment = narrationPlan.segments[playbackIndex];
+    playbackIndex = -1;
+    setNarrationClock(segment.start, true, C.readingRate);
+    postNative({ type: "narration.play", seconds: segment.start });
+    return;
+  }
+  C.playing = true;
+  C.playbackPaused = false;
+  playScriptIndex(playbackIndex, chart);
+};
+
 export const goNext = (chart: FilmChartPayload) => {
+  if (jumpWithinFilm(chart, 1)) return;
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   narrationTimelineEnabled = false;
   C.narrationMode = false;
@@ -739,6 +959,7 @@ export const goNext = (chart: FilmChartPayload) => {
 };
 
 export const goPrev = (chart: FilmChartPayload) => {
+  if (jumpWithinFilm(chart, -1)) return;
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   narrationTimelineEnabled = false;
   C.narrationMode = false;
@@ -760,20 +981,63 @@ export const goPrev = (chart: FilmChartPayload) => {
 
 export const readingTarget = (chart: FilmChartPayload, id: string): FilmSceneTarget | null => readingForChart(chart, id)?.target ?? null;
 
-export const narrationConfigForChart = (chart: FilmChartPayload) => ({
-  chartKey: JSON.stringify(chart),
-  openingDuration: C.reduced ? 0 : OPENING_DURATION,
-  closingDuration: C.reduced ? 0 : CLOSING_DURATION,
-  readings: playbackScript(chart).map(({ id, text }) => ({ id, text })),
-  readingDetails: readingsForChart(chart).map(({ id, text }) => ({ id, text })),
+const narrationReading = (reading: FilmReading) => ({
+  id: reading.id,
+  text: reading.plainText ?? reading.text,
+  minimumDuration: minimumReadingDuration(reading) || undefined,
 });
 
-export const installNarrationPlan = (plan: NarrationPlan) => {
+export const narrationConfigForChart = (chart: FilmChartPayload) => ({
+  chartKey: chart.film?.id ?? JSON.stringify(chart),
+  filmId: chart.film?.id,
+  openingDuration: C.reduced ? 0 : OPENING_DURATION,
+  closingDuration: C.reduced ? 0 : CLOSING_DURATION,
+  readings: playbackScript(chart).map(narrationReading),
+  readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map(narrationReading),
+});
+
+export const installNarrationPlan = (plan: NarrationPlan, chart: FilmChartPayload) => {
+  if (chart.film && (plan.filmId !== chart.film.id
+    || plan.segments.map(({ id }) => id).join("|") !== chart.film.readings.map(({ id }) => id).join("|"))) return false;
   narrationPlan = plan;
   singleNarrationPlan = null;
   singleNarrationPending = false;
   C.narrationReady = true;
   C.narrationError = null;
+  bump();
+  return true;
+};
+
+export const cycleReadingRate = (chart: FilmChartPayload) => {
+  const options = [0.85, 1, 1.2];
+  const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
+  const previousDuration = reading ? durationFor(reading) : 0;
+  C.readingRate = options[(options.indexOf(C.readingRate) + 1) % options.length];
+  postNative({ type: "narration.rate", rate: C.readingRate });
+  if (reading && playbackChart === chart && !narrationTimelineEnabled && previousDuration > 0) {
+    const duration = durationFor(reading);
+    let elapsed = C.readingElapsed / previousDuration * duration;
+    if (minimumReadingDuration(reading)) {
+      const before = lordshipTransitionAt(previousDuration);
+      const after = lordshipTransitionAt(duration);
+      elapsed = C.readingElapsed < before
+        ? C.readingElapsed / before * after
+        : after + (C.readingElapsed - before) / (previousDuration - before) * (duration - after);
+    }
+    C.sceneT = C.readingElapsed = elapsed;
+    playbackRemaining = Math.max(0, duration - C.readingElapsed);
+    const direction = directionForReading(reading, chart, duration);
+    playbackSceneBeats = sceneBeatsFor(reading, chart, duration, direction);
+    playbackSceneBeatIndex = -1;
+    applySceneBeat(elapsed);
+    if (playbackCameraTrack) {
+      playbackCameraTrack.durationSeconds = duration;
+      playbackCameraTrack.direction = direction;
+      C.cam = cameraAtProgress(elapsed / duration);
+    }
+    playbackEvents = eventsForBeats(reading, chart, playbackSceneBeats, Math.max(0, playbackIndex) * 7);
+    if (C.playing) audio.schedule(playbackEvents, C.readingElapsed);
+  }
   bump();
 };
 
@@ -793,16 +1057,21 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   const plan = singleNarrationPlan ?? narrationPlan;
   const chart = playbackChart;
   if (!plan || !chart) return;
-  const time = Math.max(0, Math.min(plan.totalDuration, seconds));
+  const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
+    ? plan.totalDuration : Math.max(0, seconds);
+  const boundaryTime = time + NATIVE_CLOCK_RESOLUTION;
+  const wasPlaying = narrationIsPlaying;
+  playing = playing && time < plan.totalDuration;
+  if (wasPlaying && !playing) audio.stop();
   narrationPosition = time;
   narrationPositionAt = performance.now();
   narrationIsPlaying = playing;
   C.wall = time;
-  C.playing = playing && time < plan.totalDuration;
+  C.playing = playing;
   C.playbackPaused = !C.playing;
   C.narrationMode = true;
 
-  if (time < plan.openingDuration) {
+  if (boundaryTime < plan.openingDuration) {
     if (!playbackOpening) {
       manualCameraControlActive = false;
       playbackOpening = true;
@@ -814,28 +1083,36 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
       C.activeTarget = null;
       C.sceneBeat = "opening";
       C.closingFinished = false;
+      playbackOpeningEvents = [];
+    }
+    if (playing && (!wasPlaying || playbackOpeningEvents.length === 0)) {
+      const chapters = chart.film ? filmChapterTitles(chart.film).length : undefined;
+      playbackOpeningEvents = sfxEventsForOpening(chapters);
+      audio.schedule(playbackOpeningEvents, time);
     }
     C.sceneT = time;
     C.readingElapsed = time;
     return;
   }
 
-  const segmentIndex = plan.segments.findIndex(
-    (segment) => time < segment.start + segment.duration,
+  const segmentIndex = time >= plan.totalDuration ? -1 : plan.segments.findIndex(
+    (segment) => boundaryTime < segment.start + segment.duration,
   );
   if (segmentIndex >= 0) {
     const segment = plan.segments[segmentIndex];
+    const localTime = Math.max(0, time - segment.start);
     if (playbackIndex !== segmentIndex || C.readingId !== segment.id || playbackClosing) {
       playbackOpening = false;
       playbackClosing = false;
       playbackIndex = segmentIndex;
       C.playing = true;
       C.playbackPaused = false;
-      applyReading(segment.id, chart);
+      applyReading(segment.id, chart, playing ? localTime : null);
       C.playing = playing;
       C.playbackPaused = !playing;
+    } else if (playing && (!wasPlaying || localTime < C.readingElapsed - 0.15)) {
+      audio.schedule(playbackEvents, localTime);
     }
-    const localTime = Math.max(0, time - segment.start);
     C.playing = playing;
     C.playbackPaused = !playing;
     C.narrationMode = true;
@@ -845,21 +1122,11 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
     if (playbackCameraTrack) {
       C.cam = cameraAtProgress(localTime / segment.duration);
     }
-    while (
-      playbackSceneBeatIndex + 1 < playbackSceneBeats.length &&
-      localTime >= playbackSceneBeats[playbackSceneBeatIndex + 1].at
-    ) {
-      playbackSceneBeatIndex++;
-      const beat = playbackSceneBeats[playbackSceneBeatIndex];
-      C.sceneBeat = beat.beat;
-      C.sceneAspectId = beat.aspectId ?? null;
-      C.sceneAspectIds = beat.aspectIds ?? (beat.aspectId ? [beat.aspectId] : []);
-    }
+    applySceneBeat(localTime);
     return;
   }
 
-  const closingTime = Math.max(0, time - (plan.totalDuration - plan.closingDuration));
-  if (plan.closingDuration <= 0) {
+  if (plan.closingDuration <= 0 && (!chart.film || singleNarrationPlan)) {
     const segment = plan.segments[plan.segments.length - 1];
     if (segment) {
       C.mode = "read";
@@ -874,6 +1141,9 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
     playbackClosing = false;
     return;
   }
+  const closingTime = plan.closingDuration > 0
+    ? Math.max(0, time - (plan.totalDuration - plan.closingDuration))
+    : CLOSING_DURATION;
   if (!playbackClosing) {
     manualCameraControlActive = false;
     playbackOpening = false;
@@ -886,17 +1156,22 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
     C.sceneBeat = "closing";
     C.sceneAspectId = null;
     C.sceneAspectIds = [];
+    playbackEvents = sfxEventsForScene({ kind: "overview", beat: "closing", ordinal: playbackIndex });
+    if (playing) audio.schedule(playbackEvents, closingTime);
+  } else if (playing && !wasPlaying) {
+    audio.schedule(playbackEvents, closingTime);
   }
   C.sceneBeat = "closing";
   C.sceneT = closingTime;
   C.readingElapsed = closingTime;
-  C.closingFinished = closingTime >= plan.closingDuration;
+  C.closingFinished = time >= plan.totalDuration;
   C.playing = playing && !C.closingFinished;
   C.playbackPaused = !C.playing;
 };
 
-export const setNarrationClock = (seconds: number, playing: boolean) => {
-  if (!narrationPlan && !singleNarrationPlan) return;
+export const setNarrationClock = (seconds: number, playing: boolean, rate = 1) => {
+  if (!narrationTimelineEnabled || !playbackChart || (!narrationPlan && !singleNarrationPlan)) return;
+  C.readingRate = rate;
   narrationTimelineEnabled = true;
   applyNarrationTime(seconds, playing);
   bump();
@@ -909,7 +1184,7 @@ export const step = (dt: number) => {
   if (!C.appActive || C.playbackPaused) return;
   if (narrationTimelineEnabled && narrationPlan) {
     const elapsed = narrationIsPlaying ? (performance.now() - narrationPositionAt) / 1000 : 0;
-    applyNarrationTime(narrationPosition + elapsed, narrationIsPlaying);
+    applyNarrationTime(narrationPosition + elapsed * C.readingRate, narrationIsPlaying);
     if (manualCameraControlActive && !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
     if (!C.freeze) bump();
     return;
@@ -942,13 +1217,7 @@ export const step = (dt: number) => {
       }
     } else {
       if (playbackCameraTrack) C.cam = cameraAtProgress(C.readingElapsed / playbackCameraTrack.durationSeconds);
-      while (playbackSceneBeatIndex + 1 < playbackSceneBeats.length && C.readingElapsed >= playbackSceneBeats[playbackSceneBeatIndex + 1].at) {
-        playbackSceneBeatIndex++;
-        const beat = playbackSceneBeats[playbackSceneBeatIndex];
-        C.sceneBeat = beat.beat;
-        C.sceneAspectId = beat.aspectId ?? null;
-        C.sceneAspectIds = beat.aspectIds ?? (beat.aspectId ? [beat.aspectId] : []);
-      }
+      applySceneBeat(C.readingElapsed);
       playbackRemaining -= dt;
       if (playbackRemaining <= 0 && playbackChart) {
         if (playbackCameraTrack) C.cam = cameraAtProgress(1);

@@ -1,0 +1,511 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/film/film_screen.dart';
+import 'package:astara/presentation/film/keys/film_key.dart';
+import 'package:astara/presentation/film/model/film_chart_identity.dart';
+import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../test/support/fake_lifemap_chart_repository.dart';
+import '../test/support/test_auth_bloc.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'plays a committed film with system narration and opening audio',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final cache = await getTemporaryDirectory();
+      final existingAudio = _filmAudioFiles(cache).toSet();
+      final user = UserEntity(
+        id: 'film-journey',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        accessMode: AccessMode.lifeMap,
+        mode: AstrologyMode.vedic,
+        birthDate: DateTime(1993, 8, 22),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+      );
+      final auth = TestAuthBloc(user: user);
+      final chart = LifeMapChartBloc(FakeLifeMapChartRepository(chart: _chart))
+        ..add(const LifeMapChartEvent.started());
+      final film = _FilmRepository();
+      addTearDown(auth.close);
+      addTearDown(chart.close);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<LifeMapChartBloc>.value(value: chart),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.western,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: FilmScreen(
+                chartIdentity: filmChartIdentity(user),
+                isActive: true,
+                repository: film,
+              ),
+            ),
+          ),
+        ),
+      );
+      await _until(tester, 'mounted the native WebView', () async {
+        return find.byKey(FilmKey.webView).evaluate().length == 1;
+      });
+
+      final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+      final web = WebViewController.fromPlatform(
+        view.platform.params.controller,
+      );
+      await _until(tester, 'requested the committed film', () async {
+        final bridgeReady = await _has(
+          web,
+          'typeof window.AstaraFilm?.setManifest === "function"',
+        );
+        return bridgeReady && film.requests == 1;
+      });
+      expect(film.locale, 'en');
+      await _until(tester, 'preloaded bundled Nakshatra models', () {
+        return _has(web, r'''
+          (() => {
+            const paths = performance.getEntriesByType('resource')
+              .map(entry => new URL(entry.name).pathname)
+              .filter(path => /^\/models\/\d{2}_[a-z_]+\.glb$/.test(path));
+            window.filmTestRelicRequests = paths.length;
+            return new Set(paths).size === 27;
+          })()
+        ''');
+      });
+      await web.runJavaScript('''
+        (() => {
+          const bridge = window.AstaraFilm;
+          const install = bridge.setNarrationPlan;
+          const fail = bridge.setNarrationError;
+          const clock = bridge.setNarrationClock;
+          window.filmTestClock = clock;
+          bridge.setNarrationClock = (...args) => {
+            if (!window.filmTestHoldClock) clock(...args);
+          };
+          bridge.setNarrationPlan = (plan, playInitialOverview) => {
+            if (plan.filmId === '${_manifest.filmId}') {
+              window.filmTestPlan = plan;
+              window.filmTestInstall = () => {
+                install(plan, playInitialOverview);
+                window.filmTestVoice = 'ready';
+              };
+            } else {
+              install(plan, playInitialOverview);
+            }
+          };
+          bridge.setNarrationError = (message, playInitialOverview) => {
+            fail(message, playInitialOverview);
+            window.filmTestVoice = 'unavailable';
+          };
+          const AudioContextType = window.AudioContext ?? window.webkitAudioContext;
+          const createSource = AudioContextType.prototype.createBufferSource;
+          AudioContextType.prototype.createBufferSource = function () {
+            const source = createSource.call(this);
+            window.filmTestAudioContext = this;
+            const start = source.start;
+            source.start = function (...args) {
+              start.apply(this, args);
+              window.filmTestCueScheduled = true;
+            };
+            return source;
+          };
+        })()
+      ''');
+      film.deliver.complete();
+      final first = jsonEncode(_manifest.readings.first.markdown);
+      await _until(tester, 'received the system voice result', () {
+        return _has(web, '''
+          typeof window.filmTestInstall === 'function' ||
+          window.filmTestVoice === 'unavailable'
+        ''');
+      });
+      if (Platform.isIOS) {
+        expect(
+          await _has(web, '''
+            Array.from(document.querySelectorAll('button:disabled'))
+              .some(button => button.textContent === 'Preparing narration…') &&
+            document.querySelector('[aria-label="Play film"]') === null
+          '''),
+          isTrue,
+          reason: 'Film must wait for the system voice before offering Play',
+        );
+      }
+      await web.runJavaScript('window.filmTestInstall?.()');
+      final voiceReady = await _has(web, "window.filmTestVoice === 'ready'");
+      if (Platform.isIOS) expect(voiceReady, isTrue);
+      if (voiceReady) {
+        final trackPath = _filmAudioFiles(
+          cache,
+        ).singleWhere((path) => !existingAudio.contains(path));
+        final start = double.parse(
+          (await web.runJavaScriptReturningResult(
+            'window.filmTestPlan.segments[0].start',
+          )).toString(),
+        );
+        final track = File(trackPath).openSync();
+        try {
+          // The native track is 44.1 kHz mono PCM with a 44-byte WAV header.
+          track.setPositionSync(44 + (start * 44100).round() * 2);
+          expect(
+            track.readSync(44100 * 2).any((byte) => byte != 0),
+            isTrue,
+            reason: 'The first reading must contain audible PCM samples',
+          );
+        } finally {
+          track.closeSync();
+        }
+      }
+      debugPrint(
+        voiceReady ? 'Film used system TTS.' : 'Film used text timing.',
+      );
+      final playLabel = voiceReady ? 'Play film' : 'Play without narration';
+      await _until(tester, 'enabled Film playback', () {
+        return _has(
+          web,
+          'document.querySelector(\'[aria-label="$playLabel"]\') !== null',
+        );
+      });
+      if (Platform.isIOS) {
+        // Simulate a previous player leaving the shared session on ambient.
+        await (await AudioSession.instance).configure(
+          const AudioSessionConfiguration(
+            avAudioSessionCategory: AVAudioSessionCategory.ambient,
+          ),
+        );
+      }
+      await web.runJavaScript(
+        "document.querySelector('[aria-label=\"$playLabel\"]').click()",
+      );
+      if (voiceReady) {
+        await _until(tester, 'scheduled sound during the opening', () {
+          return _has(web, '''
+            window.filmTestCueScheduled === true &&
+            window.filmTestAudioContext?.state === 'running' &&
+            document.querySelector('.film-caption-markdown') === null &&
+            (!navigator.audioSession || navigator.audioSession.type === 'playback')
+          ''');
+        });
+      }
+      if (Platform.isIOS) {
+        expect(
+          await AVAudioSession().category,
+          AVAudioSessionCategory.playback,
+        );
+      }
+      if (voiceReady) {
+        await web.runJavaScript('''
+          window.filmTestHoldClock = true;
+          window.filmTestClock(window.filmTestPlan.openingDuration - 1.5, false);
+        ''');
+        expect(
+          await _has(web, '''
+            document.querySelector('[data-opening-meteors="sweep"]') !== null &&
+            !/Pisces rising/i.test(document.body.textContent)
+          '''),
+          isTrue,
+          reason: 'The late opening shows the meteor train before its stop',
+        );
+        await web.runJavaScript('''
+          window.filmTestClock(window.filmTestPlan.openingDuration - 0.2, false);
+        ''');
+        expect(
+          await _has(web, '''
+            document.querySelector('[data-opening-meteors="zoom"]') !== null
+          '''),
+          isTrue,
+          reason: 'The meteor train zooms before the first reading',
+        );
+        await web.runJavaScript('window.filmTestHoldClock = false');
+      }
+      await _until(tester, 'advanced to the first narration caption', () {
+        return _has(web, '''
+          (() => {
+            const caption = document.querySelector('.film-caption-markdown');
+            if (caption?.innerText !== $first ||
+                ($voiceReady && !caption.querySelector('.film-caption-phrase-current'))) return false;
+            document.querySelector('[aria-label="Pause film"]')?.click();
+            return true;
+          })()
+        ''');
+      });
+      await _until(tester, 'paused the playback clock', () {
+        return _has(
+          web,
+          'document.querySelector(\'[aria-label="$playLabel"]\') !== null',
+        );
+      });
+      expect(
+        await _has(web, r'''
+          performance.getEntriesByType('resource')
+            .filter(entry => /^\/models\/\d{2}_[a-z_]+\.glb$/.test(new URL(entry.name).pathname))
+            .length === window.filmTestRelicRequests
+        '''),
+        isTrue,
+        reason: 'The first reading retains the preloaded Nakshatra ring',
+      );
+      await web.runJavaScript(
+        "document.querySelector('[aria-label=\"Next reading\"]').click()",
+      );
+      await _until(
+        tester,
+        'sought to the next caption with semantic emphasis',
+        () {
+          return _has(web, '''
+            (() => {
+              const phrase = document.querySelector('.film-caption-markdown strong');
+              return phrase?.innerText === 'clear thread' &&
+                getComputedStyle(phrase.closest('.film-reading')).opacity === '1';
+            })()
+          ''');
+        },
+      );
+      if (voiceReady) {
+        expect(
+          await _has(web, '''
+            (() => {
+              const lord = window.filmTestPlan.segments.find((segment) => segment.id === 'lord');
+              const next = window.filmTestPlan.segments.find((segment) => segment.id === 'moon');
+              return lord.speechDuration + 1.25 < 7.75 && lord.duration >= 7.75
+                && Math.abs(lord.start + lord.duration - next.start) < 0.001;
+            })()
+          '''),
+          isTrue,
+          reason:
+              'the short two-part lordship shot has time to hold both targets',
+        );
+        await web.runJavaScript('''
+          const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+          window.AstaraFilmChannel.postMessage = (message) => {
+            if (message.startsWith('{')) {
+              const cue = JSON.parse(message);
+              if (cue.type === 'narration.play') window.filmTestReplayCue = cue;
+            }
+            send(message);
+          };
+          Array.from(document.querySelectorAll('.film-reading button'))
+            .find(button => button.textContent.includes('REPLAY')).click();
+        ''');
+        expect(
+          await _has(web, '''
+            window.filmTestReplayCue?.seconds === window.filmTestPlan.segments[1].start
+          '''),
+          isTrue,
+          reason:
+              'Replay restarts the same committed reading on the native clock',
+        );
+        await web.runJavaScript('''
+          document.querySelector('.film-reading button').click();
+          window.AstaraFilm.setNarrationError('Voice unavailable', false);
+        ''');
+        await _until(tester, 'offered playback without an available voice', () {
+          return _has(web, '''
+            document.querySelector('[aria-label="Play without narration"]:enabled') !== null
+          ''');
+        });
+      }
+      expect(film.requests, 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}
+
+Iterable<String> _filmAudioFiles(Directory cache) sync* {
+  for (final directory in cache.listSync().whereType<Directory>()) {
+    if (!directory.path
+        .split(Platform.pathSeparator)
+        .last
+        .startsWith('astara_film_')) {
+      continue;
+    }
+    final audio = File('${directory.path}/film_narration.wav');
+    if (audio.existsSync()) yield audio.path;
+  }
+}
+
+Future<bool> _has(WebViewController web, String script) async =>
+    (await web.runJavaScriptReturningResult(script)).toString() == 'true';
+
+Future<void> _until(
+  WidgetTester tester,
+  String expected,
+  Future<bool> Function() condition,
+) async {
+  final stopwatch = Stopwatch()..start();
+  while (stopwatch.elapsed < const Duration(seconds: 50)) {
+    if (await condition()) return;
+    await tester.pump(const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+  fail('Timed out before the Film WebView $expected');
+}
+
+final class _FilmRepository implements IFilmRepository {
+  final deliver = Completer<void>();
+  int requests = 0;
+  String? locale;
+
+  @override
+  Stream<FilmManifest> watch({required String locale, bool retry = false}) {
+    this.locale = locale;
+    requests++;
+    return Stream.fromFuture(deliver.future.then((_) => _manifest));
+  }
+}
+
+const _chart = VedicPartnerChartResult(
+  ascendant: VedicPartnerChartAscendant(
+    sign: ZodiacSign.pisces,
+    degree: '14°00′',
+    nakshatra: 'Uttara Bhadrapada',
+    pada: 4,
+  ),
+  houses: [
+    VedicPartnerChartHouse(
+      house: 1,
+      sign: ZodiacSign.pisces,
+      houseLord: AstrologyPlanet.jupiter,
+    ),
+    VedicPartnerChartHouse(
+      house: 5,
+      sign: ZodiacSign.cancer,
+      planets: [
+        VedicPartnerChartPlanet(
+          planet: AstrologyPlanet.jupiter,
+          sign: ZodiacSign.cancer,
+          degree: '8°00′',
+          nakshatra: 'Pushya',
+          pada: 2,
+        ),
+        VedicPartnerChartPlanet(
+          planet: AstrologyPlanet.moon,
+          sign: ZodiacSign.cancer,
+          degree: '25°00′',
+          nakshatra: 'Ashlesha',
+          pada: 3,
+        ),
+      ],
+    ),
+  ],
+);
+
+final _manifest = FilmManifest(
+  filmId: 'verified-film',
+  locale: 'en',
+  chartRevision: '2026-12-02T05:00:00.000Z',
+  dashaAsOf: '2026-12-02',
+  registryVersion: '1.0',
+  policyVersion: '1.0',
+  knowledgeVersion: 'core-vedic-d1-v1',
+  readings: [
+    _reading(
+      'sky',
+      'intro',
+      'intro',
+      'SKY',
+      const {},
+      'The sky is yours to read.',
+    ),
+    _reading('asc', 'intro', 'intro', 'ASC', const {
+      'house': 1,
+      'sign': 'pisces',
+      'nakshatra': 'Uttara Bhadrapada',
+      'pada': 4,
+    }, 'Follow the **clear thread** through this sky.'),
+    _reading('lord', 'intro', 'intro', 'HOUSE_LORD', const {
+      'ruledHouse': 1,
+      'ruledSign': 'pisces',
+      'lordPlanet': 'jupiter',
+      'occupiedHouse': 5,
+      'occupiedSign': 'cancer',
+    }, 'Jupiter rules house one.'),
+    _reading('moon', 'intro', 'intro', 'PLANET_NAKSHATRA', const {
+      'planet': 'moon',
+      'nakshatra': 'Ashlesha',
+      'pada': 3,
+    }),
+    for (final slot in ['identity', 'personality', 'strengths', 'weaknesses'])
+      _reading(slot, 'overview', slot, 'PLANET_HOUSE_SIGN', _jupiter),
+    _reading(
+      'theme',
+      'current_dasha',
+      'dasha_theme',
+      'PLANET_HOUSE_SIGN',
+      _jupiter,
+    ),
+    _reading(
+      'opportunities',
+      'current_dasha',
+      'dasha_opportunities',
+      'SKY',
+      const {},
+    ),
+    _reading(
+      'challenges',
+      'current_dasha',
+      'dasha_challenges',
+      'SKY',
+      const {},
+    ),
+    _reading(
+      'outro',
+      'outro',
+      'outro',
+      'SKY',
+      const {},
+      'What will you look at next?',
+    ),
+  ],
+);
+const _jupiter = {'planet': 'jupiter', 'house': 5, 'sign': 'cancer'};
+
+FilmManifestReading _reading(
+  String id,
+  String section,
+  String slot,
+  String type,
+  Map<String, Object?> params, [
+  String markdown = 'Find a new perspective in this sky.',
+]) => FilmManifestReading(
+  readingId: id,
+  section: section,
+  slot: slot,
+  configurationId: 'cfg-$id',
+  sceneType: type,
+  sceneParams: params,
+  markdown: markdown,
+  evidenceIds: const [],
+);

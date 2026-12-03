@@ -12,6 +12,10 @@ export type FilmReading = {
   text: string;
   group: string;
   target: FilmSceneTarget;
+  leadTarget?: FilmSceneTarget;
+  ruleScene?: string;
+  locale?: string;
+  plainText?: string;
 };
 export type Reading = FilmReading;
 export type ReadingGroup = { title: string; ids: string[] };
@@ -218,14 +222,19 @@ export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
   return groups.filter((group) => group.ids.length > 0);
 };
 
-export const readingForChart = (chart: FilmChartPayload, id: string) => readingsForChart(chart).find((reading) => reading.id === id) ?? null;
-const readingOrder = (chart: FilmChartPayload) => groupsForChart(chart).flatMap((group) => group.ids);
+export const readingForChart = (chart: FilmChartPayload, id: string) =>
+  chart.film?.readings.find((reading) => reading.id === id) ??
+  readingsForChart(chart).find((reading) => reading.id === id) ?? null;
+const readingOrder = (chart: FilmChartPayload, id: string) =>
+  chart.film?.readings.some((reading) => reading.id === id)
+    ? chart.film.readings.map((reading) => reading.id)
+    : groupsForChart(chart).flatMap((group) => group.ids);
 export const nextReadingId = (chart: FilmChartPayload, id: string) => {
-  const order = readingOrder(chart), index = order.indexOf(id);
+  const order = readingOrder(chart, id), index = order.indexOf(id);
   return index >= 0 && index < order.length - 1 ? order[index + 1] : null;
 };
 export const previousReadingId = (chart: FilmChartPayload, id: string) => {
-  const order = readingOrder(chart), index = order.indexOf(id);
+  const order = readingOrder(chart, id), index = order.indexOf(id);
   return index > 0 ? order[index - 1] : null;
 };
 

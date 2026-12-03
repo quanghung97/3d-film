@@ -7,10 +7,13 @@ export type Hover = { kind: "ascendant" | "body" | "house" | "aspect"; id: strin
 export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
 
 export const C = {
+  filmRequest: "idle" as "idle" | "pending" | "failed" | "unavailable",
   mode: "explore" as "explore" | "read",
   cam: null as FilmCam | null,
   hover: null as Hover,
   activeTarget: null as FilmSceneTarget | null,
+  ruleScene: false,
+  readingRate: 1,
   readingId: null as string | null,
   drawer: false,
   showAspects: true,
@@ -25,6 +28,7 @@ export const C = {
   playbackPaused: false,
   appActive: true,
   sceneBeat: "opening" as SceneBeat,
+  sceneBeatAt: 0,
   sceneAspectId: null as string | null,
   sceneAspectIds: [] as string[],
   closingFinished: false,

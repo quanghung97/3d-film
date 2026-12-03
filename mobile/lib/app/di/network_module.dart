@@ -82,7 +82,8 @@ abstract class NetworkModule {
   bool get debugDiagnosticsEnabled => kDebugMode;
 
   bool _canLog(RequestOptions request) =>
-      !request.uri.path.contains('/journal/');
+      !request.uri.path.contains('/journal/') &&
+      !request.uri.path.endsWith('/vedic/chart-film');
 
   TalkerDioLogger _logger() => TalkerDioLogger(
     talker: appTalker,

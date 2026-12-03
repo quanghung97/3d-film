@@ -15,6 +15,8 @@ class Engine {
   /** Create/resume audio in response to a user interaction. */
   ensure() {
     if (!this.ctx) {
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
       const AudioContextType = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioContextType();
       this.out = this.ctx.createGain();

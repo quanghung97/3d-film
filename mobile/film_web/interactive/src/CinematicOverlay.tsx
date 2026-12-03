@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { FilmChartPayload } from "./chart";
 import type { FilmReading } from "./content";
 import { C } from "./store";
@@ -25,6 +25,7 @@ const targetAspects = (reading: FilmReading | null, chart: FilmChartPayload) => 
     const id = reading.target.id;
     return (chart.aspects ?? []).filter((aspect) => aspect.id === id);
   }
+  if (reading.ruleScene) return [];
   if (reading.target.kind === "house" && reading.target.houseNumber) {
     const houseNumber = reading.target.houseNumber;
     return (chart.aspects ?? []).filter((aspect) => aspect.targetHouseNumber === houseNumber);
@@ -48,12 +49,10 @@ const TransitionOverlay: React.FC<{ reading: FilmReading | null; beat: SceneBeat
 const BeatFlash: React.FC<{ reading: FilmReading | null; chart: FilmChartPayload; beat: SceneBeat; elapsed: number }> = ({ reading, chart, beat, elapsed }) => {
   const aspects = targetAspects(reading, chart);
   const sceneAspectId = sceneState().sceneAspectId;
-  const [beatStart, setBeatStart] = useState(elapsed);
-  useEffect(() => { setBeatStart(elapsed); }, [reading?.id, beat, sceneAspectId]);
   const beatAspects = sceneAspectId ? aspects.filter((aspect) => aspect.id === sceneAspectId) : aspects;
   if (beat !== "aspect" || !beatAspects.length || C.reduced) return null;
 
-  const frame = Math.max(0, Math.round((elapsed - beatStart) * 24));
+  const frame = Math.max(0, Math.round((elapsed - C.sceneBeatAt) * 24));
   let strength = 0;
   beatAspects.forEach((_, index) => {
     const hit = 26 + index * 10;

@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
+import { requiresManifest } from "./film-manifest";
 import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, goNext, goPrev, narrationConfigForChart, orbit, selectTarget, setFilmActive, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
+import { backToSky, cycleReadingRate, goNext, goPrev, narrationConfigForChart, orbit, replayReading, selectTarget, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
@@ -123,7 +124,11 @@ const FilmPhrase: React.FC<{ children?: ReactNode; "data-start"?: unknown; "data
   return <span className={`film-caption-phrase film-caption-phrase-${state}`}>{props.children}</span>;
 };
 
-const PHRASE_COMPONENTS = { "film-phrase": FilmPhrase };
+const PHRASE_COMPONENTS = {
+  "film-phrase": FilmPhrase,
+  strong: ({ children }: { children?: ReactNode }) => <strong>{children}</strong>,
+  em: ({ children }: { children?: ReactNode }) => <em>{children}</em>,
+};
 const PHRASE_TAGS = { "film-phrase": ["data-start", "data-end"] };
 const PHRASE_PLUGINS = [markdownPhraseHighlight];
 
@@ -294,56 +299,93 @@ const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   })}</>;
 };
 
+const narrationPreparing = (chart: FilmChartPayload) => Boolean(
+  window.AstaraFilmChannel && (!requiresManifest(chart) || chart.film)
+  && !C.narrationReady && !C.narrationError,
+);
+
+const playbackLabel = (vi: boolean, preparing: boolean) => {
+  if (preparing) return vi ? "Đang chuẩn bị lời dẫn…" : "Preparing narration…";
+  if (C.playing) return vi ? "Tạm dừng" : "Pause film";
+  if (C.narrationError) return vi ? "Phát không lời dẫn" : "Play without narration";
+  return vi ? "Phát phim" : "Play film";
+};
+
 const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> = ({ reading, chart }) => {
   const titleSize = PORTRAIT ? 48 : 38;
+  const vi = reading.locale === "vi";
+  const preparing = narrationPreparing(chart);
+  const playLabel = playbackLabel(vi, preparing);
+  const playText = preparing || C.narrationError ? playLabel
+    : C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ PHÁT" : "▶ PLAY");
   const position: React.CSSProperties = PORTRAIT
     ? { position: "absolute", left: GUTTER, right: GUTTER, bottom: 218 }
     : { position: "absolute", left: 1060, right: 96, top: 190 };
-  return <section className="hit film-reading" style={{ ...position, pointerEvents: "auto" }} aria-label="Chart reading">
-    <div className="film-caption-kicker" style={{ color: SECONDARY, fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 20 : 17, letterSpacing: 3 }}>{reading.kicker}</div>
+  return <section className={`hit film-reading${reading.ruleScene ? " film-editorial-reading" : ""}`} style={{ ...position, pointerEvents: "auto" }} aria-label={vi ? "Lời luận giải" : "Chart reading"}>
+    {reading.kicker && <div className="film-caption-kicker" style={{ color: SECONDARY, fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 20 : 17, letterSpacing: 3 }}>{reading.kicker}</div>}
     <h1 className="film-caption-title" style={{ color: INK, fontFamily: serif.fontFamily, fontWeight: 700, fontSize: titleSize, lineHeight: 1.22, margin: "14px 0 0", textShadow: "0 2px 25px #02030a" }}>{reading.label}</h1>
-    <div className="film-caption-data" style={{ marginTop: 16, color: "#e1d7c6", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 22 : 18, letterSpacing: 1.5 }}>{reading.data}</div>
+    {reading.data && <div className="film-caption-data" style={{ marginTop: 16, color: "#e1d7c6", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 22 : 18, letterSpacing: 1.5 }}>{reading.data}</div>}
     <div style={{ margin: "22px 0 0", color: SECONDARY, fontFamily: serif.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, textShadow: "0 1px 12px #02030a" }}>
       <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-      <button className="btn hit" onClick={backToSky}>✕ SKY</button>
-      <button className="btn hit" onClick={() => start(reading.id, chart)}>↺ REPLAY</button>
-      <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
-      <button className="btn hit" onClick={() => goPrev(chart)} aria-label="Previous reading">◀</button>
-      <button className="btn hit on" onClick={() => goNext(chart)} aria-label="Next reading">NEXT →</button>
+      <button className="btn hit" onClick={backToSky}>{vi ? "✕ BẦU TRỜI" : "✕ SKY"}</button>
+      <button className="btn hit" onClick={() => replayReading(reading, chart)}>{vi ? "↺ ĐỌC LẠI" : "↺ REPLAY"}</button>
+      <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={playLabel}>{playText}</button>
+      <button className="btn hit" onClick={() => goPrev(chart)} aria-label={vi ? "Đoạn trước" : "Previous reading"}>◀</button>
+      <button className="btn hit on" onClick={() => goNext(chart)} aria-label={vi ? "Đoạn tiếp theo" : "Next reading"}>{vi ? "TIẾP →" : "NEXT →"}</button>
+      {reading.ruleScene && <button className="btn hit" onClick={() => cycleReadingRate(chart)} aria-label={vi ? "Đổi tốc độ đọc" : "Change reading speed"}>{C.readingRate}×</button>}
     </div>
   </section>;
 };
 
 const FilmClosingCard: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+  const vi = chart.film?.locale === "vi";
   const sun = chart.bodies.find((body) => body.planet.toLowerCase() === "sun");
   const aspectCount = chart.aspects?.length ?? 0;
   const summary = [
-    `${chart.bodies.length} planetary placements`,
-    aspectCount ? `${aspectCount} recorded aspects` : undefined,
-    chart.ascendant ? `Ascendant in ${chart.ascendant.sign}` : undefined,
+    vi ? `${chart.bodies.length} vị trí hành tinh` : `${chart.bodies.length} planetary placements`,
+    aspectCount ? (vi ? `${aspectCount} góc chiếu` : `${aspectCount} recorded aspects`) : undefined,
+    chart.ascendant ? (vi ? `Cung Mọc ${chart.ascendant.sign}` : `Ascendant in ${chart.ascendant.sign}`) : undefined,
   ].filter(Boolean).join(" · ");
-  return <section className="film-closing-card" aria-label="Film closing">
-    <div className="film-caption-kicker">A SKY MADE PERSONAL</div>
-    <h1>{sun ? `Sun in ${sun.sign}` : `${chart.mode} chart`}</h1>
+  return <section className="film-closing-card" aria-label={vi ? "Kết phim" : "Film closing"}>
+    <div className="film-caption-kicker">{vi ? "BẦU TRỜI CỦA RIÊNG BẠN" : "A SKY MADE PERSONAL"}</div>
+    <h1>{vi ? (sun ? `Mặt Trời ở ${sun.sign}` : "Lá số Vệ Đà") : (sun ? `Sun in ${sun.sign}` : `${chart.mode} chart`)}</h1>
     <div className="film-closing-date">{chart.referenceDate}</div>
     <p>{summary}</p>
     <div className="film-closing-actions">
-      <button className="btn hit" onClick={() => startAutoplay(chart)}>↺ REPLAY FILM</button>
-      <button className="btn hit on" onClick={backToSky}>✦ EXPLORE SKY</button>
+      <button className="btn hit" onClick={() => startAutoplay(chart)}>{vi ? "↺ PHÁT LẠI PHIM" : "↺ REPLAY FILM"}</button>
+      <button className="btn hit on" onClick={backToSky}>{vi ? "✦ KHÁM PHÁ BẦU TRỜI" : "✦ EXPLORE SKY"}</button>
     </div>
   </section>;
 };
 
-const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="film-closing-controls hit" aria-label="Closing shot controls">
-  <button className="btn hit" onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause closing shot" : "Resume closing shot"}>{C.playing ? "Ⅱ PAUSE" : "▶ RESUME"}</button>
-  <button className="btn hit" onClick={backToSky}>SKIP TO SKY →</button>
-</div>;
+const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+  const vi = chart.film?.locale === "vi";
+  const label = C.playing ? (vi ? "Dừng cảnh kết" : "Pause closing shot") : (vi ? "Tiếp tục cảnh kết" : "Resume closing shot");
+  return <div className="film-closing-controls hit" aria-label={vi ? "Điều khiển cảnh kết" : "Closing shot controls"}>
+    <button className="btn hit" onClick={() => togglePlayback(chart)} aria-label={label}>{C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ TIẾP TỤC" : "▶ RESUME")}</button>
+    <button className="btn hit" onClick={backToSky}>{vi ? "VỀ BẦU TRỜI →" : "SKIP TO SKY →"}</button>
+  </div>;
+};
 
 const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="film-opening-controls hit" aria-label="Film opening paused">
-  <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label="Resume Film opening">▶ RESUME FILM</button>
+  <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label={chart.film?.locale === "vi" ? "Tiếp tục đoạn mở đầu" : "Resume Film opening"}>{chart.film?.locale === "vi" ? "▶ TIẾP TỤC PHIM" : "▶ RESUME FILM"}</button>
 </div>;
+
+const FilmPlayButton: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+  const vi = chart.locale.startsWith("vi");
+  if (requiresManifest(chart) && !chart.film) {
+    if (!chart.birthTimeVerified || C.filmRequest === "unavailable")
+      return <span role="status">{vi ? "Cần lá số đã xác minh để tạo phim." : "Film requires a verified chart."}</span>;
+    const failed = C.filmRequest === "failed";
+    const label = failed ? (vi ? "Thử tạo phim lại" : "Retry film") : (vi ? "Đang tạo phim…" : "Preparing film…");
+    return <button className="btn hit" disabled={!failed} onClick={() => window.AstaraFilmChannel?.postMessage("retryManifest")}>{label}</button>;
+  }
+  const preparing = narrationPreparing(chart);
+  const label = playbackLabel(vi, preparing);
+  return <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={label}>{label}</button>;
+};
 
 const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="hit" style={PORTRAIT
   ? { position: "absolute", left: GUTTER, right: GUTTER, bottom: 240, pointerEvents: "auto" }
@@ -353,7 +395,7 @@ const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div 
   <p style={{ color: SECONDARY, fontFamily: serif.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, margin: 0 }}>Tap ASC or a planet to explore its placement. Tap a gold-white zodiac glyph or Roman house number to open that house reading, or browse every detail in All Readings.</p>
   <div style={{ color: "#8d8d99", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 18 : 15, letterSpacing: 2, marginTop: 18 }}>{PORTRAIT ? "SWIPE TO ROTATE · PINCH TO ZOOM" : "DRAG TO ROTATE · SCROLL TO ZOOM"}</div>
   <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 30 }}>
-    <button className={`btn hit ${C.playing ? "on" : ""}`} onClick={() => togglePlayback(chart)} aria-label={C.playing ? "Pause film" : "Play film"}>{C.playing ? "Ⅱ PAUSE FILM" : "▶ PLAY FILM"}</button>
+    <FilmPlayButton chart={chart} />
     <button className="btn hit" onClick={() => { C.drawer = true; bump(); }}>☰ ALL READINGS</button>
     <button className={`btn hit ${C.showAspects ? "on" : ""}`} onClick={() => { C.showAspects = !C.showAspects; bump(); }}>✦ ASPECTS</button>
     <button className="btn hit" onClick={() => { C.muted = !C.muted; audio.setMuted(C.muted); bump(); }} aria-label={C.muted ? "Unmute" : "Mute"}>{C.muted ? "🔇" : "🔊"}</button>
@@ -393,25 +435,13 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   useTick();
   useStageInput(stageRef, chart);
   useEffect(() => {
+    if (requiresManifest(chart) && !chart.film) return;
     window.AstaraFilmChannel?.postMessage(JSON.stringify({
       type: "narration.prepare",
       locale: chart.locale,
       ...narrationConfigForChart(chart),
     }));
   }, [chart]);
-  useEffect(() => {
-    let active = true;
-    setFilmActive(true);
-    bump();
-    const setActive = (next: boolean) => {
-      if (next === active) return;
-      active = next;
-      setFilmActive(next);
-      bump();
-    };
-    window.astaraFilmSetActive = setActive;
-    return () => { setFilmActive(false); delete window.astaraFilmSetActive; };
-  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).tagName === "INPUT") return;

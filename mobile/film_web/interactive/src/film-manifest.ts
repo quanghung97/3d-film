@@ -1,0 +1,130 @@
+import { fromMarkdown } from "mdast-util-from-markdown";
+import type { FilmChartPayload, FilmSceneTarget } from "./chart";
+import type { FilmReading } from "./content";
+
+const SECTIONS = {
+  intro: "intro", identity: "overview", personality: "overview", strengths: "overview", weaknesses: "overview",
+  dasha_theme: "current_dasha", dasha_opportunities: "current_dasha", dasha_challenges: "current_dasha", outro: "outro",
+} as const;
+type Slot = keyof typeof SECTIONS;
+type Section = typeof SECTIONS[Slot];
+const slots = Object.keys(SECTIONS) as Slot[];
+const chapters = {
+  en: { intro: "Opening", overview: "Your nature", current_dasha: "Your current Dasha", outro: "Explore further" },
+  vi: { intro: "Mở đầu", overview: "Chân dung của bạn", current_dasha: "Đại vận và Tiểu vận hiện tại", outro: "Khám phá thêm" },
+};
+const overviewScenes = ["PLANET_HOUSE_SIGN", "PLANET_NAKSHATRA", "PLANET_ASPECT", "HOUSE_LORD"];
+const dashaScenes = ["PLANET_HOUSE_SIGN", "PLANET_NAKSHATRA", "HOUSE_LORD"];
+const introScenes = ["SKY", "ASC", "HOUSE_LORD", "PLANET_NAKSHATRA"];
+const record = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const lower = (v: unknown) => typeof v === "string" ? v.trim().toLowerCase() : "";
+const same = (a: unknown, b: unknown) => lower(a) !== "" && lower(a) === lower(b);
+const houseTarget = (houseNumber: number): FilmSceneTarget => ({ kind: "house", id: String(houseNumber), houseNumber });
+
+export type ResolvedFilm = { id: string; locale: "en" | "vi"; readings: (FilmReading & { section: Section })[] };
+export const requiresManifest = (chart: FilmChartPayload) => chart.mode === "vedic";
+
+// Published prose permits Markdown emphasis only. Keep glyphs in the UI and
+// pass plain spoken words to the text clock and native TTS.
+type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] };
+const spokenNode = (node: MarkdownNode): string => {
+  if (node.type === "text") return node.value ?? "";
+  if (node.type === "break") return " ";
+  return (node.children ?? []).map(spokenNode).join(node.type === "root" ? " " : "");
+};
+export const spokenFilmText = (markdown: string) => spokenNode(fromMarkdown(markdown)).replace(/\s+/g, " ").trim();
+
+export function filmReadingSeconds(plainText: string, locale: string, wordsPerMinute?: number, rate = 1) {
+  const words = Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(plainText))
+    .filter(({ isWordLike }) => isWordLike).length;
+  return Math.max(4, words / ((wordsPerMinute ?? (locale.startsWith("vi") ? 210 : 165)) * rate) * 60 + 1.25);
+}
+
+function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmChartPayload) {
+  const body = (value: unknown) => chart.bodies.find((candidate) => same(candidate.planet, value));
+  const house = (value: unknown) => chart.houses?.find((candidate) => candidate.number === value);
+  const bodyTarget = (value: NonNullable<ReturnType<typeof body>>): FilmSceneTarget => ({
+    kind: "body", id: value.id, bodyId: value.id, houseNumber: value.houseNumber,
+  });
+  if (scene === "SKY") return { target: { kind: "overview", id: "overview" } as FilmSceneTarget };
+  if (scene === "ASC") {
+    const asc = chart.ascendant;
+    if (p.house !== 1 || !asc || !same(asc.sign, p.sign) || !same(asc.nakshatra, p.nakshatra) || asc.pada !== p.pada) return;
+    return { target: { kind: "ascendant", id: "ascendant", houseNumber: 1 } as FilmSceneTarget };
+  }
+  if (scene === "PLANET_HOUSE_SIGN") {
+    const value = body(p.planet);
+    if (value && value.houseNumber === p.house && same(value.sign, p.sign)) return { target: { ...bodyTarget(value), emphasizeHouse: true } };
+  }
+  if (scene === "PLANET_NAKSHATRA") {
+    const value = body(p.planet);
+    if (value && same(value.nakshatra, p.nakshatra) && value.pada === p.pada) return { target: { ...bodyTarget(value), focusNakshatra: true } };
+  }
+  if (scene === "HOUSE_LORD") {
+    const ruled = house(p.ruledHouse);
+    const occupied = body(p.lordPlanet);
+    if (ruled && occupied && same(ruled.lord, p.lordPlanet) && same(ruled.sign, p.ruledSign)
+      && occupied.houseNumber === p.occupiedHouse && same(occupied.sign, p.occupiedSign))
+      return { target: { ...bodyTarget(occupied), emphasizeHouse: true }, leadTarget: ruled.number === occupied.houseNumber ? undefined : houseTarget(ruled.number) };
+  }
+  if (scene === "PLANET_ASPECT") {
+    const source = body(p.sourcePlanet);
+    const target = house(p.targetHouse);
+    const aspect = chart.aspects?.find((entry) => same(entry.sourcePlanet, p.sourcePlanet)
+      && entry.targetHouseNumber === p.targetHouse && entry.houseCount === p.aspectNumber);
+    const actual = target?.planets.map(lower).sort().join("|");
+    const submitted = Array.isArray(p.targetPlanets) ? p.targetPlanets.map(lower).sort().join("|") : undefined;
+    if (source && target && aspect && p.aspectSystem === "parashara_drishti" && same(target.sign, p.targetSign) && actual === submitted)
+      return { target: { kind: "aspect", id: aspect.id, bodyId: source.id, houseNumber: target.number } as FilmSceneTarget };
+  }
+}
+
+export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): ResolvedFilm {
+  if (chart.mode !== "vedic" || !chart.birthTimeVerified || !record(input) || typeof input.filmId !== "string"
+    || !input.filmId || input.status !== "committed" || input.registryVersion !== "1.0" || input.policyVersion !== "1.0"
+    || input.openingScene !== "OPENING" || input.endingScene !== "ENDING" || !Array.isArray(input.readings)
+    || (input.locale !== "en" && input.locale !== "vi") || !chart.locale.startsWith(input.locale))
+    throw new TypeError("Unsupported or uncommitted chart film");
+  const locale = input.locale;
+  const seen = new Set<string>();
+  const covered = new Set<Slot>();
+  const intro: string[] = [];
+  let previous = -1;
+  const readings = input.readings.map((reading): ResolvedFilm["readings"][number] => {
+    if (!record(reading) || typeof reading.readingId !== "string" || !reading.readingId || seen.has(reading.readingId)
+      || typeof reading.sceneType !== "string" || typeof reading.slot !== "string"
+      || typeof reading.markdown !== "string" || !reading.markdown.trim() || !record(reading.sceneParams))
+      throw new TypeError("Invalid film reading");
+    const slot = reading.slot as Slot;
+    const index = slots.indexOf(slot);
+    const section = SECTIONS[slot];
+    const scene = reading.sceneType;
+    const allowed = slot === "intro" ? introScenes : slot === "outro" ? ["SKY"]
+      : section === "overview" ? overviewScenes : slot === "dasha_theme" ? dashaScenes : [...dashaScenes, "SKY"];
+    if (index < 0 || index < previous || reading.section !== section || !allowed.includes(scene))
+      throw new TypeError("Unexpected film reading order");
+    previous = index;
+    if (slot === "intro") {
+      if ((scene === "HOUSE_LORD" && reading.sceneParams.ruledHouse !== 1)
+        || (scene === "PLANET_NAKSHATRA" && !same(reading.sceneParams.planet, "Moon")))
+        throw new TypeError("Unexpected intro target");
+      intro.push(scene);
+    }
+    if (slot === "outro" && covered.has(slot)) throw new TypeError("Expected one film outro");
+    seen.add(reading.readingId);
+    covered.add(slot);
+    const targets = resolveTarget(scene, reading.sceneParams, chart);
+    if (!targets) throw new TypeError("Film scene does not match the displayed chart");
+    const heading = chapters[locale][section];
+    return {
+      id: reading.readingId, kind: "fact", group: section, section, kicker: "",
+      label: heading, data: "", text: reading.markdown, plainText: spokenFilmText(reading.markdown),
+      ruleScene: scene, locale, ...targets,
+    };
+  });
+  if (covered.size !== slots.length || intro.join() !== introScenes.join()) throw new TypeError("Incomplete film");
+  return { id: input.filmId, locale, readings };
+}
+
+export const filmChapterTitles = (film: ResolvedFilm) =>
+  [...new Set(film.readings.map((reading) => reading.section))].map((section) => chapters[film.locale][section]);

@@ -15,6 +15,35 @@ const smooth = (t: number) => {
 
 export type CameraMove = "orbitL" | "orbitR" | "push" | "crane" | "arc" | "dutch" | "rise" | "slide";
 
+export const CAMERA_ENTRY_SECONDS = 1.5;
+
+const FILM_MOVES: Record<string, readonly CameraMove[]> = {
+  SKY: ["orbitL", "crane", "orbitR"],
+  ASC: ["orbitL", "crane", "push"],
+  PLANET_HOUSE_SIGN: ["arc", "crane", "push"],
+  PLANET_NAKSHATRA: ["rise", "orbitR", "push"],
+  HOUSE_LORD: ["crane", "orbitL", "arc"],
+  PLANET_ASPECT: ["arc", "push", "orbitR"],
+};
+
+export const pickCameraVariant = (seed: number, previous?: number) =>
+  previous === undefined ? seed % 3 : (previous + 1 + seed % 2) % 3;
+
+export const cameraPacingForScene = (scene: string, variant: number, speechSeconds: number) => {
+  const move = FILM_MOVES[scene][variant];
+  if (scene === "PLANET_ASPECT") {
+    return {
+      move,
+      aspectAt: speechSeconds >= 6.5 ? Math.min(6, speechSeconds * [0.34, 0.4, 0.46][variant]) : 0,
+      pullBackAt: speechSeconds >= 17 ? speechSeconds * 0.72 : undefined,
+    };
+  }
+  if (speechSeconds < 9) return { move };
+  const detailAt = Math.min(7, speechSeconds * [0.32, 0.39, 0.44][variant]);
+  const pullBackAt = speechSeconds >= 17 ? Math.max(detailAt + 4, speechSeconds * 0.72) : undefined;
+  return { move, detailAt, pullBackAt };
+};
+
 export type CameraTrackOptions = {
   /** World-space chart target, such as a planet, house marker or aspect midpoint. */
   point: Vector3;
@@ -187,6 +216,59 @@ export const cameraAspectForPoints = (points: Vector3[], progress = 0, portrait 
   return { pos, look, fov: 50 };
 };
 
+/** Angle across the committed link and fit its entire curve above the reading panel. */
+export const cameraAspectForFilm = (points: Vector3[], progress: number, portrait: boolean, variant: number): FilmCam => {
+  const center = new Box3().setFromPoints(points).getCenter(new Vector3());
+  const back = new Vector3().crossVectors(UP, points[points.length - 1].clone().sub(points[0]));
+  if (back.lengthSq() < 1) back.set(0, 0, 1);
+  if (back.dot(center) > 0) back.negate();
+  const k = clamp(progress);
+  const angle = [-0.46 + 0.2 * k, 0.12 - 0.16 * k, 0.48 - 0.23 * k][variant];
+  const elevation = [0.48, 0.9, 0.65][variant];
+  back.normalize().applyAxisAngle(UP, angle).multiplyScalar(Math.cos(elevation)).setY(Math.sin(elevation));
+  const forward = back.clone().negate();
+  const right = new Vector3().crossVectors(forward, UP).normalize();
+  const vertical = new Vector3().crossVectors(right, forward);
+  const fov = 48;
+  const tan = Math.tan(fov * Math.PI / 360);
+  const safeWidth = tan * (portrait ? 0.78 : 1.08);
+  const safeHeight = tan * (portrait ? 0.96 : 0.66);
+  const distance = Math.max(17, ...points.map((point) => {
+    const delta = point.clone().sub(center);
+    return Math.max(Math.abs(delta.dot(right)) / safeWidth, Math.abs(delta.dot(vertical)) / safeHeight) - delta.dot(forward);
+  })) + lerp(8, 4, k);
+  return {
+    pos: center.clone().addScaledVector(back, distance),
+    look: center.clone().addScaledVector(right, portrait ? 0 : 0.16 * distance),
+    fov,
+  };
+};
+
+export const cameraSkyForFilm = (progress: number, portrait: boolean, variant: number, detail: number): FilmCam => {
+  const k = clamp(progress);
+  const yaw = [0.5 + 0.38 * k, -0.56 + 0.12 * k, 1.9 - 0.4 * k][variant];
+  const pitch = [0.83 + 0.15 * k, 1.35 - 0.43 * k, 0.96 + 0.12 * k][variant];
+  const distance = (portrait ? 148 : 124) * (1 - detail * 0.23);
+  return { pos: fromCylindrical(yaw, distance * Math.cos(pitch), distance * Math.sin(pitch)), look: new Vector3(), fov: 48 };
+};
+
+export const cameraNakshatraForFilm = (
+  subject: Vector3, relic: Vector3, radius: number, progress: number, variant: number, detail: number, pullBack: number,
+): FilmCam => {
+  const k = clamp(progress);
+  const look = subject.clone().lerp(relic, lerp(0.46, 0.6, detail));
+  const inward = look.clone().setY(0).normalize().negate();
+  const tangent = new Vector3().crossVectors(inward, UP);
+  const side = relic.clone().sub(subject).dot(tangent) < 0 ? 1 : -1;
+  const yaw = side * [35 - 12 * k, 28 + 15 * k, 51 - 8 * k][variant] * Math.PI / 180;
+  const pitch = [13 + 6 * k, 34 - 15 * k, 21 - 5 * k][variant] * Math.PI / 180;
+  const approach = variant === 2 ? 1 - 0.15 * k : 1;
+  const distance = Math.max(13, subject.distanceTo(relic) * 1.87 + radius * 2.1) * approach * (1 - 0.21 * detail + 0.22 * pullBack);
+  const pos = look.clone().addScaledVector(inward.applyAxisAngle(UP, yaw), distance * Math.cos(pitch))
+    .addScaledVector(UP, distance * Math.sin(pitch));
+  return { pos, look, fov: 43 };
+};
+
 const blendWindow = (progress: number, window: readonly [number, number], durationSeconds: number) => {
   const ramp = Math.max(0.06, 1 / Math.max(1, durationSeconds));
   const [start, end] = window;
@@ -237,7 +319,7 @@ export const cameraTrackForTarget = ({
     target = mixCam(target, aspect, blend);
   }
   if (!start) return target;
-  const flightDuration = Math.min(1, 1.5 / windowDuration);
+  const flightDuration = Math.min(1, CAMERA_ENTRY_SECONDS / windowDuration);
   if (k >= flightDuration) return target;
   return cameraFlyArc(start, target, k / flightDuration);
 };

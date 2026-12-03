@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+
+/// Polls the authenticated Astara bridge using the app's shared Dio client.
+@LazySingleton(as: IFilmRepository)
+final class FilmRepository implements IFilmRepository {
+  FilmRepository(@Named(DioScope.main) this._dio);
+
+  final Dio _dio;
+
+  @override
+  Stream<FilmManifest> watch({required String locale, bool retry = false}) {
+    return Stream.multi((controller) {
+      final cancellation = CancelToken();
+      controller.onCancel = cancellation.cancel;
+
+      Future<void> poll() async {
+        final elapsed = Stopwatch()..start();
+        var restart = retry;
+        while (!cancellation.isCancelled &&
+            elapsed.elapsed < const Duration(minutes: 3)) {
+          final response = await _dio.post<Map<String, dynamic>>(
+            '/vedic/chart-film',
+            data: {'locale': locale, if (restart) 'retry': true},
+            cancelToken: cancellation,
+          );
+          restart = false;
+          final envelope = response.data;
+          final body = envelope?['data'];
+          if (envelope?['success'] != true || body is! Map<String, dynamic>) {
+            throw const FormatException('Film response is missing data');
+          }
+          switch (body['status']) {
+            case 'ready':
+              final manifest = _decode(body['manifest']);
+              if (manifest.locale != locale) {
+                throw const FormatException('Unexpected Film locale');
+              }
+              if (!cancellation.isCancelled) controller.add(manifest);
+              return;
+            case 'failed':
+              throw const AppFailure(AppFailureReason.aiUnavailable);
+            case 'pending':
+              final delay = (body['retryAfterMs'] as int? ?? 5000).clamp(
+                100,
+                12000,
+              );
+              await Future.any([
+                Future<void>.delayed(Duration(milliseconds: delay)),
+                cancellation.whenCancel,
+              ]);
+            default:
+              throw const FormatException('Unknown Film status');
+          }
+        }
+        if (!cancellation.isCancelled) {
+          throw const AppFailure(AppFailureReason.timeout);
+        }
+      }
+
+      unawaited(() async {
+        try {
+          await guardFailure(() async {
+            try {
+              await poll();
+            } on DioException catch (error) {
+              final status = error.response?.statusCode;
+              if (status == 404 || status == 412) {
+                throw const AppFailure(AppFailureReason.invalidResourceState);
+              }
+              rethrow;
+            }
+          });
+        } catch (error, stack) {
+          if (!cancellation.isCancelled) controller.addError(error, stack);
+        } finally {
+          await controller.close();
+        }
+      }());
+    });
+  }
+}
+
+FilmManifest _decode(Object? json) {
+  if (json is! Map<String, dynamic> ||
+      json['status'] != 'committed' ||
+      json['openingScene'] != 'OPENING' ||
+      json['endingScene'] != 'ENDING') {
+    throw const FormatException('Film is not committed');
+  }
+  return FilmManifest(
+    filmId: json['filmId'] as String,
+    locale: json['locale'] as String,
+    chartRevision: json['chartRevision'] as String,
+    dashaAsOf: json['dashaAsOf'] as String,
+    registryVersion: json['registryVersion'] as String,
+    policyVersion: json['policyVersion'] as String,
+    knowledgeVersion: json['knowledgeVersion'] as String,
+    readings: [
+      for (final reading
+          in (json['readings'] as List).cast<Map<String, dynamic>>())
+        FilmManifestReading(
+          readingId: reading['readingId'] as String,
+          section: reading['section'] as String,
+          slot: reading['slot'] as String,
+          configurationId: reading['configurationId'] as String,
+          sceneType: reading['sceneType'] as String,
+          sceneParams: reading['sceneParams'] as Map<String, dynamic>,
+          markdown: reading['markdown'] as String,
+          evidenceIds: (reading['evidenceIds'] as List).cast<String>(),
+        ),
+    ],
+  );
+}

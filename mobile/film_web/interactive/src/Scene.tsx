@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdditiveBlending, CanvasTexture, DoubleSide, SRGBColorSpace, type BufferGeometry, type Texture, Vector3 } from "three";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { W } from "./layout";
@@ -15,12 +15,12 @@ import { DignityLayer } from "../../src/fullfilm/Dignity";
 import { Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
-import { glowTexture } from "../../src/lib/textures";
+import { glowTexture, planetHaloTexture } from "../../src/lib/textures";
 import { normal } from "../../src/lib/fonts";
 import { romanTex } from "../../src/fullfilm/neon";
 import { focusPointForTarget } from "./project";
 import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
-import { NakshatraRelicRing } from "./NakshatraRelicRing";
+import { NakshatraRelicRing, useNakshatraRelics } from "./NakshatraRelicRing";
 import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
 
 const SKY = spaceSkyMatrix();
@@ -39,31 +39,6 @@ const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: numbe
   <sprite position={pos} scale={[size, size, 1]}>
     <spriteMaterial map={glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
   </sprite>;
-
-let planetHaloMap: CanvasTexture | null = null;
-const planetHaloTexture = () => {
-  if (planetHaloMap) return planetHaloMap;
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = canvas.getContext("2d")!;
-  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, "rgba(255,255,255,0)");
-  gradient.addColorStop(0.42, "rgba(255,255,255,0)");
-  gradient.addColorStop(0.45, "rgba(255,255,255,0.2)");
-  gradient.addColorStop(0.48, "rgba(255,255,255,0.9)");
-  gradient.addColorStop(0.5, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.53, "rgba(255,255,255,0.7)");
-  gradient.addColorStop(0.62, "rgba(255,255,255,0.48)");
-  gradient.addColorStop(0.76, "rgba(255,255,255,0.24)");
-  gradient.addColorStop(0.9, "rgba(255,255,255,0.1)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 64, 64);
-  planetHaloMap = new CanvasTexture(canvas);
-  planetHaloMap.colorSpace = SRGBColorSpace;
-  return planetHaloMap;
-};
 
 const PLANET_GLOW_COLORS: Record<string, string> = {
   Sun: "#ffda91", Moon: "#e4f1ff", Mercury: "#c8eaff", Venus: "#ffd2a0", Mars: "#ff806c",
@@ -211,16 +186,14 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
     const link = links.find((candidate) => candidate.id === id);
     return link ? [link] : [];
   });
-  const aspectKey = activeAspectIds.join(",");
   const detailedBeat = activeLinks.length > 0 && (C.sceneBeat === "aspect" || C.activeTarget?.kind === "aspect" && C.sceneBeat === "manual");
-  const [aspectStartedAt, setAspectStartedAt] = useState(t);
-  useEffect(() => { setAspectStartedAt(t); }, [aspectKey, C.sceneBeat]);
+  const local = Math.max(0, t - C.sceneBeatAt);
   const linkLength = Math.max(72, activeLinks.length * 10 + 36);
   return <>
     {curves.map(({ id, pts, positions, color, glitter }, i) => {
     const readingAspect = activeAspectIds.length > 0;
     const on = hover === id || activeAspectSet.has(id);
-    const beatProgress = C.reduced ? 1 : Math.min(1, Math.max(0, (t - aspectStartedAt) / (22 / 24)));
+    const beatProgress = C.reduced ? 1 : Math.min(1, local / (22 / 24));
     const reveal = readingAspect && on ? beatProgress : 1;
     const pointCount = readingAspect && on && !C.reduced ? Math.max(2, Math.ceil(reveal * pts.length)) : pts.length;
     const k = readingAspect && on ? reveal : ((t * 0.18 + i * 0.137) % 1 + 1) % 1;
@@ -240,8 +213,9 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
     {detailedBeat && <AspectLinks
       links={activeLinks}
       chart={chart}
-      local={C.reduced ? 80 : Math.max(0, (t - aspectStartedAt) * 24)}
+      local={C.reduced ? 80 : local * 24}
       len={linkLength}
+      hold={C.ruleScene && C.sceneBeat === "aspect"}
       t={t}
       family={normal.fontFamily}
       cam={C.cam?.pos ?? new Vector3(0, 0, 100)}
@@ -263,7 +237,7 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
   return null;
 };
 
-const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> = ({ a, chart, cam }) => {
+const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
   const t = C.sceneT;
   const hover = C.hover;
   const target = C.activeTarget;
@@ -272,7 +246,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
   const hoveredBody = hover?.kind === "body" ? chart.bodies.find((body) => body.id === hover.id) ?? null : null;
   const bodyOn = (body: FilmChartPayload["bodies"][number]) => body.id === focusedBody?.id || body.id === hoveredBody?.id;
   const houseGlow: Record<number, number> = {};
-  if (target?.kind === "house" && target.houseNumber) houseGlow[target.houseNumber] = 0.9;
+  if (target?.houseNumber && (target.kind === "house" || target.emphasizeHouse)) houseGlow[target.houseNumber] = 0.9;
   if (hover?.kind === "house") houseGlow[Number(hover.id)] = 0.85;
   if (target?.kind === "aspect") {
     const house = chart.aspects?.find((aspect) => aspect.id === target.id)?.targetHouseNumber;
@@ -287,6 +261,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
   const focusedAscendant = target?.kind === "ascendant";
   const ascendantHovered = hover?.kind === "ascendant";
   const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null;
+  const relicLongitude = target && C.ruleScene && !target.focusNakshatra && !focusedAscendant ? null : focusLongitude;
   const effectPos = target ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
@@ -295,7 +270,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={0.9} />
-    <NakshatraRelicRing chart={chart} focusLongitude={focusLongitude ?? undefined} time={t} reduced={C.reduced} />
+    <NakshatraRelicRing chart={chart} models={relics} focusLongitude={relicLongitude ?? undefined} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} reduced={C.reduced} />
     {chart.bodies.map((body) => {
@@ -305,7 +280,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
-    {ascPos && <sprite position={ascPos} scale={[3.4, 1.7, 1]} renderOrder={12}>
+    {ascPos && (!C.ruleScene || focusedAscendant || target?.kind === "overview") && <sprite position={ascPos} scale={[3.4, 1.7, 1]} renderOrder={12}>
       <spriteMaterial map={romanTex("ASC")} color={focusedAscendant ? "#fff0bd" : "#d6e7ff"} transparent opacity={focusedAscendant ? 1 : 0.94} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>}
     {hoveredBody && (() => {
@@ -315,7 +290,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam }> 
     {(C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={normal.fontFamily} reduced={C.reduced} />
-    {C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} reduced={C.reduced} />}
+    {C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} elapsed={t - C.sceneBeatAt} reduced={C.reduced} />}
   </>;
 };
 
@@ -346,6 +321,7 @@ const Driver: React.FC = () => {
 
 export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = ({ a, chart }) => {
   useTick();
+  const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
   const cam = C.cam ?? fallbackCam;
   const opening = C.sceneBeat === "opening";
@@ -356,6 +332,6 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = 
       ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
       : chart && closing
         ? <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-        : <><CameraRig cam={cam} />{chart && <LiveChart a={a} chart={chart} cam={cam} />}</>}
+        : <><CameraRig cam={cam} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
   </>;
 };

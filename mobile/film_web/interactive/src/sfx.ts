@@ -1,5 +1,6 @@
 import type { FilmSceneTarget } from "./chart";
 import type { AudioEvent } from "./audio";
+import { METEOR_HOLD_FRAME, METEOR_SWEEP_FRAME, METEOR_ZOOM_FRAME, OPENING_CHAPTER_FRAME, OPENING_FPS, OPENING_FRAMES } from "./opening_meteors";
 
 export type FilmSceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "dignity" | "closing";
 
@@ -92,6 +93,9 @@ export const sfxEventsForOpening = (tocRows = 5): AudioEvent[] => {
     { src: "sfx/whoosh.mp3", at: 8.7, vol: 0.13, rate: 0.7, dur: 1 },
     { src: "sfx/drone.mp3", at: 9.2, vol: 0.11, dur: 15.63, fadeIn: 1.2, fadeOut: 0.8 },
     event("bell", 14.48, 0.12, 5.8),
-    ...Array.from({ length: ticks }, (_, index) => event("tick", 20.54 + index * 0.375, 0.13, 0.39, index, 1 + index * 0.08)),
+    ...Array.from({ length: ticks }, (_, index) => event("tick", (OPENING_CHAPTER_FRAME + 8 + index * 9) / OPENING_FPS, 0.13, 0.39, index, 1 + index * 0.08)),
+    event("whoosh2", METEOR_SWEEP_FRAME / OPENING_FPS, 0.12, (METEOR_HOLD_FRAME - METEOR_SWEEP_FRAME) / OPENING_FPS),
+    event("brake", METEOR_HOLD_FRAME / OPENING_FPS, 0.1, 0.32),
+    event("riser", METEOR_ZOOM_FRAME / OPENING_FPS, 0.09, (OPENING_FRAMES - METEOR_ZOOM_FRAME) / OPENING_FPS),
   ];
 };

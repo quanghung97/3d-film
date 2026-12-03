@@ -481,6 +481,8 @@ export function validate(
     EnvironmentVariables,
     {
       ...config,
+      // Implicit Boolean conversion treats the nonempty string 'false' as true.
+      ...(config.GRPC_USE_TLS === 'false' ? { GRPC_USE_TLS: false } : {}),
       APPLE_ALLOW_SANDBOX_IN_PROD:
         sandboxOptIn === true || sandboxOptIn === 'true',
     },
