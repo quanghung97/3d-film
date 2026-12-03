@@ -95,6 +95,18 @@ void main() {
         return bridgeReady && film.requests == 1;
       });
       expect(film.locale, 'en');
+      expect(film.mode, AstrologyMode.vedic);
+      await _until(
+        tester,
+        'waited for AI content before offering playback',
+        () {
+          return _has(web, '''
+          Array.from(document.querySelectorAll('button:disabled'))
+            .some(button => button.textContent === 'Preparing film…') &&
+          document.querySelector('[aria-label="Play film"], .film-opening-controls') === null
+        ''');
+        },
+      );
       await _until(tester, 'preloaded bundled Nakshatra models', () {
         return _has(web, r'''
           (() => {
@@ -116,19 +128,19 @@ void main() {
           bridge.setNarrationClock = (...args) => {
             if (!window.filmTestHoldClock) clock(...args);
           };
-          bridge.setNarrationPlan = (plan, playInitialOverview) => {
+          bridge.setNarrationPlan = (plan) => {
             if (plan.filmId === '${_manifest.filmId}') {
               window.filmTestPlan = plan;
               window.filmTestInstall = () => {
-                install(plan, playInitialOverview);
+                install(plan);
                 window.filmTestVoice = 'ready';
               };
             } else {
-              install(plan, playInitialOverview);
+              install(plan);
             }
           };
-          bridge.setNarrationError = (message, playInitialOverview) => {
-            fail(message, playInitialOverview);
+          bridge.setNarrationError = (message, filmId) => {
+            fail(message, filmId);
             window.filmTestVoice = 'unavailable';
           };
           const AudioContextType = window.AudioContext ?? window.webkitAudioContext;
@@ -199,6 +211,13 @@ void main() {
           'document.querySelector(\'[aria-label="$playLabel"]\') !== null',
         );
       });
+      expect(
+        await _has(web, r'''
+          document.querySelector('.film-opening-controls, .film-caption-markdown') === null
+        '''),
+        isTrue,
+        reason: 'Preparing narration must leave the Film at the Play button',
+      );
       if (Platform.isIOS) {
         // Simulate a previous player leaving the shared session on ambient.
         await (await AudioSession.instance).configure(
@@ -216,6 +235,7 @@ void main() {
             window.filmTestCueScheduled === true &&
             window.filmTestAudioContext?.state === 'running' &&
             document.querySelector('.film-caption-markdown') === null &&
+            document.querySelector('.film-opening-controls') === null &&
             (!navigator.audioSession || navigator.audioSession.type === 'playback')
           ''');
         });
@@ -329,7 +349,7 @@ void main() {
         );
         await web.runJavaScript('''
           document.querySelector('.film-reading button').click();
-          window.AstaraFilm.setNarrationError('Voice unavailable', false);
+          window.AstaraFilm.setNarrationError('Voice unavailable', '${_manifest.filmId}');
         ''');
         await _until(tester, 'offered playback without an available voice', () {
           return _has(web, '''
@@ -340,6 +360,200 @@ void main() {
       expect(film.requests, 1);
       await tester.pumpWidget(const SizedBox.shrink());
     },
+  );
+
+  testWidgets('Western Film waits for AI and plays only the overview chapter', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'western-film-journey',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      accessMode: AccessMode.lifeMap,
+      mode: AstrologyMode.western,
+      birthDate: DateTime(1993, 8, 22),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    final film = _FilmRepository(_westernManifest);
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FilmScreen(
+              chartIdentity: filmChartIdentity(user),
+              isActive: true,
+              repository: film,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _until(tester, 'mounted the Western WebView', () async {
+      return find.byKey(FilmKey.webView).evaluate().length == 1;
+    });
+    final web = WebViewController.fromPlatform(
+      tester
+          .widget<WebViewWidget>(find.byKey(FilmKey.webView))
+          .platform
+          .params
+          .controller,
+    );
+    await _until(tester, 'showed the Western chart and waited for AI', () {
+      return _has(web, '''
+        Array.from(document.querySelectorAll('button:disabled'))
+          .some(button => button.textContent === 'Preparing film…') &&
+        document.querySelector('[aria-label="Play film"], .film-opening-controls, .film-editorial-reading') === null
+      ''');
+    });
+    expect(film.mode, AstrologyMode.western);
+    await _capture(tester, 'pending', 'western');
+    await web.runJavaScript('''
+      Array.from(document.querySelectorAll('button'))
+        .find(button => button.textContent.includes('ALL READINGS')).click();
+    ''');
+    await _until(tester, 'offered English All Readings while waiting', () {
+      return _has(web, '''
+        document.querySelector('.drawer')?.textContent.includes('Jupiter in Cancer') === true &&
+        !document.querySelector('.drawer').textContent.includes('Film Overview')
+      ''');
+    });
+    await _capture(tester, 'all-readings-pending', 'western');
+    await web.runJavaScript('''
+      const bridge = window.AstaraFilm;
+      const install = bridge.setNarrationPlan;
+      bridge.setNarrationPlan = plan => {
+        window.filmTestPlan = plan;
+        install(plan);
+      };
+      const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+      window.AstaraFilmChannel.postMessage = message => {
+        if (message.startsWith('{')) {
+          const cue = JSON.parse(message);
+          if (cue.type === 'narration.playFilm') window.filmTestClip = cue;
+        }
+        send(message);
+      };
+    ''');
+    film.deliver.complete();
+    await _until(tester, 'offered the committed AI Overview', () {
+      return _has(web, '''
+        Array.from(document.querySelectorAll('.drawer button:enabled'))
+          .some(button => button.textContent === 'Film Overview') &&
+        document.querySelector('.film-editorial-reading, .film-opening-controls') === null
+      ''');
+    });
+    await _capture(tester, 'all-readings-ready', 'western');
+    await web.runJavaScript('''
+      Array.from(document.querySelectorAll('.drawer button'))
+        .find(button => button.textContent === 'Film Overview').click();
+    ''');
+    await _until(tester, 'started on the exact AI Overview text', () {
+      return _has(web, '''
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.' &&
+        document.querySelector('[aria-label="Pause film"]') !== null
+      ''');
+    });
+    if (Platform.isIOS) {
+      expect(
+        await _has(web, '''
+          (() => {
+            const first = window.filmTestPlan.segments.find(segment => segment.id === 'identity');
+            const last = window.filmTestPlan.segments.find(segment => segment.id === 'weaknesses');
+            const clip = window.filmTestClip;
+            return clip?.seconds === 0 && clip.clipStart === first.start &&
+              clip.clipEnd === last.start + last.duration;
+          })()
+        '''),
+        isTrue,
+        reason: 'Overview must use the prepared Film audio with chapter bounds',
+      );
+    }
+    await web.runJavaScript('''
+      document.querySelector('[aria-label="Pause film"]').click();
+    ''');
+    await _until(tester, 'paused after the user pressed Pause', () {
+      return _has(web, '''
+        document.querySelector('.film-reading [aria-label="Play film"]') !== null
+      ''');
+    });
+    await web.runJavaScript('''
+      document.querySelector('[aria-label="Previous reading"]').click();
+    ''');
+    expect(
+      await _has(web, '''
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.'
+      '''),
+      isTrue,
+    );
+    for (final text in [
+      'Personality comes next.',
+      'Strengths have their own scene.',
+      'The overview finishes here.',
+    ]) {
+      await web.runJavaScript('''
+        document.querySelector('[aria-label="Next reading"]').click();
+      ''');
+      await _until(tester, 'reached the next Overview reading', () {
+        return _has(web, '''
+          document.querySelector('.film-caption-markdown')?.innerText === ${jsonEncode(text)}
+        ''');
+      });
+    }
+    await web.runJavaScript('''
+      document.querySelector('[aria-label="Next reading"]').click();
+    ''');
+    expect(
+      await _has(web, '''
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
+      '''),
+      isTrue,
+    );
+    await _capture(tester, 'overview-paused', 'western');
+    await web.runJavaScript('''
+      document.querySelector('.film-reading [aria-label="Play film"]').click();
+    ''');
+    await _until(tester, 'resumed on user input inside the Overview', () {
+      return _has(web, '''
+        document.querySelector('.film-reading [aria-label="Pause film"]') !== null &&
+        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
+      ''');
+    });
+    expect(film.requests, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
+
+Future<void> _capture(WidgetTester tester, String state, String mode) async {
+  if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_EVIDENCE')) {
+    return;
+  }
+  await tester.pump();
+  final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+    RegExp('[:.]'),
+    '-',
+  );
+  await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+    'film--$state--iphone-18-pro-max--en--$mode--$stamp',
   );
 }
 
@@ -374,15 +588,24 @@ Future<void> _until(
 }
 
 final class _FilmRepository implements IFilmRepository {
+  _FilmRepository([FilmManifest? manifest]) : manifest = manifest ?? _manifest;
+
+  final FilmManifest manifest;
   final deliver = Completer<void>();
   int requests = 0;
   String? locale;
+  AstrologyMode? mode;
 
   @override
-  Stream<FilmManifest> watch({required String locale, bool retry = false}) {
+  Stream<FilmManifest> watch({
+    required AstrologyMode mode,
+    required String locale,
+    bool retry = false,
+  }) {
     this.locale = locale;
+    this.mode = mode;
     requests++;
-    return Stream.fromFuture(deliver.future.then((_) => _manifest));
+    return Stream.fromFuture(deliver.future.then((_) => manifest));
   }
 }
 
@@ -491,6 +714,77 @@ final _manifest = FilmManifest(
   ],
 );
 const _jupiter = {'planet': 'jupiter', 'house': 5, 'sign': 'cancer'};
+
+const _westernChart = WesternPartnerChartResult(
+  ascendant: WesternPartnerChartAscendant(
+    sign: ZodiacSign.pisces,
+    degree: '14°00′',
+  ),
+  houses: [
+    WesternPartnerChartHouse(
+      house: 1,
+      sign: ZodiacSign.pisces,
+      houseLord: AstrologyPlanet.jupiter,
+    ),
+    WesternPartnerChartHouse(
+      house: 5,
+      sign: ZodiacSign.cancer,
+      planets: [
+        WesternPartnerChartPlanet(
+          planet: AstrologyPlanet.jupiter,
+          sign: ZodiacSign.cancer,
+          degree: '8°00′',
+        ),
+        WesternPartnerChartPlanet(
+          planet: AstrologyPlanet.moon,
+          sign: ZodiacSign.cancer,
+          degree: '25°00′',
+        ),
+      ],
+    ),
+  ],
+);
+
+final _westernManifest = FilmManifest(
+  filmId: 'western-film',
+  locale: 'en',
+  mode: AstrologyMode.western,
+  chartRevision: _manifest.chartRevision,
+  dashaAsOf: _manifest.dashaAsOf,
+  registryVersion: _manifest.registryVersion,
+  policyVersion: _manifest.policyVersion,
+  knowledgeVersion: _manifest.knowledgeVersion,
+  readings: [
+    _manifest.readings[0],
+    _reading('asc', 'intro', 'intro', 'ASC', const {
+      'house': 1,
+      'sign': 'pisces',
+    }, 'Pisces was rising when you were born.'),
+    _manifest.readings[2],
+    _reading('moon', 'intro', 'intro', 'PLANET_HOUSE_SIGN', const {
+      'planet': 'moon',
+      'house': 5,
+      'sign': 'cancer',
+    }, 'Your Moon sits in Cancer.'),
+    for (final entry in const {
+      'identity': 'The overview starts here.',
+      'personality': 'Personality comes next.',
+      'strengths': 'Strengths have their own scene.',
+      'weaknesses': 'The overview finishes here.',
+    }.entries)
+      _reading(
+        entry.key,
+        'overview',
+        entry.key,
+        'PLANET_HOUSE_SIGN',
+        _jupiter,
+        entry.value,
+      ),
+    ..._manifest.readings.where(
+      (reading) => !['intro', 'overview'].contains(reading.section),
+    ),
+  ],
+);
 
 FilmManifestReading _reading(
   String id,

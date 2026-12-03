@@ -13,6 +13,7 @@ message RequestChartFilm {
   string chart_id = 2;
   string locale = 3;
   bool retry = 4;
+  optional string mode = 5; // vedic or western. Derived from the saved chart when omitted.
 }
 
 message ChartFilmResponse {
@@ -34,6 +35,7 @@ message ChartFilmManifest {
   string ending_scene = 9; // ENDING
   repeated ChartFilmReading readings = 10; // Canonical playback order.
   string knowledge_version = 11;
+  optional string mode = 12; // Legacy manifests without mode are Vedic.
 }
 
 message ChartFilmReading {

@@ -1,3 +1,5 @@
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+
 /// An immutable, versioned Film delivered by the chart service.
 final class FilmManifest {
   FilmManifest({
@@ -9,10 +11,15 @@ final class FilmManifest {
     required this.policyVersion,
     required this.knowledgeVersion,
     required List<FilmManifestReading> readings,
+    this.mode = AstrologyMode.vedic,
   }) : readings = List.unmodifiable(readings);
 
   final String filmId;
   final String locale;
+
+  /// Saved chart mode carried by [mode] on the wire. Legacy manifests are Vedic.
+  final AstrologyMode mode;
+
   final String chartRevision;
   final String dashaAsOf;
   final String registryVersion;
@@ -24,6 +31,7 @@ final class FilmManifest {
   Map<String, Object?> toJson() => {
     'filmId': filmId,
     'locale': locale,
+    'mode': mode.wireValue,
     'chartRevision': chartRevision,
     'dashaAsOf': dashaAsOf,
     'registryVersion': registryVersion,

@@ -14,7 +14,7 @@ import {
 import { cloneCam, mixCam, Orbit, type FilmCam } from "./cam";
 import { PORTRAIT } from "./layout";
 import { focusPointForTarget } from "./project";
-import { filmChapterTitles, filmReadingSeconds, requiresManifest } from "./film-manifest";
+import { filmChapterTitles, filmOverviewReadings, filmReadingSeconds } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
 import { nakshatraRelicPosition } from "./NakshatraRelicRing";
 
@@ -39,9 +39,8 @@ const LORDSHIP_MINIMUM_SECONDS = LORDSHIP_HOUSE_PHASE_SECONDS + CAMERA_ENTRY_SEC
 let narrationPlan: NarrationPlan | null = null;
 let singleNarrationPlan: NarrationPlan | null = null;
 let singleNarrationPending = false;
-let initialOverviewPending = false;
-let initialOverviewStarted = false;
-let initialOverviewPendingChart: FilmChartPayload | null = null;
+let overviewNarrationPlan: NarrationPlan | null = null;
+let playingOverview = false;
 let narrationTimelineEnabled = false;
 let narrationPosition = 0;
 let narrationPositionAt = 0;
@@ -69,6 +68,8 @@ declare global {
 const postNative = (message: Record<string, unknown>) => {
   window.AstaraFilmChannel?.postMessage(JSON.stringify(message));
 };
+
+const activeNarrationPlan = () => singleNarrationPlan ?? overviewNarrationPlan ?? narrationPlan;
 
 const notifyRenderState = () => window.dispatchEvent(new Event("astara-film-render-state"));
 
@@ -386,34 +387,10 @@ const eventsForBeats = (reading: FilmReading, chart: FilmChartPayload, beats: Sc
   return events;
 };
 
-const playbackScript = (chart: FilmChartPayload) => {
-  if (requiresManifest(chart)) return chart.film?.readings ?? [];
-  const readings = readingsForChart(chart);
-  const overview = readings.filter((reading) => reading.group === "overview");
-  const ascendant = readings.filter((reading) => reading.group === "ascendant");
-  const planets = readings.filter((reading) => reading.group === "body").sort((a, b) => Number(b.label.startsWith("Sun ")) - Number(a.label.startsWith("Sun ")));
-  const aspects = readings.filter((reading) => reading.group === "aspect");
-  const selectedAspects: FilmReading[] = [];
-  const aspectSources = new Set<string>();
-  for (const reading of aspects) {
-    const source = reading.target.bodyId ?? reading.target.id;
-    if (!aspectSources.has(source) && selectedAspects.length < 4) {
-      selectedAspects.push(reading);
-      aspectSources.add(source);
-    }
-  }
-  for (const reading of aspects) {
-    if (selectedAspects.length >= 4) break;
-    if (!selectedAspects.some((selected) => selected.id === reading.id)) selectedAspects.push(reading);
-  }
-  const periods = readings.filter((reading) => reading.group === "period" && /^period-\d+$/.test(reading.id)).slice(0, 4);
-  return [...overview, ...ascendant, ...planets, ...selectedAspects, ...periods];
-};
-
 const minimumReadingDuration = (reading: FilmReading) => reading.leadTarget && !C.reduced ? LORDSHIP_MINIMUM_SECONDS : 0;
 
 const durationFor = (reading: FilmReading) => {
-  const activePlan = singleNarrationPlan ?? narrationPlan;
+  const activePlan = activeNarrationPlan();
   const narration = narrationTimelineEnabled ? activePlan?.segments.find((segment) => segment.id === reading.id) : undefined;
   if (narration) return narration.duration;
   if (reading.plainText !== undefined) {
@@ -448,7 +425,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   C.readingId = reading.id;
   C.ruleScene = Boolean(reading.ruleScene);
   C.narrationMode = narrationTimelineEnabled;
-  const activePlan = singleNarrationPlan ?? narrationPlan;
+  const activePlan = activeNarrationPlan();
   C.speechDuration = narrationTimelineEnabled ? activePlan?.segments.find((segment) => segment.id === reading.id)?.speechDuration ?? 0 : 0;
   C.activeTarget = reading.target;
   C.sceneT = 0;
@@ -492,8 +469,8 @@ export const start = (id: string, chart: FilmChartPayload) => {
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
   singleNarrationPlan = null;
   singleNarrationPending = false;
-  initialOverviewPending = false;
-  initialOverviewPendingChart = null;
+  overviewNarrationPlan = null;
+  playingOverview = false;
   narrationTimelineEnabled = false;
   C.narrationMode = false;
   C.playing = false;
@@ -515,6 +492,13 @@ export const start = (id: string, chart: FilmChartPayload) => {
 const playScriptIndex = (index: number, chart: FilmChartPayload) => {
   const id = playbackIds[index];
   if (!id) {
+    if (playingOverview) {
+      C.playing = false;
+      C.playbackPaused = true;
+      audio.stop();
+      bump();
+      return;
+    }
     playbackOpening = false;
     playbackClosing = !C.reduced;
     playbackIndex = playbackIds.length;
@@ -547,49 +531,21 @@ const playScriptIndex = (index: number, chart: FilmChartPayload) => {
 };
 
 /** Starts a short chart-specific film using the supplied reading data. */
-export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0) => {
-  if (requiresManifest(chart) && !chart.film) return;
-  if (playbackChart === chart && C.playing && playbackIds.length > 0) return;
-  if (!filmReturnPoint || filmReturnPoint.filmId !== chart.film?.id) resetCameraDirections();
+export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = false) => {
+  const film = chart.film;
+  if (!film || !C.appActive) return;
+  const readings = overview ? filmOverviewReadings(film) : film.readings;
+  if (!readings.length || (playbackChart === chart && C.playing && playingOverview === overview)) return;
+  if (!filmReturnPoint || filmReturnPoint.filmId !== film.id) resetCameraDirections();
   filmReturnPoint = null;
   manualCameraControlActive = false;
-  postNative({ type: "narration.initialOverviewPlayed" });
-  if (narrationPlan) {
-    singleNarrationPlan = null;
-    singleNarrationPending = false;
-    audio.stop();
-    audio.ensure();
-    playbackChart = chart;
-    playbackIds = narrationPlan.segments.map((segment) => segment.id);
-    playbackIndex = -1;
-    playbackRemaining = 0;
-    playbackOpening = true;
-    playbackClosing = false;
-    playbackOpeningEvents = [];
-    playbackSceneBeats = [];
-    playbackSceneBeatIndex = -1;
-    playbackCameraTrack = null;
-    narrationTimelineEnabled = true;
-    C.narrationMode = true;
-    C.playing = true;
-    C.playbackPaused = false;
-    C.closingFinished = false;
-    C.mode = "explore";
-    C.readingId = null;
-    C.activeTarget = null;
-    C.sceneBeat = "opening";
-    C.sceneT = 0;
-    C.readingElapsed = 0;
-    C.sceneAspectId = null;
-    C.sceneAspectIds = [];
-    setNarrationClock(startSeconds, true, C.readingRate);
-    postNative({ type: "narration.playFilm", seconds: startSeconds });
-    return;
-  }
-  narrationTimelineEnabled = false;
-  audio.stop();
+  playingOverview = overview;
+  overviewNarrationPlan = null;
+  singleNarrationPlan = null;
+  singleNarrationPending = false;
+  C.drawer = false;
   playbackChart = chart;
-  playbackIds = playbackScript(chart).map((reading) => reading.id);
+  playbackIds = readings.map(({ id }) => id);
   playbackIndex = -1;
   playbackRemaining = 0;
   playbackOpening = false;
@@ -598,13 +554,38 @@ export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0) => {
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
-  C.playing = playbackIds.length > 0;
+  C.playing = true;
   C.playbackPaused = false;
   C.closingFinished = false;
   C.sceneAspectId = null;
   C.sceneAspectIds = [];
-  if (!C.playing) { bump(); return; }
-  if (C.reduced) { playScriptIndex(0, chart); return; }
+  audio.stop();
+  if (narrationPlan) {
+    const segments = overview
+      ? narrationPlan.segments.filter(({ id }) => playbackIds.includes(id))
+      : [];
+    const first = segments[0];
+    const last = segments.at(-1);
+    if (first && last) {
+      overviewNarrationPlan = {
+        filmId: film.id,
+        openingDuration: 0,
+        closingDuration: 0,
+        totalDuration: last.start + last.duration - first.start,
+        segments: segments.map((segment) => ({ ...segment, start: segment.start - first.start })),
+      };
+    }
+    audio.ensure();
+    narrationTimelineEnabled = true;
+    setNarrationClock(startSeconds, true, C.readingRate);
+    postNative({
+      type: "narration.playFilm", filmId: film.id, seconds: startSeconds,
+      ...(first && last ? { clipStart: first.start, clipEnd: last.start + last.duration } : {}),
+    });
+    return;
+  }
+  narrationTimelineEnabled = false;
+  if (C.reduced || overview) { playScriptIndex(0, chart); return; }
   playbackOpening = true;
   C.mode = "explore";
   C.readingId = null;
@@ -625,15 +606,16 @@ export const startNarrationReading = (readingId: string, chart: FilmChartPayload
   if (!reading || !narrationPlan || singleNarrationPending) return;
   manualCameraControlActive = false;
 
-  const withBookends = readingId === "overview";
-  if (withBookends) postNative({ type: "narration.initialOverviewPlayed" });
+  if (!chart.film || !C.appActive) return;
+  playingOverview = false;
+  overviewNarrationPlan = null;
   singleNarrationPending = true;
   singleNarrationPlan = null;
   narrationTimelineEnabled = false;
   playbackChart = chart;
   playbackIds = [reading.id];
   playbackIndex = -1;
-  playbackOpening = withBookends && narrationPlan.openingDuration > 0;
+  playbackOpening = false;
   playbackClosing = false;
   playbackOpeningEvents = [];
   playbackSceneBeats = [];
@@ -646,29 +628,22 @@ export const startNarrationReading = (readingId: string, chart: FilmChartPayload
   C.narrationMode = true;
   C.sceneT = 0;
   C.readingElapsed = 0;
-  if (playbackOpening) {
-    C.mode = "explore";
-    C.readingId = null;
-    C.activeTarget = null;
-    C.sceneBeat = "opening";
-  } else {
-    C.mode = "read";
-    C.readingId = reading.id;
-    C.activeTarget = reading.target;
-  }
+  C.mode = "read";
+  C.readingId = reading.id;
+  C.activeTarget = reading.target;
   postNative({
     type: "narration.playReading",
     readingId,
-    openingDuration: withBookends ? narrationPlan.openingDuration : 0,
-    closingDuration: withBookends ? narrationPlan.closingDuration : 0,
+    filmId: chart.film.id,
   });
   bump();
 };
 
 export const installSingleNarrationPlan = (
-  plan: { readingId: string; openingDuration: number; closingDuration: number; speechDuration: number; duration: number },
+  plan: { filmId: string; readingId: string; openingDuration: number; closingDuration: number; speechDuration: number; duration: number },
   chart: FilmChartPayload,
 ) => {
+  if (!singleNarrationPending || chart.film?.id !== plan.filmId || playbackIds[0] !== plan.readingId) return;
   singleNarrationPending = false;
   singleNarrationPlan = {
     openingDuration: plan.openingDuration,
@@ -689,27 +664,8 @@ export const installSingleNarrationPlan = (
   setNarrationClock(0, true, C.readingRate);
 };
 
-export const startInitialOverview = (chart: FilmChartPayload) => {
-  if (requiresManifest(chart)) return;
-  if (initialOverviewStarted) return;
-  initialOverviewPending = true;
-  initialOverviewPendingChart = chart;
-  if (!C.appActive) return;
-  initialOverviewPending = false;
-  initialOverviewPendingChart = null;
-  initialOverviewStarted = true;
-  if (C.playing || C.mode !== "explore") {
-    if (C.playing && C.sceneBeat === "opening") {
-      postNative({ type: "narration.initialOverviewPlayed" });
-    }
-    return;
-  }
-  if (narrationPlan) startNarrationReading("overview", chart);
-  else startAutoplay(chart);
-};
-
 export const togglePlayback = (chart: FilmChartPayload) => {
-  if (requiresManifest(chart) && !chart.film) return;
+  if (!chart.film || !C.appActive) return;
   if (filmReturnPoint?.filmId === chart.film?.id && filmReturnPoint && C.mode === "explore" && !playbackChart) {
     const saved = filmReturnPoint;
     if (narrationPlan) {
@@ -736,8 +692,8 @@ export const togglePlayback = (chart: FilmChartPayload) => {
     if (C.playing) postNative({ type: "narration.pause" });
     else if (narrationTimelineEnabled && singleNarrationPlan && narrationPosition >= singleNarrationPlan.totalDuration) {
       startNarrationReading(singleNarrationPlan.segments[0].id, chart);
-    } else if (narrationTimelineEnabled && narrationPosition >= narrationPlan.totalDuration) {
-      startAutoplay(chart);
+    } else if (narrationTimelineEnabled && narrationPosition >= (activeNarrationPlan()?.totalDuration ?? 0)) {
+      startAutoplay(chart, 0, playingOverview);
     } else if (narrationTimelineEnabled) postNative({ type: "narration.play", seconds: narrationPosition });
     else if (C.readingId) startNarrationReading(C.readingId, chart);
     else startAutoplay(chart);
@@ -751,6 +707,10 @@ export const togglePlayback = (chart: FilmChartPayload) => {
     return;
   }
   if (playbackChart === chart && (playbackOpening || playbackClosing || playbackIndex >= 0 && playbackIndex < playbackIds.length)) {
+    if (playingOverview && playbackRemaining <= 0) {
+      startAutoplay(chart, 0, true);
+      return;
+    }
     audio.setActive(C.appActive);
     audio.ensure();
     C.playing = true;
@@ -768,18 +728,6 @@ export const setFilmActive = (active: boolean) => {
   notifyRenderState();
   audio.setActive(active);
   postNative({ type: "narration.active", active });
-  if (active && initialOverviewPending && initialOverviewPendingChart) {
-    initialOverviewPending = false;
-    const chart = initialOverviewPendingChart;
-    initialOverviewPendingChart = null;
-    initialOverviewStarted = true;
-    if (chart && !C.playing && C.mode === "explore") {
-      if (narrationPlan) startNarrationReading("overview", chart);
-      else startAutoplay(chart);
-    } else if (C.playing && C.sceneBeat === "opening") {
-      postNative({ type: "narration.initialOverviewPlayed" });
-    }
-  }
   if (!active && C.playing) {
     C.playing = false;
     C.playbackPaused = true;
@@ -803,8 +751,8 @@ export const resetForChart = () => {
   filmReturnPoint = null;
   singleNarrationPlan = null;
   singleNarrationPending = false;
-  initialOverviewPending = false;
-  initialOverviewPendingChart = null;
+  overviewNarrationPlan = null;
+  playingOverview = false;
   narrationTimelineEnabled = false;
   narrationPosition = 0;
   narrationPositionAt = 0;
@@ -851,7 +799,7 @@ export const resetForChart = () => {
 };
 
 export const backToSky = () => {
-  if (playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
+  if (!playingOverview && playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
     && (playbackOpening || playbackClosing || C.readingId && playbackChart.film.readings.some((item) => item.id === C.readingId))) {
     filmReturnPoint = {
       filmId: playbackChart.film.id, clock: narrationPosition, elapsed: C.readingElapsed,
@@ -859,6 +807,8 @@ export const backToSky = () => {
     };
   }
   if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
+  overviewNarrationPlan = null;
+  playingOverview = false;
   narrationTimelineEnabled = false;
   C.narrationMode = false;
   audio.stop();
@@ -893,15 +843,18 @@ export const backToSky = () => {
 };
 
 const jumpWithinFilm = (chart: FilmChartPayload, direction: -1 | 1) => {
-  const current = chart.film?.readings.findIndex((entry) => entry.id === C.readingId) ?? -1;
+  const readings = playingOverview ? filmOverviewReadings(chart.film) : chart.film?.readings ?? [];
+  const current = readings.findIndex((entry) => entry.id === C.readingId);
   if (current < 0 || !chart.film) return false;
   const index = current + direction;
-  const next = chart.film.readings[index];
+  const next = readings[index];
   if (index < 0 || !next && direction < 0) return true;
-  if (narrationTimelineEnabled && narrationPlan && !singleNarrationPlan) {
+  if (playingOverview && !next) return true;
+  const plan = activeNarrationPlan();
+  if (narrationTimelineEnabled && plan && !singleNarrationPlan) {
     const time = next
-      ? narrationPlan.segments.find((entry) => entry.id === next.id)?.start
-      : narrationPlan.totalDuration - narrationPlan.closingDuration;
+      ? plan.segments.find((entry) => entry.id === next.id)?.start
+      : plan.totalDuration - plan.closingDuration;
     if (time === undefined) return true;
     const playing = C.playing;
     setNarrationClock(time, playing, C.readingRate);
@@ -925,8 +878,9 @@ export const replayReading = (reading: FilmReading, chart: FilmChartPayload) => 
     return;
   }
   if (!C.reduced) assignCameraVariant(reading, chart, true);
-  if (narrationTimelineEnabled && narrationPlan && !singleNarrationPlan) {
-    const segment = narrationPlan.segments[playbackIndex];
+  const plan = activeNarrationPlan();
+  if (narrationTimelineEnabled && plan) {
+    const segment = plan.segments[playbackIndex];
     playbackIndex = -1;
     setNarrationClock(segment.start, true, C.readingRate);
     postNative({ type: "narration.play", seconds: segment.start });
@@ -984,21 +938,22 @@ export const readingTarget = (chart: FilmChartPayload, id: string): FilmSceneTar
 const narrationReading = (reading: FilmReading) => ({
   id: reading.id,
   text: reading.plainText ?? reading.text,
+  locale: reading.locale ?? "en",
   minimumDuration: minimumReadingDuration(reading) || undefined,
 });
 
 export const narrationConfigForChart = (chart: FilmChartPayload) => ({
-  chartKey: chart.film?.id ?? JSON.stringify(chart),
+  chartKey: chart.film?.id,
   filmId: chart.film?.id,
   openingDuration: C.reduced ? 0 : OPENING_DURATION,
   closingDuration: C.reduced ? 0 : CLOSING_DURATION,
-  readings: playbackScript(chart).map(narrationReading),
+  readings: chart.film?.readings.map(narrationReading) ?? [],
   readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map(narrationReading),
 });
 
 export const installNarrationPlan = (plan: NarrationPlan, chart: FilmChartPayload) => {
-  if (chart.film && (plan.filmId !== chart.film.id
-    || plan.segments.map(({ id }) => id).join("|") !== chart.film.readings.map(({ id }) => id).join("|"))) return false;
+  if (!chart.film || plan.filmId !== chart.film.id
+    || plan.segments.map(({ id }) => id).join("|") !== chart.film.readings.map(({ id }) => id).join("|")) return false;
   narrationPlan = plan;
   singleNarrationPlan = null;
   singleNarrationPending = false;
@@ -1042,11 +997,14 @@ export const cycleReadingRate = (chart: FilmChartPayload) => {
 };
 
 export const setNarrationError = (message: string) => {
+  if (narrationTimelineEnabled || singleNarrationPending) {
+    backToSky();
+    filmReturnPoint = null;
+  }
   narrationPlan = null;
   singleNarrationPlan = null;
   singleNarrationPending = false;
-  initialOverviewPending = false;
-  initialOverviewPendingChart = null;
+  overviewNarrationPlan = null;
   narrationTimelineEnabled = false;
   C.narrationReady = false;
   C.narrationError = message;
@@ -1054,7 +1012,7 @@ export const setNarrationError = (message: string) => {
 };
 
 const applyNarrationTime = (seconds: number, playing: boolean) => {
-  const plan = singleNarrationPlan ?? narrationPlan;
+  const plan = activeNarrationPlan();
   const chart = playbackChart;
   if (!plan || !chart) return;
   const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
@@ -1126,7 +1084,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
     return;
   }
 
-  if (plan.closingDuration <= 0 && (!chart.film || singleNarrationPlan)) {
+  if (plan.closingDuration <= 0 && (playingOverview || singleNarrationPlan)) {
     const segment = plan.segments[plan.segments.length - 1];
     if (segment) {
       C.mode = "read";

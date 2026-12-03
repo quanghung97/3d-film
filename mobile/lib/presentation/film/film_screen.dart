@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
-import 'package:astara/domain/astrology/entities/chart_life_period.dart';
-import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -26,11 +24,6 @@ import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/widgets/film_status_panel.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-
-bool _hasEnglishMajorPeriodMeaning(ChartLifePeriod period) {
-  final text = period.meaning?['en'];
-  return text != null && text.trim().isNotEmpty;
-}
 
 /// Hosts the WebView scene with the authenticated user's chart payload.
 class FilmScreen extends StatefulWidget {
@@ -66,14 +59,11 @@ class _FilmScreenState extends State<FilmScreen>
   bool _chartSent = false;
   bool _chartRendered = false;
   bool _loadFailed = false;
-  String _localeTag = 'en-US';
+  String _filmLocale = 'en';
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
   int _filmGeneration = 0;
   String? _lastChartPayload;
-  PartnerChartResult? _filmEnglishSourceChart;
-  PartnerChartResult? _filmEnglishChart;
-  Future<PartnerChartResult?>? _filmEnglishChartRequest;
   int _loadGeneration = 0;
   int _chartSendGeneration = 0;
   Future<void> _javascriptQueue = Future<void>.value();
@@ -95,11 +85,11 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final locale = Localizations.localeOf(context).languageCode == 'vi'
-        ? 'vi-VN'
-        : 'en-US';
-    if (_localeTag != locale) {
-      _localeTag = locale;
+    final locale = normalizeFilmLocale(
+      Localizations.localeOf(context).languageCode,
+    );
+    if (_filmLocale != locale) {
+      _filmLocale = locale;
       _invalidateManifest();
       _lastChartPayload = null;
       _chartSent = false;
@@ -258,21 +248,10 @@ class _FilmScreenState extends State<FilmScreen>
     }
 
     if (filmChartIdentity(user) != widget.chartIdentity) return;
-    final chart = sourceChart.mode == AstrologyMode.vedic
-        ? sourceChart
-        : await _chartForFilm(sourceChart);
-    if (!mounted ||
-        generation != _chartSendGeneration ||
-        context.read<LifeMapChartBloc>().state.chart != sourceChart ||
-        filmChartIdentity(context.read<AuthBloc>().state.user) !=
-            widget.chartIdentity) {
-      return;
-    }
-
     final payload = FilmChartPayload.fromChart(
-      chart: chart,
+      chart: sourceChart,
       birthTimeVerified: widget.chartIdentity.birthTimeVerified,
-      locale: chart.mode == AstrologyMode.vedic ? _localeTag : 'en-US',
+      locale: _filmLocale,
       referenceDate: DateTime.now(),
       birthDate: widget.chartIdentity.birthDate,
       birthHour: widget.chartIdentity.birthHour,
@@ -331,7 +310,7 @@ class _FilmScreenState extends State<FilmScreen>
     final repository = widget.repository;
     final chart = context.read<LifeMapChartBloc>().state.chart;
     if (controller == null ||
-        chart?.mode != AstrologyMode.vedic ||
+        chart == null ||
         filmChartIdentity(context.read<AuthBloc>().state.user) !=
             widget.chartIdentity) {
       return;
@@ -361,7 +340,7 @@ class _FilmScreenState extends State<FilmScreen>
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
     _filmSubscription = repository
-        .watch(locale: _localeTag.split('-').first, retry: retry)
+        .watch(mode: chart.mode, locale: _filmLocale, retry: retry)
         .listen(
           (manifest) => unawaited(send('setManifest', manifest.toJson())),
           onError: (Object error, StackTrace _) {
@@ -376,46 +355,6 @@ class _FilmScreenState extends State<FilmScreen>
             if (isCurrent()) _filmSubscription = null;
           },
         );
-  }
-
-  Future<PartnerChartResult> _chartForFilm(
-    PartnerChartResult sourceChart,
-  ) async {
-    if (_filmEnglishSourceChart != sourceChart) {
-      _filmEnglishSourceChart = sourceChart;
-      _filmEnglishChart = null;
-      _filmEnglishChartRequest = null;
-    }
-    if (!widget.chartIdentity.birthTimeVerified ||
-        sourceChart.lifePeriods.isEmpty ||
-        sourceChart.lifePeriods.every(_hasEnglishMajorPeriodMeaning)) {
-      return sourceChart;
-    }
-    final cached = _filmEnglishChart;
-    if (cached != null) return cached;
-
-    final request = _filmEnglishChartRequest ??= context
-        .read<LifeMapChartBloc>()
-        .loadEnglishChartForFilm();
-    try {
-      final englishChart = await request;
-      if (!mounted ||
-          context.read<LifeMapChartBloc>().state.chart != sourceChart ||
-          filmChartIdentity(context.read<AuthBloc>().state.user) !=
-              widget.chartIdentity) {
-        return sourceChart;
-      }
-      if (englishChart != null &&
-          englishChart.mode == sourceChart.mode &&
-          (sourceChart.lifePeriods.isEmpty ||
-              englishChart.lifePeriods.isNotEmpty)) {
-        _filmEnglishChart = englishChart;
-        return englishChart;
-      }
-    } on AppFailure {
-      // The current chart still supplies the periods for an English fallback.
-    }
-    return sourceChart;
   }
 
   Future<void> _clearChartInWeb() async {
@@ -480,9 +419,6 @@ class _FilmScreenState extends State<FilmScreen>
   void _chartStateChanged(BuildContext context, LifeMapChartState state) {
     if (state.chart == null) {
       ++_chartSendGeneration;
-      _filmEnglishSourceChart = null;
-      _filmEnglishChart = null;
-      _filmEnglishChartRequest = null;
       _lastChartPayload = null;
       _chartSent = false;
       _chartRendered = false;
@@ -495,9 +431,6 @@ class _FilmScreenState extends State<FilmScreen>
 
   void _authStateChanged(BuildContext context, AuthState _) {
     ++_chartSendGeneration;
-    _filmEnglishSourceChart = null;
-    _filmEnglishChart = null;
-    _filmEnglishChartRequest = null;
     _lastChartPayload = null;
     _chartSent = false;
     _chartRendered = false;

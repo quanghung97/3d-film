@@ -10,7 +10,7 @@ import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
-import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError, startInitialOverview } from "./engine";
+import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
 declare global {
   interface Window {
@@ -19,9 +19,9 @@ declare global {
       clearChart: () => void;
       setManifest: (manifest: unknown) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
-      setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0], playInitialOverview: boolean) => void;
+      setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
-      setNarrationError: (message: string, playInitialOverview: boolean) => void;
+      setNarrationError: (message: string, filmId: string) => void;
       setNarrationClock: (seconds: number, playing: boolean, rate?: number) => void;
     };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
@@ -73,19 +73,16 @@ const App: React.FC = () => {
         bump();
       },
       setFilmRequest: (status) => { C.filmRequest = status; bump(); },
-      setNarrationPlan: (plan, playInitialOverview) => {
+      setNarrationPlan: (plan) => {
         const chart = getFilmChart();
-        if (!chart || chart.film?.id !== plan.filmId) return;
-        if (installNarrationPlan(plan, chart) && playInitialOverview) startInitialOverview(chart);
+        if (chart) installNarrationPlan(plan, chart);
       },
       setSingleNarrationPlan: (plan) => {
         const chart = getFilmChart();
         if (chart) installSingleNarrationPlan(plan, chart);
       },
-      setNarrationError: (message, playInitialOverview) => {
-        const chart = getFilmChart();
-        setFilmNarrationError(message);
-        if (chart && playInitialOverview) startInitialOverview(chart);
+      setNarrationError: (message, filmId) => {
+        if (getFilmChart()?.film?.id === filmId) setFilmNarrationError(message);
       },
       setNarrationClock,
     };

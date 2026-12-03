@@ -33,7 +33,7 @@ export class VedicChartFilmController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({
-    summary: 'Start or read the current personalized Vedic chart film',
+    summary: 'Start or read a personalized chart film',
   })
   async requestFilm(
     @CurrentUserId() userId: string,

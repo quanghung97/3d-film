@@ -32,7 +32,6 @@ final class FilmChartPayload {
     double? birthLatitude,
     double? birthLongitude,
   }) {
-    const languageCode = 'en';
     final bodies = <Map<String, Object?>>[];
     final seenPlanets = <AstrologyPlanet>{};
     for (final (houseNumber, planet) in _positionedPlanets(chart)) {
@@ -53,6 +52,10 @@ final class FilmChartPayload {
         if (birthTimeVerified && planet is VedicPartnerChartPlanet) ...{
           if (planet.nakshatra != null) 'nakshatra': planet.nakshatra,
           if (planet.pada != null) 'pada': planet.pada,
+        },
+        if (birthTimeVerified && planet is WesternPartnerChartPlanet) ...{
+          if (planet.lunarMansion != null) 'nakshatra': planet.lunarMansion,
+          if (planet.mansionQuarter != null) 'pada': planet.mansionQuarter,
         },
         if (birthTimeVerified && _validHouseNumber(houseNumber))
           'houseNumber': houseNumber,
@@ -91,7 +94,7 @@ final class FilmChartPayload {
       lifePeriods: birthTimeVerified
           ? [
               for (final period in chart.lifePeriods)
-                ?_periodToJson(period, languageCode, chart.mode),
+                ?_periodToJson(period, chart.mode),
             ]
           : null,
     );
@@ -346,16 +349,13 @@ Map<String, Object?>? _westernAscendant(WesternPartnerChartAscendant? source) {
 
 Map<String, Object?>? _periodToJson(
   ChartLifePeriod period,
-  String languageCode,
   AstrologyMode mode,
 ) {
   if (period.planet == AstrologyPlanet.unknown) return null;
-  final meaning = period.meaning?[languageCode];
   return {
     'planet': _filmPlanetWireValue(period.planet, mode),
     'start': period.start.toYYYYMMDD(),
     'end': period.end.toYYYYMMDD(),
-    if (meaning != null && meaning.trim().isNotEmpty) 'meaning': meaning,
   };
 }
 

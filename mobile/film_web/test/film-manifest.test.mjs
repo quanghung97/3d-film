@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveFilmManifest, filmReadingSeconds } from '../interactive/src/film-manifest.ts';
+import { readingsForChart } from '../interactive/src/content.ts';
+import { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } from '../interactive/src/film-manifest.ts';
 
 const ascendant = { sign: 'Pisces', nakshatra: 'Revati', pada: 1 };
 const jupiter = { id: 'jupiter', planet: 'Jupiter', houseNumber: 5, sign: 'Cancer', nakshatra: 'Pushya', pada: 2 };
@@ -69,4 +70,53 @@ test('uses reading speed with a comfortable transition floor', () => {
   const text = 'A controlled reading with enough text to measure its complete spoken playback time.';
   assert.ok(filmReadingSeconds(text, 'en', 90) > filmReadingSeconds(text, 'en', 180));
   assert.equal(filmReadingSeconds('Hello.', 'en', 180), 4);
+});
+
+test('Western Film resolves the same chapter order from a localized committed manifest', () => {
+  const westernChart = {
+    ...chart, mode: 'western', locale: 'ja-JP', ascendant: { sign: 'Pisces' },
+    bodies: chart.bodies.map(({ nakshatra, ...body }) => ({
+      ...body, nakshatra: nakshatra + ' (Lunar mansion)',
+    })),
+  };
+  const data = { ...manifest(), mode: 'western', locale: 'ja' };
+  data.readings[1].sceneParams = { house: 1, sign: 'pisces' };
+  data.readings[3] = {
+    ...data.readings[3], sceneType: 'PLANET_HOUSE_SIGN',
+    sceneParams: { planet: 'moon', house: 5, sign: 'cancer' },
+  };
+  const film = resolveFilmManifest(data, westernChart);
+  assert.equal(film.locale, 'ja');
+  assert.equal(film.readings[3].target.id, 'moon');
+  assert.equal(film.readings[4].label, 'あなたの本質');
+  assert.throws(() => resolveFilmManifest({ ...data, mode: 'vedic' }, westernChart));
+  assert.throws(() => resolveFilmManifest({ ...data, status: 'pending' }, westernChart));
+  assert.deepEqual(filmOverviewReadings(film).map(({ id }) => id), [
+    'reading-4', 'reading-5', 'reading-6', 'reading-7',
+  ]);
+  assert.deepEqual(filmOverviewReadings(), []);
+});
+
+test('committed narration is accepted for seven locales and English fallback', () => {
+  for (const locale of ['en', 'es', 'fr', 'ja', 'ko', 'vi', 'zh']) {
+    const input = { ...manifest(), locale };
+    assert.equal(resolveFilmManifest(input, { ...chart, locale }).locale, locale);
+  }
+  assert.equal(resolveFilmManifest(manifest(), { ...chart, locale: 'de-DE' }).locale, 'en');
+});
+
+test('All Readings describes the chart in English while Film content is pending', () => {
+  for (const mode of ['vedic', 'western']) {
+    const readings = readingsForChart({
+      ...chart, mode, locale: 'vi',
+      lifePeriods: [{ planet: 'Jupiter', start: '2025-01-01', end: '2026-12-02', meaning: 'Lời luận giải từ phía máy chủ.' }],
+    });
+    const byId = new Map(readings.map(reading => [reading.id, reading.text]));
+    assert.match(byId.get('body-jupiter'), /^Jupiter sits in Cancer in the 5th house\./);
+    assert.match(byId.get('house-2'), /This house has no planets\./);
+    assert.match(byId.get('house-5'), /Jupiter and Moon occupy this house\. Moon rules this house and sits in this same house\./);
+    assert.match(byId.get('aspect-jupiter-house-2'), /Jupiter.* in House 5.* aspect to House 2 in Aries\./);
+    assert.match(byId.get('period-1'), /^Jupiter rules this (?:Dasha|major period) from Jan 1, 2025 to Dec 2, 2026\./);
+    assert.ok(readings.every(reading => !reading.text.includes('Lời luận giải')));
+  }
 });

@@ -1,6 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import type { FilmReading } from "./content";
+import { filmLabels, filmLocale, type FilmLocale } from "./film-locales.ts";
 
 const SECTIONS = {
   intro: "intro", identity: "overview", personality: "overview", strengths: "overview", weaknesses: "overview",
@@ -9,20 +10,26 @@ const SECTIONS = {
 type Slot = keyof typeof SECTIONS;
 type Section = typeof SECTIONS[Slot];
 const slots = Object.keys(SECTIONS) as Slot[];
-const chapters = {
-  en: { intro: "Opening", overview: "Your nature", current_dasha: "Your current Dasha", outro: "Explore further" },
-  vi: { intro: "Mở đầu", overview: "Chân dung của bạn", current_dasha: "Đại vận và Tiểu vận hiện tại", outro: "Khám phá thêm" },
-};
 const overviewScenes = ["PLANET_HOUSE_SIGN", "PLANET_NAKSHATRA", "PLANET_ASPECT", "HOUSE_LORD"];
 const dashaScenes = ["PLANET_HOUSE_SIGN", "PLANET_NAKSHATRA", "HOUSE_LORD"];
-const introScenes = ["SKY", "ASC", "HOUSE_LORD", "PLANET_NAKSHATRA"];
+const introScenes = (mode: FilmChartPayload["mode"]) => [
+  "SKY", "ASC", "HOUSE_LORD", mode === "vedic" ? "PLANET_NAKSHATRA" : "PLANET_HOUSE_SIGN",
+];
 const record = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const lower = (v: unknown) => typeof v === "string" ? v.trim().toLowerCase() : "";
 const same = (a: unknown, b: unknown) => lower(a) !== "" && lower(a) === lower(b);
 const houseTarget = (houseNumber: number): FilmSceneTarget => ({ kind: "house", id: String(houseNumber), houseNumber });
 
-export type ResolvedFilm = { id: string; locale: "en" | "vi"; readings: (FilmReading & { section: Section })[] };
-export const requiresManifest = (chart: FilmChartPayload) => chart.mode === "vedic";
+export type ResolvedFilm = { id: string; locale: FilmLocale; readings: (FilmReading & { section: Section })[] };
+export const filmOverviewReadings = (film?: ResolvedFilm) =>
+  film?.readings.filter(({ section }) => section === "overview") ?? [];
+
+function chapterTitle(section: Section, locale: FilmLocale) {
+  const labels = filmLabels(locale);
+  if (section === "intro") return labels.opening;
+  if (section === "current_dasha") return labels.periods;
+  return labels[section];
+}
 
 // Published prose permits Markdown emphasis only. Keep glyphs in the UI and
 // pass plain spoken words to the text clock and native TTS.
@@ -49,7 +56,9 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
   if (scene === "SKY") return { target: { kind: "overview", id: "overview" } as FilmSceneTarget };
   if (scene === "ASC") {
     const asc = chart.ascendant;
-    if (p.house !== 1 || !asc || !same(asc.sign, p.sign) || !same(asc.nakshatra, p.nakshatra) || asc.pada !== p.pada) return;
+    if (p.house !== 1 || !asc || !same(asc.sign, p.sign)) return;
+    if (chart.mode === "vedic" && (!same(asc.nakshatra, p.nakshatra) || asc.pada !== p.pada)) return;
+    if (chart.mode === "western" && (p.nakshatra !== undefined || p.pada !== undefined)) return;
     return { target: { kind: "ascendant", id: "ascendant", houseNumber: 1 } as FilmSceneTarget };
   }
   if (scene === "PLANET_HOUSE_SIGN") {
@@ -58,7 +67,7 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
   }
   if (scene === "PLANET_NAKSHATRA") {
     const value = body(p.planet);
-    if (value && same(value.nakshatra, p.nakshatra) && value.pada === p.pada) return { target: { ...bodyTarget(value), focusNakshatra: true } };
+    if (value && same(value.nakshatra?.split(" (")[0], p.nakshatra) && value.pada === p.pada) return { target: { ...bodyTarget(value), focusNakshatra: true } };
   }
   if (scene === "HOUSE_LORD") {
     const ruled = house(p.ruledHouse);
@@ -80,12 +89,13 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
 }
 
 export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): ResolvedFilm {
-  if (chart.mode !== "vedic" || !chart.birthTimeVerified || !record(input) || typeof input.filmId !== "string"
+  if (!chart.birthTimeVerified || !record(input) || typeof input.filmId !== "string"
     || !input.filmId || input.status !== "committed" || input.registryVersion !== "1.0" || input.policyVersion !== "1.0"
     || input.openingScene !== "OPENING" || input.endingScene !== "ENDING" || !Array.isArray(input.readings)
-    || (input.locale !== "en" && input.locale !== "vi") || !chart.locale.startsWith(input.locale))
+    || (input.mode ?? "vedic") !== chart.mode || input.locale !== filmLocale(chart.locale))
     throw new TypeError("Unsupported or uncommitted chart film");
-  const locale = input.locale;
+  const locale = filmLocale(chart.locale);
+  const fixedIntro = introScenes(chart.mode);
   const seen = new Set<string>();
   const covered = new Set<Slot>();
   const intro: string[] = [];
@@ -99,14 +109,14 @@ export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): Re
     const index = slots.indexOf(slot);
     const section = SECTIONS[slot];
     const scene = reading.sceneType;
-    const allowed = slot === "intro" ? introScenes : slot === "outro" ? ["SKY"]
+    const allowed = slot === "intro" ? fixedIntro : slot === "outro" ? ["SKY"]
       : section === "overview" ? overviewScenes : slot === "dasha_theme" ? dashaScenes : [...dashaScenes, "SKY"];
     if (index < 0 || index < previous || reading.section !== section || !allowed.includes(scene))
       throw new TypeError("Unexpected film reading order");
     previous = index;
     if (slot === "intro") {
       if ((scene === "HOUSE_LORD" && reading.sceneParams.ruledHouse !== 1)
-        || (scene === "PLANET_NAKSHATRA" && !same(reading.sceneParams.planet, "Moon")))
+        || ((scene === "PLANET_NAKSHATRA" || scene === "PLANET_HOUSE_SIGN") && !same(reading.sceneParams.planet, "Moon")))
         throw new TypeError("Unexpected intro target");
       intro.push(scene);
     }
@@ -115,16 +125,18 @@ export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): Re
     covered.add(slot);
     const targets = resolveTarget(scene, reading.sceneParams, chart);
     if (!targets) throw new TypeError("Film scene does not match the displayed chart");
-    const heading = chapters[locale][section];
+    const heading = chapterTitle(section, locale);
+    const plainText = spokenFilmText(reading.markdown);
+    if (!plainText) throw new TypeError("Film reading has no narration");
     return {
       id: reading.readingId, kind: "fact", group: section, section, kicker: "",
-      label: heading, data: "", text: reading.markdown, plainText: spokenFilmText(reading.markdown),
+      label: heading, data: "", text: reading.markdown, plainText,
       ruleScene: scene, locale, ...targets,
     };
   });
-  if (covered.size !== slots.length || intro.join() !== introScenes.join()) throw new TypeError("Incomplete film");
+  if (covered.size !== slots.length || intro.join() !== fixedIntro.join()) throw new TypeError("Incomplete film");
   return { id: input.filmId, locale, readings };
 }
 
 export const filmChapterTitles = (film: ResolvedFilm) =>
-  [...new Set(film.readings.map((reading) => reading.section))].map((section) => chapters[film.locale][section]);
+  [...new Set(film.readings.map((reading) => reading.section))].map((section) => chapterTitle(section, film.locale));

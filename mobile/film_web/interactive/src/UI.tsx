@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
-import { requiresManifest } from "./film-manifest";
+import { filmOverviewReadings } from "./film-manifest";
+import { filmLabels } from "./film-locales";
 import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
@@ -31,6 +32,8 @@ type PhraseRange = { start: number; end: number; wordStart: number; wordEnd: num
 
 const BLOCK_TAGS = new Set(["blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "li", "p", "pre", "td", "th"]);
 const FilmHighlightContext = createContext(-1);
+const spokenWordsIn = (text: string, locale: string) =>
+  Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(text)).filter(({ isWordLike }) => isWordLike).length;
 
 const readingPlainText = (markdown: string) => markdown
   .replace(/```[\s\S]*?```/g, " ")
@@ -42,7 +45,7 @@ const readingPlainText = (markdown: string) => markdown
   .replace(/\s+/g, " ")
   .trim();
 
-const markdownPhraseHighlight = () => (root: MarkdownNode) => {
+const markdownPhraseHighlight = (locale = "en") => (root: MarkdownNode) => {
   const offsets = new WeakMap<MarkdownNode, number>();
   let plainText = "";
   const separateBlock = () => {
@@ -70,11 +73,10 @@ const markdownPhraseHighlight = () => (root: MarkdownNode) => {
       textOffset += paragraph.length;
       continue;
     }
-    for (const match of paragraph.matchAll(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/gs)) {
-      const phrase = match[0];
-      const words = phrase.trim().split(/\s+/).filter(Boolean).length;
+    for (const { segment: phrase, index } of new Intl.Segmenter(locale, { granularity: "sentence" }).segment(paragraph)) {
+      const words = spokenWordsIn(phrase, locale);
       if (words > 0) {
-        const start = textOffset + (match.index ?? 0);
+        const start = textOffset + index;
         ranges.push({ start, end: start + phrase.length, wordStart: wordOffset, wordEnd: wordOffset + words });
         wordOffset += words;
       }
@@ -130,21 +132,20 @@ const PHRASE_COMPONENTS = {
   em: ({ children }: { children?: ReactNode }) => <em>{children}</em>,
 };
 const PHRASE_TAGS = { "film-phrase": ["data-start", "data-end"] };
-const PHRASE_PLUGINS = [markdownPhraseHighlight];
-
-const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolean; elapsed: number }> = ({ readingId, text, autoplay, elapsed }) => {
-  const totalWords = useMemo(() => readingPlainText(text).split(/\s+/).filter(Boolean).length, [text]);
+const AnimatedCopy: React.FC<{ readingId: string; text: string; autoplay: boolean; elapsed: number; locale: string }> = ({ readingId, text, autoplay, elapsed, locale }) => {
+  const totalWords = useMemo(() => spokenWordsIn(readingPlainText(text), locale), [text, locale]);
+  const phrasePlugins = useMemo(() => [() => markdownPhraseHighlight(locale)], [locale]);
   const narrating = autoplay && C.narrationMode && C.speechDuration > 0 && totalWords > 0;
   const spokenWords = narrating
     ? Math.min(totalWords, Math.max(0, elapsed / C.speechDuration) * totalWords)
     : -1;
   return <FilmHighlightContext.Provider value={spokenWords}>
-    <div className="film-caption-copy" aria-label={text}>
+    <div className="film-caption-copy" lang={locale} aria-label={text}>
       <Streamdown
         key={readingId}
         className="film-caption-markdown"
         mode="streaming"
-        rehypePlugins={PHRASE_PLUGINS}
+        rehypePlugins={phrasePlugins}
         allowedTags={PHRASE_TAGS}
         components={PHRASE_COMPONENTS}
         animated={false}
@@ -300,22 +301,24 @@ const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
 };
 
 const narrationPreparing = (chart: FilmChartPayload) => Boolean(
-  window.AstaraFilmChannel && (!requiresManifest(chart) || chart.film)
+  window.AstaraFilmChannel && chart.film
   && !C.narrationReady && !C.narrationError,
 );
 
-const playbackLabel = (vi: boolean, preparing: boolean) => {
-  if (preparing) return vi ? "Đang chuẩn bị lời dẫn…" : "Preparing narration…";
-  if (C.playing) return vi ? "Tạm dừng" : "Pause film";
-  if (C.narrationError) return vi ? "Phát không lời dẫn" : "Play without narration";
-  return vi ? "Phát phim" : "Play film";
+const playbackLabel = (locale: string, preparing: boolean) => {
+  const labels = filmLabels(locale);
+  if (preparing) return labels.preparing;
+  if (C.playing) return labels.pause;
+  if (C.narrationError) return labels.withoutVoice;
+  return labels.play;
 };
 
 const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> = ({ reading, chart }) => {
   const titleSize = PORTRAIT ? 48 : 38;
   const vi = reading.locale === "vi";
+  const locale = reading.locale ?? "en";
   const preparing = narrationPreparing(chart);
-  const playLabel = playbackLabel(vi, preparing);
+  const playLabel = playbackLabel(locale, preparing);
   const playText = preparing || C.narrationError ? playLabel
     : C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ PHÁT" : "▶ PLAY");
   const position: React.CSSProperties = PORTRAIT
@@ -326,12 +329,12 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
     <h1 className="film-caption-title" style={{ color: INK, fontFamily: serif.fontFamily, fontWeight: 700, fontSize: titleSize, lineHeight: 1.22, margin: "14px 0 0", textShadow: "0 2px 25px #02030a" }}>{reading.label}</h1>
     {reading.data && <div className="film-caption-data" style={{ marginTop: 16, color: "#e1d7c6", fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 22 : 18, letterSpacing: 1.5 }}>{reading.data}</div>}
     <div style={{ margin: "22px 0 0", color: SECONDARY, fontFamily: serif.fontFamily, fontSize: PORTRAIT ? 29 : 23, lineHeight: 1.55, textShadow: "0 1px 12px #02030a" }}>
-      <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} />
+      <AnimatedCopy readingId={reading.id} text={reading.text} autoplay={C.playing || C.playbackPaused} elapsed={C.readingElapsed} locale={locale} />
     </div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
       <button className="btn hit" onClick={backToSky}>{vi ? "✕ BẦU TRỜI" : "✕ SKY"}</button>
       <button className="btn hit" onClick={() => replayReading(reading, chart)}>{vi ? "↺ ĐỌC LẠI" : "↺ REPLAY"}</button>
-      <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={playLabel}>{playText}</button>
+      {chart.film && <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={playLabel}>{playText}</button>}
       <button className="btn hit" onClick={() => goPrev(chart)} aria-label={vi ? "Đoạn trước" : "Previous reading"}>◀</button>
       <button className="btn hit on" onClick={() => goNext(chart)} aria-label={vi ? "Đoạn tiếp theo" : "Next reading"}>{vi ? "TIẾP →" : "NEXT →"}</button>
       {reading.ruleScene && <button className="btn hit" onClick={() => cycleReadingRate(chart)} aria-label={vi ? "Đổi tốc độ đọc" : "Change reading speed"}>{C.readingRate}×</button>}
@@ -369,21 +372,23 @@ const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   </div>;
 };
 
-const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div className="film-opening-controls hit" aria-label="Film opening paused">
-  <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label={chart.film?.locale === "vi" ? "Tiếp tục đoạn mở đầu" : "Resume Film opening"}>{chart.film?.locale === "vi" ? "▶ TIẾP TỤC PHIM" : "▶ RESUME FILM"}</button>
-</div>;
+const OpeningResumeControl: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+  const label = filmLabels(chart.locale).resume;
+  return <div className="film-opening-controls hit" aria-label={label}>
+    <button className="btn hit on" onClick={() => togglePlayback(chart)} aria-label={label}>▶ {label}</button>
+  </div>;
+};
 
 const FilmPlayButton: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
-  const vi = chart.locale.startsWith("vi");
-  if (requiresManifest(chart) && !chart.film) {
+  const labels = filmLabels(chart.locale);
+  if (!chart.film) {
     if (!chart.birthTimeVerified || C.filmRequest === "unavailable")
-      return <span role="status">{vi ? "Cần lá số đã xác minh để tạo phim." : "Film requires a verified chart."}</span>;
+      return <span role="status">{labels.unavailable}</span>;
     const failed = C.filmRequest === "failed";
-    const label = failed ? (vi ? "Thử tạo phim lại" : "Retry film") : (vi ? "Đang tạo phim…" : "Preparing film…");
-    return <button className="btn hit" disabled={!failed} onClick={() => window.AstaraFilmChannel?.postMessage("retryManifest")}>{label}</button>;
+    return <button className="btn hit" disabled={!failed} onClick={() => window.AstaraFilmChannel?.postMessage("retryManifest")}>{failed ? labels.retry : labels.pending}</button>;
   }
   const preparing = narrationPreparing(chart);
-  const label = playbackLabel(vi, preparing);
+  const label = playbackLabel(chart.locale, preparing);
   return <button className={`btn hit ${C.playing ? "on" : ""}`} disabled={preparing} onClick={() => togglePlayback(chart)} aria-label={label}>{label}</button>;
 };
 
@@ -404,11 +409,19 @@ const ExplorePanel: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => <div 
 
 const Drawer: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   const groups = groupsForChart(chart);
+  const overviewLabel = filmLabels(chart.locale).overviewFilm;
   return <div className="drawer hit">
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       <div style={{ fontFamily: normal.fontFamily, fontSize: PORTRAIT ? 24 : 20, letterSpacing: 4, color: SECONDARY }}>ALL READINGS · {readingsForChart(chart).length}</div>
       <button className="btn hit" onClick={() => { C.drawer = false; bump(); }}>✕ CLOSE</button>
     </div>
+    {filmOverviewReadings(chart.film).length > 0 && <section>
+      <div className="grid">
+        <button className="chip hit" disabled={narrationPreparing(chart)} onClick={() => startAutoplay(chart, 0, true)}>
+          <span>{overviewLabel}</span>
+        </button>
+      </div>
+    </section>}
     {groups.map((group) => <section key={group.title}>
       <h3>{group.title}</h3>
       <div className="grid">{group.ids.map((id) => {
@@ -435,10 +448,10 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   useTick();
   useStageInput(stageRef, chart);
   useEffect(() => {
-    if (requiresManifest(chart) && !chart.film) return;
+    if (!chart.film) return;
     window.AstaraFilmChannel?.postMessage(JSON.stringify({
       type: "narration.prepare",
-      locale: chart.locale,
+      locale: chart.film.locale,
       ...narrationConfigForChart(chart),
     }));
   }, [chart]);
@@ -465,8 +478,8 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   }, [creditsOpen, stageRef]);
 
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
-  const opening = C.sceneBeat === "opening";
-  const closing = C.sceneBeat === "closing";
+  const opening = Boolean(chart.film && C.sceneBeat === "opening");
+  const closing = Boolean(chart.film && C.sceneBeat === "closing");
   const closingCardVisible = closing && !C.playing && C.closingFinished;
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;

@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:astara/core/network/dio_scope.dart';
 import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:dio/dio.dart';
@@ -17,7 +19,12 @@ final class FilmRepository implements IFilmRepository {
   final Dio _dio;
 
   @override
-  Stream<FilmManifest> watch({required String locale, bool retry = false}) {
+  Stream<FilmManifest> watch({
+    required AstrologyMode mode,
+    required String locale,
+    bool retry = false,
+  }) {
+    final language = normalizeFilmLocale(locale);
     return Stream.multi((controller) {
       final cancellation = CancelToken();
       controller.onCancel = cancellation.cancel;
@@ -29,7 +36,11 @@ final class FilmRepository implements IFilmRepository {
             elapsed.elapsed < const Duration(minutes: 3)) {
           final response = await _dio.post<Map<String, dynamic>>(
             '/vedic/chart-film',
-            data: {'locale': locale, if (restart) 'retry': true},
+            data: {
+              'locale': language,
+              'mode': mode.wireValue,
+              if (restart) 'retry': true,
+            },
             cancelToken: cancellation,
           );
           restart = false;
@@ -41,8 +52,8 @@ final class FilmRepository implements IFilmRepository {
           switch (body['status']) {
             case 'ready':
               final manifest = _decode(body['manifest']);
-              if (manifest.locale != locale) {
-                throw const FormatException('Unexpected Film locale');
+              if (manifest.locale != language || manifest.mode != mode) {
+                throw const FormatException('Unexpected Film locale or mode');
               }
               if (!cancellation.isCancelled) controller.add(manifest);
               return;
@@ -96,9 +107,15 @@ FilmManifest _decode(Object? json) {
       json['endingScene'] != 'ENDING') {
     throw const FormatException('Film is not committed');
   }
+  final mode = switch (json['mode']) {
+    'western' => AstrologyMode.western,
+    'vedic' || null => AstrologyMode.vedic,
+    _ => throw const FormatException('Invalid Film mode'),
+  };
   return FilmManifest(
     filmId: json['filmId'] as String,
     locale: json['locale'] as String,
+    mode: mode,
     chartRevision: json['chartRevision'] as String,
     dashaAsOf: json['dashaAsOf'] as String,
     registryVersion: json['registryVersion'] as String,

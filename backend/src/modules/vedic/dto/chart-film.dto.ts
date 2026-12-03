@@ -1,10 +1,28 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class ChartFilmDto {
-  @ApiProperty({ enum: ['en', 'vi'] })
-  @IsIn(['en', 'vi'])
-  locale!: 'en' | 'vi';
+  @ApiPropertyOptional({
+    description:
+      'Film language preference. Supported languages are en, es, fr, ja, ko, vi and zh.',
+    example: 'ja',
+    default: 'en',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(35)
+  locale?: string;
+
+  @ApiPropertyOptional({ enum: ['vedic', 'western'] })
+  @IsOptional()
+  @IsIn(['vedic', 'western'])
+  mode?: 'vedic' | 'western';
 
   @ApiPropertyOptional({ default: false })
   @IsOptional()

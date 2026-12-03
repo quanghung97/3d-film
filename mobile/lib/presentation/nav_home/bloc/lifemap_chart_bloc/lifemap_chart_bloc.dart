@@ -26,10 +26,6 @@ class LifeMapChartBloc extends Bloc<LifeMapChartEvent, LifeMapChartState> {
   bool _chartLoading = false;
   final _minorLoads = <String, Object>{};
 
-  /// Loads an English copy for Film without changing the Cycle screen state.
-  Future<PartnerChartResult?> loadEnglishChartForFilm() =>
-      _repository.loadChart(languageCode: 'en');
-
   Future<void> _onMinorPeriodsRequested(
     LifeMapMinorPeriodsRequested event,
     Emitter<LifeMapChartState> emit,
