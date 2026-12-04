@@ -9,3 +9,4 @@ export * from './basic-info.interface';
 export * from './numerology.interface';
 export * from './calendar-cache-context.interface';
 export * from './calendar-month-request.interface';
+export * from './sky-ephemeris.interface';

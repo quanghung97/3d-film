@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppConfig } from '../../../config/app.config';
+import { AppException } from '@common/exceptions';
 import type {
   CreateChartDto,
   CreateChartResult,
@@ -14,6 +15,8 @@ import type {
   BasicInfoMode,
   CalculateNumerologyInput,
   NumerologyResult,
+  SkyEphemeris,
+  SkyEphemerisRequest,
 } from '../interfaces';
 
 /**
@@ -80,6 +83,19 @@ export class VedicRestClient {
     dto: CalculateNumerologyInput,
   ): Promise<NumerologyResult> {
     return this.post<NumerologyResult>('/partner/numerology', dto);
+  }
+
+  /** POST /partner/ephemeris/sky → one exact position or a bounded UTC batch. */
+  async readSkyEphemeris(dto: SkyEphemerisRequest): Promise<SkyEphemeris> {
+    try {
+      return await this.post<SkyEphemeris>('/partner/ephemeris/sky', dto);
+    } catch (error) {
+      if (!(error instanceof VedicRestError)) throw error;
+      if (error.status === 400) throw new AppException('VAL-001', 400);
+      if (error.status === 429) throw new AppException('QUOTA-001', 429);
+      const status = error.status === 503 || error.status === 504 ? error.status : 502;
+      throw new AppException('SRV-001', status);
+    }
   }
 
   /** GET /partner/charts/:id → the complete saved partner chart and signatures. */

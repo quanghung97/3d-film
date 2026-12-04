@@ -91,10 +91,10 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
 };
 
 /** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
-export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
+export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam, bodiesOnly = false): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
   applyCam(cam);
   const ascendant = ascendantLongitude(chart);
-  if (ascendant !== null) {
+  if (!bodiesOnly && ascendant !== null) {
     const point = lonToVec(ascendant, R, 1.6);
     const screen = toScreen(point);
     const reach = Math.max(28, screenRadius(point, 3.4));
@@ -109,7 +109,7 @@ export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: 
     }
   };
 
-  for (const house of chart.houses ?? []) {
+  for (const house of (bodiesOnly ? [] : chart.houses ?? [])) {
     const index = signIndex(house.sign);
     if (index === null) continue;
     const longitude = index * 30 + 15;

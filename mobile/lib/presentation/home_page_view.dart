@@ -691,6 +691,8 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                           child: FilmScreen(
                             chartIdentity: chartIdentity,
                             repository: widget.dependencies.filmRepository,
+                            skyRepository:
+                                widget.dependencies.filmSkyRepository,
                             isActive:
                                 pageState.page ==
                                 AppBottomNavDestination.film.index,

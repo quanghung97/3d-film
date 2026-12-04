@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
+import { sky, skyChart } from "./film-sky";
 import { W } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
@@ -240,11 +241,13 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
 const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
   const t = C.sceneT;
   const hover = C.hover;
-  const target = C.activeTarget;
+  const bodies = sky.active ? skyChart(chart).bodies : chart.bodies;
+  const target = sky.active ? null : C.activeTarget;
   const sceneAspectIds = sceneAspectIdsFromState();
   const focusedBody = targetBody(target, chart);
-  const hoveredBody = hover?.kind === "body" ? chart.bodies.find((body) => body.id === hover.id) ?? null : null;
-  const bodyOn = (body: FilmChartPayload["bodies"][number]) => body.id === focusedBody?.id || body.id === hoveredBody?.id;
+  const hoveredBody = hover?.kind === "body" ? bodies.find((body) => body.id === hover.id) ?? null : null;
+  const bodyOn = (body: FilmChartPayload["bodies"][number]) =>
+    body.id === focusedBody?.id || body.id === hoveredBody?.id || (sky.active && body.id === sky.selectedPlanet);
   const houseGlow: Record<number, number> = {};
   if (target?.houseNumber && (target.kind === "house" || target.emphasizeHouse)) houseGlow[target.houseNumber] = 0.9;
   if (hover?.kind === "house") houseGlow[Number(hover.id)] = 0.85;
@@ -273,7 +276,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     <NakshatraRelicRing chart={chart} models={relics} focusLongitude={relicLongitude ?? undefined} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} reduced={C.reduced} />
-    {chart.bodies.map((body) => {
+    {bodies.map((body) => {
       const pos = bodyPos(body, chart);
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
       return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
@@ -287,10 +290,10 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
-    {(C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
+    {!sky.active && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={normal.fontFamily} reduced={C.reduced} />
-    {C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} elapsed={t - C.sceneBeatAt} reduced={C.reduced} />}
+    {!sky.active && C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} elapsed={t - C.sceneBeatAt} reduced={C.reduced} />}
   </>;
 };
 
@@ -324,8 +327,8 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = 
   const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
   const cam = C.cam ?? fallbackCam;
-  const opening = C.sceneBeat === "opening";
-  const closing = C.sceneBeat === "closing";
+  const opening = !sky.active && C.sceneBeat === "opening";
+  const closing = !sky.active && C.sceneBeat === "closing";
   return <>
     <Driver />
     {chart && opening

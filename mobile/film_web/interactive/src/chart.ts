@@ -33,6 +33,8 @@ export type FilmChartPayload = {
     sign: string;
     degree?: string;
     houseNumber?: number;
+    /** Numeric longitude supplied by the sky projection. */
+    longitudeDeg?: number;
     nakshatra?: string;
     pada?: number;
     motion?: "direct" | "retrograde";

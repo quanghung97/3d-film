@@ -55,6 +55,7 @@ import '../../data/conversation/datasources/conversation_stream_data_source.dart
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
 import '../../data/film/film_repository.dart' as _i382;
+import '../../data/film/film_sky_repository.dart' as _i1019;
 import '../../data/interpretation/apis/interpretation_api.dart' as _i816;
 import '../../data/interpretation/datasources/interpretation_stream_data_source.dart'
     as _i732;
@@ -102,6 +103,7 @@ import '../../domain/calendar/i_calendar_repository.dart' as _i422;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/film/i_film_repository.dart' as _i926;
+import '../../domain/film/i_film_sky_repository.dart' as _i107;
 import '../../domain/interpretation/i_interpretation_repository.dart' as _i261;
 import '../../domain/journal/i_journal_repository.dart' as _i794;
 import '../../domain/location/i_location_manager.dart' as _i443;
@@ -293,6 +295,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
+    );
+    gh.lazySingleton<_i107.IFilmSkyRepository>(
+      () => _i1019.FilmSkyRepository(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.lazySingleton<_i926.IFilmRepository>(
       () => _i382.FilmRepository(gh<_i361.Dio>(instanceName: 'dio.main')),

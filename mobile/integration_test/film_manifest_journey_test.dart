@@ -13,7 +13,9 @@ import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/film_sky_ephemeris.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
@@ -69,6 +71,228 @@ const _voiceCases = [
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Film sky toggle plays a loaded Lahiri window and returns to the chart',
+    (tester) async {
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final user = UserEntity(
+        id: 'film-sky',
+        hasCompletedOnboarding: true,
+        isNewUser: false,
+        language: 'vi',
+        mode: AstrologyMode.vedic,
+        accessMode: AccessMode.lifeMap,
+        birthDate: DateTime(1993, 8, 22),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+      );
+      final auth = TestAuthBloc(user: user);
+      final chart = LifeMapChartBloc(FakeLifeMapChartRepository(chart: _chart))
+        ..add(const LifeMapChartEvent.started());
+      final sky = _SkyRepository();
+      addTearDown(auth.close);
+      addTearDown(chart.close);
+      final active = ValueNotifier(true);
+      addTearDown(active.dispose);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<LifeMapChartBloc>.value(value: chart),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.vedic,
+              debugShowCheckedModeBanner: false,
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: ValueListenableBuilder(
+                valueListenable: active,
+                builder: (_, isActive, _) => FilmScreen(
+                  chartIdentity: filmChartIdentity(user),
+                  isActive: isActive,
+                  skyRepository: sky,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _until(tester, 'mounted the Film sky journey', () async {
+        return find.byKey(FilmKey.webView).evaluate().isNotEmpty;
+      });
+      final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+      final web = WebViewController.fromPlatform(
+        view.platform.params.controller,
+      );
+      const toggle = '.film-sky-toggle';
+      const slider = '[data-sky-control="timeline"]';
+      const play = '[data-sky-control="play"]';
+      const planet = '[data-sky-control="planet"]';
+      Future<void> click(String selector) => web.runJavaScript(
+        'document.querySelector(${jsonEncode(selector)}).click()',
+      );
+      Future<bool> has(String script) => _has(web, script);
+
+      await _until(
+        tester,
+        'showed Bầu trời beside Giọng đọc',
+        () async =>
+            find.byKey(FilmKey.loading).evaluate().isEmpty &&
+            await has('''
+      document.querySelector('.film-voice-toggle')?.nextElementSibling ===
+        document.querySelector('$toggle') &&
+      document.querySelector('$toggle')?.textContent === 'Bầu trời' &&
+      document.querySelector('.plabel') !== null
+    '''),
+      );
+      await _captureSky(tester, web, 'before-natal');
+      expect(sky.requests, isEmpty);
+      await click(toggle);
+      await _until(
+        tester,
+        'loaded the sky timeline',
+        () => has('''
+      document.querySelector('$toggle')?.getAttribute('aria-pressed') === 'true' &&
+      document.querySelector('$slider')?.disabled === false &&
+      document.querySelector('[data-sky-body="Moon"]') !== null
+    '''),
+      );
+      expect(sky.requests.single.$2, isTrue);
+      await _captureSky(tester, web, 'after-overview');
+      await web.runJavaScript('''
+      (() => {
+        const label = document.querySelector('[data-sky-body="Moon"]');
+        const layer = label.closest('.layer');
+        const stage = layer.closest('.stage');
+        const frame = layer.getBoundingClientRect();
+        const scale = frame.width / layer.offsetWidth;
+        const labelTranslation = new DOMMatrixReadOnly(label.style.transform);
+        // Undo the text offsets to use the body's projected center.
+        const tap = {
+          pointerType: 'touch', pointerId: 42,
+          clientX: frame.left + (labelTranslation.m41 - 16) * scale,
+          clientY: frame.top + (labelTranslation.m42 + 26) * scale,
+        };
+        // Synthetic pointers cannot be captured by the native WebView.
+        const capture = stage.setPointerCapture;
+        stage.setPointerCapture = () => {};
+        try {
+          stage.dispatchEvent(new PointerEvent('pointerdown', tap));
+          stage.dispatchEvent(new PointerEvent('pointerup', tap));
+        } finally {
+          stage.setPointerCapture = capture;
+        }
+      })()
+    ''');
+      await _until(
+        tester,
+        'selected the Moon by tapping its projected position',
+        () => has("document.querySelector('$planet').value === 'Moon'"),
+      );
+      await web.runJavaScript('''
+      (() => {
+        const slider = document.querySelector('$slider');
+        slider.value = Number(slider.value) + 3 * 3600 * 1000;
+        slider.dispatchEvent(new Event('input', {bubbles: true}));
+        slider.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
+      })()
+    ''');
+      await _until(
+        tester,
+        'showed the Moon and read the exact scrub instant',
+        () async {
+          return sky.requests.length == 2 &&
+              await has(
+                "document.querySelector('.film-sky-detail')?.textContent.includes('Mặt Trăng') && "
+                "document.querySelector('[data-sky-quality=exact]') !== null",
+              );
+        },
+      );
+      expect(sky.requests.last, (sky.requests.first.$1 + 10800000, false));
+      await _captureSky(tester, web, 'after-moon-details');
+
+      sky.offline = true;
+      await web.runJavaScript('''
+      window.filmSkyBeforePlay = Number(document.querySelector('$slider').value);
+      window.filmSkyMoonBeforePlay = document.querySelector('[data-sky-body="Moon"]').style.transform;
+    ''');
+      await click(play);
+      await _until(
+        tester,
+        'played ahead using the loaded sky window offline',
+        () => has('''
+      Number(document.querySelector('$slider').value) > window.filmSkyBeforePlay &&
+      document.querySelector('[data-sky-body="Moon"]')?.style.transform !== window.filmSkyMoonBeforePlay
+    '''),
+      );
+      expect(sky.requests, hasLength(2));
+      if (const bool.fromEnvironment('FILM_CAPTURE_SKY')) {
+        await _measureSkyPlayback(tester, web);
+      }
+      await click(play);
+      await _until(
+        tester,
+        'retained interpolated positions when the exact sample failed offline',
+        () => has('''
+      document.querySelector('.film-sky-status')?.textContent.includes('đoạn đã tải') &&
+      document.querySelector('[data-sky-quality=interpolated]') !== null &&
+      document.querySelector('$play').getAttribute('aria-pressed') === 'false'
+    '''),
+      );
+      expect(sky.requests, hasLength(3));
+      expect(sky.requests.last.$2, isFalse);
+      await _captureSky(tester, web, 'after-offline-interpolation');
+      await click(play);
+      active.value = false;
+      await tester.pump();
+      await _until(
+        tester,
+        'paused when Film became inactive',
+        () => has('''
+      document.querySelector('$play').getAttribute('aria-pressed') === 'false' &&
+      document.querySelector('$toggle').disabled === true
+    '''),
+      );
+      expect(sky.requests, hasLength(3));
+      active.value = true;
+      await tester.pump();
+      await _until(tester, 'reactivated the Film controls', () {
+        return has("document.querySelector('$toggle').disabled === false");
+      });
+      await click(play);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await _until(
+        tester,
+        'paused when the app went into the background',
+        () => has('''
+      document.querySelector('$play').getAttribute('aria-pressed') === 'false' &&
+      document.querySelector('$toggle').disabled === true
+    '''),
+      );
+      expect(sky.requests, hasLength(3));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _until(tester, 'resumed the Film controls', () {
+        return has("document.querySelector('$toggle').disabled === false");
+      });
+      await click(toggle);
+      await _until(
+        tester,
+        'restored the original natal scene',
+        () => has('''
+      document.querySelector('$slider') === null &&
+      document.querySelector('$toggle')?.textContent === 'Bầu trời'
+    '''),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final (locale, buttonLabel, engine, sampleRate, sample) in _voiceCases) {
     testWidgets(
@@ -394,7 +618,7 @@ void main() {
           const channel = window.AstaraFilmChannel;
           const send = channel.postMessage.bind(channel);
           window.filmTestFullFilmStarts = [];
-          channel.postMessage = message => {
+          const recordAndSend = message => {
             if (message.startsWith('{')) {
               const command = JSON.parse(message);
               if (command.type === 'narration.playFilm') {
@@ -403,6 +627,10 @@ void main() {
             }
             send(message);
           };
+          // Android exposes postMessage as a read-only native method.
+          window.AstaraFilmChannel = { postMessage: recordAndSend };
+          window.filmTestCanRecordStarts =
+            window.AstaraFilmChannel.postMessage === recordAndSend;
           for (const name of ['loadedmetadata', 'playing', 'waiting', 'error']) {
             document.addEventListener(name, (event) => {
               if (!(event.target instanceof HTMLVideoElement) ||
@@ -439,6 +667,12 @@ void main() {
           };
         })()
       ''');
+      expect(
+        await _has(web, 'window.filmTestCanRecordStarts'),
+        isTrue,
+        reason:
+            'The WebView bridge needs to record the outgoing narration start',
+      );
       film.deliver.complete();
       final first = jsonEncode(_manifest.readings.first.markdown);
       await _until(tester, 'received the system voice result', () {
@@ -1059,6 +1293,108 @@ final class _FilmRepository implements IFilmRepository {
     requests++;
     return Stream.fromFuture(deliver.future.then((_) => manifest));
   }
+}
+
+final class _SkyRepository implements IFilmSkyRepository {
+  final requests = <(int, bool)>[];
+  bool offline = false;
+
+  @override
+  Stream<List<FilmSkySample>> read({
+    required int atUtcMs,
+    required bool includeTimeline,
+  }) async* {
+    requests.add((atUtcMs, includeTimeline));
+    if (offline) throw StateError('offline');
+    final times = includeTimeline
+        ? List.generate(113, (index) => atUtcMs + (index - 56) * 21600000)
+        : [atUtcMs];
+    yield [
+      for (final utcMs in times)
+        FilmSkySample(
+          utcMs: utcMs,
+          bodies: [
+            for (final (index, planet) in AstrologyPlanet.values.indexed)
+              if (planet != AstrologyPlanet.unknown)
+                FilmSkyBody(
+                  planet: planet,
+                  longitudeDeg:
+                      (index * 29.0 +
+                          15 +
+                          (utcMs - requests.first.$1) / 7200000) %
+                      360,
+                  latitudeDeg: -1.2,
+                  distanceAu: planet == AstrologyPlanet.moon ? 0.0026 : 1,
+                  longitudeSpeedDegPerDay: 12,
+                ),
+          ],
+        ),
+    ];
+  }
+}
+
+Future<void> _captureSky(
+  WidgetTester tester,
+  WebViewController web,
+  String state,
+) async {
+  if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_SKY')) {
+    return;
+  }
+  // Let the scene render and the platform view present before capturing it.
+  await web.runJavaScript('''
+    window.filmSkyEvidenceReady = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      window.filmSkyEvidenceReady = true;
+    }));
+  ''');
+  await _until(tester, 'presented Film sky evidence for $state', () {
+    return _has(web, 'window.filmSkyEvidenceReady');
+  });
+  final date = DateTime.now().toIso8601String();
+  final stamp =
+      '${date.substring(0, 10).replaceAll('-', '')}-'
+      '${date.substring(11, 19).replaceAll(':', '')}';
+  await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+    'film-sky--$state--iphone-18-pro-max--vi--vedic--$stamp',
+  );
+}
+
+Future<void> _measureSkyPlayback(
+  WidgetTester tester,
+  WebViewController web,
+) async {
+  await web.runJavaScript('''
+    (() => {
+      const intervals = [];
+      let previous = performance.now();
+      const start = previous;
+      window.filmSkyPlaybackMetrics = null;
+      const sample = now => {
+        intervals.push(now - previous);
+        previous = now;
+        if (now - start < 2000) {
+          requestAnimationFrame(sample);
+          return;
+        }
+        intervals.sort((a, b) => a - b);
+        const p95 = intervals[Math.ceil(intervals.length * 0.95) - 1];
+        window.filmSkyPlaybackMetrics =
+          (intervals.length * 1000 / (now - start)).toFixed(1) +
+          ' frames/s, frame interval p95 ' + p95.toFixed(1) + ' ms';
+      };
+      requestAnimationFrame(sample);
+    })()
+  ''');
+  await _until(tester, 'measured sky playback frame callbacks', () {
+    return _has(web, 'Boolean(window.filmSkyPlaybackMetrics)');
+  });
+  final metrics = await web.runJavaScriptReturningResult(
+    'window.filmSkyPlaybackMetrics',
+  );
+  debugPrint(
+    'Film sky WebView animation frames ${Platform.operatingSystem} $metrics',
+  );
 }
 
 const _chart = VedicPartnerChartResult(

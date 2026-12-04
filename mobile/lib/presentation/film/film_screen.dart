@@ -5,13 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:astara/common/display/astrology_display.dart';
 import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -22,6 +27,7 @@ import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
+import 'package:astara/presentation/film/film_sky_bridge.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
@@ -36,6 +42,7 @@ class FilmScreen extends StatefulWidget {
     required this.isActive,
     required this.chartIdentity,
     this.repository,
+    this.skyRepository,
     this.voicePack,
     super.key,
   });
@@ -48,6 +55,9 @@ class FilmScreen extends StatefulWidget {
 
   /// Content source supplied by the authenticated Home route.
   final IFilmRepository? repository;
+
+  /// Supplies live sky samples to the chart WebView.
+  final IFilmSkyRepository? skyRepository;
 
   /// The local Film voice asset store, supplied by device tests when isolated.
   final FilmVoicePackStore? voicePack;
@@ -62,6 +72,7 @@ class _FilmScreenState extends State<FilmScreen>
   bool _voiceSheetOpen = false;
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
+  FilmSkyBridge? _skyBridge;
   WebViewController? _controller;
   bool _appForeground = true;
   bool _pageLoaded = false;
@@ -154,7 +165,11 @@ class _FilmScreenState extends State<FilmScreen>
       await controller.setBackgroundColor(Colors.black);
       await controller.addJavaScriptChannel(
         'AstaraFilmChannel',
-        onMessageReceived: (message) => _onBridgeMessage(message.message),
+        onMessageReceived: (message) {
+          if (mounted && generation == _loadGeneration) {
+            _onBridgeMessage(message.message);
+          }
+        },
       );
       await controller.setNavigationDelegate(
         NavigationDelegate(
@@ -191,11 +206,23 @@ class _FilmScreenState extends State<FilmScreen>
           generation: generation,
         ),
       );
+      if (widget.skyRepository case final repository?) {
+        _skyBridge = FilmSkyBridge(
+          repository,
+          runJavaScript: (script) => _runFilmJavaScript(
+            script,
+            controller: controller,
+            generation: generation,
+          ),
+        );
+      }
       await controller.loadRequest(uri);
       if (mounted && generation == _loadGeneration) setState(() {});
     } catch (_) {
       if (generation == _loadGeneration && _assetServer == assetServer) {
         final narration = _narration;
+        _skyBridge?.cancel();
+        _skyBridge = null;
         _narration = null;
         _assetServer = null;
         unawaited(narration?.dispose());
@@ -211,6 +238,7 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
+          if (_skyBridge?.handleMessage(payload) ?? false) return;
           unawaited(_narration?.handleWebMessage(payload));
           return;
         }
@@ -334,13 +362,32 @@ class _FilmScreenState extends State<FilmScreen>
     if (_chartSent && _lastChartPayload == payloadJson) return;
 
     _invalidateManifest();
+    _skyBridge?.cancel();
     unawaited(_narration?.clear());
     _chartSent = false;
     _chartRendered = false;
     if (mounted) setState(() {});
     try {
+      final l10n = AppLocalizations.of(context)!;
+      final skyNames = _skyBridge == null
+          ? null
+          : {
+              'planets': {
+                for (final planet in AstrologyPlanet.values)
+                  if (planet != AstrologyPlanet.unknown)
+                    planet.wireValue: planet.displayName(
+                      l10n,
+                      mode: sourceChart.mode,
+                    ),
+              },
+              'signs': [
+                for (final sign in ZodiacSign.values.take(12))
+                  sign.displayName(l10n, mode: AstrologyMode.western),
+              ],
+            };
       await _runFilmJavaScript(
-        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}));',
+        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}));'
+        'window.AstaraFilm.configureSky?.(${jsonEncode(skyNames)});',
         controller: controller,
         generation: _loadGeneration,
       );
@@ -433,6 +480,7 @@ class _FilmScreenState extends State<FilmScreen>
 
   Future<void> _clearChartInWeb() async {
     _invalidateManifest();
+    _skyBridge?.cancel();
     unawaited(_narration?.clear());
     final controller = _controller;
     if (!_pageLoaded || !_webReady || controller == null) return;
@@ -517,6 +565,8 @@ class _FilmScreenState extends State<FilmScreen>
     ++_loadGeneration;
     ++_chartSendGeneration;
     _invalidateManifest();
+    _skyBridge?.cancel();
+    _skyBridge = null;
     await _javascriptQueue;
     final oldServer = _assetServer;
     _assetServer = null;
@@ -544,6 +594,7 @@ class _FilmScreenState extends State<FilmScreen>
     ++_loadGeneration;
     ++_chartSendGeneration;
     _invalidateManifest();
+    _skyBridge?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_narration?.dispose());
     unawaited(_assetServer?.close());

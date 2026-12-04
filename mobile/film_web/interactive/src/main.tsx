@@ -10,6 +10,8 @@ import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
+import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
+import type { SkySample } from "./sky-timeline";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
@@ -18,6 +20,8 @@ declare global {
     AstaraFilm?: {
       setChart: (payload: unknown) => void;
       clearChart: () => void;
+      configureSky: (names: SkyNames | null) => void;
+      receiveSky: (requestId: number, samples: SkySample[] | null) => void;
       setManifest: (manifest: unknown) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
       setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
@@ -48,12 +52,16 @@ const App: React.FC = () => {
   const { w, h, s } = useStageSize();
   const stage = useRef<HTMLDivElement>(null);
   const [filmActive, setFilmActive] = useState(true);
+  const [skyNames, setSkyNames] = useState<SkyNames | null>(null);
   useEffect(() => {
     const syncRenderState = () => {
       setFilmActive(C.appActive);
     };
     window.addEventListener("astara-film-render-state", syncRenderState);
-    window.astaraFilmSetActive = setEngineActivity;
+    window.astaraFilmSetActive = (active) => {
+      if (!active) skyTimeline.pause(false);
+      setEngineActivity(active);
+    };
     syncRenderState();
     return () => {
       window.removeEventListener("astara-film-render-state", syncRenderState);
@@ -62,8 +70,10 @@ const App: React.FC = () => {
   }, []);
   useEffect(() => {
     window.AstaraFilm = {
-      setChart: (payload) => { C.filmRequest = "idle"; setFilmChart(payload); resetForChart(); },
-      clearChart: () => { C.filmRequest = "idle"; resetForChart(); clearFilmChart(); },
+      setChart: (payload) => { C.filmRequest = "idle"; resetSky(); setFilmChart(payload); resetForChart(); },
+      clearChart: () => { C.filmRequest = "idle"; resetSky(); resetForChart(); clearFilmChart(); },
+      configureSky: setSkyNames,
+      receiveSky: (requestId, samples) => skyTimeline.receive(requestId, samples),
       setManifest: (manifest) => {
         try {
           const oldFilm = getFilmChart()?.film;
@@ -93,7 +103,7 @@ const App: React.FC = () => {
       releaseVoice,
       resetNarrationForVoice: resetForChart,
     };
-    return () => { releaseVoice(); delete window.AstaraFilm; };
+    return () => { resetSky(); releaseVoice(); delete window.AstaraFilm; };
   }, []);
   useEffect(() => {
     // Keep the host's chart-send handshake independent of chart state updates.
@@ -108,7 +118,7 @@ const App: React.FC = () => {
         <Canvas frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
           <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} />
         </Canvas>
-        <UI stageRef={stage} scale={s} chart={chart} />
+        <UI stageRef={stage} scale={s} chart={chart} skyNames={skyNames} />
       </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
     </div>
   </div>;

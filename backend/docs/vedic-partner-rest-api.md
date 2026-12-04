@@ -666,6 +666,31 @@ restart, so deploy/restart LifeLight after updating these files. Core deployment
 new environment configuration and DB migrations are not needed for these routes.
 See [Life Map basic-info runtime flow](../../docs/architecture/lifemap-chart-detail-flow.md#backend-local-basic-info-catalogs).
 
+### 4.10 Film sky ephemeris — `/partner/ephemeris/sky`
+
+The app sends `POST /api/v1/vedic/sky-ephemeris` with its Bearer JWT. The Astara
+gateway uses its configured partner key to call `POST /api/v1/partner/ephemeris/sky`.
+Both routes require the same JSON body.
+
+| Field | Rule |
+| --- | --- |
+| `atUtcMs` | Integer Unix milliseconds, from `1800-01-02T00:00:00.000Z` through `2399-12-31T23:59:59.999Z` inclusive |
+| `includeTimeline` | Boolean. Use `false` for one exact sample or `true` for six-hour samples up to 14 days either side of the exact instant |
+
+The batch includes the requested instant and any clipped range endpoint. It
+contains at most 113 samples. Core returns an HTTP 200 object with
+`frame: "geocentric-ecliptic"`, `zodiac: "lahiri"` and `samples` in ascending UTC
+order. Each sample contains `utcMs` and twelve `bodies` entries with `planet`,
+`longitudeDeg`, `latitudeDeg`, `distanceAu` and `longitudeSpeedDegPerDay`.
+Body codes are `Sun`, `Moon`, `Mercury`, `Venus`, `Mars`, `Jupiter`, `Saturn`,
+`Uranus`, `Neptune`, `Pluto`, `Rahu` and `Ketu`. Rahu is the mean lunar node.
+Ketu is opposite Rahu.
+
+Astara wraps success in `{ success: true, message: "OK", data }`. Invalid input
+returns 400 and invalid app authentication returns 401. Astara relays partner
+quota exhaustion as 429, ephemeris unavailability as 503 and a Core REST timeout
+as 504. Other upstream HTTP failures map to 502. [Film runtime flow](../../docs/architecture/film-tab-webview.md#sky-timeline)
+
 ## 5. Keeping this in sync
 
 There is no generated OpenAPI client or contract test lifelight can run

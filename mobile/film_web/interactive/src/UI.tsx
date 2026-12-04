@@ -15,6 +15,9 @@ import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
 import { normal, serif } from "../../src/lib/fonts";
 import { PlanetCredits } from "./PlanetCredits";
+import { sky, skyChart, toggleSky, type SkyNames } from "./film-sky";
+import { skyLabels } from "./sky-locales";
+import { SkyTimelinePanel } from "./SkyTimelinePanel";
 
 declare global {
   interface Window {
@@ -180,8 +183,9 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   const pickRef = useRef<(x: number, y: number) => Hover>(() => null);
   pickRef.current = (x, y) => {
     if (!C.cam || C.drawer) return null;
-    const target = hitTargetAt(x, y, chart, C.cam);
-    return target ? hoverFor(chart, target, x, y) : null;
+    const display = sky.active ? skyChart(chart) : chart;
+    const target = hitTargetAt(x, y, display, C.cam, sky.active);
+    return target ? hoverFor(display, target, x, y) : null;
   };
 
   useEffect(() => {
@@ -244,7 +248,8 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       cameraControlTaken = false;
       if (!clicked || isOverviewPlaying()) return;
       const point = local(event), hover = pickRef.current(point.x, point.y);
-      if (hover) selectTarget(hover.kind, hover.id, chart);
+      if (sky.active) sky.select(hover?.kind === "body" ? hover.id : null);
+      else if (hover) selectTarget(hover.kind, hover.id, chart);
     };
     const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) { down = null; cameraControlTaken = false; } };
     const onWheel = (event: WheelEvent) => {
@@ -271,14 +276,19 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   }, [stageRef, chart]);
 };
 
-const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> = ({ chart, onOpenCredits }) => <div className="hit film-header" style={{ position: "absolute", left: GUTTER, right: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: normal.fontFamily, letterSpacing: 3 }}>
+const Header: React.FC<{ chart: FilmChartPayload; skyNames: SkyNames | null; onOpenCredits: () => void }> = ({ chart, skyNames, onOpenCredits }) => <div className="hit film-header" style={{ position: "absolute", left: GUTTER, right: GUTTER, top: PORTRAIT ? 58 : 54, pointerEvents: "auto", fontFamily: normal.fontFamily, letterSpacing: 3 }}>
   <div>
     <div style={{ color: INK, fontSize: PORTRAIT ? 23 : 19 }}>ASTARA FILM</div>
-    <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
+    <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{sky.active ? "SIDEREAL LAHIRI" : `${chart.mode.toUpperCase()} CHART · ${chart.referenceDate}`}</div>
   </div>
   <div className="film-header-actions">
     {supportedFilmLocale(chart.locale) && !!window.AstaraFilmChannel && !C.playing && !C.playbackPaused && C.mode === "explore" && (
-      <button className="btn hit film-voice-toggle" onClick={() => window.AstaraFilmChannel?.postMessage("voiceSettings")} aria-label={filmLabels(chart.locale).voice}>{filmLabels(chart.locale).voice}</button>
+      <button className="btn hit film-voice-toggle" onClick={() => { sky.pause(false); window.AstaraFilmChannel?.postMessage("voiceSettings"); }} aria-label={filmLabels(chart.locale).voice}>{filmLabels(chart.locale).voice}</button>
+    )}
+    {skyNames && !C.playing && !C.playbackPaused && C.mode === "explore" && (
+      <button className="btn hit film-sky-toggle" lang={chart.locale} aria-pressed={sky.active} disabled={!C.appActive} onClick={toggleSky}>
+        {sky.active ? skyLabels(chart.locale).chart : skyLabels(chart.locale).sky}
+      </button>
     )}
     <button className="btn hit film-credit-toggle" onClick={onOpenCredits} aria-label="Model credits" title="Model credits">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -290,7 +300,7 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
   </div>
 </div>;
 
-const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
+const BodyLabels: React.FC<{ chart: FilmChartPayload; skyNames?: SkyNames | null }> = ({ chart, skyNames }) => {
   if (!C.cam || C.mode !== "explore") return null;
   applyCam(C.cam);
   return <>{chart.bodies.map((body) => {
@@ -299,8 +309,8 @@ const BodyLabels: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
     const point = toScreen(pos);
     const below = PORTRAIT ? point.y > 1120 : false;
     if (!point.ok || point.x < 0 || point.x > W || point.y < 0 || point.y > H || below) return null;
-    const active = C.hover?.id === body.id;
-    return <div key={body.id} className="plabel" style={{ transform: `translate(${point.x + 16}px, ${point.y - 26}px)`, fontSize: PORTRAIT ? 20 : 14, color: active ? INK : undefined }}>{body.planet}</div>;
+    const active = C.hover?.id === body.id || (sky.active && sky.selectedPlanet === body.id);
+    return <div key={body.id} className="plabel" lang={skyNames ? chart.locale : undefined} data-sky-body={skyNames ? body.id : undefined} style={{ transform: `translate(${point.x + 16}px, ${point.y - 26}px)`, fontSize: PORTRAIT ? 20 : 14, color: active ? INK : undefined }}>{skyNames?.planets[body.planet] ?? body.planet}</div>;
   })}</>;
 };
 
@@ -441,7 +451,7 @@ const HoverChip: React.FC = () => {
   </div>;
 };
 
-export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; scale: number; chart: FilmChartPayload }> = ({ stageRef, scale, chart }) => {
+export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; scale: number; chart: FilmChartPayload; skyNames: SkyNames | null }> = ({ stageRef, scale, chart, skyNames }) => {
   const [creditsOpen, setCreditsOpen] = useState(false);
   useTick();
   useStageInput(stageRef, chart);
@@ -459,9 +469,11 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
       if (creditsOpen && event.key !== "Escape") return;
       if (event.key === "Escape") {
         if (creditsOpen) setCreditsOpen(false);
+        else if (sky.active) toggleSky();
         else if (C.drawer) { C.drawer = false; bump(); }
         else if (C.mode === "read") backToSky();
-      } else if (event.key === "ArrowRight") goNext(chart);
+      } else if (sky.active) return;
+      else if (event.key === "ArrowRight") goNext(chart);
       else if (event.key === "ArrowLeft") goPrev(chart);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -476,22 +488,26 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   }, [creditsOpen, stageRef]);
 
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
-  const opening = Boolean(chart.film && C.sceneBeat === "opening");
-  const closing = Boolean(chart.film && C.sceneBeat === "closing");
+  const opening = Boolean(!sky.active && chart.film && C.sceneBeat === "opening");
+  const closing = Boolean(!sky.active && chart.film && C.sceneBeat === "closing");
   const closingCardVisible = closing && !C.playing && C.closingFinished;
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;
   return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`} style={{ width: W, height: H, transform: `scale(${scale})` }}>
     <div className="film-controls">
       {!opening && <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse at ${PORTRAIT ? "50% 30%" : "40% 55%"}, rgba(30,52,110,0.28), rgba(2,3,10,0.52) 72%)`, pointerEvents: "none" }} />}
-      <CinematicOverlay reading={reading} chart={chart} />
+      {!sky.active && <CinematicOverlay reading={reading} chart={chart} />}
       {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
       {!opening && !closing && <>
-        <Header chart={chart} onOpenCredits={() => setCreditsOpen(true)} />
-        <BodyLabels chart={chart} />
-        {C.mode === "read" && reading ? <ReadingPanel key={reading.id} reading={reading} chart={chart} /> : <ExplorePanel chart={chart} />}
-        {C.hover && !C.drawer && <HoverChip />}
-        {C.drawer && <Drawer chart={chart} />}
+        <Header chart={chart} skyNames={skyNames} onOpenCredits={() => { sky.pause(false); setCreditsOpen(true); }} />
+        <BodyLabels chart={sky.active ? skyChart(chart) : chart} skyNames={sky.active ? skyNames : null} />
+        {sky.active && skyNames
+          ? <SkyTimelinePanel locale={chart.locale} names={skyNames} />
+          : <>
+            {C.mode === "read" && reading ? <ReadingPanel key={reading.id} reading={reading} chart={chart} /> : <ExplorePanel chart={chart} />}
+            {C.hover && !C.drawer && <HoverChip />}
+            {C.drawer && <Drawer chart={chart} />}
+          </>}
       </>}
       {creditsOpen && <PlanetCredits onClose={() => setCreditsOpen(false)} />}
       {closingHold && <ClosingControls chart={chart} />}

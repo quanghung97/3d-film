@@ -42,6 +42,7 @@ export const degreeValue = (value: string | undefined) => {
 };
 
 export const bodyLongitude = (body: FilmChartPayload["bodies"][number]) => {
+  if (body.longitudeDeg !== undefined) return body.longitudeDeg;
   const sign = signIndex(body.sign), degree = degreeValue(body.degree);
   return sign === null || degree === null ? null : sign * 30 + degree;
 };
@@ -154,6 +155,12 @@ const bodyPositionsForChart = (chart: FilmChartPayload) => {
 export const bodyPos = (body: FilmChartPayload["bodies"][number], chart?: FilmChartPayload) => {
   const longitude = bodyLongitude(body);
   if (longitude === null) return null;
+  if (body.longitudeDeg !== undefined) {
+    // Give each moving body a stable radial offset through conjunctions.
+    const index = PLANET_POSITION_ORDER.indexOf(body.planet);
+    const offset = (index - (PLANET_POSITION_ORDER.length - 1) / 2) * 0.62;
+    return lonToVec(longitude, R + offset, LIFT);
+  }
   const position = chart ? bodyPositionsForChart(chart).get(body.id) : undefined;
   return lonToVec(longitude, position?.radius ?? R, position?.height ?? LIFT);
 };
