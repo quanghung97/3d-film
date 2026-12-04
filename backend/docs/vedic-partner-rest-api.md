@@ -719,8 +719,8 @@ the Sun and Core's `combustDirectOrbDeg` and `combustRetrogradeOrbDeg` limits.
 A directed Rahu → Mars aspect at reverse house 9 has a signed `targetAngleDeg`
 of `-240`. The source Story remains readable whenever a scene is unavailable.
 
-The Astara build pins a packed copy of `public-vedic-sdk@0.3.2` in `backend/vendor`
-so `npm ci` can install the new gRPC fields before the public release is published.
+The Astara backend pins `public-vedic-sdk@0.3.2` from the npm registry. The build
+installs it through `npm ci` using the tarball and integrity recorded in the lockfile.
 
 ## 5. Keeping this in sync
 
