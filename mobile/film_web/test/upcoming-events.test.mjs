@@ -97,3 +97,64 @@ test("runs the scene from native time and keeps it paused across tabs", () => {
   events.voiceClock(id, 2.2, true);
   assert.equal(events.playback.state, "playing");
 });
+
+test("reuses the measured Sky neighbors and keeps the exact ingress instant available", () => {
+  const { events, requests } = setup();
+  const ingress = { ...card, eventType: "Ingress", scene: { bodyIds: ["Mars"], eventAtUtc: exactAtUtc } };
+  events.receiveDeck(requests[0].requestId, { cards: [ingress], sky: sky(anchor) });
+  events.openCard(ingress.id);
+  const lookedUp = [];
+  events.play("The planet crosses the sign.", 16, (at) => { lookedUp.push(at); return sky(at); });
+  assert.equal(lookedUp.length, 3);
+  assert.equal(lookedUp[0], exact);
+  assert.ok(lookedUp[1] < exact && exact < lookedUp[2]);
+  assert.ok(lookedUp.slice(1).every((at) => at % (6 * 3600_000) === 0));
+  assert.equal(events.motionSamples?.[1].utcMs, exact);
+  assert.equal(requests.filter(({ type }) => type === "upcoming.scene.request").length, 0);
+});
+
+test("bounds supplemental reads and allows a stationary scene after a missing sample", () => {
+  const { events, requests } = setup();
+  const station = { ...card, eventType: "Station Retrograde", scene: { bodyIds: ["Mars"], eventAtUtc: exactAtUtc } };
+  events.receiveDeck(requests[0].requestId, { cards: [station], sky: sky(anchor) });
+  events.openCard(station.id);
+  events.play("A station.", 12, (at) => at === exact ? sky(exact) : null);
+  const reads = () => requests.filter(({ type }) => type === "upcoming.scene.request");
+  assert.equal(reads().length, 1);
+  assert.equal(reads()[0].includeTimeline, false);
+  events.receiveScene(reads()[0].requestId, null);
+  assert.equal(events.sceneFailed, false);
+  assert.equal(events.motionSamples, null);
+  assert.equal(events.sceneSample.utcMs, exact);
+  assert.ok(events.playback);
+  assert.ok(reads().length <= 2);
+});
+
+test("fetches at most two exact neighbors and cancels superseded preparation", () => {
+  const { events, requests } = setup();
+  const station = { ...card, eventType: "Station Direct", scene: { bodyIds: ["Mars"], eventAtUtc: exactAtUtc } };
+  events.receiveDeck(requests[0].requestId, { cards: [station], sky: sky(anchor) });
+  events.openCard(station.id);
+  const play = () => events.play("A station.", 12, (at) => at === exact ? sky(exact) : null);
+  play();
+  const before = requests.at(-1);
+  assert.equal(events.sceneLoading, true);
+  assert.equal(events.playback, null);
+  events.receiveScene(before.requestId, [sky(before.atUtcMs)]);
+  const after = requests.at(-1);
+  assert.ok(before.atUtcMs < exact && after.atUtcMs > exact);
+  assert.equal(after.includeTimeline, false);
+  events.selectTopic("relationships");
+  assert.equal(requests.at(-1).type, "upcoming.scene.cancel");
+  events.receiveScene(after.requestId, [sky(after.atUtcMs)]);
+  assert.equal(events.playback, null);
+  assert.equal(events.motionSamples, null);
+
+  play();
+  const retry = requests.at(-1);
+  assert.equal(retry.atUtcMs, after.atUtcMs);
+  events.receiveScene(retry.requestId, [sky(retry.atUtcMs)]);
+  assert.equal(events.motionSamples[1].utcMs, exact);
+  assert.equal(events.sceneLoading, false);
+  assert.equal(requests.at(-1).type, "narration.playUpcoming");
+});

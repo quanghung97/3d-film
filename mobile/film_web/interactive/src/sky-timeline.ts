@@ -3,6 +3,13 @@ const STEP_MS = 6 * 3_600_000;
 const MIN_UTC_MS = Date.UTC(1800, 0, 2);
 const MAX_UTC_MS = Date.UTC(2400, 0, 1) - 1;
 
+/** Bracket a filmed transition by at least one grid step on either side. */
+export function skyMotionNeighbors(at: number): readonly [number, number] | null {
+  const before = Math.max(MIN_UTC_MS, Math.floor((at - STEP_MS) / STEP_MS) * STEP_MS);
+  const after = Math.min(MAX_UTC_MS, Math.ceil((at + STEP_MS) / STEP_MS) * STEP_MS);
+  return before < at && at < after ? [before, after] : null;
+}
+
 export type SkyBody = {
   planet: string;
   longitudeDeg: number;

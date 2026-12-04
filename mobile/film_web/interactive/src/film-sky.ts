@@ -26,13 +26,18 @@ export function toggleSky() {
 
 export const transitView = () => sky.active || upcoming.active;
 
-let renderCache: { chart: FilmChartPayload; frame: SkySample | null; display: FilmChartPayload } | null = null;
+let renderCache = new WeakMap<SkySample, { chart: FilmChartPayload; display: FilmChartPayload }>();
 
 /** Retain the natal wheel and house markers while projecting current bodies. */
 export function skyChart(chart: FilmChartPayload): FilmChartPayload {
-  const sample = upcoming.active ? upcoming.sceneSample ?? upcoming.deck?.sky : null;
-  const frame = sample ?? sky.frame();
-  if (renderCache?.chart === chart && renderCache.frame === frame) return renderCache.display;
+  const upcomingSample = upcoming.sceneSample && C.upcomingScene?.stage.sample === upcoming.sceneSample
+    ? C.upcomingScene.sample : upcoming.sceneSample ?? upcoming.deck?.sky;
+  return chartAtSkySample(chart, (upcoming.active ? upcomingSample : null) ?? sky.frame());
+}
+
+export function chartAtSkySample(chart: FilmChartPayload, frame: SkySample | null): FilmChartPayload {
+  const cached = frame && renderCache.get(frame);
+  if (cached?.chart === chart) return cached.display;
   const display = {
     ...chart,
     bodies: (frame?.bodies ?? []).map((body) => ({
@@ -45,12 +50,13 @@ export function skyChart(chart: FilmChartPayload): FilmChartPayload {
     aspects: undefined,
     lifePeriods: undefined,
   };
-  renderCache = { chart, frame, display };
+  if (frame) renderCache.set(frame, { chart, display });
   return display;
 }
 
 export function resetSky() {
-  renderCache = null;
+  renderCache = new WeakMap();
+  C.upcomingScene = null;
   upcoming.reset();
   sky.reset();
 }

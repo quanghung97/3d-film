@@ -41,6 +41,21 @@ const spokenNode = (node: MarkdownNode): string => {
 };
 export const spokenFilmText = (markdown: string) => spokenNode(fromMarkdown(markdown)).replace(/\s+/g, " ").trim();
 
+export const spokenWordsIn = (text: string, locale: string) =>
+  Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(text)).filter(({ isWordLike }) => isWordLike).length;
+
+/** Upcoming Stories place the change in the last authored paragraph. */
+export function filmParagraphStarts(markdown: string, locale: string) {
+  const weights = fromMarkdown(markdown).children.map((part) => spokenWordsIn(spokenNode(part), locale)).filter(Boolean);
+  const total = weights.reduce((sum, count) => sum + count, 0);
+  let consumed = 0;
+  return weights.map((count) => {
+    const start = consumed / total;
+    consumed += count;
+    return start;
+  });
+}
+
 export function filmReadingSeconds(plainText: string, locale: string, wordsPerMinute?: number, rate = 1) {
   const words = Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(plainText))
     .filter(({ isWordLike }) => isWordLike).length;

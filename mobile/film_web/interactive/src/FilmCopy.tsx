@@ -1,14 +1,13 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import "streamdown/styles.css";
+import { spokenWordsIn } from "./film-manifest";
 
 type MarkdownNode = { type: string; value?: string; tagName?: string; properties?: Record<string, unknown>; children?: MarkdownNode[] };
 type PhraseRange = { start: number; end: number; wordStart: number; wordEnd: number };
 
 const BLOCK_TAGS = new Set(["blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "li", "p", "pre", "td", "th"]);
 const FilmHighlightContext = createContext(-1);
-const spokenWordsIn = (text: string, locale: string) =>
-  Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(text)).filter(({ isWordLike }) => isWordLike).length;
 
 const readingPlainText = (markdown: string) => markdown
   .replace(/```[\s\S]*?```/g, " ")

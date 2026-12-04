@@ -2,6 +2,8 @@
 import { useSyncExternalStore } from "react";
 import type { FilmCam } from "./cam";
 import type { FilmSceneTarget } from "./chart";
+import type { SkySample } from "./sky-timeline";
+import type { UpcomingDirection, UpcomingStage } from "./upcoming-direction";
 
 export type Hover = { kind: "ascendant" | "body" | "house" | "aspect"; id: string; label: string; sub: string; x: number; y: number } | null;
 export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
@@ -10,6 +12,10 @@ export const C = {
   filmRequest: "idle" as "idle" | "pending" | "failed" | "unavailable",
   mode: "explore" as "explore" | "read",
   cam: null as FilmCam | null,
+  upcomingScene: null as {
+    stage: UpcomingStage; direction: UpcomingDirection; sample: SkySample; interpolated: boolean;
+    motion: readonly [SkySample, SkySample, SkySample] | null; motionProgress: number; shotProgress: number;
+  } | null,
   hover: null as Hover,
   activeTarget: null as FilmSceneTarget | null,
   ruleScene: false,

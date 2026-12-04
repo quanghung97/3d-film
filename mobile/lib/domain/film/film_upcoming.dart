@@ -1,6 +1,38 @@
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/film/film_sky_ephemeris.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+@JsonEnum(valueField: 'wireValue')
+enum FilmUpcomingEventType {
+  ingress('Ingress'),
+  stationRetrograde('Station Retrograde'),
+  stationDirect('Station Direct'),
+  combustEntry('Combust_Entry'),
+  combustExit('Combust_Exit'),
+  newMoon('New_Moon'),
+  fullMoon('Full_Moon'),
+  solarEclipse('Solar_Eclipse'),
+  lunarEclipse('Lunar_Eclipse'),
+  aspect('aspect'),
+  unknown('unknown');
+
+  const FilmUpcomingEventType(this.wireValue);
+  final String wireValue;
+}
+
+@JsonEnum(valueField: 'wireValue')
+enum FilmEclipseSubtype {
+  total('Total'),
+  partial('Partial'),
+  annular('Annular'),
+  hybrid('Hybrid'),
+  unknown('unknown');
+
+  const FilmEclipseSubtype(this.wireValue);
+  final String wireValue;
+}
 
 final class FilmUpcoming {
   const FilmUpcoming({required this.sky, required this.cards});
@@ -15,6 +47,8 @@ final class FilmUpcomingCard {
     required this.masterTitle,
     required this.sortAtUtc,
     required this.topics,
+    this.eventType,
+    this.house,
     this.scene,
   });
 
@@ -22,6 +56,8 @@ final class FilmUpcomingCard {
   final String masterTitle;
   final DateTime sortAtUtc;
   final List<TransitEventTopic> topics;
+  final FilmUpcomingEventType? eventType;
+  final int? house;
   final FilmUpcomingScene? scene;
 }
 
@@ -33,6 +69,11 @@ final class FilmUpcomingScene {
     this.exactAtUtc,
     this.exitAtUtc,
     this.aspect,
+    this.fromSign,
+    this.toSign,
+    this.eclipseSubtype,
+    this.combustDirectOrbDeg,
+    this.combustRetrogradeOrbDeg,
   });
 
   final List<AstrologyPlanet> bodyIds;
@@ -41,6 +82,11 @@ final class FilmUpcomingScene {
   final DateTime? exactAtUtc;
   final DateTime? exitAtUtc;
   final FilmUpcomingAspect? aspect;
+  final ZodiacSign? fromSign;
+  final ZodiacSign? toSign;
+  final FilmEclipseSubtype? eclipseSubtype;
+  final double? combustDirectOrbDeg;
+  final double? combustRetrogradeOrbDeg;
 }
 
 final class FilmUpcomingAspect {

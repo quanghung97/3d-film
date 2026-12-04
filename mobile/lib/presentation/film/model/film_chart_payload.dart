@@ -36,7 +36,7 @@ final class FilmChartPayload {
     final seenPlanets = <AstrologyPlanet>{};
     for (final (houseNumber, planet) in _positionedPlanets(chart)) {
       final identity = planet.planet;
-      final sign = _signWireValue(planet.sign);
+      final sign = filmSignWireValue(planet.sign);
       if (identity == null ||
           identity == AstrologyPlanet.unknown ||
           sign == null ||
@@ -234,7 +234,7 @@ _verifiedData(PartnerChartResult chart) {
   for (final house in sourceHouses) {
     final number = house.number;
     if (!_validHouseNumber(number)) continue;
-    final sign = _signWireValue(house.sign);
+    final sign = filmSignWireValue(house.sign);
     houses.add({
       'id': 'house-$number',
       'number': number,
@@ -320,7 +320,7 @@ final class _HouseInput {
 
 Map<String, Object?>? _vedicAscendant(VedicPartnerChartAscendant? source) {
   if (source == null) return null;
-  final sign = _signWireValue(source.sign);
+  final sign = filmSignWireValue(source.sign);
   if (sign == null) return null;
   return {
     'sign': sign,
@@ -333,7 +333,7 @@ Map<String, Object?>? _vedicAscendant(VedicPartnerChartAscendant? source) {
 
 Map<String, Object?>? _westernAscendant(WesternPartnerChartAscendant? source) {
   if (source == null) return null;
-  final sign = _signWireValue(source.sign);
+  final sign = filmSignWireValue(source.sign);
   if (sign == null) return null;
   return {
     'sign': sign,
@@ -377,7 +377,7 @@ String? _filmPlanetWireValue(AstrologyPlanet? planet, AstrologyMode mode) {
 Map<String, Object?>? _optionalField(String key, Object? value) =>
     value == null ? null : {key: value};
 
-String? _signWireValue(ZodiacSign? sign) => switch (sign) {
+String? filmSignWireValue(ZodiacSign? sign) => switch (sign) {
   ZodiacSign.aries => 'Aries',
   ZodiacSign.taurus => 'Taurus',
   ZodiacSign.gemini => 'Gemini',

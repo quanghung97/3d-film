@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/film_sky_bridge.dart';
 import 'package:flutter/services.dart';
 
@@ -70,6 +71,8 @@ final class FilmUpcomingBridge {
                     'id': card.id,
                     'masterTitle': card.masterTitle,
                     'sortAtUtc': card.sortAtUtc.toUtc().toIso8601String(),
+                    'eventType': ?card.eventType?.wireValue,
+                    'house': ?card.house,
                     'topics': [
                       for (final topic in card.topics)
                         {
@@ -100,6 +103,13 @@ final class FilmUpcomingBridge {
     'entryAtUtc': scene.entryAtUtc?.toUtc().toIso8601String(),
     'exactAtUtc': scene.exactAtUtc?.toUtc().toIso8601String(),
     'exitAtUtc': scene.exitAtUtc?.toUtc().toIso8601String(),
+    'fromSign': ?filmSignWireValue(scene.fromSign),
+    'toSign': ?filmSignWireValue(scene.toSign),
+    if (scene.eclipseSubtype case final subtype?
+        when subtype != FilmEclipseSubtype.unknown)
+      'eclipseSubtype': subtype.wireValue,
+    'combustDirectOrbDeg': ?scene.combustDirectOrbDeg,
+    'combustRetrogradeOrbDeg': ?scene.combustRetrogradeOrbDeg,
     if (scene.aspect case final aspect?)
       'aspect': {
         'actorBodyId': aspect.actorBodyId.wireValue,

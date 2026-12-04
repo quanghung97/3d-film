@@ -1,6 +1,7 @@
 import 'package:astara/data/film/film_sky_repository.dart';
 import 'package:astara/data/transit/models/responses/upcoming_transits_response.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -35,6 +36,8 @@ class FilmUpcomingCardResponse {
     required this.masterTitle,
     required this.sortAtUtc,
     required this.topics,
+    this.eventType,
+    this.house,
     this.scene,
   });
 
@@ -53,6 +56,13 @@ class FilmUpcomingCardResponse {
   /// Authored labels, headings and Markdown Stories in Core's topic order.
   final List<UpcomingTransitTopicResponse> topics;
 
+  /// Core Rework event code, absent for older Film responses.
+  @JsonKey(unknownEnumValue: FilmUpcomingEventType.unknown)
+  final FilmUpcomingEventType? eventType;
+
+  /// One-based natal house used by Core to select the ordered Story topics.
+  final int? house;
+
   /// Recorded data for playing the event. Absent when Core lacks a scene.
   final FilmUpcomingSceneResponse? scene;
 }
@@ -66,6 +76,11 @@ class FilmUpcomingSceneResponse {
     this.exactAtUtc,
     this.exitAtUtc,
     this.aspect,
+    this.fromSign,
+    this.toSign,
+    this.eclipseSubtype,
+    this.combustDirectOrbDeg,
+    this.combustRetrogradeOrbDeg,
   });
 
   factory FilmUpcomingSceneResponse.fromJson(Map<String, dynamic> json) =>
@@ -75,13 +90,13 @@ class FilmUpcomingSceneResponse {
   @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
   final List<AstrologyPlanet> bodyIds;
 
-  /// UTC instant for a single-body event.
+  /// Recorded UTC instant for a single event such as a station or eclipse.
   final DateTime? eventAtUtc;
 
   /// First recorded instant inside the aspect's orb, when available.
   final DateTime? entryAtUtc;
 
-  /// Recorded UTC instant when the aspect reached its target angle.
+  /// Recorded UTC instant at the aspect's minimum orb.
   final DateTime? exactAtUtc;
 
   /// Recorded UTC instant when the aspect left its orb, when available.
@@ -89,6 +104,24 @@ class FilmUpcomingSceneResponse {
 
   /// Direction and target angle for a two-body scene.
   final FilmUpcomingAspectResponse? aspect;
+
+  /// Sign before the source ingress, when recorded.
+  @JsonKey(unknownEnumValue: ZodiacSign.unknown)
+  final ZodiacSign? fromSign;
+
+  /// Sign entered by the planet at the source ingress, when recorded.
+  @JsonKey(unknownEnumValue: ZodiacSign.unknown)
+  final ZodiacSign? toSign;
+
+  /// Recorded eclipse classification at global maximum, when available.
+  @JsonKey(unknownEnumValue: FilmEclipseSubtype.unknown)
+  final FilmEclipseSubtype? eclipseSubtype;
+
+  /// Core's outer combustion threshold in degrees during direct motion.
+  final double? combustDirectOrbDeg;
+
+  /// Core's outer combustion threshold in degrees during retrograde motion.
+  final double? combustRetrogradeOrbDeg;
 }
 
 @JsonSerializable(createToJson: false)
@@ -136,6 +169,8 @@ extension FilmUpcomingMapping on FilmUpcomingResponse {
             id: card.id,
             masterTitle: card.masterTitle,
             sortAtUtc: card.sortAtUtc,
+            eventType: card.eventType,
+            house: card.house,
             topics: [
               for (final topic in card.topics)
                 TransitEventTopic(
@@ -170,6 +205,11 @@ extension on FilmUpcomingSceneResponse {
       entryAtUtc: entryAtUtc,
       exactAtUtc: exactAtUtc,
       exitAtUtc: exitAtUtc,
+      fromSign: fromSign,
+      toSign: toSign,
+      eclipseSubtype: eclipseSubtype,
+      combustDirectOrbDeg: combustDirectOrbDeg,
+      combustRetrogradeOrbDeg: combustRetrogradeOrbDeg,
       aspect: aspect == null
           ? null
           : FilmUpcomingAspect(

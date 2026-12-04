@@ -100,9 +100,9 @@ export class UpcomingTransitsService {
       this.logger.warn({ requestedAt: asOfUtc, receivedAt: page.asOfUtc }, 'Film Upcoming anchor mismatch');
       throw new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
     }
-    return page.cards.flatMap(({ id, masterTitle, sortAtUtc, topics, scene }) =>
+    return page.cards.flatMap(({ id, masterTitle, sortAtUtc, eventType, house, topics, scene }) =>
       masterTitle && topics?.length
-        ? [{ id, masterTitle, sortAtUtc, topics, ...(scene && { scene }) }]
+        ? [{ id, masterTitle, sortAtUtc, eventType, house, topics, ...(scene && { scene }) }]
         : [],
     ).slice(0, UPCOMING_TRANSITS_MAX_CARDS);
   }

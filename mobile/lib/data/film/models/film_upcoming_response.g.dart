@@ -27,12 +27,32 @@ FilmUpcomingCardResponse _$FilmUpcomingCardResponseFromJson(
         (e) => UpcomingTransitTopicResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
+  eventType: $enumDecodeNullable(
+    _$FilmUpcomingEventTypeEnumMap,
+    json['eventType'],
+    unknownValue: FilmUpcomingEventType.unknown,
+  ),
+  house: (json['house'] as num?)?.toInt(),
   scene: json['scene'] == null
       ? null
       : FilmUpcomingSceneResponse.fromJson(
           json['scene'] as Map<String, dynamic>,
         ),
 );
+
+const _$FilmUpcomingEventTypeEnumMap = {
+  FilmUpcomingEventType.ingress: 'Ingress',
+  FilmUpcomingEventType.stationRetrograde: 'Station Retrograde',
+  FilmUpcomingEventType.stationDirect: 'Station Direct',
+  FilmUpcomingEventType.combustEntry: 'Combust_Entry',
+  FilmUpcomingEventType.combustExit: 'Combust_Exit',
+  FilmUpcomingEventType.newMoon: 'New_Moon',
+  FilmUpcomingEventType.fullMoon: 'Full_Moon',
+  FilmUpcomingEventType.solarEclipse: 'Solar_Eclipse',
+  FilmUpcomingEventType.lunarEclipse: 'Lunar_Eclipse',
+  FilmUpcomingEventType.aspect: 'aspect',
+  FilmUpcomingEventType.unknown: 'unknown',
+};
 
 FilmUpcomingSceneResponse _$FilmUpcomingSceneResponseFromJson(
   Map<String, dynamic> json,
@@ -63,6 +83,24 @@ FilmUpcomingSceneResponse _$FilmUpcomingSceneResponseFromJson(
       : FilmUpcomingAspectResponse.fromJson(
           json['aspect'] as Map<String, dynamic>,
         ),
+  fromSign: $enumDecodeNullable(
+    _$ZodiacSignEnumMap,
+    json['fromSign'],
+    unknownValue: ZodiacSign.unknown,
+  ),
+  toSign: $enumDecodeNullable(
+    _$ZodiacSignEnumMap,
+    json['toSign'],
+    unknownValue: ZodiacSign.unknown,
+  ),
+  eclipseSubtype: $enumDecodeNullable(
+    _$FilmEclipseSubtypeEnumMap,
+    json['eclipseSubtype'],
+    unknownValue: FilmEclipseSubtype.unknown,
+  ),
+  combustDirectOrbDeg: (json['combustDirectOrbDeg'] as num?)?.toDouble(),
+  combustRetrogradeOrbDeg: (json['combustRetrogradeOrbDeg'] as num?)
+      ?.toDouble(),
 );
 
 const _$AstrologyPlanetEnumMap = {
@@ -79,6 +117,31 @@ const _$AstrologyPlanetEnumMap = {
   AstrologyPlanet.neptune: 'Neptune',
   AstrologyPlanet.pluto: 'Pluto',
   AstrologyPlanet.unknown: 'unknown',
+};
+
+const _$ZodiacSignEnumMap = {
+  ZodiacSign.aries: 'Aries',
+  ZodiacSign.taurus: 'Taurus',
+  ZodiacSign.gemini: 'Gemini',
+  ZodiacSign.cancer: 'Cancer',
+  ZodiacSign.leo: 'Leo',
+  ZodiacSign.virgo: 'Virgo',
+  ZodiacSign.libra: 'Libra',
+  ZodiacSign.scorpio: 'Scorpio',
+  ZodiacSign.sagittarius: 'Sagittarius',
+  ZodiacSign.capricorn: 'Capricorn',
+  ZodiacSign.aquarius: 'Aquarius',
+  ZodiacSign.pisces: 'Pisces',
+  ZodiacSign.purvaBhadrapadaNakshatra: 'Purva Bhadrapada Nakshatra',
+  ZodiacSign.unknown: 'unknown',
+};
+
+const _$FilmEclipseSubtypeEnumMap = {
+  FilmEclipseSubtype.total: 'Total',
+  FilmEclipseSubtype.partial: 'Partial',
+  FilmEclipseSubtype.annular: 'Annular',
+  FilmEclipseSubtype.hybrid: 'Hybrid',
+  FilmEclipseSubtype.unknown: 'unknown',
 };
 
 FilmUpcomingAspectResponse _$FilmUpcomingAspectResponseFromJson(

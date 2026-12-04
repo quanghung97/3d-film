@@ -32,6 +32,10 @@ export class FilmUpcomingCardDto {
   @ApiProperty() id!: string;
   @ApiProperty() masterTitle!: string;
   @ApiProperty() sortAtUtc!: string;
+  @ApiPropertyOptional({ description: 'Core Rework event code used to direct the scene' })
+  eventType?: string;
+  @ApiPropertyOptional({ description: 'Natal house used by the ordered Story topics' })
+  house?: number;
   @ApiProperty({ type: [UpcomingTransitTopicDto] })
   topics!: UpcomingTransitTopicDto[];
   @ApiPropertyOptional({ type: Object })

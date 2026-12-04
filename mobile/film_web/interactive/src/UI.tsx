@@ -175,15 +175,18 @@ const Header: React.FC<{ chart: FilmChartPayload; skyNames: SkyNames | null; onO
 
 const BodyLabels: React.FC<{ chart: FilmChartPayload; skyNames?: SkyNames | null }> = ({ chart, skyNames }) => {
   if (!C.cam || C.mode !== "explore") return null;
+  const direction = upcoming.active ? C.upcomingScene?.direction : undefined;
+  if (direction?.eclipseMaximum) return null;
   applyCam(C.cam);
   return <>{chart.bodies.map((body) => {
+    if (direction && !direction.focus.includes(body.id)) return null;
     const pos = bodyPos(body, chart);
     if (!pos) return null;
     const point = toScreen(pos);
     const below = PORTRAIT ? point.y > 1120 : false;
     if (!point.ok || point.x < 0 || point.x > W || point.y < 0 || point.y > H || below) return null;
     const active = C.hover?.id === body.id || (sky.active && !upcoming.active && sky.selectedPlanet === body.id) || (upcoming.active && upcoming.card?.scene?.bodyIds.includes(body.id));
-    return <div key={body.id} className="plabel" lang={skyNames ? chart.locale : undefined} data-sky-body={skyNames ? body.id : undefined} style={{ transform: `translate(${point.x + 16}px, ${point.y - 26}px)`, fontSize: PORTRAIT ? 20 : 14, color: active ? INK : undefined }}>{skyNames?.planets[body.planet] ?? body.planet}</div>;
+    return <div key={body.id} className={direction ? "plabel film-upcoming-body-label" : "plabel"} lang={skyNames ? chart.locale : undefined} data-sky-body={skyNames ? body.id : undefined} style={{ transform: `translate(${point.x + 16}px, ${point.y - 26}px)`, fontSize: direction ? (PORTRAIT ? 31 : 24) : PORTRAIT ? 20 : 14, color: active ? INK : undefined }}>{skyNames?.planets[body.planet] ?? body.planet}</div>;
   })}</>;
 };
 

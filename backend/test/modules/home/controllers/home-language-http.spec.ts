@@ -108,12 +108,12 @@ describe('Home upcoming-transits language HTTP contract', () => {
     const asOf = '2008-06-03T10:15:00.123Z';
     const atUtcMs = Date.parse(asOf);
     const sky = { utcMs: atUtcMs, bodies: [] };
-    const scene = { bodyIds: ['Mars'], eventAtUtc: asOf };
+    const scene = { bodyIds: ['Mars'], eventAtUtc: asOf, fromSign: 'Cancer', toSign: 'Leo' };
     const topics = [
       { topicId: 'second', label: 'Công việc', title: 'Một ngày mới', narrative: '**Story**', chatQuestion: '' },
       { topicId: 'first', label: 'Bạn bè', title: 'Một cuộc hẹn', narrative: 'Story tiếp theo', chatQuestion: '' },
     ];
-    const card = { id: 'rework', masterTitle: 'Sao Hỏa', topics, sortAtUtc: asOf, scene };
+    const card = { id: 'rework', masterTitle: 'Sao Hỏa', eventType: 'Ingress', house: 5, topics, sortAtUtc: asOf, scene };
     upcomingTransits.mockResolvedValue({ cards: [card, { id: 'flat', topics: [] }], asOfUtc: asOf });
     readSkyEphemeris.mockResolvedValue({ frame: 'geocentric-ecliptic', zodiac: 'lahiri', samples: [sky] });
 

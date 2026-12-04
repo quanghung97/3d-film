@@ -301,6 +301,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .film-upcoming-header, .film-upcoming-footer { flex: none; }
 .film-upcoming-footer .btn:disabled { opacity: .55; }
 .film-upcoming-aspect { color: #ffd96c; }
+.film-upcoming-body-label { letter-spacing: .035em; text-shadow: 0 0 10px var(--bg), 0 1px 2px var(--bg), 0 0 22px var(--bg); }
 
 .portrait .film-transit-tabs { top: 174px; }
 .portrait .film-upcoming-panel { left: 58px; right: 58px; bottom: 108px; width: auto; max-height: clamp(41%, calc(41% + 12% * (var(--film-story-text-scale, 1) - 1)), 56%); gap: 22px; }

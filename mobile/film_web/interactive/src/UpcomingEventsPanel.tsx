@@ -6,6 +6,7 @@ import { sky, type SkyNames } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { upcomingLabels } from "./upcoming-locales";
 import { sceneMilestones } from "./upcoming-events";
+import { signedSeparation, upcomingCombustOrb } from "./upcoming-direction";
 import { skyLabels } from "./sky-locales";
 import { C } from "./store";
 
@@ -23,11 +24,13 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
   const scene = card?.scene;
   const milestones = sceneMilestones(scene);
   const clip = upcoming.playback;
+  const view = C.upcomingScene?.stage.sample === upcoming.sceneSample ? C.upcomingScene : null;
   const scroller = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const format = useMemo(() => new Intl.DateTimeFormat(locale, {
     month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }), [locale]);
+  const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
   const playing = clip?.state === "playing";
 
   useLayoutEffect(() => {
@@ -57,13 +60,35 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
 
   const exact = (at: number) => sky.exactSample(at);
   const playLabel = playing ? film.pause : film.play;
-  return <section className="film-upcoming-panel hit" aria-label={labels.upcoming} lang={locale}>
+  const displayedAt = view?.sample.utcMs ?? upcoming.sceneSample?.utcMs;
+  const axis = view?.stage;
+  const sun = view?.sample.bodies.find(({ planet }) => planet === "Sun");
+  const primary = view?.sample.bodies.find(({ planet }) => planet === axis?.primary.id);
+  const signLabel = (index: number) => names?.signs[index] ?? scene?.[index === axis?.edge?.from ? "fromSign" : "toSign"];
+  const station = axis?.family === "station-retrograde" || axis?.family === "station-direct";
+  const combustion = axis?.family === "combust-entry" || axis?.family === "combust-exit";
+  const orb = combustion && card ? upcomingCombustOrb(card, primary?.longitudeSpeedDegPerDay) : undefined;
+  const separation = sun && primary ? Math.abs(signedSeparation(sun.longitudeDeg, primary.longitudeDeg)) : undefined;
+  const fact = axis?.eclipseSubtype
+    ? <span>{view?.direction.eclipseMaximum && `${labels.illustration} · `}{labels.eclipse[axis.eclipseSubtype]}</span>
+    : axis?.edge
+      ? <span>{signLabel(axis.edge.from)} → {signLabel(axis.edge.to)}</span>
+      : station && primary && view?.motion
+        ? <span>{number.format(primary.longitudeSpeedDegPerDay)}{labels.speedUnit}
+          {view.direction.orbitPath && ` · ${labels.magnifiedTrace}`}</span>
+        : combustion && separation !== undefined
+          ? <span>{number.format(separation)}°{orb !== undefined && ` / ${number.format(orb)}°`}</span>
+          : null;
+  return <section className="film-upcoming-panel hit" aria-label={labels.upcoming} lang={locale}
+    data-upcoming-shot={view?.direction.shot} data-upcoming-shot-progress={view?.shotProgress}>
     <header className="film-upcoming-header">
       <button type="button" className="btn" data-upcoming-back onClick={onBack}><span aria-hidden="true">←</span> {labels.back}</button>
       {deck && !card && <time dateTime={new Date(deck.sky.utcMs).toISOString()}>{format.format(deck.sky.utcMs)}</time>}
       {scene?.aspect && upcoming.sceneSample && <span className="film-upcoming-aspect" data-upcoming-angle={scene.aspect.targetAngleDeg} data-upcoming-progress={clip?.duration ? clip.elapsed / clip.duration : 0}>
         {names?.planets[scene.aspect.actorBodyId] ?? scene.aspect.actorBodyId} → {names?.planets[scene.aspect.targetBodyId] ?? scene.aspect.targetBodyId} · {scene.aspect.targetAngleDeg}°
+        {axis?.orb !== undefined && view?.direction.linkProgress === 1 && ` · Δ${number.format(axis.orb)}°`}
       </span>}
+      {fact && <span className="film-upcoming-aspect">{fact}</span>}
     </header>
     <h1 ref={heading} tabIndex={-1} className={card ? undefined : "sr-only"} lang={card ? storyLocale : locale}>{card?.masterTitle ?? labels.upcoming}</h1>
     {upcoming.loading && <p className="film-upcoming-status" role="status">{labels.loading}</p>}
@@ -92,7 +117,7 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
                   if (playing || clip?.state === "paused") upcoming.pauseOrResume();
                   else {
                     const text = spokenFilmText(topic.narrative);
-                    upcoming.play(text, filmReadingSeconds(text, storyLocale), exact);
+                    upcoming.play(text, filmReadingSeconds(text, storyLocale), exact, !C.reduced);
                   }
                 }}>{clip?.state === "preparing" ? film.preparing : upcoming.sceneLoading ? skyLabels(locale).loading : <><span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playLabel}</>}</button>
               {milestones.filter(({ id }) => id !== "event").map(({ id, at }) =>
@@ -104,7 +129,9 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
             </>
             : <span>{labels.missingScene}</span>}
           {upcoming.sceneFailed && <span role="status">{skyLabels(locale).failed}</span>}
-          {upcoming.sceneSample && <time dateTime={new Date(upcoming.sceneSample.utcMs).toISOString()}>{format.format(upcoming.sceneSample.utcMs)}</time>}
+          {displayedAt !== undefined && <time dateTime={new Date(displayedAt).toISOString()}>
+            {format.format(displayedAt)}{view?.interpolated && ` · ${skyLabels(locale).interpolated}`}
+          </time>}
           {storyLocale === "en" && !locale.toLowerCase().startsWith("en") && <small>{labels.englishStory}</small>}
         </footer>
       </>

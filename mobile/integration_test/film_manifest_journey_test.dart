@@ -396,7 +396,7 @@ void main() {
         ),
       );
       await _captureUpcoming(tester, 'after-open-deck');
-      await click('[data-upcoming-card]');
+      await click('[data-upcoming-card="rahu-mars"]');
       await click('[data-upcoming-topic="relationships"]');
       await _until(
         tester,
@@ -466,17 +466,26 @@ void main() {
       );
       await _until(
         tester,
-        'advanced the aspect camera during Story playback',
-        () {
-          return has('''
-          (() => {
-            const progress = Number(document.querySelector('[data-upcoming-angle]')?.dataset.upcomingProgress);
-            return progress > 0.53 && progress < 0.92;
-          })()
-        ''');
-        },
+        'framed Mars while the Story introduced the receiver',
+        () => has('''
+          document.querySelector('[data-upcoming-shot="aspect-receiver"]') !== null &&
+          Number(document.querySelector('[data-upcoming-shot="aspect-receiver"]').dataset.upcomingShotProgress) > 0.35 &&
+          document.querySelector('[data-sky-body="Mars"]') !== null
+        '''),
       );
-      await _captureUpcoming(tester, 'after-open-story-playing');
+      await _captureUpcoming(tester, 'after-aspect-receiver');
+      await _until(
+        tester,
+        'revealed the signed Rahu to Mars arc in the dedicated camera shot',
+        () => has('''
+          document.querySelector('[data-upcoming-shot="aspect-arc"]') !== null &&
+          document.querySelector('[data-upcoming-angle="-240"]') !== null &&
+          document.querySelector('[data-sky-body="Rahu"]') !== null &&
+          document.querySelector('[data-sky-body="Mars"]') !== null &&
+          document.querySelector('[data-upcoming-angle]').textContent.includes('Δ')
+        '''),
+      );
+      await _captureUpcoming(tester, 'after-aspect-signed-arc');
       final readingScroll = double.parse(
         (await web.runJavaScriptReturningResult('''
           (() => {
@@ -532,6 +541,35 @@ void main() {
         'went back to the list',
         () => has("document.querySelector('[data-upcoming-card]') !== null"),
       );
+      for (final (id, shot) in [
+        ('ingress', 'ingress-crossing'),
+        ('mercury-station', 'station-turn'),
+        ('annular-eclipse', 'eclipse-maximum'),
+      ]) {
+        final requestCount = sky.requests.length;
+        await click('[data-upcoming-card="$id"]');
+        await click('[data-upcoming-play]');
+        await _until(tester, 'directed the $id Story to $shot', () {
+          final fact = switch (shot) {
+            'ingress-crossing' => 'Bạch Dương',
+            'station-turn' => 'Vệt phóng đại',
+            _ => 'Hình khuyên',
+          };
+          return has('''
+            document.querySelector('[data-upcoming-shot="$shot"]') !== null &&
+            Number(document.querySelector('[data-upcoming-shot="$shot"]').dataset.upcomingShotProgress) > 0.45 &&
+            document.querySelector('.film-upcoming-header')?.textContent.includes('$fact') &&
+            document.querySelector('[data-upcoming-play]')?.getAttribute('aria-pressed') === 'true'
+          ''');
+        });
+        expect(
+          sky.requests.skip(requestCount).every((request) => !request.$2),
+          isTrue,
+        );
+        expect(sky.requests.length - requestCount, lessThanOrEqualTo(3));
+        await _captureUpcoming(tester, 'after-$shot');
+        await click('[data-upcoming-back]');
+      }
       await web.runJavaScript(
         "window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))",
       );
@@ -1586,6 +1624,9 @@ final class _FilmRepository implements IFilmRepository {
 
 final class _SkyRepository implements IFilmSkyRepository {
   final requests = <(int, bool)>[];
+  int? ingressAt;
+  int? stationAt;
+  int? eclipseAt;
   bool offline = false;
 
   @override
@@ -1608,15 +1649,43 @@ final class _SkyRepository implements IFilmSkyRepository {
         if (planet != AstrologyPlanet.unknown)
           FilmSkyBody(
             planet: planet,
-            longitudeDeg:
-                (index * 29.0 + 15 + (utcMs - requests.first.$1) / 7200000) %
-                360,
+            longitudeDeg: _longitude(planet, index, utcMs),
             latitudeDeg: -1.2,
             distanceAu: planet == AstrologyPlanet.moon ? 0.0026 : 1,
-            longitudeSpeedDegPerDay: 12,
+            longitudeSpeedDegPerDay:
+                planet == AstrologyPlanet.mercury &&
+                    stationAt != null &&
+                    (utcMs - stationAt!).abs() < 43200000
+                ? -(utcMs - stationAt!) / 86400000
+                : planet == AstrologyPlanet.mars &&
+                      ingressAt != null &&
+                      (utcMs - ingressAt!).abs() < 43200000
+                ? -1.2
+                : 12,
           ),
     ],
   );
+
+  double _longitude(AstrologyPlanet planet, int index, int time) {
+    if (planet == AstrologyPlanet.mars &&
+        ingressAt != null &&
+        (time - ingressAt!).abs() < 43200000) {
+      return (360 - (time - ingressAt!) / 72000000 - 0.00001) % 360;
+    }
+    if (planet == AstrologyPlanet.mercury &&
+        stationAt != null &&
+        (time - stationAt!).abs() < 43200000) {
+      final days = (time - stationAt!) / 86400000;
+      return 233 - days * days / 2;
+    }
+    if (time == eclipseAt && planet == AstrologyPlanet.sun) return 302.24;
+    if (time == eclipseAt && planet == AstrologyPlanet.moon) return 302.23;
+    if (planet == AstrologyPlanet.rahu || planet == AstrologyPlanet.mars) {
+      final offset = (time - requests.first.$1) / 7200000;
+      return ((planet == AstrologyPlanet.rahu ? 15 : 135) + offset) % 360;
+    }
+    return (index * 29.0 + 15 + (time - requests.first.$1) / 7200000) % 360;
+  }
 }
 
 final class _UpcomingRepository implements IFilmUpcomingRepository {
@@ -1636,6 +1705,14 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
       isUtc: true,
     );
     final exact = entry.add(const Duration(hours: 2));
+    // These transitions sit beyond the previously loaded Sky window. Their
+    // nearby samples must describe the same event as the exact sample.
+    final ingress = exact.add(const Duration(days: 16));
+    final station = exact.add(const Duration(days: 18));
+    final eclipse = exact.add(const Duration(days: 20));
+    sky.ingressAt = ingress.millisecondsSinceEpoch;
+    sky.stationAt = station.millisecondsSinceEpoch;
+    sky.eclipseAt = eclipse.millisecondsSinceEpoch;
     yield FilmUpcoming(
       sky: sample,
       cards: [
@@ -1643,6 +1720,8 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
           id: 'rahu-mars',
           masterTitle: 'Rahu chiếu góc thứ 9 đến Sao Hỏa',
           sortAtUtc: exact,
+          eventType: FilmUpcomingEventType.aspect,
+          house: 5,
           topics: const [
             TransitEventTopic(
               topicId: 'work',
@@ -1679,9 +1758,68 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
             ),
           ),
         ),
+        _cameraCard(
+          'ingress',
+          'Sao Hỏa trở lại Song Ngư',
+          FilmUpcomingEventType.ingress,
+          FilmUpcomingScene(
+            bodyIds: const [AstrologyPlanet.mars],
+            eventAtUtc: ingress,
+            fromSign: ZodiacSign.aries,
+            toSign: ZodiacSign.pisces,
+          ),
+          'Sao Hỏa lùi dần qua ranh giới giữa Bạch Dương và Song Ngư. Khi qua vạch không độ, hành tinh đi tiếp về phía cung Song Ngư.',
+        ),
+        _cameraCard(
+          'mercury-station',
+          'Sao Thủy bắt đầu nghịch hành',
+          FilmUpcomingEventType.stationRetrograde,
+          FilmUpcomingScene(
+            bodyIds: const [AstrologyPlanet.mercury],
+            eventAtUtc: station,
+          ),
+          'Sao Thủy chậm dần trong cung Bọ Cạp. Ở điểm dừng, vận tốc đổi dấu và hành tinh quay về phía các vạch độ đã đi qua.',
+        ),
+        _cameraCard(
+          'annular-eclipse',
+          'Nhật thực hình khuyên',
+          FilmUpcomingEventType.solarEclipse,
+          FilmUpcomingScene(
+            bodyIds: const [AstrologyPlanet.sun, AstrologyPlanet.moon],
+            eventAtUtc: eclipse,
+            eclipseSubtype: FilmEclipseSubtype.annular,
+          ),
+          'Khi nhật thực đạt cực đại, Mặt Trăng nằm trước Mặt Trời. Một viền sáng vẫn hiện quanh đĩa tối, tạo thành dáng hình khuyên.',
+        ),
       ],
     );
   }
+
+  FilmUpcomingCard _cameraCard(
+    String id,
+    String title,
+    FilmUpcomingEventType type,
+    FilmUpcomingScene scene,
+    String event,
+  ) => FilmUpcomingCard(
+    id: id,
+    masterTitle: title,
+    sortAtUtc: scene.eventAtUtc!,
+    eventType: type,
+    house: 1,
+    topics: [
+      TransitEventTopic(
+        topicId: 'overview',
+        label: 'Tổng quan',
+        title: title,
+        narrative:
+            'Quan sát thiên thể trên vòng hoàng đạo từ lá số của bạn. '
+            'Các vạch độ giúp bạn định vị trước khi góc máy đổi.\n\n$event',
+        chatQuestion: '',
+      ),
+    ],
+    scene: scene,
+  );
 }
 
 Future<void> _captureUpcoming(

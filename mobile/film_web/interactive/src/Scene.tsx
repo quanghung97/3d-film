@@ -1,11 +1,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { AdditiveBlending, CatmullRomCurve3, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
+import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
-import { upcomingAspectPoints } from "./upcoming-direction";
+import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
 import { W } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
@@ -87,7 +87,7 @@ const SunFlares: React.FC<{ radius: number; active: boolean }> = ({ radius, acti
   </group>;
 };
 
-const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget }) => {
+const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot }) => {
   const planet = planetKey(body.planet);
   const radius = BODY_RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
@@ -100,7 +100,8 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const glowBaseOpacity = node ? 1.2 : sun ? 1.25 : 1.2;
   const haloNear = 1 - Math.min(1, Math.max(0, (pos.distanceTo(camPos) - 25) / 90));
   const haloViewScale = 0.92 + 0.08 * Math.max(haloNear, active ? 0.22 : 0);
-  const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale;
+  const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale *
+    (storyShot ? active ? 0.79 : 0.28 : 1);
   const viewDirection = camPos.clone().sub(pos).normalize();
   const haloPosition = pos.clone().addScaledVector(viewDirection, radius * 0.035);
   const targetKind = C.activeTarget?.kind;
@@ -110,6 +111,9 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
   const keyLightPos = model ? camPos.clone().sub(pos).normalize().multiplyScalar(radius * 3) : null;
   return <group>
+    {storyShot && active && !node && !sun && <pointLight
+      position={pos.clone().addScaledVector(viewDirection, radius * 2.8).add(new Vector3(0, radius * 1.4, 0))}
+      color="#dde5ff" intensity={9 * radius * radius} distance={radius * 11} decay={2} />}
     {model
       ? <group position={pos}>
         {!sun && keyLightPos && <pointLight position={keyLightPos} color="#fff1de" intensity={3.5} distance={radius * 12} decay={2} />}
@@ -240,24 +244,6 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
   return null;
 };
 
-function UpcomingAspectPath({ chart }: { chart: FilmChartPayload }) {
-  const aspect = upcoming.card?.scene?.aspect;
-  const path = useMemo(() => aspect ? upcomingAspectPoints(chart, aspect) : null, [chart, aspect]);
-  const curve = useMemo(() => path ? new CatmullRomCurve3(path) : null, [path]);
-  if (!path || !curve) return null;
-  const clip = upcoming.playback;
-  const progress = !clip || C.reduced ? 1 : Math.max(0, Math.min(1, (clip.elapsed / clip.duration - 0.42) / 0.22));
-  // Only one tube is allocated per milestone. A moving head shows direction
-  // over the same curve without rebuilding geometry on audio ticks.
-  return progress > 0 ? <>
-    <mesh>
-      <tubeGeometry args={[curve, 70, 0.13, 5, false]} />
-      <meshBasicMaterial color={ASPECT_GOLD} transparent opacity={0.6} blending={AdditiveBlending} depthWrite={false} />
-    </mesh>
-    <Glow pos={curve.getPointAt(progress)} color={ASPECT_GOLD} size={6.6} opacity={0.8} />
-  </> : null;
-}
-
 const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
   const t = C.sceneT;
   const hover = C.hover;
@@ -265,7 +251,12 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   const display = transits ? skyChart(chart) : chart;
   const bodies = display.bodies;
   const target = transits ? null : C.activeTarget;
-  const eventBodies = upcoming.active && upcoming.sceneSample ? upcoming.card?.scene?.bodyIds : undefined;
+  const eventScene = upcoming.active ? C.upcomingScene : null;
+  const direction = eventScene?.direction;
+  const eventBodies = direction?.focus;
+  const sunLongitude = eventScene?.stage.sun?.longitude;
+  const moonLight = useMemo(() => sunLongitude === undefined ? undefined : lonToVec(sunLongitude, 1), [sunLongitude]);
+  const phaseMoon = direction?.shot === "moon-dark" || direction?.shot === "moon-lit";
   const sceneAspectIds = sceneAspectIdsFromState();
   const focusedBody = targetBody(target, chart);
   const hoveredBody = hover?.kind === "body" ? bodies.find((body) => body.id === hover.id) ?? null : null;
@@ -282,27 +273,37 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     const house = chart.aspects?.find((aspect) => aspect.id === hover.id)?.targetHouseNumber;
     if (house) houseGlow[house] = 0.85;
   }
+  if (direction?.showHouse && upcoming.card?.house) houseGlow[upcoming.card.house] = 1;
 
   const ascLon = ascendantLongitude(chart);
   const focusedAscendant = target?.kind === "ascendant";
   const ascendantHovered = hover?.kind === "ascendant";
-  const focusLongitude = focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null;
+  const focusLongitude = direction?.focusLongitude ??
+    (focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null);
   const relicLongitude = target && C.ruleScene && !target.focusNakshatra && !focusedAscendant ? null : focusLongitude;
   const effectPos = target ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
 
+  if (eventScene && direction?.eclipseMaximum) return <>
+    <SkySphere tex={a.sky} matrix={SKY} exposure={0.1} />
+    <EclipseMaximum stage={eventScene.stage} tex={a.tex} />
+  </>;
+
   return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
     <ambientLight intensity={0.28} />
-    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={0.9} />
-    <NakshatraRelicRing chart={chart} models={relics} focusLongitude={relicLongitude ?? undefined} time={t} reduced={C.reduced} />
+    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={eventScene ? 0.62 : 0.9} />
+    <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.45} reduced={C.reduced} />
     {bodies.map((body) => {
       const pos = bodyPos(body, chart);
+      if (phaseMoon && body.id === "Moon" && pos && moonLight && a.tex.moon) {
+        return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
+      }
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene)} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
@@ -313,7 +314,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
-    {upcoming.active && upcoming.sceneSample && <UpcomingAspectPath chart={display} />}
+    {eventScene && <UpcomingSceneEffects scene={eventScene} tex={a.tex} />}
     {!transits && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={normal.fontFamily} reduced={C.reduced} />

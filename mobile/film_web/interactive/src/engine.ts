@@ -1,9 +1,11 @@
 // Điều phối camera, tiến trình đọc và các hiệu ứng âm thanh dùng chung.
 import { Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { sky, skyChart } from "./film-sky";
+import { chartAtSkySample, sky, skyChart } from "./film-sky";
 import { upcoming } from "./film-upcoming";
-import { upcomingAspectCamera, upcomingAspectPoints } from "./upcoming-direction";
+import { cameraForUpcoming, upcomingCue, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, type UpcomingStage } from "./upcoming-direction";
+import { sceneMilestones, type EventCard, type EventTopic } from "./upcoming-events";
+import type { SkySample } from "./sky-timeline";
 import { nextReadingId, previousReadingId, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
@@ -17,7 +19,7 @@ import {
 import { cloneCam, mixCam, Orbit, type FilmCam } from "./cam";
 import { PORTRAIT } from "./layout";
 import { focusPointForTarget } from "./project";
-import { filmChapterTitles, filmOverviewReadings, filmReadingSeconds } from "./film-manifest";
+import { filmChapterTitles, filmOverviewReadings, filmParagraphStarts, filmReadingSeconds } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
 import { nakshatraRelicPosition } from "./NakshatraRelicRing";
 
@@ -1132,28 +1134,92 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1) =
 
 let fpsAcc = 0;
 let fpsFrames = 0;
+let eventCamera: {
+  chart: FilmChartPayload; card: EventCard; topic: EventTopic; sample: SkySample; stage: UpcomingStage;
+  paragraphs: number[]; speech: number; timeline: ReturnType<typeof upcomingTimeline> | null;
+  clipId?: number; motion: typeof upcoming.motionSamples;
+} | null = null;
+
+function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
+  upcoming.advance(dt);
+  const { card, topic, sceneSample: exact, playback: clip } = upcoming;
+  if (card && topic && exact && (eventCamera?.chart !== chart || eventCamera.card !== card ||
+    eventCamera.topic !== topic || eventCamera.sample !== exact)) {
+    const phase = sceneMilestones(card.scene).find(({ at }) => at === exact.utcMs)?.id ?? "event";
+    const stage = upcomingStage(chartAtSkySample(chart, exact), card, topic.topicId, phase, exact);
+    eventCamera = stage ? { chart, card, topic, sample: exact, stage, motion: null,
+      paragraphs: filmParagraphStarts(topic.narrative, upcoming.storyLanguage), speech: 0, timeline: null } : null;
+  } else if (!card || !topic || !exact) {
+    eventCamera = null;
+  }
+
+  if (!eventCamera || !exact) {
+    if (C.upcomingScene && C.cam) {
+      orbit.adopt(C.cam);
+      orbit.focus(null);
+    }
+    C.upcomingScene = null;
+    C.cam = orbit.step(dt, C.reduced);
+    return;
+  }
+
+  orbit.releaseFollow();
+  const scene = eventCamera;
+  const { stage } = scene;
+  const still = C.reduced || !clip || (clip.state === "preparing" && clip.elapsed === 0);
+  if (scene.clipId !== clip?.clipId) {
+    scene.clipId = clip?.clipId;
+    scene.motion = clip ? upcoming.motionSamples : null;
+  }
+  const motion = clip && !C.reduced ? scene.motion : null;
+  let sample = exact, direction, motionProgress = 0.5, shotProgress = 0;
+  if (still) {
+    direction = cameraForUpcoming(stage, upcomingStillShot(stage), 0, PORTRAIT, undefined, true);
+  } else {
+    const speech = Math.max(2, clip.speechDuration);
+    if (!scene.timeline || speech !== scene.speech) {
+      scene.timeline = upcomingTimeline(stage.family, speech, scene.paragraphs);
+      scene.speech = speech;
+    }
+    const cue = upcomingCue(scene.timeline, clip.elapsed);
+    shotProgress = cue.progress;
+    let live: FilmChartPayload | undefined;
+    if (motion) {
+      motionProgress = upcomingMotionProgress(scene.timeline, clip.elapsed);
+      sample = upcomingMotionSample(motion, motionProgress);
+      live = chartAtSkySample(chart, sample);
+    }
+    direction = cameraForUpcoming(stage, cue.shot, cue.progress, PORTRAIT, live);
+    const prior = scene.timeline[cue.index - 1];
+    const blendSeconds = Math.min(0.85, (cue.until - cue.at) * 0.3);
+    const sinceCut = clip.elapsed - cue.at;
+    if (sinceCut < blendSeconds && !direction.eclipseMaximum) {
+      const previous = cameraForUpcoming(stage, prior?.shot ?? upcomingStillShot(stage), prior ? 1 : 0, PORTRAIT, live, !prior);
+      if (!previous.eclipseMaximum) direction.cam = cameraFlyArc(previous.cam, direction.cam, sinceCut / blendSeconds);
+    }
+  }
+  if (!C.reduced) C.sceneT = clip?.elapsed ?? 0;
+  C.cam = direction.cam;
+  C.upcomingScene = { stage, direction, sample, interpolated: Boolean(motion && sample !== exact && sample !== motion[0] && sample !== motion[2]), motion, motionProgress, shotProgress };
+}
+
 /** Called once per R3F frame. */
 export const step = (dt: number, chart: FilmChartPayload | null) => {
   if (!C.appActive || C.playbackPaused) return;
+  fpsAcc += Math.min(dt, 0.1);
+  fpsFrames++;
+  if (fpsAcc > 0.5) {
+    C.fps = fpsFrames / fpsAcc;
+    fpsAcc = 0;
+    fpsFrames = 0;
+  }
   if (upcoming.active && chart) {
-    upcoming.advance(Math.min(dt, 0.1));
-    const scene = upcoming.sceneSample && upcoming.card?.scene;
-    const display = skyChart(chart);
-    const clip = upcoming.playback;
-    if (scene && scene.aspect) {
-      orbit.releaseFollow();
-      const points = upcomingAspectPoints(display, scene.aspect);
-      if (points) C.cam = upcomingAspectCamera(points, clip?.elapsed ?? 0, clip?.duration ?? 1, C.reduced);
-    } else {
-      const body = scene && display.bodies.find(({ id }) => id === scene.bodyIds[0]);
-      const point = body && bodyPos(body, display);
-      if (point && body) orbit.follow(body.id, point, BODY_FOCUS_DISTANCE);
-      else orbit.releaseFollow();
-      C.cam = orbit.step(Math.min(dt, 0.1), C.reduced);
-    }
+    stepUpcomingCamera(chart, Math.min(dt, 0.1));
     if (!C.freeze) bump();
     return;
   }
+  if (C.upcomingScene) C.upcomingScene = null;
+  if (!upcoming.card) eventCamera = null;
   if (!sky.active || !sky.selectedPlanet) orbit.releaseFollow();
   if (playbackOpening && playbackChart?.film) {
     const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;
@@ -1179,13 +1245,6 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
   dt = Math.min(dt, 0.1);
   C.wall += dt;
   if (!C.reduced) C.sceneT += dt;
-  fpsAcc += dt;
-  fpsFrames++;
-  if (fpsAcc > 0.5) {
-    C.fps = fpsFrames / fpsAcc;
-    fpsAcc = 0;
-    fpsFrames = 0;
-  }
 
   if (!C.playing || !playbackCameraTrack) {
     if (sky.active && sky.selectedPlanet && chart) {
