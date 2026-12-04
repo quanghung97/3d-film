@@ -1,9 +1,10 @@
 import { Easing } from "remotion";
 import { Vector3 } from "three";
-import { FRAMING, PORTRAIT } from "./layout";
+import { FRAMING, PORTRAIT } from "./layout.ts";
 
 const UP = new Vector3(0, 1, 0);
 const DEFAULT_SIDE = 0.2 * FRAMING.side;
+const MIN_FOCUS_DISTANCE = 24;
 
 export type FilmCam = { pos: Vector3; look: Vector3; fov: number; roll?: number };
 export const cloneCam = (cam: FilmCam): FilmCam => ({ pos: cam.pos.clone(), look: cam.look.clone(), fov: cam.fov, roll: cam.roll ?? 0 });
@@ -64,6 +65,7 @@ export class Orbit {
   goal = { yaw: this.yaw, pitch: this.pitch, dist: this.dist };
   side = DEFAULT_SIDE;
   auto = true;
+  private followedBody: string | null = null;
   move: {
     from: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
     to: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
@@ -71,6 +73,7 @@ export class Orbit {
   } | null = null;
 
   adopt(cam: FilmCam, preserveDistance = false) {
+    this.followedBody = null;
     const right = new Vector3().subVectors(cam.look, cam.pos).normalize().cross(UP).normalize();
     const offset = cam.pos.clone().sub(cam.look);
     const distance = offset.length();
@@ -108,6 +111,7 @@ export class Orbit {
   }
 
   focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0) {
+    this.followedBody = null;
     this.side = DEFAULT_SIDE;
     this.minDistance = Orbit.MIN;
     this.preserveFov = false;
@@ -118,13 +122,29 @@ export class Orbit {
       ? {
         yaw: Math.atan2(point.x, point.z) + yawOffset,
         pitch: clampN(pitch, 0.12, 1.5),
-        dist: clampN(distance, 24, Orbit.MAX),
+        dist: clampN(distance, MIN_FOCUS_DISTANCE, Orbit.MAX),
       }
       : { yaw: 0.55, pitch: PORTRAIT ? 0.82 : 0.95, dist: Orbit.DIST };
     this.goalRoll = point ? clampN(roll, -0.14, 0.14) : 0;
     const from = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, roll: this.roll, target: this.target.clone() };
     const to = { ...this.goal, roll: this.goalRoll, target: destination.clone() };
     this.move = { from, to, elapsed: 0 };
+  }
+
+  follow(body: string, point: Vector3, distance: number) {
+    if (this.followedBody !== body) {
+      this.focus(point, distance, 0, 0.55);
+      this.followedBody = body;
+      this.minDistance = MIN_FOCUS_DISTANCE;
+    }
+    this.targetGoal.copy(point);
+    // Update the endpoint during the approach, then keep the body in frame.
+    if (this.move) this.move.to.target.copy(point);
+    else this.target.copy(point);
+  }
+
+  releaseFollow() {
+    if (this.followedBody !== null) this.focus(null);
   }
 
   step(dt: number, reduced: boolean): FilmCam {

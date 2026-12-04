@@ -304,7 +304,7 @@ const CameraRig: React.FC<{ cam: FilmCam }> = ({ cam }) => {
 };
 
 /** Frame updates are shared with the UI/audio timeline; all visible chart data comes from its payload. */
-const Driver: React.FC = () => {
+const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   const gl = useThree((state) => state.gl);
   const setDpr = useThree((state) => state.setDpr);
   const state = useMemo(() => ({
@@ -313,7 +313,7 @@ const Driver: React.FC = () => {
   }), [gl]);
   useMemo(() => { gl.setPixelRatio(state.dpr); }, [gl, state]);
   useFrame((_, dt) => {
-    step(dt);
+    step(dt, chart);
     if (C.fps > 0 && C.fps < 28 && state.dpr > 1) {
       state.low += dt;
       if (state.low > 2) { state.dpr = 1; setDpr(1); }
@@ -330,7 +330,7 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = 
   const opening = !sky.active && C.sceneBeat === "opening";
   const closing = !sky.active && C.sceneBeat === "closing";
   return <>
-    <Driver />
+    <Driver chart={chart} />
     {chart && opening
       ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
       : chart && closing

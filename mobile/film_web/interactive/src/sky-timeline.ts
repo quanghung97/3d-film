@@ -150,12 +150,12 @@ export class SkyTimeline {
     this.notify();
   }
 
+  /** The scene frame publishes the updated time and camera together. */
   advance(seconds: number) {
     if (!this.playing) return;
     const end = this.samples[this.samples.length - 1].utcMs;
     this.utcMs = Math.min(end, this.utcMs + Math.round(seconds * SKY_DAY_MS));
     if (this.utcMs === end) this.playing = false;
-    this.notify();
   }
 
   retry() {

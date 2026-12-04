@@ -688,8 +688,9 @@ Ketu is opposite Rahu.
 
 Astara wraps success in `{ success: true, message: "OK", data }`. Invalid input
 returns 400 and invalid app authentication returns 401. Astara relays partner
-quota exhaustion as 429, ephemeris unavailability as 503 and a Core REST timeout
-as 504. Other upstream HTTP failures map to 502. [Film runtime flow](../../docs/architecture/film-tab-webview.md#sky-timeline)
+quota exhaustion as 429, ephemeris unavailability or capacity exhaustion as 503,
+and a Core REST timeout as 504. After a 503, Film keeps the last loaded samples
+and offers a retry. Other upstream HTTP failures map to 502. [Film runtime flow](../../docs/architecture/film-tab-webview.md#sky-time-and-positions)
 
 ## 5. Keeping this in sync
 

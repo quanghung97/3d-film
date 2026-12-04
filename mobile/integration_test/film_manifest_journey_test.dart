@@ -74,6 +74,7 @@ void main() {
 
   testWidgets(
     'Film sky toggle plays a loaded Lahiri window and returns to the chart',
+    // Use the native WebView projection for both the tap and the camera check.
     (tester) async {
       final binding = tester.binding;
       binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -139,6 +140,17 @@ void main() {
         'document.querySelector(${jsonEncode(selector)}).click()',
       );
       Future<bool> has(String script) => _has(web, script);
+      const moonInFocus = '''
+      (() => {
+        const label = document.querySelector('[data-sky-body="Moon"]');
+        if (!label) return false;
+        const layer = label.closest('.layer');
+        const projected = new DOMMatrixReadOnly(label.style.transform);
+        const x = (projected.m41 - 16) / layer.offsetWidth;
+        const y = (projected.m42 + 26) / layer.offsetHeight;
+        return Math.abs(x - 0.5) < 0.025 && Math.abs(y - 0.29) < 0.025;
+      })()
+    ''';
 
       await _until(
         tester,
@@ -193,9 +205,12 @@ void main() {
     ''');
       await _until(
         tester,
-        'selected the Moon by tapping its projected position',
-        () => has("document.querySelector('$planet').value === 'Moon'"),
+        'focused the camera on the Moon after tapping its projected position',
+        () => has(
+          "document.querySelector('$planet').value === 'Moon' && $moonInFocus",
+        ),
       );
+      expect(sky.requests, hasLength(1));
       await web.runJavaScript('''
       (() => {
         const slider = document.querySelector('$slider');
@@ -211,7 +226,7 @@ void main() {
           return sky.requests.length == 2 &&
               await has(
                 "document.querySelector('.film-sky-detail')?.textContent.includes('Mặt Trăng') && "
-                "document.querySelector('[data-sky-quality=exact]') !== null",
+                "document.querySelector('[data-sky-quality=exact]') !== null && $moonInFocus",
               );
         },
       );
@@ -221,15 +236,16 @@ void main() {
       sky.offline = true;
       await web.runJavaScript('''
       window.filmSkyBeforePlay = Number(document.querySelector('$slider').value);
-      window.filmSkyMoonBeforePlay = document.querySelector('[data-sky-body="Moon"]').style.transform;
+      window.filmSkyMoonBeforePlay = document.querySelector('.film-sky-detail').textContent;
     ''');
       await click(play);
       await _until(
         tester,
-        'played ahead using the loaded sky window offline',
+        'followed the Moon as it moved through the loaded sky window offline',
         () => has('''
-      Number(document.querySelector('$slider').value) > window.filmSkyBeforePlay &&
-      document.querySelector('[data-sky-body="Moon"]')?.style.transform !== window.filmSkyMoonBeforePlay
+      Number(document.querySelector('$slider').value) > window.filmSkyBeforePlay + 3600 * 1000 &&
+      document.querySelector('.film-sky-detail')?.textContent !== window.filmSkyMoonBeforePlay &&
+      $moonInFocus
     '''),
       );
       expect(sky.requests, hasLength(2));
@@ -281,6 +297,29 @@ void main() {
       await _until(tester, 'resumed the Film controls', () {
         return has("document.querySelector('$toggle').disabled === false");
       });
+      await web.runJavaScript('''
+      (() => {
+        const picker = document.querySelector('$planet');
+        picker.value = '';
+        picker.dispatchEvent(new Event('change', {bubbles: true}));
+      })()
+    ''');
+      await _until(tester, 'returned to the wide sky when clearing the body', () {
+        return has(
+          "document.querySelector('.film-sky-detail') === null && !($moonInFocus)",
+        );
+      });
+      await web.runJavaScript('''
+      (() => {
+        const picker = document.querySelector('$planet');
+        picker.value = 'Moon';
+        picker.dispatchEvent(new Event('change', {bubbles: true}));
+      })()
+    ''');
+      await _until(tester, 'focused the Moon selected from the list', () {
+        return has(moonInFocus);
+      });
+      expect(sky.requests, hasLength(3));
       await click(toggle);
       await _until(
         tester,

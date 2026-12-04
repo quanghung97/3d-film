@@ -1,6 +1,7 @@
 // Điều phối camera, tiến trình đọc và các hiệu ứng âm thanh dùng chung.
 import { Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
+import { sky, skyChart } from "./film-sky";
 import { nextReadingId, previousReadingId, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
@@ -19,6 +20,7 @@ import { C, bump, type SceneBeat } from "./store";
 import { nakshatraRelicPosition } from "./NakshatraRelicRing";
 
 export const orbit = new Orbit();
+const BODY_FOCUS_DISTANCE = 31;
 let manualCameraControlActive = false;
 
 export const takeManualCameraControl = () => {
@@ -108,7 +110,7 @@ type PlaybackCameraTrack = {
 
 const shotFor = (target: FilmSceneTarget) => {
   const seed = [...`${target.kind}:${target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, shotNumber++ * 97);
-  const distances = { overview: Orbit.DIST, ascendant: 31, body: 31, house: 39, aspect: 58, period: 34 };
+  const distances = { overview: Orbit.DIST, ascendant: 31, body: BODY_FOCUS_DISTANCE, house: 39, aspect: 58, period: 34 };
   const pitches = [0.22, 0.39, 0.61, 0.83];
   const rolls = [-0.075, 0, 0.075];
   return {
@@ -1129,8 +1131,9 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1) =
 let fpsAcc = 0;
 let fpsFrames = 0;
 /** Called once per R3F frame. */
-export const step = (dt: number) => {
+export const step = (dt: number, chart: FilmChartPayload | null) => {
   if (!C.appActive || C.playbackPaused) return;
+  if (!sky.active || !sky.selectedPlanet) orbit.releaseFollow();
   if (playbackOpening && playbackChart?.film) {
     const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;
     const elapsed = (performance.now() - openingStartedAt) / 1000;
@@ -1151,6 +1154,7 @@ export const step = (dt: number) => {
     if (!C.freeze) bump();
     return;
   }
+  if (sky.playing) sky.advance(dt);
   dt = Math.min(dt, 0.1);
   C.wall += dt;
   if (!C.reduced) C.sceneT += dt;
@@ -1162,7 +1166,14 @@ export const step = (dt: number) => {
     fpsFrames = 0;
   }
 
-  if (!C.playing || !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
+  if (!C.playing || !playbackCameraTrack) {
+    if (sky.active && sky.selectedPlanet && chart) {
+      const body = skyChart(chart).bodies.find(({ id }) => id === sky.selectedPlanet);
+      const point = body && bodyPos(body, chart);
+      if (point) orbit.follow(sky.selectedPlanet, point, BODY_FOCUS_DISTANCE);
+    }
+    C.cam = orbit.step(dt, C.reduced);
+  }
   if (C.playing && C.appActive) {
     C.readingElapsed += dt;
     if (playbackClosing) {

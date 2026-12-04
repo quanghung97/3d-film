@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { sky, skySignIndex, type SkyNames } from "./film-sky";
 import { skyLabels } from "./sky-locales";
 import { parseSkyLocalDateTime, skyLocalDateTime, type SkyBody } from "./sky-timeline";
@@ -12,19 +12,6 @@ export function SkyTimelinePanel({ locale, names }: { locale: string; names: Sky
   const [invalidDate, setInvalidDate] = useState(false);
   const rangeInput = useRef<HTMLInputElement>(null);
   const playing = sky.playing;
-  useEffect(() => {
-    if (!playing) return;
-    let previous = performance.now();
-    let animation: number;
-    const tick = (now: number) => {
-      if (!sky.playing) return;
-      sky.advance(Math.max(0, now - previous) / 1000);
-      previous = now;
-      if (sky.playing) animation = requestAnimationFrame(tick);
-    };
-    animation = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animation);
-  }, [playing]);
   const range = sky.range;
   const frame = sky.frame();
   const time = frame?.utcMs ?? sky.pending?.atUtcMs ?? sky.failure?.atUtcMs;
