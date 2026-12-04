@@ -154,6 +154,7 @@ void main() {
       const slider = '[data-sky-control="timeline"]';
       const play = '[data-sky-control="play"]';
       const planet = '[data-sky-control="planet"]';
+      const skyOptions = '[data-sky-control="options"]';
       Future<void> click(String selector) => web.runJavaScript(
         'document.querySelector(${jsonEncode(selector)}).click()',
       );
@@ -203,6 +204,19 @@ void main() {
       );
       expect(sky.requests.last.$2, isTrue);
       expect(sky.requests.last.$1 % 21600000, 0);
+      expect(
+        await has('''
+        (() => {
+          const panel = document.querySelector('.film-sky-panel');
+          return panel.offsetHeight < panel.closest('.layer').offsetHeight * 0.22 &&
+            document.querySelector('$skyOptions')?.getAttribute('aria-expanded') === 'false' &&
+            document.querySelector('$planet, [data-sky-control="date"]') === null;
+        })()
+      '''),
+        isTrue,
+        reason:
+            'The default Sky leaves space for the scene and hides editing controls.',
+      );
       await _captureSky(tester, web, 'after-overview');
       await web.runJavaScript('''
       (() => {
@@ -233,7 +247,7 @@ void main() {
         tester,
         'focused the camera on the Moon after tapping its projected position',
         () => has(
-          "document.querySelector('$planet').value === 'Moon' && $moonInFocus",
+          "document.querySelector('.film-sky-detail')?.dataset.skyPlanet === 'Moon' && $moonInFocus",
         ),
       );
       expect(sky.requests, hasLength(2));
@@ -323,6 +337,15 @@ void main() {
       await _until(tester, 'resumed the Film controls', () {
         return has("document.querySelector('$toggle').disabled === false");
       });
+      await click(skyOptions);
+      await _until(tester, 'opened the date and body controls on demand', () {
+        return has('''
+          document.querySelector('$skyOptions').getAttribute('aria-expanded') === 'true' &&
+          document.querySelector('[data-sky-control="date"]') !== null &&
+          document.querySelector('$planet').value === 'Moon'
+        ''');
+      });
+      await _captureUpcoming(tester, 'after-sky-controls');
       await web.runJavaScript('''
       (() => {
         const picker = document.querySelector('$planet');
@@ -345,6 +368,19 @@ void main() {
       await _until(tester, 'focused the Moon selected from the list', () {
         return has(moonInFocus);
       });
+      await web.runJavaScript(
+        "window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))",
+      );
+      await _until(
+        tester,
+        'closed the controls while retaining Sky and focus',
+        () {
+          return has('''
+          document.querySelector('$skyOptions')?.getAttribute('aria-expanded') === 'false' &&
+          document.querySelector('$planet') === null && $moonInFocus
+        ''');
+        },
+      );
       expect(sky.requests, hasLength(4));
       sky.offline = false;
       final before = await web.runJavaScriptReturningResult(
@@ -359,7 +395,7 @@ void main() {
           "document.querySelector('[data-sky-control]') === null",
         ),
       );
-      await _captureUpcoming(tester, 'after-deck');
+      await _captureUpcoming(tester, 'after-open-deck');
       await click('[data-upcoming-card]');
       await click('[data-upcoming-topic="relationships"]');
       await _until(
@@ -369,7 +405,24 @@ void main() {
           "document.querySelector('.film-upcoming-story')?.textContent.includes('Cùng lắng nghe')",
         ),
       );
-      await _captureUpcoming(tester, 'after-topic');
+      expect(
+        await has('''
+        (() => {
+          const panel = document.querySelector('.film-upcoming-panel');
+          const paragraph = panel.querySelector('.film-caption-markdown > p');
+          return getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+            panel.offsetHeight < panel.closest('.layer').offsetHeight * 0.43 &&
+            parseFloat(getComputedStyle(paragraph).marginTop) >= 20;
+        })()
+      '''),
+        isTrue,
+        reason:
+            'The Story uses spaced captions and leaves most of the scene visible.',
+      );
+      final defaultStorySize = await web.runJavaScriptReturningResult(
+        "parseFloat(getComputedStyle(document.querySelector('.film-upcoming-story')).fontSize)",
+      );
+      await _captureUpcoming(tester, 'after-open-story');
       narrow.value = true;
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       await _until(
@@ -380,9 +433,9 @@ void main() {
             const story = document.querySelector('.film-upcoming-story');
             const topics = document.querySelector('.film-upcoming-topics');
             return window.innerWidth <= 320 &&
-              getComputedStyle(story).fontSize === '64px' &&
+              parseFloat(getComputedStyle(story).fontSize) > $defaultStorySize * 1.5 &&
               story.clientHeight > 0 && story.scrollHeight > story.clientHeight &&
-              topics.scrollWidth > topics.clientWidth &&
+              getComputedStyle(topics).overflowX === 'auto' &&
               topics.querySelector('[aria-pressed=true]').dataset.upcomingTopic === 'relationships' &&
               document.querySelector('[data-sky-control]') === null;
           })()
@@ -390,7 +443,7 @@ void main() {
       );
       await _captureUpcoming(
         tester,
-        'after-topic-large-text',
+        'after-open-story-large-text',
         viewport: 'iphone-18-pro-max-320x580',
       );
       tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -423,7 +476,7 @@ void main() {
         ''');
         },
       );
-      await _captureUpcoming(tester, 'after-rahu-mars');
+      await _captureUpcoming(tester, 'after-open-story-playing');
       final readingScroll = double.parse(
         (await web.runJavaScriptReturningResult('''
           (() => {
@@ -439,7 +492,7 @@ void main() {
         tester,
         'restored the paused sky and its selected body',
         () => has(
-          "document.querySelector('$planet').value === 'Moon' && "
+          "document.querySelector('.film-sky-detail')?.dataset.skyPlanet === 'Moon' && "
           "document.querySelector('$play').getAttribute('aria-pressed') === 'false'",
         ),
       );
@@ -449,7 +502,7 @@ void main() {
         ),
         before,
       );
-      await _captureUpcoming(tester, 'after-return-sky');
+      await _captureUpcoming(tester, 'after-sky-compact');
       await click('[data-film-panel="upcoming"]');
       await _until(
         tester,
@@ -487,6 +540,33 @@ void main() {
         'went back to the sky',
         () => has("document.querySelector('$slider') !== null"),
       );
+      await click(skyOptions);
+      final dateRequestCount = sky.requests.length;
+      final chosenUtc = num.parse(
+        (await web.runJavaScriptReturningResult('''
+          (() => {
+            const input = document.querySelector('[data-sky-control="date"]');
+            const value = '2018-06-03T17:15';
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+            return new Date(value).getTime();
+          })()
+        ''')).toString(),
+      ).toInt();
+      await click('.film-sky-options button[type="submit"]');
+      await _until(
+        tester,
+        'committed the selected local time and collapsed the options',
+        () async {
+          return sky.requests.length == dateRequestCount + 1 &&
+              await has('''
+            document.querySelector('$skyOptions').getAttribute('aria-expanded') === 'false' &&
+            document.querySelector('[data-sky-quality=exact]') !== null
+          ''');
+        },
+      );
+      expect(sky.requests.last, (chosenUtc, false));
       await click(toggle);
       await _until(
         tester,

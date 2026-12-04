@@ -328,10 +328,15 @@ const HoverChip: React.FC = () => {
 
 export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; scale: number; chart: FilmChartPayload; skyNames: SkyNames | null; upcomingEnabled: boolean }> = ({ stageRef, scale, chart, skyNames, upcomingEnabled }) => {
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [skyOptionsOpen, setSkyOptionsOpen] = useState(false);
   useTick();
   useStageInput(stageRef, chart);
   const showingTransits = transitView();
   const showingUpcoming = upcoming.active;
+  const showingSky = sky.active && !showingUpcoming;
+  useEffect(() => {
+    if (!showingSky) setSkyOptionsOpen(false);
+  }, [showingSky]);
   useEffect(() => {
     if (!chart.film || showingTransits) return;
     window.AstaraFilmChannel?.postMessage(JSON.stringify({
@@ -367,6 +372,7 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
   backRef.current = () => {
     if (creditsOpen) setCreditsOpen(false);
     else if (upcoming.active) backFromUpcoming();
+    else if (skyOptionsOpen) setSkyOptionsOpen(false);
     else if (sky.active) toggleSky();
     else if (C.drawer) { C.drawer = false; bump(); }
     else if (C.mode === "read") backToSky();
@@ -424,8 +430,8 @@ export const UI: React.FC<{ stageRef: React.RefObject<HTMLDivElement | null>; sc
         </nav>}
         {showingUpcoming
           ? <UpcomingEventsPanel locale={chart.locale} names={skyNames} onBack={backFromUpcoming} />
-          : sky.active && skyNames
-            ? <SkyTimelinePanel locale={chart.locale} names={skyNames} />
+          : showingSky && skyNames
+            ? <SkyTimelinePanel locale={chart.locale} names={skyNames} optionsOpen={skyOptionsOpen} onOptionsOpen={setSkyOptionsOpen} />
             : <>
               {C.mode === "read" && reading
                 ? <ReadingPanel key={reading.id} reading={reading} chart={chart} />

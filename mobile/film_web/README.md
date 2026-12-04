@@ -20,8 +20,12 @@ Run the web app locally at `http://127.0.0.1:5175/?layout=portrait` with `npm ru
 The retained Film WebView requests the deck through `FilmUpcomingBridge`.
 The deck includes one exact Lahiri sample for the selected UTC time. The
 Sky timeline loads its aligned six-hour window when movement or scrubbing
-is requested. Upcoming replaces the timeline controls with the topic list
-or Story, then restores Sky and its playhead on return.
+is requested. Sky shows playback and the scrubber at the bottom of the scene.
+Tap the timestamp to reveal the date and body controls. Confirm a time or
+press Back to return to the compact view.
+
+Upcoming uses the Film reading layout with the topic rail and a scrollable Story
+over the scene. Switching back to Sky restores the playhead and selected body.
 
 **Play film** uses a verified scene's source milestone and the selected
 Story's native audio clock. If voice synthesis fails, the same scene plays with
