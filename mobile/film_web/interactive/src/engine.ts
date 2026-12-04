@@ -2,6 +2,8 @@
 import { Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { sky, skyChart } from "./film-sky";
+import { upcoming } from "./film-upcoming";
+import { upcomingAspectCamera, upcomingAspectPoints } from "./upcoming-direction";
 import { nextReadingId, previousReadingId, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
@@ -1133,6 +1135,25 @@ let fpsFrames = 0;
 /** Called once per R3F frame. */
 export const step = (dt: number, chart: FilmChartPayload | null) => {
   if (!C.appActive || C.playbackPaused) return;
+  if (upcoming.active && chart) {
+    upcoming.advance(Math.min(dt, 0.1));
+    const scene = upcoming.sceneSample && upcoming.card?.scene;
+    const display = skyChart(chart);
+    const clip = upcoming.playback;
+    if (scene && scene.aspect) {
+      orbit.releaseFollow();
+      const points = upcomingAspectPoints(display, scene.aspect);
+      if (points) C.cam = upcomingAspectCamera(points, clip?.elapsed ?? 0, clip?.duration ?? 1, C.reduced);
+    } else {
+      const body = scene && display.bodies.find(({ id }) => id === scene.bodyIds[0]);
+      const point = body && bodyPos(body, display);
+      if (point && body) orbit.follow(body.id, point, BODY_FOCUS_DISTANCE);
+      else orbit.releaseFollow();
+      C.cam = orbit.step(Math.min(dt, 0.1), C.reduced);
+    }
+    if (!C.freeze) bump();
+    return;
+  }
   if (!sky.active || !sky.selectedPlanet) orbit.releaseFollow();
   if (playbackOpening && playbackChart?.film) {
     const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;

@@ -12,6 +12,7 @@ import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmCha
 import { C, bump } from "./store";
 import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
 import type { SkySample } from "./sky-timeline";
+import { upcoming } from "./film-upcoming";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
@@ -21,6 +22,12 @@ declare global {
       setChart: (payload: unknown) => void;
       clearChart: () => void;
       configureSky: (names: SkyNames | null) => void;
+      configureUpcoming: (enabled: boolean) => void;
+      setUpcomingTextScale: (scale: number) => void;
+      receiveUpcoming: (requestId: number, deck: Parameters<typeof upcoming.receiveDeck>[1]) => void;
+      receiveUpcomingScene: (requestId: number, samples: SkySample[] | null) => void;
+      receiveUpcomingVoice: (clipId: number, plan: Parameters<typeof upcoming.receiveVoice>[1]) => void;
+      setUpcomingClock: (clipId: number, elapsed: number, playing: boolean) => void;
       receiveSky: (requestId: number, samples: SkySample[] | null) => void;
       setManifest: (manifest: unknown) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
@@ -53,13 +60,17 @@ const App: React.FC = () => {
   const stage = useRef<HTMLDivElement>(null);
   const [filmActive, setFilmActive] = useState(true);
   const [skyNames, setSkyNames] = useState<SkyNames | null>(null);
+  const [upcomingEnabled, setUpcomingEnabled] = useState(false);
   useEffect(() => {
     const syncRenderState = () => {
       setFilmActive(C.appActive);
     };
     window.addEventListener("astara-film-render-state", syncRenderState);
     window.astaraFilmSetActive = (active) => {
-      if (!active) skyTimeline.pause(false);
+      if (!active) {
+        skyTimeline.pause(false);
+        upcoming.pauseForActivity();
+      }
       setEngineActivity(active);
     };
     syncRenderState();
@@ -73,6 +84,12 @@ const App: React.FC = () => {
       setChart: (payload) => { C.filmRequest = "idle"; resetSky(); setFilmChart(payload); resetForChart(); },
       clearChart: () => { C.filmRequest = "idle"; resetSky(); resetForChart(); clearFilmChart(); },
       configureSky: setSkyNames,
+      configureUpcoming: setUpcomingEnabled,
+      setUpcomingTextScale: (scale) => document.documentElement.style.setProperty("--film-story-text-scale", String(scale)),
+      receiveUpcoming: (id, deck) => upcoming.receiveDeck(id, deck),
+      receiveUpcomingScene: (id, samples) => upcoming.receiveScene(id, samples),
+      receiveUpcomingVoice: (id, plan) => upcoming.receiveVoice(id, plan),
+      setUpcomingClock: (id, elapsed, playing) => upcoming.voiceClock(id, elapsed, playing),
       receiveSky: (requestId, samples) => skyTimeline.receive(requestId, samples),
       setManifest: (manifest) => {
         try {
@@ -118,7 +135,7 @@ const App: React.FC = () => {
         <Canvas frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
           <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} />
         </Canvas>
-        <UI stageRef={stage} scale={s} chart={chart} skyNames={skyNames} />
+        <UI stageRef={stage} scale={s} chart={chart} skyNames={skyNames} upcomingEnabled={upcomingEnabled} />
       </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
     </div>
   </div>;

@@ -10,9 +10,11 @@ import {
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiExtraModels,
   ApiOperation,
   ApiResponse,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
@@ -20,6 +22,7 @@ import { CurrentUserId } from '@common/decorators';
 
 import { HomeService } from '../services/home.service';
 import {
+  FilmUpcomingResponseDto,
   LifeMapChartResponseDto,
   LifeMapChartRequestDto,
   UpcomingTransitsResponseDto,
@@ -40,23 +43,31 @@ export class HomeController {
   constructor(private readonly homeService: HomeService) {}
 
   @Get('home/upcoming-transits')
+  @ApiExtraModels(UpcomingTransitsResponseDto, FilmUpcomingResponseDto)
   @ApiOperation({
     summary:
       "The user's upcoming transits for the next 30 days (at most 20, LLM-free)",
   })
   @ApiResponse({
     status: 200,
-    type: UpcomingTransitsResponseDto,
+    schema: {
+      anyOf: [
+        { $ref: getSchemaPath(UpcomingTransitsResponseDto) },
+        { $ref: getSchemaPath(FilmUpcomingResponseDto) },
+      ],
+    },
     description:
-      '{ cards, asOf, empty } — no partner chart yet or no transits → {cards: [], empty: true}',
+      'Home returns { cards, asOf, empty }. With atUtcMs the response contains Rework cards and one exact sky sample.',
   })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   @ApiResponse({ status: 503, description: 'AI-001 — engine unavailable' })
   getUpcomingTransits(
     @CurrentUserId() userId: string,
     @Query() query: UpcomingTransitsQueryDto,
-  ): Promise<UpcomingTransitsResponseDto> {
-    return this.homeService.getUpcomingTransits(userId, query.language);
+  ): Promise<UpcomingTransitsResponseDto | FilmUpcomingResponseDto> {
+    return query.atUtcMs === undefined
+      ? this.homeService.getUpcomingTransits(userId, query.language)
+      : this.homeService.getFilmUpcomingTransits(userId, query.atUtcMs, query.language);
   }
 
   @Get('home/tabs')

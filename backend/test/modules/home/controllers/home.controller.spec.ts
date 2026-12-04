@@ -15,6 +15,7 @@ import { HomeController } from '@/modules/home/controllers/home.controller';
 import { HomeService } from '@/modules/home/services/home.service';
 import {
   LifeMapChartResponseDto,
+  FilmUpcomingResponseDto,
   UpcomingTransitsResponseDto,
 } from '@/modules/home/dto';
 
@@ -181,7 +182,10 @@ describe('HomeController', () => {
     it('documents the 200 body and the 503 engine failure', () => {
       const responses = Reflect.getMetadata(DECORATORS.API_RESPONSE, handler());
 
-      expect(responses[200].type).toBe(UpcomingTransitsResponseDto);
+      expect(responses[200].schema.anyOf).toEqual([
+        { $ref: `#/components/schemas/${UpcomingTransitsResponseDto.name}` },
+        { $ref: `#/components/schemas/${FilmUpcomingResponseDto.name}` },
+      ]);
       expect(responses[503].description).toContain('AI-001');
     });
 

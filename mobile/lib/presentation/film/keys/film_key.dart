@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys for the Film tab and its WebView.
 abstract final class FilmKey {
+  /// Routes system Back to the active in-Film panel.
+  static const backScope = ValueKey<String>('film.backScope');
+
   /// The mounted Film screen.
   static const screen = ValueKey<String>('film.screen');
 

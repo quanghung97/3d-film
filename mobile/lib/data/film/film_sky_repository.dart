@@ -59,20 +59,25 @@ final class FilmSkyRepository implements IFilmSkyRepository {
     } when rows.isNotEmpty && rows.length <= (includeTimeline ? 113 : 1)) {
       final samples = <FilmSkySample>[];
       for (final row in rows) {
-        if (row case {
-          'utcMs': final int utcMs,
-          'bodies': final List<dynamic> bodies,
-        } when samples.isEmpty || utcMs > samples.last.utcMs) {
-          samples.add(
-            FilmSkySample(utcMs: utcMs, bodies: _decodeBodies(bodies)),
-          );
-        } else {
-          throw const FormatException('Invalid Film sky sample');
+        final sample = decodeSample(row);
+        if (samples.isNotEmpty && sample.utcMs <= samples.last.utcMs) {
+          throw const FormatException('Unordered Film sky samples');
         }
+        samples.add(sample);
       }
       if (samples.any((sample) => sample.utcMs == atUtcMs)) return samples;
     }
     throw const FormatException('Invalid Film sky response');
+  }
+
+  static FilmSkySample decodeSample(Object? json) {
+    if (json case {
+      'utcMs': final int utcMs,
+      'bodies': final List<dynamic> bodies,
+    }) {
+      return FilmSkySample(utcMs: utcMs, bodies: _decodeBodies(bodies));
+    }
+    throw const FormatException('Invalid Film sky sample');
   }
 
   static List<FilmSkyBody> _decodeBodies(List<dynamic> rows) {

@@ -49,6 +49,34 @@ void main() {
     addTearDown(player.uninstall);
   });
 
+  test('synthesizes an Upcoming Story without a natal Film manifest', () async {
+    final scripts = <String>[];
+    final narration = FilmNarrationController(
+      voicePackFor: (_) => null,
+      runJavaScript: (script) async => scripts.add(script),
+    );
+    addTearDown(narration.dispose);
+
+    unawaited(
+      narration.handleWebMessage({
+        'type': 'narration.playUpcoming',
+        'clipId': 42,
+        'text': 'Sao Hỏa chuyển động.',
+        'locale': 'vi',
+      }),
+    );
+    await player.firstPlay.future.timeout(const Duration(seconds: 4));
+    expect(deviceLocales, ['vi-VN']);
+    expect(
+      scripts.singleWhere((script) => script.contains('receiveUpcomingVoice')),
+      contains('(42,'),
+    );
+    await narration.handleWebMessage({
+      'type': 'narration.stopUpcoming',
+      'clipId': 42,
+    });
+  });
+
   test('publishes a ready clock after resuming through buffering', () async {
     final scripts = <String>[];
     final narration = FilmNarrationController(

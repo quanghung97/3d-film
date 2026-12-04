@@ -1,0 +1,112 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/film/film_upcoming.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/presentation/film/film_sky_bridge.dart';
+import 'package:flutter/services.dart';
+
+/// Loads the deck and exact anchor for the Upcoming panel in the retained WebView.
+final class FilmUpcomingBridge {
+  FilmUpcomingBridge(this._repository, {required this.runJavaScript});
+
+  final IFilmUpcomingRepository _repository;
+  final Future<void> Function(String script) runJavaScript;
+  StreamSubscription<FilmUpcoming>? _subscription;
+  int? _requestId;
+
+  bool handleMessage(Map<String, dynamic> message) {
+    switch (message) {
+      case {'type': 'upcoming.cancel', 'requestId': final int id}:
+        if (id == _requestId) cancel();
+        return true;
+      case {
+        'type': 'upcoming.request',
+        'requestId': final int id,
+        'atUtcMs': final int atUtcMs,
+        'language': final String language,
+      }:
+        cancel();
+        _requestId = id;
+        var delivered = false;
+        _subscription = _repository
+            .read(atUtcMs: atUtcMs, language: language)
+            .listen(
+              (deck) {
+                delivered = true;
+                unawaited(_reply(id, deck));
+              },
+              onError: (Object _) {
+                delivered = true;
+                unawaited(_reply(id, null));
+              },
+              onDone: () {
+                if (!delivered) unawaited(_reply(id, null));
+              },
+            );
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  void cancel() {
+    _requestId = null;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+  }
+
+  Future<void> _reply(int id, FilmUpcoming? deck) async {
+    if (_requestId != id) return;
+    final payload = jsonEncode(
+      deck == null
+          ? null
+          : {
+              'sky': filmSkySampleJson(deck.sky),
+              'cards': [
+                for (final card in deck.cards)
+                  {
+                    'id': card.id,
+                    'masterTitle': card.masterTitle,
+                    'sortAtUtc': card.sortAtUtc.toUtc().toIso8601String(),
+                    'topics': [
+                      for (final topic in card.topics)
+                        {
+                          'topicId': topic.topicId,
+                          'label': topic.label,
+                          'title': topic.title,
+                          'narrative': topic.narrative,
+                        },
+                    ],
+                    if (card.scene case final scene?)
+                      'scene': _sceneJson(scene),
+                  },
+              ],
+            },
+    );
+    try {
+      await runJavaScript(
+        'window.AstaraFilm?.receiveUpcoming?.($id, JSON.parse(${jsonEncode(payload)}));',
+      );
+    } on PlatformException {
+      // The retained WebView can close while the deck is in flight.
+    }
+  }
+
+  Map<String, Object?> _sceneJson(FilmUpcomingScene scene) => {
+    'bodyIds': scene.bodyIds.map((body) => body.wireValue).toList(),
+    'eventAtUtc': scene.eventAtUtc?.toUtc().toIso8601String(),
+    'entryAtUtc': scene.entryAtUtc?.toUtc().toIso8601String(),
+    'exactAtUtc': scene.exactAtUtc?.toUtc().toIso8601String(),
+    'exitAtUtc': scene.exitAtUtc?.toUtc().toIso8601String(),
+    if (scene.aspect case final aspect?)
+      'aspect': {
+        'actorBodyId': aspect.actorBodyId.wireValue,
+        'targetBodyId': aspect.targetBodyId.wireValue,
+        'aspectHouse': aspect.aspectHouse,
+        'aspectType': aspect.aspectType,
+        'targetAngleDeg': aspect.targetAngleDeg,
+      },
+  };
+}

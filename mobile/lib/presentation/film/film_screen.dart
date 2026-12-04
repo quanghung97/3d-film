@@ -17,6 +17,7 @@ import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -28,6 +29,7 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:astara/presentation/film/film_sky_bridge.dart';
+import 'package:astara/presentation/film/film_upcoming_bridge.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
@@ -43,6 +45,7 @@ class FilmScreen extends StatefulWidget {
     required this.chartIdentity,
     this.repository,
     this.skyRepository,
+    this.upcomingRepository,
     this.voicePack,
     super.key,
   });
@@ -58,6 +61,7 @@ class FilmScreen extends StatefulWidget {
 
   /// Supplies live sky samples to the chart WebView.
   final IFilmSkyRepository? skyRepository;
+  final IFilmUpcomingRepository? upcomingRepository;
 
   /// The local Film voice asset store, supplied by device tests when isolated.
   final FilmVoicePackStore? voicePack;
@@ -73,6 +77,8 @@ class _FilmScreenState extends State<FilmScreen>
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
   FilmSkyBridge? _skyBridge;
+  FilmUpcomingBridge? _upcomingBridge;
+  bool _webHandlesBack = false;
   WebViewController? _controller;
   bool _appForeground = true;
   bool _pageLoaded = false;
@@ -81,6 +87,7 @@ class _FilmScreenState extends State<FilmScreen>
   bool _chartRendered = false;
   bool _loadFailed = false;
   String _filmLocale = 'en';
+  double _storyTextScale = 1;
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
   int _filmGeneration = 0;
@@ -106,6 +113,12 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Unitless ratio passed to the WebView. Its panel owns all text geometry.
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    if (_storyTextScale != textScale) {
+      _storyTextScale = textScale;
+      unawaited(_syncUpcomingTextScale());
+    }
     final locale = Localizations.localeOf(context).languageCode;
     if (_filmLocale != locale) {
       _filmLocale = locale;
@@ -216,13 +229,25 @@ class _FilmScreenState extends State<FilmScreen>
           ),
         );
       }
+      if (widget.upcomingRepository case final repository?) {
+        _upcomingBridge = FilmUpcomingBridge(
+          repository,
+          runJavaScript: (script) => _runFilmJavaScript(
+            script,
+            controller: controller,
+            generation: generation,
+          ),
+        );
+      }
       await controller.loadRequest(uri);
       if (mounted && generation == _loadGeneration) setState(() {});
     } catch (_) {
       if (generation == _loadGeneration && _assetServer == assetServer) {
         final narration = _narration;
         _skyBridge?.cancel();
+        _upcomingBridge?.cancel();
         _skyBridge = null;
+        _upcomingBridge = null;
         _narration = null;
         _assetServer = null;
         unawaited(narration?.dispose());
@@ -238,7 +263,17 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
+          if (payload case {
+            'type': 'film.back',
+            'enabled': final bool enabled,
+          }) {
+            if (_webHandlesBack != enabled) {
+              setState(() => _webHandlesBack = enabled);
+            }
+            return;
+          }
           if (_skyBridge?.handleMessage(payload) ?? false) return;
+          if (_upcomingBridge?.handleMessage(payload) ?? false) return;
           unawaited(_narration?.handleWebMessage(payload));
           return;
         }
@@ -264,7 +299,7 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   FilmVoicePackStore? _voicePackFor(String locale) {
-    if (locale != _filmLocale || !filmVoicePacks.containsKey(locale)) {
+    if (!filmVoicePacks.containsKey(locale)) {
       return null;
     }
     return _voicePacks.putIfAbsent(locale, () {
@@ -363,6 +398,7 @@ class _FilmScreenState extends State<FilmScreen>
 
     _invalidateManifest();
     _skyBridge?.cancel();
+    _upcomingBridge?.cancel();
     unawaited(_narration?.clear());
     _chartSent = false;
     _chartRendered = false;
@@ -387,7 +423,9 @@ class _FilmScreenState extends State<FilmScreen>
             };
       await _runFilmJavaScript(
         'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}));'
-        'window.AstaraFilm.configureSky?.(${jsonEncode(skyNames)});',
+        'window.AstaraFilm.configureSky?.(${jsonEncode(skyNames)});'
+        'window.AstaraFilm.configureUpcoming?.(${_upcomingBridge != null && _skyBridge != null});'
+        'window.AstaraFilm.setUpcomingTextScale?.($_storyTextScale);',
         controller: controller,
         generation: _loadGeneration,
       );
@@ -481,6 +519,7 @@ class _FilmScreenState extends State<FilmScreen>
   Future<void> _clearChartInWeb() async {
     _invalidateManifest();
     _skyBridge?.cancel();
+    _upcomingBridge?.cancel();
     unawaited(_narration?.clear());
     final controller = _controller;
     if (!_pageLoaded || !_webReady || controller == null) return;
@@ -492,6 +531,20 @@ class _FilmScreenState extends State<FilmScreen>
       );
     } on PlatformException {
       // The platform view may be closing while its chart is being cleared.
+    }
+  }
+
+  Future<void> _syncUpcomingTextScale() async {
+    final controller = _controller;
+    if (!_webReady || controller == null || _upcomingBridge == null) return;
+    try {
+      await _runFilmJavaScript(
+        'window.AstaraFilm?.setUpcomingTextScale?.($_storyTextScale);',
+        controller: controller,
+        generation: _loadGeneration,
+      );
+    } on PlatformException {
+      // The WebView can close during a system text-size change.
     }
   }
 
@@ -554,6 +607,7 @@ class _FilmScreenState extends State<FilmScreen>
   void _authStateChanged(BuildContext context, AuthState _) {
     ++_chartSendGeneration;
     _lastChartPayload = null;
+    _webHandlesBack = false;
     _chartSent = false;
     _chartRendered = false;
     unawaited(_clearChartInWeb());
@@ -566,7 +620,9 @@ class _FilmScreenState extends State<FilmScreen>
     ++_chartSendGeneration;
     _invalidateManifest();
     _skyBridge?.cancel();
+    _upcomingBridge?.cancel();
     _skyBridge = null;
+    _upcomingBridge = null;
     await _javascriptQueue;
     final oldServer = _assetServer;
     _assetServer = null;
@@ -578,7 +634,10 @@ class _FilmScreenState extends State<FilmScreen>
     _chartSent = false;
     _chartRendered = false;
     _lastChartPayload = null;
-    setState(() => _loadFailed = false);
+    setState(() {
+      _webHandlesBack = false;
+      _loadFailed = false;
+    });
     await oldNarration?.dispose();
     await oldServer?.close();
     if (mounted) await _openFilm();
@@ -595,6 +654,7 @@ class _FilmScreenState extends State<FilmScreen>
     ++_chartSendGeneration;
     _invalidateManifest();
     _skyBridge?.cancel();
+    _upcomingBridge?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_narration?.dispose());
     unawaited(_assetServer?.close());
@@ -607,79 +667,98 @@ class _FilmScreenState extends State<FilmScreen>
     ScreenUtilPlus.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<LifeMapChartBloc, LifeMapChartState>(
-          listenWhen: (previous, current) =>
-              previous.status != current.status ||
-              previous.chart != current.chart,
-          listener: _chartStateChanged,
-        ),
-        BlocListener<AuthBloc, AuthState>(
-          listenWhen: (previous, current) =>
-              filmChartIdentity(previous.user) !=
-              filmChartIdentity(current.user),
-          listener: _authStateChanged,
-        ),
-      ],
-      child: Builder(
-        builder: (context) {
-          final chartState = context.watch<LifeMapChartBloc>().state;
-          final chart = chartState.chart;
-          final chartIdentityCurrent =
-              filmChartIdentity(context.read<AuthBloc>().state.user) ==
-              widget.chartIdentity;
-          final chartUnavailable =
-              chartState.status == AppBlocStatus.success && chart == null;
-          final chartFailed = chartState.status == AppBlocStatus.failure;
-          final waitingForFilm =
-              chart != null &&
-              (!_pageLoaded || !_webReady || !_chartSent || !_chartRendered);
-          final showingLoading =
-              !_loadFailed &&
-              (!chartIdentityCurrent || chartState.isBusy || waitingForFilm);
-          final showChartMessage =
-              !_loadFailed &&
-              chartIdentityCurrent &&
-              (chartUnavailable || chartFailed);
-
-          return ColoredBox(
-            key: FilmKey.screen,
-            color: Colors.black,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (_controller case final controller?)
-                  WebViewWidget(key: FilmKey.webView, controller: controller),
-                if (showingLoading)
-                  Center(
-                    key: FilmKey.loading,
-                    child: AppCircularProgress(size: 24.r),
-                  ),
-                if (_loadFailed)
-                  FilmStatusPanel(
-                    message: l10n.filmLoadFailed,
-                    messageKey: FilmKey.loadError,
-                    retryLabel: l10n.tryAgain,
-                    onRetry: _retryFilm,
-                    retryKey: FilmKey.retryButton,
-                  ),
-                if (showChartMessage)
-                  FilmStatusPanel(
-                    message: chartUnavailable
-                        ? l10n.filmChartUnavailable
-                        : l10n.filmLoadFailed,
-                    messageKey: chartUnavailable
-                        ? FilmKey.chartUnavailable
-                        : FilmKey.loadError,
-                    retryLabel: l10n.tryAgain,
-                    onRetry: () => _retryChart(context),
-                    retryKey: FilmKey.retryButton,
-                  ),
-              ],
+    return PopScope(
+      key: FilmKey.backScope,
+      canPop: !widget.isActive || !_webHandlesBack,
+      onPopInvokedWithResult: (didPop, _) {
+        final controller = _controller;
+        if (!didPop &&
+            widget.isActive &&
+            _webHandlesBack &&
+            controller != null) {
+          unawaited(
+            _runFilmJavaScript(
+              'window.astaraFilmBack?.();',
+              controller: controller,
+              generation: _loadGeneration,
             ),
           );
-        },
+        }
+      },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<LifeMapChartBloc, LifeMapChartState>(
+            listenWhen: (previous, current) =>
+                previous.status != current.status ||
+                previous.chart != current.chart,
+            listener: _chartStateChanged,
+          ),
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (previous, current) =>
+                filmChartIdentity(previous.user) !=
+                filmChartIdentity(current.user),
+            listener: _authStateChanged,
+          ),
+        ],
+        child: Builder(
+          builder: (context) {
+            final chartState = context.watch<LifeMapChartBloc>().state;
+            final chart = chartState.chart;
+            final chartIdentityCurrent =
+                filmChartIdentity(context.read<AuthBloc>().state.user) ==
+                widget.chartIdentity;
+            final chartUnavailable =
+                chartState.status == AppBlocStatus.success && chart == null;
+            final chartFailed = chartState.status == AppBlocStatus.failure;
+            final waitingForFilm =
+                chart != null &&
+                (!_pageLoaded || !_webReady || !_chartSent || !_chartRendered);
+            final showingLoading =
+                !_loadFailed &&
+                (!chartIdentityCurrent || chartState.isBusy || waitingForFilm);
+            final showChartMessage =
+                !_loadFailed &&
+                chartIdentityCurrent &&
+                (chartUnavailable || chartFailed);
+
+            return ColoredBox(
+              key: FilmKey.screen,
+              color: Colors.black,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (_controller case final controller?)
+                    WebViewWidget(key: FilmKey.webView, controller: controller),
+                  if (showingLoading)
+                    Center(
+                      key: FilmKey.loading,
+                      child: AppCircularProgress(size: 24.r),
+                    ),
+                  if (_loadFailed)
+                    FilmStatusPanel(
+                      message: l10n.filmLoadFailed,
+                      messageKey: FilmKey.loadError,
+                      retryLabel: l10n.tryAgain,
+                      onRetry: _retryFilm,
+                      retryKey: FilmKey.retryButton,
+                    ),
+                  if (showChartMessage)
+                    FilmStatusPanel(
+                      message: chartUnavailable
+                          ? l10n.filmChartUnavailable
+                          : l10n.filmLoadFailed,
+                      messageKey: chartUnavailable
+                          ? FilmKey.chartUnavailable
+                          : FilmKey.loadError,
+                      retryLabel: l10n.tryAgain,
+                      onRetry: () => _retryChart(context),
+                      retryKey: FilmKey.retryButton,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

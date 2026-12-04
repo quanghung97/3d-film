@@ -1,9 +1,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
+import { AdditiveBlending, CatmullRomCurve3, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
-import { sky, skyChart } from "./film-sky";
+import { sky, skyChart, transitView } from "./film-sky";
+import { upcoming } from "./film-upcoming";
+import { upcomingAspectPoints } from "./upcoming-direction";
 import { W } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
@@ -238,16 +240,37 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
   return null;
 };
 
+function UpcomingAspectPath({ chart }: { chart: FilmChartPayload }) {
+  const aspect = upcoming.card?.scene?.aspect;
+  const path = useMemo(() => aspect ? upcomingAspectPoints(chart, aspect) : null, [chart, aspect]);
+  const curve = useMemo(() => path ? new CatmullRomCurve3(path) : null, [path]);
+  if (!path || !curve) return null;
+  const clip = upcoming.playback;
+  const progress = !clip || C.reduced ? 1 : Math.max(0, Math.min(1, (clip.elapsed / clip.duration - 0.42) / 0.22));
+  // Only one tube is allocated per milestone. A moving head shows direction
+  // over the same curve without rebuilding geometry on audio ticks.
+  return progress > 0 ? <>
+    <mesh>
+      <tubeGeometry args={[curve, 70, 0.13, 5, false]} />
+      <meshBasicMaterial color={ASPECT_GOLD} transparent opacity={0.6} blending={AdditiveBlending} depthWrite={false} />
+    </mesh>
+    <Glow pos={curve.getPointAt(progress)} color={ASPECT_GOLD} size={6.6} opacity={0.8} />
+  </> : null;
+}
+
 const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
   const t = C.sceneT;
   const hover = C.hover;
-  const bodies = sky.active ? skyChart(chart).bodies : chart.bodies;
-  const target = sky.active ? null : C.activeTarget;
+  const transits = transitView();
+  const display = transits ? skyChart(chart) : chart;
+  const bodies = display.bodies;
+  const target = transits ? null : C.activeTarget;
+  const eventBodies = upcoming.active && upcoming.sceneSample ? upcoming.card?.scene?.bodyIds : undefined;
   const sceneAspectIds = sceneAspectIdsFromState();
   const focusedBody = targetBody(target, chart);
   const hoveredBody = hover?.kind === "body" ? bodies.find((body) => body.id === hover.id) ?? null : null;
   const bodyOn = (body: FilmChartPayload["bodies"][number]) =>
-    body.id === focusedBody?.id || body.id === hoveredBody?.id || (sky.active && body.id === sky.selectedPlanet);
+    body.id === focusedBody?.id || body.id === hoveredBody?.id || (sky.active && !upcoming.active && body.id === sky.selectedPlanet) || Boolean(eventBodies?.includes(body.id));
   const houseGlow: Record<number, number> = {};
   if (target?.houseNumber && (target.kind === "house" || target.emphasizeHouse)) houseGlow[target.houseNumber] = 0.9;
   if (hover?.kind === "house") houseGlow[Number(hover.id)] = 0.85;
@@ -290,10 +313,11 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       const pos = bodyPos(hoveredBody, chart);
       return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
     })()}
-    {!sky.active && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
+    {upcoming.active && upcoming.sceneSample && <UpcomingAspectPath chart={display} />}
+    {!transits && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
     <DignityLayer chart={chart} target={target} beat={C.sceneBeat} time={t} camPos={cam.pos} family={normal.fontFamily} reduced={C.reduced} />
-    {!sky.active && C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} elapsed={t - C.sceneBeatAt} reduced={C.reduced} />}
+    {!transits && C.sceneAspectId && C.sceneBeat === "aspect" && <AspectDanceLayer chart={chart} aspectId={C.sceneAspectId} time={t} elapsed={t - C.sceneBeatAt} reduced={C.reduced} />}
   </>;
 };
 
@@ -327,8 +351,8 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = 
   const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
   const cam = C.cam ?? fallbackCam;
-  const opening = !sky.active && C.sceneBeat === "opening";
-  const closing = !sky.active && C.sceneBeat === "closing";
+  const opening = !transitView() && C.sceneBeat === "opening";
+  const closing = !transitView() && C.sceneBeat === "closing";
   return <>
     <Driver chart={chart} />
     {chart && opening

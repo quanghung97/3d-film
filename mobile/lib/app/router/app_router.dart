@@ -1,5 +1,6 @@
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -855,6 +856,7 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   createLifeMapChart: sl.call<LifeMapChartBloc>,
   filmRepository: sl<IFilmRepository>(),
   filmSkyRepository: sl<IFilmSkyRepository>(),
+  filmUpcomingRepository: sl<IFilmUpcomingRepository>(),
   createUserProfile: sl.call<UserProfileBloc>,
   journalRepository: sl<IJournalRepository>(),
   forceLocalizedRefresh: sl<AppLanguageManager>().contentRevision > 0,

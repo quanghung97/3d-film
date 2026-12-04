@@ -1,4 +1,5 @@
 import {
+  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
@@ -20,6 +21,7 @@ import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { UpcomingTransitsService } from './upcoming-transits.service';
 import {
+  FilmUpcomingResponseDto,
   LifeMapChartResponseDto,
   UpcomingTransitsResponseDto,
 } from '../dto';
@@ -59,6 +61,28 @@ export class HomeService {
     language?: Language,
   ): Promise<UpcomingTransitsResponseDto> {
     return this.upcomingTransits.getUpcoming(userId, language);
+  }
+
+  async getFilmUpcomingTransits(
+    userId: string,
+    atUtcMs: number,
+    language?: Language,
+  ): Promise<FilmUpcomingResponseDto> {
+    const asOf = new Date(atUtcMs).toISOString();
+    const [cards, ephemeris] = await Promise.all([
+      this.upcomingTransits.getFilmCards(userId, asOf, language),
+      this.vedic.readSkyEphemeris({ atUtcMs, includeTimeline: false }),
+    ]);
+    const sky = ephemeris.samples?.[0];
+    if (
+      ephemeris.frame !== 'geocentric-ecliptic' ||
+      ephemeris.zodiac !== 'lahiri' ||
+      ephemeris.samples?.length !== 1 ||
+      sky?.utcMs !== atUtcMs
+    ) {
+      throw new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    return { cards, asOf, empty: cards.length === 0, sky };
   }
 
   /**

@@ -1,4 +1,5 @@
 export const SKY_DAY_MS = 86_400_000;
+const STEP_MS = 6 * 3_600_000;
 const MIN_UTC_MS = Date.UTC(1800, 0, 2);
 const MAX_UTC_MS = Date.UTC(2400, 0, 1) - 1;
 
@@ -66,6 +67,7 @@ export class SkyTimeline {
   active = false;
   playing = false;
   utcMs = 0;
+  confirmedUtcMs: number | null = null;
   selectedPlanet: string | null = null;
   pending: SkyRequest | null = null;
   failure: SkyRequest | null = null;
@@ -74,6 +76,7 @@ export class SkyTimeline {
   private exact = new Map<number, SkySample>();
   private lastFrame: SkyFrame | null = null;
   private requestId = 0;
+  private playWhenLoaded = false;
   private readonly send: (message: SkyMessage) => void;
   private readonly notify: () => void;
 
@@ -83,20 +86,26 @@ export class SkyTimeline {
   }
 
   get range() {
-    return this.samples.length
-      ? { start: this.samples[0].utcMs, end: this.samples[this.samples.length - 1].utcMs }
+    const first = this.samples[0], last = this.samples.at(-1);
+    return first && last && this.utcMs >= first.utcMs && this.utcMs <= last.utcMs
+      ? { start: first.utcMs, end: last.utcMs }
       : null;
   }
 
-  open(now: number) {
+  open(now: number, sample?: SkySample) {
     this.active = true;
+    if (sample?.utcMs === now) this.remember(sample);
     this.choose(now);
   }
 
   close() {
     this.active = false;
-    this.playing = false;
     this.selectedPlanet = null;
+    this.suspend();
+  }
+
+  suspend() {
+    this.playing = false;
     this.cancel();
     this.failure = null;
     this.notify();
@@ -107,14 +116,26 @@ export class SkyTimeline {
     this.exact.clear();
     this.lastFrame = null;
     this.utcMs = 0;
+    this.confirmedUtcMs = null;
     this.close();
   }
 
   choose(utcMs: number) {
     this.playing = false;
-    const range = this.range;
-    if (range && utcMs >= range.start && utcMs <= range.end) this.seek(utcMs, true);
-    else this.request(utcMs, true);
+    this.confirmedUtcMs = utcMs;
+    const cached = this.exactSample(utcMs);
+    if (cached) {
+      this.cancel();
+      this.failure = null;
+      this.utcMs = this.confirmedUtcMs = utcMs;
+      this.notify();
+      return;
+    }
+    const first = this.samples[0], last = this.samples.at(-1);
+    if (first && last && utcMs >= first.utcMs && utcMs <= last.utcMs) {
+      this.utcMs = utcMs;
+      this.seek(utcMs, true);
+    } else this.request(utcMs, false);
   }
 
   seek(utcMs: number, commit = false) {
@@ -124,7 +145,10 @@ export class SkyTimeline {
     this.utcMs = Math.min(range.end, Math.max(range.start, utcMs));
     if (this.pending?.atUtcMs !== this.utcMs) this.cancel();
     if (this.failure?.atUtcMs !== this.utcMs) this.failure = null;
-    if (commit && this.frame()?.interpolated) this.request(this.utcMs, false);
+    if (commit) {
+      this.confirmedUtcMs = this.utcMs;
+      if (!this.exactSample(this.utcMs)) this.request(this.utcMs, false);
+    }
     this.notify();
   }
 
@@ -133,9 +157,17 @@ export class SkyTimeline {
     this.notify();
   }
 
+  loadTimeline(play = false) {
+    if (!this.frame()) return;
+    const at = Math.max(MIN_UTC_MS, Math.floor(this.utcMs / STEP_MS) * STEP_MS);
+    this.request(at, true);
+    this.playWhenLoaded = play;
+  }
+
   play() {
     const range = this.range;
-    if (!range || range.start === range.end) return;
+    if (!range) { this.loadTimeline(true); return; }
+    if (range.start === range.end) return;
     this.cancel();
     this.failure = null;
     if (this.utcMs >= range.end) this.utcMs = range.start;
@@ -146,8 +178,8 @@ export class SkyTimeline {
   pause(exact = true) {
     if (!this.playing) return;
     this.playing = false;
-    if (exact && this.frame()?.interpolated) this.request(this.utcMs, false);
-    this.notify();
+    if (exact) this.seek(this.utcMs, true);
+    else this.notify();
   }
 
   /** The scene frame publishes the updated time and camera together. */
@@ -159,44 +191,53 @@ export class SkyTimeline {
   }
 
   retry() {
-    if (this.failure) this.request(this.failure.atUtcMs, this.failure.includeTimeline);
+    if (!this.failure) return;
+    const play = this.playWhenLoaded;
+    this.request(this.failure.atUtcMs, this.failure.includeTimeline);
+    this.playWhenLoaded = play;
   }
 
   receive(requestId: number, samples: SkySample[] | null) {
     const request = this.pending;
     if (!this.active || !request || request.requestId !== requestId) return;
     this.pending = null;
-    if (!samples?.some((sample) => sample.utcMs === request.atUtcMs)) {
+    const match = samples?.find((sample) => sample.utcMs === request.atUtcMs);
+    if (!samples || !match) {
       this.failure = request;
-    } else {
-      if (request.includeTimeline) {
-        this.samples = samples;
-        this.exact.clear();
-        this.utcMs = request.atUtcMs;
-      } else {
-        this.exact.set(samples[0].utcMs, samples[0]);
-      }
+    } else if (request.includeTimeline) {
+      this.samples = samples;
       this.lastFrame = null;
+      if (this.playWhenLoaded) this.play();
+    } else {
+      this.remember(match);
+      this.utcMs = this.confirmedUtcMs = match.utcMs;
     }
     this.notify();
   }
 
+  exactSample(utcMs: number): SkySample | null {
+    return this.exact.get(utcMs) ?? this.samples.find((sample) => sample.utcMs === utcMs) ?? null;
+  }
+
   frame(): SkyFrame | null {
-    if (!this.samples.length) return null;
     if (this.lastFrame?.utcMs === this.utcMs) return this.lastFrame;
-    const exact = this.exact.get(this.utcMs);
+    const match = this.exactSample(this.utcMs);
+    if (match) return this.lastFrame = { ...match, interpolated: false };
     const index = this.samples.findIndex((sample) => sample.utcMs >= this.utcMs);
-    const next = this.samples[index];
-    const match = exact ?? (next.utcMs === this.utcMs ? next : null);
-    this.lastFrame = match
-      ? { ...match, interpolated: false }
-      : { ...interpolateSky(this.samples[index - 1], next, this.utcMs), interpolated: true };
-    return this.lastFrame;
+    if (index < 1) return null;
+    return this.lastFrame = { ...interpolateSky(this.samples[index - 1], this.samples[index], this.utcMs), interpolated: true };
+  }
+
+  private remember(sample: SkySample) {
+    this.exact.set(sample.utcMs, sample);
+    if (this.exact.size > 113) this.exact.delete(this.exact.keys().next().value!);
+    this.lastFrame = null;
   }
 
   private cancel() {
     if (this.pending) this.send({ type: "sky.cancel", requestId: this.pending.requestId });
     this.pending = null;
+    this.playWhenLoaded = false;
   }
 
   private request(atUtcMs: number, includeTimeline: boolean) {

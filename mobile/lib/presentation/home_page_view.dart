@@ -693,6 +693,8 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                             repository: widget.dependencies.filmRepository,
                             skyRepository:
                                 widget.dependencies.filmSkyRepository,
+                            upcomingRepository:
+                                widget.dependencies.filmUpcomingRepository,
                             isActive:
                                 pageState.page ==
                                 AppBottomNavDestination.film.index,

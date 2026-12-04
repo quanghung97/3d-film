@@ -31,7 +31,7 @@ export function SkyTimelinePanel({ locale, names }: { locale: string; names: Sky
         {frame.interpolated ? labels.interpolated : labels.exact}
       </span>}
     </div>
-    <input
+    {range ? <input
       ref={rangeInput}
       type="range"
       data-sky-control="timeline"
@@ -53,9 +53,10 @@ export function SkyTimelinePanel({ locale, names }: { locale: string; names: Sky
       onKeyUp={(event) => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) commitScrub();
       }}
-    />
+    /> : frame && <button type="button" className="btn" data-sky-control="load-timeline"
+      disabled={sky.pending !== null} onClick={() => sky.loadTimeline()}>{labels.timeline}</button>}
     <div className="film-sky-actions">
-      <button type="button" className="btn" data-sky-control="play" disabled={!range || range.start === range.end}
+      <button type="button" className="btn" data-sky-control="play" disabled={!frame || sky.pending?.includeTimeline === true}
         aria-pressed={playing} onClick={() => playing ? sky.pause() : sky.play()}>
         {playing ? labels.pause : labels.play}
       </button>

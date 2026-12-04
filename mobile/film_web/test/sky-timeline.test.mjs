@@ -54,30 +54,36 @@ test("loads a window, animates offline, and requests an exact sample once on com
   const samples = [sample(AT, [body(2, 12)]), sample(end, [body(14, 12)])];
   timeline.open(AT);
   assert.deepEqual(messages[0], {
-    type: "sky.request", requestId: 1, atUtcMs: AT, includeTimeline: true,
+    type: "sky.request", requestId: 1, atUtcMs: AT, includeTimeline: false,
   });
-  timeline.receive(1, samples);
+  timeline.receive(1, [samples[0]]);
   assert.equal(timeline.frame().interpolated, false);
+  assert.equal(timeline.range, null);
   timeline.play();
+  const grid = AT - 3 * HOUR;
+  assert.deepEqual(messages[1], {
+    type: "sky.request", requestId: 2, atUtcMs: grid, includeTimeline: true,
+  });
+  timeline.receive(2, [sample(grid, [body(0.5, 12)]), ...samples]);
   timeline.advance(0.25);
   assert.equal(timeline.utcMs, AT + 6 * HOUR);
   assert.equal(timeline.frame().interpolated, true);
-  assert.equal(messages.length, 1);
+  assert.equal(messages.length, 2);
   timeline.pause();
-  assert.equal(messages[1].includeTimeline, false);
-  timeline.receive(2, null);
+  assert.equal(messages[2].includeTimeline, false);
+  timeline.receive(3, null);
   assert.ok(timeline.failure);
   timeline.play();
   timeline.advance(1);
   assert.equal(timeline.utcMs, end);
   assert.equal(timeline.playing, false);
-  assert.equal(messages.length, 2);
+  assert.equal(messages.length, 3);
   timeline.seek(AT + HOUR);
   timeline.seek(AT + 2 * HOUR);
-  assert.equal(messages.length, 2);
-  timeline.seek(AT + 2 * HOUR, true);
-  timeline.seek(AT + 2 * HOUR, true);
   assert.equal(messages.length, 3);
+  timeline.seek(AT + 2 * HOUR, true);
+  timeline.seek(AT + 2 * HOUR, true);
+  assert.equal(messages.length, 4);
 });
 
 test("ignores stale responses after a new date, closing or chart replacement", () => {

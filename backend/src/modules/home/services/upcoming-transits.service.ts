@@ -20,7 +20,7 @@ import {
   UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
   UPCOMING_TRANSITS_MAX_CARDS,
 } from '../constants';
-import { UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
+import { FilmUpcomingCardDto, UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
 import { UpcomingTransitCacheService } from './upcoming-transit-cache.service';
 
 /**
@@ -48,11 +48,7 @@ export class UpcomingTransitsService {
     userId: string,
     language?: Language,
   ): Promise<UpcomingTransitsResponseDto> {
-    const birth = await this.em.findOne(
-      BirthData,
-      { ownerUserId: userId },
-      { fields: ['customerId', 'chartId'] },
-    );
+    const birth = await this.findBirthData(userId);
     if (!birth?.customerId || !birth.chartId) {
       return { cards: [], asOf: new Date().toISOString(), empty: true };
     }
@@ -79,6 +75,43 @@ export class UpcomingTransitsService {
         );
         return { cards: kept, asOf: page.asOfUtc, empty: kept.length === 0 };
       },
+    );
+  }
+
+  async getFilmCards(
+    userId: string,
+    asOfUtc: string,
+    language?: Language,
+  ): Promise<FilmUpcomingCardDto[]> {
+    const birth = await this.findBirthData(userId);
+    if (!birth?.customerId || !birth.chartId) return [];
+    const user = await this.em.findOne(User, { id: userId });
+    const page = await this.readFirstPage({
+      customerId: birth.customerId,
+      chartId: birth.chartId,
+      mode: user?.conversationMode ?? ConversationMode.WESTERN,
+      currentTimezone: user?.timezone ?? 'UTC',
+      language: (language ?? user?.language) === Language.VI ? Language.VI : Language.EN,
+      horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
+      lookbackDays: 14,
+      asOfUtc,
+    });
+    if (page.asOfUtc !== asOfUtc) {
+      this.logger.warn({ requestedAt: asOfUtc, receivedAt: page.asOfUtc }, 'Film Upcoming anchor mismatch');
+      throw new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    return page.cards.flatMap(({ id, masterTitle, sortAtUtc, topics, scene }) =>
+      masterTitle && topics?.length
+        ? [{ id, masterTitle, sortAtUtc, topics, ...(scene && { scene }) }]
+        : [],
+    ).slice(0, UPCOMING_TRANSITS_MAX_CARDS);
+  }
+
+  private findBirthData(userId: string) {
+    return this.em.findOne(
+      BirthData,
+      { ownerUserId: userId },
+      { fields: ['customerId', 'chartId'] },
     );
   }
 

@@ -37,7 +37,7 @@ type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] };
 const spokenNode = (node: MarkdownNode): string => {
   if (node.type === "text") return node.value ?? "";
   if (node.type === "break") return " ";
-  return (node.children ?? []).map(spokenNode).join(node.type === "root" ? " " : "");
+  return (node.children ?? []).map(spokenNode).join(["root", "blockquote", "list", "listItem"].includes(node.type) ? " " : "");
 };
 export const spokenFilmText = (markdown: string) => spokenNode(fromMarkdown(markdown)).replace(/\s+/g, " ").trim();
 

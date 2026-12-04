@@ -1,6 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-
-import { UpcomingTransitCardDto } from './upcoming-transit-card.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { UpcomingTransitScene } from 'public-vedic-sdk';
+import type { SkyEphemerisSample } from '@/modules/vedic/interfaces';
+import {
+  UpcomingTransitCardDto,
+  UpcomingTransitTopicDto,
+} from './upcoming-transit-card.dto';
 
 /** `GET /home/upcoming-transits` — the Home transit orbit's cards. */
 export class UpcomingTransitsResponseDto {
@@ -22,4 +26,23 @@ export class UpcomingTransitsResponseDto {
       'No cards: no partner chart yet, or no transit in the window. A valid state, not a failure',
   })
   empty!: boolean;
+}
+
+export class FilmUpcomingCardDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() masterTitle!: string;
+  @ApiProperty() sortAtUtc!: string;
+  @ApiProperty({ type: [UpcomingTransitTopicDto] })
+  topics!: UpcomingTransitTopicDto[];
+  @ApiPropertyOptional({ type: Object })
+  scene?: UpcomingTransitScene;
+}
+
+export class FilmUpcomingResponseDto {
+  @ApiProperty({ type: [FilmUpcomingCardDto] })
+  cards!: FilmUpcomingCardDto[];
+  @ApiProperty() asOf!: string;
+  @ApiProperty() empty!: boolean;
+  @ApiProperty({ type: Object })
+  sky!: SkyEphemerisSample;
 }

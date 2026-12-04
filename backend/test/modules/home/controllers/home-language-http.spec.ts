@@ -25,6 +25,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
   const upcomingTransits = jest.fn();
   const syncChart = jest.fn();
   const getChart = jest.fn();
+  const readSkyEphemeris = jest.fn();
 
   beforeAll(async () => {
     em = {
@@ -38,7 +39,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
       controllers: [HomeController],
       providers: [
         HomeService,
-        { provide: VedicRestClient, useValue: { getChart } },
+        { provide: VedicRestClient, useValue: { getChart, readSkyEphemeris } },
         { provide: CustomerChartResolverService, useValue: { syncChart } },
         UpcomingTransitsService,
         {
@@ -90,6 +91,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
       timeVerified: true,
     };
     getChart.mockReset();
+    readSkyEphemeris.mockReset();
     syncChart.mockReset();
     upcomingTransits.mockReset().mockResolvedValue({
       cards: [],
@@ -100,6 +102,60 @@ describe('Home upcoming-transits language HTTP contract', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('uses the chosen UTC instant for both the Rework page and exact sky', async () => {
+    const asOf = '2008-06-03T10:15:00.123Z';
+    const atUtcMs = Date.parse(asOf);
+    const sky = { utcMs: atUtcMs, bodies: [] };
+    const scene = { bodyIds: ['Mars'], eventAtUtc: asOf };
+    const topics = [
+      { topicId: 'second', label: 'Công việc', title: 'Một ngày mới', narrative: '**Story**', chatQuestion: '' },
+      { topicId: 'first', label: 'Bạn bè', title: 'Một cuộc hẹn', narrative: 'Story tiếp theo', chatQuestion: '' },
+    ];
+    const card = { id: 'rework', masterTitle: 'Sao Hỏa', topics, sortAtUtc: asOf, scene };
+    upcomingTransits.mockResolvedValue({ cards: [card, { id: 'flat', topics: [] }], asOfUtc: asOf });
+    readSkyEphemeris.mockResolvedValue({ frame: 'geocentric-ecliptic', zodiac: 'lahiri', samples: [sky] });
+
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/home/upcoming-transits')
+      .query({ atUtcMs, language: 'vi' }).expect(200);
+    expect(response.body).toEqual({ asOf, cards: [card], empty: false, sky });
+    expect(upcomingTransits).toHaveBeenCalledWith(expect.objectContaining({
+      customerId: 'cust-1', chartId: 'chart-1', horizonDays: 30, lookbackDays: 14,
+      asOfUtc: asOf, language: 'vi',
+    }));
+    expect(readSkyEphemeris).toHaveBeenCalledWith({ atUtcMs, includeTimeline: false });
+  });
+
+  it('returns an exact sky and an empty deck when the account has no chart', async () => {
+    birthData = null;
+    const atUtcMs = Date.parse('2018-01-02T00:00:00.000Z');
+    const sky = { utcMs: atUtcMs, bodies: [] };
+    readSkyEphemeris.mockResolvedValue({ frame: 'geocentric-ecliptic', zodiac: 'lahiri', samples: [sky] });
+
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/home/upcoming-transits').query({ atUtcMs }).expect(200);
+    expect(response.body).toEqual({ asOf: new Date(atUtcMs).toISOString(), cards: [], empty: true, sky });
+    expect(upcomingTransits).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '123.5', '2020-09-01', String(Date.UTC(1800, 0, 1)), String(Date.UTC(2400, 0, 1))])(
+    'rejects invalid Film time %s before calling Core', async (atUtcMs) => {
+      await request(app.getHttpServer())
+        .get('/api/v1/home/upcoming-transits').query({ atUtcMs }).expect(400);
+      expect(upcomingTransits).not.toHaveBeenCalled();
+      expect(readSkyEphemeris).not.toHaveBeenCalled();
+    },
+  );
+
+  it('returns a retryable error when Core responds with a different anchor', async () => {
+    const atUtcMs = Date.parse('2018-01-02T00:00:00.000Z');
+    readSkyEphemeris.mockResolvedValue({
+      frame: 'geocentric-ecliptic', zodiac: 'lahiri', samples: [{ utcMs: atUtcMs, bodies: [] }],
+    });
+    await request(app.getHttpServer())
+      .get('/api/v1/home/upcoming-transits').query({ atUtcMs }).expect(503);
   });
 
   it.each(['vedic', 'western'])(

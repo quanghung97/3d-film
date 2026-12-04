@@ -692,6 +692,32 @@ quota exhaustion as 429, ephemeris unavailability or capacity exhaustion as 503,
 and a Core REST timeout as 504. After a 503, Film keeps the last loaded samples
 and offers a retry. Other upstream HTTP failures map to 502. [Film runtime flow](../../docs/architecture/film-tab-webview.md#sky-time-and-positions)
 
+### 4.11 Film Upcoming Events
+
+The app calls `GET /api/v1/home/upcoming-transits?atUtcMs=<integer>&language=vi`
+with its Bearer JWT. The UTC range matches Sky. Film uses Vietnamese for `vi`
+and English for other interface locales. The response envelope contains:
+
+| Field | Contents |
+| --- | --- |
+| `asOf` | ISO UTC instant matching the requested millisecond |
+| `sky` | One geocentric Lahiri sample with `utcMs` and `bodies` |
+| `cards` | Up to 20 Rework cards with `id`, `masterTitle`, `sortAtUtc`, ordered `topics` and optional `scene` |
+| `empty` | `true` when there are no Rework cards, including when the account has no saved chart |
+
+Astara resolves the caller's saved chart and requests Core's 30-day Upcoming
+window with a 14-day lookback anchored to the chosen instant. The Core
+`asOfUtc` and exact Sky sample must match the requested time. A mismatch
+returns 503 so Film can retry without losing its previous deck. A request
+without `atUtcMs` uses the existing Home response and cache.
+
+`scene` uses canonical body IDs and available measured milestones. A directed
+Rahu → Mars aspect at reverse house 9 has a signed `targetAngleDeg` of `-240`.
+The source Story remains readable whenever a scene is unavailable.
+
+The Astara build pins a packed copy of `public-vedic-sdk@0.3.1` in `backend/vendor`
+so `npm ci` can install the new gRPC fields before the public release is published.
+
 ## 5. Keeping this in sync
 
 There is no generated OpenAPI client or contract test lifelight can run

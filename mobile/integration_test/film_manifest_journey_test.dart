@@ -14,6 +14,9 @@ import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/film_sky_ephemeris.dart';
+import 'package:astara/domain/film/film_upcoming.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -94,10 +97,14 @@ void main() {
       final chart = LifeMapChartBloc(FakeLifeMapChartRepository(chart: _chart))
         ..add(const LifeMapChartEvent.started());
       final sky = _SkyRepository();
+      final upcoming = _UpcomingRepository(sky);
       addTearDown(auth.close);
       addTearDown(chart.close);
       final active = ValueNotifier(true);
       addTearDown(active.dispose);
+      final narrow = ValueNotifier(false);
+      addTearDown(narrow.dispose);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       await tester.pumpWidget(
         MultiBlocProvider(
@@ -114,11 +121,22 @@ void main() {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: ValueListenableBuilder(
-                valueListenable: active,
-                builder: (_, isActive, _) => FilmScreen(
-                  chartIdentity: filmChartIdentity(user),
-                  isActive: isActive,
-                  skyRepository: sky,
+                valueListenable: narrow,
+                child: ValueListenableBuilder(
+                  valueListenable: active,
+                  builder: (_, isActive, _) => FilmScreen(
+                    chartIdentity: filmChartIdentity(user),
+                    isActive: isActive,
+                    skyRepository: sky,
+                    upcomingRepository: upcoming,
+                  ),
+                ),
+                builder: (_, narrow, film) => Center(
+                  child: SizedBox(
+                    width: narrow ? 320 : double.infinity,
+                    height: narrow ? 580 : double.infinity,
+                    child: film,
+                  ),
                 ),
               ),
             ),
@@ -167,6 +185,13 @@ void main() {
       await _captureSky(tester, web, 'before-natal');
       expect(sky.requests, isEmpty);
       await click(toggle);
+      await _until(tester, 'loaded the exact position first', () {
+        return has(
+          "document.querySelector('[data-sky-quality=exact]') !== null",
+        );
+      });
+      expect(sky.requests.single.$2, isFalse);
+      await click('[data-sky-control="load-timeline"]');
       await _until(
         tester,
         'loaded the sky timeline',
@@ -176,7 +201,8 @@ void main() {
       document.querySelector('[data-sky-body="Moon"]') !== null
     '''),
       );
-      expect(sky.requests.single.$2, isTrue);
+      expect(sky.requests.last.$2, isTrue);
+      expect(sky.requests.last.$1 % 21600000, 0);
       await _captureSky(tester, web, 'after-overview');
       await web.runJavaScript('''
       (() => {
@@ -210,7 +236,7 @@ void main() {
           "document.querySelector('$planet').value === 'Moon' && $moonInFocus",
         ),
       );
-      expect(sky.requests, hasLength(1));
+      expect(sky.requests, hasLength(2));
       await web.runJavaScript('''
       (() => {
         const slider = document.querySelector('$slider');
@@ -223,7 +249,7 @@ void main() {
         tester,
         'showed the Moon and read the exact scrub instant',
         () async {
-          return sky.requests.length == 2 &&
+          return sky.requests.length == 3 &&
               await has(
                 "document.querySelector('.film-sky-detail')?.textContent.includes('Mặt Trăng') && "
                 "document.querySelector('[data-sky-quality=exact]') !== null && $moonInFocus",
@@ -248,7 +274,7 @@ void main() {
       $moonInFocus
     '''),
       );
-      expect(sky.requests, hasLength(2));
+      expect(sky.requests, hasLength(3));
       if (const bool.fromEnvironment('FILM_CAPTURE_SKY')) {
         await _measureSkyPlayback(tester, web);
       }
@@ -262,7 +288,7 @@ void main() {
       document.querySelector('$play').getAttribute('aria-pressed') === 'false'
     '''),
       );
-      expect(sky.requests, hasLength(3));
+      expect(sky.requests, hasLength(4));
       expect(sky.requests.last.$2, isFalse);
       await _captureSky(tester, web, 'after-offline-interpolation');
       await click(play);
@@ -276,7 +302,7 @@ void main() {
       document.querySelector('$toggle').disabled === true
     '''),
       );
-      expect(sky.requests, hasLength(3));
+      expect(sky.requests, hasLength(4));
       active.value = true;
       await tester.pump();
       await _until(tester, 'reactivated the Film controls', () {
@@ -292,7 +318,7 @@ void main() {
       document.querySelector('$toggle').disabled === true
     '''),
       );
-      expect(sky.requests, hasLength(3));
+      expect(sky.requests, hasLength(4));
       binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await _until(tester, 'resumed the Film controls', () {
         return has("document.querySelector('$toggle').disabled === false");
@@ -319,7 +345,148 @@ void main() {
       await _until(tester, 'focused the Moon selected from the list', () {
         return has(moonInFocus);
       });
-      expect(sky.requests, hasLength(3));
+      expect(sky.requests, hasLength(4));
+      sky.offline = false;
+      final before = await web.runJavaScriptReturningResult(
+        'document.querySelector(${jsonEncode(slider)}).value',
+      );
+      await click('[data-film-panel="upcoming"]');
+      await _until(
+        tester,
+        'showed the Upcoming Rework deck',
+        () => has(
+          "document.querySelector('[data-upcoming-card]') !== null && "
+          "document.querySelector('[data-sky-control]') === null",
+        ),
+      );
+      await _captureUpcoming(tester, 'after-deck');
+      await click('[data-upcoming-card]');
+      await click('[data-upcoming-topic="relationships"]');
+      await _until(
+        tester,
+        'showed the selected Vietnamese Story',
+        () => has(
+          "document.querySelector('.film-upcoming-story')?.textContent.includes('Cùng lắng nghe')",
+        ),
+      );
+      await _captureUpcoming(tester, 'after-topic');
+      narrow.value = true;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await _until(
+        tester,
+        'kept the same Story readable and scrollable at 320 px with large text',
+        () => has('''
+          (() => {
+            const story = document.querySelector('.film-upcoming-story');
+            const topics = document.querySelector('.film-upcoming-topics');
+            return window.innerWidth <= 320 &&
+              getComputedStyle(story).fontSize === '64px' &&
+              story.clientHeight > 0 && story.scrollHeight > story.clientHeight &&
+              topics.scrollWidth > topics.clientWidth &&
+              topics.querySelector('[aria-pressed=true]').dataset.upcomingTopic === 'relationships' &&
+              document.querySelector('[data-sky-control]') === null;
+          })()
+        '''),
+      );
+      await _captureUpcoming(
+        tester,
+        'after-topic-large-text',
+        viewport: 'iphone-18-pro-max-320x580',
+      );
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      narrow.value = false;
+      await _until(tester, 'restored the full Film viewport', () {
+        return has('window.innerWidth > 320');
+      });
+      await click('[data-upcoming-play]');
+      await _until(
+        tester,
+        'started the Story at the exact Rahu to Mars aspect',
+        () {
+          return has('''
+          document.querySelector('[data-upcoming-angle="-240"]') !== null &&
+          document.querySelector('[data-upcoming-milestone=exact]')?.getAttribute('aria-pressed') === 'true' &&
+          document.querySelector('[data-upcoming-play]')?.getAttribute('aria-pressed') === 'true' &&
+          document.querySelector('.film-caption-phrase-current') !== null
+        ''');
+        },
+      );
+      await _until(
+        tester,
+        'advanced the aspect camera during Story playback',
+        () {
+          return has('''
+          (() => {
+            const progress = Number(document.querySelector('[data-upcoming-angle]')?.dataset.upcomingProgress);
+            return progress > 0.53 && progress < 0.92;
+          })()
+        ''');
+        },
+      );
+      await _captureUpcoming(tester, 'after-rahu-mars');
+      final readingScroll = double.parse(
+        (await web.runJavaScriptReturningResult('''
+          (() => {
+            const at = document.querySelector('.film-upcoming-story').scrollTop;
+            document.querySelector('[data-film-panel="sky"]').click();
+            return at;
+          })()
+        ''')).toString(),
+      );
+      expect(readingScroll, greaterThan(0));
+      final count = sky.requests.length;
+      await _until(
+        tester,
+        'restored the paused sky and its selected body',
+        () => has(
+          "document.querySelector('$planet').value === 'Moon' && "
+          "document.querySelector('$play').getAttribute('aria-pressed') === 'false'",
+        ),
+      );
+      expect(
+        await web.runJavaScriptReturningResult(
+          'document.querySelector(${jsonEncode(slider)}).value',
+        ),
+        before,
+      );
+      await _captureUpcoming(tester, 'after-return-sky');
+      await click('[data-film-panel="upcoming"]');
+      await _until(
+        tester,
+        'restored the current Story',
+        () => has(
+          "document.querySelector('[data-upcoming-topic=relationships]')?.getAttribute('aria-pressed') === 'true' && "
+          "document.querySelector('[data-upcoming-play]')?.getAttribute('aria-pressed') === 'false'",
+        ),
+      );
+      expect(
+        double.parse(
+          (await web.runJavaScriptReturningResult(
+            "document.querySelector('.film-upcoming-story').scrollTop",
+          )).toString(),
+        ),
+        closeTo(readingScroll, 1),
+      );
+      expect(upcoming.requests, hasLength(1));
+      expect(sky.requests, hasLength(count));
+      expect(
+        tester.widget<PopScope<Object?>>(find.byKey(FilmKey.backScope)).canPop,
+        isFalse,
+      );
+      await tester.binding.handlePopRoute();
+      await _until(
+        tester,
+        'went back to the list',
+        () => has("document.querySelector('[data-upcoming-card]') !== null"),
+      );
+      await web.runJavaScript(
+        "window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))",
+      );
+      await _until(
+        tester,
+        'went back to the sky',
+        () => has("document.querySelector('$slider') !== null"),
+      );
       await click(toggle);
       await _until(
         tester,
@@ -1041,6 +1208,9 @@ void main() {
         document.querySelector('[aria-label="Play film"], .film-opening-controls, .film-editorial-reading') === null
       ''');
     });
+    await _until(tester, 'requested the Western manifest', () async {
+      return film.requests == 1;
+    });
     expect(film.mode, AstrologyMode.western);
     await _capture(tester, 'pending', 'western');
     await web.runJavaScript('''
@@ -1348,28 +1518,108 @@ final class _SkyRepository implements IFilmSkyRepository {
     final times = includeTimeline
         ? List.generate(113, (index) => atUtcMs + (index - 56) * 21600000)
         : [atUtcMs];
-    yield [
-      for (final utcMs in times)
-        FilmSkySample(
-          utcMs: utcMs,
-          bodies: [
-            for (final (index, planet) in AstrologyPlanet.values.indexed)
-              if (planet != AstrologyPlanet.unknown)
-                FilmSkyBody(
-                  planet: planet,
-                  longitudeDeg:
-                      (index * 29.0 +
-                          15 +
-                          (utcMs - requests.first.$1) / 7200000) %
-                      360,
-                  latitudeDeg: -1.2,
-                  distanceAu: planet == AstrologyPlanet.moon ? 0.0026 : 1,
-                  longitudeSpeedDegPerDay: 12,
-                ),
-          ],
-        ),
-    ];
+    yield [for (final utcMs in times) sample(utcMs)];
   }
+
+  FilmSkySample sample(int utcMs) => FilmSkySample(
+    utcMs: utcMs,
+    bodies: [
+      for (final (index, planet) in AstrologyPlanet.values.indexed)
+        if (planet != AstrologyPlanet.unknown)
+          FilmSkyBody(
+            planet: planet,
+            longitudeDeg:
+                (index * 29.0 + 15 + (utcMs - requests.first.$1) / 7200000) %
+                360,
+            latitudeDeg: -1.2,
+            distanceAu: planet == AstrologyPlanet.moon ? 0.0026 : 1,
+            longitudeSpeedDegPerDay: 12,
+          ),
+    ],
+  );
+}
+
+final class _UpcomingRepository implements IFilmUpcomingRepository {
+  _UpcomingRepository(this.sky);
+  final _SkyRepository sky;
+  final requests = <int>[];
+
+  @override
+  Stream<FilmUpcoming> read({
+    required int atUtcMs,
+    required String language,
+  }) async* {
+    requests.add(atUtcMs);
+    final sample = sky.sample(atUtcMs);
+    final entry = DateTime.fromMillisecondsSinceEpoch(
+      atUtcMs + 3600000,
+      isUtc: true,
+    );
+    final exact = entry.add(const Duration(hours: 2));
+    yield FilmUpcoming(
+      sky: sample,
+      cards: [
+        FilmUpcomingCard(
+          id: 'rahu-mars',
+          masterTitle: 'Rahu chiếu góc thứ 9 đến Sao Hỏa',
+          sortAtUtc: exact,
+          topics: const [
+            TransitEventTopic(
+              topicId: 'work',
+              label: 'Công việc',
+              title: 'Nhịp độ trong công việc',
+              narrative:
+                  '> Một nhịp chậm có thể giúp bạn sắp xếp lại ưu tiên.\n\n**Chọn một việc** để hoàn thành hôm nay.',
+              chatQuestion: '',
+            ),
+            TransitEventTopic(
+              topicId: 'relationships',
+              label: 'Các mối quan hệ và trao đổi trong cuộc sống',
+              title: 'Chừa chỗ cho nhau',
+              narrative:
+                  '> Cùng lắng nghe trước khi trả lời.\n\n'
+                  '**Mỗi khoảng dừng** cho bạn thêm thời gian để nghĩ về điều cần nói. '
+                  'Nếu cuộc trò chuyện đang căng thẳng, hãy nhắc lại điều bạn vừa nghe '
+                  'để hai người có thể kiểm tra xem mình đã hiểu nhau chưa.\n\n'
+                  'Bạn có thể hẹn một thời điểm yên tĩnh hơn để nói tiếp. '
+                  'Khi quay lại, chọn một việc cụ thể mà cả hai muốn giải quyết cùng nhau.',
+              chatQuestion: '',
+            ),
+          ],
+          scene: FilmUpcomingScene(
+            bodyIds: const [AstrologyPlanet.rahu, AstrologyPlanet.mars],
+            entryAtUtc: entry,
+            exactAtUtc: exact,
+            aspect: const FilmUpcomingAspect(
+              actorBodyId: AstrologyPlanet.rahu,
+              targetBodyId: AstrologyPlanet.mars,
+              aspectHouse: 9,
+              aspectType: '9th House (Reverse)',
+              targetAngleDeg: -240,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _captureUpcoming(
+  WidgetTester tester,
+  String state, {
+  String viewport = 'iphone-18-pro-max',
+}) async {
+  if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_UPCOMING')) {
+    return;
+  }
+  await tester.pump(const Duration(milliseconds: 250));
+  final date = DateTime.now().toIso8601String();
+  final stamp =
+      '${date.substring(0, 10).replaceAll('-', '')}-'
+      '${date.substring(11, 19).replaceAll(':', '')}';
+  await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+    'film-upcoming--$state--$viewport--vi--vedic--$stamp',
+  );
 }
 
 Future<void> _captureSky(

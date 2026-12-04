@@ -54,8 +54,10 @@ import '../../data/conversation/datasources/conversation_stream_data_source.dart
     as _i809;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
+import '../../data/film/apis/film_upcoming_api.dart' as _i493;
 import '../../data/film/film_repository.dart' as _i382;
 import '../../data/film/film_sky_repository.dart' as _i1019;
+import '../../data/film/film_upcoming_repository.dart' as _i1005;
 import '../../data/interpretation/apis/interpretation_api.dart' as _i816;
 import '../../data/interpretation/datasources/interpretation_stream_data_source.dart'
     as _i732;
@@ -104,6 +106,7 @@ import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/film/i_film_repository.dart' as _i926;
 import '../../domain/film/i_film_sky_repository.dart' as _i107;
+import '../../domain/film/i_film_upcoming_repository.dart' as _i504;
 import '../../domain/interpretation/i_interpretation_repository.dart' as _i261;
 import '../../domain/journal/i_journal_repository.dart' as _i794;
 import '../../domain/location/i_location_manager.dart' as _i443;
@@ -337,6 +340,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i669.ConversationApi>(
       () => _i669.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i493.FilmUpcomingApi>(
+      () => _i493.FilmUpcomingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i816.InterpretationApi>(
       () => _i816.InterpretationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -442,6 +448,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i533.CalendarApi>(),
         gh<_i741.AppLanguageManager>(),
       ),
+    );
+    gh.lazySingleton<_i504.IFilmUpcomingRepository>(
+      () => _i1005.FilmUpcomingRepository(gh<_i493.FilmUpcomingApi>()),
     );
     gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
       () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
