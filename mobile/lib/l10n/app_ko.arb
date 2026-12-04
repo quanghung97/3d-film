@@ -1793,6 +1793,20 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "필름 음성",
+  "filmVoiceChecking": "음성 팩을 확인하는 중…",
+  "filmVoiceDownloadSize": "{size} MB를 다운로드하면 이 음성을 오프라인에서 사용할 수 있습니다.",
+  "filmVoiceDownloading": "다운로드 중… {progress}",
+  "filmVoiceInstalled": "다음 필름 재생부터 사용할 수 있습니다.",
+  "filmVoiceDownloadFailed": "다운로드를 완료하지 못했습니다. 연결 상태나 남은 저장 공간을 확인해 주세요.",
+  "filmVoicePreviewFailed": "이 기기에서 음성 샘플을 재생할 수 없습니다.",
+  "filmVoiceRemoveFailed": "음성 팩을 삭제할 수 없습니다.",
+  "filmVoiceDownload": "음성 다운로드",
+  "filmVoicePreview": "샘플 듣기",
+  "filmVoiceStopPreview": "샘플 중지",
+  "filmVoiceRemove": "음성 팩 삭제",
+  "filmVoiceClose": "닫기",
+  "filmVoiceSample": "출생 차트마다 다른 관점을 보여 줍니다. 10월 15일, 밤하늘을 올려다보며 목성을 찾아보세요.",
   "filmLoadFailed": "차트 필름을 불러오지 못했습니다. 다시 시도해 주세요.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

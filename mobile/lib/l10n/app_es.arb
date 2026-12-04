@@ -1793,6 +1793,20 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "Voz de la película",
+  "filmVoiceChecking": "Comprobando el paquete de voz…",
+  "filmVoiceDownloadSize": "Descarga {size} MB para usar esta voz sin conexión.",
+  "filmVoiceDownloading": "Descargando… {progress}",
+  "filmVoiceInstalled": "Lista para la próxima reproducción.",
+  "filmVoiceDownloadFailed": "No se pudo completar la descarga. Revisa la conexión o el espacio disponible.",
+  "filmVoicePreviewFailed": "No se pudo reproducir la muestra en este dispositivo.",
+  "filmVoiceRemoveFailed": "No se pudo eliminar el paquete de voz.",
+  "filmVoiceDownload": "Descargar voz",
+  "filmVoicePreview": "Escuchar muestra",
+  "filmVoiceStopPreview": "Detener muestra",
+  "filmVoiceRemove": "Eliminar paquete de voz",
+  "filmVoiceClose": "Cerrar",
+  "filmVoiceSample": "Cada carta natal ofrece una perspectiva distinta. El 15 de octubre, busca Júpiter en el cielo nocturno.",
   "filmLoadFailed": "No pudimos cargar la película de tu carta astral. Inténtalo de nuevo.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

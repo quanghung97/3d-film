@@ -1793,6 +1793,20 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "Voix du film",
+  "filmVoiceChecking": "Vérification du pack vocal…",
+  "filmVoiceDownloadSize": "Téléchargez {size} Mo pour utiliser cette voix hors ligne.",
+  "filmVoiceDownloading": "Téléchargement… {progress}",
+  "filmVoiceInstalled": "Prête pour la prochaine lecture du film.",
+  "filmVoiceDownloadFailed": "Le téléchargement a échoué. Vérifiez la connexion ou l’espace disponible.",
+  "filmVoicePreviewFailed": "Impossible de lire l’extrait sur cet appareil.",
+  "filmVoiceRemoveFailed": "Impossible de supprimer le pack vocal.",
+  "filmVoiceDownload": "Télécharger la voix",
+  "filmVoicePreview": "Écouter un extrait",
+  "filmVoiceStopPreview": "Arrêter l’extrait",
+  "filmVoiceRemove": "Supprimer le pack vocal",
+  "filmVoiceClose": "Fermer",
+  "filmVoiceSample": "Chaque thème natal offre un point de vue différent. Le 15 octobre, levez les yeux et cherchez Jupiter dans le ciel nocturne.",
   "filmLoadFailed": "Impossible de charger le film de votre thème astral. Réessayez.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

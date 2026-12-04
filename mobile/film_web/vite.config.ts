@@ -13,6 +13,21 @@ const cleanFilmBuildAssets = {
   },
 };
 
+const filmDictionary = {
+  name: "film-dictionary",
+  enforce: "pre" as const,
+  resolveId(source: string, importer?: string) {
+    if (source === "../../data/cmudict_data.json" && importer?.endsWith("/@piper-plus/g2p/src/en/cmudict.js")) {
+      return "\0film-cmudict";
+    }
+  },
+  load(id: string) {
+    // The Film store downloads and verifies this dictionary. Exclude the
+    // phonemizer's optional bundled copy from both the worker and the app.
+    if (id === "\0film-cmudict") return 'throw new Error("Load the installed Film voice dictionary first");';
+  },
+};
+
 export default defineConfig({
   root: interactive,
   base: "./",
@@ -28,6 +43,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom", "three", "@react-three/fiber"],
   },
   server: { fs: { allow: [fromRoot("./")] } },
+  worker: { format: "es", plugins: () => [filmDictionary] },
   build: {
     outDir: fromRoot("../assets/film_web"),
     emptyOutDir: false,

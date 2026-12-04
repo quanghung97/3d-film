@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -57,7 +58,7 @@ class FilmScreen extends StatefulWidget {
 
 class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
-  late final _voicePack = widget.voicePack ?? FilmVoicePackStore();
+  final _voicePacks = <String, FilmVoicePackStore>{};
   bool _voiceSheetOpen = false;
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
@@ -94,9 +95,7 @@ class _FilmScreenState extends State<FilmScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final locale = normalizeFilmLocale(
-      Localizations.localeOf(context).languageCode,
-    );
+    final locale = Localizations.localeOf(context).languageCode;
     if (_filmLocale != locale) {
       _filmLocale = locale;
       _invalidateManifest();
@@ -126,7 +125,7 @@ class _FilmScreenState extends State<FilmScreen>
   Future<void> _openFilm() async {
     final generation = ++_loadGeneration;
     _webViewClosing = false;
-    final assetServer = FilmAssetServer(voicePack: _voicePack);
+    final assetServer = FilmAssetServer(voicePackFor: _voicePackFor);
     try {
       final uri = await assetServer.start();
       if (!mounted || generation != _loadGeneration) {
@@ -185,7 +184,7 @@ class _FilmScreenState extends State<FilmScreen>
       _assetServer = assetServer;
       _controller = controller;
       _narration = FilmNarrationController(
-        voicePack: _voicePack,
+        voicePackFor: _voicePackFor,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -236,47 +235,57 @@ class _FilmScreenState extends State<FilmScreen>
     }
   }
 
+  FilmVoicePackStore? _voicePackFor(String locale) {
+    if (locale != _filmLocale || !filmVoicePacks.containsKey(locale)) {
+      return null;
+    }
+    return _voicePacks.putIfAbsent(locale, () {
+      final override = widget.voicePack;
+      return override != null && override.locale == locale
+          ? override
+          : FilmVoicePackStore(locale: locale);
+    });
+  }
+
   Future<void> _openVoiceSettings() async {
     final narration = _narration;
+    final pack = _voicePackFor(_filmLocale);
     if (!mounted ||
         !widget.isActive ||
         !_appForeground ||
         !_chartRendered ||
-        _filmLocale != 'vi' ||
         _voiceSheetOpen ||
+        pack == null ||
         narration == null) {
       return;
     }
+    final sample = AppLocalizations.of(context)!.filmVoiceSample;
     _voiceSheetOpen = true;
-    final wasInstalled = await _voicePack.isInstalled().catchError(
-      (_) => false,
-    );
+    final wasInstalled = await pack.isInstalled().catchError((_) => false);
     try {
       if (!mounted ||
           !widget.isActive ||
           !_appForeground ||
-          _filmLocale != 'vi' ||
+          _filmLocale != pack.locale ||
           !identical(narration, _narration)) {
         return;
       }
       await AppBottomSheet.show<void>(
         context: context,
         builder: (context) => FilmVoiceSheet(
-          pack: _voicePack,
-          onPreview: () => narration.playVietnamesePreview(
-            AppLocalizations.of(context)!.filmVoiceSample,
-          ),
+          pack: pack,
+          onPreview: () => narration.playVoicePreview(pack.locale, sample),
           onStopPreview: narration.stopVoicePreview,
-          onRemove: narration.releaseVietnameseVoice,
+          onRemove: narration.releaseVoice,
         ),
       );
       await narration.stopVoicePreview();
       if (mounted &&
           widget.isActive &&
+          _filmLocale == pack.locale &&
           identical(narration, _narration) &&
-          await _voicePack.isInstalled().catchError((_) => false) !=
-              wasInstalled) {
-        await narration.refreshVietnameseVoice();
+          await pack.isInstalled().catchError((_) => false) != wasInstalled) {
+        await narration.refreshVoice(pack.locale);
       }
     } on PlatformException {
       // Film can close while the sheet returns to its WebView.
@@ -401,7 +410,11 @@ class _FilmScreenState extends State<FilmScreen>
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
     _filmSubscription = repository
-        .watch(mode: chart.mode, locale: _filmLocale, retry: retry)
+        .watch(
+          mode: chart.mode,
+          locale: normalizeFilmLocale(_filmLocale),
+          retry: retry,
+        )
         .listen(
           (manifest) => unawaited(send('setManifest', manifest.toJson())),
           onError: (Object error, StackTrace _) {

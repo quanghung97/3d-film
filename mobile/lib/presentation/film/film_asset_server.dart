@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 /// Serves the bundled Film site on an ephemeral IPv4 loopback port.
 final class FilmAssetServer {
   /// Creates a server for the bundled Film assets.
-  FilmAssetServer({this._voicePack}) : _bundle = rootBundle;
+  FilmAssetServer({required this._voicePackFor}) : _bundle = rootBundle;
 
   static const _assetRoot = 'assets/film_web/';
   static const _indexAsset = '${_assetRoot}index.html';
@@ -17,7 +17,7 @@ final class FilmAssetServer {
   };
 
   final AssetBundle _bundle;
-  final FilmVoicePackStore? _voicePack;
+  final FilmVoicePackStore? Function(String locale) _voicePackFor;
 
   HttpServer? _server;
   Set<String> _assets = const {};
@@ -65,8 +65,8 @@ final class FilmAssetServer {
         return;
       }
 
-      if (request.uri.pathSegments case ['voice', 'vi', final name]) {
-        final file = await _voicePack?.installedFile(name);
+      if (request.uri.pathSegments case ['voice', final locale, final name]) {
+        final file = await _voicePackFor(locale)?.installedFile(name);
         if (file == null) {
           response.statusCode = HttpStatus.notFound;
           response.headers.contentLength = 0;
@@ -76,6 +76,9 @@ final class FilmAssetServer {
           ..set('content-type', _contentType(name))
           ..set('cache-control', 'no-store')
           ..contentLength = await file.length();
+        if (name.endsWith('.gz')) {
+          response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+        }
         if (request.method == 'GET') {
           responseStarted = true;
           await response.addStream(file.openRead());
@@ -196,6 +199,7 @@ final class FilmAssetServer {
         'js' || 'mjs' => 'text/javascript; charset=utf-8',
         'wasm' => 'application/wasm',
         'txt' => 'text/plain; charset=utf-8',
+        'json' => 'application/json',
         'css' => 'text/css; charset=utf-8',
         'mp3' => 'audio/mpeg',
         'mp4' => 'video/mp4',

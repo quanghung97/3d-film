@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 import { filmOverviewReadings } from "./film-manifest";
-import { filmLabels } from "./film-locales";
+import { supportedFilmLocale, filmLabels } from "./film-locales";
 import "streamdown/styles.css";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
@@ -277,8 +277,8 @@ const Header: React.FC<{ chart: FilmChartPayload; onOpenCredits: () => void }> =
     <div style={{ color: SECONDARY, fontSize: PORTRAIT ? 18 : 14, marginTop: 12 }}>{chart.mode.toUpperCase()} CHART · {chart.referenceDate}</div>
   </div>
   <div className="film-header-actions">
-    {chart.locale === "vi" && !!window.AstaraFilmChannel && !C.playing && !C.playbackPaused && C.mode === "explore" && (
-      <button className="btn hit film-voice-toggle" onClick={() => window.AstaraFilmChannel?.postMessage("voiceSettings")} aria-label="Giọng đọc">Giọng đọc</button>
+    {supportedFilmLocale(chart.locale) && !!window.AstaraFilmChannel && !C.playing && !C.playbackPaused && C.mode === "explore" && (
+      <button className="btn hit film-voice-toggle" onClick={() => window.AstaraFilmChannel?.postMessage("voiceSettings")} aria-label={filmLabels(chart.locale).voice}>{filmLabels(chart.locale).voice}</button>
     )}
     <button className="btn hit film-credit-toggle" onClick={onOpenCredits} aria-label="Model credits" title="Model credits">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

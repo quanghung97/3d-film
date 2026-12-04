@@ -8,10 +8,16 @@ related:
   - ../../lib/presentation/film/film_screen.dart
   - ../../lib/presentation/film/film_asset_server.dart
   - ../../lib/presentation/film/film_narration_controller.dart
+  - ../../lib/presentation/film/film_onnx_voice.dart
+  - ../../lib/presentation/film/widgets/film_voice_sheet.dart
+  - ../../lib/data/film/film_voice_pack_store.dart
+  - ../../lib/data/film/film_voice_catalog.dart
   - ../../lib/core/storage/film_opening_state.dart
   - ../../lib/core/bloc/auth/auth_bloc.dart
   - ../../lib/presentation/film/model/film_chart_payload.dart
   - ../../film_web/interactive/src/main.tsx
+  - ../../film_web/interactive/src/film-voice.ts
+  - ../../film_web/interactive/src/voice/film_voice_worker.ts
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/Scene.tsx
@@ -22,35 +28,28 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-02
+last-updated: 2026-12-04
 ---
 
 # Film narration
 
 ## Summary
 
-Film serves a chart-driven React/Three.js scene in a local WebView. Flutter synthesizes the reading with the operating-system TTS engine and uses the resulting audio position to synchronize Streamdown text, camera moves, aspects, and scene animation. The first Film entry automatically plays Chart Overview with its opening and closing; the played state persists across app relaunches and is cleared on logout. Explicit **Play Film** and Chart Overview playback include the opening and closing, while other **ALL READINGS** play their middle segment.
-
-Film currently has no video export flow or export control. Playback, TTS narration, in-app scene videos, and Firebase push notifications are independent and remain available.
+Film renders a chart-driven React/Three.js scene in a local WebView. The WebView times the opening and its sound effects. From the first reading, Flutter's narration position synchronizes text, camera moves and scene animation. The system voice is the default. An installed ONNX voice pack takes precedence for its language. If synthesis fails, Film tries the system voice for that language.
 
 ## Entry points and key files
 
 | Entry point | Symbol | Responsibility |
 |---|---|---|
 | [home_page_view.dart:705](../../lib/presentation/home_page_view.dart#L705) | Home `PageView` | Keeps Film as a retained Home destination and passes selected-tab activity to the screen. |
-| [film_screen.dart:110](../../lib/presentation/film/film_screen.dart#L110) | `_openFilm` | Starts the bundled asset server, creates the WebView bridge, and installs the narration controller. |
-| [film_screen.dart:193](../../lib/presentation/film/film_screen.dart#L193) | `_onBridgeMessage` | Routes narration and WebView lifecycle messages. |
-| [film_screen.dart:343](../../lib/presentation/film/film_screen.dart#L343) | `_syncActivity` | Pauses scene rendering when Film or the app is inactive. |
-| [film_asset_server.dart:26](../../lib/presentation/film/film_asset_server.dart#L26) | `start` | Serves allowlisted bundled Film assets over loopback using GET/HEAD requests. |
-| [film_narration_controller.dart:56](../../lib/presentation/film/film_narration_controller.dart#L56) | `handleWebMessage` | Handles TTS preparation, playback, pause/resume, and the one-time overview state. |
-| [film_narration_controller.dart:139](../../lib/presentation/film/film_narration_controller.dart#L139) | `_prepare` | Synthesizes the chart-specific narration and builds the synchronized audio timeline. |
-| [film_narration_controller.dart:272](../../lib/presentation/film/film_narration_controller.dart#L272) | `_startSingleReadingPlayback` | Plays one selected reading with its existing scene timing. |
-| [film_narration_controller.dart:345](../../lib/presentation/film/film_narration_controller.dart#L345) | `_sendClock` | Sends coalesced native audio position updates to the WebView. |
-| [film_opening_state.dart](../../lib/core/storage/film_opening_state.dart) | `FilmOpeningState` | Persists whether the initial overview has played; auth teardown clears it on logout. |
-| [UI.tsx:391](../../film_web/interactive/src/UI.tsx#L391) | `UI` | Sends the chart's reading inventory and narration text to Flutter. |
-| [engine.ts:763](../../film_web/interactive/src/engine.ts#L763) | `narrationConfigForChart` | Supplies reading text and opening/closing durations to the native voice plan. |
-| [engine.ts:898](../../film_web/interactive/src/engine.ts#L898) | `setNarrationClock` | Maps audio time to the active reading, progressive text, camera, and scene state. |
-| [main.tsx:54](../../film_web/interactive/src/main.tsx#L54) | `AstaraFilm` bridge | Installs narration plans and receives the audio clock from Flutter. |
+| [film_screen.dart](../../lib/presentation/film/film_screen.dart) | `_openFilm`, `_onBridgeMessage`, `_syncActivity` | Starts the loopback server, routes WebView messages and pauses playback when Film is inactive. |
+| [film_screen.dart:250](../../lib/presentation/film/film_screen.dart#L250) | `_openVoiceSettings` | Opens the voice sheet for the current language and requests a fresh timeline after a change to installed state. |
+| [film_voice_pack_store.dart:10](../../lib/data/film/film_voice_pack_store.dart#L10) | `FilmVoicePackStore` | Installs the files listed in [film_voice_catalog.dart](../../lib/data/film/film_voice_catalog.dart) after verifying size and SHA-256. |
+| [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets and the allowlisted files for the current installed pack on loopback. |
+| [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
+| [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions during playback. |
+| [engine.ts:559](../../film_web/interactive/src/engine.ts#L559) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
+| [UI.tsx:320](../../film_web/interactive/src/UI.tsx#L320), [engine.ts:74](../../film_web/interactive/src/engine.ts#L74) | `ReadingPanel`, `isOverviewPlaying` | Disable manual scene changes during Film Overview playback. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart, planets, aspects, and selectable targets in the WebGL scene. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Renders the shared 27 Nakshatra relic GLBs and focus effects. |
@@ -62,8 +61,8 @@ sequenceDiagram
     participant Screen as FilmScreen
     participant Server as FilmAssetServer
     participant Web as Local WebView
-    participant UI as Film UI
     participant Controller as FilmNarrationController
+    participant Worker as ONNX voice worker
     participant TTS as System TTS
     participant Player as AudioPlayer
     participant Engine as Film reading and scene engine
@@ -73,58 +72,78 @@ sequenceDiagram
     Screen->>Web: Load page and install JavaScript bridge
     Web-->>Screen: Send ready and chartRendered
     Screen->>Web: Send chart payload
-    Web->>UI: Publish chart and reading content
-    UI->>Controller: narration.prepare with chart-specific text
-    Controller->>TTS: Synthesize reading text
-    TTS-->>Controller: Audio files
-    Controller->>Controller: Decode speech and build timing plan
-    Controller->>Player: Load narration audio
-    Controller->>Web: Install reading timings and audio clock
-    Web->>Engine: Synchronize reading, Streamdown, camera, and scene
-    Engine->>Engine: Auto-play first overview only when opening is unseen
-
+    Web->>Controller: narration.prepare with committed readings
+    alt Matching pack installed
+        Controller->>Worker: Synthesize each reading
+        Worker->>Server: Read the installed files for the requested locale
+        Worker-->>Controller: Mono PCM and source sample rate
+    end
+    opt Pack absent or ONNX synthesis failed
+        Controller->>TTS: Synthesize readings for Film locale
+        TTS-->>Controller: Audio files
+    end
+    Controller->>Controller: Normalize PCM and build timing plan
+    Controller->>Player: Load the track at the first reading
+    Controller->>Web: Install reading timings
+    opt Full Film with standard motion
+        Web->>Engine: Start the opening with the WebView clock
+        Engine->>Controller: Send narration.playOpening
+        Controller->>Player: Pause any previous narration
+        Engine->>Engine: Schedule opening sound cues and advance the scene
+        opt Film leaves view during the opening
+            Screen->>Web: Mark Film inactive
+            Web->>Engine: Suspend animation and sound cues
+            Screen->>Web: Mark Film active on return
+            Web->>Engine: Continue from the saved opening position
+        end
+    end
+    Engine->>Controller: Send narration.playFilm at the first reading or Overview clip start
+    Controller->>Player: Play the narration
     Player-->>Controller: Audio position updates
     Controller->>Web: Update scene clock
     Web->>Engine: Advance text reveal and animation
-
-    Screen->>Controller: Film tab or app becomes inactive
-    Controller->>Player: Pause narration
-    Screen->>Web: Stop inactive scene rendering
-    Screen->>Controller: Film becomes active again
-    Controller->>Web: Show resume state without auto-resuming
 ```
 
-## Reading and activity state
+## Downloadable voice packs
 
 ```mermaid
 flowchart TD
-    A[Film chart becomes ready] --> B[Build chart reading inventory]
-    B --> C[Flutter TTS creates narration audio]
-    C --> D{Opening already played?}
-    D -->|No| E[Auto-play Chart Overview with opening and closing]
-    D -->|Yes| F[Show overview without auto-play]
-    E --> G[Persist opening as played]
-    G --> H[Audio clock drives reading, text, camera, and scene]
-    F --> H
-    H --> I{User chooses a reading?}
-    I -->|Overview or Play Film| J[Play with opening and closing]
-    I -->|Other ALL READINGS item| K[Play middle segment]
-    J --> L{Film tab or app inactive?}
-    K --> L
-    L -->|Yes| M[Pause and stop inactive WebGL rendering]
-    L -->|No| H
-    M -->|Film active| N[Wait for explicit resume]
-    N --> H
+    A[Open voice settings in Film] --> B{Pack installed?}
+    B -->|No| C[Download the locale’s files to a staging folder]
+    C --> D{All files match the recorded sizes and digests?}
+    D -->|Yes| E[Rename staging folder into installed version]
+    D -->|Failed or canceled| F[Remove staging folder and show download action]
+    B -->|Yes| G[Offer voice sample and removal]
+    E --> G
+    G --> H[Close sheet and prepare next playback if pack changed]
 ```
 
-The browser and native layer exchange narration data only for playback: `narration.prepare` carries chart readings and their text; Flutter returns a timing plan and sends clock updates through `AstaraFilm`. `FilmAssetServer` only serves bundled assets with GET/HEAD; it has no frame-upload route. The native controller still uses `video_frames` to decode synthesized speech for the audio track. Its video-related package name does not provide a Film video-export feature.
+The sheet offers one voice for the active Film language, with the full download size, a sample and removal. Pack files are stored in a versioned application-support directory. Vietnamese uses the existing `film_voices/tiny-voca-vi-0.2.2` installation. English, Spanish and French can be installed independently, with each install storing its own copy of the 8.5 MB Paradee speech model. The loopback server accepts `GET` and `HEAD` for the active pack’s listed files at `/voice/<locale>/<file>`.
 
-Film rendering is gated by the selected Home tab and app foreground state. On tab change or backgrounding, Flutter pauses the audio clock and the WebView unmounts the WebGL canvas; returning to Film shows playback controls without restarting narration. Chart changes replace the current narration plan.
+| Film locale | Voice | Complete download | PCM |
+|---|---|---:|---:|
+| vi | Quỳnh Anh, TinyVoca-Vi | 15.1 MB | 24 kHz |
+| en | Heart, Paradee-8M INT8 and CMUdict | 12.2 MB | 24 kHz |
+| es | Alex, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
+| fr | Siwis, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
+| zh | Piper Chaowen INT8 | 20.7 MB | 22.05 kHz |
+| ja | F2, TinyVoca-JA v3 and Yomi NAIST-JDIC | 28.1 MB | 24 kHz |
+| ko | Ppaso-TTS browser build | 42.7 MB | 22.05 kHz |
+
+Film runs synthesis and preview locally after download. The worker loads only the active model family and returns PCM to Flutter, which prepares the synchronized 44.1 kHz track. Film uses the same pack for matching individual readings. English rule-based readings in a Film of another language use the system voice for English. [Voice pack sources and attribution](../../assets/film_web/voice-notices.txt)
+
+Film rendering is gated by the selected Home tab and app foreground state. On tab change or backgrounding, Flutter pauses the narration and the WebView pauses rendering. The controller releases the worker when idle and Film becomes inactive. An in-flight preparation can finish its track before releasing the worker. A chart or language change cancels outstanding voice requests and replaces the timeline.
+
+The opening uses elapsed WebView time. It automatically continues from the last rendered position when Film returns to view. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
+
+While **Film Overview** plays, its clock advances the scenes and the viewer can pause. Previous, Next, Replay, Sky, keyboard shortcuts for scene navigation and chart gestures are disabled until playback pauses or the chapter ends. Resuming the chapter disables them again.
 
 The same runtime flow serves Vedic and Western charts. `readingsForChart` uses the supplied chart data, including English major-period meanings, and Streamdown renders the Markdown while the current TTS word group is highlighted. ASC is a separate reading target with planet-like camera and playback beats. Selecting a zodiac glyph or Roman house number resolves to the same house reading. Planet focus uses bundled GLBs and highlights the associated Nakshatra relic connection points.
 
 ## Verification
 
-The Film web bundle built successfully with `npm run build`. The iPhone 18 Pro Max iOS simulator build succeeded after running `node tool/prepare_astara_3d_manual.cjs 18453F04-0ECF-40AA-B6D4-CF720CA08C47 --mode=western`. Manual inspection confirmed that a selected reading retains SKY, REPLAY, PLAY, previous, and NEXT controls and no longer shows **Export Video**: [Film reading with export hidden](../../../.ui-workspace/film-export-disabled/app_screenshots/film-reading--export-hidden--iphone-18-pro-max--western--20261202.png).
+The iPhone 18 Pro Max simulator Film journeys download each real pack, verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. They also exercise removing the six new packs and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
 
-Unit and integration tests were not run, per the user's instruction. This simulator check verifies the Film reading screen on iOS; it does not verify Android or physical-device behavior.
+The [Film journey](../../integration_test/film_manifest_journey_test.dart#L451) injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video continues automatically and that the native audio clock advances from the first narration caption. [Opening screenshots](../../../.ui-workspace/film-opening-resume/app_screenshots/)
+
+On the iPhone 18 Pro Max simulator, the Western Overview journey verifies automatic scene progression, blocked navigation during playback, and restored controls after Pause and at chapter end. The Full Film journey verifies that Next is available during playback. [Overview verification](../../../.ui-workspace/film-overview-controls/reports/film-overview-controls-verification-2026-12-04.md)

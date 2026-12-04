@@ -1505,56 +1505,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
-  String get filmVoiceTitle => 'Film voice';
+  String get filmVoiceTitle => 'Voix du film';
 
   @override
   String get filmVoiceVietnamese => 'Quỳnh Anh · Vietnamese';
 
   @override
-  String get filmVoiceChecking => 'Checking the voice pack…';
+  String get filmVoiceChecking => 'Vérification du pack vocal…';
 
   @override
   String filmVoiceDownloadSize(String size) {
-    return 'Download $size MB to use this voice offline.';
+    return 'Téléchargez $size Mo pour utiliser cette voix hors ligne.';
   }
 
   @override
   String filmVoiceDownloading(String progress) {
-    return 'Downloading… $progress';
+    return 'Téléchargement… $progress';
   }
 
   @override
-  String get filmVoiceInstalled => 'Ready for your next Film playback.';
+  String get filmVoiceInstalled => 'Prête pour la prochaine lecture du film.';
 
   @override
   String get filmVoiceDownloadFailed =>
-      'The download could not finish. Check your connection or available storage.';
+      'Le téléchargement a échoué. Vérifiez la connexion ou l’espace disponible.';
 
   @override
   String get filmVoicePreviewFailed =>
-      'The voice preview could not play on this device.';
+      'Impossible de lire l’extrait sur cet appareil.';
 
   @override
-  String get filmVoiceRemoveFailed => 'The voice pack could not be removed.';
+  String get filmVoiceRemoveFailed => 'Impossible de supprimer le pack vocal.';
 
   @override
-  String get filmVoiceDownload => 'Download voice';
+  String get filmVoiceDownload => 'Télécharger la voix';
 
   @override
-  String get filmVoicePreview => 'Play sample';
+  String get filmVoicePreview => 'Écouter un extrait';
 
   @override
-  String get filmVoiceStopPreview => 'Stop sample';
+  String get filmVoiceStopPreview => 'Arrêter l’extrait';
 
   @override
-  String get filmVoiceRemove => 'Remove voice pack';
+  String get filmVoiceRemove => 'Supprimer le pack vocal';
 
   @override
-  String get filmVoiceClose => 'Close';
+  String get filmVoiceClose => 'Fermer';
 
   @override
   String get filmVoiceSample =>
-      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+      'Chaque thème natal offre un point de vue différent. Le 15 octobre, levez les yeux et cherchez Jupiter dans le ciel nocturne.';
 
   @override
   String get filmLoadFailed =>

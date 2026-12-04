@@ -2027,7 +2027,7 @@ abstract class AppLocalizations {
   /// No description provided for @filmVoiceSample.
   ///
   /// In en, this message translates to:
-  /// **'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.'**
+  /// **'Every birth chart offers a different perspective. On October 15, look up and find Jupiter in the night sky.'**
   String get filmVoiceSample;
 
   /// Message shown when chart film data or the embedded Film scene fails to load

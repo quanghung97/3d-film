@@ -15,6 +15,15 @@ import 'package:intl/intl.dart';
 
 enum _PackStatus { checking, available, downloading, installed, failed }
 
+const _voiceNames = {
+  'en': 'Heart · English',
+  'es': 'Alex · Español',
+  'fr': 'Siwis · Français',
+  'zh': 'Chaowen · 普通话',
+  'ja': 'F2 · 日本語',
+  'ko': 'Ppaso · 한국어',
+};
+
 final class FilmVoiceSheet extends StatefulWidget {
   const FilmVoiceSheet({
     required this.pack,
@@ -183,7 +192,8 @@ class _FilmVoiceSheetState extends State<FilmVoiceSheet> {
               ),
               SizedBox(height: AppSpacing.md),
               Text(
-                l10n.filmVoiceVietnamese,
+                _voiceNames[widget.pack.locale] ?? l10n.filmVoiceVietnamese,
+                key: FilmKey.voiceName,
                 style: text.body.text2.medium.copyWith(
                   color: colors.text.onOverlay,
                 ),

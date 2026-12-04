@@ -1793,6 +1793,20 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "フィルムの音声",
+  "filmVoiceChecking": "音声パックを確認中…",
+  "filmVoiceDownloadSize": "{size} MB をダウンロードすると、この音声をオフラインで使えます。",
+  "filmVoiceDownloading": "ダウンロード中… {progress}",
+  "filmVoiceInstalled": "次回のフィルム再生から使えます。",
+  "filmVoiceDownloadFailed": "ダウンロードできませんでした。接続または空き容量を確認してください。",
+  "filmVoicePreviewFailed": "このデバイスで音声サンプルを再生できませんでした。",
+  "filmVoiceRemoveFailed": "音声パックを削除できませんでした。",
+  "filmVoiceDownload": "音声をダウンロード",
+  "filmVoicePreview": "サンプルを再生",
+  "filmVoiceStopPreview": "サンプルを停止",
+  "filmVoiceRemove": "音声パックを削除",
+  "filmVoiceClose": "閉じる",
+  "filmVoiceSample": "出生図は一人ひとりに違った視点をもたらします。10月15日、夜空を見上げて木星を探しましょう。",
   "filmLoadFailed": "チャートムービーを読み込めませんでした。もう一度お試しください。",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

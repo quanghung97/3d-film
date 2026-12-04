@@ -4,4 +4,4 @@ These documents describe implemented runtime behavior.
 
 | Flow | Scope | Updated |
 |---|---|---|
-| [Film narration](film-tab-narration.md) | Native TTS synchronized with Streamdown, camera, and scene animation; one-time overview opening; tab-aware playback; shared Vedic/Western readings and Nakshatra scene | 2026-12-02 |
+| [Film narration](film-tab-narration.md) | System TTS, optional ONNX packs for seven Film languages, opening playback, audio-driven scene timing and Overview controls | 2026-12-04 |

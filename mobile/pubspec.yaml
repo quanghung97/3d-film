@@ -212,6 +212,7 @@ flutter:
     - assets/images/transit_orbit/
     - assets/images/life_cycles/
     - assets/film_web/index.html
+    - assets/film_web/voice-notices.txt
     - assets/film_web/assets/
     - assets/film_web/models/
     - assets/film_web/sfx/

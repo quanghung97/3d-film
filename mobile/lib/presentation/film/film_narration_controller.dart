@@ -13,14 +13,14 @@ import 'package:video_frames/video_frames.dart';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/film/film_locale.dart';
-import 'package:astara/presentation/film/film_vietnamese_voice.dart';
+import 'package:astara/presentation/film/film_onnx_voice.dart';
 
 /// Owns Film narration audio and synchronized TTS playback.
 final class FilmNarrationController {
   FilmNarrationController({
     required this.runJavaScript,
-    required this._voicePack,
-  }) : _vietnamese = FilmVietnameseVoice(runJavaScript) {
+    required this._voicePackFor,
+  }) : _voice = FilmOnnxVoice(runJavaScript) {
     _positionSubscription = _player
         .createPositionStream(
           steps: 3000,
@@ -43,8 +43,8 @@ final class FilmNarrationController {
   static const _synthesisTimeout = Duration(seconds: 12);
 
   final Future<void> Function(String script) runJavaScript;
-  final FilmVoicePackStore _voicePack;
-  final FilmVietnameseVoice _vietnamese;
+  final FilmVoicePackStore? Function(String locale) _voicePackFor;
+  final FilmOnnxVoice _voice;
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer(handleAudioSessionActivation: false);
 
@@ -52,7 +52,7 @@ final class FilmNarrationController {
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
   Map<String, dynamic>? _prepareMessage;
-  bool _usingVietnameseVoice = false;
+  String? _onnxLocale;
   AudioPlayer? _previewPlayer;
   int _previewGeneration = 0;
   Directory? _workDirectory;
@@ -74,7 +74,7 @@ final class FilmNarrationController {
     if (_disposed) return;
     switch (message['type']) {
       case 'narration.voiceResult':
-        _vietnamese.accept(message);
+        _voice.accept(message);
       case 'narration.prepare':
         final chartKey = message['chartKey'] as String? ?? '';
         final filmId = message['filmId'] as String?;
@@ -154,8 +154,8 @@ final class FilmNarrationController {
           await stopVoicePreview();
           await _player.pause();
           await _sendClock(_player.position);
-          if (_prepared && _usingVietnameseVoice) {
-            await _vietnamese.release().catchError((_) {});
+          if (_prepared || _prepareMessage == null) {
+            await _voice.release().catchError((_) {});
           }
         }
     }
@@ -167,10 +167,11 @@ final class FilmNarrationController {
     _chartKey = null;
     _filmId = null;
     _prepared = false;
+    _onnxLocale = null;
     _playbackClockActive = false;
     _pendingClock = null;
     _playbackGeneration++;
-    final release = _vietnamese.release().catchError((_) {});
+    final release = _voice.release().catchError((_) {});
     await stopVoicePreview();
     await _player.pause();
     await release;
@@ -189,13 +190,13 @@ final class FilmNarrationController {
     return preparation;
   }
 
-  Future<void> refreshVietnameseVoice() async {
+  Future<void> refreshVoice(String locale) async {
     final message = _prepareMessage;
     final filmId = _filmId;
     if (_disposed ||
         message == null ||
         filmId == null ||
-        normalizeFilmLocale(message['locale'] as String? ?? 'en') != 'vi') {
+        supportedFilmLocale(message['locale'] as String? ?? '') != locale) {
       return;
     }
     // Let in-flight synthesis finish before replacing a timeline for the same ID.
@@ -212,10 +213,10 @@ final class FilmNarrationController {
     await _queuePreparation(message, filmId, filmId);
   }
 
-  Future<void> playVietnamesePreview(String sample) async {
+  Future<void> playVoicePreview(String locale, String sample) async {
     if (_disposed || !_appActive) return;
     final generation = ++_previewGeneration;
-    final speech = await _vietnamese.synthesize(sample);
+    final speech = await _voice.synthesize(locale, sample);
     if (_disposed || generation != _previewGeneration) return;
     final cache = await getTemporaryDirectory();
     final file = File(
@@ -248,7 +249,7 @@ final class FilmNarrationController {
     await _previewPlayer?.stop();
   }
 
-  Future<void> releaseVietnameseVoice() => _vietnamese.release();
+  Future<void> releaseVoice() => _voice.release();
 
   Future<void> _replaceNarration(
     Map<String, dynamic> message,
@@ -260,7 +261,7 @@ final class FilmNarrationController {
     await _player.stop();
     _prepared = false;
     _audio = null;
-    _usingVietnameseVoice = false;
+    _onnxLocale = null;
     _narrationAudioPath = null;
     _playbackClockActive = false;
     _playbackGeneration++;
@@ -298,34 +299,30 @@ final class FilmNarrationController {
       _workDirectory = workDirectory;
 
       final locale = message['locale'] as String? ?? 'en';
-      final canUseVietnamese =
-          normalizeFilmLocale(locale) == 'vi' &&
-          await _voicePack.isInstalled().catchError((_) => false);
-      if (canUseVietnamese) {
+      final voiceLocale = supportedFilmLocale(locale);
+      final pack = voiceLocale == null ? null : _voicePackFor(voiceLocale);
+      if (pack != null &&
+          await pack.isInstalled().catchError((_) => false) &&
+          !_disposed &&
+          chartKey == _chartKey) {
         try {
           await _buildNarration(
             message,
             chartKey,
             workDirectory,
             readings,
-            useVietnamese: true,
+            pack: pack,
           );
           return;
         } catch (_) {
           if (_disposed || chartKey != _chartKey) return;
-          await _vietnamese.release().catchError((_) {});
+          await _voice.release().catchError((_) {});
         }
       }
       if (_disposed || chartKey != _chartKey) return;
       await _tts.awaitSynthCompletion(true);
       await _setVoice(locale);
-      await _buildNarration(
-        message,
-        chartKey,
-        workDirectory,
-        readings,
-        useVietnamese: false,
-      );
+      await _buildNarration(message, chartKey, workDirectory, readings);
     } catch (_) {
       if (_disposed || chartKey != _chartKey) return;
       await _reportNarrationError();
@@ -337,7 +334,7 @@ final class FilmNarrationController {
     String chartKey,
     Directory workDirectory,
     List<Map<String, dynamic>> readings, {
-    required bool useVietnamese,
+    FilmVoicePackStore? pack,
   }) async {
     final segments = <Map<String, Object>>[];
     final audioParts = <Int16List>[];
@@ -362,9 +359,9 @@ final class FilmNarrationController {
       final synthesized = File(
         '${workDirectory.path}/speech_$index.$extension',
       );
-      final source = useVietnamese
-          ? await _vietnamese.synthesize(text)
-          : await _synthesizeReading(text, synthesized);
+      final source = pack == null
+          ? await _synthesizeReading(text, synthesized)
+          : await _voice.synthesize(pack.locale, text);
       if (source == null || source.samples.isEmpty) {
         throw StateError('The Film voice returned no audio.');
       }
@@ -414,12 +411,15 @@ final class FilmNarrationController {
     _narrationAudioPath = audioFile.path;
     if (_disposed || chartKey != _chartKey) return;
     _prepared = true;
-    _usingVietnameseVoice = useVietnamese;
+    _onnxLocale = pack?.locale;
+    if (pack != null && !_appActive) {
+      unawaited(_voice.release().catchError((_) {}));
+    }
 
     final preparedClosingDuration = closingFrames / sampleRate;
     final plan = <String, Object>{
       'filmId': ?_filmId,
-      if (useVietnamese) 'voiceEngine': 'tiny-voca-vi',
+      if (pack != null) 'voiceEngine': pack.engine,
       'openingDuration': preparedOpeningDuration,
       'closingDuration': preparedClosingDuration,
       'totalDuration': _audio!.duration.inMicroseconds / 1000000,
@@ -526,7 +526,7 @@ final class FilmNarrationController {
     required double openingDuration,
     required double closingDuration,
   }) async {
-    if (!_prepared || _disposed) return;
+    if (!_prepared || _disposed || !_appActive) return;
     final reading = _readingDetails[readingId];
     final audio = _audio;
     final workDirectory = _workDirectory;
@@ -545,12 +545,13 @@ final class FilmNarrationController {
     );
     PcmAudio? source;
     try {
-      if (_usingVietnameseVoice &&
-          normalizeFilmLocale(reading.locale) == 'vi') {
+      final locale = _onnxLocale;
+      if (locale != null && supportedFilmLocale(reading.locale) == locale) {
         try {
-          source = await _vietnamese.synthesize(text);
+          source = await _voice.synthesize(locale, text);
         } catch (_) {
           if (_disposed || generation != _playbackGeneration) return;
+          await _voice.release().catchError((_) {});
         }
       }
       if (source == null) {
@@ -764,7 +765,7 @@ final class FilmNarrationController {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    _vietnamese.cancelPending();
+    unawaited(_voice.release().catchError((_) {}));
     _previewGeneration++;
     _playbackClockActive = false;
     _playbackGeneration++;

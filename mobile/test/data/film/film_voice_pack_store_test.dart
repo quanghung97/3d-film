@@ -75,6 +75,31 @@ void main() {
     expect(await store.isInstalled(), isFalse);
     expect(adapter.requests, ['model.onnx']);
   });
+
+  test(
+    'installs and removes each language independently of legacy Vietnamese',
+    () async {
+      final dio = Dio()..httpClientAdapter = adapter;
+      addTearDown(() => dio.close(force: true));
+      final spanish = FilmVoicePackStore(
+        locale: 'es',
+        dio: dio,
+        directory: () async => directory,
+        assets: [_asset('model.onnx', 'test model')],
+      );
+      await store.install(cancelToken: CancelToken(), onProgress: (_) {});
+      expect(
+        (await store.installedFile('model.onnx'))?.parent.path,
+        '${directory.path}/film_voices/tiny-voca-vi-0.2.2',
+      );
+      expect(await spanish.isInstalled(), isFalse);
+      await spanish.install(cancelToken: CancelToken(), onProgress: (_) {});
+      expect(await spanish.installedFile('words.txt'), isNull);
+      await spanish.remove();
+      expect(await spanish.isInstalled(), isFalse);
+      expect(await store.isInstalled(), isTrue);
+    },
+  );
 }
 
 FilmVoiceAsset _asset(String name, String content) => (

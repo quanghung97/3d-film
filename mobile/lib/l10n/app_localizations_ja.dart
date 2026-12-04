@@ -1450,56 +1450,54 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bottomNavFilm => '映画';
 
   @override
-  String get filmVoiceTitle => 'Film voice';
+  String get filmVoiceTitle => 'フィルムの音声';
 
   @override
   String get filmVoiceVietnamese => 'Quỳnh Anh · Vietnamese';
 
   @override
-  String get filmVoiceChecking => 'Checking the voice pack…';
+  String get filmVoiceChecking => '音声パックを確認中…';
 
   @override
   String filmVoiceDownloadSize(String size) {
-    return 'Download $size MB to use this voice offline.';
+    return '$size MB をダウンロードすると、この音声をオフラインで使えます。';
   }
 
   @override
   String filmVoiceDownloading(String progress) {
-    return 'Downloading… $progress';
+    return 'ダウンロード中… $progress';
   }
 
   @override
-  String get filmVoiceInstalled => 'Ready for your next Film playback.';
+  String get filmVoiceInstalled => '次回のフィルム再生から使えます。';
 
   @override
-  String get filmVoiceDownloadFailed =>
-      'The download could not finish. Check your connection or available storage.';
+  String get filmVoiceDownloadFailed => 'ダウンロードできませんでした。接続または空き容量を確認してください。';
 
   @override
-  String get filmVoicePreviewFailed =>
-      'The voice preview could not play on this device.';
+  String get filmVoicePreviewFailed => 'このデバイスで音声サンプルを再生できませんでした。';
 
   @override
-  String get filmVoiceRemoveFailed => 'The voice pack could not be removed.';
+  String get filmVoiceRemoveFailed => '音声パックを削除できませんでした。';
 
   @override
-  String get filmVoiceDownload => 'Download voice';
+  String get filmVoiceDownload => '音声をダウンロード';
 
   @override
-  String get filmVoicePreview => 'Play sample';
+  String get filmVoicePreview => 'サンプルを再生';
 
   @override
-  String get filmVoiceStopPreview => 'Stop sample';
+  String get filmVoiceStopPreview => 'サンプルを停止';
 
   @override
-  String get filmVoiceRemove => 'Remove voice pack';
+  String get filmVoiceRemove => '音声パックを削除';
 
   @override
-  String get filmVoiceClose => 'Close';
+  String get filmVoiceClose => '閉じる';
 
   @override
   String get filmVoiceSample =>
-      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+      '出生図は一人ひとりに違った視点をもたらします。10月15日、夜空を見上げて木星を探しましょう。';
 
   @override
   String get filmLoadFailed => 'チャートムービーを読み込めませんでした。もう一度お試しください。';

@@ -21,6 +21,7 @@ abstract final class FilmKey {
   static const loadError = ValueKey<String>('film.loadError');
 
   static const voiceSheet = ValueKey<String>('film.voiceSheet');
+  static const voiceName = ValueKey<String>('film.voiceName');
   static const voiceStatus = ValueKey<String>('film.voiceStatus');
   static const voiceDownload = ValueKey<String>('film.voiceDownload');
   static const voiceCancel = ValueKey<String>('film.voiceCancel');

@@ -66,10 +66,39 @@ void main() {
     expect(download, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('shows the matching voice and download size in Spanish', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        autoRebuild: false,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmVoiceSheet(
+              pack: _Pack(locale: 'es'),
+              onPreview: () async {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final name = tester.widget<Text>(find.byKey(FilmKey.voiceName));
+    expect(name.data, 'Alex · Español');
+    final status = tester.widget<Text>(find.byKey(FilmKey.voiceStatus));
+    expect(status.data, 'Descarga 15,1 MB para usar esta voz sin conexión.');
+    expect(find.byKey(FilmKey.voiceDownload), findsOneWidget);
+  });
 }
 
 final class _Pack extends FilmVoicePackStore {
-  _Pack() : super(directory: () async => Directory.systemTemp);
+  _Pack({super.locale}) : super(directory: () async => Directory.systemTemp);
 
   bool installed = false;
 

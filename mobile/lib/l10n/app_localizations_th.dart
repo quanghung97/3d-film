@@ -1538,7 +1538,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get filmVoiceSample =>
-      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+      'Every birth chart offers a different perspective. On October 15, look up and find Jupiter in the night sky.';
 
   @override
   String get filmLoadFailed => 'โหลดภาพยนตร์ดวงชะตาไม่ได้ โปรดลองอีกครั้ง';

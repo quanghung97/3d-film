@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
@@ -11,8 +12,13 @@ import 'package:video_frames/video_frames.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('publishes a ready clock after resuming through buffering', () async {
-    final directory = Directory.systemTemp.createTempSync('film-clock-test-');
+  late Directory directory;
+  late _TestPlayer player;
+  late List<String> deviceLocales;
+
+  setUp(() {
+    deviceLocales = [];
+    directory = Directory.systemTemp.createTempSync('film-clock-test-');
     addTearDown(() => directory.deleteSync(recursive: true));
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -23,6 +29,9 @@ void main() {
       (_) async => directory.path,
     );
     messenger.setMockMethodCallHandler(ttsChannel, (call) async {
+      if (call.method == 'setLanguage') {
+        deviceLocales.add(call.arguments as String);
+      }
       if (call.method == 'synthesizeToFile') {
         final path = (call.arguments as Map<Object?, Object?>)['fileName'];
         File(path as String).writeAsBytesSync([1]);
@@ -36,11 +45,14 @@ void main() {
       messenger.setMockMethodCallHandler(pathChannel, null);
       messenger.setMockMethodCallHandler(ttsChannel, null);
     });
-    final player = _TestPlayer(messenger)..install();
+    player = _TestPlayer(messenger)..install();
     addTearDown(player.uninstall);
+  });
+
+  test('publishes a ready clock after resuming through buffering', () async {
     final scripts = <String>[];
     final narration = FilmNarrationController(
-      voicePack: FilmVoicePackStore(),
+      voicePackFor: (_) => null,
       runJavaScript: (script) async => scripts.add(script),
     );
     addTearDown(narration.dispose);
@@ -91,6 +103,70 @@ void main() {
     await _waitForPlayingClock(scripts, 4.5);
     await narration.handleWebMessage({'type': 'narration.pause'});
   });
+
+  test(
+    'uses only the matching voice rate and falls back after ONNX failure',
+    () async {
+      final scripts = <String>[];
+      final requested = <String>[];
+      var voiceFails = false;
+      final pcm = Uint8List(22050 * 2)..[0] = 1;
+      late final FilmNarrationController narration;
+      final mandarin = _InstalledPack('zh');
+      narration = FilmNarrationController(
+        voicePackFor: (locale) => locale == 'zh' ? mandarin : null,
+        runJavaScript: (script) async {
+          scripts.add(script);
+          final call = RegExp(
+            r'synthesizeVoice\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (call == null) return;
+          final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+          requested.add(args[1] as String);
+          await narration.handleWebMessage({
+            'type': 'narration.voiceResult',
+            'id': args[0],
+            if (!voiceFails) 'pcm': base64Encode(pcm),
+            if (!voiceFails) 'sampleRate': 22050,
+          });
+        },
+      );
+      addTearDown(narration.dispose);
+
+      Future<Map<String, dynamic>> prepare(String id, String locale) async {
+        await narration.handleWebMessage({
+          'type': 'narration.prepare',
+          'chartKey': id,
+          'filmId': id,
+          'locale': locale,
+          'readings': [
+            {'id': 'reading', 'text': 'Film'},
+          ],
+          'readingDetails': <Map<String, Object>>[],
+        });
+        final plan = scripts.lastWhere(
+          (script) => script.contains('setNarrationPlan'),
+        );
+        return jsonDecode(
+              plan.substring(plan.indexOf('(') + 1, plan.length - 2),
+            )
+            as Map<String, dynamic>;
+      }
+
+      expect((await prepare('english', 'en'))['voiceEngine'], isNull);
+      expect(requested, isEmpty);
+      final plan = await prepare('mandarin', 'zh');
+      expect(plan['voiceEngine'], 'piper-chaowen');
+      final segments = (plan['segments'] as List).cast<Map<String, dynamic>>();
+      expect(segments.single['speechDuration'], 1);
+      expect(deviceLocales, ['en-US']);
+
+      voiceFails = true;
+      expect((await prepare('fallback', 'zh'))['voiceEngine'], isNull);
+      expect(requested, ['zh', 'zh']);
+      expect(deviceLocales, ['en-US', 'zh-CN']);
+    },
+  );
 }
 
 Future<void> _waitForPlayingClock(List<String> scripts, double minimum) async {
@@ -202,4 +278,11 @@ final class _TestPlayer {
       messenger.setMockMethodCallHandler(MethodChannel(channel), null);
     }
   }
+}
+
+final class _InstalledPack extends FilmVoicePackStore {
+  _InstalledPack(String locale) : super(locale: locale);
+
+  @override
+  Future<bool> isInstalled() async => true;
 }

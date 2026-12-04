@@ -1439,56 +1439,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bottomNavFilm => '影片';
 
   @override
-  String get filmVoiceTitle => 'Film voice';
+  String get filmVoiceTitle => '影片旁白';
 
   @override
   String get filmVoiceVietnamese => 'Quỳnh Anh · Vietnamese';
 
   @override
-  String get filmVoiceChecking => 'Checking the voice pack…';
+  String get filmVoiceChecking => '正在检查语音包…';
 
   @override
   String filmVoiceDownloadSize(String size) {
-    return 'Download $size MB to use this voice offline.';
+    return '下载 $size MB，即可离线使用此语音。';
   }
 
   @override
   String filmVoiceDownloading(String progress) {
-    return 'Downloading… $progress';
+    return '正在下载… $progress';
   }
 
   @override
-  String get filmVoiceInstalled => 'Ready for your next Film playback.';
+  String get filmVoiceInstalled => '下次播放影片时即可使用。';
 
   @override
-  String get filmVoiceDownloadFailed =>
-      'The download could not finish. Check your connection or available storage.';
+  String get filmVoiceDownloadFailed => '下载未完成。请检查网络连接或可用存储空间。';
 
   @override
-  String get filmVoicePreviewFailed =>
-      'The voice preview could not play on this device.';
+  String get filmVoicePreviewFailed => '此设备无法播放语音样本。';
 
   @override
-  String get filmVoiceRemoveFailed => 'The voice pack could not be removed.';
+  String get filmVoiceRemoveFailed => '无法删除语音包。';
 
   @override
-  String get filmVoiceDownload => 'Download voice';
+  String get filmVoiceDownload => '下载语音';
 
   @override
-  String get filmVoicePreview => 'Play sample';
+  String get filmVoicePreview => '试听';
 
   @override
-  String get filmVoiceStopPreview => 'Stop sample';
+  String get filmVoiceStopPreview => '停止试听';
 
   @override
-  String get filmVoiceRemove => 'Remove voice pack';
+  String get filmVoiceRemove => '删除语音包';
 
   @override
-  String get filmVoiceClose => 'Close';
+  String get filmVoiceClose => '关闭';
 
   @override
-  String get filmVoiceSample =>
-      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+  String get filmVoiceSample => '每张星盘都能带来一个不同的视角。10月15日，抬头在夜空中寻找木星。';
 
   @override
   String get filmLoadFailed => '无法加载您的星盘影片。请重试。';

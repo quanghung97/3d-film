@@ -4,21 +4,21 @@ import 'dart:convert';
 import 'package:video_frames/video_frames.dart';
 
 /// Exchanges synthesized PCM with the bundled Film ONNX worker.
-final class FilmVietnameseVoice {
-  FilmVietnameseVoice(this._runJavaScript);
+final class FilmOnnxVoice {
+  FilmOnnxVoice(this._runJavaScript);
 
   final Future<void> Function(String script) _runJavaScript;
   final _pending = <int, Completer<PcmAudio>>{};
   int _requestId = 0;
 
-  Future<PcmAudio> synthesize(String text) async {
+  Future<PcmAudio> synthesize(String locale, String text) async {
     final id = ++_requestId;
     final reply = Completer<PcmAudio>();
     _pending[id] = reply;
     try {
       unawaited(
         _runJavaScript(
-          'window.AstaraFilm?.synthesizeVietnameseVoice?.($id, ${jsonEncode(text)});',
+          'window.AstaraFilm?.synthesizeVoice?.($id, ${jsonEncode(locale)}, ${jsonEncode(text)});',
         ).then<void>(
           (_) {},
           onError: (Object error, StackTrace stack) {
@@ -38,8 +38,12 @@ final class FilmVietnameseVoice {
     if (pending == null || pending.isCompleted) return;
     try {
       final encoded = message['pcm'];
+      final sampleRate = message['sampleRate'];
       if (encoded is! String || encoded.isEmpty) {
-        throw StateError('The Vietnamese Film voice returned no audio.');
+        throw StateError('The Film ONNX voice returned no audio.');
+      }
+      if (sampleRate != 22050 && sampleRate != 24000) {
+        throw const FormatException('Invalid Film voice sample rate.');
       }
       final bytes = base64Decode(encoded);
       if (bytes.isEmpty || bytes.length.isOdd) {
@@ -48,7 +52,7 @@ final class FilmVietnameseVoice {
       pending.complete(
         PcmAudio(
           bytes.buffer.asInt16List(bytes.offsetInBytes, bytes.length ~/ 2),
-          sampleRate: 24000,
+          sampleRate: sampleRate as int,
           channels: 1,
         ),
       );
@@ -57,7 +61,7 @@ final class FilmVietnameseVoice {
     }
   }
 
-  void cancelPending() {
+  void _cancelPending() {
     for (final request in _pending.values) {
       if (!request.isCompleted) {
         request.completeError(StateError('Film voice request canceled.'));
@@ -67,7 +71,7 @@ final class FilmVietnameseVoice {
   }
 
   Future<void> release() {
-    cancelPending();
-    return _runJavaScript('window.AstaraFilm?.releaseVietnameseVoice?.();');
+    _cancelPending();
+    return _runJavaScript('window.AstaraFilm?.releaseVoice?.();');
   }
 }

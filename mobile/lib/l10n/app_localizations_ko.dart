@@ -1453,56 +1453,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bottomNavFilm => '영화';
 
   @override
-  String get filmVoiceTitle => 'Film voice';
+  String get filmVoiceTitle => '필름 음성';
 
   @override
   String get filmVoiceVietnamese => 'Quỳnh Anh · Vietnamese';
 
   @override
-  String get filmVoiceChecking => 'Checking the voice pack…';
+  String get filmVoiceChecking => '음성 팩을 확인하는 중…';
 
   @override
   String filmVoiceDownloadSize(String size) {
-    return 'Download $size MB to use this voice offline.';
+    return '$size MB를 다운로드하면 이 음성을 오프라인에서 사용할 수 있습니다.';
   }
 
   @override
   String filmVoiceDownloading(String progress) {
-    return 'Downloading… $progress';
+    return '다운로드 중… $progress';
   }
 
   @override
-  String get filmVoiceInstalled => 'Ready for your next Film playback.';
+  String get filmVoiceInstalled => '다음 필름 재생부터 사용할 수 있습니다.';
 
   @override
   String get filmVoiceDownloadFailed =>
-      'The download could not finish. Check your connection or available storage.';
+      '다운로드를 완료하지 못했습니다. 연결 상태나 남은 저장 공간을 확인해 주세요.';
 
   @override
-  String get filmVoicePreviewFailed =>
-      'The voice preview could not play on this device.';
+  String get filmVoicePreviewFailed => '이 기기에서 음성 샘플을 재생할 수 없습니다.';
 
   @override
-  String get filmVoiceRemoveFailed => 'The voice pack could not be removed.';
+  String get filmVoiceRemoveFailed => '음성 팩을 삭제할 수 없습니다.';
 
   @override
-  String get filmVoiceDownload => 'Download voice';
+  String get filmVoiceDownload => '음성 다운로드';
 
   @override
-  String get filmVoicePreview => 'Play sample';
+  String get filmVoicePreview => '샘플 듣기';
 
   @override
-  String get filmVoiceStopPreview => 'Stop sample';
+  String get filmVoiceStopPreview => '샘플 중지';
 
   @override
-  String get filmVoiceRemove => 'Remove voice pack';
+  String get filmVoiceRemove => '음성 팩 삭제';
 
   @override
-  String get filmVoiceClose => 'Close';
+  String get filmVoiceClose => '닫기';
 
   @override
   String get filmVoiceSample =>
-      'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
+      '출생 차트마다 다른 관점을 보여 줍니다. 10월 15일, 밤하늘을 올려다보며 목성을 찾아보세요.';
 
   @override
   String get filmLoadFailed => '차트 필름을 불러오지 못했습니다. 다시 시도해 주세요.';

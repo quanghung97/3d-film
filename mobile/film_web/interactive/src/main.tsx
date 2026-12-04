@@ -10,7 +10,7 @@ import { UI } from "./UI";
 import { W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
-import { releaseVietnameseVoice, synthesizeVietnameseVoice } from "./film-voice";
+import { releaseVoice, synthesizeVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
 declare global {
@@ -24,8 +24,8 @@ declare global {
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
       setNarrationError: (message: string, filmId: string) => void;
       setNarrationClock: (seconds: number, playing: boolean, rate?: number) => void;
-      synthesizeVietnameseVoice: typeof synthesizeVietnameseVoice;
-      releaseVietnameseVoice: typeof releaseVietnameseVoice;
+      synthesizeVoice: typeof synthesizeVoice;
+      releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;
     };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
@@ -89,11 +89,11 @@ const App: React.FC = () => {
         if (getFilmChart()?.film?.id === filmId) setFilmNarrationError(message);
       },
       setNarrationClock,
-      synthesizeVietnameseVoice,
-      releaseVietnameseVoice,
+      synthesizeVoice,
+      releaseVoice,
       resetNarrationForVoice: resetForChart,
     };
-    return () => { releaseVietnameseVoice(); delete window.AstaraFilm; };
+    return () => { releaseVoice(); delete window.AstaraFilm; };
   }, []);
   useEffect(() => {
     // Keep the host's chart-send handshake independent of chart state updates.

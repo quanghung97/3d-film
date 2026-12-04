@@ -1793,6 +1793,20 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmVoiceTitle": "影片旁白",
+  "filmVoiceChecking": "正在检查语音包…",
+  "filmVoiceDownloadSize": "下载 {size} MB，即可离线使用此语音。",
+  "filmVoiceDownloading": "正在下载… {progress}",
+  "filmVoiceInstalled": "下次播放影片时即可使用。",
+  "filmVoiceDownloadFailed": "下载未完成。请检查网络连接或可用存储空间。",
+  "filmVoicePreviewFailed": "此设备无法播放语音样本。",
+  "filmVoiceRemoveFailed": "无法删除语音包。",
+  "filmVoiceDownload": "下载语音",
+  "filmVoicePreview": "试听",
+  "filmVoiceStopPreview": "停止试听",
+  "filmVoiceRemove": "删除语音包",
+  "filmVoiceClose": "关闭",
+  "filmVoiceSample": "每张星盘都能带来一个不同的视角。10月15日，抬头在夜空中寻找木星。",
   "filmLoadFailed": "无法加载您的星盘影片。请重试。",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

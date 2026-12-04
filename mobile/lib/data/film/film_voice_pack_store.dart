@@ -4,55 +4,49 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
-typedef FilmVoiceAsset = ({String name, String url, int bytes, String sha256});
+import 'film_voice_catalog.dart';
 
-/// Installs the pinned Vietnamese voice model and dictionary as a unit.
+export 'film_voice_catalog.dart' show FilmVoiceAsset;
+
+/// Installs the pinned model and dictionaries for one Film language.
 class FilmVoicePackStore {
   FilmVoicePackStore({
     Dio? dio,
+    this.locale = 'vi',
     this._directory = getApplicationSupportDirectory,
-    this._assets = _vietnameseAssets,
-  }) : _dio =
+    List<FilmVoiceAsset>? assets,
+  }) : _pack =
+           filmVoicePacks[locale] ??
+           (throw ArgumentError.value(
+             locale,
+             'locale',
+             'Unsupported Film voice',
+           )),
+       _dio =
            dio ??
            Dio(
              BaseOptions(
                connectTimeout: const Duration(seconds: 20),
                receiveTimeout: const Duration(seconds: 40),
              ),
-           );
-
-  static const _version = 'tiny-voca-vi-0.2.2';
-  static const _modelRevision = '74caa6228cad0175eeb29c163af794a9f95176de';
-  static const _sourceRevision = '870251601de9276b480d0a0d9064f70b25e3bcb1';
-  static const _vietnameseAssets = <FilmVoiceAsset>[
-    (
-      name: 'model.onnx',
-      url:
-          'https://huggingface.co/datmt24/tiny-voca-vi/resolve/$_modelRevision/onnx/tiny-voca-vi-v0.2.2-hnvocos-fp16.onnx',
-      bytes: 14328012,
-      sha256:
-          '5364cbf35cd55d7546dce91d6d48b93a67c2bd2426bd952ab267362c07b8915c',
-    ),
-    (
-      name: 'words.txt',
-      url:
-          'https://raw.githubusercontent.com/datmt/tiny-voca-vi/$_sourceRevision/src/tiny_voca_vi/en_lexicon.txt',
-      bytes: 750523,
-      sha256:
-          '91031b4b6513ab1d1746e001528bf8103c1f772eb009c01d1395039cef52ccf6',
-    ),
-  ];
+           ) {
+    _assets = assets ?? _pack.assets;
+  }
 
   final Dio _dio;
+  final String locale;
+  final FilmVoicePack _pack;
   final Future<Directory> Function() _directory;
-  final List<FilmVoiceAsset> _assets;
+  late final List<FilmVoiceAsset> _assets;
+
+  String get engine => _pack.engine;
   Future<void>? _installation;
 
   int get downloadBytes =>
       _assets.fold(0, (bytes, asset) => bytes + asset.bytes);
 
   Future<Directory> _location() async =>
-      Directory('${(await _directory()).path}/film_voices/$_version');
+      Directory('${(await _directory()).path}/film_voices/${_pack.version}');
 
   Future<bool> isInstalled() async {
     final folder = await _location();
