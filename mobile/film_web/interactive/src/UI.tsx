@@ -6,7 +6,7 @@ import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio } from "./audio";
-import { backToSky, cycleReadingRate, goNext, goPrev, isOverviewPlaying, narrationConfigForChart, orbit, replayReading, selectTarget, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
+import { backToSky, cycleReadingRate, goNext, goPrev, isFilmPlaying, narrationConfigForChart, orbit, replayReading, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { PORTRAIT, H, W } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
@@ -74,14 +74,14 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     };
     const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const onDown = (event: PointerEvent) => {
-      if (upcoming.active || isOverviewPlaying() || (event.target as HTMLElement).closest(".hit")) return;
+      if (upcoming.active || isFilmPlaying() || (event.target as HTMLElement).closest(".hit")) return;
       points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       element.setPointerCapture(event.pointerId);
       if (points.size === 1) { down = { x: event.clientX, y: event.clientY, moved: false }; cameraControlTaken = false; }
       if (points.size === 2) { pinchDistance = spread(); if (down) down.moved = true; }
     };
     const onMove = (event: PointerEvent) => {
-      if (upcoming.active || isOverviewPlaying()) return;
+      if (upcoming.active || isFilmPlaying()) return;
       const previous = points.get(event.pointerId);
       if (previous) {
         const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
@@ -119,14 +119,14 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       down = null;
       element.style.cursor = "grab";
       cameraControlTaken = false;
-      if (!clicked || isOverviewPlaying()) return;
+      if (!clicked || isFilmPlaying()) return;
       const point = local(event), hover = pickRef.current(point.x, point.y);
       if (sky.active && !upcoming.active) sky.select(hover?.kind === "body" ? hover.id : null);
       else if (!upcoming.active && hover) selectTarget(hover.kind, hover.id, chart);
     };
     const onCancel = (event: PointerEvent) => { points.delete(event.pointerId); if (!points.size) { down = null; cameraControlTaken = false; } };
     const onWheel = (event: WheelEvent) => {
-      if (upcoming.active || C.drawer || isOverviewPlaying()) return;
+      if (upcoming.active || C.drawer || isFilmPlaying()) return;
       event.preventDefault();
       takeManualCameraControl();
       orbit.zoom(event.deltaY);
@@ -208,7 +208,7 @@ const ReadingPanel: React.FC<{ reading: FilmReading; chart: FilmChartPayload }> 
   const vi = reading.locale === "vi";
   const locale = reading.locale ?? "en";
   const preparing = narrationPreparing(chart);
-  const sceneControlsDisabled = isOverviewPlaying();
+  const sceneControlsDisabled = isFilmPlaying();
   const playLabel = playbackLabel(locale, preparing);
   const playText = preparing || C.narrationError ? playLabel
     : C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ PHÁT" : "▶ PLAY");
@@ -259,7 +259,7 @@ const ClosingControls: React.FC<{ chart: FilmChartPayload }> = ({ chart }) => {
   const label = C.playing ? (vi ? "Dừng cảnh kết" : "Pause closing shot") : (vi ? "Tiếp tục cảnh kết" : "Resume closing shot");
   return <div className="film-closing-controls hit" aria-label={vi ? "Điều khiển cảnh kết" : "Closing shot controls"}>
     <button className="btn hit" onClick={() => togglePlayback(chart)} aria-label={label}>{C.playing ? (vi ? "Ⅱ TẠM DỪNG" : "Ⅱ PAUSE") : (vi ? "▶ TIẾP TỤC" : "▶ RESUME")}</button>
-    <button className="btn hit" onClick={backToSky}>{vi ? "VỀ BẦU TRỜI →" : "SKIP TO SKY →"}</button>
+    <button className="btn hit" onClick={skipClosing}>{vi ? "VỀ BẦU TRỜI →" : "SKIP TO SKY →"}</button>
   </div>;
 };
 

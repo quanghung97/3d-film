@@ -28,7 +28,7 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-04
+last-updated: 2026-12-05
 ---
 
 # Film narration
@@ -48,8 +48,8 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets and the allowlisted files for the current installed pack on loopback. |
 | [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
 | [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions during playback. |
-| [engine.ts:559](../../film_web/interactive/src/engine.ts#L559) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
-| [UI.tsx:320](../../film_web/interactive/src/UI.tsx#L320), [engine.ts:74](../../film_web/interactive/src/engine.ts#L74) | `ReadingPanel`, `isOverviewPlaying` | Disable manual scene changes during Film Overview playback. |
+| [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
+| [UI.tsx:206](../../film_web/interactive/src/UI.tsx#L206), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart, planets, aspects, and selectable targets in the WebGL scene. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Renders the shared 27 Nakshatra relic GLBs and focus effects. |
@@ -136,7 +136,7 @@ Film rendering is gated by the selected Home tab and app foreground state. On ta
 
 The opening uses elapsed WebView time. It automatically continues from the last rendered position when Film returns to view. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
 
-While **Film Overview** plays, its clock advances the scenes and the viewer can pause. Previous, Next, Replay, Sky, keyboard shortcuts for scene navigation and chart gestures are disabled until playback pauses or the chapter ends. Resuming the chapter disables them again.
+The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause restores scene controls and resuming locks them again. Overview also restores controls at the chapter end.
 
 The same runtime flow serves Vedic and Western charts. `readingsForChart` uses the supplied chart data, including English major-period meanings, and Streamdown renders the Markdown while the current TTS word group is highlighted. ASC is a separate reading target with planet-like camera and playback beats. Selecting a zodiac glyph or Roman house number resolves to the same house reading. Planet focus uses bundled GLBs and highlights the associated Nakshatra relic connection points.
 
@@ -144,6 +144,6 @@ The same runtime flow serves Vedic and Western charts. `readingsForChart` uses t
 
 The iPhone 18 Pro Max simulator Film journeys download each real pack, verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. They also exercise removing the six new packs and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
 
-The [Film journey](../../integration_test/film_manifest_journey_test.dart#L451) injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video continues automatically and that the native audio clock advances from the first narration caption. [Opening screenshots](../../../.ui-workspace/film-opening-resume/app_screenshots/)
+The Film journey injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video continues automatically and that the native audio clock advances from the first narration caption. [Film journey](../../integration_test/film_manifest_journey_test.dart#L846) · [Opening screenshots](../../../.ui-workspace/film-opening-resume/app_screenshots/)
 
-On the iPhone 18 Pro Max simulator, the Western Overview journey verifies automatic scene progression, blocked navigation during playback, and restored controls after Pause and at chapter end. The Full Film journey verifies that Next is available during playback. [Overview verification](../../../.ui-workspace/film-overview-controls/reports/film-overview-controls-verification-2026-12-04.md)
+The iPhone 18 Pro Max simulator journeys verify automatic scene progression, blocked navigation during playback, and restored controls after Pause for both the full Film and Western Overview. The Overview journey also covers resuming and reaching the chapter end. [Playback verification](../../../.ui-workspace/film-playback-controls/reports/film-playback-controls-verification-2026-12-05.md)

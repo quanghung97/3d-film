@@ -844,7 +844,7 @@ void main() {
   }
 
   testWidgets(
-    'plays the opening continuously before starting prepared narration',
+    'plays the opening continuously and locks scene navigation during the Film',
     (tester) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final cache = await getTemporaryDirectory();
@@ -1163,13 +1163,29 @@ void main() {
           })()
         ''');
       });
+      await _capture(tester, 'full-film-playing', 'vedic');
+      await _expectLockedSceneControls(web);
+      await web.runJavaScript('''
+        document.querySelector('.film-reading [aria-label="Next reading"]').click();
+        for (const key of ['ArrowRight', 'ArrowLeft', 'Escape']) {
+          document.querySelector('.stage').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        }
+      ''');
       expect(
         await _has(web, '''
-          document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
+          document.querySelector('.film-caption-markdown')?.innerText === $first &&
+          document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null
         '''),
         isTrue,
-        reason: 'Full Film keeps its scene navigation during playback',
+        reason: 'Scene input must leave the Film playing the current reading',
       );
+      await _until(tester, 'advanced to the next reading on its own', () {
+        return _has(web, '''
+          document.querySelector('.film-caption-markdown strong')?.innerText === 'clear thread' &&
+          document.querySelector('.film-reading [aria-label="Next reading"]:disabled') !== null &&
+          document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null
+        ''');
+      });
       await web.runJavaScript('''
         document.querySelector('[aria-label="Pause film"]').click();
       ''');
@@ -1184,11 +1200,12 @@ void main() {
         );
       }
       await _until(tester, 'paused the playback clock', () {
-        return _has(
-          web,
-          'document.querySelector(\'[aria-label="$playLabel"]\') !== null',
-        );
+        return _has(web, '''
+          document.querySelector('.film-reading [aria-label="$playLabel"]:enabled') !== null &&
+          document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
+        ''');
       });
+      await _capture(tester, 'full-film-paused', 'vedic', web: web);
       expect(
         await _has(web, r'''
           performance.getEntriesByType('resource')
@@ -1198,6 +1215,14 @@ void main() {
         isTrue,
         reason: 'The first reading retains the preloaded Nakshatra ring',
       );
+      await web.runJavaScript('''
+        document.querySelector('.film-reading [aria-label="Previous reading"]').click();
+      ''');
+      await _until(tester, 'went back to the first reading while paused', () {
+        return _has(web, '''
+          document.querySelector('.film-caption-markdown')?.innerText === $first
+        ''');
+      });
       await web.runJavaScript(
         "document.querySelector('[aria-label=\"Next reading\"]').click()",
       );
@@ -1249,7 +1274,6 @@ void main() {
               'Replay restarts the same committed reading on the native clock',
         );
         await web.runJavaScript('''
-          document.querySelector('.film-reading button').click();
           window.AstaraFilm.setNarrationError('Voice unavailable', '${_manifest.filmId}');
         ''');
         await _until(tester, 'offered playback without an available voice', () {
@@ -1394,44 +1418,7 @@ void main() {
         reason: 'Overview must use the prepared Film audio with chapter bounds',
       );
     }
-    expect(
-      await _has(web, '''
-        (() => {
-          const controls = [...document.querySelectorAll('.film-reading button')];
-          const sceneControls = controls.filter(button =>
-            ['Previous reading', 'Next reading'].includes(button.getAttribute('aria-label')) ||
-            ['✕ SKY', '↺ REPLAY'].includes(button.textContent));
-          return sceneControls.length === 4 &&
-            sceneControls.every(button => button.disabled) &&
-            document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null;
-        })()
-      '''),
-      isTrue,
-      reason:
-          'Scene controls are locked while Overview plays and Pause is available',
-    );
-    expect(
-      await _has(web, '''
-        (() => {
-          const stage = document.querySelector('.stage');
-          const capture = stage.setPointerCapture;
-          let captured = false;
-          stage.setPointerCapture = () => { captured = true; };
-          try {
-            const touch = { bubbles: true, pointerType: 'touch', pointerId: 1 };
-            stage.dispatchEvent(new PointerEvent('pointerdown', touch));
-            stage.dispatchEvent(new PointerEvent('pointerup', touch));
-          } finally {
-            stage.setPointerCapture = capture;
-          }
-          const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 50 });
-          stage.dispatchEvent(wheel);
-          return !captured && !wheel.defaultPrevented;
-        })()
-      '''),
-      isTrue,
-      reason: 'Overview leaves chart gestures inactive during playback',
-    );
+    await _expectLockedSceneControls(web);
     await web.runJavaScript('''
       window.filmTestOverviewCommands.length = 0;
       for (const key of ['ArrowRight', 'ArrowLeft', 'Escape']) {
@@ -1474,7 +1461,7 @@ void main() {
         document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
       ''');
     });
-    await _capture(tester, 'overview-paused', 'western');
+    await _capture(tester, 'overview-paused', 'western', web: web);
     await web.runJavaScript('''
       document.querySelector('[aria-label="Previous reading"]').click();
     ''');
@@ -1532,9 +1519,66 @@ void main() {
   });
 }
 
-Future<void> _capture(WidgetTester tester, String state, String mode) async {
+Future<void> _expectLockedSceneControls(WebViewController web) async {
+  expect(
+    await _has(web, '''
+      (() => {
+        const controls = [...document.querySelectorAll('.film-reading button')];
+        const sceneControls = controls.filter(button =>
+          ['Previous reading', 'Next reading'].includes(button.getAttribute('aria-label')) ||
+          ['✕ SKY', '↺ REPLAY'].includes(button.textContent));
+        return sceneControls.length === 4 &&
+          sceneControls.every(button => button.disabled) &&
+          document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null;
+      })()
+    '''),
+    isTrue,
+    reason: 'Scene controls are locked during playback and Pause is available',
+  );
+  expect(
+    await _has(web, '''
+      (() => {
+        const stage = document.querySelector('.stage');
+        const capture = stage.setPointerCapture;
+        let captured = false;
+        stage.setPointerCapture = () => { captured = true; };
+        try {
+          const touch = { bubbles: true, pointerType: 'touch', pointerId: 1 };
+          stage.dispatchEvent(new PointerEvent('pointerdown', touch));
+          stage.dispatchEvent(new PointerEvent('pointerup', touch));
+        } finally {
+          stage.setPointerCapture = capture;
+        }
+        const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 50 });
+        stage.dispatchEvent(wheel);
+        return !captured && !wheel.defaultPrevented;
+      })()
+    '''),
+    isTrue,
+    reason: 'Chart gestures are inactive during playback',
+  );
+}
+
+Future<void> _capture(
+  WidgetTester tester,
+  String state,
+  String mode, {
+  WebViewController? web,
+}) async {
   if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_EVIDENCE')) {
     return;
+  }
+  if (web != null) {
+    // Let WebKit present the updated controls before UIKit captures the view.
+    await web.runJavaScript('''
+      window.filmTestFramePresented = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.filmTestFramePresented = true;
+      }));
+    ''');
+    await _until(tester, 'presented the paused controls', () {
+      return _has(web, 'window.filmTestFramePresented');
+    });
   }
   await tester.pump();
   final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(
