@@ -307,16 +307,20 @@ const EarthDive: React.FC<{ elapsed: number }> = ({ elapsed }) => {
   useEffect(() => {
     const element = video.current;
     if (!element) return;
-    if (active) {
-      if (element.currentTime < 0.05) element.currentTime = Math.max(0, elapsed - OT.earthVideo[0] / FPS);
-      element.playbackRate = 0.98;
-      void element.play().catch(() => {});
-    } else element.pause();
+    element.src = staticFile("video/earth-dive.mp4");
+    element.currentTime = Math.max(0, elapsed - OT.earthVideo[0] / FPS);
+    element.playbackRate = 0.98;
+    void element.play().catch(() => {});
+    return () => {
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
+    };
   }, [active]);
   if (!active) return null;
   const progress = (elapsed * FPS - OT.earthVideo[0]) / (OT.earthVideo[1] - OT.earthVideo[0]);
   const opacity = interpolate(elapsed * FPS, [OT.earthVideo[0], OT.earthVideo[0] + 12], [0, 1], clamp);
-  return <video ref={video} src={staticFile("video/earth-dive.mp4")} muted playsInline preload="auto" style={{ position: "absolute", inset: 0, zIndex: 1, width: "100%", height: "100%", objectFit: "cover", opacity, transform: `scale(${1 + 0.12 * progress * progress})` }} />;
+  return <video ref={video} muted playsInline preload="auto" style={{ position: "absolute", inset: 0, zIndex: 1, width: "100%", height: "100%", objectFit: "cover", opacity, transform: `scale(${1 + 0.12 * progress * progress})` }} />;
 };
 
 const Hud: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number }> = ({ chart, data, frame }) => {

@@ -74,4 +74,8 @@ final class FilmOnnxVoice {
     _cancelPending();
     return _runJavaScript('window.AstaraFilm?.releaseVoice?.();');
   }
+
+  Future<void> releaseIfIdle() async {
+    if (_pending.isEmpty) await release();
+  }
 }

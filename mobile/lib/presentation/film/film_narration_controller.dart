@@ -427,6 +427,10 @@ final class FilmNarrationController {
 
     if (segments.isEmpty) throw StateError('The Film narration has no audio.');
     if (_disposed || chartKey != _chartKey) return;
+    if (pack != null) {
+      await _voice.releaseIfIdle().catchError((_) {});
+      if (_disposed || chartKey != _chartKey) return;
+    }
     final closingFrames = (closingSeconds * sampleRate).round();
     audioParts.add(Int16List(closingFrames * channels));
     audioFrames += closingFrames;
@@ -452,9 +456,6 @@ final class FilmNarrationController {
     if (_disposed || chartKey != _chartKey) return;
     _prepared = true;
     _onnxLocale = pack?.locale;
-    if (pack != null && !_appActive) {
-      unawaited(_voice.release().catchError((_) {}));
-    }
 
     final preparedClosingDuration = closingFrames / sampleRate;
     final plan = <String, Object>{

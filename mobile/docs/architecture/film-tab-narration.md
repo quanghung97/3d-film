@@ -18,6 +18,7 @@ related:
   - ../../film_web/interactive/src/main.tsx
   - ../../film_web/interactive/src/film-voice.ts
   - ../../film_web/interactive/src/voice/film_voice_worker.ts
+  - ../../film_web/interactive/src/FilmOpening.tsx
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/Scene.tsx
@@ -49,6 +50,7 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
 | [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions during playback. |
 | [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
+| [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
 | [UI.tsx:206](../../film_web/interactive/src/UI.tsx#L206), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart, planets, aspects, and selectable targets in the WebGL scene. |
@@ -77,6 +79,7 @@ sequenceDiagram
         Controller->>Worker: Synthesize each reading
         Worker->>Server: Read the installed files for the requested locale
         Worker-->>Controller: Mono PCM and source sample rate
+        Controller->>Worker: Terminate the worker after the last reply if idle
     end
     opt Pack absent or ONNX synthesis failed
         Controller->>TTS: Synthesize readings for Film locale
@@ -132,9 +135,9 @@ The sheet offers one voice for the active Film language, with the full download 
 
 Film runs synthesis and preview locally after download. The worker loads only the active model family and returns PCM to Flutter, which prepares the synchronized 44.1 kHz track. Film uses the same pack for matching individual readings. English rule-based readings in a Film of another language use the system voice for English. [Voice pack sources and attribution](../../assets/film_web/voice-notices.txt)
 
-Film rendering is gated by the selected Home tab and app foreground state. On tab change or backgrounding, Flutter pauses the narration and the WebView pauses rendering. The controller releases the worker when idle and Film becomes inactive. An in-flight preparation can finish its track before releasing the worker. A chart or language change cancels outstanding voice requests and replaces the timeline.
+After the final ONNX synthesis reply for the full Film, the controller releases the worker if no synthesis requests are pending. It then assembles the WAV timeline and preloads it for playback. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering. An in-flight preparation can finish while Film is inactive. A chart or language change cancels outstanding voice requests and replaces the timeline.
 
-The opening uses elapsed WebView time. It automatically continues from the last rendered position when Film returns to view. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
+The opening uses elapsed WebView time and automatically continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses its video, clears its source, and resets the media element when the shot ends or playback suspends. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
 
 The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause restores scene controls and resuming locks them again. Overview also restores controls at the chapter end.
 
@@ -144,6 +147,6 @@ The same runtime flow serves Vedic and Western charts. `readingsForChart` uses t
 
 The iPhone 18 Pro Max simulator Film journeys download each real pack, verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. They also exercise removing the six new packs and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
 
-The Film journey injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video continues automatically and that the native audio clock advances from the first narration caption. [Film journey](../../integration_test/film_manifest_journey_test.dart#L846) · [Opening screenshots](../../../.ui-workspace/film-opening-resume/app_screenshots/)
+The Film journey injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video resumes and releases its source after the shot, and that the native audio clock advances from the first narration caption. The Vietnamese journey uses the installed Quỳnh Anh pack and checks that the worker is released before playback and that the first reading begins with a synchronized caption. [Film journeys](../../integration_test/film_manifest_journey_test.dart) · [Opening handoff screenshots](../../../.ui-workspace/film-opening-handoff/app_screenshots/)
 
 The iPhone 18 Pro Max simulator journeys verify automatic scene progression, blocked navigation during playback, and restored controls after Pause for both the full Film and Western Overview. The Overview journey also covers resuming and reaching the chapter end. [Playback verification](../../../.ui-workspace/film-playback-controls/reports/film-playback-controls-verification-2026-12-05.md)

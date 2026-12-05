@@ -649,6 +649,8 @@ void main() {
           birthHour: 6,
           birthMinute: 30,
           birthTimezone: 'Asia/Ho_Chi_Minh',
+          birthLatitude: 10.78,
+          birthLongitude: 106.69,
         );
         final auth = TestAuthBloc(user: user);
         final chart = LifeMapChartBloc(
@@ -721,6 +723,21 @@ void main() {
         const bridge = window.AstaraFilm;
         const install = bridge.setNarrationPlan;
         const fail = bridge.setNarrationError;
+        const clock = bridge.setNarrationClock;
+        const synthesize = bridge.synthesizeVoice;
+        const release = bridge.releaseVoice;
+        bridge.setNarrationClock = (seconds, playing, rate) => {
+          window.filmVoiceTestClock = { seconds, playing };
+          clock(seconds, playing, rate);
+        };
+        bridge.synthesizeVoice = (...args) => {
+          window.filmVoiceTestWorkerReleased = false;
+          synthesize(...args);
+        };
+        bridge.releaseVoice = () => {
+          release();
+          window.filmVoiceTestWorkerReleased = true;
+        };
         bridge.setNarrationPlan = plan => { window.filmVoiceTestPlan = plan; install(plan); };
         bridge.setNarrationError = (...args) => { window.filmVoiceTestFailed = true; fail(...args); };
       })()
@@ -788,6 +805,11 @@ void main() {
           );
         });
         expect(film.locale, locale);
+        expect(
+          await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+          isTrue,
+          reason: 'Prepared narration releases the ONNX worker before playback',
+        );
         if (locale != 'vi') {
           await web.runJavaScript('$voiceButton.click()');
           final remove = find.byKey(FilmKey.voiceRemove);
@@ -822,12 +844,41 @@ void main() {
       Array.from(document.querySelectorAll('button')).find((b) =>
         b.getAttribute("aria-label") === 'Phát phim')?.click();
     ''');
+          await _until(
+            tester,
+            'played the Earth dive with Vietnamese narration prepared',
+            () {
+              return _has(web, r'''
+              (() => {
+                const video = document.querySelector('video[src$="earth-dive.mp4"]');
+                if (!video || video.paused || video.currentTime < 0.3) return false;
+                window.filmVoiceTestEarthVideo = video;
+                return true;
+              })()
+            ''');
+            },
+          );
           await _until(tester, 'played the ONNX reading', () {
-            return _has(
-              web,
-              "!!document.querySelector('.film-caption-copy .film-caption-phrase-current')",
-            );
+            return _has(web, '''
+              window.filmVoiceTestClock?.playing === true &&
+              window.filmVoiceTestClock.seconds > window.filmVoiceTestPlan.segments[0].start + 0.15 &&
+              document.querySelector('.film-caption-copy .film-caption-phrase-current') !== null &&
+              document.querySelector('.film-reading [aria-label="Tạm dừng"]:enabled') !== null &&
+              document.querySelector('.film-reading [aria-label="Đoạn tiếp theo"]:disabled') !== null
+              ''');
           });
+          expect(find.byKey(FilmKey.loadError), findsNothing);
+          expect(
+            await _has(web, '''
+              window.filmVoiceTestWorkerReleased === true &&
+              window.filmVoiceTestEarthVideo.paused &&
+              !window.filmVoiceTestEarthVideo.hasAttribute('src')
+            '''),
+            isTrue,
+            reason:
+                'The chart reads aloud after releasing the opening video and ONNX worker',
+          );
+          await web.runJavaScript('delete window.filmVoiceTestEarthVideo;');
           if (const bool.fromEnvironment('FILM_CAPTURE_UI')) {
             await Future<void>.delayed(const Duration(seconds: 1));
             await tester.pump();
@@ -860,6 +911,8 @@ void main() {
         birthHour: 6,
         birthMinute: 30,
         birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthLatitude: 10.78,
+        birthLongitude: 106.69,
       );
       final auth = TestAuthBloc(user: user);
       final chart = LifeMapChartBloc(FakeLifeMapChartRepository(chart: _chart))
@@ -1137,12 +1190,24 @@ void main() {
           ''');
         });
         await _capture(tester, 'earth-dive-automatic-resume', 'vedic');
+        await web.runJavaScript(r'''
+          window.filmTestEarthVideo = document.querySelector('video[src$="earth-dive.mp4"]');
+        ''');
         await _until(tester, 'passed the Earth dive cut without pausing', () {
           return _has(web, r'''
             !window.filmTestEarthEvents?.includes('error') &&
             document.querySelector('video[src$="earth-dive.mp4"], .film-opening-controls') === null
           ''');
         });
+        expect(
+          await _has(web, '''
+            window.filmTestEarthVideo?.paused === true &&
+            !window.filmTestEarthVideo.hasAttribute('src')
+          '''),
+          isTrue,
+          reason: 'Release the opening video source before rendering the chart',
+        );
+        await web.runJavaScript('delete window.filmTestEarthVideo;');
         await _until(tester, 'reached the meteor sweep without pausing', () {
           return _has(web, '''
             document.querySelector('[data-opening-meteors]') !== null &&

@@ -183,11 +183,32 @@ void main() {
 
       expect((await prepare('english', 'en'))['voiceEngine'], isNull);
       expect(requested, isEmpty);
+      final onnxStart = scripts.length;
       final plan = await prepare('mandarin', 'zh');
       expect(plan['voiceEngine'], 'piper-chaowen');
       final segments = (plan['segments'] as List).cast<Map<String, dynamic>>();
       expect(segments.single['speechDuration'], 1);
       expect(deviceLocales, ['en-US']);
+      final onnxScripts = scripts.sublist(onnxStart);
+      final release = onnxScripts.indexWhere(
+        (script) => script.contains('releaseVoice'),
+      );
+      expect(
+        release,
+        greaterThan(
+          onnxScripts.lastIndexWhere(
+            (script) => script.contains('synthesizeVoice'),
+          ),
+        ),
+      );
+      expect(
+        release,
+        lessThan(
+          onnxScripts.indexWhere(
+            (script) => script.contains('setNarrationPlan'),
+          ),
+        ),
+      );
 
       voiceFails = true;
       expect((await prepare('fallback', 'zh'))['voiceEngine'], isNull);
