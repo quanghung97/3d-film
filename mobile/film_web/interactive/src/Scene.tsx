@@ -6,7 +6,7 @@ import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
-import { W } from "./layout";
+import { W, type FilmCameraFrame } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
@@ -321,9 +321,9 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   </>;
 };
 
-const CameraRig: React.FC<{ cam: FilmCam; lift: number }> = ({ cam, lift }) => {
+const CameraRig: React.FC<{ cam: FilmCam; frame: FilmCameraFrame }> = ({ cam, frame }) => {
   const camera = useThree((state) => state.camera) as import("three").PerspectiveCamera;
-  useLayoutEffect(() => { setCamera(camera, cam, lift); });
+  useLayoutEffect(() => { setCamera(camera, cam, frame); });
   return null;
 };
 
@@ -346,7 +346,7 @@ const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   return null;
 };
 
-export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; cameraLift: number }> = ({ a, chart, cameraLift }) => {
+export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; cameraFrame: FilmCameraFrame }> = ({ a, chart, cameraFrame }) => {
   useTick();
   const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
@@ -359,6 +359,6 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; came
       ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
       : chart && closing
         ? <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-        : <><CameraRig cam={cam} lift={cameraLift} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
+        : <><CameraRig cam={cam} frame={cameraFrame} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
   </>;
 };

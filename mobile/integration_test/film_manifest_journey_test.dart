@@ -216,9 +216,24 @@ void main() {
         const layer = label.closest('.layer');
         const projected = new DOMMatrixReadOnly(label.style.transform);
         const x = (projected.m41 - 16) / layer.offsetWidth;
-        const y = (projected.m42 + 26) / layer.offsetHeight;
-        const subjectY = layer.hasAttribute('data-film-focused') ? 0.5 : 0.29;
-        return Math.abs(x - 0.5) < 0.025 && Math.abs(y - subjectY) < 0.025;
+        const y = projected.m42 + 26;
+        if (Math.abs(x - 0.5) >= 0.025) return false;
+        if (layer.hasAttribute('data-film-focused')) {
+          return Math.abs(y / layer.offsetHeight - 0.5) < 0.025;
+        }
+        const header = layer.querySelector('.film-header');
+        const dock = layer.querySelector('.film-sky-panel');
+        const headerBottom = header.offsetTop + header.offsetHeight;
+        const areaY = (y - headerBottom) / (dock.offsetTop - headerBottom);
+        return areaY > 0.34 && areaY < 0.63;
+      })()
+    ''';
+      const moonY = '''
+      (() => {
+        const label = document.querySelector('[data-sky-body="Moon"]');
+        const layer = label.closest('.layer');
+        const projected = new DOMMatrixReadOnly(label.style.transform);
+        return (projected.m42 + 26) / layer.offsetHeight;
       })()
     ''';
 
@@ -238,6 +253,7 @@ void main() {
         isTrue,
         reason: 'Film offers a focus toggle inside the WebView.',
       );
+      await _captureSky(tester, web, 'after-chart-compact-dock');
       await click(_filmFocus);
       await _until(
         tester,
@@ -461,6 +477,9 @@ void main() {
       await _until(tester, 'resumed the Film controls', () {
         return has("document.querySelector('$toggle').disabled === false");
       });
+      final compactMoonY = double.parse(
+        (await web.runJavaScriptReturningResult(moonY)).toString(),
+      );
       await click(skyOptions);
       await _until(tester, 'opened the date and body controls on demand', () {
         return has('''
@@ -468,6 +487,9 @@ void main() {
           document.querySelector('[data-sky-control="date"]') !== null &&
           document.querySelector('$planet').value === 'Moon'
         ''');
+      });
+      await _until(tester, 'raised the Moon above the expanded Sky panel', () {
+        return has('$moonY < $compactMoonY - 0.035');
       });
       await _captureUpcoming(tester, 'after-sky-controls');
       await click(_filmFocus);
@@ -522,14 +544,16 @@ void main() {
       );
       await _until(
         tester,
-        'closed the controls while retaining Sky and focus',
+        'lowered the Moon after closing the Sky controls',
         () {
           return has('''
           document.querySelector('$skyOptions')?.getAttribute('aria-expanded') === 'false' &&
-          document.querySelector('$planet') === null && $moonInFocus
+          document.querySelector('$planet') === null && $moonInFocus &&
+          Math.abs($moonY - $compactMoonY) < 0.025
         ''');
         },
       );
+      await _captureSky(tester, web, 'after-sky-compact-dock');
       expect(sky.requests, hasLength(4));
       sky.offline = false;
       final before = await web.runJavaScriptReturningResult(

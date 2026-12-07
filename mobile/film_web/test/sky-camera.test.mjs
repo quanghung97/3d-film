@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { bodyPos } from '../src/lib/astro.ts';
+import { R, bodyPos, lonToVec } from '../src/lib/astro.ts';
 
 globalThis.location = new URL('https://example.test/?layout=portrait');
 const { Orbit, setCamera } = await import('../interactive/src/cam.ts');
+const { CENTERED_CAMERA_FRAME, fitFilmCameraFrame } = await import('../interactive/src/layout.ts');
 delete globalThis.location;
 
 const moon = (longitudeDeg) =>
@@ -31,12 +32,41 @@ test('Film focus centers the subject at the same camera distance and zoom', () =
   setCamera(camera, view);
   const fov = camera.fov;
 
-  setCamera(camera, view, 0);
+  setCamera(camera, view, CENTERED_CAMERA_FRAME);
   camera.updateMatrixWorld();
 
   assert.ok(Math.abs(view.look.clone().project(camera).y) < 1e-9);
   assert.deepEqual(camera.position.toArray(), view.pos.toArray());
   assert.equal(camera.fov, fov);
+});
+
+test('a compact dock gives the wheel more space below the header', () => {
+  const width = 440;
+  const height = 780;
+  const header = 104;
+  const expandedDock = 365;
+  const compactDock = 671;
+  const view = new Orbit().step(0, true);
+  const camera = new PerspectiveCamera(48, width / height);
+  const outerRing = Array.from({ length: 72 }, (_, i) => lonToVec(i * 5, R + 17));
+
+  function projectWheel(dockTop) {
+    setCamera(camera, view, fitFilmCameraFrame(width, height, header, dockTop));
+    camera.updateMatrixWorld();
+    const points = outerRing.map(point => point.clone().project(camera));
+    const y = points.map(point => (1 - point.y) * height / 2);
+    const x = points.map(point => (1 + point.x) * width / 2);
+    return { top: Math.min(...y), bottom: Math.max(...y), width: Math.max(...x) - Math.min(...x) };
+  }
+
+  const expanded = projectWheel(expandedDock);
+  const compact = projectWheel(compactDock);
+  const overlap = (expanded.bottom - expandedDock) / (expanded.bottom - expanded.top);
+  assert.ok(expanded.top > header);
+  assert.ok(overlap > 0.06 && overlap < 0.13);
+  assert.ok(compact.top > expanded.top + height * 0.1);
+  assert.ok(compact.width > width * 0.8 && compact.width > expanded.width);
+  assert.ok(compact.bottom < compactDock);
 });
 
 test('a follow shot approaches a moving target then follows it across zero degrees', () => {

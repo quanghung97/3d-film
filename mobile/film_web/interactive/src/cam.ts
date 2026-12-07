@@ -1,6 +1,6 @@
 import { Easing } from "remotion";
 import { Vector3 } from "three";
-import { FRAMING, H, PORTRAIT, W } from "./layout.ts";
+import { FRAMING, H, PORTRAIT, W, type FilmCameraFrame } from "./layout.ts";
 
 const UP = new Vector3(0, 1, 0);
 const DEFAULT_SIDE = 0.2 * FRAMING.side;
@@ -193,16 +193,22 @@ export class Orbit {
   }
 }
 
-export const setCamera = (camera: import("three").PerspectiveCamera, cam: FilmCam, lift = FRAMING.lift) => {
+export const setCamera = (camera: import("three").PerspectiveCamera, cam: FilmCam, frame?: FilmCameraFrame) => {
   camera.position.copy(cam.pos);
   camera.up.set(0, 1, 0);
   camera.lookAt(cam.look);
   // A taller viewport reveals more sky without cropping the chart on either side.
   const fit = Math.max(1, W / H / camera.aspect);
-  camera.fov = (2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * FRAMING.tan * fit) * 180) / Math.PI;
-  if (lift) camera.rotateX(-Math.atan(lift * Math.tan((camera.fov * Math.PI) / 360)));
+  const halfAngleTan = Math.tan((cam.fov * Math.PI) / 360) * FRAMING.tan * fit;
+  camera.fov = (2 * Math.atan(halfAngleTan / (frame?.zoom ?? 1)) * 180) / Math.PI;
+  if (!frame && FRAMING.lift) camera.rotateX(-Math.atan(FRAMING.lift * halfAngleTan));
   if (cam.roll) camera.rotateZ(cam.roll);
   camera.near = 0.05;
   camera.far = 20000;
   camera.updateProjectionMatrix();
+  if (frame?.lift) {
+    // Shift the optical center in screen space while preserving the shot's camera angles.
+    camera.projectionMatrix.elements[9] -= frame.lift;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  }
 };

@@ -1,5 +1,5 @@
 import "./layout";
-import { StrictMode, useEffect, useMemo, useRef, useState } from "react";
+import { StrictMode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Canvas } from "@react-three/fiber";
 import { useSolarTextures } from "../../src/opening/SolarSystem";
@@ -7,7 +7,7 @@ import { useSkyTexture } from "../../src/opening/SkySphere";
 import { normal, useFontsReady } from "../../src/lib/fonts";
 import { Scene3D } from "./Scene";
 import { UI } from "./UI";
-import { FRAMING, W, H, PORTRAIT } from "./layout";
+import { CENTERED_CAMERA_FRAME, W, H, PORTRAIT, type FilmCameraFrame } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
 import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
@@ -54,6 +54,39 @@ const useStageSize = () => {
   return size;
 };
 
+function useCameraFrame(target: FilmCameraFrame | null) {
+  const current = useRef<FilmCameraFrame | null>(null);
+  const [frame, setFrame] = useState(CENTERED_CAMERA_FRAME);
+  useLayoutEffect(() => {
+    if (!target) return;
+    const previous = current.current;
+    if (!previous || C.reduced) {
+      current.current = target;
+      setFrame(target);
+      return;
+    }
+    const { lift, zoom } = previous;
+    const liftChange = target.lift - lift;
+    const zoomChange = target.zoom - zoom;
+    if (!liftChange && !zoomChange) return;
+
+    const started = performance.now();
+    let request = requestAnimationFrame(animate);
+    function animate(now: number) {
+      const progress = Math.min(1, (now - started) / 240);
+      const eased = 1 - (1 - progress) ** 3;
+      current.current = {
+        lift: lift + liftChange * eased,
+        zoom: zoom + zoomChange * eased,
+      };
+      setFrame(current.current);
+      if (progress < 1) request = requestAnimationFrame(animate);
+    }
+    return () => cancelAnimationFrame(request);
+  }, [target]);
+  return frame;
+}
+
 const App: React.FC = () => {
   const chart = useFilmChart();
   const tex = useSolarTextures(), sky = useSkyTexture();
@@ -61,13 +94,18 @@ const App: React.FC = () => {
   const ready = !!(tex && sky && fonts);
   const stageSize = useStageSize();
   const [focused, setFocused] = useState(false);
-  const viewport = useMemo(() => ({ ...stageSize, cameraLift: focused ? 0 : FRAMING.lift }), [stageSize, focused]);
+  const [dockFrame, setDockFrame] = useState<FilmCameraFrame | null>(null);
+  const cameraFrame = useCameraFrame(focused ? CENTERED_CAMERA_FRAME : dockFrame);
+  const viewport = useMemo(() => ({ ...stageSize, cameraFrame }), [stageSize, cameraFrame]);
   const stage = useRef<HTMLDivElement>(null);
   const [filmActive, setFilmActive] = useState(true);
   const [skyNames, setSkyNames] = useState<SkyNames | null>(null);
   const [upcomingEnabled, setUpcomingEnabled] = useState(false);
   useEffect(() => {
-    if (!chart) setFocused(false);
+    if (!chart) {
+      setFocused(false);
+      setDockFrame(null);
+    }
   }, [chart]);
   useEffect(() => {
     const syncRenderState = () => {
@@ -140,10 +178,10 @@ const App: React.FC = () => {
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && ready ? <>
       <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraLift={viewport.cameraLift} />
+        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraFrame={cameraFrame} />
       </Canvas>
       <UI stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
-        upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} />
+        upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />
     </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
   </div>;
 };

@@ -7,7 +7,7 @@ import type { FilmViewport } from "./layout";
 const camera = new PerspectiveCamera(48, 1, 0.05, 20000);
 export const applyCam = (cam: FilmCam, viewport: FilmViewport) => {
   camera.aspect = viewport.width / viewport.height;
-  setCamera(camera, cam, viewport.cameraLift);
+  setCamera(camera, cam, viewport.cameraFrame);
   camera.updateMatrixWorld();
   return camera;
 };

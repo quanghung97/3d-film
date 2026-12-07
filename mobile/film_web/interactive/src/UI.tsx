@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { filmOverviewReadings } from "./film-manifest";
 import { filmLabels } from "./film-locales";
 import type { FilmChartPayload } from "./chart";
@@ -7,7 +7,7 @@ import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart } from "./content";
 import { audio } from "./audio";
 import { backToSky, goNext, goPrev, isFilmPlaying, narrationConfigForChart, orbit, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
-import { PORTRAIT, type FilmViewport } from "./layout";
+import { fitFilmCameraFrame, PORTRAIT, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { applyCam, hitTargetAt, toScreen } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
@@ -53,6 +53,7 @@ const hoverFor = (chart: FilmChartPayload, hit: { kind: "ascendant" | "body" | "
 };
 
 const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: FilmChartPayload, viewport: FilmViewport) => {
+  const { width, height } = viewport;
   const pickRef = useRef<(x: number, y: number) => Hover>(() => null);
   pickRef.current = (x, y) => {
     if (!C.cam || C.drawer || upcoming.active) return null;
@@ -70,7 +71,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
     let cameraControlTaken = false;
     const local = (event: PointerEvent | WheelEvent) => {
       const rect = element.getBoundingClientRect();
-      return { x: ((event.clientX - rect.left) / rect.width) * viewport.width, y: ((event.clientY - rect.top) / rect.height) * viewport.height };
+      return { x: ((event.clientX - rect.left) / rect.width) * width, y: ((event.clientY - rect.top) / rect.height) * height };
     };
     const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     const onDown = (event: PointerEvent) => {
@@ -146,7 +147,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
       element.removeEventListener("wheel", onWheel);
       element.removeEventListener("pointerleave", onLeave);
     };
-  }, [stageRef, chart, viewport]);
+  }, [stageRef, chart, width, height]);
 };
 
 const BodyLabels: React.FC<{ chart: FilmChartPayload; skyNames?: SkyNames | null; viewport: FilmViewport }> = ({ chart, skyNames, viewport }) => {
@@ -256,7 +257,9 @@ export const UI: React.FC<{
   stageRef: React.RefObject<HTMLDivElement | null>; scale: number; viewport: FilmViewport;
   chart: FilmChartPayload; skyNames: SkyNames | null; upcomingEnabled: boolean;
   focused: boolean; setFocused: (focused: boolean) => void;
-}> = ({ stageRef, scale, viewport, chart, skyNames, upcomingEnabled, focused, setFocused }) => {
+  setDockFrame: (frame: FilmCameraFrame) => void;
+}> = ({ stageRef, scale, viewport, chart, skyNames, upcomingEnabled, focused, setFocused, setDockFrame }) => {
+  const layerRef = useRef<HTMLDivElement>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [captionVisible, setCaptionVisible] = useState(true);
   const [captionExpanded, setCaptionExpanded] = useState(false);
@@ -334,10 +337,35 @@ export const UI: React.FC<{
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
   const opening = Boolean(!showingTransits && chart.film && C.sceneBeat === "opening");
   const closing = Boolean(!showingTransits && chart.film && C.sceneBeat === "closing");
+  const dock = showingUpcoming ? "upcoming" : showingSky && skyNames ? "sky" : C.mode === "read" && reading ? "reading" : "explore";
+  useLayoutEffect(() => {
+    const layer = layerRef.current;
+    if (!PORTRAIT || focused || opening || closing || !layer) return;
+    const header = layer.querySelector<HTMLElement>(".film-header");
+    const panel = layer.querySelector<HTMLElement>(".film-dock");
+    if (!header || !panel) return;
+
+    let previous: FilmCameraFrame | undefined;
+    const updateFrame = () => {
+      const frame = fitFilmCameraFrame(
+        layer.clientWidth, layer.clientHeight, header.offsetTop + header.offsetHeight, panel.offsetTop,
+      );
+      if (previous?.lift === frame.lift && previous.zoom === frame.zoom) return;
+      previous = frame;
+      setDockFrame(frame);
+    };
+    updateFrame();
+    const observer = new ResizeObserver(updateFrame);
+    observer.observe(layer);
+    observer.observe(header);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [dock, focused, opening, closing, setDockFrame]);
+
   const closingCardVisible = closing && !C.playing && C.closingFinished;
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;
-  return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`}
+  return <div ref={layerRef} className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`}
     data-film-focused={focused || undefined} data-film-inactive={!C.appActive || undefined}
     style={{ width: viewport.width, height: viewport.height, transform: `scale(${scale})`, "--film-inverse-scale": 1 / scale } as React.CSSProperties}>
     <div className="film-controls">
