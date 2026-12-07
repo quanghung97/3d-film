@@ -18,6 +18,7 @@ import { DignityLayer } from "../../src/fullfilm/Dignity";
 import { Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
+import { SaturnRing } from "../../src/opening/SolarSystem";
 import { glowTexture, planetHaloTexture } from "../../src/lib/textures";
 import { normal } from "../../src/lib/fonts";
 import { romanTex } from "../../src/fullfilm/neon";
@@ -27,6 +28,7 @@ import { NakshatraRelicRing, useNakshatraRelics } from "./NakshatraRelicRing";
 import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
 
 const SKY = spaceSkyMatrix();
+const SKY_TINT: [number, number, number] = [0.74, 0.91, 1.16];
 const TEXTURES: Record<string, string> = {
   Sun: "sun", Moon: "moon", Mercury: "mercury", Venus: "venus", Mars: "mars", Jupiter: "jupiter",
   Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
@@ -127,10 +129,7 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
             ? <meshBasicMaterial map={texture} color="#fff0cf" toneMapped={false} />
             : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.16 + (active ? 0.18 : 0)} />}
         </mesh>}
-    {planet === "Saturn" && !model && <mesh position={pos} rotation={[1.18, 0.25, 0.15]}>
-      <ringGeometry args={[radius * 1.35, radius * 2.15, 80]} />
-      <meshBasicMaterial color="#ddcba4" transparent opacity={0.62} side={DoubleSide} depthWrite={false} />
-    </mesh>}
+    {planet === "Saturn" && !model && <group position={pos}><SaturnRing r={radius} tex={tex.saturn_ring} /></group>}
     <mesh position={[pos.x, pos.y / 2, pos.z]}>
       <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
@@ -150,7 +149,7 @@ const aspectLinks = (chart: FilmChartPayload): Link[] => (chart.aspects ?? []).m
   kind: "aspect",
 }));
 const sceneAspectIdsFromState = () => C.sceneAspectIds;
-const ASPECT_GOLD = "#ffd366";
+const ASPECT_GOLD = "#edc68e";
 
 const AspectPath: React.FC<{ positions: Float32Array; pointCount: number; color: string; opacity: number }> = ({ positions, pointCount, color, opacity }) => {
   const geometry = useRef<BufferGeometry>(null);
@@ -291,12 +290,12 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   </>;
 
   return <>
-    <SkySphere tex={a.sky} matrix={SKY} exposure={0.13} />
+    <SkySphere tex={a.sky} matrix={SKY} exposure={0.19} tint={SKY_TINT} />
     <ambientLight intensity={0.28} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={eventScene ? 0.62 : 0.9} />
     <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
-    <Bokeh t={t} o={0.45} reduced={C.reduced} />
+    <Bokeh t={t} o={0.29} reduced={C.reduced} />
     {bodies.map((body) => {
       const pos = bodyPos(body, chart);
       if (phaseMoon && body.id === "Moon" && pos && moonLight && a.tex.moon) {
@@ -322,9 +321,9 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   </>;
 };
 
-const CameraRig: React.FC<{ cam: FilmCam }> = ({ cam }) => {
+const CameraRig: React.FC<{ cam: FilmCam; lift: number }> = ({ cam, lift }) => {
   const camera = useThree((state) => state.camera) as import("three").PerspectiveCamera;
-  useLayoutEffect(() => { setCamera(camera, cam); });
+  useLayoutEffect(() => { setCamera(camera, cam, lift); });
   return null;
 };
 
@@ -347,7 +346,7 @@ const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   return null;
 };
 
-export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = ({ a, chart }) => {
+export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; cameraLift: number }> = ({ a, chart, cameraLift }) => {
   useTick();
   const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
@@ -360,6 +359,6 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null }> = 
       ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
       : chart && closing
         ? <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-        : <><CameraRig cam={cam} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
+        : <><CameraRig cam={cam} lift={cameraLift} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
   </>;
 };

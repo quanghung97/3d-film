@@ -2,30 +2,28 @@ import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { ascendantLongitude, bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, R, signIndex } from "../../src/lib/astro";
 import { setCamera, type FilmCam } from "./cam";
-import { H, W } from "./layout";
+import type { FilmViewport } from "./layout";
 
-export { H, W };
-
-const camera = new PerspectiveCamera(48, W / H, 0.05, 20000);
-export const applyCam = (cam: FilmCam) => {
-  camera.aspect = W / H;
-  setCamera(camera, cam);
+const camera = new PerspectiveCamera(48, 1, 0.05, 20000);
+export const applyCam = (cam: FilmCam, viewport: FilmViewport) => {
+  camera.aspect = viewport.width / viewport.height;
+  setCamera(camera, cam, viewport.cameraLift);
   camera.updateMatrixWorld();
   return camera;
 };
 
-export const toScreen = (point: Vector3) => {
+export const toScreen = (point: Vector3, { width, height }: FilmViewport) => {
   const projected = point.clone().project(camera);
   return {
-    x: ((projected.x + 1) / 2) * W,
-    y: ((1 - projected.y) / 2) * H,
+    x: ((projected.x + 1) / 2) * width,
+    y: ((1 - projected.y) / 2) * height,
     ok: projected.z > -1 && projected.z < 1,
   };
 };
 
-const screenRadius = (point: Vector3, radius: number) => {
+const screenRadius = (point: Vector3, radius: number, height: number) => {
   const distance = point.distanceTo(camera.position);
-  return (radius * (H / 2)) / (distance * Math.tan((camera.fov * Math.PI) / 360));
+  return (radius * (height / 2)) / (distance * Math.tan((camera.fov * Math.PI) / 360));
 };
 
 const visibleHousePoint = (chart: FilmChartPayload, number: number, radius: number, y: number) => {
@@ -53,11 +51,11 @@ const aspectCurve = (aspect: ChartAspect, chart: FilmChartPayload) => {
   ]);
 };
 
-const pointDistance = (x: number, y: number, points: Vector3[]) => {
+const pointDistance = (x: number, y: number, points: Vector3[], viewport: FilmViewport) => {
   let best = Infinity;
   let previous: { x: number; y: number; ok: boolean } | null = null;
   for (const point of points) {
-    const current = toScreen(point);
+    const current = toScreen(point, viewport);
     if (previous?.ok && current.ok) {
       const dx = current.x - previous.x, dy = current.y - previous.y;
       const length = dx * dx + dy * dy || 1;
@@ -91,13 +89,13 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
 };
 
 /** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
-export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam, bodiesOnly = false): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
-  applyCam(cam);
+export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam, viewport: FilmViewport, bodiesOnly = false): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
+  applyCam(cam, viewport);
   const ascendant = ascendantLongitude(chart);
   if (!bodiesOnly && ascendant !== null) {
     const point = lonToVec(ascendant, R, 1.6);
-    const screen = toScreen(point);
-    const reach = Math.max(28, screenRadius(point, 3.4));
+    const screen = toScreen(point, viewport);
+    const reach = Math.max(28, screenRadius(point, 3.4, viewport.height));
     if (screen.ok && Math.hypot(screen.x - x, screen.y - y) <= reach) return { kind: "ascendant", id: "ascendant" };
   }
 
@@ -114,13 +112,13 @@ export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: 
     if (index === null) continue;
     const longitude = index * 30 + 15;
     const glyphPoint = lonToVec(longitude, HOUSE_GLYPH_RADIUS, 0.05);
-    const glyph = toScreen(glyphPoint);
-    if (glyph.ok) offerHouse(String(house.number), Math.hypot(glyph.x - x, glyph.y - y), Math.max(30, screenRadius(glyphPoint, 8)));
+    const glyph = toScreen(glyphPoint, viewport);
+    if (glyph.ok) offerHouse(String(house.number), Math.hypot(glyph.x - x, glyph.y - y), Math.max(30, screenRadius(glyphPoint, 8, viewport.height)));
 
     const romanPoint = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
     if (!romanPoint) continue;
-    const roman = toScreen(romanPoint);
-    if (roman.ok) offerHouse(String(house.number), Math.hypot(roman.x - x, roman.y - y), Math.max(26, screenRadius(romanPoint, 5)));
+    const roman = toScreen(romanPoint, viewport);
+    if (roman.ok) offerHouse(String(house.number), Math.hypot(roman.x - x, roman.y - y), Math.max(26, screenRadius(romanPoint, 5, viewport.height)));
   }
   if (houseHit.id) return { kind: "house", id: houseHit.id };
 
@@ -132,15 +130,15 @@ export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: 
   for (const body of chart.bodies) {
     const point = bodyPos(body, chart);
     if (!point) continue;
-    const screen = toScreen(point);
-    if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5) * 1.3));
+    const screen = toScreen(point, viewport);
+    if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5, viewport.height) * 1.3));
   }
 
   for (const aspect of chart.aspects ?? []) {
     const curve = aspectCurve(aspect, chart);
     if (!curve) continue;
     const points = curve.getSpacedPoints(48);
-    offer("aspect", aspect.id, pointDistance(x, y, points), 18);
+    offer("aspect", aspect.id, pointDistance(x, y, points, viewport), 18);
   }
 
   return best.current ? { kind: best.current.kind, id: best.current.id } : null;

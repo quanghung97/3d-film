@@ -3,13 +3,15 @@ import { sky, skySignIndex, type SkyNames } from "./film-sky";
 import { skyLabels } from "./sky-locales";
 import { parseSkyLocalDateTime, skyLocalDateTime, type SkyBody } from "./sky-timeline";
 import { SIGN_EN } from "../../src/lib/astro";
+import { FilmIcon } from "./FilmControls";
 
 const ONE_HOUR_MS = 3_600_000;
 
-export function SkyTimelinePanel({ locale, names, optionsOpen, onOptionsOpen }: {
+export function SkyTimelinePanel({ locale, names, optionsOpen, focused, onOptionsOpen }: {
   locale: string;
   names: SkyNames;
   optionsOpen: boolean;
+  focused: boolean;
   onOptionsOpen: (open: boolean) => void;
 }) {
   const labels = skyLabels(locale);
@@ -43,7 +45,7 @@ export function SkyTimelinePanel({ locale, names, optionsOpen, onOptionsOpen }: 
     sky.choose(utcMs);
   };
 
-  return <section className="film-sky-panel hit" lang={locale} aria-label={labels.timeline}>
+  return <section className="film-sky-panel film-dock film-glass hit" lang={locale} aria-label={labels.timeline}>
     {selected && <SkyDetail body={selected} names={names} locale={locale} />}
     <div className="film-sky-meta">
       <button ref={optionsButton} type="button" className="btn film-sky-instant" data-sky-control="options"
@@ -51,16 +53,17 @@ export function SkyTimelinePanel({ locale, names, optionsOpen, onOptionsOpen }: 
         aria-label={timeLabel ? `${labels.options} · ${timeLabel}` : labels.options}
         onClick={() => onOptionsOpen(!optionsOpen)}>
         {time === undefined ? labels.options : <time dateTime={new Date(time).toISOString()}>{timeLabel}</time>}
-        <span aria-hidden="true" className="film-sky-chevron" />
+        <FilmIcon name={optionsOpen ? "up" : "down"} />
       </button>
       {frame && <span data-sky-quality={frame.interpolated ? "interpolated" : "exact"}>
         {frame.interpolated ? labels.interpolated : labels.exact}
       </span>}
     </div>
     {frame && <div className="film-sky-transport">
-      <button type="button" className="btn on" data-sky-control="play" disabled={sky.pending?.includeTimeline === true}
+      <button type="button" className="btn on" data-sky-control="play" data-film-focus-control disabled={sky.pending?.includeTimeline === true}
+        title={playing ? labels.pause : labels.play}
         aria-describedby="film-sky-speed" aria-pressed={playing} onClick={() => playing ? sky.pause() : sky.play()}>
-        <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playing ? labels.pause : labels.play}
+        <FilmIcon name={playing ? "pause" : "play"} /> {playing ? labels.pause : labels.play}
       </button>
       <span className="sr-only" id="film-sky-speed">{labels.speed}</span>
       {range ? <input
@@ -88,7 +91,7 @@ export function SkyTimelinePanel({ locale, names, optionsOpen, onOptionsOpen }: 
       /> : <button type="button" className="btn" data-sky-control="load-timeline"
         disabled={sky.pending !== null} onClick={() => sky.loadTimeline()}>{labels.timeline}</button>}
     </div>}
-    {optionsOpen && <div className="film-sky-options" id="film-sky-options">
+    {optionsOpen && <div className="film-sky-options" id="film-sky-options" hidden={focused}>
       <form className="film-sky-date" onSubmit={(event) => {
         event.preventDefault();
         const instant = draft === null ? time : parseSkyLocalDateTime(draft);

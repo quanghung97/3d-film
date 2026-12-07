@@ -21,6 +21,7 @@ related:
   - ../../film_web/interactive/src/FilmOpening.tsx
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
+  - ../../film_web/interactive/src/ReadingPanel.tsx
   - ../../film_web/interactive/src/Scene.tsx
   - ../../film_web/interactive/src/content.ts
   - ../../film_web/interactive/src/project.ts
@@ -29,7 +30,7 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-05
+last-updated: 2026-12-07
 ---
 
 # Film narration
@@ -51,7 +52,7 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions during playback. |
 | [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
 | [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
-| [UI.tsx:206](../../film_web/interactive/src/UI.tsx#L206), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
+| [ReadingPanel.tsx:11](../../film_web/interactive/src/ReadingPanel.tsx#L11), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
 | [Scene.tsx](../../film_web/interactive/src/Scene.tsx) | `Scene3D` | Renders the chart, planets, aspects, and selectable targets in the WebGL scene. |
 | [NakshatraRelicRing.tsx](../../film_web/interactive/src/NakshatraRelicRing.tsx) | `NakshatraRelicRing` | Renders the shared 27 Nakshatra relic GLBs and focus effects. |
@@ -140,6 +141,8 @@ After the final ONNX synthesis reply for the full Film, the controller releases 
 The opening uses elapsed WebView time and automatically continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses its video, clears its source, and resets the media element when the shot ends or playback suspends. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
 
 The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause restores scene controls and resuming locks them again. Overview also restores controls at the chapter end.
+
+The caption chevron hides the text while the playback row stays available. The Film focus control reduces the reading display to Play or Pause and the restore control. The narration clock continues while either display is hidden, and the two-line caption preview follows the current phrase when it returns.
 
 The same runtime flow serves Vedic and Western charts. `readingsForChart` uses the supplied chart data, including English major-period meanings, and Streamdown renders the Markdown while the current TTS word group is highlighted. ASC is a separate reading target with planet-like camera and playback beats. Selecting a zodiac glyph or Roman house number resolves to the same house reading. Planet focus uses bundled GLBs and highlights the associated Nakshatra relic connection points.
 

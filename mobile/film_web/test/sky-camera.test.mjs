@@ -1,14 +1,43 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { bodyPos } from '../src/lib/astro.ts';
 
 globalThis.location = new URL('https://example.test/?layout=portrait');
-const { Orbit } = await import('../interactive/src/cam.ts');
+const { Orbit, setCamera } = await import('../interactive/src/cam.ts');
 delete globalThis.location;
 
 const moon = (longitudeDeg) =>
   bodyPos({ id: 'Moon', planet: 'Moon', sign: 'Aries', longitudeDeg });
+
+test('a taller Film viewport reveals more sky without squeezing the orbit', () => {
+  const view = new Orbit().step(0, true);
+  const camera = new PerspectiveCamera(48, 1080 / 1920);
+  setCamera(camera, view);
+  const widthAtDepth = () => camera.aspect * Math.tan(camera.fov * Math.PI / 360);
+  const chartWidth = widthAtDepth();
+
+  camera.aspect = 1080 / 2340;
+  setCamera(camera, view);
+  camera.updateMatrixWorld();
+
+  assert.ok(Math.abs(widthAtDepth() - chartWidth) < 1e-9);
+  assert.ok(Math.abs(view.look.clone().project(camera).y - 0.42) < 1e-9);
+});
+
+test('Film focus centers the subject at the same camera distance and zoom', () => {
+  const view = new Orbit().step(0, true);
+  const camera = new PerspectiveCamera(48, 440 / 780);
+  setCamera(camera, view);
+  const fov = camera.fov;
+
+  setCamera(camera, view, 0);
+  camera.updateMatrixWorld();
+
+  assert.ok(Math.abs(view.look.clone().project(camera).y) < 1e-9);
+  assert.deepEqual(camera.position.toArray(), view.pos.toArray());
+  assert.equal(camera.fov, fov);
+});
 
 test('a follow shot approaches a moving target then follows it across zero degrees', () => {
   const orbit = new Orbit();

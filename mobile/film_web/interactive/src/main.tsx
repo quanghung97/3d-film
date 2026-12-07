@@ -1,5 +1,5 @@
 import "./layout";
-import { StrictMode, useEffect, useRef, useState } from "react";
+import { StrictMode, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Canvas } from "@react-three/fiber";
 import { useSolarTextures } from "../../src/opening/SolarSystem";
@@ -7,7 +7,7 @@ import { useSkyTexture } from "../../src/opening/SkySphere";
 import { normal, useFontsReady } from "../../src/lib/fonts";
 import { Scene3D } from "./Scene";
 import { UI } from "./UI";
-import { W, H, PORTRAIT } from "./layout";
+import { FRAMING, W, H, PORTRAIT } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
 import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
@@ -43,9 +43,12 @@ declare global {
   }
 }
 
-/** Khung 16:9 lớn nhất vừa cửa sổ (letterbox). */
+/** Scale the design units once and let the scene use the full WebView. */
 const useStageSize = () => {
-  const calc = () => { const s = Math.min(window.innerWidth / W, window.innerHeight / H); return { w: W * s, h: H * s, s }; };
+  const calc = () => {
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H) || 1;
+    return { width: window.innerWidth / scale, height: window.innerHeight / scale, scale };
+  };
   const [size, setSize] = useState(calc);
   useEffect(() => { const on = () => setSize(calc()); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
   return size;
@@ -56,11 +59,16 @@ const App: React.FC = () => {
   const tex = useSolarTextures(), sky = useSkyTexture();
   const fonts = useFontsReady();
   const ready = !!(tex && sky && fonts);
-  const { w, h, s } = useStageSize();
+  const stageSize = useStageSize();
+  const [focused, setFocused] = useState(false);
+  const viewport = useMemo(() => ({ ...stageSize, cameraLift: focused ? 0 : FRAMING.lift }), [stageSize, focused]);
   const stage = useRef<HTMLDivElement>(null);
   const [filmActive, setFilmActive] = useState(true);
   const [skyNames, setSkyNames] = useState<SkyNames | null>(null);
   const [upcomingEnabled, setUpcomingEnabled] = useState(false);
+  useEffect(() => {
+    if (!chart) setFocused(false);
+  }, [chart]);
   useEffect(() => {
     const syncRenderState = () => {
       setFilmActive(C.appActive);
@@ -129,15 +137,14 @@ const App: React.FC = () => {
   useEffect(() => {
     if (chart && ready) window.AstaraFilmChannel?.postMessage("chartRendered");
   }, [chart, ready]);
-  return <div className="stage-wrap">
-    <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage} style={{ width: w, height: h, touchAction: "none" }}>
-      {chart && ready ? <>
-        <Canvas frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-          <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} />
-        </Canvas>
-        <UI stageRef={stage} scale={s} chart={chart} skyNames={skyNames} upcomingEnabled={upcomingEnabled} />
-      </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
-    </div>
+  return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
+    {chart && ready ? <>
+      <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
+        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraLift={viewport.cameraLift} />
+      </Canvas>
+      <UI stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
+        upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} />
+    </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
   </div>;
 };
 

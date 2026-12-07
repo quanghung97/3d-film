@@ -5,6 +5,9 @@ import 'dart:typed_data';
 
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/common/scaffold/home_scaffold.dart';
+import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
+import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
@@ -38,6 +41,25 @@ import '../test/support/fake_lifemap_chart_repository.dart';
 import '../test/support/test_auth_bloc.dart';
 
 const _testVoiceLocale = String.fromEnvironment('FILM_VOICE_DEVICE_LOCALE');
+const _filmFocus = '[data-film-focus-toggle]';
+const _clearFilmSpace =
+    '''
+(() => {
+  const viewport = document.querySelector('.stage').getBoundingClientRect();
+  const exit = document.querySelector('$_filmFocus');
+  if (exit?.getAttribute('aria-pressed') !== 'true') return false;
+  const upper = exit.getBoundingClientRect();
+  const transport = [...document.querySelectorAll('[data-film-focus-control]')]
+    .find(button => button.getClientRects().length > 0);
+  const lower = transport?.getBoundingClientRect();
+  const hasBottomControl = lower && lower.top > viewport.height / 2;
+  const clearTop = Math.max(upper.bottom, hasBottomControl ? 0 : lower?.bottom ?? 0);
+  const clearBottom = hasBottomControl ? lower.top : viewport.bottom;
+  return (clearBottom - clearTop) / viewport.height > 0.8 &&
+    document.querySelector('.film-brand').getClientRects().length === 0 &&
+    (document.querySelector('.film-view-segmented-control')?.getClientRects().length ?? 0) === 0;
+})()
+''';
 const _voiceCases = [
   (
     'vi',
@@ -131,11 +153,15 @@ void main() {
                     upcomingRepository: upcoming,
                   ),
                 ),
-                builder: (_, narrow, film) => Center(
-                  child: SizedBox(
-                    width: narrow ? 320 : double.infinity,
-                    height: narrow ? 580 : double.infinity,
-                    child: film,
+                builder: (_, narrow, film) => HomeScaffold(
+                  selectedIndex: AppBottomNavDestination.film.index,
+                  onNavigationTap: (_) {},
+                  body: Center(
+                    child: SizedBox(
+                      width: narrow ? 320 : double.infinity,
+                      height: narrow ? 580 : double.infinity,
+                      child: film,
+                    ),
                   ),
                 ),
               ),
@@ -146,6 +172,12 @@ void main() {
       await _until(tester, 'mounted the Film sky journey', () async {
         return find.byKey(FilmKey.webView).evaluate().isNotEmpty;
       });
+      final tabBar = find.byKey(AppBottomNavKey.bar);
+      expect(tabBar, findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(FilmKey.webView)).bottom,
+        lessThanOrEqualTo(tester.getRect(tabBar).top + 1),
+      );
       final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
       final web = WebViewController.fromPlatform(
         view.platform.params.controller,
@@ -161,6 +193,22 @@ void main() {
         'document.querySelector(${jsonEncode(selector)}).click()',
       );
       Future<bool> has(String script) => _has(web, script);
+      Future<double> focusedSceneShare() async {
+        final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final webView = tester.getSize(find.byKey(FilmKey.webView));
+        final controlsArea = double.parse(
+          (await web.runJavaScriptReturningResult('''
+            [...document.querySelectorAll('$_filmFocus, [data-film-focus-control]')]
+              .reduce((area, button) => {
+                const { width, height } = button.getBoundingClientRect();
+                return area + width * height;
+              }, 0)
+          ''')).toString(),
+        );
+        return (webView.width * webView.height - controlsArea) /
+            (screen.width * screen.height);
+      }
+
       const moonInFocus = '''
       (() => {
         const label = document.querySelector('[data-sky-body="Moon"]');
@@ -169,7 +217,8 @@ void main() {
         const projected = new DOMMatrixReadOnly(label.style.transform);
         const x = (projected.m41 - 16) / layer.offsetWidth;
         const y = (projected.m42 + 26) / layer.offsetHeight;
-        return Math.abs(x - 0.5) < 0.025 && Math.abs(y - 0.29) < 0.025;
+        const subjectY = layer.hasAttribute('data-film-focused') ? 0.5 : 0.29;
+        return Math.abs(x - 0.5) < 0.025 && Math.abs(y - subjectY) < 0.025;
       })()
     ''';
 
@@ -185,6 +234,39 @@ void main() {
     '''),
       );
       expect(
+        await has("document.querySelector('$_filmFocus:enabled') !== null"),
+        isTrue,
+        reason: 'Film offers a focus toggle inside the WebView.',
+      );
+      await click(_filmFocus);
+      await _until(
+        tester,
+        'cleared over 80 percent for the natal scene',
+        () async {
+          final backScope = tester.widget<PopScope<Object?>>(
+            find.byKey(FilmKey.backScope),
+          );
+          return !backScope.canPop &&
+              await has(
+                '$_clearFilmSpace && document.querySelector(".film-explore-actions").getClientRects().length === 0',
+              );
+        },
+      );
+      expect(tabBar, findsOneWidget);
+      final sceneShare = await focusedSceneShare();
+      expect(sceneShare, greaterThan(.8));
+      debugPrint(
+        'Focused natal scene covers ${(sceneShare * 100).toStringAsFixed(1)}% of the screen.',
+      );
+      await _captureSky(tester, web, 'after-chart-focused');
+      await tester.binding.handlePopRoute();
+      await _until(tester, 'restored Film controls with system Back', () {
+        return has('''
+          document.querySelector('$_filmFocus').getAttribute('aria-pressed') === 'false' &&
+          document.querySelector('$chartToggle').getAttribute('aria-pressed') === 'true'
+        ''');
+      });
+      expect(
         await has('''
       (() => {
         const group = document.querySelector('$toggleGroup');
@@ -192,25 +274,29 @@ void main() {
         const chart = group?.querySelector('$chartToggle');
         const active = chart && getComputedStyle(chart);
         const inactive = sky && getComputedStyle(sky);
-        return document.querySelector('.film-voice-toggle')?.nextElementSibling === group &&
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sheen = getComputedStyle(chart, '::after').animationName;
+        const overlay = document.querySelector('.layer').getBoundingClientRect();
+        return group?.contains(document.querySelector('.film-voice-toggle')) &&
           group?.getAttribute('role') === 'group' &&
-          group.querySelectorAll('button').length === 2 &&
+          group.querySelectorAll('[data-film-view]').length === 2 &&
           sky?.textContent === 'Bầu trời' && chart?.textContent === 'Lá số' &&
           sky.getAttribute('aria-pressed') === 'false' &&
           chart.getAttribute('aria-pressed') === 'true' &&
-          active?.backgroundColor === 'rgba(40, 34, 90, 0.78)' &&
-          active.color === 'rgb(240, 239, 236)' &&
-          active.borderTopColor === 'rgb(144, 133, 233)' &&
-          Number(active.fontWeight) >= 600 && active.boxShadow !== 'none' &&
-          inactive?.backgroundColor === 'rgba(0, 0, 0, 0)' &&
-          inactive.color === 'rgb(195, 194, 201)';
+          active?.borderTopColor === 'rgb(219, 196, 160)' &&
+          active.boxShadow !== 'none' &&
+          sheen === (reducedMotion ? 'none' : 'film-glass-sweep') &&
+          getComputedStyle(sky, '::after').animationName === 'none' &&
+          inactive?.backgroundColor === 'rgba(5, 13, 26, 0.42)' &&
+          inactive.borderTopColor !== active.borderTopColor &&
+          Math.abs(overlay.width - window.innerWidth) <= 1 &&
+          Math.abs(overlay.height - window.innerHeight) <= 1;
       })()
     '''),
         isTrue,
         reason:
-            'Sky and chart should be an accessible segmented control beside voice.',
+            'The active view has champagne glass and the stage fills the WebView.',
       );
-      await _captureSky(tester, web, 'before-natal');
       expect(sky.requests, isEmpty);
       await click(toggle);
       await _until(tester, 'loaded the exact position first', () {
@@ -231,12 +317,10 @@ void main() {
         const inactive = getComputedStyle(chart);
         return sky.getAttribute('aria-pressed') === 'true' &&
           chart.getAttribute('aria-pressed') === 'false' &&
-          active.backgroundColor === 'rgba(40, 34, 90, 0.78)' &&
-          active.color === 'rgb(240, 239, 236)' &&
-          active.borderTopColor === 'rgb(144, 133, 233)' &&
-          Number(active.fontWeight) >= 600 && active.boxShadow !== 'none' &&
-          inactive.backgroundColor === 'rgba(0, 0, 0, 0)' &&
-          inactive.color === 'rgb(195, 194, 201)' &&
+          active.borderTopColor === 'rgb(219, 196, 160)' &&
+          active.boxShadow !== 'none' &&
+          inactive.backgroundColor === 'rgba(5, 13, 26, 0.42)' &&
+          inactive.borderTopColor !== active.borderTopColor &&
           document.querySelector('$slider')?.disabled === false &&
           document.querySelector('[data-sky-body="Moon"]') !== null;
       })()
@@ -386,6 +470,31 @@ void main() {
         ''');
       });
       await _captureUpcoming(tester, 'after-sky-controls');
+      await click(_filmFocus);
+      await _until(
+        tester,
+        'centered the selected Moon with Sky playback available',
+        () {
+          return has('''
+          $_clearFilmSpace &&
+          document.querySelector('$play').getClientRects().length > 0 &&
+          document.querySelector('[data-sky-control="date"]').getClientRects().length === 0 &&
+          $moonInFocus
+        ''');
+        },
+      );
+      await _captureSky(tester, web, 'after-sky-focused');
+      await click(_filmFocus);
+      await _until(
+        tester,
+        'restored the original Moon framing and Sky date controls',
+        () {
+          return has('''
+          document.querySelector('[data-sky-control="date"]').getClientRects().length > 0 &&
+          document.querySelector('$planet').value === 'Moon' && $moonInFocus
+        ''');
+        },
+      );
       await web.runJavaScript('''
       (() => {
         const picker = document.querySelector('$planet');
@@ -459,38 +568,133 @@ void main() {
         reason:
             'The Story uses spaced captions and leaves most of the scene visible.',
       );
-      final defaultStorySize = await web.runJavaScriptReturningResult(
-        "parseFloat(getComputedStyle(document.querySelector('.film-upcoming-story')).fontSize)",
-      );
       await _captureUpcoming(tester, 'after-open-story');
+      const captions = '[data-film-caption-toggle]';
+      const focusedStory =
+          '''
+        $_clearFilmSpace &&
+        document.querySelector('.film-upcoming-story').getClientRects().length === 0 &&
+        document.querySelector('[data-upcoming-play]:enabled').getClientRects().length > 0
+      ''';
+      await click(_filmFocus);
+      await _until(tester, 'focused the Story with its Play button', () {
+        return has(focusedStory);
+      });
+      final storySceneShare = await focusedSceneShare();
+      expect(storySceneShare, greaterThan(.8));
+      debugPrint(
+        'Focused Story scene covers ${(storySceneShare * 100).toStringAsFixed(1)}% of the screen.',
+      );
+      await _captureUpcoming(tester, 'after-story-focused');
+      await click(_filmFocus);
+      await _until(tester, 'returned to the expanded Story', () {
+        return has(
+          "document.querySelector('$captions')?.getAttribute('aria-expanded') === 'true'",
+        );
+      });
+      await click(captions);
+      await _until(tester, 'hid the Story with playback still available', () {
+        return has('''
+          document.querySelector('$captions').getAttribute('aria-expanded') === 'false' &&
+          document.querySelector('.film-upcoming-story').getClientRects().length === 0 &&
+          document.querySelector('[data-upcoming-play]:enabled').getClientRects().length > 0
+        ''');
+      });
+      await _captureUpcoming(tester, 'after-story-hidden');
+      await click(captions);
+      await _until(tester, 'restored the selected Story topic', () {
+        return has('''
+          document.querySelector('$captions').getAttribute('aria-expanded') === 'true' &&
+          document.querySelector('.film-upcoming-story').getClientRects().length > 0 &&
+          document.querySelector('[data-upcoming-topic=relationships]').getAttribute('aria-pressed') === 'true'
+        ''');
+      });
       narrow.value = true;
+      await _until(tester, 'resized the same Story to 320 by 580', () {
+        return has('''
+          Math.abs(window.innerWidth - 320) <= 1 &&
+          Math.abs(window.innerHeight - 580) <= 1
+        ''');
+      });
+      final narrowStoryFontSize = double.parse(
+        (await web.runJavaScriptReturningResult('''
+        (() => {
+          const story = document.querySelector('.film-upcoming-story');
+          const layer = story.closest('.layer');
+          const scale = layer.getBoundingClientRect().width / layer.offsetWidth;
+          return parseFloat(getComputedStyle(story).fontSize) * scale;
+        })()
+        ''')).toString(),
+      );
+      expect(
+        narrowStoryFontSize,
+        greaterThanOrEqualTo(14.9),
+        reason: 'Story text is at least 15 CSS px in the narrow viewport.',
+      );
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       await _until(
         tester,
         'kept the same Story readable and scrollable at 320 px with large text',
         () => has('''
-          (() => {
-            const story = document.querySelector('.film-upcoming-story');
-            const topics = document.querySelector('.film-upcoming-topics');
-            return window.innerWidth <= 320 &&
-              parseFloat(getComputedStyle(story).fontSize) > $defaultStorySize * 1.5 &&
-              story.clientHeight > 0 && story.scrollHeight > story.clientHeight &&
-              getComputedStyle(topics).overflowX === 'auto' &&
-              topics.querySelector('[aria-pressed=true]').dataset.upcomingTopic === 'relationships' &&
-              document.querySelector('[data-sky-control]') === null;
-          })()
+        (() => {
+          const story = document.querySelector('.film-upcoming-story');
+          const topics = document.querySelector('.film-upcoming-topics');
+          const layer = story.closest('.layer');
+          const overlay = layer.getBoundingClientRect();
+          const scale = overlay.width / layer.offsetWidth;
+          return Math.abs(window.innerWidth - 320) <= 1 &&
+            Math.abs(overlay.width - window.innerWidth) <= 1 &&
+            Math.abs(overlay.height - window.innerHeight) <= 1 &&
+            parseFloat(getComputedStyle(story).fontSize) * scale > $narrowStoryFontSize * 1.5 &&
+            story.clientHeight > 0 && story.scrollHeight > story.clientHeight &&
+            getComputedStyle(topics).overflowX === 'auto' &&
+            topics.querySelector('[aria-pressed=true]').dataset.upcomingTopic === 'relationships' &&
+            document.querySelector('[data-sky-control]') === null;
+        })()
         '''),
       );
-      await _captureUpcoming(
-        tester,
-        'after-open-story-large-text',
-        viewport: 'iphone-18-pro-max-320x580',
+      expect(
+        await has('''
+        (() => {
+          const story = document.querySelector('.film-upcoming-story');
+          const play = document.querySelector('[data-upcoming-play]');
+          const stage = story.closest('.stage').getBoundingClientRect();
+          const storyBounds = story.getBoundingClientRect();
+          const playBounds = play.getBoundingClientRect();
+          const title = story.querySelector('h1');
+          const lastParagraph = story.querySelector('.film-caption-markdown').lastElementChild;
+          story.scrollTop = story.scrollHeight;
+          const reachesEnd = lastParagraph.getBoundingClientRect().bottom <= storyBounds.bottom + 1;
+          const titleScrolls = title?.getBoundingClientRect().bottom < storyBounds.top;
+          story.scrollTop = 0;
+          return titleScrolls && reachesEnd && play.getBoundingClientRect().top === playBounds.top &&
+            storyBounds.bottom <= playBounds.top && playBounds.bottom <= stage.bottom;
+        })()
+        '''),
+        isTrue,
+        reason: 'The complete Story scrolls above fixed playback controls.',
       );
-      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      await click(_filmFocus);
+      await _until(
+        tester,
+        'cleared over 80 percent at 320 by 580 with large text',
+        () => has(focusedStory),
+      );
+      // Restore the native frame before taking screenshots for the handoff.
       narrow.value = false;
       await _until(tester, 'restored the full Film viewport', () {
         return has('window.innerWidth > 320');
       });
+      await _captureUpcoming(tester, 'after-story-focused-large-text');
+      await click(_filmFocus);
+      await _until(tester, 'restored the Story at the full viewport', () {
+        return has('''
+          document.querySelector('.film-upcoming-story').getClientRects().length > 0 &&
+          document.querySelector('[data-upcoming-topic=relationships]').getAttribute('aria-pressed') === 'true'
+        ''');
+      });
+      await _captureUpcoming(tester, 'after-open-story-large-text');
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
       await click('[data-upcoming-play]');
       await _until(
         tester,
@@ -657,6 +861,7 @@ void main() {
       document.querySelector('$chartToggle')?.getAttribute('aria-pressed') === 'true'
     '''),
       );
+      await _captureSky(tester, web, 'after-chart-restored');
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -1370,8 +1575,7 @@ void main() {
             }
             send(message);
           };
-          Array.from(document.querySelectorAll('.film-reading button'))
-            .find(button => button.textContent.includes('REPLAY')).click();
+          document.querySelector('[data-film-reading-action="replay"]').click();
         ''');
         expect(
           await _has(web, '''
@@ -1429,13 +1633,18 @@ void main() {
           designSize: const Size(390, 844),
           builder: (_, _) => MaterialApp(
             theme: AppTheme.western,
+            debugShowCheckedModeBanner: false,
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: FilmScreen(
-              chartIdentity: filmChartIdentity(user),
-              isActive: true,
-              repository: film,
+            home: HomeScaffold(
+              selectedIndex: AppBottomNavDestination.film.index,
+              onNavigationTap: (_) {},
+              body: FilmScreen(
+                chartIdentity: filmChartIdentity(user),
+                isActive: true,
+                repository: film,
+              ),
             ),
           ),
         ),
@@ -1464,8 +1673,7 @@ void main() {
     expect(film.mode, AstrologyMode.western);
     await _capture(tester, 'pending', 'western');
     await web.runJavaScript('''
-      Array.from(document.querySelectorAll('button'))
-        .find(button => button.textContent.includes('ALL READINGS')).click();
+      document.querySelector('[data-film-all-readings]').click();
     ''');
     await _until(tester, 'offered English All Readings while waiting', () {
       return _has(web, '''
@@ -1552,7 +1760,7 @@ void main() {
           const panel = document.querySelector('.film-reading');
           const title = panel?.querySelector('.film-caption-title');
           return !!title && getComputedStyle(title).opacity === '1' &&
-            panel.querySelector('.film-caption-markdown')?.innerText === 'Personality comes next.' &&
+            panel.querySelector('.film-caption-markdown')?.innerText === ${jsonEncode(_westernPersonality)} &&
             panel.querySelector('[aria-label="Pause film"]:enabled') !== null &&
             panel.querySelector('[aria-label="Next reading"]:disabled') !== null;
         })()
@@ -1570,6 +1778,60 @@ void main() {
       ''');
     });
     await _capture(tester, 'overview-paused', 'western', web: web);
+    await web.runJavaScript("document.querySelector('$_filmFocus').click()");
+    await _until(
+      tester,
+      'showed the paused scene with only the main control',
+      () {
+        return _has(web, '''
+        $_clearFilmSpace &&
+        document.querySelector('.film-reading-copy').getClientRects().length === 0 &&
+        document.querySelector('.film-reading [aria-label="Play film"]:enabled').getClientRects().length > 0
+      ''');
+      },
+    );
+    await _capture(tester, 'after-overview-focused', 'western', web: web);
+    await web.runJavaScript("document.querySelector('$_filmFocus').click()");
+    const captions = '[data-film-caption-toggle]';
+    const expand = '[data-film-caption-expand]';
+    final compactHeight = await web.runJavaScriptReturningResult(
+      "document.querySelector('.film-reading-copy').clientHeight",
+    );
+    await _until(tester, 'previewed a long caption in two lines', () {
+      return _has(web, '''
+        (() => {
+          const copy = document.querySelector('.film-reading-copy');
+          const lines = copy.clientHeight / parseFloat(getComputedStyle(copy).lineHeight);
+          return document.querySelector('$captions')?.getAttribute('aria-expanded') === 'true' &&
+            document.querySelector('$expand')?.getAttribute('aria-expanded') === 'false' &&
+            lines >= 1.95 && lines <= 2.05 && copy.scrollHeight > copy.clientHeight;
+        })()
+      ''');
+    });
+    await web.runJavaScript("document.querySelector('$expand').click()");
+    await _until(tester, 'expanded the full reading', () {
+      return _has(web, '''
+        (() => {
+          const copy = document.querySelector('.film-reading-copy');
+          return document.querySelector('$expand').getAttribute('aria-expanded') === 'true' &&
+            copy.clientHeight > $compactHeight && getComputedStyle(copy).overflowY === 'auto';
+        })()
+      ''');
+    });
+    await _capture(tester, 'after-caption-expanded', 'western', web: web);
+    await web.runJavaScript("document.querySelector('$captions').click()");
+    await _until(
+      tester,
+      'hid the caption while leaving the transport active',
+      () {
+        return _has(web, '''
+        document.querySelector('$captions').getAttribute('aria-expanded') === 'false' &&
+        document.querySelector('.film-reading-copy').getClientRects().length === 0 &&
+        document.querySelector('.film-reading [aria-label="Play film"]:enabled').getClientRects().length > 0
+      ''');
+      },
+    );
+    await _capture(tester, 'after-caption-hidden', 'western', web: web);
     await web.runJavaScript('''
       document.querySelector('[aria-label="Previous reading"]').click();
     ''');
@@ -1578,12 +1840,21 @@ void main() {
       'went to the preceding Overview reading while paused',
       () {
         return _has(web, '''
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.'
+        document.querySelector('.film-caption-markdown')?.textContent === 'The overview starts here.' &&
+        document.querySelector('$captions').getAttribute('aria-expanded') === 'false'
       ''');
       },
     );
+    await web.runJavaScript("document.querySelector('$captions').click()");
+    await _until(tester, 'restored the caption in the chosen reading', () {
+      return _has(web, '''
+        document.querySelector('$captions').getAttribute('aria-expanded') === 'true' &&
+        document.querySelector('$expand').getAttribute('aria-expanded') === 'true' &&
+        document.querySelector('.film-caption-markdown').innerText === 'The overview starts here.'
+      ''');
+    });
     for (final text in [
-      'Personality comes next.',
+      _westernPersonality,
       'Strengths have their own scene.',
       'The overview finishes here.',
     ]) {
@@ -1634,7 +1905,7 @@ Future<void> _expectLockedSceneControls(WebViewController web) async {
         const controls = [...document.querySelectorAll('.film-reading button')];
         const sceneControls = controls.filter(button =>
           ['Previous reading', 'Next reading'].includes(button.getAttribute('aria-label')) ||
-          ['✕ SKY', '↺ REPLAY'].includes(button.textContent));
+          ['sky', 'replay'].includes(button.dataset.filmReadingAction));
         return sceneControls.length === 4 &&
           sceneControls.every(button => button.disabled) &&
           document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null;
@@ -1974,11 +2245,7 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
   );
 }
 
-Future<void> _captureUpcoming(
-  WidgetTester tester,
-  String state, {
-  String viewport = 'iphone-18-pro-max',
-}) async {
+Future<void> _captureUpcoming(WidgetTester tester, String state) async {
   if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_UPCOMING')) {
     return;
   }
@@ -1988,7 +2255,7 @@ Future<void> _captureUpcoming(
       '${date.substring(0, 10).replaceAll('-', '')}-'
       '${date.substring(11, 19).replaceAll(':', '')}';
   await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-    'film-upcoming--$state--$viewport--vi--vedic--$stamp',
+    'film-upcoming--$state--iphone-18-pro-max--vi--vedic--$stamp',
   );
 }
 
@@ -2192,6 +2459,16 @@ const _westernChart = WesternPartnerChartResult(
   ],
 );
 
+const _westernPersonality =
+    'Jupiter in Cancer colors how you make room for the people close to you. '
+    'You may feel most confident when you can turn what you have learned into '
+    'something generous and tangible. In the fifth house, that can be as simple '
+    'as sharing a story, giving a friend room to try their own idea, or returning '
+    'to a creative project you had put aside. Notice when your instinct to help '
+    'makes a conversation easier. Give the other person a moment to tell you '
+    'what kind of help would actually be useful. The same warmth that makes '
+    'you a good host can give your own ideas space to develop at their pace.';
+
 final _westernManifest = FilmManifest(
   filmId: 'western-film',
   locale: 'en',
@@ -2215,7 +2492,7 @@ final _westernManifest = FilmManifest(
     }, 'Your Moon sits in Cancer.'),
     for (final entry in const {
       'identity': 'The overview starts here.',
-      'personality': 'Personality comes next.',
+      'personality': _westernPersonality,
       'strengths': 'Strengths have their own scene.',
       'weaknesses': 'The overview finishes here.',
     }.entries)

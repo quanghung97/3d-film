@@ -244,12 +244,12 @@ export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: numb
   const frame = Math.max(0, Math.min(TOTAL_FRAMES, elapsed * FPS));
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   useLayoutEffect(() => () => camera.clearViewOffset(), [camera]);
-  useFrame(() => {
+  useFrame(({ size }) => {
     setCamera(camera, cameraAt(data, elapsed));
     const view = meteorViewport(frame);
     if (view.scale > 1) {
-      const width = W / view.scale, height = H / view.scale;
-      camera.setViewOffset(W, H, view.x * W - width / 2, view.y * H - height / 2, width, height);
+      const width = size.width / view.scale, height = size.height / view.scale;
+      camera.setViewOffset(size.width, size.height, view.x * size.width - width / 2, view.y * size.height - height / 2, width, height);
     } else if (camera.view?.enabled) camera.clearViewOffset();
   });
   return frame < OT.ground

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FilmCopy } from "./FilmCopy";
+import { FilmCaptionToggle, FilmIcon } from "./FilmControls";
 import { filmLabels } from "./film-locales";
 import { spokenFilmText, filmReadingSeconds } from "./film-manifest";
 import { sky, type SkyNames } from "./film-sky";
@@ -10,9 +11,10 @@ import { signedSeparation, upcomingCombustOrb } from "./upcoming-direction";
 import { skyLabels } from "./sky-locales";
 import { C } from "./store";
 
-export function UpcomingEventsPanel({ locale, names, onBack }: {
+export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
   locale: string;
   names: SkyNames | null;
+  focused: boolean;
   onBack: () => void;
 }) {
   const labels = upcomingLabels(locale);
@@ -27,6 +29,8 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
   const view = C.upcomingScene?.stage.sample === upcoming.sceneSample ? C.upcomingScene : null;
   const scroller = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [captionVisible, setCaptionVisible] = useState(true);
+  const hideStory = Boolean(card && topic && (focused || !captionVisible));
   const format = useMemo(() => new Intl.DateTimeFormat(locale, {
     month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }), [locale]);
@@ -34,8 +38,10 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
   const playing = clip?.state === "playing";
 
   useLayoutEffect(() => {
-    if (scroller.current) scroller.current.scrollTop = topic ? upcoming.scrollTop : upcoming.listScrollTop;
-  }, [card?.id, topic?.topicId]);
+    if (scroller.current && !focused && !hideStory) {
+      scroller.current.scrollTop = topic ? upcoming.scrollTop : upcoming.listScrollTop;
+    }
+  }, [card?.id, topic?.topicId, focused, hideStory]);
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [card?.id]);
@@ -46,7 +52,7 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
     ? Math.floor(clip.elapsed / clip.speechDuration * 100)
     : 0;
   useLayoutEffect(() => {
-    if (!playing) return;
+    if (!playing || hideStory) return;
     const parent = scroller.current;
     const phrase = parent?.querySelector(".film-caption-phrase-current");
     if (!parent || !phrase) return;
@@ -56,7 +62,7 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
       const scale = bounds.height / parent.offsetHeight;
       parent.scrollTop += (line.top - bounds.top) / scale - parent.clientHeight * 0.2;
     }
-  }, [playing, activePhrase]);
+  }, [playing, activePhrase, hideStory]);
 
   const exact = (at: number) => sky.exactSample(at);
   const playLabel = playing ? film.pause : film.play;
@@ -79,8 +85,10 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
         : combustion && separation !== undefined
           ? <span>{number.format(separation)}°{orb !== undefined && ` / ${number.format(orb)}°`}</span>
           : null;
-  return <section className="film-upcoming-panel hit" aria-label={labels.upcoming} lang={locale}
+  return <section className="film-upcoming-panel film-dock film-glass hit" aria-label={labels.upcoming} lang={locale}
     data-upcoming-shot={view?.direction.shot} data-upcoming-shot-progress={view?.shotProgress}>
+    {card && topic && <FilmCaptionToggle locale={locale} visible={!hideStory} controls="film-upcoming-content"
+      onToggle={() => setCaptionVisible((visible) => !visible)} />}
     <header className="film-upcoming-header">
       <button type="button" className="btn" data-upcoming-back onClick={onBack}><span aria-hidden="true">←</span> {labels.back}</button>
       {deck && !card && <time dateTime={new Date(deck.sky.utcMs).toISOString()}>{format.format(deck.sky.utcMs)}</time>}
@@ -90,20 +98,22 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
       </span>}
       {fact && <span className="film-upcoming-aspect">{fact}</span>}
     </header>
-    <h1 ref={heading} tabIndex={-1} className={card ? undefined : "sr-only"} lang={card ? storyLocale : locale}>{card?.masterTitle ?? labels.upcoming}</h1>
+    {(!card || !topic || hideStory) && <h1 ref={heading} tabIndex={-1} className="sr-only"
+      lang={card ? storyLocale : locale}>{card?.masterTitle ?? labels.upcoming}</h1>}
     {upcoming.loading && <p className="film-upcoming-status" role="status">{labels.loading}</p>}
     {upcoming.failed && <p className="film-upcoming-status" role="status">
       {labels.failed} <button type="button" className="btn" onClick={() => upcoming.load()}>{skyLabels(locale).retry}</button>
     </p>}
     {card && topic
       ? <>
-        <nav className="film-upcoming-topics" aria-label={labels.topics} lang={storyLocale}>
-          {card.topics.map(({ topicId, label }) => <button type="button" className="btn" key={topicId}
-            aria-pressed={topicId === topic.topicId} data-upcoming-topic={topicId} onClick={() => upcoming.selectTopic(topicId)}>{label}</button>)}
-        </nav>
-        <div ref={scroller} className="film-upcoming-scroll film-upcoming-story" lang={storyLocale} tabIndex={0}
-          role="region" aria-labelledby="film-upcoming-story-title"
-          onScroll={(event) => { upcoming.scrollTop = event.currentTarget.scrollTop; }}>
+        <div ref={scroller} className="film-upcoming-scroll film-upcoming-story" id="film-upcoming-content"
+          hidden={hideStory} lang={storyLocale} tabIndex={0} role="region" aria-labelledby="film-upcoming-story-title"
+          onScroll={(event) => { if (!hideStory) upcoming.scrollTop = event.currentTarget.scrollTop; }}>
+          {!hideStory && <h1 ref={heading} tabIndex={-1}>{card.masterTitle}</h1>}
+          <nav className="film-upcoming-topics" aria-label={labels.topics} lang={storyLocale}>
+            {card.topics.map(({ topicId, label }) => <button type="button" className="btn" key={topicId}
+              aria-pressed={topicId === topic.topicId} data-upcoming-topic={topicId} onClick={() => upcoming.selectTopic(topicId)}>{label}</button>)}
+          </nav>
           <h2 id="film-upcoming-story-title">{topic.title}</h2>
           <FilmCopy readingId={`${card.id}:${topic.topicId}`} locale={storyLocale} text={topic.narrative}
             elapsed={clip?.elapsed ?? 0} speechDuration={clip?.state === "preparing" ? 0 : clip?.speechDuration ?? 0} />
@@ -111,7 +121,8 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
         <footer className="film-upcoming-footer">
           {milestones.length > 0
             ? <>
-              <button type="button" className="btn on" data-upcoming-play aria-pressed={playing}
+              <button type="button" className="btn on" data-upcoming-play data-film-focus-control aria-pressed={playing}
+                title={playLabel}
                 disabled={!C.appActive || upcoming.sceneLoading || clip?.state === "preparing"}
                 onClick={() => {
                   if (playing || clip?.state === "paused") upcoming.pauseOrResume();
@@ -119,7 +130,7 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
                     const text = spokenFilmText(topic.narrative);
                     upcoming.play(text, filmReadingSeconds(text, storyLocale), exact, !C.reduced);
                   }
-                }}>{clip?.state === "preparing" ? film.preparing : upcoming.sceneLoading ? skyLabels(locale).loading : <><span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playLabel}</>}</button>
+                }}>{clip?.state === "preparing" ? film.preparing : upcoming.sceneLoading ? skyLabels(locale).loading : <><FilmIcon name={playing ? "pause" : "play"} /> {playLabel}</>}</button>
               {milestones.filter(({ id }) => id !== "event").map(({ id, at }) =>
                 <button type="button" className="btn" key={id} data-upcoming-milestone={id} title={format.format(at)}
                   aria-label={`${labels[id]} · ${format.format(at)}`}
@@ -136,7 +147,7 @@ export function UpcomingEventsPanel({ locale, names, onBack }: {
         </footer>
       </>
       : <div ref={scroller} className="film-upcoming-scroll film-upcoming-deck"
-          onScroll={(event) => { upcoming.listScrollTop = event.currentTarget.scrollTop; }}>
+          onScroll={(event) => { if (!focused) upcoming.listScrollTop = event.currentTarget.scrollTop; }}>
         {deck?.cards.map((event) => <button type="button" className="chip" key={event.id} data-upcoming-card={event.id}
           onClick={() => upcoming.openCard(event.id)}>
           <small><time dateTime={event.sortAtUtc}>{format.format(new Date(event.sortAtUtc))}</time></small>

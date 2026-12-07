@@ -52,7 +52,7 @@ export const Planet3D: React.FC<{ name: PlanetName | "moon"; pos: Vector3; spin:
   );
 };
 
-const SaturnRing: React.FC<{ r: number; tex: unknown }> = ({ r, tex }) => {
+export const SaturnRing: React.FC<{ r: number; tex: unknown }> = ({ r, tex }) => {
   const geo = useMemo(() => {
     const g = new RingGeometry(r * 1.3, r * 2.3, 128, 1);
     // UV theo bán kính để texture dải vành (2048×64) chạy từ trong ra ngoài.
