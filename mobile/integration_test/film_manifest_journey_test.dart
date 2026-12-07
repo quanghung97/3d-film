@@ -150,7 +150,9 @@ void main() {
       final web = WebViewController.fromPlatform(
         view.platform.params.controller,
       );
-      const toggle = '.film-sky-toggle';
+      const toggle = '[data-film-view="sky"]';
+      const chartToggle = '[data-film-view="chart"]';
+      const toggleGroup = '.film-view-segmented-control';
       const slider = '[data-sky-control="timeline"]';
       const play = '[data-sky-control="play"]';
       const planet = '[data-sky-control="planet"]';
@@ -177,11 +179,36 @@ void main() {
         () async =>
             find.byKey(FilmKey.loading).evaluate().isEmpty &&
             await has('''
-      document.querySelector('.film-voice-toggle')?.nextElementSibling ===
-        document.querySelector('$toggle') &&
-      document.querySelector('$toggle')?.textContent === 'Bầu trời' &&
+      document.querySelector('.film-voice-toggle') !== null &&
+      document.querySelector('.film-sky-toggle')?.textContent === 'Bầu trời' &&
       document.querySelector('.plabel') !== null
     '''),
+      );
+      expect(
+        await has('''
+      (() => {
+        const group = document.querySelector('$toggleGroup');
+        const sky = group?.querySelector('$toggle');
+        const chart = group?.querySelector('$chartToggle');
+        const active = chart && getComputedStyle(chart);
+        const inactive = sky && getComputedStyle(sky);
+        return document.querySelector('.film-voice-toggle')?.nextElementSibling === group &&
+          group?.getAttribute('role') === 'group' &&
+          group.querySelectorAll('button').length === 2 &&
+          sky?.textContent === 'Bầu trời' && chart?.textContent === 'Lá số' &&
+          sky.getAttribute('aria-pressed') === 'false' &&
+          chart.getAttribute('aria-pressed') === 'true' &&
+          active?.backgroundColor === 'rgba(40, 34, 90, 0.78)' &&
+          active.color === 'rgb(240, 239, 236)' &&
+          active.borderTopColor === 'rgb(144, 133, 233)' &&
+          Number(active.fontWeight) >= 600 && active.boxShadow !== 'none' &&
+          inactive?.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+          inactive.color === 'rgb(195, 194, 201)';
+      })()
+    '''),
+        isTrue,
+        reason:
+            'Sky and chart should be an accessible segmented control beside voice.',
       );
       await _captureSky(tester, web, 'before-natal');
       expect(sky.requests, isEmpty);
@@ -197,9 +224,22 @@ void main() {
         tester,
         'loaded the sky timeline',
         () => has('''
-      document.querySelector('$toggle')?.getAttribute('aria-pressed') === 'true' &&
-      document.querySelector('$slider')?.disabled === false &&
-      document.querySelector('[data-sky-body="Moon"]') !== null
+      (() => {
+        const sky = document.querySelector('$toggle');
+        const chart = document.querySelector('$chartToggle');
+        const active = getComputedStyle(sky);
+        const inactive = getComputedStyle(chart);
+        return sky.getAttribute('aria-pressed') === 'true' &&
+          chart.getAttribute('aria-pressed') === 'false' &&
+          active.backgroundColor === 'rgba(40, 34, 90, 0.78)' &&
+          active.color === 'rgb(240, 239, 236)' &&
+          active.borderTopColor === 'rgb(144, 133, 233)' &&
+          Number(active.fontWeight) >= 600 && active.boxShadow !== 'none' &&
+          inactive.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+          inactive.color === 'rgb(195, 194, 201)' &&
+          document.querySelector('$slider')?.disabled === false &&
+          document.querySelector('[data-sky-body="Moon"]') !== null;
+      })()
     '''),
       );
       expect(sky.requests.last.$2, isTrue);
@@ -600,18 +640,21 @@ void main() {
           return sky.requests.length == dateRequestCount + 1 &&
               await has('''
             document.querySelector('$skyOptions').getAttribute('aria-expanded') === 'false' &&
-            document.querySelector('[data-sky-quality=exact]') !== null
+            document.querySelector('[data-sky-quality=exact]') !== null &&
+            document.querySelector('$toggle')?.getAttribute('aria-pressed') === 'true' &&
+            document.querySelector('$chartToggle')?.getAttribute('aria-pressed') === 'false'
           ''');
         },
       );
       expect(sky.requests.last, (chosenUtc, false));
-      await click(toggle);
+      await click(chartToggle);
       await _until(
         tester,
         'restored the original natal scene',
         () => has('''
       document.querySelector('$slider') === null &&
-      document.querySelector('$toggle')?.textContent === 'Bầu trời'
+      document.querySelector('$toggle')?.getAttribute('aria-pressed') === 'false' &&
+      document.querySelector('$chartToggle')?.getAttribute('aria-pressed') === 'true'
     '''),
       );
       await tester.pumpWidget(const SizedBox.shrink());

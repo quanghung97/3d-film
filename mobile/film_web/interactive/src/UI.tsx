@@ -159,9 +159,31 @@ const Header: React.FC<{ chart: FilmChartPayload; skyNames: SkyNames | null; onO
       <button className="btn hit film-voice-toggle" onClick={() => { sky.pause(false); upcoming.stopPlayback(); bump(); window.AstaraFilmChannel?.postMessage("voiceSettings"); }} aria-label={filmLabels(chart.locale).voice}>{filmLabels(chart.locale).voice}</button>
     )}
     {skyNames && !C.playing && !C.playbackPaused && C.mode === "explore" && (
-      <button className="btn hit film-sky-toggle" lang={chart.locale} aria-pressed={transitView()} disabled={!C.appActive} onClick={toggleSky}>
-        {transitView() ? skyLabels(chart.locale).chart : skyLabels(chart.locale).sky}
-      </button>
+      <div
+        className="hit film-view-segmented-control"
+        role="group"
+        aria-label={`${skyLabels(chart.locale).sky} / ${skyLabels(chart.locale).chart}`}
+        lang={chart.locale}
+      >
+        <button
+          className="btn hit film-view-option film-sky-toggle"
+          data-film-view="sky"
+          aria-pressed={transitView()}
+          disabled={!C.appActive}
+          onClick={() => { if (!transitView()) toggleSky(); }}
+        >
+          {skyLabels(chart.locale).sky}
+        </button>
+        <button
+          className="btn hit film-view-option film-chart-toggle"
+          data-film-view="chart"
+          aria-pressed={!transitView()}
+          disabled={!C.appActive}
+          onClick={() => { if (transitView()) toggleSky(); }}
+        >
+          {skyLabels(chart.locale).chart}
+        </button>
+      </div>
     )}
     <button className="btn hit film-credit-toggle" onClick={onOpenCredits} aria-label="Model credits" title="Model credits">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

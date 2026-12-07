@@ -121,8 +121,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .film-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .film-header-actions { display: flex; align-items: center; gap: 12px; }
 .film-voice-toggle { min-height: 112px; white-space: nowrap; }
-.film-sky-toggle { min-height: 112px; white-space: nowrap; letter-spacing: 0; font-size: 30px; }
-.film-sky-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: rgba(40, 34, 90, 0.78); }
+.film-view-segmented-control { display: flex; flex: none; align-items: center; gap: 4px; min-height: 112px; padding: 6px; border: 1px solid rgba(195, 194, 201, .28); border-radius: 26px; background: rgba(8, 12, 30, .55); backdrop-filter: blur(6px); }
+.film-view-option { min-height: 96px; padding: 0 24px; border-color: transparent; border-radius: 20px; background: transparent; color: var(--secondary); font-size: 30px; font-weight: 400; letter-spacing: 0; white-space: nowrap; transition: border-color .2s, color .2s, background .2s, box-shadow .2s, font-weight .2s; }
+.film-view-option[aria-pressed="true"] { border-color: var(--accent); background: rgba(40, 34, 90, .78); color: var(--ink); font-weight: 700; box-shadow: 0 2px 10px rgba(0, 0, 0, .24); }
+.film-view-option:hover:not([aria-pressed="true"]) { border-color: transparent; background: transparent; color: var(--secondary); }
+.film-view-option:focus-visible:not([aria-pressed="true"]) { border-color: transparent; background: transparent; color: var(--secondary); }
+.film-view-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .film-credit-toggle { display: grid; flex: 0 0 124px; width: 124px; min-height: 124px; place-items: center; margin-top: -8px; padding: 0; border-color: transparent; background: transparent; color: rgba(195, 194, 201, .48); backdrop-filter: none; }
 .film-credit-toggle:hover, .film-credit-toggle:focus-visible { border-color: transparent; background: transparent; color: rgba(240, 239, 236, .9); }
 .film-credit-toggle svg { display: block; width: 48px; height: 48px; }
