@@ -2,32 +2,24 @@ import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, Matrix4, MeshStandardMaterial, Sprite, Vector3, type Mesh, type Object3D, type SpriteMaterial } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { NAK_SPAN, PATTERNS, place } from "../../src/storyboard/placement";
-import { bodyLongitude, R, lonToVec } from "../../src/lib/astro";
+import { PATTERNS, place } from "../../src/storyboard/placement";
+import { bodyLongitude } from "../../src/lib/astro";
 import { glowTexture } from "../../src/lib/textures";
 import { disposeObject } from "./PlanetModel";
 import type { FilmChartPayload } from "./chart";
+import { NAKSHATRA_RELIC_SCALE, nakshatraCenterLongitude, nakshatraRelicCenter } from "./nakshatra-relic-geometry";
 
-const NAKSHATRA_BAND_INNER_RADIUS = R + 1.6;
-const NAKSHATRA_BAND_OUTER_RADIUS = R + 9.2;
-const NAKSHATRA_RING_RADIUS = (NAKSHATRA_BAND_INNER_RADIUS + NAKSHATRA_BAND_OUTER_RADIUS) / 2;
-const SOURCE_NATAL_SCALE = 5.2 / 7.08;
-const NAKSHATRA_SCALE = NAKSHATRA_RING_RADIUS / (7.55 * SOURCE_NATAL_SCALE);
-const NAKSHATRA_RELIC_SCALE = 0.5 * NAKSHATRA_SCALE;
-const NAKSHATRA_ARTWORK_HEIGHT = 0.28 * SOURCE_NATAL_SCALE * NAKSHATRA_SCALE;
 const BLUE_GLOW_SIZE = 2.4;
 const GOLD_GLOW_SIZE = 1.45;
 const RELICS = PATTERNS.map(({ name, p, e }, index) => ({
   index,
-  longitude: (index + 0.5) * NAK_SPAN,
+  longitude: nakshatraCenterLongitude(index),
+  center: nakshatraRelicCenter(index),
   url: `/models/${String(index + 1).padStart(2, "0")}_${name.toLowerCase().replaceAll(" ", "_")}.glb`,
   points: p.map(([x, y]) => new Vector3(x, y, 0.1)),
   lines: new Float32Array(e.flatMap(([a, b]) => [...p[a], 0.08, ...p[b], 0.08])),
   vertices: new Float32Array(p.flatMap(([x, y]) => [x, y, 0.1])),
 }));
-
-export const nakshatraRelicPosition = (longitude: number) =>
-  lonToVec(RELICS[place(longitude).idx].longitude, NAKSHATRA_RING_RADIUS, NAKSHATRA_ARTWORK_HEIGHT);
 
 type GlowStyle = { color: string; emissive: string; intensity: number };
 const connectionPointCache = new WeakMap<Object3D, Vector3[]>();
@@ -124,7 +116,7 @@ const TravelingConnectionGlow: FC<{ points: Vector3[]; time: number; reduced: bo
   </>;
 };
 
-const tintRelic = (object: Object3D, natal: boolean) => object.traverse((node) => {
+const tintRelic = (object: Object3D, natal: boolean, muted: boolean) => object.traverse((node) => {
   if (!("isMesh" in node && node.isMesh)) return;
   const mesh = node as typeof node & { material: MeshStandardMaterial | MeshStandardMaterial[] };
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -142,9 +134,9 @@ const tintRelic = (object: Object3D, natal: boolean) => object.traverse((node) =
       style = { color: "#fff9de", emissive: "#ffe7a3", intensity: natal ? 7.2 : 6.4 };
     }
     if (!style) continue;
-    material.color.set(style.color);
+    material.color.set(style.color).multiplyScalar(muted ? 0.35 : 1);
     material.emissive.set(style.emissive);
-    material.emissiveIntensity = style.intensity;
+    material.emissiveIntensity = style.intensity * (muted ? 0.28 : 1);
     material.toneMapped = false;
     material.needsUpdate = true;
   }
@@ -211,41 +203,43 @@ const RelicFocusGlow: FC<{ object?: Object3D; index: number; time: number; reduc
 };
 
 export const NakshatraRelicRing: React.FC<{
-  chart: FilmChartPayload; models: ReadonlyMap<number, Object3D>; focusLongitude?: number; time: number; reduced: boolean;
-}> = ({ chart, models, focusLongitude, time, reduced }) => {
+  chart: FilmChartPayload; models: ReadonlyMap<number, Object3D>; focusLongitude?: number;
+  isolateFocus?: boolean; time: number; reduced: boolean;
+}> = ({ chart, models, focusLongitude, isolateFocus, time, reduced }) => {
   const focusedIndex = focusLongitude === undefined ? null : place(focusLongitude).idx;
+  const isolatedIndex = isolateFocus ? focusedIndex : null;
   const natalIndices = useMemo(() => new Set(chart.bodies.flatMap((body) => {
     const longitude = bodyLongitude(body);
     return longitude === null ? [] : [place(longitude).idx];
   })), [chart]);
 
   useEffect(() => {
-    models.forEach((object, index) => tintRelic(object, natalIndices.has(index)));
-  }, [models, natalIndices]);
+    models.forEach((object, index) => tintRelic(object, natalIndices.has(index), isolatedIndex !== null && index !== isolatedIndex));
+  }, [models, natalIndices, isolatedIndex]);
 
   return <>
-    {RELICS.map(({ index, longitude, lines, vertices }) => {
-      const center = lonToVec(longitude, NAKSHATRA_RING_RADIUS, NAKSHATRA_ARTWORK_HEIGHT);
+    {RELICS.map(({ index, longitude, center, lines, vertices }) => {
       const facing = longitude * Math.PI / 180 - Math.PI / 2;
       const focused = index === focusedIndex;
+      const opacity = isolatedIndex !== null && !focused ? 0.28 : 1;
       const object = models.get(index);
       return <group key={index} position={center} rotation={[0, facing, 0]} scale={NAKSHATRA_RELIC_SCALE}>
         {!focused && <>
           <sprite renderOrder={4} scale={[BLUE_GLOW_SIZE, BLUE_GLOW_SIZE, 1]}>
-            <spriteMaterial map={glowTexture()} color="#238cff" transparent opacity={natalIndices.has(index) ? 0.34 : 0.25} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+            <spriteMaterial map={glowTexture()} color="#238cff" transparent opacity={opacity * (natalIndices.has(index) ? 0.34 : 0.25)} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </sprite>
           <sprite renderOrder={5} scale={[GOLD_GLOW_SIZE, GOLD_GLOW_SIZE, 1]}>
-            <spriteMaterial map={glowTexture()} color="#ffd45b" transparent opacity={natalIndices.has(index) ? 0.36 : 0.27} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+            <spriteMaterial map={glowTexture()} color="#ffd45b" transparent opacity={opacity * (natalIndices.has(index) ? 0.36 : 0.27)} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </sprite>
         </>}
         {object ? <primitive object={object} /> : <>
           <lineSegments>
             <bufferGeometry><bufferAttribute attach="attributes-position" args={[lines, 3]} /></bufferGeometry>
-            <lineBasicMaterial color="#ead7a9" transparent opacity={focused ? 0.82 : 0.56} blending={AdditiveBlending} depthWrite={false} />
+            <lineBasicMaterial color="#ead7a9" transparent opacity={focused ? 0.82 : 0.56 * opacity} blending={AdditiveBlending} depthWrite={false} />
           </lineSegments>
           <points>
             <bufferGeometry><bufferAttribute attach="attributes-position" args={[vertices, 3]} /></bufferGeometry>
-            <pointsMaterial map={glowTexture()} color="#ffeac1" size={0.22} transparent opacity={0.92} blending={AdditiveBlending} depthWrite={false} />
+            <pointsMaterial map={glowTexture()} color="#ffeac1" size={0.22} transparent opacity={0.92 * opacity} blending={AdditiveBlending} depthWrite={false} />
           </points>
         </>}
         {focused && <RelicFocusGlow object={object} index={index} time={time} reduced={reduced} />}

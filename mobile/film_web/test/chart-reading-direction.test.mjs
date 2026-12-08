@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { groupsForChart, readingForChart, readingsForChart } from '../interactive/src/content.ts';
+import { Orbit } from '../interactive/src/cam.ts';
+import { chartReadingShots } from '../interactive/src/chart-reading-shots.ts';
+import { nakshatraRelicCenter } from '../interactive/src/nakshatra-relic-geometry.ts';
+import { applyCam, hitTargetAt, toScreen } from '../interactive/src/project.ts';
+import { curveFor } from '../src/fullfilm/aspect-curve.ts';
+import { bodyPos } from '../src/lib/astro.ts';
+
+const chart = {
+  mode: 'vedic', locale: 'en', birthTimeVerified: true, referenceDate: '2026-12-08',
+  ascendant: { sign: 'Pisces', degree: '14°00′' },
+  bodies: [
+    { id: 'jupiter', planet: 'Jupiter', sign: 'Cancer', degree: '8°00′' },
+    { id: 'moon', planet: 'Moon', sign: 'Cancer', degree: '25°00′' },
+  ],
+  houses: [{ number: 9, sign: 'Scorpio', planets: [] }, { number: 11, sign: 'Capricorn', planets: [] }],
+  aspects: [
+    { id: 'jupiter-9', sourcePlanet: 'Jupiter', targetHouseNumber: 9 },
+    { id: 'jupiter-11', sourcePlanet: 'Jupiter', targetHouseNumber: 11 },
+    { id: 'moon-11', sourcePlanet: 'Moon', targetHouseNumber: 11 },
+  ],
+};
+
+test('each wheel Nakshatra has a standalone article in both chart modes', () => {
+  const textByMode = [];
+  for (const [mode, groupTitle] of [['vedic', 'Nakshatra'], ['western', 'Lunar Mansions']]) {
+    const current = { ...chart, mode };
+    const group = groupsForChart(current).find(({ title }) => title === groupTitle);
+    assert.ok(group, `expected the ${groupTitle} section`);
+    assert.equal(group.ids.length, 27);
+    assert.equal(new Set(group.ids).size, 27);
+    assert.ok(!readingsForChart(current).some(({ group }) => group === 'deeper'));
+    const articles = group.ids.map((id) => readingForChart(current, id));
+    assert.equal(new Set(articles.map(({ text }) => text)).size, 27);
+    assert.ok(articles.every(({ text, target }) => text.length > 50 && target.kind === 'nakshatra'));
+    assert.equal(articles[0].text,
+      "Ashwini is the star of new beginnings, speed, and divine healing. It is symbolized by a horse's head and associated with the power to swiftly achieve one's goals and bring rapid healing.");
+    assert.equal(articles[8].text,
+      'Ashlesha is the star of embrace, hidden wisdom, binding energy, and transformation. It is symbolized by a coiled serpent and associated with the power to inflict poison, dissolve poison, bind, release, and penetrate deeply.');
+    assert.match(articles[26].text,
+      /^Revati is the star of safe passage.*a fish, a pair of fish, or a small drum.*the power to nourish, protect, and foster growth through sustenance\.$/);
+    textByMode.push(articles.map(({ id, text }) => [id, text]));
+  }
+  assert.deepEqual(textByMode[0], textByMode[1]);
+});
+
+test('a tap near the planet wins where an aspect line is within reach', () => {
+  const viewport = { width: 1080, height: 1920, scale: 390 / 1080, cameraFrame: { lift: 0, zoom: 1 } };
+  const cam = new Orbit().step(0, true);
+  applyCam(cam, viewport);
+  const point = toScreen(bodyPos(chart.bodies[0], chart), viewport);
+  const curve = curveFor({ id: 'jupiter-9', from: 'Jupiter', to: 9, kind: 'aspect' }, chart);
+  const near = toScreen(curve.getPointAt(0.10), viewport);
+  const middle = toScreen(curve.getPointAt(0.5), viewport);
+  assert.ok(Math.hypot(near.x - point.x, near.y - point.y) * viewport.scale < 12);
+  assert.deepEqual(hitTargetAt(near.x, near.y, chart, cam, viewport), { kind: 'body', id: 'jupiter' });
+  assert.deepEqual(hitTargetAt(middle.x, middle.y, chart, cam, viewport), { kind: 'aspect', id: 'jupiter-9' });
+  assert.equal(hitTargetAt(middle.x, middle.y, chart, cam, viewport, false, false), null);
+});
+
+test('a planet or its aspect starts on the planet, shows each outgoing aspect and returns closer', () => {
+  for (const [id, aspects] of [
+    ['body-jupiter', ['aspect-jupiter-9', 'aspect-jupiter-11']],
+    ['aspect-jupiter-11', ['aspect-jupiter-11', 'aspect-jupiter-9']],
+    ['body-moon', ['aspect-moon-11']],
+  ]) {
+    const selected = readingForChart(chart, id);
+    const shots = chartReadingShots(selected, chart);
+    const planet = `body-${selected.target.bodyId}`;
+    assert.deepEqual(shots.map(({ reading }) => reading.id), [planet, planet, ...aspects, planet]);
+    assert.ok(shots.filter(({ beat }) => beat === 'aspect').every(({ duration }) => duration >= 4.5 && duration <= 6));
+    const distance = ({ pos, look }) => pos.distanceTo(look);
+    assert.ok(distance(shots.at(-1).camera(1)) < distance(shots[0].camera(1)));
+    assert.ok(shots[0].camera(1).pos.distanceTo(shots[1].camera(1).pos) > 3);
+  }
+  const noAspects = { ...chart, aspects: [] };
+  const shots = chartReadingShots(readingForChart(noAspects, 'body-jupiter'), noAspects);
+  assert.deepEqual(shots.map(({ beat }) => beat), ['entry', 'entry', 'macro']);
+});
+
+test('a standalone Nakshatra uses three different views of the same relic and zooms in', () => {
+  const viewport = { width: 1080, height: 1920, scale: 390 / 1080, cameraFrame: { lift: 0, zoom: 1 } };
+  const cam = new Orbit().step(0, true);
+  const relic = nakshatraRelicCenter(15);
+  applyCam(cam, viewport);
+  const point = toScreen(relic, viewport);
+  assert.deepEqual(hitTargetAt(point.x, point.y, chart, cam, viewport), { kind: 'nakshatra', id: '16' });
+
+  const reading = readingForChart(chart, 'nakshatra-16');
+  const shots = chartReadingShots(reading, chart);
+  const poses = shots.map((shot) => shot.camera(1));
+  assert.deepEqual(shots.map((shot) => shot.reading.id), Array(3).fill(reading.id));
+  const distances = poses.map(({ pos, look }) => {
+    assert.ok(look.distanceTo(relic) / pos.distanceTo(relic) <= 0.18 + Number.EPSILON);
+    return pos.distanceTo(relic);
+  });
+  assert.ok(distances[0] > distances[1] && distances[1] > distances[2]);
+  assert.ok(poses[0].pos.distanceTo(poses[1].pos) > 4);
+  assert.ok(poses[1].pos.distanceTo(poses[2].pos) > 4);
+});

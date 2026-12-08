@@ -1,8 +1,12 @@
-import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
+import { PerspectiveCamera, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { ascendantLongitude, bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, R, signIndex } from "../../src/lib/astro";
-import { setCamera, type FilmCam } from "./cam";
+import { ascendantLongitude, BODY_RADII, bodyPos, houseMid, HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec, R, signIndex } from "../../src/lib/astro.ts";
+import { curveFor } from "../../src/fullfilm/aspect-curve.ts";
+import { planetKey } from "../../src/fullfilm/config.ts";
+import { PATTERNS } from "../../src/storyboard/placement.ts";
+import { setCamera, type FilmCam } from "./cam.ts";
 import type { FilmViewport } from "./layout";
+import { NAKSHATRA_RELIC_SCALE, nakshatraRelicCenter } from "./nakshatra-relic-geometry.ts";
 
 const camera = new PerspectiveCamera(48, 1, 0.05, 20000);
 export const applyCam = (cam: FilmCam, viewport: FilmViewport) => {
@@ -34,22 +38,10 @@ const visibleHousePoint = (chart: FilmChartPayload, number: number, radius: numb
 
 type ChartAspect = NonNullable<FilmChartPayload["aspects"]>[number];
 
-const aspectCurve = (aspect: ChartAspect, chart: FilmChartPayload) => {
-  const body = chart.bodies.find((candidate) => candidate.planet === aspect.sourcePlanet);
-  const from = body ? bodyPos(body, chart) : null;
-  const to = houseMid(chart, aspect.targetHouseNumber, 44, 0.1);
-  if (!from || !to) return null;
-  const distance = from.distanceTo(to);
-  const lift = Math.min(18, 4 + distance * 0.22);
-  const middle = from.clone().lerp(to, 0.5).add(new Vector3(0, lift, 0));
-  return new CatmullRomCurve3([
-    from,
-    from.clone().lerp(middle, 0.5).add(new Vector3(0, lift * 0.25, 0)),
-    middle,
-    to.clone().lerp(middle, 0.5).add(new Vector3(0, lift * 0.25, 0)),
-    to,
-  ]);
-};
+export const aspectCurve = (aspect: ChartAspect, chart: FilmChartPayload) =>
+  curveFor({ id: aspect.id, from: aspect.sourcePlanet, to: aspect.targetHouseNumber, kind: "aspect" }, chart);
+
+const nakshatraHits = PATTERNS.map(({ index }) => ({ id: String(index + 1), point: nakshatraRelicCenter(index) }));
 
 const pointDistance = (x: number, y: number, points: Vector3[], viewport: FilmViewport) => {
   let best = Infinity;
@@ -79,6 +71,7 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
     return longitude === null ? null : lonToVec(longitude, R, 1.6);
   }
   if (target.kind === "house") return target.houseNumber ? visibleHousePoint(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
+  if (target.kind === "nakshatra") return nakshatraRelicCenter(Number(target.id) - 1);
   if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
     return aspect ? aspectCurve(aspect, chart)?.getPointAt(0.5) ?? null : null;
@@ -88,60 +81,65 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
   return body ? bodyPos(body, chart) : null;
 };
 
-/** Hit test in design pixels; object IDs match the chart DTO passed to Film UI. */
-export const hitTargetAt = (x: number, y: number, chart: FilmChartPayload, cam: FilmCam, viewport: FilmViewport, bodiesOnly = false): { kind: "ascendant" | "body" | "house" | "aspect"; id: string } | null => {
-  applyCam(cam, viewport);
-  const ascendant = ascendantLongitude(chart);
-  if (!bodiesOnly && ascendant !== null) {
-    const point = lonToVec(ascendant, R, 1.6);
-    const screen = toScreen(point, viewport);
-    const reach = Math.max(28, screenRadius(point, 3.4, viewport.height));
-    if (screen.ok && Math.hypot(screen.x - x, screen.y - y) <= reach) return { kind: "ascendant", id: "ascendant" };
-  }
+export type ChartHit = {
+  kind: Exclude<FilmSceneTarget["kind"], "overview" | "period">;
+  id: string;
+};
 
-  const houseHit: { id: string | null; distance: number } = { id: null, distance: Infinity };
-  const offerHouse = (id: string, distance: number, reach: number) => {
-    if (distance <= reach && distance < houseHit.distance) {
-      houseHit.id = id;
-      houseHit.distance = distance;
+/** Prefer a nearby visible object before testing the thin aspect paths behind it. */
+export const hitTargetAt = (
+  x: number, y: number, chart: FilmChartPayload, cam: FilmCam, viewport: FilmViewport,
+  bodiesOnly = false, showAspects = true,
+): ChartHit | null => {
+  applyCam(cam, viewport);
+  const { height, scale } = viewport;
+  let nearest: ChartHit | null = null;
+  let distance = Infinity;
+  const offer = (kind: ChartHit["kind"], id: string, candidate: number, reach: number) => {
+    const planetPriority = nearest?.kind === "body" && kind !== "body" ? 7 / scale : 0;
+    if (candidate <= reach && candidate + planetPriority < distance) {
+      nearest = { kind, id };
+      distance = candidate;
     }
   };
-
-  for (const house of (bodiesOnly ? [] : chart.houses ?? [])) {
-    const index = signIndex(house.sign);
-    if (index === null) continue;
-    const longitude = index * 30 + 15;
-    const glyphPoint = lonToVec(longitude, HOUSE_GLYPH_RADIUS, 0.05);
-    const glyph = toScreen(glyphPoint, viewport);
-    if (glyph.ok) offerHouse(String(house.number), Math.hypot(glyph.x - x, glyph.y - y), Math.max(30, screenRadius(glyphPoint, 8, viewport.height)));
-
-    const romanPoint = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
-    if (!romanPoint) continue;
-    const roman = toScreen(romanPoint, viewport);
-    if (roman.ok) offerHouse(String(house.number), Math.hypot(roman.x - x, roman.y - y), Math.max(26, screenRadius(romanPoint, 5, viewport.height)));
-  }
-  if (houseHit.id) return { kind: "house", id: houseHit.id };
-
-  const best: { current: { kind: "body" | "house" | "aspect"; id: string; distance: number } | null } = { current: null };
-  const offer = (kind: "body" | "house" | "aspect", id: string, distance: number, reach: number) => {
-    if (distance <= reach && (!best.current || distance < best.current.distance)) best.current = { kind, id, distance };
+  const pointHit = (kind: ChartHit["kind"], id: string, point: Vector3, reach: number) => {
+    const screen = toScreen(point, viewport);
+    if (screen.ok) offer(kind, id, Math.hypot(screen.x - x, screen.y - y), reach);
   };
-
   for (const body of chart.bodies) {
     const point = bodyPos(body, chart);
     if (!point) continue;
-    const screen = toScreen(point, viewport);
-    if (screen.ok) offer("body", body.id, Math.hypot(screen.x - x, screen.y - y), Math.max(26, screenRadius(point, 1.5, viewport.height) * 1.3));
+    const radius = BODY_RADII[planetKey(body.planet)] ?? 0.72;
+    const reach = bodiesOnly ? Math.max(26, screenRadius(point, 1.5, height) * 1.3)
+      : Math.max(17 / scale, screenRadius(point, radius, height) + 6 / scale);
+    pointHit("body", body.id, point, reach);
   }
+  if (bodiesOnly) return nearest;
 
+  for (const { id, point } of nakshatraHits) {
+    pointHit("nakshatra", id, point, Math.max(9 / scale, screenRadius(point, NAKSHATRA_RELIC_SCALE, height)));
+  }
+  const ascendant = ascendantLongitude(chart);
+  if (ascendant !== null) {
+    const point = lonToVec(ascendant, R, 1.6);
+    pointHit("ascendant", "ascendant", point, Math.max(28, screenRadius(point, 3.4, height)));
+  }
+  for (const house of chart.houses ?? []) {
+    const index = signIndex(house.sign);
+    if (index === null) continue;
+    const glyph = lonToVec(index * 30 + 15, HOUSE_GLYPH_RADIUS, 0.05);
+    pointHit("house", String(house.number), glyph, Math.max(30, screenRadius(glyph, 8, height)));
+    const romanPoint = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
+    if (romanPoint) pointHit("house", String(house.number), romanPoint, Math.max(26, screenRadius(romanPoint, 5, height)));
+  }
+  if (nearest || !showAspects) return nearest;
   for (const aspect of chart.aspects ?? []) {
     const curve = aspectCurve(aspect, chart);
     if (!curve) continue;
     const points = curve.getSpacedPoints(48);
-    offer("aspect", aspect.id, pointDistance(x, y, points, viewport), 18);
+    offer("aspect", aspect.id, pointDistance(x, y, points, viewport), 7 / scale);
   }
-
-  return best.current ? { kind: best.current.kind, id: best.current.id } : null;
+  return nearest;
 };
 
 export { bodyPos };

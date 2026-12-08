@@ -2,10 +2,11 @@
 import { useSyncExternalStore } from "react";
 import type { FilmCam } from "./cam";
 import type { FilmSceneTarget } from "./chart";
+import type { ChartHit } from "./project";
 import type { SkySample } from "./sky-timeline";
 import type { UpcomingDirection, UpcomingStage } from "./upcoming-direction";
 
-export type Hover = { kind: "ascendant" | "body" | "house" | "aspect"; id: string; label: string; sub: string; x: number; y: number } | null;
+export type Hover = (ChartHit & { label: string; sub: string; x: number; y: number }) | null;
 export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
 
 export const C = {

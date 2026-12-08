@@ -43,6 +43,10 @@ import '../test/support/test_auth_bloc.dart';
 
 const _testVoiceLocale = String.fromEnvironment('FILM_VOICE_DEVICE_LOCALE');
 const _filmFocus = '[data-film-focus-toggle]';
+const _ashleshaArticle =
+    'Ashlesha is the star of embrace, hidden wisdom, binding energy, and transformation. '
+    'It is symbolized by a coiled serpent and associated with the power to inflict poison, '
+    'dissolve poison, bind, release, and penetrate deeply.';
 const _clearFilmSpace =
     '''
 (() => {
@@ -97,6 +101,200 @@ const _voiceCases = [
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Film chart taps open readings without playing the Film', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'film-chart-readings',
+      hasCompletedOnboarding: true,
+      isNewUser: false,
+      language: 'en',
+      mode: AstrologyMode.vedic,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1993, 8, 22),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(
+        chart: VedicPartnerChartResult(
+          ascendant: _chart.ascendant,
+          houses: [
+            ..._chart.houses!,
+            const VedicPartnerChartHouse(
+              house: 9,
+              sign: ZodiacSign.scorpio,
+              aspectedBy: [PartnerChartAspect(planet: AstrologyPlanet.jupiter)],
+            ),
+            const VedicPartnerChartHouse(
+              house: 11,
+              sign: ZodiacSign.capricorn,
+              aspectedBy: [PartnerChartAspect(planet: AstrologyPlanet.jupiter)],
+            ),
+          ],
+        ),
+      ),
+    )..add(const LifeMapChartEvent.started());
+    final film = _FilmRepository();
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.vedic,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FilmScreen(
+              chartIdentity: filmChartIdentity(user),
+              isActive: true,
+              repository: film,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _until(tester, 'mounted the chart WebView', () async {
+      return find.byKey(FilmKey.webView).evaluate().length == 1;
+    });
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    await _until(tester, 'showed the visible planet and All readings', () {
+      return _has(web, '''
+        document.querySelector('[data-film-all-readings]') !== null &&
+        [...document.querySelectorAll('.plabel')].some(label => label.textContent === 'Jupiter')
+      ''');
+    });
+    film.deliver.complete();
+    await _until(tester, 'offered playback for the committed Film', () {
+      return _has(web, '''
+        document.querySelector('[aria-label="Play film"]:enabled, [aria-label="Play without narration"]:enabled') !== null
+      ''');
+    });
+
+    await web.runJavaScript('''
+      window.filmChartPlaybackRequests = [];
+      const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+      window.AstaraFilmChannel.postMessage = message => {
+        if (message.startsWith('{') && JSON.parse(message).type?.startsWith('narration.play')) {
+          window.filmChartPlaybackRequests.push(message);
+        }
+        send(message);
+      };
+      const label = [...document.querySelectorAll('.plabel')].find(label => label.textContent === 'Jupiter');
+      const layer = label.closest('.layer');
+      const stage = layer.closest('.stage');
+      const frame = layer.getBoundingClientRect();
+      const scale = frame.width / layer.offsetWidth;
+      const position = new DOMMatrixReadOnly(label.style.transform);
+      const tap = {
+        pointerType: 'touch', pointerId: 42,
+        clientX: frame.left + (position.m41 - 16) * scale,
+        clientY: frame.top + (position.m42 + 26) * scale,
+      };
+      const capture = stage.setPointerCapture;
+      stage.setPointerCapture = () => {};
+      try {
+        stage.dispatchEvent(new PointerEvent('pointerdown', tap));
+        stage.dispatchEvent(new PointerEvent('pointerup', tap));
+      } finally {
+        stage.setPointerCapture = capture;
+      }
+    ''');
+    Future<void> showsReading(String title) => _until(
+      tester,
+      'showed the reading for $title',
+      () => _has(
+        web,
+        "document.querySelector('#film-reading-title')?.textContent === ${jsonEncode(title)}",
+      ),
+    );
+    Future<void> capture(String state, {int afterMs = 0}) async {
+      if (!Platform.isIOS ||
+          !const bool.fromEnvironment('FILM_CAPTURE_CHART_READINGS')) {
+        return;
+      }
+      await web.runJavaScript(
+        'window.filmChartCaptureAfter = performance.now() + $afterMs;',
+      );
+      await _until(tester, 'rendered the $state camera', () {
+        return _has(web, 'performance.now() >= window.filmChartCaptureAfter');
+      });
+      final localTime = DateTime.now().toLocal().toIso8601String();
+      final stamp =
+          '${localTime.substring(0, 10).replaceAll('-', '')}-'
+          '${localTime.substring(11, 19).replaceAll(':', '')}';
+      await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+        'film--$state--iphone-18-pro-max--en--vedic--$stamp',
+      );
+    }
+
+    await showsReading('Jupiter in Cancer');
+    await capture('after-planet-approach', afterMs: 2100);
+    await showsReading('Jupiter to House 9');
+    await capture('after-first-aspect', afterMs: 2000);
+    await showsReading('Jupiter to House 11');
+    await capture('after-second-aspect', afterMs: 2000);
+    await showsReading('Jupiter in Cancer');
+    await capture('after-planet-close-up', afterMs: 2700);
+
+    await web.runJavaScript('''
+      document.querySelector('[data-film-reading-action="sky"]').click();
+    ''');
+    await _until(tester, 'returned to the complete chart', () {
+      return _has(
+        web,
+        "document.querySelector('[data-film-all-readings]') !== null",
+      );
+    });
+    await web.runJavaScript(
+      "document.querySelector('[data-film-all-readings]').click()",
+    );
+    await _until(tester, 'opened the All readings drawer', () {
+      return _has(web, "document.querySelector('.drawer') !== null");
+    });
+    expect(
+      await _has(web, '''
+        [...document.querySelectorAll('.drawer h3')]
+          .some(heading => heading.textContent === 'Nakshatra' &&
+            heading.parentElement.querySelectorAll('button').length === 27) &&
+        !document.querySelector('.drawer').textContent.includes('GOING DEEPER')
+      '''),
+      isTrue,
+    );
+    await web.runJavaScript('''
+      [...document.querySelectorAll('.drawer h3')]
+        .find(heading => heading.textContent === 'Nakshatra').scrollIntoView();
+    ''');
+    await capture('after-nakshatra-collection', afterMs: 150);
+    await web.runJavaScript('''
+      [...document.querySelectorAll('.drawer .chip')]
+        .find(button => button.querySelector('span')?.textContent === 'Ashlesha').click();
+    ''');
+    await showsReading('Ashlesha');
+    await capture('after-nakshatra-oblique', afterMs: 2500);
+    await capture('after-nakshatra-close-up', afterMs: 6400);
+    await _expectAshleshaArticle(tester, web, 'vedic');
+    expect(
+      await _has(web, '''
+        window.filmChartPlaybackRequests.length === 0 &&
+        document.querySelector('.film-opening-controls, [aria-label="Pause film"]') === null
+      '''),
+      isTrue,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'Film sky toggle plays a loaded Lahiri window and returns to the chart',
@@ -2011,6 +2209,31 @@ void main() {
       ''');
     });
     expect(film.requests, 1);
+    await web.runJavaScript('''
+      document.querySelector('[data-film-reading-action="sky"]').click();
+    ''');
+    await _until(tester, 'returned to the Western chart', () {
+      return _has(
+        web,
+        "document.querySelector('[data-film-all-readings]') !== null",
+      );
+    });
+    await web.runJavaScript('''
+      document.querySelector('[data-film-all-readings]').click();
+    ''');
+    await _until(tester, 'opened the Western Lunar Mansions list', () {
+      return _has(web, '''
+        [...document.querySelectorAll('.drawer h3')]
+          .some(heading => heading.textContent === 'Lunar Mansions')
+      ''');
+    });
+    await web.runJavaScript('''
+      const mansions = [...document.querySelectorAll('.drawer h3')]
+        .find(heading => heading.textContent === 'Lunar Mansions');
+      [...mansions.parentElement.querySelectorAll('.chip')]
+        .find(button => button.querySelector('span')?.textContent === 'Ashlesha').click();
+    ''');
+    await _expectAshleshaArticle(tester, web, 'western');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
@@ -2053,6 +2276,33 @@ Future<void> _expectLockedSceneControls(WebViewController web) async {
     isTrue,
     reason: 'Chart gestures are inactive during playback',
   );
+}
+
+Future<void> _expectAshleshaArticle(
+  WidgetTester tester,
+  WebViewController web,
+  String mode,
+) async {
+  await _until(tester, 'opened Ashlesha in $mode', () {
+    return _has(
+      web,
+      "document.querySelector('#film-reading-title')?.textContent === 'Ashlesha'",
+    );
+  });
+  expect(
+    await _has(
+      web,
+      "document.querySelector('#film-reading-copy').textContent.trim() === ${jsonEncode(_ashleshaArticle)}",
+    ),
+    isTrue,
+    reason: 'Ashlesha includes the same tagline, symbol and power in $mode',
+  );
+  if (Platform.isIOS && const bool.fromEnvironment('FILM_CAPTURE_EVIDENCE')) {
+    await web.runJavaScript('''
+      document.querySelector('[data-film-caption-expand][aria-expanded="false"]')?.click();
+    ''');
+    await _capture(tester, 'after-ashlesha-content', mode, web: web);
+  }
 }
 
 Future<void> _capture(

@@ -8,7 +8,7 @@ import { groupsForChart, readingForChart, readingsForChart } from "./content";
 import { audio } from "./audio";
 import { backToSky, goNext, goPrev, isFilmPlaying, narrationConfigForChart, orbit, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { fitFilmCameraFrame, PORTRAIT, type FilmCameraFrame, type FilmViewport } from "./layout";
-import { applyCam, hitTargetAt, toScreen } from "./project";
+import { applyCam, hitTargetAt, toScreen, type ChartHit } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
 import { normal } from "../../src/lib/fonts";
@@ -33,7 +33,7 @@ declare global {
 const INK = "#f0efec";
 const SECONDARY = "#c3c2c9";
 
-const hoverFor = (chart: FilmChartPayload, hit: { kind: "ascendant" | "body" | "house" | "aspect"; id: string }, x: number, y: number): Hover => {
+const hoverFor = (chart: FilmChartPayload, hit: ChartHit, x: number, y: number): Hover => {
   if (hit.kind === "ascendant") {
     const ascendant = chart.ascendant;
     const reading = readingForChart(chart, "ascendant");
@@ -48,6 +48,10 @@ const hoverFor = (chart: FilmChartPayload, hit: { kind: "ascendant" | "body" | "
     const planets = house?.planets ?? chart.bodies.filter((body) => body.houseNumber === Number(hit.id)).map((body) => body.planet);
     return { kind: hit.kind, id: hit.id, label: house?.sign ? `House ${hit.id} · ${house.sign}` : `House ${hit.id}`, sub: planets.length ? planets.join(" · ") : "No listed planets", x, y };
   }
+  if (hit.kind === "nakshatra") {
+    const reading = readingForChart(chart, `nakshatra-${hit.id}`);
+    return reading ? { ...hit, label: reading.label, sub: filmLabels(chart.locale).mansions[chart.mode], x, y } : null;
+  }
   const aspect = chart.aspects?.find((candidate) => candidate.id === hit.id);
   return { kind: hit.kind, id: hit.id, label: aspect ? `${aspect.sourcePlanet} → House ${aspect.targetHouseNumber}` : "Chart aspect", sub: aspect?.strength ? `Strength ${aspect.strength}` : "Tap to read", x, y };
 };
@@ -58,7 +62,7 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   pickRef.current = (x, y) => {
     if (!C.cam || C.drawer || upcoming.active) return null;
     const display = sky.active ? skyChart(chart) : chart;
-    const target = hitTargetAt(x, y, display, C.cam, viewport, sky.active);
+    const target = hitTargetAt(x, y, display, C.cam, viewport, sky.active, C.showAspects || C.sceneAspectId !== null);
     return target ? hoverFor(display, target, x, y) : null;
   };
 

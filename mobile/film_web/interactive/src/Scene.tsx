@@ -13,7 +13,8 @@ import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
 import { BODY_RADII, R, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
-import { AspectDanceLayer, AspectLinks, curveFor } from "../../src/fullfilm/Links";
+import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
+import { curveFor } from "../../src/fullfilm/aspect-curve";
 import { DignityLayer } from "../../src/fullfilm/Dignity";
 import { Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
@@ -23,6 +24,7 @@ import { glowTexture, planetHaloTexture } from "../../src/lib/textures";
 import { normal } from "../../src/lib/fonts";
 import { romanTex } from "../../src/fullfilm/neon";
 import { focusPointForTarget } from "./project";
+import { nakshatraCenterLongitude } from "./nakshatra-relic-geometry";
 import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
 import { NakshatraRelicRing, useNakshatraRelics } from "./NakshatraRelicRing";
 import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
@@ -221,7 +223,7 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
       chart={chart}
       local={C.reduced ? 80 : local * 24}
       len={linkLength}
-      hold={C.ruleScene && C.sceneBeat === "aspect"}
+      hold={C.sceneBeat === "aspect" && (C.ruleScene || !C.narrationMode && !C.playing)}
       t={t}
       family={normal.fontFamily}
       cam={C.cam?.pos ?? new Vector3(0, 0, 100)}
@@ -234,7 +236,7 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
   if (target.kind === "body") return chart.bodies.find((body) => body.id === (target.bodyId ?? target.id)) ?? null;
   if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
-    return chart.bodies.find((body) => body.planet === aspect?.sourcePlanet) ?? null;
+    return chart.bodies.find((body) => body.id === target.bodyId || planetKey(body.planet) === planetKey(aspect?.sourcePlanet ?? "")) ?? null;
   }
   if (target.kind === "period") {
     const period = chart.lifePeriods?.find((candidate) => `${candidate.planet}:${candidate.start}` === target.id || candidate.planet === target.id);
@@ -276,11 +278,13 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
 
   const ascLon = ascendantLongitude(chart);
   const focusedAscendant = target?.kind === "ascendant";
+  const focusedNakshatra = target?.kind === "nakshatra";
   const ascendantHovered = hover?.kind === "ascendant";
   const focusLongitude = direction?.focusLongitude ??
-    (focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null);
+    (focusedNakshatra ? nakshatraCenterLongitude(Number(target.id) - 1)
+      : focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null);
   const relicLongitude = target && C.ruleScene && !target.focusNakshatra && !focusedAscendant ? null : focusLongitude;
-  const effectPos = target ? focusPointForTarget(target, chart) : null;
+  const effectPos = target && !focusedNakshatra ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
 
@@ -292,8 +296,10 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.19} tint={SKY_TINT} />
     <ambientLight intensity={0.28} />
-    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} strength={eventScene ? 0.62 : 0.9} />
-    <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined} time={t} reduced={C.reduced} />
+    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t}
+      strength={focusedNakshatra ? 0.36 : eventScene || C.sceneBeat === "aspect" && !C.playing && !C.narrationMode ? 0.62 : 0.9} />
+    <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined}
+      isolateFocus={focusedNakshatra} time={t} reduced={C.reduced} />
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.29} reduced={C.reduced} />
     {bodies.map((body) => {
@@ -302,7 +308,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
         return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
       }
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene)} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene) || focusedNakshatra} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}

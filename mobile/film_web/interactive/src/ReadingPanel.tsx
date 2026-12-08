@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { FilmChartPayload } from "./chart";
 import type { FilmReading } from "./content";
-import { backToSky, cycleReadingRate, goNext, goPrev, isFilmPlaying, replayReading } from "./engine";
+import { backToSky, cycleReadingRate, goNext, goPrev, holdChartReading, isFilmPlaying, replayReading } from "./engine";
 import { FilmCopy } from "./FilmCopy";
 import { FilmCaptionToggle, FilmIcon, FilmPlayButton } from "./FilmControls";
 import { filmLabels } from "./film-locales";
@@ -58,7 +58,8 @@ export function ReadingPanel({ reading, chart, visible, expanded, onToggle, onEx
         <div className="film-reading-heading">
           <h1 id="film-reading-title" className="film-caption-title">{reading.label}</h1>
           {(expanded || hasMore || reading.data) && <button type="button" className="btn film-icon-button film-caption-expand" data-film-caption-expand
-            lang={chart.locale} aria-label={disclosure} title={disclosure} aria-expanded={expanded} aria-controls="film-reading-copy" onClick={onExpand}>
+            lang={chart.locale} aria-label={disclosure} title={disclosure} aria-expanded={expanded} aria-controls="film-reading-copy"
+            onClick={() => { if (!expanded) holdChartReading(); onExpand(); }}>
             <FilmIcon name={expanded ? "compact" : "expand"} />
           </button>}
         </div>

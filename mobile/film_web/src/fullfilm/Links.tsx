@@ -5,24 +5,13 @@ import { AdditiveBlending, CatmullRomCurve3, Color, DoubleSide, Vector3 } from "
 import type { FilmChartPayload } from "../../interactive/src/chart";
 import { glowTexture, labelTexture, ringTexture, streakTexture } from "../lib/textures";
 import { bodyPos, englishSignName, houseMid } from "../lib/astro";
-import { colorOf, planetKey, type Link } from "./config";
+import { colorOf, type Link } from "./config";
+import { curveFor } from "./aspect-curve";
 import { StellarParticles, createLineGlitter } from "./StellarParticles";
 
 const KIND_LABEL = "ASPECT";
 const ASPECT_GOLD = "#ffd366";
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
-
-export const curveFor = (l: Link, chart: FilmChartPayload) => {
-  const source = chart.bodies.find((body) => planetKey(body.planet) === planetKey(l.from));
-  const a = source ? bodyPos(source, chart) : null;
-  const b = houseMid(chart, l.to, 44, 0.1);
-  if (!a || !b) return null;
-  const d = a.distanceTo(b);
-  const lift = Math.min(18, 4 + d * 0.22);
-  const mid = a.clone().lerp(b, 0.5).add(V(0, lift, 0));
-  mid.multiplyScalar(0.92);
-  return new CatmullRomCurve3([a, a.clone().lerp(mid, 0.5).add(V(0, lift * 0.25, 0)), mid, b.clone().lerp(mid, 0.5).add(V(0, lift * 0.25, 0)), b]);
-};
 
 const toLabel = (l: Link, chart: FilmChartPayload) => {
   const sign = chart.houses?.find((house) => house.number === l.to)?.sign;

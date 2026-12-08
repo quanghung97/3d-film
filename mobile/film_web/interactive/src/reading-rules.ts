@@ -31,21 +31,6 @@ export const HOUSE_THEME: Record<number, string> = {
   12: "rest, solitude, spending and endings",
 };
 
-export const HOUSE_ACTION: Record<number, string> = {
-  1: "choose how you want to show up in a new situation",
-  2: "decide where to put your time and money",
-  3: "try a skill in practice or start a useful conversation",
-  4: "make space at home for what helps you settle",
-  5: "make something for the pleasure of doing it",
-  6: "adjust one habit that shapes your working day",
-  7: "talk through what each person needs from an agreement",
-  8: "say what you are willing to share and what you want to keep",
-  9: "test an old assumption against something you are learning",
-  10: "choose a result you want to be known for",
-  11: "put time into a group or goal that matters to you",
-  12: "set aside time to rest and think before your next move",
-};
-
 export const SIGN_STYLE: Record<string, string> = {
   Aries: "by taking the first step",
   Taurus: "by building at a steady pace",

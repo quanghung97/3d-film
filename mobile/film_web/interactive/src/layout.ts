@@ -6,7 +6,7 @@ export const PORTRAIT = requested
 export const W = PORTRAIT ? 1080 : 1920;
 export const H = PORTRAIT ? 1920 : 1080;
 export type FilmCameraFrame = { lift: number; zoom: number };
-export type FilmViewport = { width: number; height: number; cameraFrame: FilmCameraFrame };
+export type FilmViewport = { width: number; height: number; scale: number; cameraFrame: FilmCameraFrame };
 
 export const CENTERED_CAMERA_FRAME: FilmCameraFrame = { lift: 0, zoom: 1 };
 

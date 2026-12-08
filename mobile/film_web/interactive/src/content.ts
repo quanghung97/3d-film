@@ -1,6 +1,10 @@
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { HOUSE_ACTION, HOUSE_THEME, PERIOD_THEME, PLANET_FUNCTION, SIGN_STYLE } from "./reading-rules.ts";
+import { HOUSE_THEME, PERIOD_THEME, PLANET_FUNCTION, SIGN_STYLE } from "./reading-rules.ts";
 import { ascendantLongitude, englishSignName } from "../../src/lib/astro.ts";
+import { PATTERNS } from "../../src/storyboard/placement.ts";
+import { planetKey } from "../../src/fullfilm/config.ts";
+import { filmLabels } from "./film-locales.ts";
+import { NAKSHATRA_ARTICLES } from "./nakshatra-articles.ts";
 
 export type FilmReading = {
   id: string;
@@ -20,13 +24,12 @@ export type Reading = FilmReading;
 export type ReadingGroup = { title: string; ids: string[] };
 
 const bodyReadingId = (bodyId: string) => `body-${encodeURIComponent(bodyId)}`;
-const deeperReadingId = (bodyId: string) => `deeper-${encodeURIComponent(bodyId)}`;
 const aspectReadingId = (aspectId: string) => `aspect-${encodeURIComponent(aspectId)}`;
 export const houseReading = (number: number) => `house-${number}`;
 
 const bodyFor = (chart: FilmChartPayload, reference: string) => {
-  const key = reference.trim().toLowerCase();
-  return chart.bodies.find((body) => body.id === reference || body.planet.trim().toLowerCase() === key);
+  const key = planetKey(reference).trim().toLowerCase();
+  return chart.bodies.find((body) => body.id === reference || planetKey(body.planet).trim().toLowerCase() === key);
 };
 const list = new Intl.ListFormat("en", { type: "conjunction" });
 const englishDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -204,27 +207,19 @@ const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
   });
 };
 
-const deeperReading = (chart: FilmChartPayload, body: FilmChartPayload["bodies"][number]): FilmReading => {
-  const place = placement(body);
-  const house = body.houseNumber;
-  const ruled = chart.houses?.filter(({ lord }) => lord && bodyFor(chart, lord)?.id === body.id) ?? [];
-  const mansion = body.nakshatra?.split(" (")[0];
-  const theme = mansion ? ASC_NAKSHATRA_THEMES[mansion] : undefined;
+const nakshatraReadings: FilmReading[] = PATTERNS.map(({ index, name }) => {
+  const article = NAKSHATRA_ARTICLES[name];
   return {
-    id: deeperReadingId(body.id), kind: "fact", kicker: `${body.planet.toUpperCase()} · DETAIL`, label: `Explore ${body.planet}`,
-    data: place,
-    text: [
-      `${body.planet} sits in ${englishSignName(body.sign)}${house ? ` in House ${house}` : ""}.`,
-      mansion ? `It falls in ${mansion}${body.pada ? `, quarter ${body.pada}` : ""}${theme ? `, which emphasizes ${theme}` : ""}.` : "",
-      ruled.length ? `${body.planet} also rules ${list.format(ruled.map(({ number }) => `House ${number}`))}.` : "",
-      body.motion === "retrograde" ? "It was moving retrograde at your birth." : "",
-      house && HOUSE_ACTION[house] ? `A practical way to explore this placement is to ${HOUSE_ACTION[house]}.` : "",
-    ].filter(Boolean).join(" "),
-    group: "deeper", target: { kind: "body", id: body.id, bodyId: body.id },
+    id: `nakshatra-${index + 1}`, kind: "fact", kicker: article.sanskrit, label: name,
+    data: article.sanskrit, text: article.text, locale: "en",
+    group: "nakshatra", target: { kind: "nakshatra", id: String(index + 1) },
   };
-};
+});
 
+const chartReadings = new WeakMap<FilmChartPayload, FilmReading[]>();
 export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
+  const cached = chartReadings.get(chart);
+  if (cached) return cached;
   const ascendant = ascendantReading(chart);
   const bodies = chart.bodies.map(bodyReading);
   const periods = periodReadings(chart);
@@ -234,8 +229,9 @@ export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
     .sort((a, b) => a - b)
     .map((number) => houseReadingFor(chart, number));
   const aspects = (chart.aspects ?? []).map((aspect) => aspectReadingFor(chart, aspect));
-  const deeper = chart.bodies.map((body) => deeperReading(chart, body));
-  return [overviewReading(chart), ...(ascendant ? [ascendant] : []), ...bodies, ...periods, ...houses, ...aspects, ...deeper];
+  const readings = [overviewReading(chart), ...(ascendant ? [ascendant] : []), ...bodies, ...periods, ...houses, ...aspects, ...nakshatraReadings];
+  chartReadings.set(chart, readings);
+  return readings;
 };
 
 export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
@@ -248,7 +244,7 @@ export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
     { title: "LIFE CHAPTERS", ids: readings.filter((reading) => reading.group === "period").map((reading) => reading.id) },
     { title: houseIds.length === 12 ? "THE 12 HOUSES" : "HOUSES", ids: houseIds },
     { title: "ASPECTS", ids: readings.filter((reading) => reading.group === "aspect").map((reading) => reading.id) },
-    { title: "GOING DEEPER", ids: readings.filter((reading) => reading.group === "deeper").map((reading) => reading.id) },
+    { title: filmLabels(chart.locale).mansions[chart.mode], ids: nakshatraReadings.map(({ id }) => id) },
   ];
   return groups.filter((group) => group.ids.length > 0);
 };
@@ -270,5 +266,4 @@ export const previousReadingId = (chart: FilmChartPayload, id: string) => {
 };
 
 export const bodyReadingIdFor = bodyReadingId;
-export const deeperReadingIdFor = deeperReadingId;
 export const aspectReadingIdFor = aspectReadingId;
