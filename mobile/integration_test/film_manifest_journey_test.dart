@@ -808,7 +808,23 @@ void main() {
             document.querySelector('$timeline').getBoundingClientRect().top
         ''');
       });
-      await _captureUpcoming(tester, 'after-timeline-all-states');
+      final lifecycleOrder = await has('''
+        Array.from(document.querySelectorAll('$timeline [data-upcoming-timing]'),
+          row => row.dataset.upcomingTiming).join('|') ===
+          'just_happened|ongoing|future|future|future|future'
+      ''');
+      await _captureUpcoming(
+        tester,
+        lifecycleOrder
+            ? 'after-timeline-lifecycle-order'
+            : 'before-timeline-lifecycle-order',
+      );
+      expect(
+        lifecycleOrder,
+        isTrue,
+        reason:
+            'The completed event comes before the ongoing event even when the ongoing event started earlier.',
+      );
       expect(
         await has('''
           document.querySelector('[data-upcoming-card="legacy"]') !== null &&
@@ -2607,11 +2623,12 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
     yield FilmUpcoming(
       sky: sample,
       cards: [
+        // The ongoing event started before the recently completed event.
         for (final (id, title, at, timing) in [
           (
             'recent',
             'Sao Kim đổi cung',
-            anchor.subtract(const Duration(days: 3)),
+            anchor.subtract(const Duration(hours: 12)),
             UpcomingTransitTiming.justHappened,
           ),
           (

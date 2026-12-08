@@ -170,10 +170,8 @@ export class UpcomingEvents {
     this.deckRequest = null;
     this.failed = deck?.sky.utcMs !== this.anchor;
     if (!this.failed && deck) {
-      this.deck = {
-        ...deck,
-        cards: [...deck.cards].sort((a, b) => Date.parse(a.sortAtUtc) - Date.parse(b.sortAtUtc)),
-      };
+      // Keep the lifecycle order Core supplies to Film and Home.
+      this.deck = deck;
       this.deckLanguage = this.language;
       this.listScrollTop = null;
       if (this.cardId && !this.card?.topics.length) this.closeCard();

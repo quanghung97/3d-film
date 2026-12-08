@@ -51,19 +51,23 @@ test("keeps the last deck on failure and drops an out-of-order deck", () => {
   assert.ok(events.failed);
 });
 
-test("orders the timeline by date and targets the nearest future event by Core timing", () => {
+test("keeps Core's lifecycle order with overlapping dates and targets the first future event", () => {
   const { events, requests } = setup();
   const at = (hours) => new Date(anchor + hours * 3600_000).toISOString();
   events.receiveDeck(requests[0].requestId, {
     sky: sky(anchor),
     cards: [
-      { ...card, id: "later", sortAtUtc: at(48), timing: "future" },
-      { ...card, id: "ongoing", sortAtUtc: at(1), timing: "ongoing" },
-      { ...card, id: "nearest", sortAtUtc: at(2), timing: "future" },
+      { ...card, id: "recent", sortAtUtc: at(-12), timing: "just_happened" },
       { ...card, id: "past", sortAtUtc: at(-24), timing: "just_happened" },
+      { ...card, id: "ongoing", sortAtUtc: at(-48), timing: "ongoing" },
+      { ...card, id: "other-ongoing", sortAtUtc: at(-6), timing: "ongoing" },
+      { ...card, id: "nearest", sortAtUtc: at(2), timing: "future" },
+      { ...card, id: "later", sortAtUtc: at(48), timing: "future" },
     ],
   });
-  assert.deepEqual(events.deck.cards.map(({ id }) => id), ["past", "ongoing", "nearest", "later"]);
+  assert.deepEqual(events.deck.cards.map(({ id }) => id), [
+    "recent", "past", "ongoing", "other-ongoing", "nearest", "later",
+  ]);
   assert.equal(events.firstFutureCardId, "nearest");
   assert.equal(events.card, undefined);
 
