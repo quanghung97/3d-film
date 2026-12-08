@@ -3,8 +3,8 @@ import 'package:astara/data/transit/models/responses/upcoming_transits_response.
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
-import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
+import 'package:astara/shared/extensions/string_extensions.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'film_upcoming_response.g.dart';
@@ -38,6 +38,7 @@ class FilmUpcomingCardResponse {
     required this.sortAtUtc,
     required this.topics,
     this.timing,
+    this.milestones,
     this.eventType,
     this.house,
     this.scene,
@@ -61,6 +62,9 @@ class FilmUpcomingCardResponse {
   /// Core's lifecycle at the requested UTC instant. Older gateways omit it.
   @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
   final UpcomingTransitTiming? timing;
+
+  /// Core's UTC entry, exact and exit dates as in Home. Older gateways omit them.
+  final UpcomingTransitMilestonesResponse? milestones;
 
   /// Core Rework event code, absent for older Film responses.
   @JsonKey(unknownEnumValue: FilmUpcomingEventType.unknown)
@@ -176,18 +180,12 @@ extension FilmUpcomingMapping on FilmUpcomingResponse {
             masterTitle: card.masterTitle,
             sortAtUtc: card.sortAtUtc,
             timing: card.timing,
+            entryAtUtc: card.milestones?.entryAtUtc.toDateTimeOrNull,
+            exactAtUtc: card.milestones?.exactAtUtc.toDateTimeOrNull,
+            exitAtUtc: card.milestones?.exitAtUtc.toDateTimeOrNull,
             eventType: card.eventType,
             house: card.house,
-            topics: [
-              for (final topic in card.topics)
-                TransitEventTopic(
-                  topicId: topic.topicId,
-                  label: topic.label,
-                  title: topic.title,
-                  narrative: topic.narrative,
-                  chatQuestion: topic.chatQuestion,
-                ),
-            ],
+            topics: [for (final topic in card.topics) topic.toEntity()],
             scene: card.scene?.toEntity(),
           ),
       ],

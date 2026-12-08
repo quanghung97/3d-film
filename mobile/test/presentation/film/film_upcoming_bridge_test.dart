@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'forwards the Core timing and accepts old or unknown timing values',
+    'forwards ordered Core topics, timing and milestones for Film',
     () async {
       final anchor = DateTime.utc(2026, 12, 8);
       final atUtcMs = anchor.millisecondsSinceEpoch;
@@ -42,8 +42,26 @@ void main() {
               'id': timing ?? 'legacy',
               'masterTitle': 'Story',
               'sortAtUtc': anchor.toIso8601String(),
-              'topics': [],
+              'topics': [
+                for (final (id, label) in [
+                  ('work', 'Công việc'),
+                  ('friends', 'Bạn bè'),
+                ])
+                  {
+                    'topicId': id,
+                    'label': label,
+                    'title': 'Câu chuyện về $label',
+                    'narrative': '**$label**',
+                    'chatQuestion': 'Hôm nay nên chú ý điều gì?',
+                  },
+              ],
               'timing': ?timing,
+              if (timing == 'ongoing')
+                'milestones': {
+                  'entryAtUtc': '2026-12-05T10:15:00.000Z',
+                  'exactAtUtc': '',
+                  'exitAtUtc': '2026-12-12T06:30:00.000Z',
+                },
             },
         ],
       }).toEntity(atUtcMs);
@@ -79,6 +97,25 @@ void main() {
         'future',
         null,
         null,
+      ]);
+      expect(cards[1]['milestones'], {
+        'entryAtUtc': '2026-12-05T10:15:00.000Z',
+        'exitAtUtc': '2026-12-12T06:30:00.000Z',
+      });
+      expect(cards[3]['milestones'], isEmpty);
+      expect(cards[1]['topics'], [
+        {
+          'topicId': 'work',
+          'label': 'Công việc',
+          'title': 'Câu chuyện về Công việc',
+          'narrative': '**Công việc**',
+        },
+        {
+          'topicId': 'friends',
+          'label': 'Bạn bè',
+          'title': 'Câu chuyện về Bạn bè',
+          'narrative': '**Bạn bè**',
+        },
       ]);
     },
   );

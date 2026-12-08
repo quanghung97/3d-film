@@ -138,6 +138,16 @@ abstract class UpcomingTransitTopicResponse
       _$UpcomingTransitTopicResponseFromJson(json);
 }
 
+extension UpcomingTransitTopicResponseMapping on UpcomingTransitTopicResponse {
+  TransitEventTopic toEntity() => TransitEventTopic(
+    topicId: topicId,
+    label: label,
+    title: title,
+    narrative: narrative,
+    chatQuestion: chatQuestion,
+  );
+}
+
 /// Wire shape of a card's `milestones`; `earlierMilestoneMissing` is unused.
 @freezed
 abstract class UpcomingTransitMilestonesResponse
@@ -194,17 +204,7 @@ extension UpcomingTransitCardResponseMapping on UpcomingTransitCardResponse {
     astroNote: _present(astroNote),
     masterTitle: masterTitle,
     house: house,
-    topics: topics
-        .map(
-          (topic) => TransitEventTopic(
-            topicId: topic.topicId,
-            label: topic.label,
-            title: topic.title,
-            narrative: topic.narrative,
-            chatQuestion: topic.chatQuestion,
-          ),
-        )
-        .toList(growable: false),
+    topics: topics.map((topic) => topic.toEntity()).toList(growable: false),
     why: why?.toEntity(),
     chatQuestions: chatQuestions
         .where((question) => !question.isNullOrBlank)

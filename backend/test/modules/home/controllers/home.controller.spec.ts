@@ -189,7 +189,7 @@ describe('HomeController', () => {
       expect(responses[503].description).toContain('AI-001');
     });
 
-    it('publishes the optional Film timing values in OpenAPI', async () => {
+    it('publishes optional Film timing and milestones in OpenAPI', async () => {
       const app = moduleRef.createNestApplication();
       try {
         const document = SwaggerModule.createDocument(
@@ -200,7 +200,11 @@ describe('HomeController', () => {
         expect(schema.properties.timing.enum).toEqual([
           'just_happened', 'ongoing', 'future',
         ]);
+        expect(schema.properties.milestones.$ref).toBe(
+          '#/components/schemas/UpcomingTransitMilestonesDto',
+        );
         expect(schema.required).not.toContain('timing');
+        expect(schema.required).not.toContain('milestones');
       } finally {
         await app.close();
       }

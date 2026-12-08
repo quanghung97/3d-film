@@ -77,16 +77,17 @@ test("orders the timeline by date and targets the nearest future event by Core t
   assert.equal(requests.length, 1);
 });
 
-test("uses the deck anchor for missing timing and leaves the start unset when there is no future event", () => {
+test("does not jump to an event whose timing is missing", () => {
   const { events, requests } = setup();
-  const past = { ...card, id: "past", sortAtUtc: new Date(anchor - 1).toISOString() };
-  const later = { ...card, id: "at-anchor", sortAtUtc: new Date(anchor).toISOString() };
-  events.receiveDeck(requests[0].requestId, { sky: sky(anchor), cards: [past, later] });
-  assert.equal(events.firstFutureCardId, "at-anchor");
+  const ongoing = { ...card, id: "ongoing", sortAtUtc: new Date(anchor - 86400_000).toISOString(), timing: "ongoing" };
+  const unclassified = { ...card, id: "unclassified", sortAtUtc: new Date(anchor + 3600_000).toISOString() };
+  const future = { ...card, id: "future", sortAtUtc: exactAtUtc, timing: "future" };
+  events.receiveDeck(requests[0].requestId, { sky: sky(anchor), cards: [ongoing, unclassified, future] });
+  assert.equal(events.firstFutureCardId, "future");
 
   events.listScrollTop = 480;
   events.open("sky", anchor + 1, "vi");
-  events.receiveDeck(requests.at(-1).requestId, { sky: sky(anchor + 1), cards: [past, later] });
+  events.receiveDeck(requests.at(-1).requestId, { sky: sky(anchor + 1), cards: [ongoing, unclassified] });
   assert.equal(events.firstFutureCardId, undefined);
   assert.equal(events.listScrollTop, null);
 });

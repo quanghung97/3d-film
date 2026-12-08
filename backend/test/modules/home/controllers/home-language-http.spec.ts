@@ -104,7 +104,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
     await app.close();
   });
 
-  it('uses the chosen UTC instant for both the Rework page and exact sky', async () => {
+  it('uses the chosen UTC instant and shares topic and milestone data with Home', async () => {
     const asOf = '2008-06-03T10:15:00.123Z';
     const atUtcMs = Date.parse(asOf);
     const sky = { utcMs: atUtcMs, bodies: [] };
@@ -113,19 +113,66 @@ describe('Home upcoming-transits language HTTP contract', () => {
       { topicId: 'second', label: 'Công việc', title: 'Một ngày mới', narrative: '**Story**', chatQuestion: '' },
       { topicId: 'first', label: 'Bạn bè', title: 'Một cuộc hẹn', narrative: 'Story tiếp theo', chatQuestion: '' },
     ];
-    const card = { id: 'rework', masterTitle: 'Sao Hỏa', eventType: 'Ingress', house: 5, topics, sortAtUtc: asOf, timing: 'ongoing', scene };
-    upcomingTransits.mockResolvedValue({ cards: [card, { id: 'flat', topics: [] }], asOfUtc: asOf });
+    const milestones = {
+      entryAtUtc: '2008-06-01T02:30:00.000Z',
+      exactAtUtc: '',
+      exitAtUtc: '2008-06-08T12:45:00.000Z',
+      earlierMilestoneMissing: false,
+    };
+    const card = {
+      id: 'rework',
+      masterTitle: 'Sao Hỏa',
+      eventType: 'Ingress',
+      house: 5,
+      topics,
+      sortAtUtc: milestones.entryAtUtc,
+      timing: 'ongoing',
+      scene,
+    };
+    const why = { transit: [{ planet: 'Mars', sign: 'Leo', house: 5 }] };
+    upcomingTransits.mockResolvedValue({
+      cards: [
+        { ...card, milestones, why },
+        { id: 'flat', title: 'Legacy story', topics: [], milestones, why },
+      ],
+      asOfUtc: asOf,
+    });
     readSkyEphemeris.mockResolvedValue({ frame: 'geocentric-ecliptic', zodiac: 'lahiri', samples: [sky] });
 
     const response = await request(app.getHttpServer())
       .get('/api/v1/home/upcoming-transits')
       .query({ atUtcMs, language: 'vi' }).expect(200);
-    expect(response.body).toEqual({ asOf, cards: [card], empty: false, sky });
+    expect(response.body).toEqual({
+      asOf,
+      cards: [{ ...card, milestones: { ...milestones, exactAtUtc: null } }],
+      empty: false,
+      sky,
+    });
     expect(upcomingTransits).toHaveBeenCalledWith(expect.objectContaining({
       customerId: 'cust-1', chartId: 'chart-1', horizonDays: 30, lookbackDays: 14,
       asOfUtc: asOf, language: 'vi',
     }));
     expect(readSkyEphemeris).toHaveBeenCalledWith({ atUtcMs, includeTimeline: false });
+
+    const home = await request(app.getHttpServer())
+      .get('/api/v1/home/upcoming-transits')
+      .query({ language: 'vi' })
+      .expect(200);
+    const filmCard = response.body.cards[0];
+    expect(home.body.cards).toEqual([
+      expect.objectContaining({
+        id: filmCard.id,
+        masterTitle: filmCard.masterTitle,
+        sortAtUtc: filmCard.sortAtUtc,
+        timing: filmCard.timing,
+        milestones: filmCard.milestones,
+        topics: filmCard.topics,
+      }),
+      expect.objectContaining({ id: 'flat', title: 'Legacy story', topics: [] }),
+    ]);
+    expect(home.body).not.toHaveProperty('sky');
+    expect(upcomingTransits.mock.lastCall[0]).not.toHaveProperty('asOfUtc');
+    expect(readSkyEphemeris).toHaveBeenCalledTimes(1);
   });
 
   it('returns an exact sky and an empty deck when the account has no chart', async () => {

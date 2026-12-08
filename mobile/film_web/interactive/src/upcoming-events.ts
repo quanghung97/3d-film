@@ -27,7 +27,10 @@ export type EventCard = {
   id: string;
   masterTitle: string;
   sortAtUtc: string;
+  /** Core's event lifecycle at the deck anchor. */
   timing?: EventTiming;
+  /** UTC card milestones shared with Home's detail. */
+  milestones?: { entryAtUtc?: string; exactAtUtc?: string; exitAtUtc?: string };
   eventType?: string;
   house?: number;
   topics: EventTopic[];
@@ -120,12 +123,7 @@ export class UpcomingEvents {
   get sceneLoading() { return this.sceneRequest !== null || this.motionStart !== null; }
   get storyLanguage() { return this.deckLanguage ?? this.language; }
   get firstFutureCardId() {
-    return this.deck?.cards.find((card) => this.timingOf(card) === "future")?.id;
-  }
-
-  timingOf(card: EventCard): EventTiming {
-    // Older gateways supply the sort time but not the lifecycle window.
-    return card.timing ?? (Date.parse(card.sortAtUtc) < (this.deck?.sky.utcMs ?? this.anchor) ? "just_happened" : "future");
+    return this.deck?.cards.find(({ timing }) => timing === "future")?.id;
   }
 
   get motionSamples(): readonly [SkySample, SkySample, SkySample] | null {

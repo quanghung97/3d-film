@@ -32,6 +32,11 @@ FilmUpcomingCardResponse _$FilmUpcomingCardResponseFromJson(
     json['timing'],
     unknownValue: UpcomingTransitTiming.unknown,
   ),
+  milestones: json['milestones'] == null
+      ? null
+      : UpcomingTransitMilestonesResponse.fromJson(
+          json['milestones'] as Map<String, dynamic>,
+        ),
   eventType: $enumDecodeNullable(
     _$FilmUpcomingEventTypeEnumMap,
     json['eventType'],

@@ -49,6 +49,9 @@ final class FilmUpcomingCard {
     required this.sortAtUtc,
     required this.topics,
     this.timing,
+    this.entryAtUtc,
+    this.exactAtUtc,
+    this.exitAtUtc,
     this.eventType,
     this.house,
     this.scene,
@@ -59,6 +62,12 @@ final class FilmUpcomingCard {
   final DateTime sortAtUtc;
   final List<TransitEventTopic> topics;
   final UpcomingTransitTiming? timing;
+
+  // Card milestones shown in the detail, independent of scene samples.
+  final DateTime? entryAtUtc;
+  final DateTime? exactAtUtc;
+  final DateTime? exitAtUtc;
+
   final FilmUpcomingEventType? eventType;
   final int? house;
   final FilmUpcomingScene? scene;

@@ -35,6 +35,9 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
   const format = useMemo(() => new Intl.DateTimeFormat(locale, {
     month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }), [locale]);
+  const formatMilestone = useMemo(() => new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium", timeStyle: "short",
+  }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
   const playing = clip?.state === "playing";
   const firstFutureCardId = upcoming.firstFutureCardId;
@@ -133,6 +136,16 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
           hidden={hideStory} lang={storyLocale} tabIndex={0} role="region" aria-labelledby="film-upcoming-story-title"
           onScroll={(event) => { if (!hideStory) upcoming.scrollTop = event.currentTarget.scrollTop; }}>
           {!hideStory && <h1 ref={heading} tabIndex={-1}>{card.masterTitle}</h1>}
+          <dl className="film-upcoming-detail-milestones" lang={locale}>
+            {([
+              ["entry", card.milestones?.entryAtUtc],
+              ["exact", card.milestones?.exactAtUtc],
+              ["exit", card.milestones?.exitAtUtc],
+            ] as const).map(([id, at]) => <div key={id} data-upcoming-detail-milestone={id}>
+              <dt>{labels[id]}</dt>
+              <dd>{at && <time dateTime={at}>{formatMilestone.format(new Date(at))}</time>}</dd>
+            </div>)}
+          </dl>
           <nav className="film-upcoming-topics" aria-label={labels.topics} lang={storyLocale}>
             {card.topics.map(({ topicId, label }) => <button type="button" className="btn" key={topicId}
               aria-pressed={topicId === topic.topicId} data-upcoming-topic={topicId} onClick={() => upcoming.selectTopic(topicId)}>{label}</button>)}
@@ -174,7 +187,7 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
         {deck && (deck.cards.length === 0 ? <p>{labels.empty}</p> :
           <ol className="film-upcoming-timeline" role="list" aria-label={labels.upcoming}>
             {deck.cards.map((event) => {
-              const timing = upcoming.timingOf(event);
+              const timing = event.timing;
               return <li className="film-upcoming-timeline-row" key={event.id} data-upcoming-timing={timing}
                 ref={event.id === firstFutureCardId ? firstFuture : undefined}>
                 <span className="film-upcoming-timeline-node" aria-hidden="true" />
@@ -185,7 +198,7 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
                   }}>
                   <span className="film-upcoming-card-meta">
                     <time dateTime={event.sortAtUtc}>{format.format(new Date(event.sortAtUtc))}</time>
-                    <span className="film-upcoming-tag" data-upcoming-status={timing}>{labels.timing[timing]}</span>
+                    {timing && <span className="film-upcoming-tag" data-upcoming-status={timing}>{labels.timing[timing]}</span>}
                   </span>
                   <span className="film-upcoming-card-title" lang={storyLocale}>{event.masterTitle}</span>
                 </button>

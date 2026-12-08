@@ -607,6 +607,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   scrollbar-width: thin;
   scrollbar-color: var(--glass-rim) transparent;
 }
+.film-upcoming-detail-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .42em;
+  margin: .65em 0 .18em;
+  font: calc(max(23px, 12px * var(--film-inverse-scale)) * var(--film-story-text-scale, 1))/1.26 var(--font-normal);
+}
+.film-upcoming-detail-milestones > div {
+  padding: .45em .55em;
+  border: var(--film-rim-width) solid var(--glass-rim);
+  border-radius: .65em;
+  background: var(--glass-base);
+}
+.film-upcoming-detail-milestones dt { color: var(--secondary); }
+.film-upcoming-detail-milestones dd { margin: .22em 0 0; min-height: 1.26em; }
 .film-upcoming-story h2 { margin: 0 0 .65em; font-size: 1.08em; }
 .film-upcoming-story .film-caption-markdown > * + * { margin-top: .64em; }
 .film-upcoming-status { margin: 0; color: var(--secondary); font: 24px/1.35 var(--font-normal); }

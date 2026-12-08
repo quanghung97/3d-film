@@ -78,6 +78,11 @@ final class FilmUpcomingBridge {
                       UpcomingTransitTiming.future => 'future',
                       UpcomingTransitTiming.unknown || null => null,
                     },
+                    'milestones': {
+                      'entryAtUtc': ?card.entryAtUtc?.toUtc().toIso8601String(),
+                      'exactAtUtc': ?card.exactAtUtc?.toUtc().toIso8601String(),
+                      'exitAtUtc': ?card.exitAtUtc?.toUtc().toIso8601String(),
+                    },
                     'eventType': ?card.eventType?.wireValue,
                     'house': ?card.house,
                     'topics': [

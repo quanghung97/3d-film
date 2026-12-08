@@ -20,7 +20,11 @@ import {
   UPCOMING_TRANSITS_PLANNING_HORIZON_DAYS,
   UPCOMING_TRANSITS_MAX_CARDS,
 } from '../constants';
-import { FilmUpcomingCardDto, UpcomingTransitCardDto, UpcomingTransitsResponseDto } from '../dto';
+import {
+  FilmUpcomingCardDto,
+  UpcomingTransitCardDto,
+  UpcomingTransitsResponseDto,
+} from '../dto';
 import { UpcomingTransitCacheService } from './upcoming-transit-cache.service';
 
 /**
@@ -101,11 +105,21 @@ export class UpcomingTransitsService {
       throw new AppException('AI-001', HttpStatus.SERVICE_UNAVAILABLE);
     }
     return page.cards
-      .flatMap(({ id, masterTitle, sortAtUtc, timing, eventType, house, topics, scene }) =>
-        masterTitle && topics?.length
-          ? [{ id, masterTitle, sortAtUtc, timing, eventType, house, topics, ...(scene && { scene }) }]
-          : [],
-      )
+      .flatMap((card) => {
+        const { id, masterTitle, eventType, house, topics, scene } = card;
+        if (!masterTitle || !topics?.length) return [];
+        return [
+          {
+            id,
+            masterTitle,
+            ...this.toCardTimingDto(card),
+            eventType,
+            house,
+            topics,
+            ...(scene && { scene }),
+          },
+        ];
+      })
       .slice(0, UPCOMING_TRANSITS_MAX_CARDS);
   }
 
@@ -182,7 +196,6 @@ export class UpcomingTransitsService {
     return {
       id: card.id,
       kind: card.kind,
-      timing: card.timing,
       eventType: card.eventType,
       planet: fact.planet,
       sign: fact.sign,
@@ -198,15 +211,25 @@ export class UpcomingTransitsService {
       highlighted: card.highlighted,
       resonance: card.resonance,
       why: card.why,
-      sortAtUtc: card.sortAtUtc,
       ...(card.narrativeWindow
         ? { narrativeWindow: card.narrativeWindow }
         : {}),
+      ...this.toCardTimingDto(card),
+    };
+  }
+
+  private toCardTimingDto(
+    card: UpcomingTransitCard,
+  ): Pick<UpcomingTransitCardDto, 'sortAtUtc' | 'timing' | 'milestones'> {
+    const { sortAtUtc, timing, milestones } = card;
+    return {
+      sortAtUtc,
+      timing,
       milestones: {
-        entryAtUtc: card.milestones.entryAtUtc || null,
-        exactAtUtc: card.milestones.exactAtUtc || null,
-        exitAtUtc: card.milestones.exitAtUtc || null,
-        earlierMilestoneMissing: card.milestones.earlierMilestoneMissing,
+        entryAtUtc: milestones.entryAtUtc || null,
+        exactAtUtc: milestones.exactAtUtc || null,
+        exitAtUtc: milestones.exitAtUtc || null,
+        earlierMilestoneMissing: milestones.earlierMilestoneMissing,
       },
     };
   }

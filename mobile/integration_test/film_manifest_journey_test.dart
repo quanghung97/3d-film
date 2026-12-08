@@ -809,6 +809,42 @@ void main() {
         ''');
       });
       await _captureUpcoming(tester, 'after-timeline-all-states');
+      expect(
+        await has('''
+          document.querySelector('[data-upcoming-card="legacy"]') !== null &&
+          document.querySelector('[data-upcoming-card="legacy"] [data-upcoming-status]') === null
+        '''),
+        isTrue,
+        reason:
+            'An older response with a past sort time has no lifecycle label.',
+      );
+      await click('[data-upcoming-card="ongoing"]');
+      await _until(tester, 'opened the ongoing detail', () {
+        return has("document.querySelector('.film-upcoming-story') !== null");
+      });
+      final filmAnchor = DateTime.fromMillisecondsSinceEpoch(
+        upcoming.requests.single,
+        isUtc: true,
+      );
+      expect(
+        await has('''
+          (() => {
+            const detail = (id) => document.querySelector('[data-upcoming-detail-milestone="' + id + '"]');
+            return Date.parse(detail('entry')?.querySelector('time')?.dateTime) ===
+                ${filmAnchor.subtract(const Duration(days: 1)).millisecondsSinceEpoch} &&
+              detail('exact')?.querySelector('dd')?.textContent.trim() === '' &&
+              Date.parse(detail('exit')?.querySelector('time')?.dateTime) ===
+                ${filmAnchor.add(const Duration(days: 2)).millisecondsSinceEpoch};
+          })()
+        '''),
+        isTrue,
+        reason: 'The recorded interval is shown with a blank exact time.',
+      );
+      await _captureUpcoming(tester, 'after-detail-missing-exact');
+      await click('[data-upcoming-back]');
+      await _until(tester, 'returned to the event list', () {
+        return has("document.querySelector('$timeline') !== null");
+      });
       narrow.value = true;
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       await _until(
@@ -860,6 +896,17 @@ void main() {
         () => has(
           "document.querySelector('.film-upcoming-story')?.textContent.includes('Cùng lắng nghe')",
         ),
+      );
+      expect(
+        await has('''
+          [...document.querySelectorAll('[data-upcoming-detail-milestone]')]
+            .map(item => item.querySelector('dt').textContent).join('|') === 'Bắt đầu|Chính xác|Kết thúc' &&
+          [...document.querySelectorAll('[data-upcoming-detail-milestone] time')]
+            .map(time => Date.parse(time.dateTime)).join('|') ===
+            '${filmAnchor.add(const Duration(hours: 2)).millisecondsSinceEpoch}|${filmAnchor.add(const Duration(hours: 4)).millisecondsSinceEpoch}|${filmAnchor.add(const Duration(days: 3)).millisecondsSinceEpoch}'
+        '''),
+        isTrue,
+        reason: 'The three detail dates come from the card milestones.',
       );
       expect(
         await has('''
@@ -2511,13 +2558,19 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
           (
             'recent',
             'Sao Kim đổi cung',
-            anchor.subtract(const Duration(days: 2)),
+            anchor.subtract(const Duration(days: 3)),
             UpcomingTransitTiming.justHappened,
+          ),
+          (
+            'legacy',
+            'Sao Mộc đổi cung',
+            anchor.subtract(const Duration(days: 2)),
+            null,
           ),
           (
             'ongoing',
             'Giai đoạn Sao Thổ nghịch hành',
-            anchor.add(const Duration(minutes: 30)),
+            anchor.subtract(const Duration(days: 1)),
             UpcomingTransitTiming.ongoing,
           ),
         ])
@@ -2526,6 +2579,10 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
             masterTitle: title,
             sortAtUtc: at,
             timing: timing,
+            entryAtUtc: id == 'ongoing' ? at : null,
+            exitAtUtc: id == 'ongoing'
+                ? anchor.add(const Duration(days: 2))
+                : null,
             topics: [
               TransitEventTopic(
                 topicId: 'overview',
@@ -2540,6 +2597,9 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
           id: 'rahu-mars',
           masterTitle: 'Rahu chiếu góc thứ 9 đến Sao Hỏa',
           sortAtUtc: exact,
+          entryAtUtc: anchor.add(const Duration(hours: 2)),
+          exactAtUtc: anchor.add(const Duration(hours: 4)),
+          exitAtUtc: anchor.add(const Duration(days: 3)),
           timing: UpcomingTransitTiming.future,
           eventType: FilmUpcomingEventType.aspect,
           house: 5,

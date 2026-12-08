@@ -3,6 +3,7 @@ import type { UpcomingTransitScene, UpcomingTransitTiming } from 'public-vedic-s
 import type { SkyEphemerisSample } from '@/modules/vedic/interfaces';
 import {
   UpcomingTransitCardDto,
+  UpcomingTransitMilestonesDto,
   UpcomingTransitTopicDto,
 } from './upcoming-transit-card.dto';
 
@@ -37,6 +38,8 @@ export class FilmUpcomingCardDto {
     description: 'Core event lifecycle relative to the requested time',
   })
   timing?: UpcomingTransitTiming;
+  @ApiPropertyOptional({ type: UpcomingTransitMilestonesDto })
+  milestones?: UpcomingTransitMilestonesDto;
   @ApiPropertyOptional({ description: 'Core Rework event code used to direct the scene' })
   eventType?: string;
   @ApiPropertyOptional({ description: 'Natal house used by the ordered Story topics' })
