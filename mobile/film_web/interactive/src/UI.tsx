@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { filmOverviewReadings } from "./film-manifest";
-import { filmLabels } from "./film-locales";
+import { filmLabels, filmLocale } from "./film-locales";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
@@ -223,9 +223,9 @@ const ExplorePanel: React.FC<{ chart: FilmChartPayload; onUpcoming?: () => void 
 const Drawer: React.FC<{ chart: FilmChartPayload; onUpcoming?: () => void }> = ({ chart, onUpcoming }) => {
   const groups = groupsForChart(chart);
   const labels = filmLabels(chart.locale);
-  return <div className="drawer hit">
+  return <div className="drawer hit" lang={filmLocale(chart.locale)}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div className="film-drawer-title" lang={chart.locale}>{labels.allReadings} · {readingsForChart(chart).length}</div>
+      <div className="film-drawer-title">{labels.allReadings} · {readingsForChart(chart).length}</div>
       <button className="btn hit" onClick={() => { C.drawer = false; bump(); }}>{labels.close}</button>
     </div>
     {filmOverviewReadings(chart.film).length > 0 && <section>

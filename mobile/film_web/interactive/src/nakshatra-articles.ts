@@ -1,6 +1,6 @@
 // Shared Vedic and Western Film copy from Core Vedic lunar-mansion-knowledge.constants.ts.
 // Each article combines the matching tagline, symbol, and power. Sanskrit names label the drawer.
-export const NAKSHATRA_ARTICLES: Readonly<Record<string, { sanskrit: string; text: string }>> = {
+export const NAKSHATRA_ARTICLES = {
   "Ashwini": {
     sanskrit: "अश्विनी",
     text: "Ashwini is the star of new beginnings, speed, and divine healing. It is symbolized by a horse's head and associated with the power to swiftly achieve one's goals and bring rapid healing.",
@@ -109,4 +109,4 @@ export const NAKSHATRA_ARTICLES: Readonly<Record<string, { sanskrit: string; tex
     sanskrit: "रेवती",
     text: "Revati is the star of safe passage, nourishment, completion, and liberation at the end of the soul’s journey. It is symbolized by a fish, a pair of fish, or a small drum and associated with the power to nourish, protect, and foster growth through sustenance.",
   },
-};
+} as const;

@@ -21,7 +21,7 @@ export type EventScene = {
   exitAtUtc?: string;
   aspect?: EventAspect;
 };
-export type EventTopic = { topicId: string; label: string; title: string; narrative: string };
+export type EventTopic = { topicId: string; label: string; title: string; narrative: string; canAsk: boolean };
 export type EventTiming = "just_happened" | "ongoing" | "future";
 export type EventCard = {
   id: string;

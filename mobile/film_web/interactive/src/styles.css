@@ -102,6 +102,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:disabled { cursor: default; opacity: .56; }
 .film-icon { display: block; width: 1.14em; height: 1.14em; flex: 0 0 auto; }
 .btn.film-icon-button { flex: 0 0 auto; width: var(--film-control-size); padding: 0; }
+.btn.film-ask { color: var(--accent); border-color: var(--accent); }
 .film-glass {
   border: var(--film-rim-width) solid var(--glass-rim);
   border-top-color: rgba(222, 238, 255, .43);

@@ -1,10 +1,24 @@
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { HOUSE_THEME, PERIOD_THEME, PLANET_FUNCTION, SIGN_STYLE } from "./reading-rules.ts";
-import { ascendantLongitude, englishSignName } from "../../src/lib/astro.ts";
+import { ascendantLongitude, signIndex } from "../../src/lib/astro.ts";
 import { PATTERNS } from "../../src/storyboard/placement.ts";
 import { planetKey } from "../../src/fullfilm/config.ts";
-import { filmLabels } from "./film-locales.ts";
+import { filmLabels, filmLocale, type FilmLocale } from "./film-locales.ts";
+import { filmPlanetName, filmSignName } from "./film-astrology-names.ts";
 import { NAKSHATRA_ARTICLES } from "./nakshatra-articles.ts";
+import type { PlacementCopy, ReadingTranslation } from "./reading-copy";
+import en from "./locales/readings-en.ts";
+import es from "./locales/readings-es.ts";
+import fr from "./locales/readings-fr.ts";
+import ja from "./locales/readings-ja.ts";
+import ko from "./locales/readings-ko.ts";
+import vi from "./locales/readings-vi.ts";
+import zh from "./locales/readings-zh.ts";
+import nakshatraEs from "./locales/nakshatra-es.ts";
+import nakshatraFr from "./locales/nakshatra-fr.ts";
+import nakshatraJa from "./locales/nakshatra-ja.ts";
+import nakshatraKo from "./locales/nakshatra-ko.ts";
+import nakshatraVi from "./locales/nakshatra-vi.ts";
+import nakshatraZh from "./locales/nakshatra-zh.ts";
 
 export type FilmReading = {
   id: string;
@@ -23,6 +37,16 @@ export type FilmReading = {
 export type Reading = FilmReading;
 export type ReadingGroup = { title: string; ids: string[] };
 
+const translations: Record<FilmLocale, ReadingTranslation> = { en, es, fr, ja, ko, vi, zh };
+const mansionTranslations: Record<Exclude<FilmLocale, "en">, Record<keyof typeof NAKSHATRA_ARTICLES, string>> = {
+  es: nakshatraEs, fr: nakshatraFr, ja: nakshatraJa, ko: nakshatraKo, vi: nakshatraVi, zh: nakshatraZh,
+};
+const mansionIndex = new Map(PATTERNS.map(({ index, name }) => [name, index]));
+const traditionalPlanets = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+const nodes = ["North Node", "South Node"];
+const dashaPlanets = [...traditionalPlanets, ...nodes];
+const themedPlanets = [...traditionalPlanets, "Uranus", "Neptune", "Pluto", ...nodes];
+
 const bodyReadingId = (bodyId: string) => `body-${encodeURIComponent(bodyId)}`;
 const aspectReadingId = (aspectId: string) => `aspect-${encodeURIComponent(aspectId)}`;
 export const houseReading = (number: number) => `house-${number}`;
@@ -31,188 +55,169 @@ const bodyFor = (chart: FilmChartPayload, reference: string) => {
   const key = planetKey(reference).trim().toLowerCase();
   return chart.bodies.find((body) => body.id === reference || planetKey(body.planet).trim().toLowerCase() === key);
 };
-const list = new Intl.ListFormat("en", { type: "conjunction" });
-const englishDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
-const formatDate = (date: string) => englishDate.format(new Date(date));
-const placement = (body: FilmChartPayload["bodies"][number]) => [
-  body.sign,
-  body.degree,
-  body.houseNumber ? `House ${body.houseNumber}` : undefined,
-].filter(Boolean).join(" · ");
-const ordinal = (number: number) => {
-  const mod100 = number % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${number}th`;
-  return `${number}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[number % 10] ?? "th"}`;
-};
 const houseRow = (chart: FilmChartPayload, number: number) => chart.houses?.find((house) => house.number === number);
-const isVedic = (chart: FilmChartPayload) => chart.mode === "vedic";
 
-const ASC_NAKSHATRA_THEMES: Record<string, string> = {
-  Ashwini: "initiative and quick response",
-  Bharani: "responsibility and thresholds",
-  Krittika: "discernment and refinement",
-  Rohini: "nurturing and steady growth",
-  Mrigashira: "curiosity and the search for meaning",
-  Ardra: "inquiry and change",
-  Punarvasu: "renewal and returning to essentials",
-  Pushya: "care and dependable structure",
-  Ashlesha: "perception and integration",
-  Magha: "heritage and presence",
-  "Purva Phalguni": "creativity and enjoyment",
-  "Uttara Phalguni": "commitment and mutual support",
-  Hasta: "craft and practical skill",
-  Chitra: "design and expression",
-  Swati: "independence and adaptability",
-  Vishakha: "focus and reaching milestones",
-  Anuradha: "connection and collaboration",
-  Jyeshtha: "responsibility and clear boundaries",
-  Mula: "inquiry and foundational change",
-  "Purva Ashadha": "conviction and momentum",
-  "Uttara Ashadha": "perseverance and completion",
-  Shravana: "listening and learning",
-  Dhanishta: "rhythm and participation",
-  Shatabhisha: "research and restoration",
-  "Purva Bhadrapada": "intensity and principle",
-  "Uttara Bhadrapada": "steadiness and perspective",
-  Revati: "guidance and transition",
-};
+function readingContext(locale: FilmLocale) {
+  const { copy, vocabulary } = translations[locale];
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const planetName = (name: string) => filmPlanetName(name, locale);
+  const signName = (name: string) => filmSignName(name, locale);
 
-const overviewReading = (chart: FilmChartPayload): FilmReading => {
-  const ascendant = chart.ascendant
-    ? `Ascendant ${chart.ascendant.sign}${chart.ascendant.degree ? ` ${chart.ascendant.degree}` : ""}`
-    : undefined;
-  const data = [
-    `${chart.bodies.length} chart placements`,
-    chart.mode === "vedic" ? "Vedic" : "Western",
-    `Reference ${chart.referenceDate}`,
-    ascendant,
-  ].filter(Boolean).join(" · ");
-  const timeNote = chart.birthTimeVerified
-    ? chart.ascendant ? `${englishSignName(chart.ascendant.sign)} was rising at your birth.` : ""
-    : "Add a verified birth time to see your rising sign, houses and life periods.";
   return {
-    id: "overview", kind: "fact", kicker: "YOUR CHART", label: "A map of this sky",
-    data, text: [`Your birth chart shows ${chart.bodies.length} placements. Explore a planet to see how its sign and house shape the way its themes show up.`, timeNote].filter(Boolean).join(" "),
-    group: "overview", target: { kind: "overview", id: "overview" },
+    locale, copy, planetName, signName,
+    formatDate: (value: string) => date.format(new Date(value)),
+    listPlanets: (planets: string[]) => list.format(planets.map(planetName)),
+    placement: (body: FilmChartPayload["bodies"][number]): PlacementCopy => ({
+      planet: planetName(body.planet), sign: signName(body.sign), degree: body.degree, house: body.houseNumber,
+    }),
+    planetTheme: (planet: string) => vocabulary.planets[themedPlanets.indexOf(planetKey(planet))],
+    houseTheme: (house: number) => vocabulary.houses[house - 1],
+    signStyle: (sign: string) => {
+      const index = signIndex(sign);
+      return index === null ? undefined : vocabulary.signs[index];
+    },
+    periodTheme: (planet: string) => vocabulary.periods[dashaPlanets.indexOf(planetKey(planet))],
+    mansionTheme: (name: string) => {
+      const index = mansionIndex.get(name);
+      return index === undefined ? undefined : vocabulary.ascendantMansions[index];
+    },
+  };
+}
+type ReadingContext = ReturnType<typeof readingContext>;
+
+const overviewReading = (chart: FilmChartPayload, { copy, signName, formatDate, locale }: ReadingContext): FilmReading => {
+  const ascendant = chart.ascendant;
+  const sign = ascendant ? signName(ascendant.sign) : undefined;
+  const data = [
+    copy.overview.placements(chart.bodies.length),
+    filmLabels(locale).chartMode[chart.mode],
+    chart.referenceDate && copy.overview.reference(formatDate(chart.referenceDate)),
+    sign && [copy.title.ascendant(sign), ascendant?.degree].filter(Boolean).join(" "),
+  ].filter(Boolean).join(" · ");
+  const timeNote = chart.birthTimeVerified ? sign && copy.overview.rising(sign) : copy.overview.unverified;
+  return {
+    id: "overview", kind: "fact", kicker: copy.groups.overview, label: copy.overview.title,
+    data, text: [copy.overview.description(chart.bodies.length), timeNote].filter(Boolean).join(" "),
+    group: "overview", locale, target: { kind: "overview", id: "overview" },
   };
 };
 
-const bodyReading = (body: FilmChartPayload["bodies"][number]): FilmReading => {
-  const place = placement(body);
-  const sign = englishSignName(body.sign);
-  const houseText = body.houseNumber ? ` in the ${ordinal(body.houseNumber)} house` : "";
-  const subject = PLANET_FUNCTION[body.planet];
-  const style = SIGN_STYLE[sign];
-  const theme = body.houseNumber ? HOUSE_THEME[body.houseNumber] : undefined;
+const bodyReading = (body: FilmChartPayload["bodies"][number], { copy, placement, planetTheme, signStyle, houseTheme, locale }: ReadingContext): FilmReading => {
+  const facts = placement(body);
+  const subject = planetTheme(body.planet);
+  const style = signStyle(body.sign);
+  const theme = facts.house ? houseTheme(facts.house) : undefined;
   const text = [
-    `${body.planet} sits in ${sign}${body.degree ? ` at ${body.degree}` : ""}${houseText}.`,
-    subject && style ? `You express ${subject} ${style}${theme ? `, especially in matters involving ${theme}` : ""}.` : "",
+    copy.placement(facts, true),
+    subject && style ? copy.planetMeaning(subject, style, theme) : "",
   ].filter(Boolean).join(" ");
   return {
-    id: bodyReadingId(body.id), kind: "fact", kicker: body.planet.toUpperCase(), label: `${body.planet} in ${sign}`,
-    data: place, text, group: "body", target: { kind: "body", id: body.id, bodyId: body.id },
+    id: bodyReadingId(body.id), kind: "fact", kicker: facts.planet.toLocaleUpperCase(locale),
+    label: copy.title.planet(facts.planet, facts.sign),
+    data: [facts.sign, facts.degree, facts.house && copy.house(facts.house)].filter(Boolean).join(" · "),
+    text, group: "body", locale, target: { kind: "body", id: body.id, bodyId: body.id },
   };
 };
 
-const ascendantReading = (chart: FilmChartPayload): FilmReading | null => {
+const ascendantReading = (chart: FilmChartPayload, { copy, signName, signStyle, mansionTheme, locale }: ReadingContext): FilmReading | null => {
   const ascendant = chart.ascendant;
-  const longitude = ascendantLongitude(chart);
-  if (!chart.birthTimeVerified || !ascendant || longitude === null) return null;
-  const sign = englishSignName(ascendant.sign);
+  if (!chart.birthTimeVerified || !ascendant || ascendantLongitude(chart) === null) return null;
+  const sign = signName(ascendant.sign);
   const mansion = (ascendant.nakshatra ?? ascendant.lunarMansion)?.split(" (")[0];
-  const quarter = ascendant.pada ?? ascendant.mansionQuarter;
-  const theme = mansion ? ASC_NAKSHATRA_THEMES[mansion] : undefined;
-  const style = SIGN_STYLE[sign];
-  const data = [sign, ascendant.degree, mansion, quarter ? `Quarter ${quarter}` : undefined].filter(Boolean).join(" · ");
+  const quarterNumber = ascendant.pada ?? ascendant.mansionQuarter;
+  const quarter = quarterNumber ? copy.quarter(quarterNumber) : undefined;
+  const style = signStyle(ascendant.sign);
   return {
-    id: "ascendant", kind: "fact", kicker: "ASC", label: `${sign} rising`,
-    data,
+    id: "ascendant", kind: "fact", kicker: copy.groups.ascendant, label: copy.title.ascendant(sign),
+    data: [sign, ascendant.degree, mansion, quarter].filter(Boolean).join(" · "),
     text: [
-      `${sign} was rising when you were born${ascendant.degree ? ` at ${ascendant.degree}` : ""}.`,
-      style ? `You tend to meet new situations ${style}.` : "",
-      mansion ? `The rising point falls in ${mansion}${quarter ? `, quarter ${quarter}` : ""}${theme ? `, a lunar mansion associated with ${theme}` : ""}.` : "",
+      copy.ascendantPosition(sign, ascendant.degree),
+      style ? copy.ascendantMeaning(style) : "",
+      mansion ? copy.ascendantMansion(mansion, quarter, mansionTheme(mansion)) : "",
     ].filter(Boolean).join(" "),
-    group: "ascendant", target: { kind: "ascendant", id: "ascendant" },
+    group: "ascendant", locale, target: { kind: "ascendant", id: "ascendant" },
   };
 };
 
-const houseReadingFor = (chart: FilmChartPayload, number: number): FilmReading => {
+const houseReadingFor = (chart: FilmChartPayload, number: number, { copy, planetName, signName, listPlanets, houseTheme, locale }: ReadingContext): FilmReading => {
   const row = houseRow(chart, number);
   const mapped = row?.planets.map((reference) => bodyFor(chart, reference)?.planet ?? reference) ?? [];
   const placed = chart.bodies.filter((body) => body.houseNumber === number).map((body) => body.planet);
   const planets = [...new Set([...mapped, ...placed])];
-  const sign = row?.sign ? englishSignName(row.sign) : undefined;
-  const title = sign ? `House ${number} in ${sign}` : `House ${number}`;
+  const sign = row?.sign ? signName(row.sign) : undefined;
+  const title = copy.title.house(copy.house(number), sign);
   const ruler = row?.lord ? bodyFor(chart, row.lord) : undefined;
-  const placeRuler = ruler?.houseNumber === number
-    ? "this same house"
-    : ruler?.houseNumber ? `the ${ordinal(ruler.houseNumber)} house` : undefined;
   const text = [
-    `${title} covers ${HOUSE_THEME[number]}.`,
-    planets.length
-      ? `${list.format(planets)} ${planets.length === 1 ? "occupies" : "occupy"} this house.`
-      : "This house has no planets.",
-    row?.lord ? `${row.lord} rules this house${placeRuler ? ` and sits in ${placeRuler}` : ""}.` : "",
+    copy.houseMeaning(title, houseTheme(number)),
+    planets.length ? copy.occupants(listPlanets(planets), planets.length) : copy.emptyHouse,
+    row?.lord ? copy.ruler(planetName(ruler?.planet ?? row.lord), number, ruler?.houseNumber) : "",
   ].filter(Boolean).join(" ");
   return {
-    id: houseReading(number), kind: "fact", kicker: `HOUSE ${number}`, label: title,
-    data: [sign, planets.length ? planets.join(" · ") : "No listed planets"].filter(Boolean).join(" · "), text,
-    group: "house", target: { kind: "house", id: String(number), houseNumber: number },
+    id: houseReading(number), kind: "fact", kicker: copy.house(number).toLocaleUpperCase(locale), label: title,
+    data: [sign, planets.length ? planets.map(planetName).join(" · ") : copy.unlistedPlanets].filter(Boolean).join(" · "),
+    text, group: "house", locale, target: { kind: "house", id: String(number), houseNumber: number },
   };
 };
 
-const aspectReadingFor = (chart: FilmChartPayload, aspect: NonNullable<FilmChartPayload["aspects"]>[number]): FilmReading => {
+const aspectReadingFor = (chart: FilmChartPayload, aspect: NonNullable<FilmChartPayload["aspects"]>[number], context: ReadingContext): FilmReading => {
+  const { copy, planetName, signName, planetTheme, houseTheme, listPlanets, locale } = context;
   const body = bodyFor(chart, aspect.sourcePlanet);
   const source = body?.planet ?? aspect.sourcePlanet;
-  const theme = PLANET_FUNCTION[source];
+  const planet = planetName(source);
   const house = houseRow(chart, aspect.targetHouseNumber);
-  const houseName = `House ${aspect.targetHouseNumber}`;
-  const houseTheme = HOUSE_THEME[aspect.targetHouseNumber];
-  const targetSign = house?.sign ? englishSignName(house.sign) : undefined;
+  const houseLabel = copy.house(aspect.targetHouseNumber);
+  const target = copy.title.house(houseLabel, house?.sign ? signName(house.sign) : undefined);
   const occupants = house?.planets.map((reference) => bodyFor(chart, reference)?.planet ?? reference) ?? [];
+  const subject = planetTheme(source);
+  const theme = houseTheme(aspect.targetHouseNumber);
   const data = [
-    `${source} → House ${aspect.targetHouseNumber}`,
-    aspect.strength ? `Strength ${aspect.strength}` : undefined,
-    aspect.houseCount !== undefined ? `${aspect.houseCount} houses` : undefined,
+    `${planet} → ${houseLabel}`,
+    aspect.strength && copy.strength(aspect.strength),
+    aspect.houseCount !== undefined && copy.weight(aspect.houseCount),
   ].filter(Boolean).join(" · ");
   const text = [
-    `${source}${body ? ` in ${englishSignName(body.sign)}${body.houseNumber ? ` in House ${body.houseNumber}` : ""}` : ""} casts ${isVedic(chart) && aspect.houseCount ? `a ${ordinal(aspect.houseCount)}-house` : "an"} aspect to ${houseName}${targetSign ? ` in ${targetSign}` : ""}.`,
-    occupants.length ? `${list.format(occupants)} ${occupants.length === 1 ? "occupies" : "occupy"} the receiving house.` : "",
-    theme && houseTheme ? `This connects ${theme} with ${houseTheme}.` : "",
+    copy.aspect(body ? copy.placement({ ...context.placement(body), degree: undefined }) : planet,
+      target, chart.mode === "vedic" ? aspect.houseCount : undefined),
+    occupants.length ? copy.occupants(listPlanets(occupants), occupants.length, true) : "",
+    subject && theme ? copy.aspectMeaning(subject, theme) : "",
   ].filter(Boolean).join(" ");
   return {
-    id: aspectReadingId(aspect.id), kind: "fact", kicker: "ASPECT", label: `${source} to House ${aspect.targetHouseNumber}`,
-    data, text, group: "aspect",
+    id: aspectReadingId(aspect.id), kind: "fact", kicker: copy.groups.aspects, label: copy.title.aspect(planet, houseLabel),
+    data, text, group: "aspect", locale,
     target: { kind: "aspect", id: aspect.id, ...(body ? { bodyId: body.id } : {}), houseNumber: aspect.targetHouseNumber },
   };
 };
 
-type Period = NonNullable<FilmChartPayload["lifePeriods"]>[number];
-const periodReadings = (chart: FilmChartPayload): FilmReading[] => {
+const periodReadings = (chart: FilmChartPayload, context: ReadingContext): FilmReading[] => {
   if (!chart.birthTimeVerified || !chart.lifePeriods?.length) return [];
-  return chart.lifePeriods.map((period: Period, index) => {
-    const path = `${index + 1}`;
+  const { copy, planetName, formatDate, periodTheme, locale } = context;
+  return chart.lifePeriods.map((period, index) => {
+    const path = String(index + 1);
     const body = bodyFor(chart, period.planet);
-    const theme = PERIOD_THEME[period.planet];
+    const planet = planetName(body?.planet ?? period.planet);
+    const theme = periodTheme(body?.planet ?? period.planet);
+    const start = formatDate(period.start), end = formatDate(period.end);
     return {
-      id: `period-${path}`, kind: "fact", kicker: `LIFE CHAPTER ${path}`, label: `${period.planet} period`,
-      data: `${period.start} → ${period.end}`,
+      id: `period-${path}`, kind: "fact", kicker: copy.lifeChapter(index + 1), label: copy.title.period(planet),
+      data: `${start} → ${end}`,
       text: [
-        `${period.planet} rules this ${isVedic(chart) ? "Dasha" : "major period"} from ${formatDate(period.start)} to ${formatDate(period.end)}.`,
-        theme ? `This chapter brings ${theme} into focus.` : "",
-        body ? `In your birth chart, ${period.planet} sits in ${englishSignName(body.sign)}${body.houseNumber ? ` in House ${body.houseNumber}` : ""}.` : "",
+        copy.period(planet, chart.mode === "vedic", start, end),
+        theme ? copy.periodMeaning(theme) : "",
+        body ? copy.periodPlacement(copy.placement({ ...context.placement(body), degree: undefined }, true)) : "",
       ].filter(Boolean).join(" "),
-      group: "period", target: { kind: "period", id: path, ...(body ? { bodyId: body.id } : {}) },
+      group: "period", locale, target: { kind: "period", id: path, ...(body ? { bodyId: body.id } : {}) },
     };
   });
 };
 
-const nakshatraReadings: FilmReading[] = PATTERNS.map(({ index, name }) => {
-  const article = NAKSHATRA_ARTICLES[name];
+const nakshatraReadings = (locale: FilmLocale): FilmReading[] => PATTERNS.map(({ index, name }) => {
+  const key = name as keyof typeof NAKSHATRA_ARTICLES;
+  const article = NAKSHATRA_ARTICLES[key];
   return {
     id: `nakshatra-${index + 1}`, kind: "fact", kicker: article.sanskrit, label: name,
-    data: article.sanskrit, text: article.text, locale: "en",
-    group: "nakshatra", target: { kind: "nakshatra", id: String(index + 1) },
+    data: article.sanskrit, text: locale === "en" ? article.text : mansionTranslations[locale][key],
+    group: "nakshatra", locale, target: { kind: "nakshatra", id: String(index + 1) },
   };
 });
 
@@ -220,31 +225,35 @@ const chartReadings = new WeakMap<FilmChartPayload, FilmReading[]>();
 export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
   const cached = chartReadings.get(chart);
   if (cached) return cached;
-  const ascendant = ascendantReading(chart);
-  const bodies = chart.bodies.map(bodyReading);
-  const periods = periodReadings(chart);
+  const context = readingContext(filmLocale(chart.locale));
+  const ascendant = ascendantReading(chart, context);
+  const bodies = chart.bodies.map((body) => bodyReading(body, context));
+  const periods = periodReadings(chart, context);
   const houses = (chart.houses ?? [])
     .map((house) => house.number)
     .filter((number, index, numbers) => Number.isInteger(number) && number >= 1 && number <= 12 && numbers.indexOf(number) === index)
     .sort((a, b) => a - b)
-    .map((number) => houseReadingFor(chart, number));
-  const aspects = (chart.aspects ?? []).map((aspect) => aspectReadingFor(chart, aspect));
-  const readings = [overviewReading(chart), ...(ascendant ? [ascendant] : []), ...bodies, ...periods, ...houses, ...aspects, ...nakshatraReadings];
+    .map((number) => houseReadingFor(chart, number, context));
+  const aspects = (chart.aspects ?? []).map((aspect) => aspectReadingFor(chart, aspect, context));
+  const readings = [overviewReading(chart, context), ...(ascendant ? [ascendant] : []), ...bodies, ...periods,
+    ...houses, ...aspects, ...nakshatraReadings(context.locale)];
   chartReadings.set(chart, readings);
   return readings;
 };
 
 export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
   const readings = readingsForChart(chart);
-  const houseIds = readings.filter((reading) => reading.group === "house").map((reading) => reading.id);
+  const labels = translations[filmLocale(chart.locale)].copy.groups;
+  const ids = (group: string) => readings.filter((reading) => reading.group === group).map((reading) => reading.id);
+  const houseIds = ids("house");
   const groups: ReadingGroup[] = [
-    { title: "CHART OVERVIEW", ids: readings.filter((reading) => reading.group === "overview").map((reading) => reading.id) },
-    { title: "ASC", ids: readings.filter((reading) => reading.group === "ascendant").map((reading) => reading.id) },
-    { title: "PLANETS", ids: readings.filter((reading) => reading.group === "body").map((reading) => reading.id) },
-    { title: "LIFE CHAPTERS", ids: readings.filter((reading) => reading.group === "period").map((reading) => reading.id) },
-    { title: houseIds.length === 12 ? "THE 12 HOUSES" : "HOUSES", ids: houseIds },
-    { title: "ASPECTS", ids: readings.filter((reading) => reading.group === "aspect").map((reading) => reading.id) },
-    { title: filmLabels(chart.locale).mansions[chart.mode], ids: nakshatraReadings.map(({ id }) => id) },
+    { title: labels.overview, ids: ids("overview") },
+    { title: labels.ascendant, ids: ids("ascendant") },
+    { title: labels.planets, ids: ids("body") },
+    { title: labels.periods, ids: ids("period") },
+    { title: houseIds.length === 12 ? labels.allHouses : labels.houses, ids: houseIds },
+    { title: labels.aspects, ids: ids("aspect") },
+    { title: filmLabels(chart.locale).mansions[chart.mode], ids: ids("nakshatra") },
   ];
   return groups.filter((group) => group.ids.length > 0);
 };

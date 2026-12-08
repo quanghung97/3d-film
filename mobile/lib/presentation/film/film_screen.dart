@@ -5,12 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
+import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/display/astrology_display.dart';
 import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/conversation/entities/conversation_transit.dart';
+import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_locale.dart';
@@ -35,6 +39,7 @@ import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/widgets/film_status_panel.dart';
 import 'package:astara/presentation/film/widgets/film_voice_sheet.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 
 /// Hosts the WebView scene with the authenticated user's chart payload.
@@ -74,6 +79,7 @@ class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   final _voicePacks = <String, FilmVoicePackStore>{};
   bool _voiceSheetOpen = false;
+  bool _questionOpen = false;
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
   FilmSkyBridge? _skyBridge;
@@ -274,6 +280,7 @@ class _FilmScreenState extends State<FilmScreen>
           }
           if (_skyBridge?.handleMessage(payload) ?? false) return;
           if (_upcomingBridge?.handleMessage(payload) ?? false) return;
+          if (_handleQuestion(payload)) return;
           unawaited(_narration?.handleWebMessage(payload));
           return;
         }
@@ -295,6 +302,93 @@ class _FilmScreenState extends State<FilmScreen>
       case 'chartRendered':
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
+    }
+  }
+
+  bool _handleQuestion(Map<String, dynamic> payload) {
+    switch (payload) {
+      case {
+        'type': 'film.ask.reading',
+        'question': final String question,
+        'mode': final String mode,
+      }:
+        if (context.read<LifeMapChartBloc>().state.chart?.mode.wireValue ==
+            mode) {
+          unawaited(_openQuestion(question));
+        }
+        return true;
+      case {
+        'type': 'film.ask.upcoming',
+        'atUtcMs': final int atUtcMs,
+        'eventId': final String eventId,
+        'topicId': final String topicId,
+      }:
+        final selection = _upcomingBridge?.questionTopic(
+          atUtcMs: atUtcMs,
+          eventId: eventId,
+          topicId: topicId,
+        );
+        if (selection case (card: final card, topic: final topic)) {
+          unawaited(
+            _openQuestion(
+              topic.chatQuestion,
+              transit: ConversationTransit(
+                eventId: card.id,
+                title: card.masterTitle,
+                planet:
+                    card.scene?.aspect?.actorBodyId ??
+                    card.scene?.bodyIds.firstOrNull ??
+                    AstrologyPlanet.unknown,
+                occursAt: card.sortAtUtc,
+                description: topic.narrative,
+                entryAt: card.entryAtUtc,
+                exitAt: card.exitAtUtc,
+              ),
+            ),
+          );
+        }
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  Future<void> _openQuestion(
+    String suggestion, {
+    ConversationTransit? transit,
+  }) async {
+    if (!widget.isActive ||
+        !_appForeground ||
+        !_chartSent ||
+        _questionOpen ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    final auth = context.read<AuthBloc>();
+    final mode = context.read<LifeMapChartBloc>().state.chart?.mode;
+    final router = GoRouter.maybeOf(context);
+    final question = CreateConversationInput.messageFromSuggestion(suggestion);
+    if (auth.isEndingSession ||
+        filmChartIdentity(auth.state.user) != widget.chartIdentity ||
+        mode == null ||
+        router == null ||
+        question.isEmpty) {
+      return;
+    }
+    _questionOpen = true;
+    unawaited(_syncActivity());
+    try {
+      await router.push<void>(
+        Routes.conversationDraft,
+        extra: ConversationDraftArgs(
+          question: question,
+          transit: transit,
+          mode: mode,
+        ),
+      );
+    } finally {
+      _questionOpen = false;
+      if (mounted) unawaited(_syncActivity());
     }
   }
 
@@ -552,7 +646,7 @@ class _FilmScreenState extends State<FilmScreen>
     if (!_pageLoaded || !_webReady) return;
     final controller = _controller;
     if (controller == null) return;
-    final active = widget.isActive && _appForeground;
+    final active = widget.isActive && _appForeground && !_questionOpen;
     try {
       await _runFilmJavaScript(
         'window.astaraFilmSetActive?.($active);',

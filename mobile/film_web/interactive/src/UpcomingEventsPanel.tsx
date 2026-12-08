@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FilmCopy } from "./FilmCopy";
-import { FilmCaptionToggle, FilmIcon } from "./FilmControls";
+import { FilmAskButton, FilmCaptionToggle, FilmIcon } from "./FilmControls";
 import { filmLabels } from "./film-locales";
 import { spokenFilmText, filmReadingSeconds } from "./film-manifest";
 import { sky, type SkyNames } from "./film-sky";
@@ -164,6 +164,9 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
           </dl>
         </div>
         <footer className="film-upcoming-footer">
+          {deck && topic.canAsk && <FilmAskButton locale={locale} request={() => ({
+            type: "film.ask.upcoming", atUtcMs: deck.sky.utcMs, eventId: card.id, topicId: topic.topicId,
+          })} />}
           {milestones.length > 0
             ? <>
               <button type="button" className="btn on" data-upcoming-play data-film-focus-control aria-pressed={playing}

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readingsForChart } from '../interactive/src/content.ts';
+import { groupsForChart, readingsForChart } from '../interactive/src/content.ts';
 import { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } from '../interactive/src/film-manifest.ts';
+import { filmReadingQuestion } from '../interactive/src/film-questions.ts';
 
-const ascendant = { sign: 'Pisces', nakshatra: 'Revati', pada: 1 };
+const ascendant = { sign: 'Pisces', degree: '14°00′', nakshatra: 'Revati', pada: 1 };
 const jupiter = { id: 'jupiter', planet: 'Jupiter', houseNumber: 5, sign: 'Cancer', nakshatra: 'Pushya', pada: 2 };
 const moon = { id: 'moon', planet: 'Moon', houseNumber: 5, sign: 'Cancer', nakshatra: 'Ashlesha', pada: 3 };
 const chart = {
-  mode: 'vedic', locale: 'en-US', birthTimeVerified: true, ascendant, bodies: [jupiter, moon],
+  mode: 'vedic', locale: 'en-US', referenceDate: '2026-12-08', birthTimeVerified: true, ascendant, bodies: [jupiter, moon],
   houses: [
     { id: 'house-1', number: 1, sign: 'Pisces', lord: 'Jupiter', planets: [] },
     { id: 'house-2', number: 2, sign: 'Aries', planets: [] },
@@ -39,6 +40,42 @@ const manifest = () => ({
     readingId: 'reading-' + index, configurationId: 'cfg-' + index, slot, section: sections[index],
     sceneType, sceneParams: { ...sceneParams }, markdown: 'A **bold** line.',
   })),
+});
+
+test('builds a personal question for each All readings configuration', () => {
+  const personal = { ...chart, locale: 'vi', lifePeriods: [
+    { planet: 'Jupiter', start: '2026-01-01', end: '2042-01-01' },
+  ] };
+  const questions = readingsForChart(personal).map(reading => [reading, filmReadingQuestion(reading, personal)]);
+  assert.deepEqual(new Set(questions.map(([{target}]) => target.kind)),
+    new Set(['overview', 'ascendant', 'body', 'period', 'house', 'aspect', 'nakshatra']));
+  assert.equal(new Set(questions.map(([, question]) => question)).size, questions.length);
+  for (const [, question] of questions) assert.match(question, /ảnh hưởng đến tôi như thế nào\?/);
+  assert.equal(questions.find(([reading]) => reading.id === 'body-jupiter')[1],
+    'Sao Mộc ở Cự Giải tại Nhà 5 ảnh hưởng đến tôi như thế nào?');
+  assert.match(questions.find(([reading]) => reading.id === 'ascendant')[1], /Cung Mọc.*Song Ngư/);
+  assert.match(questions.find(([reading]) => reading.id === 'period-1')[1], /Sao Mộc.*2026-01-01.*2042-01-01/);
+  assert.match(questions.find(([reading]) => reading.id === 'aspect-jupiter-house-2')[1], /Sao Mộc.*[Nn]hà 2/);
+  assert.match(questions.find(([reading]) => reading.label === 'Ashlesha')[1], /Ashlesha/);
+});
+
+test('uses the resolved film scene for questions that share a chapter heading', () => {
+  const film = resolveFilmManifest(manifest(), chart);
+  const questionAt = (index) => filmReadingQuestion(film.readings[index], chart);
+  assert.match(questionAt(2), /ruler.*House 1.*Jupiter.*Cancer.*House 5/i);
+  assert.match(questionAt(5), /ruler.*House 5.*Moon.*Cancer/i);
+  assert.match(questionAt(6), /Jupiter.*House 2/);
+  assert.match(questionAt(7), /Moon.*Ashlesha.*3/);
+  assert.notEqual(questionAt(4), questionAt(5));
+});
+
+test('asks about a Western placement when birth time and house are unavailable', () => {
+  const western = {
+    mode: 'western', locale: 'en-US', birthTimeVerified: false,
+    bodies: [{ id: 'moon', planet: 'Moon', sign: 'Cancer' }],
+  };
+  const reading = readingsForChart(western).find(({ id }) => id === 'body-moon');
+  assert.equal(filmReadingQuestion(reading, western), 'How does Moon in Cancer affect me?');
 });
 
 test('resolve committed IDs in order and keep same-house lordship in place', () => {
@@ -105,18 +142,48 @@ test('committed narration is accepted for seven locales and English fallback', (
   assert.equal(resolveFilmManifest(manifest(), { ...chart, locale: 'de-DE' }).locale, 'en');
 });
 
-test('All Readings describes the chart in English while Film content is pending', () => {
+test('All Readings describes the chart in the selected Film language before a manifest arrives', () => {
   for (const mode of ['vedic', 'western']) {
-    const readings = readingsForChart({
-      ...chart, mode, locale: 'vi',
+    const vietnamese = {
+      ...chart, mode, locale: 'vi-VN',
       lifePeriods: [{ planet: 'Jupiter', start: '2025-01-01', end: '2026-12-02', meaning: 'Lời luận giải từ phía máy chủ.' }],
-    });
-    const byId = new Map(readings.map(reading => [reading.id, reading.text]));
-    assert.match(byId.get('body-jupiter'), /^Jupiter sits in Cancer in the 5th house\./);
-    assert.match(byId.get('house-2'), /This house has no planets\./);
-    assert.match(byId.get('house-5'), /Jupiter and Moon occupy this house\. Moon rules this house and sits in this same house\./);
-    assert.match(byId.get('aspect-jupiter-house-2'), /Jupiter.* in House 5.* aspect to House 2 in Aries\./);
-    assert.match(byId.get('period-1'), /^Jupiter rules this (?:Dasha|major period) from Jan 1, 2025 to Dec 2, 2026\./);
+    };
+    const readings = readingsForChart(vietnamese);
+    const byId = new Map(readings.map(reading => [reading.id, reading]));
+    assert.equal(byId.get('body-jupiter').label, 'Sao Mộc ở Cự Giải');
+    assert.match(byId.get('body-jupiter').text, /^Sao Mộc ở Cự Giải.*Nhà 5/);
+    assert.match(byId.get('ascendant').text, /Song Ngư.*Revati/s);
+    assert.match(byId.get('house-2').text, /Nhà này không có hành tinh/);
+    assert.match(byId.get('house-5').text, /Sao Mộc và Mặt Trăng.*Mặt Trăng.*chủ tinh/s);
+    assert.match(byId.get('aspect-jupiter-house-2').text, /Sao Mộc.*Nhà 5.*Nhà 2.*Bạch Dương/);
+    assert.match(byId.get('period-1').text, /Sao Mộc.*2025.*2026/);
+    assert.match(byId.get('nakshatra-9').text, /Ashlesha.*rắn cuộn mình/s);
+    assert.ok(groupsForChart(vietnamese).some(({ title }) => title === 'HÀNH TINH'));
+    assert.ok(readings.every(({ locale }) => locale === 'vi'));
     assert.ok(readings.every(reading => !reading.text.includes('Lời luận giải')));
   }
+});
+
+test('bundles localized rule text and all 27 lunar mansion articles in every Film language', () => {
+  const reference = readingsForChart(chart);
+  for (const [locale, planet, sign] of [
+    ['es', 'Júpiter', 'Cáncer'], ['fr', 'Jupiter', 'Cancer'],
+    ['ja', '木星', '蟹座'], ['ko', '목성', '게자리'],
+    ['vi', 'Sao Mộc', 'Cự Giải'], ['zh', '木星', '巨蟹座'],
+  ]) {
+    const localizedChart = { ...chart, locale };
+    const translated = readingsForChart(localizedChart);
+    assert.deepEqual(translated.map(({ id, target }) => [id, target]), reference.map(({ id, target }) => [id, target]));
+    assert.ok(translated.every(reading => reading.locale === locale));
+    const placement = translated.find(({ id }) => id === 'body-jupiter');
+    assert.ok(placement.label.includes(planet));
+    assert.ok(placement.label.includes(sign));
+    const question = filmReadingQuestion(placement, localizedChart);
+    assert.ok(question.includes(planet) && question.includes(sign));
+    for (const [index, reading] of translated.entries()) {
+      assert.ok(reading.text.length > 0);
+      assert.notEqual(reading.text, reference[index].text, `${locale} ${reading.id}`);
+    }
+  }
+  assert.deepEqual(readingsForChart({ ...chart, locale: 'de-DE' }), reference);
 });

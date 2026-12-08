@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'forwards ordered Core topics, timing and milestones for Film',
+    'forwards ordered Core topics, question availability, timing and dates',
     () async {
       final anchor = DateTime.utc(2026, 12, 8);
       final atUtcMs = anchor.millisecondsSinceEpoch;
@@ -52,7 +52,9 @@ void main() {
                     'label': label,
                     'title': 'Câu chuyện về $label',
                     'narrative': '**$label**',
-                    'chatQuestion': 'Hôm nay nên chú ý điều gì?',
+                    'chatQuestion': id == 'work'
+                        ? 'Hôm nay nên chú ý điều gì?'
+                        : ' ',
                   },
               ],
               'timing': ?timing,
@@ -109,14 +111,37 @@ void main() {
           'label': 'Công việc',
           'title': 'Câu chuyện về Công việc',
           'narrative': '**Công việc**',
+          'canAsk': true,
         },
         {
           'topicId': 'friends',
           'label': 'Bạn bè',
           'title': 'Câu chuyện về Bạn bè',
           'narrative': '**Bạn bè**',
+          'canAsk': false,
         },
       ]);
+      expect(
+        bridge
+            .questionTopic(
+              atUtcMs: atUtcMs,
+              eventId: 'ongoing',
+              topicId: 'work',
+            )
+            ?.topic
+            .chatQuestion,
+        'Hôm nay nên chú ý điều gì?',
+      );
+      for (final (anchor, event, topic) in [
+        (atUtcMs + 1, 'ongoing', 'work'),
+        (atUtcMs, 'missing', 'work'),
+        (atUtcMs, 'ongoing', 'friends'),
+      ]) {
+        expect(
+          bridge.questionTopic(atUtcMs: anchor, eventId: event, topicId: topic),
+          isNull,
+        );
+      }
     },
   );
 }

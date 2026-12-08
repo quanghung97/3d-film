@@ -3,8 +3,9 @@ import type { FilmChartPayload } from "./chart";
 import type { FilmReading } from "./content";
 import { backToSky, cycleReadingRate, goNext, goPrev, holdChartReading, isFilmPlaying, replayReading } from "./engine";
 import { FilmCopy } from "./FilmCopy";
-import { FilmCaptionToggle, FilmIcon, FilmPlayButton } from "./FilmControls";
+import { FilmAskButton, FilmCaptionToggle, FilmIcon, FilmPlayButton } from "./FilmControls";
 import { filmLabels } from "./film-locales";
+import { filmReadingQuestion } from "./film-questions";
 import { skyLabels } from "./sky-locales";
 import { C } from "./store";
 
@@ -80,6 +81,9 @@ export function ReadingPanel({ reading, chart, visible, expanded, onToggle, onEx
           aria-label={labels.next} title={labels.next} onClick={() => goNext(chart)}><FilmIcon name="next" /></button>
         {reading.ruleScene && <button type="button" className="btn film-speed" onClick={() => cycleReadingRate(chart)}
           aria-label={`${labels.speed} · ${C.readingRate}×`} title={labels.speed}>{C.readingRate}×</button>}
+        <FilmAskButton locale={chart.locale} request={() => ({
+          type: "film.ask.reading", question: filmReadingQuestion(reading, chart), mode: chart.mode,
+        })} />
       </div>
     </div>
   </section>;

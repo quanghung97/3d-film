@@ -11,6 +11,7 @@ const icons = {
   voice: <path d="M2 12h3l2-4 3 9 3-13 3 12 2-4h4" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none" /></>,
   list: <path d="M8 5h12M8 12h12M8 19h12M4 5h.1M4 12h.1M4 19h.1" />,
+  chat: <path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 2v-5a7.5 7.5 0 0 1 6-12h3.5a7.5 7.5 0 0 1 7.5 7.5ZM8 10h8m-8 3.5h5" />,
   calendar: <path d="M4 6h16v14H4V6Zm0 5h16M8 3.5v5m8-5v5M12 13v5m-2.5-2.5h5" />,
   aspect: <><path d="m5 17 7-12 7 12H5Z" /><circle cx="5" cy="17" r="1.5" fill="currentColor" /><circle cx="19" cy="17" r="1.5" fill="currentColor" /><circle cx="12" cy="5" r="1.5" fill="currentColor" /></>,
   sound: <path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Zm4 4a4 4 0 0 1 0 6m2.7-9a8 8 0 0 1 0 12" />,
@@ -41,6 +42,18 @@ export function FilmCaptionToggle({ locale, visible, controls, onToggle }: {
   return <button type="button" className="btn film-caption-handle" data-film-caption-toggle
     aria-label={label} title={label} aria-controls={controls} aria-expanded={visible} onClick={onToggle}>
     <FilmIcon name={visible ? "down" : "up"} />
+  </button>;
+}
+
+type FilmAskRequest =
+  | { type: "film.ask.reading"; question: string; mode: FilmChartPayload["mode"] }
+  | { type: "film.ask.upcoming"; atUtcMs: number; eventId: string; topicId: string };
+
+export function FilmAskButton({ locale, request }: { locale: string; request: () => FilmAskRequest }) {
+  if (!window.AstaraFilmChannel) return null;
+  return <button type="button" className="btn film-ask" data-film-ask lang={locale} disabled={!C.appActive}
+    onClick={() => window.AstaraFilmChannel?.postMessage(JSON.stringify(request()))}>
+    <FilmIcon name="chat" /> {filmLabels(locale).ask}
   </button>;
 }
 
