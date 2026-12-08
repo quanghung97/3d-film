@@ -4,6 +4,7 @@ import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'film_upcoming_response.g.dart';
@@ -36,6 +37,7 @@ class FilmUpcomingCardResponse {
     required this.masterTitle,
     required this.sortAtUtc,
     required this.topics,
+    this.timing,
     this.eventType,
     this.house,
     this.scene,
@@ -55,6 +57,10 @@ class FilmUpcomingCardResponse {
 
   /// Authored labels, headings and Markdown Stories in Core's topic order.
   final List<UpcomingTransitTopicResponse> topics;
+
+  /// Core's lifecycle at the requested UTC instant. Older gateways omit it.
+  @JsonKey(unknownEnumValue: UpcomingTransitTiming.unknown)
+  final UpcomingTransitTiming? timing;
 
   /// Core Rework event code, absent for older Film responses.
   @JsonKey(unknownEnumValue: FilmUpcomingEventType.unknown)
@@ -169,6 +175,7 @@ extension FilmUpcomingMapping on FilmUpcomingResponse {
             id: card.id,
             masterTitle: card.masterTitle,
             sortAtUtc: card.sortAtUtc,
+            timing: card.timing,
             eventType: card.eventType,
             house: card.house,
             topics: [

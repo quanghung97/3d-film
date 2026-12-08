@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
 import 'package:astara/presentation/film/film_sky_bridge.dart';
 import 'package:flutter/services.dart';
@@ -71,6 +72,12 @@ final class FilmUpcomingBridge {
                     'id': card.id,
                     'masterTitle': card.masterTitle,
                     'sortAtUtc': card.sortAtUtc.toUtc().toIso8601String(),
+                    'timing': ?switch (card.timing) {
+                      UpcomingTransitTiming.justHappened => 'just_happened',
+                      UpcomingTransitTiming.ongoing => 'ongoing',
+                      UpcomingTransitTiming.future => 'future',
+                      UpcomingTransitTiming.unknown || null => null,
+                    },
                     'eventType': ?card.eventType?.wireValue,
                     'house': ?card.house,
                     'topics': [

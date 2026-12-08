@@ -20,6 +20,7 @@ import 'package:astara/domain/film/film_sky_ephemeris.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -568,7 +569,91 @@ void main() {
           "document.querySelector('[data-sky-control]') === null",
         ),
       );
-      await _captureUpcoming(tester, 'after-open-deck');
+      const timeline = '.film-upcoming-deck';
+      const nearest = '[data-upcoming-card="rahu-mars"]';
+      const filmTextScale = '''
+        Number(getComputedStyle(document.documentElement)
+          .getPropertyValue('--film-story-text-scale'))
+      ''';
+      final originalFilmTextScale = await web.runJavaScriptReturningResult(
+        filmTextScale,
+      );
+      expect(
+        await has('''
+        (() => {
+          const list = document.querySelector('$timeline');
+          const next = document.querySelector('$nearest');
+          const past = document.querySelector('[data-upcoming-card="recent"]');
+          const ongoing = document.querySelector('[data-upcoming-card="ongoing"]');
+          const top = list.getBoundingClientRect().top;
+          return list.scrollTop > 0 && next.getBoundingClientRect().top < top + 5 &&
+            next.getBoundingClientRect().bottom > top &&
+            past.getBoundingClientRect().bottom <= top &&
+            ongoing.getBoundingClientRect().bottom <= top &&
+            past.textContent.includes('Đã xảy ra') &&
+            ongoing.textContent.includes('Đang xảy ra') &&
+            next.textContent.includes('Tương lai');
+        })()
+        '''),
+        isTrue,
+        reason:
+            'The timeline starts at the next event and shows lifecycle labels.',
+      );
+      await _captureUpcoming(tester, 'after-timeline-nearest');
+      await web.runJavaScript(
+        "document.querySelector('$timeline').scrollTop = 0",
+      );
+      await _until(tester, 'scrolled back to both earlier events', () {
+        return has('''
+          document.querySelector('$timeline').scrollTop === 0 &&
+          document.querySelector('[data-upcoming-card="recent"]').getBoundingClientRect().top >=
+            document.querySelector('$timeline').getBoundingClientRect().top
+        ''');
+      });
+      await _captureUpcoming(tester, 'after-timeline-all-states');
+      narrow.value = true;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await _until(
+        tester,
+        'kept the timeline scrollable at 320 px with large text',
+        () {
+          return has('''
+          (() => {
+            const list = document.querySelector('$timeline');
+            const tag = document.querySelector('$nearest [data-upcoming-status]');
+            return Math.abs(window.innerWidth - 320) <= 1 &&
+              list.scrollHeight > list.clientHeight &&
+              list.scrollWidth <= list.clientWidth + 1 &&
+              tag.getBoundingClientRect().height >= 20;
+          })()
+        ''');
+        },
+      );
+      await _captureUpcoming(
+        tester,
+        'after-timeline-large-text',
+        viewport: 'iphone-18-pro-max-320x580',
+      );
+      narrow.value = false;
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      await _until(tester, 'returned to the full Film timeline', () {
+        return has('''
+          window.innerWidth > 320 && $filmTextScale === $originalFilmTextScale
+        ''');
+      });
+      await web.runJavaScript('''
+        const list = document.querySelector('$timeline');
+        list.scrollTop = list.scrollHeight;
+      ''');
+      await _until(tester, 'scrolled forward to the last future event', () {
+        return has('''
+          document.querySelector('[data-upcoming-card="annular-eclipse"]').getBoundingClientRect().bottom <=
+            document.querySelector('$timeline').getBoundingClientRect().bottom + 1
+        ''');
+      });
+      final timelineScroll = await web.runJavaScriptReturningResult(
+        "document.querySelector('$timeline').scrollTop",
+      );
       await click('[data-upcoming-card="rahu-mars"]');
       await click('[data-upcoming-topic="relationships"]');
       await _until(
@@ -806,8 +891,16 @@ void main() {
       await tester.binding.handlePopRoute();
       await _until(
         tester,
-        'went back to the list',
-        () => has("document.querySelector('[data-upcoming-card]') !== null"),
+        'returned to the timeline when leaving the Story',
+        () => has("document.querySelector('$timeline') !== null"),
+      );
+      expect(
+        double.parse(
+          (await web.runJavaScriptReturningResult(
+            "document.querySelector('$timeline').scrollTop",
+          )).toString(),
+        ),
+        closeTo(double.parse(timelineScroll.toString()), 1),
       );
       for (final (id, shot) in [
         ('ingress', 'ingress-crossing'),
@@ -2160,13 +2253,44 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
     sky.ingressAt = ingress.millisecondsSinceEpoch;
     sky.stationAt = station.millisecondsSinceEpoch;
     sky.eclipseAt = eclipse.millisecondsSinceEpoch;
+    final anchor = DateTime.fromMillisecondsSinceEpoch(atUtcMs, isUtc: true);
     yield FilmUpcoming(
       sky: sample,
       cards: [
+        for (final (id, title, at, timing) in [
+          (
+            'recent',
+            'Sao Kim đổi cung',
+            anchor.subtract(const Duration(days: 2)),
+            UpcomingTransitTiming.justHappened,
+          ),
+          (
+            'ongoing',
+            'Giai đoạn Sao Thổ nghịch hành',
+            anchor.add(const Duration(minutes: 30)),
+            UpcomingTransitTiming.ongoing,
+          ),
+        ])
+          FilmUpcomingCard(
+            id: id,
+            masterTitle: title,
+            sortAtUtc: at,
+            timing: timing,
+            topics: [
+              TransitEventTopic(
+                topicId: 'overview',
+                label: 'Tổng quan',
+                title: title,
+                narrative: title,
+                chatQuestion: '',
+              ),
+            ],
+          ),
         FilmUpcomingCard(
           id: 'rahu-mars',
           masterTitle: 'Rahu chiếu góc thứ 9 đến Sao Hỏa',
           sortAtUtc: exact,
+          timing: UpcomingTransitTiming.future,
           eventType: FilmUpcomingEventType.aspect,
           house: 5,
           topics: const [
@@ -2252,6 +2376,7 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
     id: id,
     masterTitle: title,
     sortAtUtc: scene.eventAtUtc!,
+    timing: UpcomingTransitTiming.future,
     eventType: type,
     house: 1,
     topics: [
@@ -2269,7 +2394,11 @@ final class _UpcomingRepository implements IFilmUpcomingRepository {
   );
 }
 
-Future<void> _captureUpcoming(WidgetTester tester, String state) async {
+Future<void> _captureUpcoming(
+  WidgetTester tester,
+  String state, {
+  String viewport = 'iphone-18-pro-max',
+}) async {
   if (!Platform.isIOS || !const bool.fromEnvironment('FILM_CAPTURE_UPCOMING')) {
     return;
   }
@@ -2279,7 +2408,7 @@ Future<void> _captureUpcoming(WidgetTester tester, String state) async {
       '${date.substring(0, 10).replaceAll('-', '')}-'
       '${date.substring(11, 19).replaceAll(':', '')}';
   await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-    'film-upcoming--$state--iphone-18-pro-max--vi--vedic--$stamp',
+    'film-upcoming--$state--$viewport--vi--vedic--$stamp',
   );
 }
 

@@ -28,6 +28,7 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
   const clip = upcoming.playback;
   const view = C.upcomingScene?.stage.sample === upcoming.sceneSample ? C.upcomingScene : null;
   const scroller = useRef<HTMLDivElement>(null);
+  const firstFuture = useRef<HTMLLIElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [captionVisible, setCaptionVisible] = useState(true);
   const hideStory = Boolean(card && topic && (focused || !captionVisible));
@@ -36,12 +37,34 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
   }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
   const playing = clip?.state === "playing";
+  const firstFutureCardId = upcoming.firstFutureCardId;
 
   useLayoutEffect(() => {
-    if (scroller.current && !focused && !hideStory) {
-      scroller.current.scrollTop = topic ? upcoming.scrollTop : upcoming.listScrollTop;
+    const scroll = scroller.current;
+    if (!scroll || focused || hideStory) return;
+    if (topic) {
+      scroll.scrollTop = upcoming.scrollTop;
+      return;
     }
-  }, [card?.id, topic?.topicId, focused, hideStory]);
+    const next = firstFuture.current;
+    if (!next) {
+      scroll.scrollTop = upcoming.listScrollTop ?? 0;
+      return;
+    }
+    // Allow the next event to reach the top even if it is the final card.
+    const extendScrollEnd = () => scroll.style.setProperty(
+      "--film-upcoming-scroll-end", `${next.offsetTop + scroll.clientHeight - 1}px`,
+    );
+    extendScrollEnd();
+    scroll.scrollTop = upcoming.listScrollTop ?? next.offsetTop;
+    const observer = new ResizeObserver(extendScrollEnd);
+    observer.observe(scroll);
+    if (next.parentElement) observer.observe(next.parentElement);
+    return () => {
+      observer.disconnect();
+      scroll.style.removeProperty("--film-upcoming-scroll-end");
+    };
+  }, [card?.id, topic?.topicId, deck, focused, hideStory]);
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [card?.id]);
@@ -106,7 +129,7 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
     </p>}
     {card && topic
       ? <>
-        <div ref={scroller} className="film-upcoming-scroll film-upcoming-story" id="film-upcoming-content"
+        <div key="story" ref={scroller} className="film-upcoming-scroll film-upcoming-story" id="film-upcoming-content"
           hidden={hideStory} lang={storyLocale} tabIndex={0} role="region" aria-labelledby="film-upcoming-story-title"
           onScroll={(event) => { if (!hideStory) upcoming.scrollTop = event.currentTarget.scrollTop; }}>
           {!hideStory && <h1 ref={heading} tabIndex={-1}>{card.masterTitle}</h1>}
@@ -146,14 +169,29 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
           {storyLocale === "en" && !locale.toLowerCase().startsWith("en") && <small>{labels.englishStory}</small>}
         </footer>
       </>
-      : <div ref={scroller} className="film-upcoming-scroll film-upcoming-deck"
+      : <div key="timeline" ref={scroller} className="film-upcoming-scroll film-upcoming-deck"
           onScroll={(event) => { if (!focused) upcoming.listScrollTop = event.currentTarget.scrollTop; }}>
-        {deck?.cards.map((event) => <button type="button" className="chip" key={event.id} data-upcoming-card={event.id}
-          onClick={() => upcoming.openCard(event.id)}>
-          <small><time dateTime={event.sortAtUtc}>{format.format(new Date(event.sortAtUtc))}</time></small>
-          <span lang={storyLocale}>{event.masterTitle}</span>
-        </button>)}
-        {deck?.cards.length === 0 && <p>{labels.empty}</p>}
+        {deck && (deck.cards.length === 0 ? <p>{labels.empty}</p> :
+          <ol className="film-upcoming-timeline" role="list" aria-label={labels.upcoming}>
+            {deck.cards.map((event) => {
+              const timing = upcoming.timingOf(event);
+              return <li className="film-upcoming-timeline-row" key={event.id} data-upcoming-timing={timing}
+                ref={event.id === firstFutureCardId ? firstFuture : undefined}>
+                <span className="film-upcoming-timeline-node" aria-hidden="true" />
+                <button type="button" className="film-upcoming-card" data-upcoming-card={event.id}
+                  onClick={() => {
+                    upcoming.listScrollTop = scroller.current?.scrollTop ?? 0;
+                    upcoming.openCard(event.id);
+                  }}>
+                  <span className="film-upcoming-card-meta">
+                    <time dateTime={event.sortAtUtc}>{format.format(new Date(event.sortAtUtc))}</time>
+                    <span className="film-upcoming-tag" data-upcoming-status={timing}>{labels.timing[timing]}</span>
+                  </span>
+                  <span className="film-upcoming-card-title" lang={storyLocale}>{event.masterTitle}</span>
+                </button>
+              </li>;
+            })}
+          </ol>)}
       </div>}
   </section>;
 }

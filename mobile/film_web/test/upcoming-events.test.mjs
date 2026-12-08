@@ -51,6 +51,46 @@ test("keeps the last deck on failure and drops an out-of-order deck", () => {
   assert.ok(events.failed);
 });
 
+test("orders the timeline by date and targets the nearest future event by Core timing", () => {
+  const { events, requests } = setup();
+  const at = (hours) => new Date(anchor + hours * 3600_000).toISOString();
+  events.receiveDeck(requests[0].requestId, {
+    sky: sky(anchor),
+    cards: [
+      { ...card, id: "later", sortAtUtc: at(48), timing: "future" },
+      { ...card, id: "ongoing", sortAtUtc: at(1), timing: "ongoing" },
+      { ...card, id: "nearest", sortAtUtc: at(2), timing: "future" },
+      { ...card, id: "past", sortAtUtc: at(-24), timing: "just_happened" },
+    ],
+  });
+  assert.deepEqual(events.deck.cards.map(({ id }) => id), ["past", "ongoing", "nearest", "later"]);
+  assert.equal(events.firstFutureCardId, "nearest");
+  assert.equal(events.card, undefined);
+
+  events.listScrollTop = 245;
+  events.openCard("ongoing");
+  assert.equal(events.back(), "article");
+  assert.equal(events.listScrollTop, 245);
+  assert.equal(events.back(), "sky");
+  events.open("sky", anchor, "vi");
+  assert.equal(events.listScrollTop, null);
+  assert.equal(requests.length, 1);
+});
+
+test("uses the deck anchor for missing timing and leaves the start unset when there is no future event", () => {
+  const { events, requests } = setup();
+  const past = { ...card, id: "past", sortAtUtc: new Date(anchor - 1).toISOString() };
+  const later = { ...card, id: "at-anchor", sortAtUtc: new Date(anchor).toISOString() };
+  events.receiveDeck(requests[0].requestId, { sky: sky(anchor), cards: [past, later] });
+  assert.equal(events.firstFutureCardId, "at-anchor");
+
+  events.listScrollTop = 480;
+  events.open("sky", anchor + 1, "vi");
+  events.receiveDeck(requests.at(-1).requestId, { sky: sky(anchor + 1), cards: [past, later] });
+  assert.equal(events.firstFutureCardId, undefined);
+  assert.equal(events.listScrollTop, null);
+});
+
 test("plays the topic from a measured exact milestone and ignores the previous clip", () => {
   const { events, requests } = setup();
   events.receiveDeck(requests[0].requestId, value(anchor));

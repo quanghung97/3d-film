@@ -22,7 +22,17 @@ export type EventScene = {
   aspect?: EventAspect;
 };
 export type EventTopic = { topicId: string; label: string; title: string; narrative: string };
-export type EventCard = { id: string; masterTitle: string; sortAtUtc: string; eventType?: string; house?: number; topics: EventTopic[]; scene?: EventScene };
+export type EventTiming = "just_happened" | "ongoing" | "future";
+export type EventCard = {
+  id: string;
+  masterTitle: string;
+  sortAtUtc: string;
+  timing?: EventTiming;
+  eventType?: string;
+  house?: number;
+  topics: EventTopic[];
+  scene?: EventScene;
+};
 type EventDeck = { sky: SkySample; cards: EventCard[] };
 type VoicePlan = { duration: number; speechDuration: number };
 type CachedSample = (at: number) => SkySample | null;
@@ -72,7 +82,7 @@ export class UpcomingEvents {
   language: "vi" | "en" = "en";
   failed = false;
   scrollTop = 0;
-  listScrollTop = 0;
+  listScrollTop: number | null = null;
   sceneSample: SkySample | null = null;
   sceneFailed = false;
   playback: {
@@ -109,6 +119,14 @@ export class UpcomingEvents {
   get loading() { return this.deckRequest !== null; }
   get sceneLoading() { return this.sceneRequest !== null || this.motionStart !== null; }
   get storyLanguage() { return this.deckLanguage ?? this.language; }
+  get firstFutureCardId() {
+    return this.deck?.cards.find((card) => this.timingOf(card) === "future")?.id;
+  }
+
+  timingOf(card: EventCard): EventTiming {
+    // Older gateways supply the sort time but not the lifecycle window.
+    return card.timing ?? (Date.parse(card.sortAtUtc) < (this.deck?.sky.utcMs ?? this.anchor) ? "just_happened" : "future");
+  }
 
   get motionSamples(): readonly [SkySample, SkySample, SkySample] | null {
     const exact = this.sceneSample;
@@ -123,6 +141,10 @@ export class UpcomingEvents {
 
   open(origin: TabOrigin, at: number, locale: string) {
     const language = /^vi(?:$|[-_])/i.test(locale) ? "vi" : "en";
+    if (!this.active && !this.card) {
+      this.origin = origin;
+      this.listScrollTop = null;
+    }
     const changed = this.anchor !== at || this.language !== language;
     if (changed) {
       this.origin = origin;
@@ -150,8 +172,12 @@ export class UpcomingEvents {
     this.deckRequest = null;
     this.failed = deck?.sky.utcMs !== this.anchor;
     if (!this.failed && deck) {
-      this.deck = deck;
+      this.deck = {
+        ...deck,
+        cards: [...deck.cards].sort((a, b) => Date.parse(a.sortAtUtc) - Date.parse(b.sortAtUtc)),
+      };
       this.deckLanguage = this.language;
+      this.listScrollTop = null;
       if (this.cardId && !this.card?.topics.length) this.closeCard();
       else if (this.card && !this.topic) this.selectTopic(this.card.topics[0].topicId);
       if (this.sceneSample && !sceneMilestones(this.card?.scene).some(({ at }) => at === this.sceneSample?.utcMs)) {
@@ -372,7 +398,7 @@ export class UpcomingEvents {
     this.suspend();
     this.deck = null;
     this.deckLanguage = null;
-    this.listScrollTop = 0;
+    this.listScrollTop = null;
     this.anchor = 0;
     this.failed = false;
     this.origin = "readings";

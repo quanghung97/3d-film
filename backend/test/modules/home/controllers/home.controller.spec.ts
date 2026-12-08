@@ -189,6 +189,23 @@ describe('HomeController', () => {
       expect(responses[503].description).toContain('AI-001');
     });
 
+    it('publishes the optional Film timing values in OpenAPI', async () => {
+      const app = moduleRef.createNestApplication();
+      try {
+        const document = SwaggerModule.createDocument(
+          app,
+          new DocumentBuilder().build(),
+        );
+        const schema = document.components.schemas.FilmUpcomingCardDto;
+        expect(schema.properties.timing.enum).toEqual([
+          'just_happened', 'ongoing', 'future',
+        ]);
+        expect(schema.required).not.toContain('timing');
+      } finally {
+        await app.close();
+      }
+    });
+
     it('delegates to HomeService with the authenticated user id', async () => {
       const expected = { cards: [], asOf: 't', empty: true };
       homeService.getUpcomingTransits.mockResolvedValue(expected);

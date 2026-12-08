@@ -27,6 +27,11 @@ FilmUpcomingCardResponse _$FilmUpcomingCardResponseFromJson(
         (e) => UpcomingTransitTopicResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
+  timing: $enumDecodeNullable(
+    _$UpcomingTransitTimingEnumMap,
+    json['timing'],
+    unknownValue: UpcomingTransitTiming.unknown,
+  ),
   eventType: $enumDecodeNullable(
     _$FilmUpcomingEventTypeEnumMap,
     json['eventType'],
@@ -39,6 +44,13 @@ FilmUpcomingCardResponse _$FilmUpcomingCardResponseFromJson(
           json['scene'] as Map<String, dynamic>,
         ),
 );
+
+const _$UpcomingTransitTimingEnumMap = {
+  UpcomingTransitTiming.justHappened: 'just_happened',
+  UpcomingTransitTiming.ongoing: 'ongoing',
+  UpcomingTransitTiming.future: 'future',
+  UpcomingTransitTiming.unknown: 'unknown',
+};
 
 const _$FilmUpcomingEventTypeEnumMap = {
   FilmUpcomingEventType.ingress: 'Ingress',

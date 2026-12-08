@@ -2,6 +2,7 @@ import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/film/film_sky_ephemeris.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 @JsonEnum(valueField: 'wireValue')
@@ -47,6 +48,7 @@ final class FilmUpcomingCard {
     required this.masterTitle,
     required this.sortAtUtc,
     required this.topics,
+    this.timing,
     this.eventType,
     this.house,
     this.scene,
@@ -56,6 +58,7 @@ final class FilmUpcomingCard {
   final String masterTitle;
   final DateTime sortAtUtc;
   final List<TransitEventTopic> topics;
+  final UpcomingTransitTiming? timing;
   final FilmUpcomingEventType? eventType;
   final int? house;
   final FilmUpcomingScene? scene;

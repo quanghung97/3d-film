@@ -702,7 +702,7 @@ and English for other interface locales. The response envelope contains:
 | --- | --- |
 | `asOf` | ISO UTC instant matching the requested millisecond |
 | `sky` | One geocentric Lahiri sample with `utcMs` and `bodies` |
-| `cards` | Up to 20 Rework cards with `id`, `masterTitle`, `sortAtUtc`, ordered `topics`, and optional `eventType`, `house` and `scene` |
+| `cards` | Up to 20 Rework cards with `id`, `masterTitle`, `sortAtUtc`, ordered `topics`, and optional `timing`, `eventType`, `house` and `scene` |
 | `empty` | `true` when there are no Rework cards, including when the account has no saved chart |
 
 Astara resolves the caller's saved chart and requests Core's 30-day Upcoming
@@ -710,6 +710,9 @@ window with a 14-day lookback anchored to the chosen instant. The Core
 `asOfUtc` and exact Sky sample must match the requested time. A mismatch
 returns 503 so Film can retry without losing its previous deck. A request
 without `atUtcMs` uses the existing Home response and cache.
+
+`timing` is Core's lifecycle at the requested instant and uses the same values
+as Home: `just_happened`, `ongoing`, and `future`. Older gateways omit it.
 
 `eventType` is the Core Rework event code. `house` is the natal house used by
 the Story topics. `scene` uses canonical body IDs and recorded UTC milestones.

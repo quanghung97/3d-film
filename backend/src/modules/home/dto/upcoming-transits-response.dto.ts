@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { UpcomingTransitScene } from 'public-vedic-sdk';
+import type { UpcomingTransitScene, UpcomingTransitTiming } from 'public-vedic-sdk';
 import type { SkyEphemerisSample } from '@/modules/vedic/interfaces';
 import {
   UpcomingTransitCardDto,
@@ -32,6 +32,11 @@ export class FilmUpcomingCardDto {
   @ApiProperty() id!: string;
   @ApiProperty() masterTitle!: string;
   @ApiProperty() sortAtUtc!: string;
+  @ApiPropertyOptional({
+    enum: ['just_happened', 'ongoing', 'future'],
+    description: 'Core event lifecycle relative to the requested time',
+  })
+  timing?: UpcomingTransitTiming;
   @ApiPropertyOptional({ description: 'Core Rework event code used to direct the scene' })
   eventType?: string;
   @ApiPropertyOptional({ description: 'Natal house used by the ordered Story topics' })
