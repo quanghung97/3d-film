@@ -40,6 +40,8 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
   }), [locale]);
   const number = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), [locale]);
   const playing = clip?.state === "playing";
+  const finishedClipId = clip?.state === "finished" ? clip.clipId : undefined;
+  const lastFinishedClipId = useRef(finishedClipId);
   const firstFutureCardId = upcoming.firstFutureCardId;
 
   useLayoutEffect(() => {
@@ -78,17 +80,24 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
     ? Math.floor(clip.elapsed / clip.speechDuration * 100)
     : 0;
   useLayoutEffect(() => {
-    if (!playing || hideStory) return;
+    const justFinished = finishedClipId !== undefined && finishedClipId !== lastFinishedClipId.current;
+    lastFinishedClipId.current = finishedClipId;
     const parent = scroller.current;
-    const phrase = parent?.querySelector(".film-caption-phrase-current");
-    if (!parent || !phrase) return;
+    if (!parent || hideStory) return;
+    if (justFinished) {
+      parent.scrollTop = parent.scrollHeight;
+      return;
+    }
+    if (!playing) return;
+    const phrase = parent.querySelector(".film-caption-phrase-current");
+    if (!phrase) return;
     const bounds = parent.getBoundingClientRect();
     const line = phrase.getBoundingClientRect();
     if (line.top < bounds.top || line.bottom > bounds.bottom) {
       const scale = bounds.height / parent.offsetHeight;
       parent.scrollTop += (line.top - bounds.top) / scale - parent.clientHeight * 0.2;
     }
-  }, [playing, activePhrase, hideStory]);
+  }, [playing, activePhrase, finishedClipId, hideStory]);
 
   const exact = (at: number) => sky.exactSample(at);
   const playLabel = playing ? film.pause : film.play;
@@ -136,6 +145,13 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
           hidden={hideStory} lang={storyLocale} tabIndex={0} role="region" aria-labelledby="film-upcoming-story-title"
           onScroll={(event) => { if (!hideStory) upcoming.scrollTop = event.currentTarget.scrollTop; }}>
           {!hideStory && <h1 ref={heading} tabIndex={-1}>{card.masterTitle}</h1>}
+          <nav className="film-upcoming-topics" aria-label={labels.topics} lang={storyLocale}>
+            {card.topics.map(({ topicId, label }) => <button type="button" className="btn" key={topicId}
+              aria-pressed={topicId === topic.topicId} data-upcoming-topic={topicId} onClick={() => upcoming.selectTopic(topicId)}>{label}</button>)}
+          </nav>
+          <h2 id="film-upcoming-story-title">{topic.title}</h2>
+          <FilmCopy readingId={`${card.id}:${topic.topicId}`} locale={storyLocale} text={topic.narrative}
+            elapsed={clip?.elapsed ?? 0} speechDuration={clip?.state === "preparing" ? 0 : clip?.speechDuration ?? 0} />
           <dl className="film-upcoming-detail-milestones" lang={locale}>
             {([
               ["entry", card.milestones?.entryAtUtc],
@@ -146,13 +162,6 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
               <dd>{at && <time dateTime={at}>{formatMilestone.format(new Date(at))}</time>}</dd>
             </div>)}
           </dl>
-          <nav className="film-upcoming-topics" aria-label={labels.topics} lang={storyLocale}>
-            {card.topics.map(({ topicId, label }) => <button type="button" className="btn" key={topicId}
-              aria-pressed={topicId === topic.topicId} data-upcoming-topic={topicId} onClick={() => upcoming.selectTopic(topicId)}>{label}</button>)}
-          </nav>
-          <h2 id="film-upcoming-story-title">{topic.title}</h2>
-          <FilmCopy readingId={`${card.id}:${topic.topicId}`} locale={storyLocale} text={topic.narrative}
-            elapsed={clip?.elapsed ?? 0} speechDuration={clip?.state === "preparing" ? 0 : clip?.speechDuration ?? 0} />
         </div>
         <footer className="film-upcoming-footer">
           {milestones.length > 0

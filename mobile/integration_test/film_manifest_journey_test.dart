@@ -897,6 +897,27 @@ void main() {
           "document.querySelector('.film-upcoming-story')?.textContent.includes('Cùng lắng nghe')",
         ),
       );
+      const detailMilestones = '.film-upcoming-detail-milestones';
+      const storyMilestonesVisible =
+          '''
+        (() => {
+          const story = document.querySelector('.film-upcoming-story');
+          const dates = story.querySelector('$detailMilestones').getBoundingClientRect();
+          const viewport = story.getBoundingClientRect();
+          return story.scrollTop > 0 && dates.top >= viewport.top - 1 &&
+            dates.bottom <= viewport.bottom + 1;
+        })()
+      ''';
+      expect(
+        await has('''
+          document.querySelector('.film-caption-copy + $detailMilestones') !== null &&
+          document.querySelector('$detailMilestones').getBoundingClientRect().top >=
+            document.querySelector('.film-upcoming-story').getBoundingClientRect().bottom - 1
+        '''),
+        isTrue,
+        reason:
+            'The dates follow the Story and start below the reading viewport.',
+      );
       expect(
         await has('''
           [...document.querySelectorAll('[data-upcoming-detail-milestone]')]
@@ -922,7 +943,20 @@ void main() {
         reason:
             'The Story uses spaced captions and leaves most of the scene visible.',
       );
-      await _captureUpcoming(tester, 'after-open-story');
+      await _captureUpcoming(tester, 'after-story-before-scrolling');
+      await web.runJavaScript('''
+        const story = document.querySelector('.film-upcoming-story');
+        story.scrollTop = story.scrollHeight;
+      ''');
+      expect(
+        await has(storyMilestonesVisible),
+        isTrue,
+        reason: 'Readers can scroll to the card dates before playing the Film.',
+      );
+      await _captureUpcoming(tester, 'after-story-scrolled-to-dates');
+      await web.runJavaScript(
+        "document.querySelector('.film-upcoming-story').scrollTop = 0",
+      );
       const captions = '[data-film-caption-toggle]';
       const focusedStory =
           '''
@@ -1017,16 +1051,18 @@ void main() {
           const playBounds = play.getBoundingClientRect();
           const title = story.querySelector('h1');
           const lastParagraph = story.querySelector('.film-caption-markdown').lastElementChild;
+          const dates = story.querySelector('$detailMilestones');
           story.scrollTop = story.scrollHeight;
           const reachesEnd = lastParagraph.getBoundingClientRect().bottom <= storyBounds.bottom + 1;
+          const showsDates = dates.getBoundingClientRect().bottom <= storyBounds.bottom + 1;
           const titleScrolls = title?.getBoundingClientRect().bottom < storyBounds.top;
           story.scrollTop = 0;
-          return titleScrolls && reachesEnd && play.getBoundingClientRect().top === playBounds.top &&
+          return titleScrolls && reachesEnd && showsDates && play.getBoundingClientRect().top === playBounds.top &&
             storyBounds.bottom <= playBounds.top && playBounds.bottom <= stage.bottom;
         })()
         '''),
         isTrue,
-        reason: 'The complete Story scrolls above fixed playback controls.',
+        reason: 'The Story and dates scroll above fixed playback controls.',
       );
       await click(_filmFocus);
       await _until(
@@ -1129,6 +1165,23 @@ void main() {
       );
       expect(upcoming.requests, hasLength(1));
       expect(sky.requests, hasLength(count));
+      await click('[data-upcoming-play]');
+      await _until(
+        tester,
+        'resumed the selected Story',
+        () => has('''
+          document.querySelector('[data-upcoming-play]')?.getAttribute('aria-pressed') === 'true'
+        '''),
+      );
+      await _until(
+        tester,
+        'revealed the card dates when playback finished',
+        () => has('''
+          document.querySelector('[data-upcoming-play]')?.getAttribute('aria-pressed') === 'false' &&
+          $storyMilestonesVisible
+        '''),
+      );
+      await _captureUpcoming(tester, 'after-story-playback-finished');
       expect(
         tester.widget<PopScope<Object?>>(find.byKey(FilmKey.backScope)).canPop,
         isFalse,
