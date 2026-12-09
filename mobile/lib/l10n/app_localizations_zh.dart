@@ -1439,6 +1439,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bottomNavFilm => '影片';
 
   @override
+  String get filmYourSky => '你的星空';
+
+  @override
+  String get filmOverviewTitle => '按你的资料绘制的出生星盘。';
+
+  @override
+  String get filmExploreHint => '轻点上升点或行星查看位置，轻点星座或宫位编号打开对应宫位，也可以在探索中浏览详情。';
+
+  @override
+  String get filmViewAspect => '显示相位';
+
+  @override
+  String get filmHideAspect => '隐藏相位';
+
+  @override
+  String get filmAskNow => '立即提问';
+
+  @override
+  String get filmViewOverview => '查看概览';
+
+  @override
+  String get filmImageInformation => '图片信息';
+
+  @override
+  String get filmExploreMenu => '探索';
+
+  @override
+  String get filmSidebarBirthChart => '出生星盘';
+
+  @override
+  String get filmSettingsTitle => '设置';
+
+  @override
+  String get filmSettingsVoice => '视频语音';
+
+  @override
+  String get filmSettingsStyle => '视频风格';
+
+  @override
+  String get filmLineColor => '线条颜色';
+
+  @override
+  String get filmPreferenceChange => '更改';
+
+  @override
+  String get filmLineGreen => '绿色';
+
+  @override
+  String get filmLineBlue => '蓝色';
+
+  @override
+  String get filmLineWhite => '白色';
+
+  @override
+  String get filmLinePink => '粉色';
+
+  @override
+  String get filmVoiceDownloadStay => '正在下载语音，请停留在此页面。';
+
+  @override
   String get filmVoiceTitle => '影片旁白';
 
   @override

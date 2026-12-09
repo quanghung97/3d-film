@@ -1453,6 +1453,67 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bottomNavFilm => '영화';
 
   @override
+  String get filmYourSky => '나의 하늘';
+
+  @override
+  String get filmOverviewTitle => '나의 정보로 만든 출생 차트.';
+
+  @override
+  String get filmExploreHint =>
+      'ASC나 행성을 탭해 위치를 확인하세요. 별자리 기호나 하우스 번호를 탭하거나 탐색에서 모든 정보를 확인할 수 있어요.';
+
+  @override
+  String get filmViewAspect => '각 관계 보기';
+
+  @override
+  String get filmHideAspect => '각 관계 숨기기';
+
+  @override
+  String get filmAskNow => '지금 질문하기';
+
+  @override
+  String get filmViewOverview => '개요 보기';
+
+  @override
+  String get filmImageInformation => '이미지 정보';
+
+  @override
+  String get filmExploreMenu => '탐색';
+
+  @override
+  String get filmSidebarBirthChart => '출생 차트';
+
+  @override
+  String get filmSettingsTitle => '설정';
+
+  @override
+  String get filmSettingsVoice => '영상 음성';
+
+  @override
+  String get filmSettingsStyle => '영상 스타일';
+
+  @override
+  String get filmLineColor => '선 색상';
+
+  @override
+  String get filmPreferenceChange => '변경';
+
+  @override
+  String get filmLineGreen => '초록';
+
+  @override
+  String get filmLineBlue => '파랑';
+
+  @override
+  String get filmLineWhite => '흰색';
+
+  @override
+  String get filmLinePink => '분홍';
+
+  @override
+  String get filmVoiceDownloadStay => '음성을 다운로드 중입니다. 이 화면에서 기다려 주세요.';
+
+  @override
   String get filmVoiceTitle => '필름 음성';
 
   @override

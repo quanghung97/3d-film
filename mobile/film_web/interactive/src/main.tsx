@@ -16,6 +16,8 @@ import { upcoming } from "./film-upcoming";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
+const lineStyles = { blue: "#49ccff", green: "#89e178", white: "#f3f0dc", pink: "#ff8bcc" } as const;
+
 declare global {
   interface Window {
     AstaraFilm?: {
@@ -38,6 +40,8 @@ declare global {
       synthesizeVoice: typeof synthesizeVoice;
       releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;
+      nativeAction?: (action: string, value?: unknown) => void;
+      setLineStyle: (style: string) => void;
     };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
   }
@@ -88,6 +92,7 @@ function useCameraFrame(target: FilmCameraFrame | null) {
 }
 
 const App: React.FC = () => {
+  const nativeChrome = new URLSearchParams(location.search).get("chrome") === "native";
   const chart = useFilmChart();
   const tex = useSolarTextures(), sky = useSkyTexture();
   const fonts = useFontsReady();
@@ -127,10 +132,21 @@ const App: React.FC = () => {
   }, []);
   useEffect(() => {
     window.AstaraFilm = {
-      setChart: (payload) => { C.filmRequest = "idle"; resetSky(); setFilmChart(payload); resetForChart(); },
+      setChart: (payload) => {
+        C.filmRequest = "idle";
+        C.showAspects = !nativeChrome;
+        resetSky();
+        setFilmChart(payload);
+        resetForChart();
+      },
       clearChart: () => { C.filmRequest = "idle"; resetSky(); resetForChart(); clearFilmChart(); },
       configureSky: setSkyNames,
       configureUpcoming: setUpcomingEnabled,
+      setLineStyle: (style) => {
+        if (!Object.hasOwn(lineStyles, style)) return;
+        C.lineColor = lineStyles[style as keyof typeof lineStyles];
+        bump();
+      },
       setUpcomingTextScale: (scale) => document.documentElement.style.setProperty("--film-story-text-scale", String(scale)),
       receiveUpcoming: (id, deck) => upcoming.receiveDeck(id, deck),
       receiveUpcomingScene: (id, samples) => upcoming.receiveScene(id, samples),
@@ -180,7 +196,7 @@ const App: React.FC = () => {
       <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
         <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraFrame={cameraFrame} />
       </Canvas>
-      <UI stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
+      <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
         upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />
     </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
   </div>;

@@ -1467,6 +1467,68 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'BẦU TRỜI CỦA BẠN';
+
+  @override
+  String get filmOverviewTitle => 'Lá số được dựng từ thông tin của bạn.';
+
+  @override
+  String get filmExploreHint =>
+      'Chạm vào ASC hoặc một hành tinh để xem vị trí. Chạm vào biểu tượng cung hoặc số nhà để mở nhà đó, hoặc xem tất cả trong Khám phá.';
+
+  @override
+  String get filmViewAspect => 'Hiện góc chiếu';
+
+  @override
+  String get filmHideAspect => 'Ẩn góc chiếu';
+
+  @override
+  String get filmAskNow => 'Hỏi ngay';
+
+  @override
+  String get filmViewOverview => 'Xem tổng quan';
+
+  @override
+  String get filmImageInformation => 'Thông tin hình ảnh';
+
+  @override
+  String get filmExploreMenu => 'Khám phá';
+
+  @override
+  String get filmSidebarBirthChart => 'Lá số';
+
+  @override
+  String get filmSettingsTitle => 'Cài đặt';
+
+  @override
+  String get filmSettingsVoice => 'Giọng đọc video';
+
+  @override
+  String get filmSettingsStyle => 'Phong cách video';
+
+  @override
+  String get filmLineColor => 'Màu đường nét';
+
+  @override
+  String get filmPreferenceChange => 'Thay đổi';
+
+  @override
+  String get filmLineGreen => 'Xanh lá';
+
+  @override
+  String get filmLineBlue => 'Xanh dương';
+
+  @override
+  String get filmLineWhite => 'Trắng';
+
+  @override
+  String get filmLinePink => 'Hồng';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Đang tải giọng đọc. Vui lòng ở lại màn hình này.';
+
+  @override
   String get filmVoiceTitle => 'Giọng đọc Film';
 
   @override

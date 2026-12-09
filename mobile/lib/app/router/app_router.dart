@@ -811,7 +811,7 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
 Widget _homeRoute({
   required AuthBloc authBloc,
   required ScreenViewTracker screenTracking,
-  int initialIndex = 0,
+  int? initialIndex,
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   UserEntity? user,
 }) => HomePageView(
@@ -821,6 +821,7 @@ Widget _homeRoute({
       ? sl<NotificationNavigationService>()
       : null,
   initialIndex: initialIndex,
+  sidebarNavigation: true,
   initialCalendarTab: initialCalendarTab,
   user: user,
 );

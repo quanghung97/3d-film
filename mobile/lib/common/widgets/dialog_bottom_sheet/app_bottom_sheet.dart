@@ -9,6 +9,7 @@ class AppBottomSheet {
     required BuildContext context,
     required WidgetBuilder builder,
     BoxConstraints? constraints,
+    Color? barrierColor,
     bool isDismissible = true,
     bool enableDrag = true,
     bool useSafeArea = true,
@@ -21,6 +22,7 @@ class AppBottomSheet {
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       constraints: constraints,
+      barrierColor: barrierColor,
       backgroundColor: Colors.transparent,
       builder: builder,
     );

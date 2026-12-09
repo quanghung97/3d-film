@@ -179,7 +179,12 @@ class _FilmVoiceSheetState extends State<FilmVoiceSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.xl),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.md,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,7 +214,8 @@ class _FilmVoiceSheetState extends State<FilmVoiceSheet> {
                   ),
                 ),
               ),
-              SizedBox(height: AppSpacing.lg),
+              if (_status != _PackStatus.checking)
+                SizedBox(height: AppSpacing.lg),
               if (_status == _PackStatus.downloading) ...[
                 LinearProgressIndicator(
                   value: _progress,

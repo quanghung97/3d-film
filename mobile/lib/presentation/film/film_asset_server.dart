@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 /// Serves the bundled Film site on an ephemeral IPv4 loopback port.
 final class FilmAssetServer {
   /// Creates a server for the bundled Film assets.
-  FilmAssetServer({required this._voicePackFor}) : _bundle = rootBundle;
+  FilmAssetServer({required this._voicePackFor, this.nativeChrome = false})
+    : _bundle = rootBundle;
 
   static const _assetRoot = 'assets/film_web/';
   static const _indexAsset = '${_assetRoot}index.html';
@@ -18,6 +19,7 @@ final class FilmAssetServer {
 
   final AssetBundle _bundle;
   final FilmVoicePackStore? Function(String locale) _voicePackFor;
+  final bool nativeChrome;
 
   HttpServer? _server;
   Set<String> _assets = const {};
@@ -45,7 +47,10 @@ final class FilmAssetServer {
       scheme: 'http',
       host: _server!.address.address,
       port: _server!.port,
-      queryParameters: const {'layout': 'portrait'},
+      queryParameters: {
+        'layout': 'portrait',
+        if (nativeChrome) 'chrome': 'native',
+      },
     );
   }
 

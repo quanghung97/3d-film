@@ -135,7 +135,8 @@ export const ZodiacRing: React.FC<{
   reduced: boolean; camPos: Vector3; t: number; strength: number;
   /** Shot 4: frame cục bộ để diễn lại nhịp của clip (vòng quét vào → chòm sao → neon bừng). */
   intro?: number;
-}> = ({ chart, houseGlow, focusLon, selectedTarget, reduced, camPos, t, strength, intro }) => {
+  lineColor?: string;
+}> = ({ chart, houseGlow, focusLon, selectedTarget, reduced, camPos, t, strength, intro, lineColor = RING_BLUE }) => {
   const g = useMemo(() => {
     const ticks: [Vector3, Vector3][] = [];
     for (let d = 0; d < 360; d += 5) ticks.push([lonToVec(d, R - (d % 30 === 0 ? 1.4 : 0.8)), lonToVec(d, R)]);
@@ -158,7 +159,7 @@ export const ZodiacRing: React.FC<{
 
   const ring = (geo: BufferGeometry, px: number, o: number, i: number) => {
     const shimmer = reduced ? 1 : 0.88 + 0.12 * Math.sin(t * 1.15 + i * 0.83);
-    return <GlowMesh geo={geo} color={RING_BLUE} px={px} o={o * s * sweep(i) * shimmer} halo={1.65} />;
+    return <GlowMesh geo={geo} color={lineColor} px={px} o={o * s * sweep(i) * shimmer} halo={1.65} />;
   };
 
   const ringSparkles = useMemo<StellarParticle[]>(() => [HUB_A, HUB_C, INNER, R, OUT_A].flatMap((radius, ringIndex) =>
@@ -186,20 +187,20 @@ export const ZodiacRing: React.FC<{
 
       {/* Ngoài cùng: vòng con quay nghiêng, xoay lệch nhịp — tạo các cung cyan quét ngang khung. */}
       <group rotation={[0.06 + 0.01 * Math.sin(t * 0.3), t * 0.02, -0.05]}>
-        <GlowMesh geo={g.gyro[0]} color={RING_BLUE} px={1.8} o={0.48 * s * sweep(0)} halo={1.8} />
+        <GlowMesh geo={g.gyro[0]} color={lineColor} px={1.8} o={0.48 * s * sweep(0)} halo={1.8} />
       </group>
       {ring(g.outA, 1.6, 0.5, 1)}
 
       {/* Vòng chính (hành tinh nằm trên vòng này) + vạch chia 5°, vòng trong + vòng gạch đứt. */}
       {ring(g.main, 2.0, 0.68, 2)}
-      <GlowMesh geo={g.ticks} color={RING_BLUE} px={0.9} o={0.42 * s * sweep(3)} halo={1.25} />
+      <GlowMesh geo={g.ticks} color={lineColor} px={0.9} o={0.42 * s * sweep(3)} halo={1.25} />
       {ring(g.inner, 1.7, 0.58, 3)}
       <group rotation={[0, -t * 0.03, 0]}>{ring(g.dash, 1.1, 0.48, 4)}</group>
 
       {/* Tâm: hai vòng kẹp số La Mã. */}
       {ring(g.hubA, 1.3, 0.5, 5)}
       {ring(g.hubC, 1.4, 0.54, 5)}
-      <GlowMesh geo={g.spokes} color={RING_BLUE} px={0.85} o={0.34 * s * discIn} halo={0.9} />
+      <GlowMesh geo={g.spokes} color={lineColor} px={0.85} o={0.34 * s * discIn} halo={0.9} />
       {!planetaryFocus && <StellarParticles particles={ringSparkles} opacity={s * discIn} reduced={reduced} />}
 
       {/* House được nói tới: quầng champagne nhẹ quanh số La Mã. */}

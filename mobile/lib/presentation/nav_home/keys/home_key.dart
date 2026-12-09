@@ -2,6 +2,13 @@ import 'package:flutter/foundation.dart';
 
 /// Test keys for the Home screen.
 abstract final class HomeKey {
+  static const sidebar = ValueKey<String>('home.sidebar');
+  static const openSidebar = ValueKey<String>('home.openSidebar');
+  static const sidebarLogout = ValueKey<String>('home.sidebarLogout');
+
+  static ValueKey<String> sidebarDestination(String name) =>
+      ValueKey<String>('home.sidebarDestination.$name');
+
   /// The Home shell scaffold.
   static const screen = ValueKey<String>('home.screen');
 

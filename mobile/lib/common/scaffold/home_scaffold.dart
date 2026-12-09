@@ -11,6 +11,8 @@ class HomeScaffold extends StatelessWidget {
     this.backgroundKey,
     this.background,
     this.busyIndex,
+    this.drawer,
+    this.edgeToEdge = false,
     super.key,
   });
 
@@ -31,6 +33,8 @@ class HomeScaffold extends StatelessWidget {
 
   /// Tab still resolving whether it can be opened — see [AppBottomNav.busyIndex].
   final int? busyIndex;
+  final Widget? drawer;
+  final bool edgeToEdge;
 
   @override
   Widget build(BuildContext context) {
@@ -45,18 +49,27 @@ class HomeScaffold extends StatelessWidget {
         Scaffold(
           backgroundColor: Colors.transparent,
           extendBody: true,
+          drawer: drawer,
+          drawerEnableOpenDragGesture: false,
           body: SafeArea(
             top: false,
+            left: !edgeToEdge,
+            right: !edgeToEdge,
+            bottom: !edgeToEdge,
             child: Padding(
-              padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+              padding: EdgeInsets.only(
+                top: edgeToEdge ? 0 : MediaQuery.paddingOf(context).top,
+              ),
               child: body,
             ),
           ),
-          bottomNavigationBar: AppBottomNav(
-            selectedIndex: selectedIndex,
-            busyIndex: busyIndex,
-            onTap: onNavigationTap,
-          ),
+          bottomNavigationBar: drawer == null
+              ? AppBottomNav(
+                  selectedIndex: selectedIndex,
+                  busyIndex: busyIndex,
+                  onTap: onNavigationTap,
+                )
+              : null,
         ),
       ],
     );

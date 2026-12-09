@@ -16,6 +16,7 @@ import type { FilmChartPayload } from "./chart";
 import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
 import { C } from "./store";
+import { filmLabels, filmLocale, type FilmLocale } from "./film-locales";
 import { normal, serif } from "../../src/lib/fonts";
 import {
   OPENING_FPS as FPS, OPENING_FRAMES as TOTAL_FRAMES, OPENING_CHAPTER_FRAME, METEOR_SWEEP_FRAME, METEOR_HOLD_FRAME,
@@ -287,6 +288,16 @@ const birthClock = (data: OpeningData, frame: number, timezone: string) => {
 
 const coordinate = (value: number, positive: string, negative: string) => `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
 
+const openingCopy: Record<FilmLocale, readonly [string, string, string, string, string, string, string, string]> = {
+  en: ["A sky of your own", "A chart of the sky", "Planetary placements", "In this film", "Birth coordinates", "Birth time verified · location unknown", "Generic solar system · birth time unverified", "Birth moment"],
+  es: ["Un cielo propio", "Un mapa del cielo", "Posiciones planetarias", "En esta película", "Coordenadas de nacimiento", "Hora de nacimiento verificada · lugar desconocido", "Sistema solar genérico · hora no verificada", "Momento del nacimiento"],
+  fr: ["Votre propre ciel", "Une carte du ciel", "Positions planétaires", "Dans ce film", "Coordonnées de naissance", "Heure de naissance vérifiée · lieu inconnu", "Système solaire générique · heure non vérifiée", "Moment de la naissance"],
+  ja: ["あなただけの空", "空の地図", "惑星の配置", "このフィルムの内容", "出生地の座標", "出生時刻確認済み・場所不明", "一般的な太陽系・出生時刻未確認", "出生の瞬間"],
+  ko: ["당신만의 하늘", "하늘의 지도", "행성 배치", "이 영상에서는", "출생지 좌표", "출생 시간 확인됨 · 출생지 미상", "일반 태양계 · 출생 시간 미확인", "태어난 순간"],
+  vi: ["Bầu trời của riêng bạn", "Bản đồ bầu trời", "Vị trí hành tinh", "Trong phim", "Tọa độ nơi sinh", "Đã xác minh giờ sinh · chưa rõ nơi sinh", "Hệ Mặt Trời tham chiếu · chưa xác minh giờ sinh", "Khoảnh khắc chào đời"],
+  zh: ["属于你的天空", "一幅星空图", "行星位置", "本片内容", "出生地点坐标", "出生时间已验证 · 地点未知", "通用太阳系 · 出生时间未验证", "出生时刻"],
+};
+
 const Flash: React.FC<{ frame: number }> = ({ frame }) => {
   const [start, end] = OT.flash;
   const middle = (start + end) / 2;
@@ -327,10 +338,11 @@ const Hud: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number 
   const opacity = interpolate(frame, [OT.hudIn, OT.hudIn + 10], [0, 1], clamp);
   const shake = frame > OT.brake && frame < OT.brake + 8 ? Math.sin((frame - OT.brake) * 2.4) * (8 - (frame - OT.brake)) * 0.6 : 0;
   const clock = chart.opening ? birthClock(data, frame, chart.opening.timezone) : null;
+  const [, , , , coordinates, verified, unverified, birthMoment] = openingCopy[filmLocale(chart.locale)];
   const place = chart.opening?.latitude !== undefined && chart.opening.longitude !== undefined
-    ? `BIRTH COORDINATES · ${coordinate(chart.opening.latitude, "N", "S")} ${coordinate(chart.opening.longitude, "E", "W")}`
-    : chart.opening ? "BIRTH TIME VERIFIED · LOCATION UNKNOWN" : "GENERIC SOLAR SYSTEM · BIRTH TIME UNVERIFIED";
-  const dateLine = clock ? `${frame >= OT.brake ? "BIRTH MOMENT · " : ""}${clock.date}   ${clock.time}   ${clock.zone}${frame < OT.brake && frame > OT.rewind[0] ? "   ⟲" : ""}` : `${chart.mode.toUpperCase()} CHART · REFERENCE TIME UNAVAILABLE`;
+    ? `${coordinates} · ${coordinate(chart.opening.latitude, "N", "S")} ${coordinate(chart.opening.longitude, "E", "W")}`
+    : chart.opening ? verified : unverified;
+  const dateLine = clock ? `${frame >= OT.brake ? `${birthMoment} · ` : ""}${clock.date}   ${clock.time}   ${clock.zone}${frame < OT.brake && frame > OT.rewind[0] ? "   ⟲" : ""}` : filmLabels(chart.locale).chartMode[chart.mode];
   return <div style={{ position: "absolute", left: "6%", top: "4%", zIndex: 4, fontFamily: normal.fontFamily, fontSize: "clamp(11px, 2.5vw, 24px)", letterSpacing: "0.1em", lineHeight: 1.65, color: "rgba(214,224,255,0.72)", opacity, transform: `translateX(${shake}px)` }}>
     <div>{place}</div>
     <div>{dateLine}</div>
@@ -356,8 +368,9 @@ const Caption: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, 
   const titleOpacity = interpolate(frame, [OT.title, OT.title + 14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const dataOpacity = interpolate(frame, [OT.data, OT.data + 12], [0, 1], clamp);
   const out = interpolate(frame, [OPENING_CHAPTER_FRAME - 10, OPENING_CHAPTER_FRAME], [1, 0], clamp);
-  const title = data.hasCoordinates ? "A sky of your own" : "A chart of the sky";
-  const subtitle = `${chart.bodies.length} planetary placements · ${chart.mode === "vedic" ? "Vedic sidereal zodiac" : "Western tropical zodiac"}`;
+  const [ownSky, skyChart, placements] = openingCopy[filmLocale(chart.locale)];
+  const title = data.hasCoordinates ? ownSky : skyChart;
+  const subtitle = `${chart.bodies.length} · ${placements} · ${filmLabels(chart.locale).chartMode[chart.mode]}`;
   return <div style={{ position: "absolute", inset: 0, zIndex: 4, pointerEvents: "none", opacity: out }}>
     <div style={{ position: "absolute", left: "6%", right: "6%", top: "35%", textAlign: "center", opacity: titleOpacity, transform: `translateY(${(1 - titleOpacity) * 16}px)`, filter: `blur(${(1 - titleOpacity) * 5}px)` }}>
       <div style={{ fontFamily: serif.fontFamily, fontWeight: 700, fontSize: "clamp(32px, 8vw, 72px)", color: "rgba(255,255,255,0.96)", textShadow: "0 2px 22px rgba(3,5,14,0.9)" }}>{title}</div>
@@ -377,7 +390,7 @@ const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({
   return <div style={{ position: "absolute", inset: 0, zIndex: 5, opacity, pointerEvents: "none" }}>
     <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,3,10,${0.72 * head}) 0%, rgba(2,3,10,${0.45 * head}) 55%, rgba(2,3,10,0) 100%)` }} />
     <div style={{ position: "absolute", left: "7%", right: "7%", top: "20%", display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>{chart.film?.locale === "vi" ? "TRONG PHIM" : "IN THIS FILM"}</div>
+      <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>{openingCopy[filmLocale(chart.locale)][3].toLocaleUpperCase(chart.locale)}</div>
       <div style={{ width: "100%" }}>
         {items.map((item, index) => {
           const start = OPENING_CHAPTER_FRAME + 8 + index * 9;

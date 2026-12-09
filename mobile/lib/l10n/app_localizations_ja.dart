@@ -1450,6 +1450,67 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bottomNavFilm => '映画';
 
   @override
+  String get filmYourSky => 'あなたの空';
+
+  @override
+  String get filmOverviewTitle => 'あなたの情報から作った出生図。';
+
+  @override
+  String get filmExploreHint =>
+      'ASCや惑星をタップすると位置を確認できます。星座やハウス番号をタップするか、探索ですべての詳細を確認できます。';
+
+  @override
+  String get filmViewAspect => 'アスペクトを表示';
+
+  @override
+  String get filmHideAspect => 'アスペクトを非表示';
+
+  @override
+  String get filmAskNow => '今すぐ質問';
+
+  @override
+  String get filmViewOverview => '概要を見る';
+
+  @override
+  String get filmImageInformation => '画像情報';
+
+  @override
+  String get filmExploreMenu => '探索';
+
+  @override
+  String get filmSidebarBirthChart => '出生図';
+
+  @override
+  String get filmSettingsTitle => '設定';
+
+  @override
+  String get filmSettingsVoice => '動画の音声';
+
+  @override
+  String get filmSettingsStyle => '動画スタイル';
+
+  @override
+  String get filmLineColor => '線の色';
+
+  @override
+  String get filmPreferenceChange => '変更';
+
+  @override
+  String get filmLineGreen => '緑';
+
+  @override
+  String get filmLineBlue => '青';
+
+  @override
+  String get filmLineWhite => '白';
+
+  @override
+  String get filmLinePink => 'ピンク';
+
+  @override
+  String get filmVoiceDownloadStay => '音声のダウンロード中です。この画面のままお待ちください。';
+
+  @override
   String get filmVoiceTitle => 'フィルムの音声';
 
   @override

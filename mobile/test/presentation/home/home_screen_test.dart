@@ -107,6 +107,35 @@ void main() {
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
 
+  testWidgets('Film Home uses the sidebar to open Calendar and return', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness(sidebarNavigation: true));
+    await tester.pump();
+
+    final pages = tester.widget<PageView>(find.byKey(HomeKey.content));
+    expect(pages.controller!.page, AppBottomNavDestination.film.index);
+    expect(find.byKey(AppBottomNavKey.bar), findsNothing);
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(HomeKey.sidebar), findsOneWidget);
+    await tester.tap(find.byKey(HomeKey.sidebarDestination('calendar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(pages.controller!.page, AppBottomNavDestination.calendar.index);
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(HomeKey.sidebarDestination('film')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(pages.controller!.page, AppBottomNavDestination.film.index);
+    expect(find.byKey(AppBottomNavKey.bar), findsNothing);
+  });
+
   testWidgets('shows Home immediately while the initial transit data loads', (
     tester,
   ) async {
@@ -142,7 +171,12 @@ void main() {
     await tester.pumpWidget(_harness(screenTracking: tracking));
     await tester.pumpAndSettle();
     expect(analytics.screens, [AnalyticsScreen.home]);
-    for (final destination in AppBottomNavDestination.values.skip(1)) {
+    for (final destination
+        in AppBottomNavDestination.values
+            .skip(1)
+            .where(
+              (destination) => destination != AppBottomNavDestination.film,
+            )) {
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
       await tester.pumpAndSettle();
     }
@@ -1377,7 +1411,8 @@ Future<void> _captureUpcomingEvidence(WidgetTester tester, String state) async {
 /// the shell's dependencies are resolved, so nothing inside the widget tree
 /// reaches for the container and no test has to mutate it.
 Widget _harness({
-  int initialIndex = 0,
+  int? initialIndex,
+  bool sidebarNavigation = false,
   Locale locale = const Locale('en'),
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   int unreadCount = 0,
@@ -1396,6 +1431,7 @@ Widget _harness({
   final resolvedAuthBloc =
       authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
   final child = HomePageView(
+    sidebarNavigation: sidebarNavigation,
     screenTracking: screenTracking,
     initialIndex: initialIndex,
     initialCalendarTab: initialCalendarTab,

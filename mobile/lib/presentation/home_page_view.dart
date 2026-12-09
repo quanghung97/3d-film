@@ -35,6 +35,7 @@ import 'package:astara/presentation/nav_home/cubit/home_page_controller_cubit.da
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/home_transit_orbit_screen.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
@@ -52,11 +53,12 @@ import 'package:astara/presentation/synastry/synastry_screen.dart';
 class HomePageView extends StatelessWidget {
   const HomePageView({
     required this.dependencies,
-    this.initialIndex = 0,
+    this.initialIndex,
     this.initialCalendarTab = CalendarTab.personalized,
     this.user,
     this.notificationNavigation,
     this.screenTracking,
+    this.sidebarNavigation = false,
     super.key,
   });
 
@@ -66,7 +68,7 @@ class HomePageView extends StatelessWidget {
   final HomeDependencies dependencies;
 
   /// The page shown when the home shell is first built.
-  final int initialIndex;
+  final int? initialIndex;
 
   /// The Calendar sub-tab shown first — Journal for the journal deep link.
   final CalendarTab initialCalendarTab;
@@ -76,9 +78,13 @@ class HomePageView extends StatelessWidget {
 
   final NotificationNavigationService? notificationNavigation;
   final ScreenViewTracker? screenTracking;
+  final bool sidebarNavigation;
 
   @override
   Widget build(BuildContext context) {
+    final initialIndex =
+        this.initialIndex ??
+        (sidebarNavigation ? AppBottomNavDestination.film.index : 0);
     return MultiBlocProvider(
       providers: [
         BlocProvider<HomePageControllerCubit>(
@@ -106,6 +112,7 @@ class HomePageView extends StatelessWidget {
         ),
       ],
       child: _HomeScreenView(
+        sidebarNavigation: sidebarNavigation,
         dependencies: dependencies,
         user: user,
         notificationNavigation: notificationNavigation,
@@ -118,12 +125,14 @@ class HomePageView extends StatelessWidget {
 class _HomeScreenView extends StatefulWidget {
   const _HomeScreenView({
     required this.dependencies,
+    required this.sidebarNavigation,
     this.user,
     this.notificationNavigation,
     this.screenTracking,
   });
 
   final HomeDependencies dependencies;
+  final bool sidebarNavigation;
   final UserEntity? user;
   final NotificationNavigationService? notificationNavigation;
   final ScreenViewTracker? screenTracking;
@@ -689,6 +698,15 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                               widget.dependencies.createLifeMapChart()
                                 ..add(const LifeMapChartEvent.started()),
                           child: FilmScreen(
+                            nativeChrome: widget.sidebarNavigation,
+                            onOpenSidebar: widget.sidebarNavigation
+                                ? () => Scaffold.of(context).openDrawer()
+                                : null,
+                            onOpenProfile: widget.sidebarNavigation
+                                ? () => _onNavigationTap(
+                                    AppBottomNavDestination.profile.index,
+                                  )
+                                : null,
                             chartIdentity: chartIdentity,
                             repository: widget.dependencies.filmRepository,
                             skyRepository:
@@ -705,21 +723,51 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   ),
                 ];
 
+                final inFilm =
+                    pageState.page == AppBottomNavDestination.film.index;
+                final pages = PageView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  key: HomeKey.content,
+                  controller: _pageController ??= PageController(
+                    initialPage: pageState.page,
+                  ),
+                  onPageChanged: _onPageChanged,
+                  // Home's planet backdrop reaches past its page, up behind the
+                  // status bar; pages still fill the screen width, so nothing
+                  // spills sideways into a neighbouring page.
+                  clipBehavior: Clip.none,
+                  children: tabBodies,
+                );
                 return HomeScaffold(
                   key: HomeKey.screen,
-                  body: PageView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    key: HomeKey.content,
-                    controller: _pageController ??= PageController(
-                      initialPage: pageState.page,
-                    ),
-                    onPageChanged: _onPageChanged,
-                    // Home's planet backdrop reaches past its page, up behind the
-                    // status bar; pages still fill the screen width, so nothing
-                    // spills sideways into a neighbouring page.
-                    clipBehavior: Clip.none,
-                    children: tabBodies,
-                  ),
+                  drawer: widget.sidebarNavigation
+                      ? HomeSidebar(
+                          selected:
+                              AppBottomNavDestination.values[pageState.page],
+                          onSelected: (destination) =>
+                              _onNavigationTap(destination.index),
+                        )
+                      : null,
+                  edgeToEdge: widget.sidebarNavigation && inFilm,
+                  body: widget.sidebarNavigation
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!inFilm)
+                              Builder(
+                                builder: (context) => IconButton(
+                                  key: HomeKey.openSidebar,
+                                  tooltip: MaterialLocalizations.of(
+                                    context,
+                                  ).openAppDrawerTooltip,
+                                  onPressed: Scaffold.of(context).openDrawer,
+                                  icon: const Icon(Icons.menu),
+                                ),
+                              ),
+                            Expanded(child: pages),
+                          ],
+                        )
+                      : pages,
                   selectedIndex: pageState.page,
                   busyIndex: pageState.busyIndex,
                   onNavigationTap: _onNavigationTap,

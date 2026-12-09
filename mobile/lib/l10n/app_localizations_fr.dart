@@ -1505,6 +1505,68 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'VOTRE CIEL';
+
+  @override
+  String get filmOverviewTitle => 'Un thème créé à partir de vos données.';
+
+  @override
+  String get filmExploreHint =>
+      'Touchez ASC ou une planète pour voir sa position. Touchez un signe ou un numéro de maison pour l’ouvrir, ou consultez tous les détails dans Explorer.';
+
+  @override
+  String get filmViewAspect => 'Afficher les aspects';
+
+  @override
+  String get filmHideAspect => 'Masquer les aspects';
+
+  @override
+  String get filmAskNow => 'Poser une question';
+
+  @override
+  String get filmViewOverview => 'Voir la vue d’ensemble';
+
+  @override
+  String get filmImageInformation => 'Informations sur les images';
+
+  @override
+  String get filmExploreMenu => 'Explorer';
+
+  @override
+  String get filmSidebarBirthChart => 'Thème natal';
+
+  @override
+  String get filmSettingsTitle => 'Paramètres';
+
+  @override
+  String get filmSettingsVoice => 'Voix de la vidéo';
+
+  @override
+  String get filmSettingsStyle => 'Style vidéo';
+
+  @override
+  String get filmLineColor => 'Couleur des lignes';
+
+  @override
+  String get filmPreferenceChange => 'Changer';
+
+  @override
+  String get filmLineGreen => 'Vert';
+
+  @override
+  String get filmLineBlue => 'Bleu';
+
+  @override
+  String get filmLineWhite => 'Blanc';
+
+  @override
+  String get filmLinePink => 'Rose';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Téléchargement de la voix. Restez sur cet écran.';
+
+  @override
   String get filmVoiceTitle => 'Voix du film';
 
   @override

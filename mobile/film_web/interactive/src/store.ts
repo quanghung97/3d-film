@@ -10,6 +10,7 @@ export type Hover = (ChartHit & { label: string; sub: string; x: number; y: numb
 export type SceneBeat = "opening" | "entry" | "wide" | "macro" | "macro-sun" | "aspect" | "closing" | "manual";
 
 export const C = {
+  lineColor: undefined as string | undefined,
   filmRequest: "idle" as "idle" | "pending" | "failed" | "unavailable",
   mode: "explore" as "explore" | "read",
   cam: null as FilmCam | null,

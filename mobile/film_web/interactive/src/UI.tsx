@@ -1,22 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { filmOverviewReadings } from "./film-manifest";
+import { filmOverviewReadings, filmReadingSeconds, spokenFilmText } from "./film-manifest";
 import { filmLabels, filmLocale } from "./film-locales";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
 import { groupsForChart, readingForChart, readingsForChart } from "./content";
 import { audio } from "./audio";
-import { backToSky, goNext, goPrev, isFilmPlaying, narrationConfigForChart, orbit, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
+import { backToSky, cycleReadingRate, goNext, goPrev, holdChartReading, isFilmPlaying, leaveFilmPlayback, narrationConfigForChart, orbit, replayReading, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { fitFilmCameraFrame, PORTRAIT, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { applyCam, hitTargetAt, toScreen, type ChartHit } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
 import { normal } from "../../src/lib/fonts";
-import { PlanetCredits } from "./PlanetCredits";
+import { CREDITS, PlanetCredits } from "./PlanetCredits";
 import { sky, skyChart, toggleSky, transitView, type SkyNames } from "./film-sky";
 import { SkyTimelinePanel } from "./SkyTimelinePanel";
 import { FilmIcon, FilmPlayButton, narrationPreparing } from "./FilmControls";
 import { FilmHeader } from "./FilmHeader";
+import { nativeFilmState } from "./native-film";
+import { filmReadingQuestion } from "./film-questions";
+import { sceneMilestones } from "./upcoming-events";
 import { ReadingPanel } from "./ReadingPanel";
 import { UpcomingEventsPanel } from "./UpcomingEventsPanel";
 import { upcomingLabels } from "./upcoming-locales";
@@ -258,11 +261,11 @@ const HoverChip: React.FC<{ viewport: FilmViewport }> = ({ viewport }) => {
 };
 
 export const UI: React.FC<{
-  stageRef: React.RefObject<HTMLDivElement | null>; scale: number; viewport: FilmViewport;
+  nativeChrome?: boolean; stageRef: React.RefObject<HTMLDivElement | null>; scale: number; viewport: FilmViewport;
   chart: FilmChartPayload; skyNames: SkyNames | null; upcomingEnabled: boolean;
   focused: boolean; setFocused: (focused: boolean) => void;
   setDockFrame: (frame: FilmCameraFrame) => void;
-}> = ({ stageRef, scale, viewport, chart, skyNames, upcomingEnabled, focused, setFocused, setDockFrame }) => {
+}> = ({ nativeChrome, stageRef, scale, viewport, chart, skyNames, upcomingEnabled, focused, setFocused, setDockFrame }) => {
   const layerRef = useRef<HTMLDivElement>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [captionVisible, setCaptionVisible] = useState(true);
@@ -315,9 +318,11 @@ export const UI: React.FC<{
     else if (skyOptionsOpen) setSkyOptionsOpen(false);
     else if (sky.active) toggleSky();
     else if (C.drawer) { C.drawer = false; bump(); }
+    else if (nativeChrome && (C.mode === "read" || C.sceneBeat === "opening" || C.sceneBeat === "closing")) leaveFilmPlayback();
     else if (C.mode === "read") backToSky();
   };
-  const handlesBack = creditsOpen || focused || showingTransits || C.drawer || C.mode === "read";
+  const handlesBack = creditsOpen || focused || showingTransits || C.drawer || C.mode === "read" ||
+    Boolean(nativeChrome && (C.sceneBeat === "opening" || C.sceneBeat === "closing"));
   useEffect(() => {
     window.astaraFilmBack = () => backRef.current();
     const onKeyDown = (event: KeyboardEvent) => {
@@ -341,10 +346,113 @@ export const UI: React.FC<{
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
   const opening = Boolean(!showingTransits && chart.film && C.sceneBeat === "opening");
   const closing = Boolean(!showingTransits && chart.film && C.sceneBeat === "closing");
+  const nativeAction = useRef<(action: string, value: unknown) => void>(() => {});
+  const nativeState = useRef("");
+  nativeAction.current = (action, value) => {
+    const post = (body: Record<string, unknown>) => window.AstaraFilmChannel?.postMessage(JSON.stringify(body));
+    if (action === "frame" && Array.isArray(value) && value.length === 4 && value.every(Number.isFinite)) {
+      setDockFrame(fitFilmCameraFrame(value[0], value[1], value[2], value[3]));
+      return;
+    }
+    if (!C.appActive) return;
+    const exact = (at: number) => sky.exactSample(at);
+    switch (action) {
+      case "play": togglePlayback(chart); break;
+      case "replayFilm": startAutoplay(chart); break;
+      case "playOverview": startAutoplay(chart, 0, true); break;
+      case "retryFilm": window.AstaraFilmChannel?.postMessage("retryManifest"); break;
+      case "overview": leaveFilmPlayback(); break;
+      case "readings":
+        if (value === true && isFilmPlaying()) break;
+        C.drawer = value === true; bump(); break;
+      case "reading":
+        if (typeof value === "string" && !isFilmPlaying()) {
+          if (showingTransits) toggleSky();
+          C.drawer = false; start(value, chart); bump();
+        }
+        break;
+      case "previous": goPrev(chart); break;
+      case "next": goNext(chart); break;
+      case "holdReading": holdChartReading(); break;
+      case "replayReading": if (reading) replayReading(reading, chart); break;
+      case "speed": cycleReadingRate(chart); break;
+      case "aspects":
+        C.showAspects = !C.showAspects;
+        if (!C.showAspects && C.hover?.kind === "aspect") C.hover = null;
+        bump(); break;
+      case "mute": C.muted = !C.muted; audio.setMuted(C.muted); bump(); break;
+      case "focus": setFocused(value === true); break;
+      case "sky":
+        if (isFilmPlaying()) break;
+        if (upcoming.active) goToSky();
+        else if (!sky.active) { backToSky(); toggleSky(); }
+        break;
+      case "chart":
+        if (showingTransits) toggleSky();
+        break;
+      case "skyNow": sky.choose(Date.now()); break;
+      case "skyDate": if (typeof value === "number") sky.choose(value); break;
+      case "skySeek": if (typeof value === "number") sky.seek(value, true); break;
+      case "skyPreview": if (typeof value === "number") sky.seek(value); break;
+      case "skyPlay": sky.playing ? sky.pause() : sky.play(); break;
+      case "skyLoad": sky.loadTimeline(); break;
+      case "skyRetry": sky.retry(); break;
+      case "skyPlanet": if (value === null || typeof value === "string") sky.select(value); break;
+      case "upcoming": if (!upcoming.active && !isFilmPlaying()) enterUpcoming(sky.active ? "sky" : "readings"); break;
+      case "upcomingBack": backFromUpcoming(); break;
+      case "upcomingRetry": upcoming.load(); break;
+      case "event": if (typeof value === "string") upcoming.openCard(value); break;
+      case "topic": if (typeof value === "string") upcoming.selectTopic(value); break;
+      case "eventScene":
+        if (typeof value === "number" && sceneMilestones(upcoming.card?.scene).some(({ at }) => at === value)) upcoming.showScene(value, exact);
+        break;
+      case "eventPlay": {
+        const topic = upcoming.topic;
+        if (!topic) break;
+        if (upcoming.playback?.state === "playing" || upcoming.playback?.state === "paused") upcoming.pauseOrResume();
+        else {
+          const normalText = spokenFilmText(topic.narrative);
+          upcoming.play(normalText, filmReadingSeconds(normalText, upcoming.storyLanguage), exact, !C.reduced);
+        }
+        break;
+      }
+      case "voice":
+        sky.pause(false); upcoming.stopPlayback(); bump();
+        window.AstaraFilmChannel?.postMessage("voiceSettings");
+        break;
+      case "credits":
+        sky.pause(false); upcoming.stopPlayback();
+        post({ type: "film.credits", entries: CREDITS });
+        break;
+      case "ask":
+        if (upcoming.active && upcoming.deck && upcoming.card && upcoming.topic?.canAsk) {
+          post({ type: "film.ask.upcoming", atUtcMs: upcoming.deck.sky.utcMs, eventId: upcoming.card.id, topicId: upcoming.topic.topicId });
+        } else if (!upcoming.active) {
+          const entry = reading ?? readingForChart(chart, "overview");
+          if (entry) post({ type: "film.ask.reading", question: filmReadingQuestion(entry, chart), mode: chart.mode });
+        }
+        break;
+      case "skipClosing": skipClosing(); break;
+    }
+  };
+  useEffect(() => {
+    if (!nativeChrome || !window.AstaraFilm) return;
+    const api = window.AstaraFilm;
+    api.nativeAction = (action, value) => nativeAction.current(action, value);
+    return () => { delete api.nativeAction; nativeState.current = ""; };
+  }, [nativeChrome]);
+  useEffect(() => {
+    if (!nativeChrome) return;
+    const serialized = JSON.stringify({ ...nativeFilmState(chart, skyNames, upcomingEnabled), focused, locked: isFilmPlaying() });
+    if (serialized !== nativeState.current) {
+      nativeState.current = serialized;
+      window.AstaraFilmChannel?.postMessage(serialized);
+    }
+  });
   const dock = showingUpcoming ? "upcoming" : showingSky && skyNames ? "sky" : C.mode === "read" && reading ? "reading" : "explore";
   useLayoutEffect(() => {
     const layer = layerRef.current;
-    if (!PORTRAIT || focused || opening || closing || !layer) return;
+    if (nativeChrome || !PORTRAIT || focused || opening || closing || !layer) return;
     const header = layer.querySelector<HTMLElement>(".film-header");
     const panel = layer.querySelector<HTMLElement>(".film-dock");
     if (!header || !panel) return;
@@ -364,11 +472,18 @@ export const UI: React.FC<{
     observer.observe(header);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [dock, focused, opening, closing, setDockFrame]);
+  }, [dock, focused, nativeChrome, opening, closing, setDockFrame]);
 
   const closingCardVisible = closing && !C.playing && C.closingFinished;
   const closingHold = closing && !C.closingFinished;
   const paused = C.playbackPaused || !C.appActive;
+  if (nativeChrome) return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`}
+    style={{ width: viewport.width, height: viewport.height, transform: `scale(${scale})` }}>
+    {!showingTransits && <CinematicOverlay reading={reading} chart={chart} />}
+    {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
+    {!opening && !closing && <BodyLabels chart={showingTransits ? skyChart(chart) : chart}
+      skyNames={showingTransits ? skyNames : null} viewport={viewport} />}
+  </div>;
   return <div ref={layerRef} className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`}
     data-film-focused={focused || undefined} data-film-inactive={!C.appActive || undefined}
     style={{ width: viewport.width, height: viewport.height, transform: `scale(${scale})`, "--film-inverse-scale": 1 / scale } as React.CSSProperties}>

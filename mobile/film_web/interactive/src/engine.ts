@@ -864,7 +864,6 @@ export const resetForChart = () => {
   C.readingId = null;
   C.ruleScene = false;
   C.drawer = false;
-  C.showAspects = true;
   C.wall = 0;
   C.sceneT = 0;
   C.sceneBeat = "wide";
@@ -922,6 +921,11 @@ const returnToSky = () => {
 
 export const backToSky = () => {
   if (!isFilmPlaying()) returnToSky();
+};
+
+export const leaveFilmPlayback = () => {
+  if (playbackOpening) postNative({ type: "narration.stop" });
+  returnToSky();
 };
 
 export const skipClosing = () => {

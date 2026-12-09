@@ -115,6 +115,13 @@ final class AppTitleTypography {
   );
 
   TextStyle get large => _text.headlineLarge!;
+
+  /// Film panel title: Lora regular, 24/30.72.
+  TextStyle get filmPanel => large.copyWith(
+    fontWeight: FontWeight.w400,
+    height: 30.72 / 24,
+    letterSpacing: 0,
+  );
   TextStyle get medium => _text.headlineMedium!;
   TextStyle get small => _text.titleMedium!;
 }
@@ -284,6 +291,9 @@ final class AppBodyTypography {
 
   TextStyle get text5Mono =>
       text5Normal140.copyWith(fontFamily: 'IBM Plex Mono');
+
+  /// Small link on the Film panel: IBM Plex Mono regular, 10/14.
+  TextStyle get filmCredits => text5Mono.copyWith(fontSize: 10.sp, height: 1.4);
 
   TextStyle get text5Normal140 => _text.bodySmall!.copyWith(
     height: 16.8 / 12,

@@ -1940,6 +1940,126 @@ abstract class AppLocalizations {
   /// **'Film'**
   String get bottomNavFilm;
 
+  /// No description provided for @filmYourSky.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SKY'**
+  String get filmYourSky;
+
+  /// No description provided for @filmOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A chart built from your details.'**
+  String get filmOverviewTitle;
+
+  /// No description provided for @filmExploreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.'**
+  String get filmExploreHint;
+
+  /// No description provided for @filmViewAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'View Aspect'**
+  String get filmViewAspect;
+
+  /// No description provided for @filmHideAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide aspect'**
+  String get filmHideAspect;
+
+  /// No description provided for @filmAskNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask now'**
+  String get filmAskNow;
+
+  /// No description provided for @filmViewOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'View overview'**
+  String get filmViewOverview;
+
+  /// No description provided for @filmImageInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Image information'**
+  String get filmImageInformation;
+
+  /// No description provided for @filmExploreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get filmExploreMenu;
+
+  /// No description provided for @filmSidebarBirthChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth chart'**
+  String get filmSidebarBirthChart;
+
+  /// No description provided for @filmSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get filmSettingsTitle;
+
+  /// No description provided for @filmSettingsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Voice'**
+  String get filmSettingsVoice;
+
+  /// No description provided for @filmSettingsStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video style'**
+  String get filmSettingsStyle;
+
+  /// No description provided for @filmLineColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Line color'**
+  String get filmLineColor;
+
+  /// No description provided for @filmPreferenceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get filmPreferenceChange;
+
+  /// No description provided for @filmLineGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get filmLineGreen;
+
+  /// No description provided for @filmLineBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get filmLineBlue;
+
+  /// No description provided for @filmLineWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get filmLineWhite;
+
+  /// No description provided for @filmLinePink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get filmLinePink;
+
+  /// No description provided for @filmVoiceDownloadStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading your voice. Stay on this screen.'**
+  String get filmVoiceDownloadStay;
+
   /// No description provided for @filmVoiceTitle.
   ///
   /// In en, this message translates to:

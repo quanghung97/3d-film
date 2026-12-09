@@ -296,7 +296,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.19} tint={SKY_TINT} />
     <ambientLight intensity={0.28} />
-    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t}
+    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} lineColor={C.lineColor}
       strength={focusedNakshatra ? 0.36 : eventScene || C.sceneBeat === "aspect" && !C.playing && !C.narrationMode ? 0.62 : 0.9} />
     <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined}
       isolateFocus={focusedNakshatra} time={t} reduced={C.reduced} />
