@@ -1751,6 +1751,8 @@
   "conversationAskSuggestions": "Bạn chưa biết nên hỏi gì?",
   "conversationAskSendSemantics": "Gửi câu hỏi",
   "conversationAskHistoryUnreadSemantics": "Lịch sử, có phản hồi chưa đọc",
+  "conversationFilmGuide": "Người dẫn đường của bạn",
+  "conversationFilmMoreQuestions": "Thêm câu hỏi",
   "conversationHistoryTitle": "Lịch sử",
   "conversationQuestionsTitle": "Câu hỏi",
   "askLetterListTitle": "Những lá thư của bạn",

@@ -2717,6 +2717,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verlauf, ungelesene Antwort';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'Verlauf';
 
   @override

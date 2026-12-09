@@ -525,6 +525,7 @@ class _FilmScreenState extends State<FilmScreen>
         Routes.conversationDraft,
         extra: ConversationDraftArgs(
           question: question,
+          fromFilm: true,
           transit: transit,
           mode: mode,
         ),

@@ -2532,6 +2532,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationAskHistoryUnreadSemantics => '历史记录，有未读回信';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => '历史记录';
 
   @override

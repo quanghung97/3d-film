@@ -71,6 +71,9 @@ abstract final class ConversationListKey {
   static ValueKey<String> unreadConversation(String conversationId) =>
       ValueKey<String>('conversationList.unread.$conversationId');
 
+  static ValueKey<String> envelope(String id) =>
+      ValueKey<String>('conversationList.envelope.$id');
+
   /// The latest-message preview inside a summary row.
   static ValueKey<String> conversationPreview(String conversationId) =>
       ValueKey<String>('conversationList.conversationPreview.$conversationId');

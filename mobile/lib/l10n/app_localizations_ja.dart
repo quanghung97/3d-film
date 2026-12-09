@@ -2573,6 +2573,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversationAskHistoryUnreadSemantics => '履歴、未読の返信あり';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => '履歴';
 
   @override

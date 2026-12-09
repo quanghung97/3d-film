@@ -42,7 +42,7 @@ class ConversationListContent extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
             itemCount: groups.length,
-            separatorBuilder: (_, _) => SizedBox(height: 12.h),
+            separatorBuilder: (_, _) => SizedBox(height: 24.h),
             itemBuilder: (context, index) => ConversationDateGroupSection(
               group: groups[index],
               onOpenTurn: onOpenConversation,

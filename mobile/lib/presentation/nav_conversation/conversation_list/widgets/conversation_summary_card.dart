@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/common/widgets/app_dialog_bg.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_typography.dart';
@@ -25,123 +25,88 @@ class ConversationSummaryCard extends StatelessWidget {
     final answer = conversation.latestMessagePreview.trim();
     final colors = context.appColors;
 
-    // Figma `1315:13777` / component `1305:11559`: sealed unread letter.
-    if (conversation.hasUnreadReply) {
-      return Semantics(
-        button: true,
-        container: true,
-        label: conversation.title,
-        child: GestureDetector(
-          key: ConversationListKey.unreadConversation(conversation.id),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: AspectRatio(
-            aspectRatio: 358 / 131,
-            child: Assets.images.askLetterSealedEnvelope.image(
-              fit: BoxFit.fill,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ),
-      );
-    }
+    final unread = conversation.hasUnreadReply;
+    final ink = colors.text.base.whiteSecondary;
 
     return Semantics(
-      container: true,
-      child: GestureDetector(
+      button: true,
+      child: InkWell(
+        key: unread
+            ? ConversationListKey.unreadConversation(conversation.id)
+            : ConversationListKey.openedItem(conversation.id),
         onTap: onTap,
-        child: SizedBox(
-          key: ConversationListKey.openedItem(conversation.id),
-          height: answer.isEmpty ? 80.h : null,
-          child: Stack(
-            clipBehavior: Clip.none,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.w(4),
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
             children: [
-              Positioned.fill(child: AppCardBg.dark()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
-                child: Row(
+              (unread
+                      ? Assets.images.notificationEnvelopeSealed
+                      : Assets.images.notificationEnvelopeOpened)
+                  .image(
+                    key: ConversationListKey.envelope(conversation.id),
+                    width: context.w(40),
+                    height: context.h(35),
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Assets.icons.iconLetter.image(
-                      width: 48.w,
-                      height: 40.h,
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true,
-                    ),
-                    SizedBox(width: 16.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
                             conversation.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.body.text3.semibold
-                                .copyWith(color: colors.text.base.white),
-                          ),
-                          if (answer.isNotEmpty) ...[
-                            SizedBox(height: 4.h),
-                            AppMarkdown(
-                              answer,
-                              surface: AppMarkdownSurface.dark,
-                              rendererKey:
-                                  ConversationListKey.conversationPreview(
-                                    conversation.id,
-                                  ),
-                              style: context.textTheme.body.text4.copyWith(
-                                color: colors.text.base.white.withValues(
-                                  alpha: 0.7,
-                                ),
-                              ),
-                              inlineCodeStyle: InlineCodeStyle(
-                                color: colors.text.base.white.withValues(
-                                  alpha: 0.7,
-                                ),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.start,
-                              styleSheet: AstaraMarkdownStyleSheet(
-                                blockSpacing: 0,
-                                heading: HeadingStyle(
-                                  textStyle: TextStyle(
-                                    color: colors.text.base.white.withValues(
-                                      alpha: 0.7,
-                                    ),
-                                  ),
-                                ),
-                                strongStyle: TextStyle(
-                                  color: colors.text.base.white.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                                emphasisStyle: TextStyle(
-                                  color: colors.text.base.white.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                                link: LinkStyle(
-                                  color: colors.text.base.white.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                              ),
+                            style: context.textTheme.body.text4Medium.copyWith(
+                              color: colors.text.base.white,
                             ),
-                          ],
-                        ],
-                      ),
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.sm),
+                        Text(
+                          conversation.createdAt.toAmPmTime(),
+                          key: ConversationListKey.conversationTime(
+                            conversation.id,
+                          ),
+                          style: context.textTheme.body.text5Mono.copyWith(
+                            color: ink,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      key: ConversationListKey.conversationTime(
-                        conversation.id,
+                    if (answer.isNotEmpty) ...[
+                      SizedBox(height: AppSpacing.sm),
+                      AppMarkdown(
+                        answer,
+                        surface: AppMarkdownSurface.dark,
+                        rendererKey: ConversationListKey.conversationPreview(
+                          conversation.id,
+                        ),
+                        style: context.textTheme.body.text5Mono.copyWith(
+                          color: ink,
+                        ),
+                        inlineCodeStyle: InlineCodeStyle(color: ink),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
+                        styleSheet: AstaraMarkdownStyleSheet(
+                          blockSpacing: 0,
+                          heading: HeadingStyle(
+                            textStyle: TextStyle(color: ink),
+                          ),
+                          strongStyle: TextStyle(color: ink),
+                          emphasisStyle: TextStyle(color: ink),
+                          link: LinkStyle(color: ink),
+                        ),
                       ),
-                      conversation.createdAt.toAmPmTime(),
-                      style: context.textTheme.body.text4
-                          .copyWith(color: colors.text.base.white)
-                          .fontNormal,
-                    ),
+                    ],
                   ],
                 ),
               ),

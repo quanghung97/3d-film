@@ -2675,6 +2675,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conversationAskHistoryUnreadSemantics => 'السجل، رد غير مقروء';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'السجل';
 
   @override

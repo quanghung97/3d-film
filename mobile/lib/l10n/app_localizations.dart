@@ -4046,6 +4046,18 @@ abstract class AppLocalizations {
   /// **'History, unread reply'**
   String get conversationAskHistoryUnreadSemantics;
 
+  /// No description provided for @conversationFilmGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cosmic guide'**
+  String get conversationFilmGuide;
+
+  /// No description provided for @conversationFilmMoreQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'More questions'**
+  String get conversationFilmMoreQuestions;
+
   /// No description provided for @conversationHistoryTitle.
   ///
   /// In en, this message translates to:

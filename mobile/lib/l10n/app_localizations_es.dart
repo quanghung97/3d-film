@@ -2708,6 +2708,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Historial, respuesta sin leer';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'Historial';
 
   @override

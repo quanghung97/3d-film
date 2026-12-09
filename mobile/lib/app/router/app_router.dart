@@ -796,6 +796,9 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
         _ => null,
       },
       isDraft: conversationId == Routes.draftConversationId,
+      fromFilm:
+          state.extra is ConversationDraftArgs &&
+          (state.extra! as ConversationDraftArgs).fromFilm,
       autoSubmitInitialMessage: switch (state.extra) {
         ConversationDraftArgs(:final submitImmediately) => submitImmediately,
         _ => false,

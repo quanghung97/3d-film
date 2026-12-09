@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -204,6 +206,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
     expect(find.byKey(ConversationListKey.composeButton), findsNothing);
+    expect(
+      find.byKey(ConversationListKey.conversationPreview('history-1')),
+      findsOneWidget,
+    );
     expect(fixture.repository.acknowledgements, isEmpty);
     await _capture(binding, 'history', 'unread');
     await tester.tap(
@@ -678,13 +684,18 @@ Future<void> _capture(
   String screen,
   String state,
 ) async {
-  final timestamp = DateTime.now().toIso8601String().replaceAll(
-    RegExp(r'[^0-9]'),
-    '',
-  );
-  await binding.takeScreenshot(
-    '$screen--after-$state--emulator-5554--en--vedic--$timestamp',
-  );
+  final now = DateTime.now().toIso8601String();
+  final stamp = now
+      .substring(0, 19)
+      .replaceAll(RegExp('[-:]'), '')
+      .replaceFirst('T', '-');
+  final device = Platform.isIOS ? 'iphone-17e' : 'emulator-5554';
+  final name = '$screen--after-$state--$device--en--vedic--$stamp';
+  final bytes = await binding.takeScreenshot(name);
+  if (Platform.isIOS && const bool.fromEnvironment('CAPTURE_FILM_CHAT')) {
+    final directory = await getApplicationDocumentsDirectory();
+    await File('${directory.path}/$name.png').writeAsBytes(bytes, flush: true);
+  }
 }
 
 void _expectCenteredCategorySeparators(WidgetTester tester) {

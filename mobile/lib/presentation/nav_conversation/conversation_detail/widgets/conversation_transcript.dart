@@ -19,6 +19,7 @@ class ConversationTranscript extends StatefulWidget {
     this.onAssistantRendered,
     this.emptyState,
     this.permissionGate,
+    this.showFilmGuide = false,
     super.key,
   });
 
@@ -39,6 +40,7 @@ class ConversationTranscript extends StatefulWidget {
 
   /// Route-owned location consent action while sending is blocked.
   final Widget? permissionGate;
+  final bool showFilmGuide;
 
   final ScrollController scrollController;
   final void Function(String conversationId, String assistantId)?
@@ -105,6 +107,7 @@ class _ConversationTranscriptState extends State<ConversationTranscript> {
       builder: (context, state) => ConversationDetailBody(
         state: state,
         emptyState: widget.emptyState,
+        showFilmGuide: widget.showFilmGuide,
         permissionGate: widget.permissionGate,
         onAssistantRendered: (assistantId) {
           final conversationId = state.conversationId;

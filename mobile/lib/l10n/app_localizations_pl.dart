@@ -2713,6 +2713,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Historia, nieprzeczytana odpowiedź';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'Historia';
 
   @override

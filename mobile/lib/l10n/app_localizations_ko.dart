@@ -2575,6 +2575,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conversationAskHistoryUnreadSemantics => '이전 대화, 읽지 않은 답장 있음';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => '이전 대화';
 
   @override

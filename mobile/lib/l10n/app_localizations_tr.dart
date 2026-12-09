@@ -2686,6 +2686,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Geçmiş, okunmamış yanıt var';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'Geçmiş';
 
   @override

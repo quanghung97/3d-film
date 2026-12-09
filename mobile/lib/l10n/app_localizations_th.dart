@@ -2658,6 +2658,12 @@ class AppLocalizationsTh extends AppLocalizations {
       'ประวัติ มีคำตอบที่ยังไม่ได้อ่าน';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More questions';
+
+  @override
   String get conversationHistoryTitle => 'ประวัติ';
 
   @override

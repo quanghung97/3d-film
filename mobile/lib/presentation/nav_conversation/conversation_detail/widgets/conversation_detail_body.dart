@@ -1,3 +1,9 @@
+import 'package:astara/common/widgets/app_bar_wrapper.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_history_action.dart';
+import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
+import 'package:astara/app/router/routes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -35,6 +41,7 @@ class ConversationDetailBody extends StatelessWidget {
     this.onAssistantRendered,
     this.emptyState,
     this.permissionGate,
+    this.showFilmGuide = false,
     super.key,
   });
 
@@ -68,13 +75,16 @@ class ConversationDetailBody extends StatelessWidget {
 
   /// Location consent UI supplied by the route without hiding its app bar.
   final Widget? permissionGate;
+  final bool showFilmGuide;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (permissionGate == null)
+        if (showFilmGuide)
+          const ConversationNightBackdrop()
+        else if (permissionGate == null)
           Positioned.fill(
             child: Assets.images.transitOrbit.backgroundMoon.image(
               fit: BoxFit.fitHeight,
@@ -86,12 +96,26 @@ class ConversationDetailBody extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: AskPriestAppBar(onBack: () => context.pop()),
+                child: showFilmGuide
+                    ? AppBarWrapper(
+                        title: '',
+                        backButtonKey: AppBarWrapperKey.backButton,
+                        padding: EdgeInsets.symmetric(vertical: context.h(12)),
+                        onBack: () => context.pop(),
+                        trailing: ConversationAskHistoryAction(
+                          hasUnreadReply: false,
+                          onPressed: () => context.push<void>(
+                            Routes.conversationHistory,
+                            extra: ConversationListArrival(),
+                          ),
+                        ),
+                      )
+                    : AskPriestAppBar(onBack: () => context.pop()),
               ),
               //* Transit Section: the Home transit the conversation was
               //* asked from.
               if (state.conversation?.transit ?? state.transit
-                  case final transit?)
+                  case final transit? when !showFilmGuide)
                 Padding(
                   // The transcript below starts with its own 12px inset.
                   padding: EdgeInsets.fromLTRB(16.r, 12.r, 16.r, 0),
@@ -101,6 +125,7 @@ class ConversationDetailBody extends StatelessWidget {
                 child: _ConversationDetailContent(
                   state: state,
                   emptyState: emptyState,
+                  showFilmGuide: showFilmGuide,
                   permissionGate: permissionGate,
                   scrollController: scrollController,
                   onOlderMessagesRequested: onOlderMessagesRequested,
@@ -141,6 +166,7 @@ class _ConversationDetailContent extends StatelessWidget {
     this.onAssistantRendered,
     this.emptyState,
     this.permissionGate,
+    this.showFilmGuide = false,
   });
 
   final ConversationDetailState state;
@@ -158,10 +184,12 @@ class _ConversationDetailContent extends StatelessWidget {
 
   /// Location consent UI supplied by the route without hiding its app bar.
   final Widget? permissionGate;
+  final bool showFilmGuide;
 
   @override
   Widget build(BuildContext context) {
     if (permissionGate != null) return permissionGate!;
+    if (showFilmGuide && emptyState != null) return emptyState!;
     if (state.conversation == null &&
         state.acceptedSeed == null &&
         state.pendingUserMessage == null) {

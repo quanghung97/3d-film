@@ -16,6 +16,7 @@ final class ConversationDraftArgs {
     this.question,
     this.mode,
     this.submitImmediately = false,
+    this.fromFilm = false,
   });
 
   final ConversationTransit? transit;
@@ -29,6 +30,9 @@ final class ConversationDraftArgs {
   /// Whether [question] should be submitted once draft, entitlement and
   /// foreground-location permission are ready.
   final bool submitImmediately;
+
+  /// Uses the Film guide while this conversation draft is unsent.
+  final bool fromFilm;
 
   /// The mode a prepared notification question was written for. This draft
   /// keeps that mode when sent without changing the user's preference.

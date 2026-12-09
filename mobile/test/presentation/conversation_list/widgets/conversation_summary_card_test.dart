@@ -38,17 +38,19 @@ void main() {
             .data,
         '01:05 PM',
       );
-      await captureUiEvidence(
-        tester,
-        _captureBoundary,
-        screen: 'conversation-list',
-        state: 'vietnamese-timestamp',
-        locale: 'vi',
-        theme: 'vedic',
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _captureBoundary,
+          screen: 'conversation-list',
+          state: 'vietnamese-timestamp',
+          locale: 'vi',
+          theme: 'vedic',
+        ),
       );
     });
 
-    testWidgets('renders the sealed letter as the unread action', (
+    testWidgets('unread history keeps its preview and shows a sealed icon', (
       tester,
     ) async {
       var taps = 0;
@@ -67,6 +69,14 @@ void main() {
 
       final unread = find.byKey(ConversationListKey.unreadConversation('c1'));
       expect(unread, findsOneWidget);
+      expect(
+        find.byKey(ConversationListKey.conversationPreview('c1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ConversationListKey.conversationTime('c1')),
+        findsOneWidget,
+      );
       expect(find.byKey(ConversationListKey.openedItem('c1')), findsNothing);
 
       await tester.tap(unread);
@@ -161,7 +171,7 @@ void main() {
       for (final style in colored) {
         expect(
           style.color!.a,
-          closeTo(0.7, 0.001),
+          closeTo(0.8, 0.001),
           reason: 'bold/code spans must stay as dimmed as the plain text',
         );
       }

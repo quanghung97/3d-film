@@ -2661,6 +2661,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lịch sử, có phản hồi chưa đọc';
 
   @override
+  String get conversationFilmGuide => 'Người dẫn đường của bạn';
+
+  @override
+  String get conversationFilmMoreQuestions => 'Thêm câu hỏi';
+
+  @override
   String get conversationHistoryTitle => 'Lịch sử';
 
   @override

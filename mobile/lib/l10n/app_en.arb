@@ -2283,6 +2283,8 @@
   "conversationAskSuggestions": "Don’t know what to ask?",
   "conversationAskSendSemantics": "Send question",
   "conversationAskHistoryUnreadSemantics": "History, unread reply",
+  "conversationFilmGuide": "Your cosmic guide",
+  "conversationFilmMoreQuestions": "More questions",
   "conversationHistoryTitle": "History",
   "conversationQuestionsTitle": "Question",
   "askLetterListTitle": "Your Letters",
