@@ -2,7 +2,7 @@
 // Bố cục từ tâm ra ngoài, đúng như clip:
 //   tâm: hai vòng mảnh + số La Mã trắng có chân (12 nhà)
 //   dải ký hiệu: 12 nét chữ ký cung từ feature/3d, glow theo màu hành cung và dịu ở góc nhìn toàn cảnh
-//   vòng trong + vòng gạch đứt + vòng chính R (hành tinh nằm trên vòng này) + vạch chia 5°
+//   vành hành tinh gồm vòng trong, vòng gạch đứt và vòng chính có vạch chia 5°
 //   dải vừa chỗ của constellation art cũ: 27 Nakshatra GLB phát sáng xanh và vàng
 //   ngoài cùng: một vòng cyan + một vòng "con quay" hơi nghiêng xoay chậm
 //   nan hoa: 12 đường thẳng dài cắt qua cả đĩa
@@ -14,23 +14,21 @@ import { useThree } from "@react-three/fiber";
 import { AdditiveBlending, BufferGeometry, Color, CurvePath, DoubleSide, Float32BufferAttribute, LineCurve3, ShaderMaterial, TubeGeometry, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
-import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, R, houseMid, lonToVec, signIndex } from "../lib/astro";
+import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, SIGN_ART_SCALE, ZODIAC_DASH_RADIUS, ZODIAC_GYRO_RADIUS, ZODIAC_INNER_RADIUS, ZODIAC_MAIN_RADIUS, ZODIAC_OUTER_RADIUS, houseMid, lonToVec, signIndex } from "../lib/astro";
 import { glowTexture } from "../lib/textures";
 import { SelectionBoundaryVfx } from "./SelectionBoundaryVfx";
 import { Flat, GlowMesh, dashGeo, ringGeo, romanTex, segsGeo } from "./neon";
 import { StellarParticles, createAmbientStardust, type StellarParticle } from "./StellarParticles";
 import { ZODIAC_SIGNATURES } from "./zodiacSignatures";
 
-const INNER = R - 3.2;
 const RING_BLUE = "#49ccff";
 const SIGN_HALO = "#D2BFA1";
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
-// Bán kính các lớp (đơn vị cảnh; R = 48).
+// Bán kính các lớp (đơn vị cảnh).
 const HUB_A = 25.5, ROMAN_R = HOUSE_MARKER_RADIUS, HUB_C = 32.2;
 const GLYPH_R = HOUSE_GLYPH_RADIUS;
-const OUT_A = R + 10.6, SPOKE_OUT = R + 22;
-const SIGN_ART_SCALE = 6.6;
+const SPOKE_OUT = ZODIAC_GYRO_RADIUS + 5;
 const SIGN_ART_HEIGHT = 0.12;
 
 const STAR_VERTEX_SHADER = /* glsl */ `
@@ -138,12 +136,12 @@ export const ZodiacRing: React.FC<{
 }> = ({ chart, houseGlow, focusLon, selectedTarget, reduced, camPos, t, strength, intro }) => {
   const g = useMemo(() => {
     const ticks: [Vector3, Vector3][] = [];
-    for (let d = 0; d < 360; d += 5) ticks.push([lonToVec(d, R - (d % 30 === 0 ? 1.4 : 0.8)), lonToVec(d, R)]);
+    for (let d = 0; d < 360; d += 5) ticks.push([lonToVec(d, ZODIAC_MAIN_RADIUS - (d % 30 === 0 ? 1.4 : 0.8)), lonToVec(d, ZODIAC_MAIN_RADIUS)]);
     const spokes: [Vector3, Vector3][] = Array.from({ length: 12 }, (_, i) => [lonToVec(i * 30, HUB_A), lonToVec(i * 30, SPOKE_OUT)]);
     return {
       hubA: ringGeo(HUB_A), hubC: ringGeo(HUB_C),
-      inner: ringGeo(INNER), dash: dashGeo(INNER + 1.35, 200, 0.45), main: ringGeo(R),
-      outA: ringGeo(OUT_A), gyro: [ringGeo(R + 17)],
+      inner: ringGeo(ZODIAC_INNER_RADIUS), dash: dashGeo(ZODIAC_DASH_RADIUS, 200, 0.45), main: ringGeo(ZODIAC_MAIN_RADIUS),
+      outA: ringGeo(ZODIAC_OUTER_RADIUS), gyro: [ringGeo(ZODIAC_GYRO_RADIUS)],
       ticks: segsGeo(ticks), spokes: segsGeo(spokes),
     };
   }, []);
@@ -161,7 +159,7 @@ export const ZodiacRing: React.FC<{
     return <GlowMesh geo={geo} color={RING_BLUE} px={px} o={o * s * sweep(i) * shimmer} halo={1.65} />;
   };
 
-  const ringSparkles = useMemo<StellarParticle[]>(() => [HUB_A, HUB_C, INNER, R, OUT_A].flatMap((radius, ringIndex) =>
+  const ringSparkles = useMemo<StellarParticle[]>(() => [HUB_A, HUB_C, ZODIAC_INNER_RADIUS, ZODIAC_MAIN_RADIUS, ZODIAC_OUTER_RADIUS].flatMap((radius, ringIndex) =>
     Array.from({ length: 14 }, (_, index) => {
       const angle = hash(ringIndex * 100 + index * 17 + 5) * Math.PI * 2;
       const p = lonToVec(angle * 180 / Math.PI, radius, 0.1);
@@ -180,7 +178,7 @@ export const ZodiacRing: React.FC<{
     <group>
       {/* Nền đĩa xanh than rất nhẹ, như mặt đĩa trong clip. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
-        <circleGeometry args={[OUT_A + 0.8, 128]} />
+        <circleGeometry args={[ZODIAC_OUTER_RADIUS + 0.8, 128]} />
         <meshBasicMaterial color="#0d1a3a" transparent opacity={0.22 * s * discIn} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
       </mesh>
 
@@ -190,7 +188,7 @@ export const ZodiacRing: React.FC<{
       </group>
       {ring(g.outA, 1.6, 0.5, 1)}
 
-      {/* Vòng chính (hành tinh nằm trên vòng này) + vạch chia 5°, vòng trong + vòng gạch đứt. */}
+      {/* Vòng chính có vạch chia 5°, vòng trong và vòng gạch đứt. */}
       {ring(g.main, 2.0, 0.68, 2)}
       <GlowMesh geo={g.ticks} color={RING_BLUE} px={0.9} o={0.42 * s * sweep(3)} halo={1.25} />
       {ring(g.inner, 1.7, 0.58, 3)}

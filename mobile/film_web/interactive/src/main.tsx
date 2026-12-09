@@ -178,7 +178,7 @@ const App: React.FC = () => {
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && ready ? <>
       <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraFrame={cameraFrame} />
+        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} viewport={viewport} />
       </Canvas>
       <UI stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
         upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />

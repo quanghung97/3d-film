@@ -33,6 +33,26 @@ test("six-hour longitude interpolation agrees with an observed Core Moon sample"
   assert.ok(Math.abs(longitude - 173.922895) < 0.001, String(longitude));
 });
 
+test("Sky keeps the two lunar nodes opposite across both samples and the 360-degree seam", () => {
+  const messages = [];
+  const timeline = new SkyTimeline((message) => messages.push(message), () => {});
+  const last = AT + 6 * HOUR;
+  const samples = [
+    sample(AT, [body(1, -12, "Rahu"), body(179.5, -10, "Ketu")]),
+    sample(last, [body(358, -12, "Rahu"), body(178.2, -10, "Ketu")]),
+  ];
+  timeline.open(AT, samples[0]);
+  timeline.loadTimeline();
+  const grid = AT - 3 * HOUR;
+  timeline.receive(messages.at(-1).requestId, [sample(grid, samples[0].bodies), ...samples]);
+  for (const instant of [AT, AT + 3 * HOUR, last]) {
+    timeline.seek(instant);
+    const [rahu, ketu] = timeline.frame().bodies;
+    assert.ok(Math.abs(((ketu.longitudeDeg - rahu.longitudeDeg + 360) % 360) - 180) < 1e-9);
+  }
+  assert.equal(samples[0].bodies[1].longitudeDeg, 179.5);
+});
+
 test("interprets typed date and time in the device timezone and rejects normalized dates", () => {
   const original = process.env.TZ;
   try {

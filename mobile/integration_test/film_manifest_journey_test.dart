@@ -413,9 +413,8 @@ void main() {
         const label = document.querySelector('[data-sky-body="Moon"]');
         if (!label) return false;
         const layer = label.closest('.layer');
-        const projected = new DOMMatrixReadOnly(label.style.transform);
-        const x = (projected.m41 - 16) / layer.offsetWidth;
-        const y = projected.m42 + 26;
+        const x = Number(label.dataset.skyX) / layer.offsetWidth;
+        const y = Number(label.dataset.skyY);
         if (Math.abs(x - 0.5) >= 0.025) return false;
         if (layer.hasAttribute('data-film-focused')) {
           return Math.abs(y / layer.offsetHeight - 0.5) < 0.025;
@@ -431,8 +430,7 @@ void main() {
       (() => {
         const label = document.querySelector('[data-sky-body="Moon"]');
         const layer = label.closest('.layer');
-        const projected = new DOMMatrixReadOnly(label.style.transform);
-        return (projected.m42 + 26) / layer.offsetHeight;
+        return Number(label.dataset.skyY) / layer.offsetHeight;
       })()
     ''';
 
@@ -564,12 +562,10 @@ void main() {
         const stage = layer.closest('.stage');
         const frame = layer.getBoundingClientRect();
         const scale = frame.width / layer.offsetWidth;
-        const labelTranslation = new DOMMatrixReadOnly(label.style.transform);
-        // Undo the text offsets to use the body's projected center.
         const tap = {
           pointerType: 'touch', pointerId: 42,
-          clientX: frame.left + (labelTranslation.m41 - 16) * scale,
-          clientY: frame.top + (labelTranslation.m42 + 26) * scale,
+          clientX: frame.left + Number(label.dataset.skyX) * scale,
+          clientY: frame.top + Number(label.dataset.skyY) * scale,
         };
         // Synthetic pointers cannot be captured by the native WebView.
         const capture = stage.setPointerCapture;
@@ -1267,6 +1263,7 @@ void main() {
           })()
         ''')).toString(),
       ).toInt();
+      sky.conjunctionAt = chosenUtc;
       await click('.film-sky-options button[type="submit"]');
       await _until(
         tester,
@@ -1282,6 +1279,38 @@ void main() {
         },
       );
       expect(sky.requests.last, (chosenUtc, false));
+      await _until(
+        tester,
+        'separated the three bodies at exact conjunction',
+        () {
+          return has('''
+          (() => {
+            const labels = ['Sun', 'Moon', 'Mercury'].map(id =>
+              document.querySelector('[data-sky-body="' + id + '"]'));
+            if (labels.some(label => !label)) return false;
+            const bounds = labels.map(label => label.getBoundingClientRect());
+            return bounds.every((a, i) => bounds.slice(i + 1).every(b =>
+              a.bottom <= b.top || b.bottom <= a.top ||
+              a.right <= b.left || b.right <= a.left));
+          })()
+        ''');
+        },
+      );
+      await _captureSky(tester, web, 'after-exact-conjunction');
+      await click(skyOptions);
+      await web.runJavaScript('''
+      (() => {
+        const picker = document.querySelector('$planet');
+        picker.value = 'Ketu';
+        picker.dispatchEvent(new Event('change', {bubbles: true}));
+      })()
+    ''');
+      await _until(tester, 'showed Ketu exactly opposite Rahu', () {
+        return has('''
+          document.querySelector('.film-sky-detail[data-sky-planet="Ketu"]')
+            ?.textContent.includes('22,5°') === true
+        ''');
+      });
       await click(chartToggle);
       await _until(
         tester,
@@ -2533,6 +2562,7 @@ final class _SkyRepository implements IFilmSkyRepository {
   int? ingressAt;
   int? stationAt;
   int? eclipseAt;
+  int? conjunctionAt;
   bool offline = false;
 
   @override
@@ -2586,6 +2616,14 @@ final class _SkyRepository implements IFilmSkyRepository {
     }
     if (time == eclipseAt && planet == AstrologyPlanet.sun) return 302.24;
     if (time == eclipseAt && planet == AstrologyPlanet.moon) return 302.23;
+    if (time == conjunctionAt && planet == AstrologyPlanet.rahu) return 352.5;
+    if (time == conjunctionAt && planet == AstrologyPlanet.ketu) return 172.2;
+    if (time == conjunctionAt &&
+        (planet == AstrologyPlanet.sun ||
+            planet == AstrologyPlanet.moon ||
+            planet == AstrologyPlanet.mercury)) {
+      return 233;
+    }
     if (planet == AstrologyPlanet.rahu || planet == AstrologyPlanet.mars) {
       final offset = (time - requests.first.$1) / 7200000;
       return ((planet == AstrologyPlanet.rahu ? 15 : 135) + offset) % 360;

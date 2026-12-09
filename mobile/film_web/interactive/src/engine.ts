@@ -10,7 +10,7 @@ import { nextReadingId, previousReadingId, readingForChart, readingsForChart, ty
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
 import { CLOSING_DURATION, OPENING_DURATION } from "./FilmOpening";
-import { BODY_RADII, ascendantLongitude, bodyLongitude, bodyPos, houseMid } from "../../src/lib/astro";
+import { BODY_RADII, ascendantLongitude, bodyLongitude, bodyPos, houseMid, skyBodyPositions } from "../../src/lib/astro";
 import {
   CAMERA_ENTRY_SECONDS, cameraAspectForFilm, cameraFlyArc, cameraMacroForTarget, cameraMoveForTarget, cameraNakshatraForFilm, cameraPacingForScene,
   cameraRestForTarget, cameraSkyForFilm, cameraTrackForTarget, cameraTwinForTargets, pickCameraVariant, type CameraMove,
@@ -1315,8 +1315,7 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
     stepChartReadingCamera(dt);
   } else if (!C.playing || !playbackCameraTrack) {
     if (sky.active && sky.selectedPlanet && chart) {
-      const body = skyChart(chart).bodies.find(({ id }) => id === sky.selectedPlanet);
-      const point = body && bodyPos(body, chart);
+      const point = skyBodyPositions(skyChart(chart)).get(sky.selectedPlanet);
       if (point) orbit.follow(sky.selectedPlanet, point, BODY_FOCUS_DISTANCE);
     }
     C.cam = orbit.step(dt, C.reduced);

@@ -6,7 +6,7 @@ import { chartReadingShots } from '../interactive/src/chart-reading-shots.ts';
 import { nakshatraRelicCenter } from '../interactive/src/nakshatra-relic-geometry.ts';
 import { applyCam, hitTargetAt, toScreen } from '../interactive/src/project.ts';
 import { curveFor } from '../src/fullfilm/aspect-curve.ts';
-import { bodyPos } from '../src/lib/astro.ts';
+import { bodyPos, bodyLongitude, skyOrbitPoint } from '../src/lib/astro.ts';
 
 const chart = {
   mode: 'vedic', locale: 'en', birthTimeVerified: true, referenceDate: '2026-12-08',
@@ -22,6 +22,42 @@ const chart = {
     { id: 'moon-11', sourcePlanet: 'Moon', targetHouseNumber: 11 },
   ],
 };
+
+test('both birth charts keep the Sky tracks when planets share a longitude', () => {
+  const vedic = {
+    ...chart,
+    bodies: [
+      { id: 'sun', planet: 'Sun', sign: 'Cancer', degree: '25°00′' },
+      { id: 'mercury', planet: 'Mercury', sign: 'Cancer', degree: '25°00′' },
+      { id: 'saturn', planet: 'Saturn', sign: 'Cancer', degree: '25°00′' },
+      ...chart.bodies.map(body => ({ ...body, degree: '25°00′' })),
+    ],
+  };
+  const western = { ...vedic, mode: 'western' };
+  for (const body of vedic.bodies) {
+    const track = skyOrbitPoint({ ...body, longitudeDeg: bodyLongitude(body) });
+    assert.ok(bodyPos(body, vedic).distanceTo(track) < 1e-9, body.planet + ' in Vedic chart');
+    assert.ok(bodyPos(body, western).distanceTo(track) < 1e-9, body.planet + ' in Western chart');
+  }
+});
+
+test('opposite chart nodes share a fixed radius and height through conjunctions', () => {
+  for (const [mode, north, south] of [['vedic', 'Rahu', 'Ketu'], ['western', 'North Node', 'South Node']]) {
+    const bodies = [
+      { id: 'rahu', planet: north, sign: 'Aries', degree: '0' },
+      { id: 'ketu', planet: south, sign: 'Libra', degree: '0' },
+      { id: 'saturn', planet: 'Saturn', sign: 'Libra', degree: '0' },
+    ];
+    const current = { ...chart, mode, bodies };
+    const [rahu, ketu, saturn] = bodies.map(body => bodyPos(body, current));
+    for (const point of [rahu, ketu]) {
+      assert.ok(Math.abs(Math.hypot(point.x, point.z) - 49.102) < 1e-9, mode + ' node radius');
+      assert.ok(Math.abs(point.y - 1.6) < 1e-9, mode + ' node height');
+    }
+    assert.ok(Math.hypot(rahu.x + ketu.x, rahu.z + ketu.z) < 1e-9);
+    assert.ok(saturn.distanceTo(ketu) > 3.174 + 0.61);
+  }
+});
 
 test('each wheel Nakshatra has a standalone article in both chart modes', () => {
   const textByMode = [];

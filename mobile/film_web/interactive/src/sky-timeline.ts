@@ -1,3 +1,5 @@
+import { planetKey } from "../../src/fullfilm/config.ts";
+
 export const SKY_DAY_MS = 86_400_000;
 const STEP_MS = 6 * 3_600_000;
 const MIN_UTC_MS = Date.UTC(1800, 0, 2);
@@ -24,6 +26,16 @@ type SkyMessage = SkyRequest | { type: "sky.cancel"; requestId: number };
 
 const normalizeLongitude = (longitude: number) => ((longitude % 360) + 360) % 360;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function skyFrame(sample: SkySample, interpolated: boolean): SkyFrame {
+  const rahu = sample.bodies.find(({ planet }) => planetKey(planet) === "North Node");
+  const bodies = rahu ? sample.bodies.map((body) => planetKey(body.planet) === "South Node" ? {
+    ...body,
+    longitudeDeg: normalizeLongitude(rahu.longitudeDeg + 180),
+    longitudeSpeedDegPerDay: rahu.longitudeSpeedDegPerDay,
+  } : body) : sample.bodies;
+  return { ...sample, bodies, interpolated };
+}
 
 export function interpolateSky(from: SkySample, to: SkySample, utcMs: number): SkySample {
   const span = to.utcMs - from.utcMs;
@@ -229,10 +241,10 @@ export class SkyTimeline {
   frame(): SkyFrame | null {
     if (this.lastFrame?.utcMs === this.utcMs) return this.lastFrame;
     const match = this.exactSample(this.utcMs);
-    if (match) return this.lastFrame = { ...match, interpolated: false };
+    if (match) return this.lastFrame = skyFrame(match, false);
     const index = this.samples.findIndex((sample) => sample.utcMs >= this.utcMs);
     if (index < 1) return null;
-    return this.lastFrame = { ...interpolateSky(this.samples[index - 1], this.samples[index], this.utcMs), interpolated: true };
+    return this.lastFrame = skyFrame(interpolateSky(this.samples[index - 1], this.samples[index], this.utcMs), true);
   }
 
   private remember(sample: SkySample) {

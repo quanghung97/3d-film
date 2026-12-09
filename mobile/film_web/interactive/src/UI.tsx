@@ -8,10 +8,10 @@ import { groupsForChart, readingForChart, readingsForChart } from "./content";
 import { audio } from "./audio";
 import { backToSky, goNext, goPrev, isFilmPlaying, narrationConfigForChart, orbit, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { fitFilmCameraFrame, PORTRAIT, type FilmCameraFrame, type FilmViewport } from "./layout";
-import { applyCam, hitTargetAt, toScreen, type ChartHit } from "./project";
+import { applyCam, hitTargetAt, skyBodyLayout, skyLabelLayout, toScreen, type ChartHit } from "./project";
 import { bodyPos } from "../../src/lib/astro";
 import { C, bump, useTick, type Hover } from "./store";
-import { normal } from "../../src/lib/fonts";
+import { normal, serif } from "../../src/lib/fonts";
 import { PlanetCredits } from "./PlanetCredits";
 import { sky, skyChart, toggleSky, transitView, type SkyNames } from "./film-sky";
 import { SkyTimelinePanel } from "./SkyTimelinePanel";
@@ -154,8 +154,41 @@ const useStageInput = (stageRef: React.RefObject<HTMLDivElement | null>, chart: 
   }, [stageRef, chart, width, height]);
 };
 
+const SKY_LABEL_SIZE = PORTRAIT ? 25 : 19;
+
+const SkyBodyLabels: React.FC<{ chart: FilmChartPayload; names: SkyNames; viewport: FilmViewport }> = ({ chart, names, viewport }) => {
+  const measure = useRef<CanvasRenderingContext2D | null>(null);
+  const widths = useRef(new Map<string, number>());
+  if (!C.cam || C.mode !== "explore") return null;
+  const positions = skyBodyLayout(chart, C.cam, viewport);
+  if (!measure.current) {
+    measure.current = document.createElement("canvas").getContext("2d");
+    if (measure.current) measure.current.font = `${SKY_LABEL_SIZE}px ${serif.fontFamily}`;
+  }
+  const context = measure.current;
+  if (!context) return null;
+  const currentWidths = new Map(chart.bodies.map(({ id, planet }) => {
+    const text = names.planets[planet] ?? planet;
+    if (!widths.current.has(text)) widths.current.set(text, Math.ceil(context.measureText(text).width));
+    return [id, widths.current.get(text)!];
+  }));
+  const labels = skyLabelLayout(positions, currentWidths, SKY_LABEL_SIZE, viewport);
+  return <>{chart.bodies.map((body) => {
+    const label = labels.get(body.id);
+    const disc = positions.get(body.id)?.disc;
+    if (!label || !disc) return null;
+    const active = C.hover?.id === body.id || sky.selectedPlanet === body.id;
+    return <div key={body.id} className={`plabel${active ? " film-body-label-active" : ""}`} lang={chart.locale}
+      data-sky-body={body.id} data-sky-x={disc.x} data-sky-y={disc.y}
+      style={{ fontSize: SKY_LABEL_SIZE, transform: `translate(${label.x}px, ${label.y}px)` }}>
+      {names.planets[body.planet] ?? body.planet}
+    </div>;
+  })}</>;
+};
+
 const BodyLabels: React.FC<{ chart: FilmChartPayload; skyNames?: SkyNames | null; viewport: FilmViewport }> = ({ chart, skyNames, viewport }) => {
   if (!C.cam || C.mode !== "explore") return null;
+  if (sky.active && !upcoming.active && skyNames) return <SkyBodyLabels chart={chart} names={skyNames} viewport={viewport} />;
   const direction = upcoming.active ? C.upcomingScene?.direction : undefined;
   if (direction?.eclipseMaximum) return null;
   applyCam(C.cam, viewport);
@@ -165,7 +198,7 @@ const BodyLabels: React.FC<{ chart: FilmChartPayload; skyNames?: SkyNames | null
     if (!pos) return null;
     const point = toScreen(pos, viewport);
     if (!point.ok || point.x < 0 || point.x > viewport.width || point.y < 0 || point.y > viewport.height) return null;
-    const active = C.hover?.id === body.id || (sky.active && !upcoming.active && sky.selectedPlanet === body.id) || (upcoming.active && upcoming.card?.scene?.bodyIds.includes(body.id));
+    const active = C.hover?.id === body.id || (upcoming.active && upcoming.card?.scene?.bodyIds.includes(body.id));
     return <div key={body.id} className={`plabel${direction ? " film-upcoming-body-label" : ""}${active ? " film-body-label-active" : ""}`} lang={skyNames ? chart.locale : undefined} data-sky-body={skyNames ? body.id : undefined} style={{ transform: `translate(${point.x + 16}px, ${point.y - 26}px)` }}>{skyNames?.planets[body.planet] ?? body.planet}</div>;
   })}</>;
 };
