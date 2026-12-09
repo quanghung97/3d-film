@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
 import 'package:astara/common/widgets/refresh_wrapper.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
@@ -269,9 +269,9 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _onLogoutPressed(BuildContext context) async {
-    await AppDialogWrapper.showOrnamentalDialog(
-      context: context,
-      content: (dialogCtx) => LogoutConfirmContent(
+    await AccountConfirmationDialog.show(
+      context,
+      (dialogCtx) => LogoutConfirmContent(
         onLogoutConfirmed: () {
           Navigator.of(dialogCtx).pop();
           context.read<AuthBloc>().add(const AuthEvent.loggedOut());
@@ -281,10 +281,9 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _onDeleteAccountPressed(BuildContext context) {
-    AppDialogWrapper.showOrnamentalDialog(
-      context: context,
-      fitContent: true,
-      content: (dialogCtx) => DeleteAccountContent(
+    AccountConfirmationDialog.show(
+      context,
+      (dialogCtx) => DeleteAccountContent(
         onDeleteConfirmed: () {
           context.read<AuthBloc>().add(const AuthEvent.deleteAccount());
         },

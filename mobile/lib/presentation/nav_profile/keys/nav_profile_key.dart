@@ -15,6 +15,12 @@ abstract final class NavProfileKey {
       ValueKey<String>('profile.readingVoiceLock.$voice');
 
   static const logoutTile = ValueKey<String>('profile.logoutTile');
+  static const logoutDialog = ValueKey<String>('profile.logoutDialog');
+  static const logoutClose = ValueKey<String>('profile.logoutClose');
+  static const logoutStay = ValueKey<String>('profile.logoutStay');
+  static const deleteAccountClose = ValueKey<String>(
+    'profile.deleteAccountClose',
+  );
   static const logoutConfirm = ValueKey<String>('profile.logoutConfirm');
   // -- language preference -------------------------------------------------
   static const languagePreferenceTile = ValueKey<String>(
@@ -163,9 +169,6 @@ abstract final class NavProfileKey {
   );
   static const deleteAccountDialogTitle = ValueKey<String>(
     'profile.deleteAccountDialogTitle',
-  );
-  static const deleteAccountTitleViewport = ValueKey<String>(
-    'profile.deleteAccountTitleViewport',
   );
   static const deleteAccountBodyScroll = ValueKey<String>(
     'profile.deleteAccountBodyScroll',

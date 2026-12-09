@@ -1,18 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
-import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
+import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 
 import '../../../visual/ui_evidence_capture.dart';
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
+  testWidgets('the logout dialog keeps Stay separate from Log out', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var confirmed = false;
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => RepaintBoundary(
+          key: NavProfileKey.deleteAccountCapture,
+          child: MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  key: NavProfileKey.logoutTile,
+                  onPressed: () => AccountConfirmationDialog.show<void>(
+                    context,
+                    (_) => LogoutConfirmContent(
+                      onLogoutConfirmed: () => confirmed = true,
+                    ),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context)!.settingsLogoutTitle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final trigger = find.byKey(NavProfileKey.logoutTile);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavProfileKey.logoutClose).hitTestable(), findsOneWidget);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        NavProfileKey.deleteAccountCapture,
+        screen: 'logout',
+        state: 'after-confirmation',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(find.byKey(NavProfileKey.logoutStay));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavProfileKey.logoutDialog), findsNothing);
+    expect(confirmed, isFalse);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavProfileKey.logoutConfirm));
+    expect(confirmed, isTrue);
+  });
   for (final (viewport, locale, scale) in [
     (const Size(390, 844), 'en', 1.0),
     (const Size(369, 800), 'vi', 1.0),
@@ -49,11 +109,8 @@ void main() {
                 ),
                 home: Scaffold(
                   body: Center(
-                    child: OrnamentalDialog(
-                      fitContent: true,
-                      content: DeleteAccountContent(
-                        onDeleteConfirmed: () => confirmed = true,
-                      ),
+                    child: DeleteAccountContent(
+                      onDeleteConfirmed: () => confirmed = true,
                     ),
                   ),
                 ),
@@ -62,13 +119,6 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.runAsync(
-          () => precacheImage(
-            Assets.images.ornamentalDialogBackground.provider(),
-            tester.element(find.byKey(NavProfileKey.deleteAccountDialog)),
-          ),
-        );
-        await tester.pump();
         expect(tester.takeException(), isNull);
         expect(
           tester
@@ -81,30 +131,28 @@ void main() {
             tester,
             NavProfileKey.deleteAccountCapture,
             screen: 'delete-account',
-            state: 'after-separated-header-top-text${scale}x',
+            state: 'after-compact-top-text${scale}x',
             locale: locale,
             theme: 'western',
           ),
         );
-        final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-        final dividerY = card.top + 252 * card.width / 712;
+        final card = tester.getRect(
+          find.byKey(NavProfileKey.deleteAccountDialog),
+        );
         final title = tester.getRect(
           find.byKey(NavProfileKey.deleteAccountDialogTitle),
         );
-        final titleViewport = tester.getRect(
-          find.byKey(NavProfileKey.deleteAccountTitleViewport),
+        expect(
+          find.byKey(NavProfileKey.deleteAccountClose).hitTestable(),
+          findsOneWidget,
         );
-        expect(title.top, greaterThanOrEqualTo(titleViewport.top));
-        expect(title.bottom, lessThanOrEqualTo(titleViewport.bottom));
-        expect(title.bottom, lessThanOrEqualTo(dividerY - 8));
-        expect(card.top, greaterThanOrEqualTo(16));
-        expect(card.bottom, lessThanOrEqualTo(viewport.height - 16));
+        expect(card.top, greaterThanOrEqualTo(0));
+        expect(card.bottom, lessThanOrEqualTo(viewport.height));
         expect(
           tester
               .getTopLeft(find.byKey(NavProfileKey.deleteAccountDescription))
               .dy,
-          greaterThanOrEqualTo(dividerY + 16),
-          reason: 'The description must start below the artwork separator',
+          greaterThanOrEqualTo(title.bottom),
         );
         final descriptionStyle = tester
             .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
@@ -132,7 +180,7 @@ void main() {
             tester,
             NavProfileKey.deleteAccountCapture,
             screen: 'delete-account',
-            state: 'after-separated-header-actions-text${scale}x',
+            state: 'after-compact-actions-text${scale}x',
             locale: locale,
             theme: 'western',
           ),

@@ -2422,6 +2422,10 @@ void registerLogoutJourney({
         await tester.tap(find.byKey(NavProfileKey.logoutTile));
         await tester.pumpAndSettle();
         await capture?.call(tester, 'before-confirm');
+        expect(
+          find.byKey(NavProfileKey.logoutClose).hitTestable(),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(NavProfileKey.logoutConfirm));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 250));

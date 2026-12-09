@@ -6,7 +6,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
-import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/theme/app_theme.dart';
@@ -259,16 +258,12 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(LoginKey.reactivationDialog), findsOneWidget);
-        expect(repository.choices, [false]);
-        await tester.runAsync(
-          () => precacheImage(
-            tester
-                .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-                .image,
-            tester.element(find.byKey(LoginKey.reactivationDialog)),
-          ),
+        expect(
+          find.byKey(LoginKey.reactivationClose).hitTestable(),
+          findsOneWidget,
         );
-        await tester.pump();
+        expect(repository.choices, [false]);
+
         await tester.runAsync(
           () => captureUiEvidence(
             tester,
@@ -328,15 +323,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => precacheImage(
-          tester
-              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-              .image,
-          tester.element(find.byKey(LoginKey.reactivationDialog)),
-        ),
-      );
-      await tester.pump();
       expect(
         tester.widget<Text>(find.byKey(LoginKey.reactivationDescription)).data,
         contains('30 ngày'),
@@ -345,9 +331,9 @@ void main() {
       _expectBalancedRecoveryCard(tester, allowScroll: true);
       await tester.ensureVisible(find.byKey(LoginKey.keepDeletion));
       await tester.pumpAndSettle();
-      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+      final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
       final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
-      expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
+      expect(card.bottom - secondary.bottom, inInclusiveRange(12, 72));
       await tester.runAsync(
         () => captureUiEvidence(
           tester,
@@ -394,19 +380,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => precacheImage(
-          tester
-              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-              .image,
-          tester.element(find.byKey(LoginKey.reactivationDialog)),
-        ),
-      );
-      await tester.pump();
-      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-      expect(card.width, lessThanOrEqualTo(353));
-      expect(card.top, greaterThanOrEqualTo(16));
-      expect(card.bottom, lessThanOrEqualTo(viewport.height - 16));
+      final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
+      expect(card.width, lessThanOrEqualTo(364));
+      expect(card.top, greaterThan(0));
+      expect(card.bottom, lessThan(viewport.height));
       _expectBalancedRecoveryCard(tester, allowScroll: true);
       await tester.runAsync(
         () => captureUiEvidence(
@@ -564,29 +541,22 @@ void _expectBalancedRecoveryCard(
   WidgetTester tester, {
   bool allowScroll = false,
 }) {
-  final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-  final title = tester.getRect(find.byKey(LoginKey.reactivationTitleViewport));
-  final titleText = tester.getRect(find.byKey(LoginKey.reactivationTitle));
-  expect(titleText.top, greaterThanOrEqualTo(title.top));
-  expect(titleText.bottom, lessThanOrEqualTo(title.bottom));
+  final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
+  final title = tester.getRect(find.byKey(LoginKey.reactivationTitle));
   final primary = tester.getRect(find.byKey(LoginKey.reactivateAccount));
   final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
-  final dividerY = card.top + 252 * card.width / 712;
   final description = tester.getRect(
     find.byKey(LoginKey.reactivationDescription),
   );
-  expect(title.bottom, lessThanOrEqualTo(dividerY - 8));
-  expect(
-    title.top,
-    greaterThanOrEqualTo(card.top + 104 * card.width / 712 - 0.01),
-  );
-  expect(description.top, greaterThanOrEqualTo(dividerY + 12));
+  expect(card.contains(title.center), isTrue);
+  expect(description.top, greaterThan(title.bottom));
+  expect(find.byKey(LoginKey.reactivationClose).hitTestable(), findsOneWidget);
   if (!allowScroll) {
-    expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
-    expect(secondary.bottom, lessThan(card.bottom));
+    expect(card.contains(secondary.center), isTrue);
   }
-  expect(primary.left - card.left, greaterThanOrEqualTo(28));
-  expect(primary.right, lessThanOrEqualTo(card.right - 28));
+  expect(primary.left, greaterThan(card.left));
+  expect(primary.right, lessThan(card.right));
+
   expect(tester.takeException(), isNull);
 }
 

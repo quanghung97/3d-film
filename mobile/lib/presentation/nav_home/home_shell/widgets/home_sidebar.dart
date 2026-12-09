@@ -1,5 +1,5 @@
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
@@ -175,15 +175,14 @@ class HomeSidebar extends StatelessWidget {
                             title: Text(l10n.settingsLogoutTitle, style: label),
                             onTap: () {
                               final auth = context.read<AuthBloc>();
-                              AppDialogWrapper.showOrnamentalDialog(
-                                context: context,
-                                content: (dialogContext) =>
-                                    LogoutConfirmContent(
-                                      onLogoutConfirmed: () {
-                                        Navigator.of(dialogContext).pop();
-                                        auth.add(const AuthEvent.loggedOut());
-                                      },
-                                    ),
+                              AccountConfirmationDialog.show(
+                                context,
+                                (dialogContext) => LogoutConfirmContent(
+                                  onLogoutConfirmed: () {
+                                    Navigator.of(dialogContext).pop();
+                                    auth.add(const AuthEvent.loggedOut());
+                                  },
+                                ),
                               );
                             },
                           ),

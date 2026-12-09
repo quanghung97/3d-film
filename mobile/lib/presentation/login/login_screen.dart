@@ -8,7 +8,7 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/scaffold/app_scaffold.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 import 'package:astara/presentation/login/widgets/reactivate_account_content.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
@@ -116,10 +116,9 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
     if (!context.mounted) return;
     if (state.requiresReactivation) {
       final loginBloc = context.read<LoginBloc>();
-      final choice = await AppDialogWrapper.showOrnamentalDialog<bool>(
-        context: context,
-        fitContent: true,
-        content: (dialogContext) => ReactivateAccountContent(
+      final choice = await AccountConfirmationDialog.show<bool>(
+        context,
+        (dialogContext) => ReactivateAccountContent(
           onChoice: (reactivate) => Navigator.of(dialogContext).pop(reactivate),
         ),
       );

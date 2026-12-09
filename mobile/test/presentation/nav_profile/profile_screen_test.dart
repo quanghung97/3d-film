@@ -14,7 +14,6 @@ import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
@@ -46,7 +45,7 @@ void main() {
   });
 
   testWidgets(
-    'delete account dialog keeps description below its header separator',
+    'delete account dialog keeps the 30-day copy and has a close control',
     (tester) async {
       await tester.pumpWidget(
         ScreenUtilPlusInit(
@@ -75,13 +74,15 @@ void main() {
       await tester.ensureVisible(deleteAccount);
       await tester.tap(deleteAccount);
       await tester.pumpAndSettle();
-      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-      final dividerY = card.top + 252 * card.width / 712;
+      expect(
+        find.byKey(NavProfileKey.deleteAccountClose).hitTestable(),
+        findsOneWidget,
+      );
       expect(
         tester
-            .getTopLeft(find.byKey(NavProfileKey.deleteAccountDescription))
-            .dy,
-        greaterThanOrEqualTo(dividerY + 16),
+            .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
+            .data,
+        contains('30 ngày'),
       );
       final descriptionStyle = tester
           .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
