@@ -1,4 +1,5 @@
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth.dart';
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
@@ -27,6 +28,7 @@ void main() {
   setUpAll(() async {
     for (final entry in {
       'Lora': 'assets/fonts/Lora-Variable.ttf',
+      'IBM Plex Mono': 'assets/fonts/IBMPlexMono-Regular.ttf',
       'Cormorant Garamond': 'assets/fonts/CormorantGaramond-Variable.ttf',
       'Manjari': 'assets/fonts/Manjari-Regular.ttf',
     }.entries) {
@@ -103,6 +105,43 @@ void main() {
         }
 
         expectCentered();
+        if (locale == 'en') {
+          final brief = tester.getRect(
+            find.byKey(OnboardingKey.readingLengthOption('brief')),
+          );
+          final balanced = tester.getRect(
+            find.byKey(OnboardingKey.readingLengthOption('balanced')),
+          );
+          final deep = tester.getRect(
+            find.byKey(OnboardingKey.readingLengthOption('deep')),
+          );
+          expect(brief.height, closeTo(68, 0.7));
+          expect(balanced.height, closeTo(66, 0.7));
+          expect(deep.height, closeTo(66, 0.7));
+          expect(balanced.top - brief.bottom, closeTo(12, 0.5));
+          expect(deep.top - balanced.bottom, closeTo(12, 0.5));
+
+          final check = tester.getRect(
+            find.byKey(OnboardingKey.readingLengthSelectionIndicator('brief')),
+          );
+          expect(brief.right - check.right, closeTo(16, 0.5));
+          expect(check.center.dy, closeTo(brief.center.dy, 0.5));
+
+          final badgeLabel = find.byKey(
+            OnboardingKey.readingLengthProLabel('balanced'),
+          );
+          expect(badgeLabel, findsOneWidget);
+          final label = tester.widget<Text>(badgeLabel);
+          expect(label.data, 'PRO');
+          expect(
+            label.style?.fontFamily,
+            tester.element(badgeLabel).textTheme.body.text5Mono.fontFamily,
+          );
+          expect(
+            balanced.right - tester.getRect(badgeLabel).right,
+            closeTo(22, 0.5),
+          );
+        }
         await tester.runAsync(
           () => captureUiEvidence(
             tester,

@@ -49,7 +49,7 @@ class AppSegmentedProgress extends StatelessWidget {
       child: Row(
         children: [
           for (var index = 0; index < total; index++) ...[
-            if (index > 0) SizedBox(width: 4.w),
+            if (index > 0) SizedBox(width: context.w(monochrome ? 2 : 4)),
             Expanded(
               child: GestureDetector(
                 key: AppSegmentedProgressKey.segment(index),
@@ -63,16 +63,16 @@ class AppSegmentedProgress extends StatelessWidget {
                     ? () => onSegmentTap?.call(index)
                     : null,
                 child: Align(
+                  alignment: monochrome
+                      ? Alignment.bottomCenter
+                      : Alignment.center,
                   child: SizedBox(
                     height: 4.h,
                     width: double.infinity,
                     child: Opacity(
                       key: AppSegmentedProgressKey.segmentVisual(index),
                       opacity: monochrome
-                          ? (index == currentIndex ||
-                                    savedSegments?.contains(index) == true
-                                ? 1
-                                : 0.4)
+                          ? (index == currentIndex ? 1 : 0.4)
                           : savedSegments == null
                           ? index < activeCount
                                 ? 1
@@ -90,7 +90,9 @@ class AppSegmentedProgress extends StatelessWidget {
                                     savedSegments?.contains(index) == true
                               ? context.appColors.text.accent
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(2.r),
+                          borderRadius: monochrome
+                              ? null
+                              : BorderRadius.circular(2.r),
                         ),
                       ),
                     ),

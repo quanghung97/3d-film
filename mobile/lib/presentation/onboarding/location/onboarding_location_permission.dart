@@ -235,7 +235,7 @@ class _OnboardingLocationPermissionState
                     buttonKey: OnboardingKey.locationSkip,
                     label: l10n.onboardingLocationSkip,
                     size: AppButtonSize.l,
-                    variant: AppButtonVariant.secondary,
+                    variant: AppButtonVariant.glassSecondary,
                     wrapLabel: true,
                     onPressed: widget.onComplete,
                   ),

@@ -32,11 +32,13 @@ class OnboardingReadingDepth extends StatelessWidget {
 
     return Column(
       children: [
+        //* Progress Header Section: Show the active onboarding step.
         OnboardingProfileHeader(
           step: step,
           totalSteps: totalSteps,
           title: l10n.onboardingReadingLengthTitle,
         ),
+        //* Reading Choices Section: Offer three reading depths.
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -66,6 +68,9 @@ class OnboardingReadingDepth extends StatelessWidget {
                               OnboardingKey.readingLengthSelectionIndicator(
                                 length.name,
                               ),
+                          proLabelKey: OnboardingKey.readingLengthProLabel(
+                            length.name,
+                          ),
                           title: length.title(l10n),
                           description: length.description(l10n),
                           selected: length == selected,

@@ -132,6 +132,9 @@ abstract final class OnboardingKey {
   static ValueKey<String> readingLengthSelectionIndicator(String value) =>
       ValueKey<String>('onboarding.readingLengthSelectionIndicator.$value');
 
+  static ValueKey<String> readingLengthProLabel(String value) =>
+      ValueKey<String>('onboarding.readingLengthProLabel.$value');
+
   static ValueKey<String> readingLengthLock(String value) =>
       ValueKey<String>('onboarding.readingLengthLock.$value');
 

@@ -25,6 +25,9 @@ final class AppColors extends ThemeExtension<AppColors> {
   static const onboardingSelectedFill = Color(0x26FFFFFF);
   static const onboardingSelectedBorder = Color(0xB3FFFFFF);
 
+  /// Unbound check stroke from reading depth (Figma 3218:26549).
+  static const onboardingSelectionCheck = Color(0xFFDDDDDD);
+
   /// Resolved Figma variable 3282:24277, absent from the token export.
   static const onboardingSecondaryActionFill = Color(0x73101622);
 

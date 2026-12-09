@@ -202,7 +202,12 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(find.byKey(OnboardingKey.carousel), findsNothing);
     expect(find.byKey(OnboardingKey.locationPermission), findsOneWidget);
     expect(find.byKey(OnboardingKey.nameField), findsNothing);
-    await tester.tap(find.byKey(OnboardingKey.locationSkip));
+    final skip = find.byKey(OnboardingKey.locationSkip);
+    expect(
+      tester.widget<InkWell>(skip).borderRadius,
+      BorderRadius.circular(999),
+    );
+    await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
   });

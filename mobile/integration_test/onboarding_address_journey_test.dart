@@ -542,6 +542,29 @@ void main() {
         expect(find.byKey(OnboardingKey.readingLengthList), findsNothing);
         await _continue(tester);
         expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+        final proBadge = find.byKey(
+          OnboardingKey.readingLengthProLabel('balanced'),
+        );
+        expect(tester.widget<Text>(proBadge).data, 'PRO');
+        final paidCard = tester.getRect(
+          find.byKey(OnboardingKey.readingLengthOption('balanced')),
+        );
+        expect(
+          paidCard.right - tester.getRect(proBadge).right,
+          closeTo(tester.element(proBadge).w(22), 1),
+        );
+        if (const bool.fromEnvironment('CAPTURE_READING_DEPTH_UI') &&
+            plan == PaymentPlan.free) {
+          final timestamp = DateTime.now()
+              .toIso8601String()
+              .substring(0, 19)
+              .replaceAll('-', '')
+              .replaceAll(':', '')
+              .replaceAll('T', '-');
+          await binding.takeScreenshot(
+            'onboarding-reading-depth--brief-selected--iphone-17e--en--western--$timestamp',
+          );
+        }
         await tester.ensureVisible(
           find.byKey(OnboardingKey.readingLengthDescription('deep')),
         );
