@@ -44,16 +44,12 @@ class OnboardingReadingDepth extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 20.h,
-                  ),
+                  padding: EdgeInsets.fromLTRB(16.w, 48.h, 16.w, 20.h),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final length in ReadingDepthEnum.values) ...[
                         if (length != ReadingDepthEnum.values.first)
-                          SizedBox(height: 16.h),
+                          SizedBox(height: 12.h),
                         OnboardingReadingDepthCard(
                           cardKey: OnboardingKey.readingLengthOption(
                             length.name,

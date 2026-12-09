@@ -1570,6 +1570,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loadingHide => 'Yükleme göstergesini gizle';
 
   @override
+  String get paywallStartWithPro => 'Pro ile başla';
+
+  @override
   String get paywallPlanWeekly => 'Haftalık';
 
   @override
@@ -1968,6 +1971,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Devam etmek için bir yöntem seçin.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Kendinizi derinlemesine anlayın,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'hiç olmadığı kadar';
+
+  @override
+  String get loginSignUpWithApple => 'Apple ile kaydol';
+
+  @override
+  String get loginSignUpWithGoogle => 'Google ile kaydol';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebook ile kaydol';
 
   @override
   String get loginContinueWithGoogle => 'Google ile devam et';

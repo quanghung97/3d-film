@@ -34,7 +34,7 @@ void main() {
     (locale: 'vi', size: const Size(768, 1024), textScale: 1.0),
   ]) {
     testWidgets(
-      'renders exactly four ordered slides in ${scenario.locale} at ${scenario.size} with text scale ${scenario.textScale}',
+      'renders exactly two ordered slides in ${scenario.locale} at ${scenario.size} with text scale ${scenario.textScale}',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = scenario.size;
@@ -72,30 +72,41 @@ void main() {
           )!;
           final titles = [
             l10n.onboardingSlide1Title,
-            l10n.onboardingSlide4Title,
             l10n.onboardingSlide5Title,
-            l10n.onboardingSlide6Title,
           ];
           final descriptions = [
             l10n.onboardingSlide1Description,
-            l10n.onboardingSlide4Description,
             l10n.onboardingSlide5Description,
-            l10n.onboardingSlide6Description,
           ];
           expect(
-            find.byKey(OnboardingKey.carouselIndicatorDot(3)),
+            find.byKey(OnboardingKey.carouselIndicatorDot(1)),
             findsOneWidget,
           );
           expect(
-            find.byKey(OnboardingKey.carouselIndicatorDot(4)),
+            find.byKey(OnboardingKey.carouselIndicatorDot(2)),
             findsNothing,
           );
           const artwork = [
             'assets/videos/onboarding_carousel_priest.mp4',
-            'assets/videos/onboarding_carousel_birth_time.mp4',
             'assets/videos/onboarding_carousel_compatibility.mp4',
-            'assets/videos/onboarding_carousel_timing.mp4',
           ];
+          if (scenario.size == const Size(390, 844) &&
+              scenario.textScale == 1) {
+            final skipLabel = tester.getRect(
+              find.byKey(OnboardingKey.carouselSkipLabel),
+            );
+            expect(skipLabel.top, closeTo(56, 0.1));
+            expect(skipLabel.right, closeTo(366, 0.1));
+            final cta = tester.getRect(
+              find.byKey(OnboardingKey.carouselContinueButton),
+            );
+            expect(cta.height, closeTo(52, 0.1));
+            final label = tester.widget<Text>(
+              find.byKey(OnboardingKey.carouselContinueLabel),
+            );
+            expect(label.style!.fontSize, closeTo(16, 0.1));
+            expect(label.style!.fontWeight, FontWeight.w400);
+          }
           final carouselRect = tester.getRect(
             find.byKey(OnboardingKey.carousel),
           );
@@ -149,6 +160,10 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.getSize(firstDot).width, indicatorContext.w(24));
           expect(tester.getSize(nextDot).width, indicatorContext.w(6));
+          expect(
+            tester.getRect(nextDot).left - tester.getRect(firstDot).right,
+            closeTo(indicatorContext.w(8), 0.01),
+          );
           final background = tester.element(
             find.byKey(OnboardingKey.carouselBackground),
           );
@@ -183,6 +198,15 @@ void main() {
               indicatorRect,
             );
             expect(completed, 0);
+            if (scenario.locale == 'en' &&
+                scenario.size == const Size(390, 844)) {
+              expect(
+                tester
+                    .getRect(find.byKey(OnboardingKey.carouselTitle(index)))
+                    .top,
+                closeTo(531, 1),
+              );
+            }
             expect(
               tester
                   .widget<Text>(find.byKey(OnboardingKey.carouselTitle(index)))
@@ -299,7 +323,7 @@ void main() {
                 .widget<PageView>(find.byKey(OnboardingKey.carousel))
                 .controller!
                 .page,
-            lessThan(3),
+            lessThan(2),
           );
         } finally {
           semantics.dispose();
@@ -426,7 +450,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(page.controller!.page, 1);
-        for (var index = 1; index < 4; index++) {
+        for (var index = 1; index < 2; index++) {
           await tester.tap(continueButton);
           await tester.pumpAndSettle();
         }
@@ -437,7 +461,7 @@ void main() {
     );
   }
 
-  testWidgets('Skip still completes the carousel from a newly added slide', (
+  testWidgets('Skip still completes the carousel from the second slide', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -460,11 +484,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (var index = 0; index < 3; index++) {
+    for (var index = 0; index < 1; index++) {
       await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
       await tester.pumpAndSettle();
     }
-    expect(find.byKey(OnboardingKey.carouselTitle(3)), findsOneWidget);
+    expect(find.byKey(OnboardingKey.carouselTitle(1)), findsOneWidget);
     final skip = find.byKey(OnboardingKey.carouselSkipButton);
     final skipStyle = tester.widget<TextButton>(skip).style!;
     expect(
@@ -486,7 +510,7 @@ void main() {
         vertical: tester.element(skip).h(6),
       ),
     );
-    expect(tester.getRect(skip).right, 320 - tester.element(skip).w(24));
+    expect(tester.getRect(skip).right, 320 - tester.element(skip).w(12));
     expect(tester.getRect(skip).width, lessThan(originalRect.width));
     final background = tester
         .widget<TextButton>(skip)
@@ -522,7 +546,7 @@ Future<void> _capture(
   );
   await tester.runAsync(() async {
     final directory = Directory(
-      '../.ui-workspace/onboarding-carousel-four-items/app_screenshots',
+      '../.ui-workspace/login-onboarding-carousel/app_screenshots',
     );
     await directory.create(recursive: true);
     await File(

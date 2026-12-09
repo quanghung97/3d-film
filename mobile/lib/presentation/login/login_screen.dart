@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astara/app/router/routes.dart';
@@ -15,15 +14,12 @@ import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
-import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_spacing.dart';
-import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
-import 'package:astara/presentation/login/keys/login_keys.dart';
-import 'package:astara/presentation/login/widgets/social_login_button.dart';
+import 'package:astara/presentation/login/widgets/welcome_login_content.dart';
 
 /// Social login screen reached at [Routes.login].
 ///
@@ -168,63 +164,11 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
             previous.requiresReactivation != current.requiresReactivation,
         listener: _loginListener,
         builder: (context, state) {
-          final l10n = AppLocalizations.of(context)!;
-          final isLoading =
-              state.status == AppBlocStatus.loading ||
-              state.requiresReactivation;
-          return LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              key: LoginKey.content,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Assets.images.imageWelcomeHero.image(
-                      key: LoginKey.welcomeHero,
-                      height: 404.h,
-                      fit: BoxFit.contain,
-                    ),
-                    24.verticalSpace,
-                    Text(
-                      l10n.welcomeGivingJourneyTitle,
-                      key: LoginKey.welcomeTitle,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.of(context).title.displayRegular
-                          .copyWith(color: context.appColors.text.onOverlay),
-                    ),
-                    24.verticalSpace,
-                    if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                      SocialLoginButton(
-                        label: l10n.loginContinueWithApple,
-                        icon: Assets.icons.iconApple,
-                        onPressed: isLoading
-                            ? null
-                            : () =>
-                                  _dispatch(context, SocialAuthProvider.apple),
-                      ),
-                      10.verticalSpace,
-                    ],
-                    SocialLoginButton(
-                      label: l10n.loginContinueWithGoogle,
-                      icon: Assets.icons.iconGoogle,
-                      onPressed: isLoading
-                          ? null
-                          : () => _dispatch(context, SocialAuthProvider.google),
-                    ),
-                    10.verticalSpace,
-                    SocialLoginButton(
-                      label: l10n.loginContinueWithFacebook,
-                      icon: Assets.icons.iconAppFacebook,
-                      onPressed: isLoading
-                          ? null
-                          : () =>
-                                _dispatch(context, SocialAuthProvider.facebook),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          return WelcomeLoginContent(
+            isLoading:
+                state.status == AppBlocStatus.loading ||
+                state.requiresReactivation,
+            onSignIn: (provider) => _dispatch(context, provider),
           );
         },
       ),

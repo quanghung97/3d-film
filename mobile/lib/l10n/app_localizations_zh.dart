@@ -1513,6 +1513,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loadingHide => '隐藏加载提示';
 
   @override
+  String get paywallStartWithPro => '开始使用 Pro';
+
+  @override
   String get paywallPlanWeekly => '周订阅';
 
   @override
@@ -1889,6 +1892,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginSubtitle => '选择一种方式继续。';
+
+  @override
+  String get loginWelcomeSubtitle => '深入了解自己';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => '达到前所未有的深度';
+
+  @override
+  String get loginSignUpWithApple => '使用 Apple 注册';
+
+  @override
+  String get loginSignUpWithGoogle => '使用 Google 注册';
+
+  @override
+  String get loginSignUpWithFacebook => '使用 Facebook 注册';
 
   @override
   String get loginContinueWithGoogle => '使用 Google 继续';

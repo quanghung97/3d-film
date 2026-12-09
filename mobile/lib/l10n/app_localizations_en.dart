@@ -1574,6 +1574,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingHide => 'Hide loading';
 
   @override
+  String get paywallStartWithPro => 'Start with Pro';
+
+  @override
   String get paywallPlanWeekly => 'Weekly';
 
   @override
@@ -1966,6 +1969,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Choose a way to continue.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Understand yourself at such level  that';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'you have never been experienced';
+
+  @override
+  String get loginSignUpWithApple => 'Sign up with Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Sign up with Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Sign up with Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Continue with Google';

@@ -21,6 +21,7 @@ class AppDatePickerWheel extends StatelessWidget {
     this.squeeze = 1.45,
     this.selectedValueContainerKey,
     this.tone = AppTimePickerTone.light,
+    this.uniformForeground = false,
     super.key,
   });
 
@@ -62,6 +63,7 @@ class AppDatePickerWheel extends StatelessWidget {
 
   /// Which surface this wheel is drawn for; see [AppTimePickerTone].
   final AppTimePickerTone tone;
+  final bool uniformForeground;
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +74,9 @@ class AppDatePickerWheel extends StatelessWidget {
       key: wheelKey,
       scrollController: controller,
       itemExtent: itemExtent.r,
-      diameterRatio: 1.1,
+      diameterRatio: uniformForeground ? 2 : 1.1,
       squeeze: squeeze,
-      useMagnifier: true,
+      useMagnifier: !uniformForeground,
       magnification: 1.1,
       selectionOverlay: null,
       onSelectedItemChanged: onSelectedItemChanged,
@@ -82,7 +84,7 @@ class AppDatePickerWheel extends StatelessWidget {
       itemBuilder: (context, index) {
         final selected = index == selectedIndex;
         final textStyle = typography.body.compact.copyWith(
-          color: selected
+          color: selected || uniformForeground
               ? tone.selectedValueColor(colors)
               : tone.unselectedValueColor(colors),
           fontSize: (selected ? 20 : 14).sp,

@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Pro ile başla",
   "paywallPlanWeekly": "Haftalık",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Kendinizi derinlemesine anlayın,",
+  "loginWelcomeSubtitleEmphasis": "hiç olmadığı kadar",
+  "loginSignUpWithApple": "Apple ile kaydol",
+  "loginSignUpWithGoogle": "Google ile kaydol",
+  "loginSignUpWithFacebook": "Facebook ile kaydol",
   "loginContinueWithGoogle": "Google ile devam et",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

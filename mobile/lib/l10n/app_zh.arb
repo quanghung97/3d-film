@@ -1854,6 +1854,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "开始使用 Pro",
   "paywallPlanWeekly": "周订阅",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2098,6 +2099,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "深入了解自己",
+  "loginWelcomeSubtitleEmphasis": "达到前所未有的深度",
+  "loginSignUpWithApple": "使用 Apple 注册",
+  "loginSignUpWithGoogle": "使用 Google 注册",
+  "loginSignUpWithFacebook": "使用 Facebook 注册",
   "loginContinueWithGoogle": "使用 Google 继续",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

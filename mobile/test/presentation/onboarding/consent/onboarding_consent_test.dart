@@ -8,6 +8,7 @@ import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_b
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/consent/onboarding_consent.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
@@ -53,6 +54,13 @@ void main() {
     );
 
     expect(accepted, isTrue);
+  });
+
+  testWidgets('consent copy uses the dark-screen secondary text token', (tester) async {
+    await tester.pumpWidget(_harness(accepted: false, onAcceptedChanged: (_) {}));
+    final description = find.byKey(OnboardingKey.consentDescription);
+    expect(tester.widget<Text>(description).style!.color,
+      tester.element(description).appColors.text.onOverlaySecondary);
   });
 
   testWidgets('renders terms and privacy links with the brand gradient', (

@@ -12,7 +12,6 @@ class OnboardingBirthTimePicker extends StatelessWidget {
     required this.birthTime,
     required this.knowledge,
     required this.onTimeChanged,
-    required this.onUnknownSelected,
     super.key,
   });
 
@@ -21,7 +20,6 @@ class OnboardingBirthTimePicker extends StatelessWidget {
   final TimeOfDay birthTime;
   final BirthTimeKnowledge knowledge;
   final ValueChanged<TimeOfDay> onTimeChanged;
-  final VoidCallback onUnknownSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +43,7 @@ class OnboardingBirthTimePicker extends StatelessWidget {
                     alignment: Alignment.topCenter,
                     child: OnboardingBirthTimePickerCard(
                       birthTime: birthTime,
-                      knowledge: knowledge,
                       onTimeChanged: onTimeChanged,
-                      onUnknownSelected: onUnknownSelected,
                     ),
                   ),
                 ),

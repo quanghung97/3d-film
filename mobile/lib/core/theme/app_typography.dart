@@ -106,6 +106,14 @@ final class AppTitleTypography {
     letterSpacing: 0,
   );
 
+  /// Welcome offer heading, Lora 30/37.5 with Figma's -1% tracking.
+  TextStyle get paywallOnboarding => _text.displayLarge!.copyWith(
+    fontSize: 30.sp,
+    height: 37.5 / 30,
+    fontWeight: FontWeight.w400,
+    letterSpacing: -0.3.sp,
+  );
+
   TextStyle get large => _text.headlineLarge!;
   TextStyle get medium => _text.headlineMedium!;
   TextStyle get small => _text.titleMedium!;
@@ -271,6 +279,12 @@ final class AppBodyTypography {
   /// 12px/140%, the Manjari metric one size down from [text4Normal140] — used
   /// through `.fontNormal` for the entry timestamp (Figma `339:10064`,
   /// Manjari 400/12, line height 16.8).
+  TextStyle get text4Mono =>
+      text4Normal140.copyWith(fontFamily: 'IBM Plex Mono');
+
+  TextStyle get text5Mono =>
+      text5Normal140.copyWith(fontFamily: 'IBM Plex Mono');
+
   TextStyle get text5Normal140 => _text.bodySmall!.copyWith(
     height: 16.8 / 12,
     fontWeight: FontWeight.w400,

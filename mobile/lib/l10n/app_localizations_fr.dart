@@ -1584,6 +1584,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loadingHide => 'Masquer le chargement';
 
   @override
+  String get paywallStartWithPro => 'Commencer avec Pro';
+
+  @override
   String get paywallPlanWeekly => 'Hebdomadaire';
 
   @override
@@ -1988,6 +1991,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Choisissez comment continuer.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Comprenez-vous en profondeur,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'comme jamais auparavant';
+
+  @override
+  String get loginSignUpWithApple => 'S’inscrire avec Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'S’inscrire avec Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'S’inscrire avec Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Continuer avec Google';

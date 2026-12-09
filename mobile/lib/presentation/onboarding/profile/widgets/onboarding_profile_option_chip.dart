@@ -10,6 +10,7 @@ class OnboardingProfileOptionChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.wrapLabel = false,
+    this.onDarkSurface = false,
     this.labelKey,
     this.optionKey,
     this.semanticsKey,
@@ -21,6 +22,7 @@ class OnboardingProfileOptionChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final bool wrapLabel;
+  final bool onDarkSurface;
   final Key? labelKey;
   final Key? optionKey;
   final Key? semanticsKey;
@@ -28,7 +30,7 @@ class OnboardingProfileOptionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final borderRadius = BorderRadius.circular(2.r);
+    final borderRadius = BorderRadius.circular((onDarkSurface ? 4 : 2).r);
 
     return Semantics(
       key: semanticsKey,
@@ -49,11 +51,23 @@ class OnboardingProfileOptionChip extends StatelessWidget {
             borderRadius: borderRadius,
             child: Ink(
               decoration: BoxDecoration(
-                color: selected
-                    ? colors.chip.selectedBackground.withValues(alpha: 0.15)
-                    : colors.chip.defaultBackground.withValues(alpha: 0.1),
+                color: onDarkSurface
+                    ? (selected
+                          ? AppColors.onboardingSelectedFill
+                          : colors.bg.unactive.withValues(alpha: 0.1))
+                    : (selected
+                          ? colors.chip.selectedBackground.withValues(
+                              alpha: 0.15,
+                            )
+                          : colors.chip.defaultBackground.withValues(
+                              alpha: 0.1,
+                            )),
                 border: selected
-                    ? Border.all(color: colors.border.strong)
+                    ? Border.all(
+                        color: onDarkSurface
+                            ? AppColors.onboardingSelectedBorder
+                            : colors.border.strong,
+                      )
                     : null,
                 borderRadius: borderRadius,
               ),
@@ -67,13 +81,18 @@ class OnboardingProfileOptionChip extends StatelessWidget {
                   child: Text(
                     label,
                     key: labelKey,
-                    style: AppTypography.of(context).body.compact.semibold
-                        .copyWith(
-                          color: selected
-                              ? colors.chip.selectedText
-                              : colors.text.onPrimary,
-                          fontSize: 14.sp,
-                        ),
+                    style: onDarkSurface
+                        ? context.textTheme.body.text4Intrinsic.copyWith(
+                            color: colors.text.onOverlay,
+                          )
+                        : AppTypography.of(
+                            context,
+                          ).body.compact.semibold.copyWith(
+                            color: selected
+                                ? colors.chip.selectedText
+                                : colors.text.onPrimary,
+                            fontSize: 14.sp,
+                          ),
                     textAlign: wrapLabel ? TextAlign.center : null,
                     maxLines: wrapLabel ? null : 1,
                     overflow: wrapLabel

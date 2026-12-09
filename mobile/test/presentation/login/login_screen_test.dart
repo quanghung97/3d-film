@@ -26,6 +26,7 @@ import 'package:astara/presentation/login/keys/login_keys.dart';
 import '../../visual/ui_evidence_capture.dart';
 import '../../support/test_auth_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
@@ -38,6 +39,8 @@ void main() {
     view.viewPadding = const FakeViewPadding();
     addTearDown(view.reset);
   });
+
+  registerWelcomeJourney();
 
   testWidgets('requests tracking on active login display only once', (
     tester,
@@ -471,6 +474,90 @@ void main() {
       },
     );
   }
+}
+
+void registerWelcomeJourney() {
+  testWidgets('welcome shows the designed social actions and subtitle', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const channel = MethodChannel('app_tracking_transparency');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => 3,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 44, bottom: 32);
+    tester.view.viewPadding = const FakeViewPadding(top: 44, bottom: 32);
+    addTearDown(tester.view.reset);
+    final bloc = _loginBlocWithError(
+      const AppFailure(AppFailureReason.unknown),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LoginKey.welcomeSubtitle), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(LoginKey.welcomeSubtitle))
+          .textSpan!
+          .toPlainText(),
+      'Understand yourself at such level  that\nyou have never been experienced',
+    );
+    for (final key in [
+      LoginKey.appleButton,
+      LoginKey.googleButton,
+      LoginKey.facebookButton,
+    ]) {
+      expect(find.byKey(key), findsOneWidget);
+      expect(tester.getSize(find.byKey(key)).height, closeTo(52, 0.1));
+    }
+    expect(
+      tester.getSize(find.byKey(LoginKey.welcomeHero)).height,
+      closeTo(364.4, 1),
+    );
+    await tester.runAsync(() async {
+      final root = tester.element(find.byKey(LoginKey.captureBoundary));
+      await precacheImage(
+        Assets.images.imageWelcomeBackground.provider(),
+        root,
+      );
+      await precacheImage(Assets.images.imageWelcomeHero.provider(), root);
+    });
+    await tester.pump();
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        LoginKey.captureBoundary,
+        screen: 'login',
+        state: 'welcome-ios',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(find.byKey(LoginKey.googleButton));
+    await tester.pumpAndSettle();
+    expect(bloc.state.status, AppBlocStatus.failure);
+    await tester.pump(const Duration(seconds: 3));
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pumpAndSettle();
+    expect(find.byKey(LoginKey.welcomeSubtitle), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(LoginKey.googleButton)).height,
+      closeTo(52 * 700 / 844, 1),
+    );
+    expect(tester.takeException(), isNull);
+    debugDefaultTargetPlatformOverride = null;
+  });
 }
 
 void _expectBalancedRecoveryCard(

@@ -1543,6 +1543,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loadingHide => 'Ẩn trạng thái tải';
 
   @override
+  String get paywallStartWithPro => 'Bắt đầu với Pro';
+
+  @override
   String get paywallPlanWeekly => 'Hàng tuần';
 
   @override
@@ -1942,6 +1945,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Chọn một cách để tiếp tục.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Thấu hiểu bản thân sâu sắc hơn';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'bao giờ hết';
+
+  @override
+  String get loginSignUpWithApple => 'Đăng ký bằng Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Đăng ký bằng Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Đăng ký bằng Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Tiếp tục với Google';

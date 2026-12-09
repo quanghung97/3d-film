@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "ابدأ مع Pro",
   "paywallPlanWeekly": "أسبوعي",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "افهم نفسك بعمق",
+  "loginWelcomeSubtitleEmphasis": "لم تعهده من قبل",
+  "loginSignUpWithApple": "التسجيل باستخدام Apple",
+  "loginSignUpWithGoogle": "التسجيل باستخدام Google",
+  "loginSignUpWithFacebook": "التسجيل باستخدام Facebook",
   "loginContinueWithGoogle": "المتابعة باستخدام Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

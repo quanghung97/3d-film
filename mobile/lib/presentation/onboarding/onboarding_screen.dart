@@ -7,7 +7,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
-import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
@@ -15,17 +14,14 @@ import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/constants/app_error_code_constants.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/paywall/entities/paywall_result.dart';
-import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/domain/location/i_location_manager.dart';
 import 'package:astara/domain/location/entities/location_permission_state.dart';
 import 'package:astara/presentation/onboarding/address/onboarding_address.dart';
-import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:astara/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
@@ -40,7 +36,8 @@ import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/profile/onboarding_profile.dart';
 import 'package:astara/presentation/onboarding/language/onboarding_language.dart';
 import 'package:astara/presentation/onboarding/location/onboarding_location_permission.dart';
-import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/common/widgets/button/app_glass_button.dart';
+import 'package:astara/presentation/onboarding/shared/widgets/onboarding_background.dart';
 
 /// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
@@ -72,15 +69,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final authState = context.read<AuthBloc>().state;
     _initialUser = authState.user;
     final initialPage = OnboardingCheckpointPage.pageIndexFor(
-      _initialUser?.computedNextRequiredCheckpoint,
+      OnboardingCheckpointPage.checkpointForUser(_initialUser),
     );
-    final skipBirthTimePicker = _shouldSkipBirthTimePickerForUser(_initialUser);
-    _initialPageCount =
-        _pageViewIndexForPhysicalPage(
-          initialPage ?? 0,
-          skipBirthTimePicker: skipBirthTimePicker,
-        ) +
-        1;
+    _initialPageCount = _pageViewIndexForPhysicalPage(initialPage ?? 0) + 1;
     _shouldLogout =
         authState is AuthOnboardingRequired &&
         authState.isColdStartSession &&
@@ -88,10 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             OnboardingCheckpoint.profile;
 
     _pageController = PageController(
-      initialPage: _pageViewIndexForPhysicalPage(
-        initialPage ?? 0,
-        skipBirthTimePicker: skipBirthTimePicker,
-      ),
+      initialPage: _pageViewIndexForPhysicalPage(initialPage ?? 0),
     );
     _showCarousel = ValueNotifier(
       !_shouldLogout &&
@@ -148,38 +136,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     setState(() => _showLocationPermission = false);
   }
 
-  bool _shouldSkipBirthTimePickerForUser(UserEntity? user) =>
-      user?.birthTimeKnowledge == BirthTimeKnowledge.unknown;
-
-  List<int> _physicalPageIndices({required bool skipBirthTimePicker}) {
+  List<int> _physicalPageIndices() {
     final pageIndices = List<int>.generate(
       AppConstants.onboardingConsentPhysicalPage,
       (index) => index,
     );
-    if (skipBirthTimePicker) {
-      pageIndices.remove(
-        AppConstants.onboardingPageIndexForPhysicalPage(
-          AppConstants.onboardingBirthTimePickerPhysicalPage,
-        ),
-      );
-    }
+    pageIndices.remove(
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingBirthTimePhysicalPage,
+      ),
+    );
     return pageIndices;
   }
 
-  int _pageViewIndexForPhysicalPage(
-    int physicalPageIndex, {
-    required bool skipBirthTimePicker,
-  }) {
-    final pageIndex = _physicalPageIndices(
-      skipBirthTimePicker: skipBirthTimePicker,
-    ).indexOf(physicalPageIndex);
+  int _pageViewIndexForPhysicalPage(int physicalPageIndex) {
+    final pageIndex = _physicalPageIndices().indexOf(physicalPageIndex);
     return pageIndex < 0 ? 0 : pageIndex;
   }
 
   List<Widget> _visiblePages(OnboardingState state, List<Widget> pages) {
-    final physicalPageIndices = _physicalPageIndices(
-      skipBirthTimePicker: state.skipBirthTimePicker,
-    );
+    final physicalPageIndices = _physicalPageIndices();
     final savedPageIndices = OnboardingCheckpointPage.completedSegmentIndexes(
       state.currentUser,
     ).map(OnboardingCheckpointPage.pageIndexForSemanticStep).nonNulls;
@@ -213,10 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (index == programmaticTarget) return;
     }
 
-    final state = _onboardingBloc.state;
-    final physicalPageIndices = _physicalPageIndices(
-      skipBirthTimePicker: state.skipBirthTimePicker,
-    );
+    final physicalPageIndices = _physicalPageIndices();
     if (index >= physicalPageIndices.length) return;
     final physicalPageIndex = physicalPageIndices[index];
 
@@ -271,10 +244,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _onPageListener(BuildContext context, OnboardingState state) {
-    final pageIndex = _pageViewIndexForPhysicalPage(
-      state.currentPage,
-      skipBirthTimePicker: state.skipBirthTimePicker,
-    );
+    final pageIndex = _pageViewIndexForPhysicalPage(state.currentPage);
     if (_pageController.hasClients &&
         _pageController.page?.round() == pageIndex) {
       return;
@@ -286,10 +256,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _jumpToPage(int physicalPageIndex) {
-    final pageIndex = _pageViewIndexForPhysicalPage(
-      physicalPageIndex,
-      skipBirthTimePicker: _onboardingBloc.state.skipBirthTimePicker,
-    );
+    final pageIndex = _pageViewIndexForPhysicalPage(physicalPageIndex);
     if (!_pageController.hasClients ||
         _pageController.page?.round() == pageIndex) {
       return;
@@ -306,10 +273,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       intermediate: (user) => context.read<AuthBloc>().add(
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
-      finalSession: (user, signatures) async {
-        final isPro = user.plan == PaymentPlan.pro;
-        // Resolve the router before the authenticated transition unmounts this
-        // screen, so the navigation below still has a valid delegate.
+      finalSession: (user, _) async {
         final router = GoRouter.of(context);
         final authBloc = context.read<AuthBloc>();
         final authenticated = authBloc.stream.firstWhere(
@@ -317,23 +281,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         );
         authBloc.add(AuthEvent.onboardingSessionSaved(user));
         await authenticated;
-        // Wait for the actual session transition before scheduling navigation.
-        if (user.birthTimeKnowledge == BirthTimeKnowledge.unknown) {
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => router.go(Routes.home),
-          );
-          return;
-        }
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => router.push(
-            Routes.ahaMoment,
-            extra: AhaMomentRouteArgs(
-              openPaywallOnContinue: !isPro,
-              signatures: List.unmodifiable(signatures),
-              firstFreeView: !isPro && user.accessMode == AccessMode.lifeMap,
-            ),
-          ),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (authBloc.state is! AuthAuthenticated ||
+              authBloc.state.user?.id != user.id) {
+            return;
+          }
+          if (user.plan == PaymentPlan.free) {
+            unawaited(
+              router.push<PaywallResult>(
+                Routes.paywall,
+                extra: PaywallTrigger.onboarding,
+              ),
+            );
+          }
+        });
       },
     );
   }
@@ -394,11 +355,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Positioned.fill(
-                child: Assets.images.transitOrbit.backgroundMoon.image(
-                  fit: BoxFit.cover,
-                ),
-              ),
+              const Positioned.fill(child: OnboardingBackground()),
               ValueListenableBuilder<bool>(
                 valueListenable: _showCarousel,
                 builder: (context, showCarousel, child) => showCarousel
@@ -413,7 +370,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : child!,
                 child: Column(
                   children: [
-                    44.verticalSpace,
+                    SizedBox(
+                      height: MediaQuery.paddingOf(
+                        context,
+                      ).top.clamp(context.h(44), double.infinity),
+                    ),
                     Expanded(
                       child: BlocBuilder<OnboardingBloc, OnboardingState>(
                         buildWhen: (previous, current) => previous != current,
@@ -483,24 +444,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   );
                                 },
                               ),
-                              //* Birth Time Section: Captures whether the exact birth time is known.
-                              OnboardingBirthTime(
-                                step:
-                                    AppConstants.onboardingSemanticStepForPhysicalPage(
-                                      AppConstants
-                                          .onboardingBirthTimePhysicalPage,
-                                    ),
-                                totalSteps: AppConstants.onboardingTotalSteps,
-                                selected: state.birthTimeKnowledge,
-                                onChanged: (knowledge) {
-                                  _onboardingBloc.add(
-                                    OnboardingEvent.birthTimeKnowledgeChanged(
-                                      knowledge,
-                                    ),
-                                  );
-                                },
-                              ),
-                              //* Birth Time Picker Section: Collects the exact time or Journal-mode choice.
+                              // Retain the physical index of the picker for existing checkpoint state.
+                              const SizedBox.shrink(),
+                              //* Birth Time Picker Section: Collects the required exact time.
                               OnboardingBirthTimePicker(
                                 step:
                                     AppConstants.onboardingSemanticStepForPhysicalPage(
@@ -515,13 +461,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 onTimeChanged: (birthTime) {
                                   _onboardingBloc.add(
                                     OnboardingEvent.birthTimeChanged(birthTime),
-                                  );
-                                },
-                                onUnknownSelected: () {
-                                  _onboardingBloc.add(
-                                    const OnboardingEvent.birthTimeKnowledgeChanged(
-                                      BirthTimeKnowledge.unknown,
-                                    ),
                                   );
                                 },
                               ),
@@ -602,7 +541,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: EdgeInsets.only(
                         left: 20.w,
                         right: 20.w,
-                        bottom: 40.h,
+                        bottom:
+                            MediaQuery.paddingOf(context).bottom +
+                            context.h(20),
                       ),
                       child: BlocBuilder<OnboardingBloc, OnboardingState>(
                         buildWhen: (previous, current) => previous != current,
@@ -622,11 +563,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
-                              AppButton(
+                              AppGlassButton(
                                 label: l10n.onboardingContinue,
                                 buttonKey: OnboardingKey.continueButton,
-                                size: AppButtonSize.l,
-                                enabled: canContinue,
                                 onPressed: canContinue
                                     ? () => _onContinue(context)
                                     : null,

@@ -1587,6 +1587,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loadingHide => 'Скрыть загрузку';
 
   @override
+  String get paywallStartWithPro => 'Начать с Pro';
+
+  @override
   String get paywallPlanWeekly => 'На неделю';
 
   @override
@@ -1984,6 +1987,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Выберите способ входа.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Поймите себя глубже,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'чем когда-либо прежде';
+
+  @override
+  String get loginSignUpWithApple => 'Регистрация через Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Регистрация через Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Регистрация через Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Продолжить с Google';

@@ -55,16 +55,16 @@ abstract final class AppConstants {
   static const int onboardingConsentPhysicalPage = 9;
 
   /// One-based number of the profile step in the onboarding flow.
-  static const int onboardingProfileStep = 1;
+  static const int onboardingProfileStep = 2;
 
   /// One-based number of the birthdate step in the onboarding flow.
-  static const int onboardingBirthDateStep = 2;
+  static const int onboardingBirthDateStep = 3;
 
   /// One-based number of the birthplace step in the onboarding flow.
-  static const int onboardingAddressStep = 3;
+  static const int onboardingAddressStep = 4;
 
   /// One-based number of the exact birth-time step in the onboarding flow.
-  static const int onboardingBirthTimeStep = 4;
+  static const int onboardingBirthTimeStep = 5;
 
   /// One-based number of the exact birth-time picker step in the onboarding flow.
   static const int onboardingBirthTimePickerStep = 5;

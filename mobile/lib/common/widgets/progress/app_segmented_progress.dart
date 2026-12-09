@@ -10,6 +10,7 @@ class AppSegmentedProgress extends StatelessWidget {
     required this.current,
     this.completedSegments,
     this.onSegmentTap,
+    this.monochrome = false,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class AppSegmentedProgress extends StatelessWidget {
 
   /// Called for a reachable segment's 0-based index.
   final ValueChanged<int>? onSegmentTap;
+  final bool monochrome;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,11 @@ class AppSegmentedProgress extends StatelessWidget {
     return SizedBox(
       key: AppSegmentedProgressKey.progress,
       width: double.infinity,
-      height: hasTapTarget ? 24.h : 4.h,
+      height: monochrome
+          ? context.h(12)
+          : hasTapTarget
+          ? 24.h
+          : 4.h,
       child: Row(
         children: [
           for (var index = 0; index < total; index++) ...[
@@ -62,7 +68,12 @@ class AppSegmentedProgress extends StatelessWidget {
                     width: double.infinity,
                     child: Opacity(
                       key: AppSegmentedProgressKey.segmentVisual(index),
-                      opacity: savedSegments == null
+                      opacity: monochrome
+                          ? (index == currentIndex ||
+                                    savedSegments?.contains(index) == true
+                                ? 1
+                                : 0.4)
+                          : savedSegments == null
                           ? index < activeCount
                                 ? 1
                                 : 0.28
@@ -73,9 +84,10 @@ class AppSegmentedProgress extends StatelessWidget {
                           : 0.18,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color:
-                              index == currentIndex ||
-                                  savedSegments?.contains(index) == true
+                          color: monochrome
+                              ? context.appColors.text.onOverlaySecondary
+                              : index == currentIndex ||
+                                    savedSegments?.contains(index) == true
                               ? context.appColors.text.accent
                               : Colors.white,
                           borderRadius: BorderRadius.circular(2.r),

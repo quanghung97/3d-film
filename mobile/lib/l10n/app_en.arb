@@ -1469,6 +1469,8 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Start with Pro",
+  "@paywallStartWithPro": {"description": "Onboarding paywall action to start a paid Pro plan"},
   "paywallPlanWeekly": "Weekly",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -1712,6 +1714,26 @@
   "loginSubtitle": "Choose a way to continue.",
   "@loginSubtitle": {
     "description": "Login screen subtitle"
+  },
+  "loginWelcomeSubtitle": "Understand yourself at such level  that",
+  "@loginWelcomeSubtitle": {
+    "description": "Subtitle on the welcome and social sign-up screen"
+  },
+  "loginWelcomeSubtitleEmphasis": "you have never been experienced",
+  "@loginWelcomeSubtitleEmphasis": {
+    "description": "Emphasized second part of the welcome subtitle, displayed after loginWelcomeSubtitle"
+  },
+  "loginSignUpWithApple": "Sign up with Apple",
+  "@loginSignUpWithApple": {
+    "description": "Welcome screen sign-up button for Apple (iOS only)"
+  },
+  "loginSignUpWithGoogle": "Sign up with Google",
+  "@loginSignUpWithGoogle": {
+    "description": "Welcome screen sign-up button for Google"
+  },
+  "loginSignUpWithFacebook": "Sign up with Facebook",
+  "@loginSignUpWithFacebook": {
+    "description": "Welcome screen sign-up button for Facebook"
   },
   "loginContinueWithGoogle": "Continue with Google",
   "@loginContinueWithGoogle": {

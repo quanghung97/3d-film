@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Mulai dengan Pro",
   "paywallPlanWeekly": "Mingguan",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Pahami dirimu lebih dalam",
+  "loginWelcomeSubtitleEmphasis": "dari sebelumnya",
+  "loginSignUpWithApple": "Daftar dengan Apple",
+  "loginSignUpWithGoogle": "Daftar dengan Google",
+  "loginSignUpWithFacebook": "Daftar dengan Facebook",
   "loginContinueWithGoogle": "Lanjutkan dengan Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:astara/presentation/onboarding/interests/widgets/onboarding_interests_card.dart';
@@ -21,24 +20,14 @@ void main() {
     });
   });
 
-  testWidgets('uses semantic app colors for card content', (tester) async {
-    final baseColors = AppTheme.western.extension<AppColors>()!;
-    const descriptionColor = Color(0xFF123456);
-    const promptColor = Color(0xFF234567);
-    const dividerColor = Color(0xFF345678);
-    final appColors = baseColors.copyWith(
-      text: baseColors.text.copyWith(
-        secondary: descriptionColor,
-        onPrimary: promptColor,
-      ),
-      border: baseColors.border.copyWith(secondary: dividerColor),
-    );
-
+  testWidgets('shows interests directly without an explanatory card', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.western.copyWith(extensions: [appColors]),
+          theme: AppTheme.western,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -51,23 +40,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
+    expect(find.byKey(OnboardingKey.interestsDescription), findsNothing);
+    expect(find.byKey(OnboardingKey.interestsPrompt), findsNothing);
+    expect(find.byKey(OnboardingKey.interestsDivider), findsNothing);
+    expect(find.byKey(OnboardingKey.interestsCatalog), findsOneWidget);
+    final label = find.byKey(OnboardingKey.interestLabel('health'));
     expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.interestsDescription)).style,
-      AppTypography.of(
-        tester.element(find.byKey(OnboardingKey.interestsDescription)),
-      ).body.text4OnboardingIntro.copyWith(color: descriptionColor),
+      tester.widget<Text>(label).style!.color,
+      tester.element(label).appColors.text.onOverlay,
     );
-    final divider = find.byKey(OnboardingKey.interestsDivider);
-    expect(divider, findsOneWidget);
-    expect(tester.widget<Divider>(divider).color, dividerColor);
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.interestsPrompt)).style,
-      AppTypography.of(
-        tester.element(find.byKey(OnboardingKey.interestsPrompt)),
-      ).body.text3Intrinsic.semibold.copyWith(color: promptColor),
-    );
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders exactly the five MVP interests', (tester) async {

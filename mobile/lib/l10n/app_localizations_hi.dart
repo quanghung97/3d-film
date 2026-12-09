@@ -1577,6 +1577,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadingHide => 'लोडिंग छिपाएँ';
 
   @override
+  String get paywallStartWithPro => 'Pro के साथ शुरू करें';
+
+  @override
   String get paywallPlanWeekly => 'साप्ताहिक';
 
   @override
@@ -1974,6 +1977,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'आगे बढ़ने का तरीका चुनें।';
+
+  @override
+  String get loginWelcomeSubtitle => 'खुद को इतनी गहराई से समझें,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'जितना पहले कभी नहीं समझा';
+
+  @override
+  String get loginSignUpWithApple => 'Apple से साइन अप करें';
+
+  @override
+  String get loginSignUpWithGoogle => 'Google से साइन अप करें';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebook से साइन अप करें';
 
   @override
   String get loginContinueWithGoogle => 'Google से जारी रखें';

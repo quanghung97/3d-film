@@ -7,6 +7,7 @@ import 'package:astara/common/widgets/date_picker/cubit/app_date_picker_cubit.da
 import 'package:astara/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
 import 'package:astara/common/widgets/keys/app_date_picker_key.dart';
 import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/common/widgets/time_picker/app_time_picker_tone.dart';
 
 /// A reusable date picker made of three synchronized wheel columns.
 class AppDatePicker extends StatefulWidget {
@@ -15,6 +16,7 @@ class AppDatePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     this.onChanged,
+    this.onDarkSurface = false,
     this.dayWheelKey,
     this.monthWheelKey,
     this.yearWheelKey,
@@ -35,6 +37,7 @@ class AppDatePicker extends StatefulWidget {
 
   /// Called after a wheel selection changes the complete date.
   final ValueChanged<DateTime>? onChanged;
+  final bool onDarkSurface;
 
   /// Optional key for the day wheel's scrollable control.
   final Key? dayWheelKey;
@@ -60,9 +63,10 @@ class AppDatePicker extends StatefulWidget {
 
 class _AppDatePickerState extends State<AppDatePicker> {
   late final AppDatePickerCubit _cubit;
-  late final FixedExtentScrollController _dayController;
-  late final FixedExtentScrollController _monthController;
-  late final FixedExtentScrollController _yearController;
+  late FixedExtentScrollController _dayController;
+  late FixedExtentScrollController _monthController;
+  late FixedExtentScrollController _yearController;
+  double? _rowExtent;
 
   @override
   void initState() {
@@ -72,15 +76,42 @@ class _AppDatePickerState extends State<AppDatePicker> {
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
     );
+    _createControllers();
+  }
+
+  void _createControllers() {
+    final state = _cubit.state;
     _dayController = FixedExtentScrollController(
-      initialItem: _cubit.state.selectedDate.day - 1,
+      initialItem: state.selectedDate.day - 1,
+      keepScrollOffset: false,
     );
     _monthController = FixedExtentScrollController(
-      initialItem: _cubit.state.selectedDate.month - 1,
+      initialItem: state.selectedDate.month - 1,
+      keepScrollOffset: false,
     );
     _yearController = FixedExtentScrollController(
-      initialItem: _cubit.state.selectedDate.year - _cubit.state.firstDate.year,
+      initialItem: state.selectedDate.year - state.firstDate.year,
+      keepScrollOffset: false,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final rowExtent = context.r(36);
+    final previousExtent = _rowExtent;
+    _rowExtent = rowExtent;
+    if (previousExtent == null || previousExtent == rowExtent) return;
+
+    // The old pixel offsets refer to rows at the old size. Reopen the wheels
+    // at their selected date instead of treating a resize as a scroll.
+    final oldControllers = [_dayController, _monthController, _yearController];
+    _createControllers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final controller in oldControllers) {
+        controller.dispose();
+      }
+    });
   }
 
   @override
@@ -113,11 +144,17 @@ class _AppDatePickerState extends State<AppDatePicker> {
 
               return SizedBox(
                 width: width,
-                height: 180.r,
+                height: context.h(180),
                 child: Row(
+                  key: ValueKey(_rowExtent),
                   children: [
                     Expanded(
                       child: AppDatePickerWheel(
+                        uniformForeground: widget.onDarkSurface,
+                        squeeze: widget.onDarkSurface ? 1 : 1.45,
+                        tone: widget.onDarkSurface
+                            ? AppTimePickerTone.dark
+                            : AppTimePickerTone.light,
                         controller: _dayController,
                         values: List<int>.generate(
                           DateUtils.getDaysInMonth(
@@ -141,6 +178,11 @@ class _AppDatePickerState extends State<AppDatePicker> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: AppDatePickerWheel(
+                        uniformForeground: widget.onDarkSurface,
+                        squeeze: widget.onDarkSurface ? 1 : 1.45,
+                        tone: widget.onDarkSurface
+                            ? AppTimePickerTone.dark
+                            : AppTimePickerTone.light,
                         controller: _monthController,
                         values: List<int>.generate(12, (index) => index + 1),
                         selectedIndex: state.selectedDate.month - 1,
@@ -160,6 +202,11 @@ class _AppDatePickerState extends State<AppDatePicker> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: AppDatePickerWheel(
+                        uniformForeground: widget.onDarkSurface,
+                        squeeze: widget.onDarkSurface ? 1 : 1.45,
+                        tone: widget.onDarkSurface
+                            ? AppTimePickerTone.dark
+                            : AppTimePickerTone.light,
                         controller: _yearController,
                         values: state.years,
                         selectedIndex:

@@ -17,6 +17,7 @@ class AppSearchField extends StatefulWidget {
     this.fieldKey,
     this.dropdownWidth,
     this.style,
+    this.onDarkSurface = false,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class AppSearchField extends StatefulWidget {
   final String? initialValue;
   final String hintText;
   final TextStyle? style;
+  final bool onDarkSurface;
   final ValueChanged<String> onChanged;
   final bool showDropdown;
   final double? dropdownWidth;
@@ -104,7 +106,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
         child: CompositedTransformFollower(
           link: _layerLink,
           showWhenUnlinked: false,
-          offset: Offset(0, 54.h),
+          offset: Offset(0, context.h(widget.onDarkSurface ? 50 : 54)),
           child: UnconstrainedBox(
             alignment: Alignment.topLeft,
             child: Material(
@@ -136,11 +138,13 @@ class _AppSearchFieldState extends State<AppSearchField> {
     _scheduleOverlaySync();
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final textStyle = typography.body.compact.copyWith(
-      color: colors.text.primary,
-      fontSize: 14.sp,
-      height: 20 / 14,
-    );
+    final textStyle = widget.onDarkSurface
+        ? typography.body.text4Intrinsic.copyWith(color: colors.text.onOverlay)
+        : typography.body.compact.copyWith(
+            color: colors.text.primary,
+            fontSize: 14.sp,
+            height: 20 / 14,
+          );
 
     return CompositedTransformTarget(
       link: _layerLink,
@@ -156,10 +160,14 @@ class _AppSearchFieldState extends State<AppSearchField> {
           decoration: InputDecoration(
             hintText: widget.hintText,
             hintStyle: textStyle.copyWith(
-              color: colors.text.primary.withValues(alpha: 0.35),
+              color: widget.onDarkSurface
+                  ? colors.text.onOverlaySecondary
+                  : colors.text.primary.withValues(alpha: 0.35),
             ),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.5),
+            fillColor: widget.onDarkSurface
+                ? Colors.transparent
+                : Colors.white.withValues(alpha: 0.5),
             contentPadding: EdgeInsets.symmetric(horizontal: 14.r),
             enabledBorder: _border,
             focusedBorder: _border,
@@ -170,8 +178,12 @@ class _AppSearchFieldState extends State<AppSearchField> {
     );
   }
 
-  OutlineInputBorder get _border => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.xs),
-    borderSide: BorderSide.none,
-  );
+  InputBorder get _border => widget.onDarkSurface
+      ? UnderlineInputBorder(
+          borderSide: BorderSide(color: context.appColors.border.onOverlay),
+        )
+      : OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          borderSide: BorderSide.none,
+        );
 }

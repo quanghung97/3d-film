@@ -13,7 +13,7 @@ class OnboardingLanguageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
+    alignment: Alignment.centerLeft,
     children: [
       for (final language in AppLanguageChoice.values)
         Visibility(
@@ -26,8 +26,8 @@ class OnboardingLanguageTitle extends StatelessWidget {
               Locale(language.code),
             ).onboardingChooseLanguage,
             key: language == selected ? OnboardingKey.languageTitle : null,
-            textAlign: TextAlign.center,
-            style: context.textTheme.body.text1Intrinsic.copyWith(
+            textAlign: TextAlign.start,
+            style: context.textTheme.body.text2Intrinsic.copyWith(
               color: context.appColors.text.base.white,
             ),
           ),

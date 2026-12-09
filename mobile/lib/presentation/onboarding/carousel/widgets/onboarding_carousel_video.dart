@@ -8,12 +8,16 @@ class OnboardingCarouselVideo extends StatefulWidget {
   const OnboardingCarouselVideo({
     required this.asset,
     required this.active,
+    this.scale = 1,
+    this.alignment = Alignment.center,
     this.videoReadyKey,
     super.key,
   });
 
   final String asset;
   final bool active;
+  final double scale;
+  final Alignment alignment;
   final Key? videoReadyKey;
 
   @override
@@ -130,15 +134,19 @@ class _OnboardingCarouselVideoState extends State<OnboardingCarouselVideo>
       return const SizedBox.expand();
     }
     // Decoded media dimensions are measured pixels, not design-space values.
-    // Cover clips the portrait video to the existing Figma artwork viewport.
+    // Scale the cover crop within the frame; the fade uses the original bounds.
     return ExcludeSemantics(
       child: ClipRect(
-        child: FittedBox(
-          fit: BoxFit.cover,
-          child: SizedBox(
-            width: controller.value.size.width,
-            height: controller.value.size.height,
-            child: VideoPlayer(controller, key: widget.videoReadyKey),
+        child: Transform.scale(
+          scale: widget.scale,
+          alignment: widget.alignment,
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: controller.value.size.width,
+              height: controller.value.size.height,
+              child: VideoPlayer(controller, key: widget.videoReadyKey),
+            ),
           ),
         ),
       ),

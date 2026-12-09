@@ -22,7 +22,6 @@ import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
@@ -128,7 +127,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
           if (skip) {
             await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
           } else {
-            for (var index = 0; index < 4; index++) {
+            for (var index = 0; index < 2; index++) {
               await tester.tap(
                 find.byKey(OnboardingKey.carouselContinueButton),
               );
@@ -152,12 +151,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    const titles = [
-      'Meet The Priest',
-      'Find Your True Birth Time',
-      'See How Your Fate Aligns',
-      'Time It With the Stars',
-    ];
+    const titles = ['Meet The Priest', 'See How Your Fate Aligns'];
     for (var index = 0; index < titles.length; index++) {
       expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
       expect(find.byKey(OnboardingKey.nameField), findsNothing);
@@ -457,7 +451,9 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         birthDate: DateTime.utc(1996, 7, 17),
         birthCity: 'Hanoi',
         birthTimezone: 'Asia/Ho_Chi_Minh',
-        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+        birthHour: 9,
+        birthMinute: 15,
         interests: const [InterpretationDomain.health],
         readingVoice: ReadingVoiceEnum.practicalCoach,
         // This may be an app default even though the server has not persisted
@@ -778,7 +774,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     );
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 2 of ${AppConstants.onboardingTotalSteps}',
+      'Step 3 of ${AppConstants.onboardingTotalSteps}',
     );
     expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
     expect(find.byKey(OnboardingKey.birthDateDatePicker), findsOneWidget);
@@ -870,7 +866,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     );
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 3 of ${AppConstants.onboardingTotalSteps}',
+      'Step 4 of ${AppConstants.onboardingTotalSteps}',
     );
     expect(find.byKey(OnboardingKey.addressCard), findsOneWidget);
     expect(
@@ -900,67 +896,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('continues to the exact birth time step and saves its choice', (
-    tester,
-  ) async {
-    const place = BirthPlaceEntity(
-      placeId: 99,
-      displayName: 'Ho Chi Minh, Vietnam',
-      latitude: 10.8231,
-      longitude: 106.6297,
-      city: 'Ho Chi Minh City',
-      country: 'Vietnam',
-    );
-    await tester.pumpWidget(
-      _harness(repository: _FakeBirthPlaceRepository(place)),
-    );
-    await tester.pumpAndSettle();
-    await _skipCarousel(tester);
-
-    await _fillValidProfile(tester);
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.fling(
-      find.byKey(OnboardingKey.birthDateDayWheel),
-      const Offset(0, -60),
-      1000,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-    await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
-      'Do you know your exact birth time?',
-    );
-    expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
-      'Step 4 of ${AppConstants.onboardingTotalSteps}',
-    );
-    expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
-    expect(
-      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-      isNotNull,
-    );
-
-    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-    expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('opens step five with its displayed time already saved', (
+  testWidgets('requires an explicit time from the single birth time screen', (
     tester,
   ) async {
     const place = BirthPlaceEntity(
@@ -987,8 +923,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
     await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pumpAndSettle();
 
@@ -1005,7 +939,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       tester
           .widget<Text>(find.byKey(OnboardingKey.birthTimePickerHourValue))
           .data,
-      '16',
+      '04',
     );
     expect(
       tester
@@ -1017,13 +951,15 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         .element(find.byKey(OnboardingKey.screen))
         .read<OnboardingBloc>()
         .state;
-    expect(onboardingState.birthTime, const TimeOfDay(hour: 16, minute: 0));
-    expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
-    expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
-    await tester.drag(
-      find.byKey(OnboardingKey.birthTimePickerHourWheel),
-      const Offset(0, -36),
+    expect(onboardingState.birthTime, isNull);
+    expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthTimePickerUnknownChip), findsNothing);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNull,
     );
+    await tester.tap(find.byKey(OnboardingKey.birthTimePickerPmOption));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -1031,7 +967,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
           .read<OnboardingBloc>()
           .state
           .birthTime,
-      const TimeOfDay(hour: 17, minute: 0),
+      AppConstants.onboardingDefaultBirthTime,
     );
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
@@ -1039,68 +975,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     );
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets(
-    'advances from unknown birth time to interests and swipes back to step four',
-    (tester) async {
-      const place = BirthPlaceEntity(
-        placeId: 99,
-        displayName: 'Ho Chi Minh, Vietnam',
-        latitude: 10.8231,
-        longitude: 106.6297,
-        city: 'Ho Chi Minh City',
-        country: 'Vietnam',
-      );
-      await tester.pumpWidget(
-        _harness(repository: _FakeBirthPlaceRepository(place)),
-      );
-      await tester.pumpAndSettle();
-      await _skipCarousel(tester);
-
-      await _fillValidProfile(tester);
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(OnboardingKey.addressSearchField),
-        'Var',
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-      await tester.pumpAndSettle();
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
-      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
-
-      await tester.drag(
-        find.byKey(OnboardingKey.pageView),
-        const Offset(350, 0),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
-      expect(
-        tester
-            .element(find.byKey(OnboardingKey.screen))
-            .read<OnboardingBloc>()
-            .state
-            .currentPage,
-        AppConstants.onboardingPageIndexForPhysicalPage(
-          AppConstants.onboardingBirthTimePhysicalPage,
-        ),
-      );
-    },
-  );
 
   testWidgets('renders step six with one selected interest', (tester) async {
     await _openInterests(tester);
@@ -1114,8 +988,8 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       'Step 6 of ${AppConstants.onboardingTotalSteps}',
     );
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-    expect(find.byKey(OnboardingKey.interestsDescription), findsOneWidget);
-    expect(find.byKey(OnboardingKey.interestsPrompt), findsOneWidget);
+    expect(find.byKey(OnboardingKey.interestsDescription), findsNothing);
+    expect(find.byKey(OnboardingKey.interestsPrompt), findsNothing);
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNotNull,
@@ -1167,63 +1041,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets(
-    'keeps an exact-time picker unknown choice local until Continue submits it',
-    (tester) async {
-      final authBloc = _TestAuthBloc()
-        ..setState(
-          AuthState.onboardingRequired(
-            _initialCanonicalUser.copyWith(
-              name: 'Linh',
-              gender: Gender.female,
-              profileSubmittedAt: DateTime.utc(2026, 9, 11),
-              birthDate: DateTime.utc(1990),
-              birthCity: 'Hanoi',
-              birthTimezone: 'Asia/Ho_Chi_Minh',
-              birthTimeKnowledge: BirthTimeKnowledge.known,
-            ),
-          ),
-        );
-      final onboardingRepository = _FakeOnboardingRepository();
-      final onboardingBloc = _newOnboardingBloc(onboardingRepository);
-      addTearDown(authBloc.close);
-      addTearDown(onboardingBloc.close);
-      await tester.pumpWidget(
-        _harness(onboardingBloc: onboardingBloc, authBloc: authBloc),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-      await tester.pump();
-
-      expect(onboardingRepository.submissions, isEmpty);
-      expect(
-        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-        isNotNull,
-      );
-
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-
-      final submission = onboardingRepository.submissions.single;
-      expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
-      expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-
-      await tester.drag(
-        find.byKey(OnboardingKey.pageView),
-        const Offset(350, 0),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
-    },
-  );
 
   testWidgets(
     'fans one canonical intermediate result to onboarding state and AuthBloc',
@@ -1574,8 +1391,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       isNotNull,
     );
 
-    // Completion pushes the one-time Aha moment over this screen, so capture
-    // the AuthBloc while the onboarding element is still mounted.
     final authBloc = tester
         .element(find.byKey(OnboardingKey.screen))
         .read<AuthBloc>();
@@ -1588,21 +1403,14 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       OnboardingCheckpoint.consent,
     );
     expect(authBloc.state.isAuthenticated, isTrue);
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-    // Signatures from the final response survive the auth redirect.
-    expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-1')), findsNothing);
-    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
-    expect(find.byKey(AhaMomentKey.continueButton), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+    expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
   });
 
   testWidgets(
-    'unknown birth time completes directly at Home without Aha or paywall',
+    'an incomplete legacy unknown birth time resumes at the required picker',
     (tester) async {
-      final pendingUser = _initialCanonicalUser.copyWith(
+      final pending = _initialCanonicalUser.copyWith(
         name: 'Linh',
         gender: Gender.female,
         profileSubmittedAt: DateTime.utc(2026, 9, 14),
@@ -1611,58 +1419,22 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
         birthTimezone: 'Asia/Ho_Chi_Minh',
         birthTimeKnowledge: BirthTimeKnowledge.unknown,
         interests: const [InterpretationDomain.health],
-        readingVoice: ReadingVoiceEnum.practicalCoach,
         readingLength: ReadingDepthEnum.brief,
-        nextRequiredCheckpoint: OnboardingCheckpoint.consent,
       );
       final authBloc = _TestAuthBloc(
-        initialState: AuthState.onboardingRequired(pendingUser),
+        initialState: AuthState.onboardingRequired(pending),
       );
-      final repository = _DeferredOnboardingRepository();
-      final onboardingBloc = _newOnboardingBloc(repository);
       addTearDown(authBloc.close);
-      addTearDown(onboardingBloc.close);
-      await tester.pumpWidget(
-        _harness(authBloc: authBloc, onboardingBloc: onboardingBloc),
-      );
+      await tester.pumpWidget(_harness(authBloc: authBloc));
       await tester.pumpAndSettle();
-      expect(find.byKey(OnboardingKey.consentCard), findsOneWidget);
-
-      await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
-      await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pump();
-      repository.complete(
-        OnboardingSubmitResult.finalSession(
-          pendingUser.copyWith(
-            hasCompletedOnboarding: true,
-            nextRequiredCheckpoint: null,
-            accessMode: AccessMode.lifeMap,
-            birthHour: 0,
-            birthMinute: 0,
-          ),
-          signatures: _signatures,
-        ),
-      );
-      await tester.pumpAndSettle();
-
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
       expect(
-        repository.submissions.single.checkpoint,
-        OnboardingCheckpoint.consent,
+        find.byKey(OnboardingKey.birthTimePickerUnknownChip),
+        findsNothing,
       );
-      expect(authBloc.state.isAuthenticated, isTrue);
-      expect(authBloc.state.user?.accessMode, AccessMode.journal);
-      expect(authBloc.state.user?.birthHour, isNull);
-      expect(authBloc.state.user?.birthMinute, isNull);
-      expect(find.byKey(HomeKey.screen), findsOneWidget);
-      expect(find.byKey(AhaMomentKey.screen), findsNothing);
-      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
       expect(
-        GoRouter.of(
-          tester.element(find.byKey(HomeKey.screen)),
-        ).routeInformationProvider.value.uri.path,
-        Routes.home,
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNull,
       );
     },
   );
@@ -1693,7 +1465,11 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
       isA<NeverScrollableScrollPhysics>(),
     );
 
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    // The loader intentionally intercepts a second tap.
+    await tester.tap(
+      find.byKey(OnboardingKey.continueButton),
+      warnIfMissed: false,
+    );
     await tester.pump();
     expect(onboardingRepository.submissions, hasLength(1));
 
@@ -1881,98 +1657,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     // down, or the pending-timer check fails.
     await tester.pump(const Duration(seconds: 3));
   });
-
-  testWidgets(
-    'submits an unknown birth time and skips the picker immediately',
-    (tester) async {
-      const locale = Locale(
-        String.fromEnvironment('UI_EVIDENCE_LOCALE', defaultValue: 'en'),
-      );
-      final onboardingRepository = _FakeOnboardingRepository();
-      const place = BirthPlaceEntity(
-        placeId: 99,
-        displayName: 'Ho Chi Minh, Vietnam',
-        latitude: 10.8231,
-        longitude: 106.6297,
-        city: 'Ho Chi Minh City',
-        country: 'Vietnam',
-      );
-      await tester.pumpWidget(
-        _harness(
-          repository: _FakeBirthPlaceRepository(place),
-          onboardingRepository: onboardingRepository,
-          // Capture runs can override the default with UI_EVIDENCE_LOCALE.
-          // ignore: avoid_redundant_argument_values
-          locale: locale,
-        ),
-      );
-      await tester.pumpAndSettle();
-      await _skipCarousel(tester);
-
-      await _fillValidProfile(tester);
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(OnboardingKey.addressSearchField),
-        'Var',
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-      await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => precacheImage(
-          Assets.images.ornamentalDialogBackground.provider(),
-          tester.element(find.byKey(OnboardingKey.unknownTimeDialog)),
-        ),
-      );
-      await tester.pump();
-      await tester.runAsync(
-        () => captureUiEvidence(
-          tester,
-          OnboardingKey.captureBoundary,
-          screen: 'onboarding-unknown-birth-time',
-          state: 'after-warning-no-generated-reading',
-          locale: locale.languageCode,
-          theme: 'western',
-        ),
-      );
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-      await tester.pumpAndSettle();
-
-      final bloc = tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>();
-      expect(
-        onboardingRepository.submission?.checkpoint,
-        OnboardingCheckpoint.birthTimeKnowledge,
-      );
-      expect(
-        onboardingRepository.submission?.birthTimeKnowledge,
-        BirthTimeKnowledge.unknown,
-      );
-      expect(
-        bloc.state.currentPage,
-        AppConstants.onboardingPageIndexForPhysicalPage(
-          AppConstants.onboardingInterestsPhysicalPage,
-        ),
-      );
-      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-      expect(bloc.state.birthTime, isNull);
-      expect(
-        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-        isNotNull,
-      );
-      expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-      expect(tester.takeException(), isNull);
-    },
-  );
 }
 
 void _expectPaidReadingLengthsLocked() {
@@ -2044,10 +1728,12 @@ Future<void> _openInterests(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
   await tester.pump();
-  for (var step = 0; step < 3; step++) {
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-  }
+  await tester.tap(find.byKey(OnboardingKey.continueButton));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.birthTimePickerPmOption));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.continueButton));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openReadingLength(

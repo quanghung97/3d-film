@@ -1572,6 +1572,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get loadingHide => 'Sembunyikan indikator pemuatan';
 
   @override
+  String get paywallStartWithPro => 'Mulai dengan Pro';
+
+  @override
   String get paywallPlanWeekly => 'Mingguan';
 
   @override
@@ -1968,6 +1971,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Pilih cara untuk melanjutkan.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Pahami dirimu lebih dalam';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'dari sebelumnya';
+
+  @override
+  String get loginSignUpWithApple => 'Daftar dengan Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Daftar dengan Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Lanjutkan dengan Google';

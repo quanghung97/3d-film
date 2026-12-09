@@ -1585,6 +1585,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadingHide => 'إخفاء التحميل';
 
   @override
+  String get paywallStartWithPro => 'ابدأ مع Pro';
+
+  @override
   String get paywallPlanWeekly => 'أسبوعي';
 
   @override
@@ -1974,6 +1977,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'اختر طريقة للمتابعة.';
+
+  @override
+  String get loginWelcomeSubtitle => 'افهم نفسك بعمق';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'لم تعهده من قبل';
+
+  @override
+  String get loginSignUpWithApple => 'التسجيل باستخدام Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'التسجيل باستخدام Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'التسجيل باستخدام Facebook';
 
   @override
   String get loginContinueWithGoogle => 'المتابعة باستخدام Google';

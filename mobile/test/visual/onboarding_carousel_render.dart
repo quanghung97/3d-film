@@ -11,7 +11,7 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
-// Capture the real carousel at Figma's canvas without introducing device chrome.
+// Widget capture cannot render native video textures; use a device for artwork QA.
 void main() {
   setUpAll(() async {
     final loader = FontLoader('Lora')
@@ -23,67 +23,53 @@ void main() {
     await loader.load();
   });
 
-  for (final locale in ['en', 'vi']) {
-    testWidgets('captures all six $locale carousel slides', (tester) async {
-      tester.view.devicePixelRatio = 2;
-      tester.view.physicalSize = const Size(780, 1688);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-      await tester.pumpWidget(
-        ScreenUtilPlusInit(
-          designSize: const Size(390, 844),
-          builder: (context, _) => MaterialApp(
-            theme: AppTheme.western,
-            locale: Locale(locale),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            debugShowCheckedModeBanner: false,
-            home: RepaintBoundary(
-              key: OnboardingKey.screen,
-              child: Scaffold(body: OnboardingCarousel(onComplete: () {})),
-            ),
+  testWidgets('captures both carousel pages without native video textures', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(780, 1688);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          debugShowCheckedModeBanner: false,
+          home: RepaintBoundary(
+            key: OnboardingKey.screen,
+            child: Scaffold(body: OnboardingCarousel(onComplete: () {})),
           ),
         ),
-      );
+      ),
+    );
+    final timestamp = DateTime.now()
+        .toUtc()
+        .toIso8601String()
+        .substring(0, 19)
+        .replaceAll('-', '')
+        .replaceAll(':', '')
+        .replaceAll('T', '-');
+    for (var index = 0; index < 2; index++) {
       await tester.pumpAndSettle();
-      final context = tester.element(find.byKey(OnboardingKey.carousel));
       await tester.runAsync(() async {
-        for (final path in const [
-          'assets/images/image_onboarding_priest.webp',
-          'assets/images/image_onboarding_destiny.webp',
-          'assets/images/image_onboarding_letters.webp',
-          'assets/images/image_onboarding_birth_time.webp',
-        ]) {
-          await precacheImage(AssetImage(path), context);
-        }
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(OnboardingKey.screen),
+        );
+        final image = await boundary.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ImageByteFormat.png);
+        image.dispose();
+        final file = File(
+          '../.ui-workspace/login-onboarding-carousel/app_screenshots/'
+          'onboarding-carousel--no-video-texture-slide-${index + 1}--390x844--en--western--$timestamp.png',
+        );
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(bytes!.buffer.asUint8List());
       });
-      await tester.pumpAndSettle();
-      final timestamp = DateTime.now()
-          .toIso8601String()
-          .substring(0, 19)
-          .replaceAll('-', '')
-          .replaceAll(':', '')
-          .replaceAll('T', '-');
-      for (var index = 0; index < 6; index++) {
-        expect(find.byKey(OnboardingKey.carouselTitle(index)), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.runAsync(() async {
-          final boundary = tester.renderObject<RenderRepaintBoundary>(
-            find.byKey(OnboardingKey.screen),
-          );
-          final image = await boundary.toImage(pixelRatio: 2);
-          final bytes = await image.toByteData(format: ImageByteFormat.png);
-          image.dispose();
-          final file = File(
-            '../.ui-workspace/onboarding-carousel-login/app_screenshots/'
-            'onboarding-carousel--after-slide-${index + 1}--390x844--$locale--western--$timestamp.png',
-          );
-          await file.parent.create(recursive: true);
-          await file.writeAsBytes(bytes!.buffer.asUint8List());
-        });
-        await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
-        await tester.pumpAndSettle();
-      }
-    });
-  }
+      await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
+    }
+  });
 }

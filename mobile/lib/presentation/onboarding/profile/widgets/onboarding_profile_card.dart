@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/common/widgets/app_dialog_bg.dart';
 import 'package:astara/common/widgets/input/app_input.dart';
 import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/profile/onboarding_profile_options.dart';
 import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_option_chip.dart';
-import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_section.dart';
 
 class OnboardingProfileCard extends StatelessWidget {
   const OnboardingProfileCard({
@@ -26,50 +26,44 @@ class OnboardingProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return SizedBox(
+    ScreenUtilPlus.of(context);
+    return Padding(
       key: OnboardingKey.profileCard,
-      width: double.infinity,
-      child: Stack(
+      padding: EdgeInsets.all(9.r),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 32.h, horizontal: 24.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                //* Name Section: collects the user's display name.
-                OnboardingProfileSection(
-                  label: l10n.onboardingYourName,
-                  spacing: 10,
-                  child: AppInput(
-                    initialValue: name,
-                    fieldKey: OnboardingKey.nameField,
-                    placeholder: l10n.onboardingNamePlaceholder,
-                    onChanged: onNameChanged,
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                //* Gender Section: selects one gender option.
-                OnboardingProfileSection(
-                  label: l10n.onboardingGender,
-                  child: Wrap(
-                    spacing: 8.w,
-                    runSpacing: 8.h,
-                    children: [
-                      for (final option in Gender.values)
-                        _genderOption(
-                          option,
-                          l10n,
-                          _genderOptionWidth(option),
-                          gender,
-                          onGenderChanged,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+          //* Name Section: Collects the user's display name.
+          AppInput(
+            onDarkSurface: true,
+            initialValue: name,
+            fieldKey: OnboardingKey.nameField,
+            placeholder: l10n.onboardingNamePlaceholder,
+            onChanged: onNameChanged,
+          ),
+          SizedBox(height: 16.h),
+          //* Gender Section: Selects one gender option.
+          Text(
+            l10n.onboardingGender,
+            style: context.textTheme.body.text4Intrinsic.copyWith(
+              color: context.appColors.text.onOverlay,
             ),
+          ),
+          SizedBox(height: 12.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: [
+              for (final option in Gender.values)
+                _genderOption(
+                  option,
+                  l10n,
+                  _genderOptionWidth(option),
+                  gender,
+                  onGenderChanged,
+                ),
+            ],
           ),
         ],
       ),
@@ -90,6 +84,7 @@ class OnboardingProfileCard extends StatelessWidget {
     Gender? selected,
     ValueChanged<Gender?> onChanged,
   ) => OnboardingProfileOptionChip(
+    onDarkSurface: true,
     optionKey: OnboardingKey.genderOption(value.optionKey),
     semanticsKey: OnboardingKey.genderOptionSemantics(value.optionKey),
     label: value.displayName(l10n),

@@ -90,6 +90,7 @@ void main() {
     expect(find.byKey(OnboardingKey.addressResultSelect(43)), findsNothing);
     final card = tester.getRect(find.byKey(OnboardingKey.addressCard));
     final results = tester.getRect(find.byKey(OnboardingKey.addressResults));
+    expect(card.height, closeTo(247, 1));
     expect(results.top, greaterThan(card.top));
     expect(results.bottom, lessThanOrEqualTo(card.bottom));
     await captureUiEvidence(
@@ -145,7 +146,7 @@ void main() {
     expect(find.byKey(OnboardingKey.addressResults), findsOneWidget);
     expect(
       tester.getSize(find.byKey(OnboardingKey.addressResults)).width,
-      closeTo(310, 0.1),
+      closeTo(358, 0.1),
     );
     expect(
       find.byKey(OnboardingKey.addressResult(place.placeId)),
@@ -279,7 +280,7 @@ void main() {
       OnboardingKey.addressResult(places.last.placeId),
     );
     expect(resultsList, findsOneWidget);
-    expect(tester.getSize(resultsList).height, closeTo(189.h, 0.1));
+    expect(tester.getSize(resultsList).height, closeTo(187.h, 0.1));
     expect(lastResult, findsNothing);
     expect(find.byKey(OnboardingKey.addressResultSelect(2)), findsNothing);
     final cardRect = tester.getRect(find.byKey(OnboardingKey.addressCard));
@@ -295,7 +296,11 @@ void main() {
       theme: 'western',
     );
 
-    await tester.scrollUntilVisible(lastResult, 100, scrollable: resultsList);
+    for (var i = 0; i < 20 && lastResult.evaluate().isEmpty; i++) {
+      await tester.drag(resultsList, const Offset(0, -100));
+      await tester.pumpAndSettle();
+    }
+    expect(lastResult, findsOneWidget);
 
     final listRect = tester.getRect(resultsList);
     final lastResultRect = tester.getRect(lastResult);

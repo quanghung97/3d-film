@@ -42,7 +42,8 @@ class OnboardingProfile extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
+                child: Align(
+                  alignment: Alignment.topCenter,
                   child: OnboardingProfileCard(
                     name: name,
                     gender: gender,

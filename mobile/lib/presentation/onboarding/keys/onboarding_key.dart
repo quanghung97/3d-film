@@ -51,6 +51,12 @@ abstract final class OnboardingKey {
   static const carouselContinueButton = ValueKey<String>(
     'onboarding.carouselContinueButton',
   );
+  static const carouselSkipLabel = ValueKey<String>(
+    'onboarding.carouselSkipLabel',
+  );
+  static const carouselContinueLabel = ValueKey<String>(
+    'onboarding.carouselContinueLabel',
+  );
   static const carouselSkipButton = ValueKey<String>(
     'onboarding.carouselSkipButton',
   );

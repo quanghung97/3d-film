@@ -111,32 +111,36 @@ class _OnboardingAddressState extends State<OnboardingAddress> {
                   child: SizedBox(
                     width: double.infinity,
                     child: Align(
-                      child: BlocBuilder<AddressSearchBloc, AddressSearchState>(
-                        buildWhen: _searchBlocBuildWhen,
-                        bloc: _searchBloc,
-                        builder: (context, searchState) =>
-                            OnboardingAddressCard(
-                              controller: _controller,
-                              focusNode: _focusNode,
-                              searchState: searchState,
-                              onQueryChanged: (query) {
-                                _searchBloc.add(
-                                  AddressSearchEvent.queryChanged(query),
-                                );
-                              },
-                              onBirthPlaceSelected: (place) {
-                                _controller.value = TextEditingValue(
-                                  text: place.displayName,
-                                  selection: TextSelection.collapsed(
-                                    offset: place.displayName.length,
+                      child: Transform.translate(
+                        offset: Offset(0, -20.h),
+                        child:
+                            BlocBuilder<AddressSearchBloc, AddressSearchState>(
+                              buildWhen: _searchBlocBuildWhen,
+                              bloc: _searchBloc,
+                              builder: (context, searchState) =>
+                                  OnboardingAddressCard(
+                                    controller: _controller,
+                                    focusNode: _focusNode,
+                                    searchState: searchState,
+                                    onQueryChanged: (query) {
+                                      _searchBloc.add(
+                                        AddressSearchEvent.queryChanged(query),
+                                      );
+                                    },
+                                    onBirthPlaceSelected: (place) {
+                                      _controller.value = TextEditingValue(
+                                        text: place.displayName,
+                                        selection: TextSelection.collapsed(
+                                          offset: place.displayName.length,
+                                        ),
+                                      );
+                                      _focusNode.unfocus();
+                                      _searchBloc.add(
+                                        const AddressSearchEvent.cleared(),
+                                      );
+                                      widget.onBirthPlaceSelected(place);
+                                    },
                                   ),
-                                );
-                                _focusNode.unfocus();
-                                _searchBloc.add(
-                                  const AddressSearchEvent.cleared(),
-                                );
-                                widget.onBirthPlaceSelected(place);
-                              },
                             ),
                       ),
                     ),

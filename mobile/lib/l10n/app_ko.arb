@@ -1854,6 +1854,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Pro로 시작",
   "paywallPlanWeekly": "주간",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2098,6 +2099,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "자신을 깊이 이해하세요",
+  "loginWelcomeSubtitleEmphasis": "그 어느 때보다 깊이",
+  "loginSignUpWithApple": "Apple로 가입",
+  "loginSignUpWithGoogle": "Google로 가입",
+  "loginSignUpWithFacebook": "Facebook으로 가입",
   "loginContinueWithGoogle": "Google로 계속",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

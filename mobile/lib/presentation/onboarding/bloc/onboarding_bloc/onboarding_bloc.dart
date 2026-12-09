@@ -99,13 +99,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       );
     }
 
-    if (physicalPage == AppConstants.onboardingBirthTimePickerPhysicalPage &&
-        nextState.birthTimeKnowledge == BirthTimeKnowledge.known &&
-        nextState.birthTime == null) {
-      const birthTime = AppConstants.onboardingDefaultBirthTime;
-      nextState = nextState.copyWith(birthTime: birthTime);
-    }
-
     emit(nextState);
   }
 
@@ -297,6 +290,28 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     );
 
     try {
+      // The single picker replaces the knowledge screen. Preserve the
+      // server's two checkpoints and keep a successful first write on retry.
+      if (submission.checkpoint == OnboardingCheckpoint.birthTime &&
+          currentUser?.birthTimeKnowledge != BirthTimeKnowledge.known) {
+        const knowledge = OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthTimeKnowledge,
+          birthTimeKnowledge: BirthTimeKnowledge.known,
+        );
+        final saved = await _onboardingRepository.submit(knowledge);
+        if (emit.isDone) return;
+        final user = saved.when(
+          intermediate: (user) => user,
+          finalSession: (_, _) =>
+              throw const AppFailure(AppFailureReason.internalServerError),
+        );
+        if (user.birthTimeKnowledge != BirthTimeKnowledge.known) {
+          throw const AppFailure(AppFailureReason.internalServerError);
+        }
+        _reportStepComplete(knowledge, user);
+        emit(state.copyWith(currentUser: user));
+      }
+
       final result = await _onboardingRepository.submit(submission);
       if (emit.isDone) return;
 
@@ -450,12 +465,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           birthTimeKnowledge: state.birthTimeKnowledge,
         ),
       AppConstants.onboardingBirthTimePickerPhysicalPage
-          when state.birthTimeKnowledge == BirthTimeKnowledge.unknown =>
-        const OnboardingCheckpointSubmission(
-          checkpoint: OnboardingCheckpoint.birthTimeKnowledge,
-          birthTimeKnowledge: BirthTimeKnowledge.unknown,
-        ),
-      AppConstants.onboardingBirthTimePickerPhysicalPage
           when state.birthTimeKnowledge == BirthTimeKnowledge.known &&
               state.birthTime != null =>
         OnboardingCheckpointSubmission(
@@ -582,7 +591,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
         : null;
     final targetPage = OnboardingCheckpointPage.pageIndexFor(
-      targetCheckpoint ?? user.computedNextRequiredCheckpoint,
+      targetCheckpoint ?? OnboardingCheckpointPage.checkpointForUser(user),
     );
     final targetPhysicalPage = targetPage == null
         ? null
@@ -597,14 +606,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         (targetPhysicalPage == AppConstants.onboardingBirthDatePhysicalPage
             ? AppConstants.onboardingDefaultBirthDate
             : null);
-    final birthTime =
-        canonicalBirthTime ??
-        (targetPhysicalPage ==
-                    AppConstants.onboardingBirthTimePickerPhysicalPage &&
-                birthTimeKnowledge == BirthTimeKnowledge.known
-            ? AppConstants.onboardingDefaultBirthTime
-            : null);
-
     return state.copyWith(
       currentPage: targetPage ?? state.currentPage,
       currentUser: user,
@@ -621,7 +622,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       birthLatitude: user.birthLatitude,
       birthLongitude: user.birthLongitude,
       birthTimeKnowledge: birthTimeKnowledge,
-      birthTime: birthTime,
+      birthTime: canonicalBirthTime,
       skipBirthTimePicker: skipBirthTimePicker ?? state.skipBirthTimePicker,
       // The backend sends an empty list, not null, until `preferences` is
       // submitted, so an empty canonical list means "not answered yet" and

@@ -19,11 +19,13 @@ class OnboardingConsentTermsSection extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: l10n.onboardingConsentReadOur,
-        style: typography.body.text5.copyWith(color: colors.text.secondary),
+        style: typography.body.text5Intrinsic128.copyWith(
+          color: colors.text.onOverlaySecondary,
+        ),
         children: [
           _consentGradientLink(
             l10n.onboardingTermsOfService,
-            typography.body.text5,
+            typography.body.text5Intrinsic128,
             linkKey: OnboardingKey.consentTermsLink,
             gradientKey: OnboardingKey.consentTermsGradient,
             onTap: () => AppUtils.openUrl(AppConstants.termsOfServiceLink),
@@ -31,7 +33,7 @@ class OnboardingConsentTermsSection extends StatelessWidget {
           TextSpan(text: l10n.onboardingConsentAnd),
           _consentGradientLink(
             l10n.onboardingPrivacyPolicy,
-            typography.body.text5,
+            typography.body.text5Intrinsic128,
             linkKey: OnboardingKey.consentPrivacyLink,
             gradientKey: OnboardingKey.consentPrivacyGradient,
             onTap: () => AppUtils.openUrl(AppConstants.privacyPolicyLink),

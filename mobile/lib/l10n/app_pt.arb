@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Começar com Pro",
   "paywallPlanWeekly": "Semanal",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Compreenda-se mais profundamente",
+  "loginWelcomeSubtitleEmphasis": "do que nunca",
+  "loginSignUpWithApple": "Cadastre-se com a Apple",
+  "loginSignUpWithGoogle": "Cadastre-se com o Google",
+  "loginSignUpWithFacebook": "Cadastre-se com o Facebook",
   "loginContinueWithGoogle": "Continuar com Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

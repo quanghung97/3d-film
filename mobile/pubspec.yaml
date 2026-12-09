@@ -248,3 +248,7 @@ flutter:
       fonts:
         - asset: assets/fonts/Manjari-Regular.ttf
           weight: 400
+    - family: IBM Plex Mono
+      fonts:
+        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+          weight: 400

@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Pro के साथ शुरू करें",
   "paywallPlanWeekly": "साप्ताहिक",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "खुद को इतनी गहराई से समझें,",
+  "loginWelcomeSubtitleEmphasis": "जितना पहले कभी नहीं समझा",
+  "loginSignUpWithApple": "Apple से साइन अप करें",
+  "loginSignUpWithGoogle": "Google से साइन अप करें",
+  "loginSignUpWithFacebook": "Facebook से साइन अप करें",
   "loginContinueWithGoogle": "Google से जारी रखें",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

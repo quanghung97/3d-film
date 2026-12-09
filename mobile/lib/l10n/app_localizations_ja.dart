@@ -1525,6 +1525,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loadingHide => '読み込み表示を閉じる';
 
   @override
+  String get paywallStartWithPro => 'Proで始める';
+
+  @override
   String get paywallPlanWeekly => '週額';
 
   @override
@@ -1907,6 +1910,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loginSubtitle => '続行する方法を選んでください。';
+
+  @override
+  String get loginWelcomeSubtitle => '自分自身を理解しましょう';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => '今までにない深さで';
+
+  @override
+  String get loginSignUpWithApple => 'Appleで登録';
+
+  @override
+  String get loginSignUpWithGoogle => 'Googleで登録';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebookで登録';
 
   @override
   String get loginContinueWithGoogle => 'Googleで続ける';

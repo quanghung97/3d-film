@@ -194,6 +194,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconToastX =>
       const SvgGenImage('assets/icons/icon_toast_x.svg');
 
+  /// File path: assets/icons/icon_welcome_facebook.svg
+  SvgGenImage get iconWelcomeFacebook =>
+      const SvgGenImage('assets/icons/icon_welcome_facebook.svg');
+
   /// File path: assets/icons/icon_zodiac_aquarius.svg
   SvgGenImage get iconZodiacAquarius =>
       const SvgGenImage('assets/icons/icon_zodiac_aquarius.svg');
@@ -247,6 +251,7 @@ class $AssetsIconsGen {
     iconToastCheck,
     iconToastInfo,
     iconToastX,
+    iconWelcomeFacebook,
     iconZodiacAquarius,
   ];
 }

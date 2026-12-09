@@ -1577,6 +1577,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get loadingHide => 'Laadindicator verbergen';
 
   @override
+  String get paywallStartWithPro => 'Begin met Pro';
+
+  @override
   String get paywallPlanWeekly => 'Wekelijks';
 
   @override
@@ -1975,6 +1978,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Kies hoe je wilt doorgaan.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Leer jezelf beter begrijpen';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'dan ooit tevoren';
+
+  @override
+  String get loginSignUpWithApple => 'Registreren met Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Registreren met Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Registreren met Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Doorgaan met Google';

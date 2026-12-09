@@ -46,9 +46,12 @@ class OnboardingBirthDate extends StatelessWidget {
                 child: SizedBox(
                   width: double.infinity,
                   child: Align(
-                    child: OnboardingBirthDateCard(
-                      birthDate: birthDate,
-                      onBirthDateChanged: onBirthDateChanged,
+                    child: Transform.translate(
+                      offset: Offset(0, -20.h),
+                      child: OnboardingBirthDateCard(
+                        birthDate: birthDate,
+                        onBirthDateChanged: onBirthDateChanged,
+                      ),
                     ),
                   ),
                 ),

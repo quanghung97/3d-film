@@ -1566,6 +1566,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get loadingHide => 'ซ่อนสถานะกำลังโหลด';
 
   @override
+  String get paywallStartWithPro => 'เริ่มต้นด้วย Pro';
+
+  @override
   String get paywallPlanWeekly => 'รายสัปดาห์';
 
   @override
@@ -1957,6 +1960,21 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'เลือกวิธีดำเนินการต่อ';
+
+  @override
+  String get loginWelcomeSubtitle => 'เข้าใจตัวเองอย่างลึกซึ้ง';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'กว่าที่เคย';
+
+  @override
+  String get loginSignUpWithApple => 'สมัครด้วย Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'สมัครด้วย Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'สมัครด้วย Facebook';
 
   @override
   String get loginContinueWithGoogle => 'ดำเนินการต่อด้วย Google';

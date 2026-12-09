@@ -37,7 +37,7 @@ void main() {
   });
   for (final locale in ['en', 'vi']) {
     testWidgets(
-      'step seven centers cards and scrolls after resize in $locale',
+      'step seven positions cards and scrolls after resize in $locale',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(390, 844);
@@ -88,7 +88,17 @@ void main() {
           final last = tester.getRect(
             find.byKey(OnboardingKey.readingLengthOption('deep')),
           );
-          expect((first.top + last.bottom) / 2, closeTo(viewport.center.dy, 1));
+          expect(
+            first.top,
+            closeTo(
+              viewport.top +
+                  tester
+                      .element(find.byKey(OnboardingKey.readingLengthList))
+                      .h(48),
+              1,
+            ),
+          );
+          expect(last.bottom, greaterThan(first.bottom));
           expect(first.center.dx, closeTo(viewport.center.dx, 1));
         }
 

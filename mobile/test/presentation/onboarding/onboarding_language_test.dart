@@ -96,6 +96,10 @@ void onboardingLanguageTests() {
     for (final code in ['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi']) {
       expect(find.byKey(OnboardingKey.languageOption(code)), findsOneWidget);
     }
+    expect(
+      tester.getSize(find.byKey(OnboardingKey.languageOption('en'))).height,
+      closeTo(52, 1),
+    );
     final optionRects = {
       for (final code in ['en', 'es', 'fr', 'zh', 'ja', 'ko', 'vi'])
         code: tester.getRect(find.byKey(OnboardingKey.languageOption(code))),

@@ -1840,6 +1840,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Начать с Pro",
   "paywallPlanWeekly": "На неделю",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2084,6 +2085,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Поймите себя глубже,",
+  "loginWelcomeSubtitleEmphasis": "чем когда-либо прежде",
+  "loginSignUpWithApple": "Регистрация через Apple",
+  "loginSignUpWithGoogle": "Регистрация через Google",
+  "loginSignUpWithFacebook": "Регистрация через Facebook",
   "loginContinueWithGoogle": "Продолжить с Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"

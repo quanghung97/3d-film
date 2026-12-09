@@ -1529,6 +1529,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loadingHide => '로딩 숨기기';
 
   @override
+  String get paywallStartWithPro => 'Pro로 시작';
+
+  @override
   String get paywallPlanWeekly => '주간';
 
   @override
@@ -1912,6 +1915,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loginSubtitle => '계속할 방법을 선택해 주세요.';
+
+  @override
+  String get loginWelcomeSubtitle => '자신을 깊이 이해하세요';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => '그 어느 때보다 깊이';
+
+  @override
+  String get loginSignUpWithApple => 'Apple로 가입';
+
+  @override
+  String get loginSignUpWithGoogle => 'Google로 가입';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebook으로 가입';
 
   @override
   String get loginContinueWithGoogle => 'Google로 계속';

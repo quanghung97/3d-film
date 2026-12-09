@@ -50,7 +50,7 @@ class OnboardingInterests extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: Padding(
-                      padding: EdgeInsets.only(top: 91.h),
+                      padding: EdgeInsets.only(top: 48.h),
                       child: OnboardingInterestsCard(
                         selected: selected,
                         onInterestToggled: onInterestToggled,

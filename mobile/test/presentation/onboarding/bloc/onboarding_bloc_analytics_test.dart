@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
@@ -53,7 +54,13 @@ void main() {
         ),
       );
       await _settle();
-      bloc.add(const OnboardingEvent.continueRequested());
+      bloc
+        ..add(
+          const OnboardingEvent.birthTimeChanged(
+            TimeOfDay(hour: 8, minute: 30),
+          ),
+        )
+        ..add(const OnboardingEvent.continueRequested());
       await _settle();
 
       final parameters = analytics.parametersOf(

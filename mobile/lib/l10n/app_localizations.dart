@@ -2072,6 +2072,12 @@ abstract class AppLocalizations {
   /// **'Hide loading'**
   String get loadingHide;
 
+  /// Onboarding paywall action to start a paid Pro plan
+  ///
+  /// In en, this message translates to:
+  /// **'Start with Pro'**
+  String get paywallStartWithPro;
+
   /// Weekly subscription plan title
   ///
   /// In en, this message translates to:
@@ -2803,6 +2809,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a way to continue.'**
   String get loginSubtitle;
+
+  /// Subtitle on the welcome and social sign-up screen
+  ///
+  /// In en, this message translates to:
+  /// **'Understand yourself at such level  that'**
+  String get loginWelcomeSubtitle;
+
+  /// Emphasized second part of the welcome subtitle, displayed after loginWelcomeSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'you have never been experienced'**
+  String get loginWelcomeSubtitleEmphasis;
+
+  /// Welcome screen sign-up button for Apple (iOS only)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Apple'**
+  String get loginSignUpWithApple;
+
+  /// Welcome screen sign-up button for Google
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Google'**
+  String get loginSignUpWithGoogle;
+
+  /// Welcome screen sign-up button for Facebook
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Facebook'**
+  String get loginSignUpWithFacebook;
 
   /// Google sign-in button
   ///

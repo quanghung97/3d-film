@@ -1854,6 +1854,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Proで始める",
   "paywallPlanWeekly": "週額",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -2098,6 +2099,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "自分自身を理解しましょう",
+  "loginWelcomeSubtitleEmphasis": "今までにない深さで",
+  "loginSignUpWithApple": "Appleで登録",
+  "loginSignUpWithGoogle": "Googleで登録",
+  "loginSignUpWithFacebook": "Facebookで登録",
   "loginContinueWithGoogle": "Googleで続ける",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"
