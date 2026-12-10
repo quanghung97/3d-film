@@ -781,7 +781,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                                 ..add(const LifeMapChartEvent.started()),
                           child: FilmScreen(
                             nativeChrome: widget.sidebarNavigation,
-                            localOverview: widget.sidebarNavigation,
+                            downloadMissingVoicePack: widget.sidebarNavigation,
                             onOpenSidebar: widget.sidebarNavigation
                                 ? () => Scaffold.of(context).openDrawer()
                                 : null,

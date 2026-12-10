@@ -47,6 +47,8 @@ import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/presentation/film/film_screen.dart';
+import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/domain/notification/i_notification_permission_manager.dart';
 import 'package:astara/core/iap/i_iap_service.dart';
 import 'package:astara/core/identifiers/client_message_id_generator.dart';
@@ -157,6 +159,28 @@ final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
 void main() {
   registerLogoutJourney();
   registerSidebarDeleteAccountJourney();
+  testWidgets('Birth Chart uses the Core Vedic Film source', (tester) async {
+    await sl.reset();
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
+    final auth = _TestAuthBloc()
+      ..setState(const AuthState.authenticated(_user));
+    final router = buildAppRouter(auth);
+    addTearDown(auth.close);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router, auth));
+    await tester.pumpAndSettle();
+    router.go(Routes.birthChart);
+    await tester.pumpAndSettle();
+    final film = tester
+        .element(find.byKey(FilmKey.backScope))
+        .findAncestorWidgetOfExactType<FilmScreen>()!;
+    expect(film.repository, same(sl<IFilmRepository>()));
+    expect(film.localOverview, isFalse);
+    expect(film.downloadMissingVoicePack, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   testWidgets('analytics maps all production routes to stable screen names', (
     tester,
   ) async {

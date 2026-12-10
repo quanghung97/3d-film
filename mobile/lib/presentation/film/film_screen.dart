@@ -56,6 +56,7 @@ class FilmScreen extends StatefulWidget {
     required this.chartIdentity,
     this.nativeChrome = false,
     this.localOverview = false,
+    this.downloadMissingVoicePack = false,
     this.onOpenSidebar,
     this.onOpenProfile,
     this.repository,
@@ -72,6 +73,9 @@ class FilmScreen extends StatefulWidget {
 
   /// Builds a short Film from the Birth Chart already loaded on the device.
   final bool localOverview;
+
+  /// Downloads the Film language pack when narration first needs it.
+  final bool downloadMissingVoicePack;
   final VoidCallback? onOpenSidebar;
   final VoidCallback? onOpenProfile;
 
@@ -340,7 +344,8 @@ class _FilmScreenState extends State<FilmScreen>
       _controller = controller;
       _narration = FilmNarrationController(
         voicePackFor: _voicePackFor,
-        downloadMissingVoicePack: widget.localOverview,
+        downloadMissingVoicePack:
+            widget.localOverview || widget.downloadMissingVoicePack,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
