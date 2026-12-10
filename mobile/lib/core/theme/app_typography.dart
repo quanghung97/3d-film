@@ -288,8 +288,8 @@ final class AppBodyTypography {
 
   TextStyle get text5Mono => text5Normal140.fontNormal;
 
-  /// Small link on the Film panel: IBM Plex Mono regular, 10/14.
-  TextStyle get filmCredits => text5Mono.copyWith(fontSize: 10.sp, height: 1.4);
+  /// Small link on the Film panel: IBM Plex Mono regular, 9/12.6.
+  TextStyle get filmCredits => text5Mono.copyWith(fontSize: 9.sp, height: 1.4);
 
   TextStyle get text5Normal140 => _text.bodySmall!.copyWith(
     height: 16.8 / 12,

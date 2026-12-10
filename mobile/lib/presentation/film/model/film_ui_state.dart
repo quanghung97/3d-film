@@ -23,7 +23,6 @@ enum FilmAction {
   next,
   holdReading,
   replayReading,
-  speed,
   aspects,
   mute,
   focus,

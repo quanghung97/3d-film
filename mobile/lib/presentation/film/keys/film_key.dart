@@ -8,6 +8,9 @@ abstract final class FilmKey {
   static const replayReading = ValueKey<String>('film.replayReading');
   static const readingCaption = ValueKey<String>('film.readingCaption');
   static const imageInformation = ValueKey<String>('film.imageInformation');
+  static const imageInformationLabel = ValueKey<String>(
+    'film.imageInformationLabel',
+  );
   static const play = ValueKey<String>('film.play');
   static const playStatus = ValueKey<String>('film.playStatus');
   static const generationErrorToast = ValueKey<String>(
@@ -28,6 +31,7 @@ abstract final class FilmKey {
   static const creditsSheet = ValueKey<String>('film.creditsSheet');
   static const creditsList = ValueKey<String>('film.creditsList');
   static const creditsClose = ValueKey<String>('film.creditsClose');
+  static const creditsTitle = ValueKey<String>('film.creditsTitle');
   static const settingsVoice = ValueKey<String>('film.settingsVoice');
   static const settingsStyle = ValueKey<String>('film.settingsStyle');
   static const settingsBack = ValueKey<String>('film.settingsBack');

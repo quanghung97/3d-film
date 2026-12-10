@@ -117,6 +117,8 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     );
     return FilmSurface(
       key: overview ? FilmKey.overview : FilmKey.reading,
+      roundedBottom: true,
+      safeBottom: false,
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
@@ -304,11 +306,6 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                         onPressed: () => action(FilmAction.replayReading),
                         child: Text(labels.text('replay')),
                       ),
-                    if (copy.flag('paced'))
-                      TextButton(
-                        onPressed: () => action(FilmAction.speed),
-                        child: Text('${data.number('speed') ?? 1}×'),
-                      ),
                     credits,
                   ],
                 ),
@@ -335,6 +332,7 @@ class FilmImageInformation extends StatelessWidget {
     ),
     child: Text(
       AppLocalizations.of(context)!.filmImageInformation,
+      key: FilmKey.imageInformationLabel,
       style: context.textTheme.body.filmCredits.copyWith(
         color: const Color(0xFFC6C2B8),
         decoration: TextDecoration.underline,

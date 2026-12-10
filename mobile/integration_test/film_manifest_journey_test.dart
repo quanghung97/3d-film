@@ -570,6 +570,30 @@ void main() {
       'synthesized the selected reading',
       () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
     );
+    await tester.tap(find.byKey(FilmKey.viewOverview));
+    final info = find.byKey(FilmKey.imageInformation);
+    await _until(
+      tester,
+      'returns to the chart with image information',
+      () async =>
+          find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+          info.hitTestable().evaluate().isNotEmpty,
+    );
+    await tester.tap(info);
+    final close = find.byKey(FilmKey.creditsClose);
+    await _until(
+      tester,
+      'shows the native image information header',
+      () async =>
+          find.byKey(FilmKey.creditsTitle).evaluate().isNotEmpty &&
+          close.hitTestable().evaluate().isNotEmpty,
+    );
+    await tester.tap(close);
+    await _until(
+      tester,
+      'dismisses the credits',
+      () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -803,6 +827,8 @@ void main() {
     );
     await tester.tap(find.byKey(FilmKey.imageInformation));
     await waitForCredits();
+    expect(find.byKey(FilmKey.creditsTitle), findsOneWidget);
+    expect(find.byKey(FilmKey.creditsClose).hitTestable(), findsOneWidget);
     final fullCreditsHeight = tester.getSize(credits).height;
     await _captureNativeFilm('credits-full');
     await closeCredits();

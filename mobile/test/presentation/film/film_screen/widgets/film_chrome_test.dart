@@ -256,10 +256,16 @@ void main() {
     final credits = find.byKey(FilmKey.imageInformation);
     final shortHeight = tester.getSize(sheet).height;
     expect(shortHeight, lessThan(844 * .4));
-    expect(tester.getBottomLeft(sheet).dy, 844);
+    expect(tester.getBottomLeft(sheet).dy, 844 - 34);
+    expect(tester.getTopLeft(sheet).dx, greaterThan(0));
     expect(tester.getBottomLeft(credits).dy, lessThanOrEqualTo(844 - 34));
     expect(find.byKey(FilmKey.viewOverview).hitTestable(), findsOneWidget);
     expect(frames.last[3], tester.getTopLeft(sheet).dy);
+    final creditLabel = tester.widget<Text>(
+      find.byKey(FilmKey.imageInformationLabel),
+    );
+    expect(creditLabel.style!.fontSize, lessThan(10));
+    expect(tester.widget<TextButton>(credits).onPressed, isNotNull);
 
     ui.value = reading(List.filled(30, shortCaption).join(' '));
     await tester.pump();
@@ -271,10 +277,12 @@ void main() {
     expect(credits.hitTestable(), findsOneWidget);
 
     tester.view.physicalSize = const Size(320, 600);
+    tester.view.padding = const FakeViewPadding();
     ui.value = reading(shortCaption);
     await tester.pumpAndSettle();
     expect(tester.getSize(sheet).height, lessThan(shortHeight));
     expect(credits.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(sheet).dy, lessThan(600));
     expect(frames.last[3], tester.getTopLeft(sheet).dy);
 
     ui.value = reading(shortCaption, playing: false);
