@@ -28,11 +28,10 @@ class SubscriptionWalletSection extends StatelessWidget {
         final isPro = user?.isPro ?? false;
 
         return SettingsCard(
-          group: l10n.settingsSubscriptionWalletSectionTitle,
-          groupKey: NavProfileKey.subscriptionSectionTitle,
           children: [
             SettingsTile(
               title: l10n.settingsCurrentSubscriptionTitle,
+              titleKey: NavProfileKey.subscriptionTitle,
               subtitle: isPro
                   ? l10n.settingsCurrentSubscriptionProActive
                   : l10n.settingsCurrentSubscriptionFreeActive,

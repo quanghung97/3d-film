@@ -3,6 +3,18 @@ import 'package:flutter/foundation.dart';
 /// Widget test keys for the `nav_profile` feature. One key utility per
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
+  static const back = ValueKey<String>('profile.back');
+  static const scrollView = ValueKey<String>('profile.scrollView');
+  static const evidence = ValueKey<String>('profile.evidence');
+  static const avatar = ValueKey<String>('profile.avatar');
+  static const readingVoiceTitle = ValueKey<String>(
+    'profile.readingVoiceTitle',
+  );
+  static const subscriptionTitle = ValueKey<String>(
+    'profile.subscriptionTitle',
+  );
+  static const termsTitle = ValueKey<String>('profile.termsTitle');
+
   static const readingVoiceCapture = ValueKey<String>(
     'profile.readingVoiceCapture',
   );

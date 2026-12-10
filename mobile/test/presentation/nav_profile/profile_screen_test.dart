@@ -31,8 +31,10 @@ import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpreta
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 import '../../support/test_auth_bloc.dart';
+import '../../visual/ui_evidence_capture.dart';
 
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -195,95 +197,103 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('lays the settings out as the flat list of Figma 2174:30437', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp(
-          // The language row's name comes from the router-backed `l10n`.
-          navigatorKey: rootNavigatorKey,
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: _ProfileHarness(
-              user: UserEntity(
-                id: 'user-1',
-                isNewUser: false,
-                hasCompletedOnboarding: true,
-                language: 'en',
-                name: 'arjuna',
-                email: 'arjuna@astara.ast',
-                hasJournalPin: true,
+  testWidgets(
+    'matches the Profile frame and keeps secondary settings reachable',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 869)
+        ..padding = const FakeViewPadding(top: 44);
+      addTearDown(tester.view.resetPadding);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: RepaintBoundary(
+                key: NavProfileKey.evidence,
+                child: _ProfileHarness(
+                  user: UserEntity(
+                    id: 'profile-layout',
+                    isNewUser: false,
+                    hasCompletedOnboarding: true,
+                    language: 'en',
+                    name: 'Arjuna',
+                    email: 'arjuna@lifelight.ast',
+                    readingVoice: ReadingVoiceEnum.poeticStoryteller,
+                    readingLength: ReadingDepthEnum.balanced,
+                    hasJournalPin: true,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    final username = find.byKey(NavProfileKey.username);
-    final colors = tester.element(username).appColors;
-    final white = colors.text.base.white;
-    final whiteSecondary = colors.text.base.whiteSecondary;
+      final email = find.byKey(NavProfileKey.userEmail);
+      expect(tester.widget<Text>(email).style?.fontFamily, 'IBM Plex Mono');
+      expect(tester.getTopLeft(email).dx, 88);
+      final back = find.byKey(NavProfileKey.back);
+      expect(tester.getRect(back), const Rect.fromLTWH(20, 64, 32, 32));
+      expect(
+        tester.getRect(find.byKey(NavProfileKey.avatar)),
+        const Rect.fromLTWH(24, 124, 48, 48),
+      );
+      final voice = find.byKey(NavProfileKey.readingVoiceTitle);
+      final colors = tester.element(voice).appColors;
+      _expectTextStyle(
+        tester,
+        voice,
+        14,
+        FontWeight.w500,
+        17.92,
+        colors.text.base.white,
+      );
+      expect(tester.getTopLeft(voice).dy, closeTo(216, 2));
+      expect(
+        tester.getTopLeft(find.byKey(NavProfileKey.subscriptionTitle)).dy,
+        closeTo(524, 3),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(NavProfileKey.termsTitle)).dy,
+        closeTo(675, 3),
+      );
+      final deleteAccount = find.byKey(NavProfileKey.deleteAccountTitle);
+      expect(
+        tester.widget<Text>(deleteAccount).style?.color,
+        colors.status.error,
+      );
+      expect(deleteAccount.hitTestable(), findsOneWidget);
+      expect(find.byKey(NavProfileKey.subscriptionSectionTitle), findsNothing);
+      expect(find.byKey(NavProfileKey.legalsSectionTitle), findsNothing);
+      final pin = find.byKey(NavProfileKey.journalPinTile);
+      expect(pin.hitTestable(), findsNothing);
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          NavProfileKey.evidence,
+          screen: 'profile',
+          state: 'figma-default',
+          locale: 'en',
+          theme: 'western',
+        ),
+      );
 
-    // Bodytext 2/Medium beside the 48px avatar inset 24 from the edge.
-    _expectTextStyle(tester, username, 20, FontWeight.w500, 25.6, white);
-    expect(tester.getTopLeft(username).dx, 88);
-    _expectTextStyle(
-      tester,
-      find.byKey(NavProfileKey.userEmail),
-      12,
-      FontWeight.w400,
-      15.36,
-      whiteSecondary,
-    );
-
-    // Rows sit directly on the 24px page inset: no card frame or row padding.
-    final pinTitle = find.byKey(NavProfileKey.journalPinTitle);
-    expect(tester.getTopLeft(pinTitle).dx, 24);
-    _expectTextStyle(tester, pinTitle, 14, FontWeight.w500, 17.92, white);
-    _expectTextStyle(
-      tester,
-      find.byKey(NavProfileKey.journalPinDescription),
-      12,
-      FontWeight.w400,
-      15.36,
-      whiteSecondary,
-    );
-
-    // Bodytext 5/SemiBold white group titles, each after a full-width line.
-    for (final key in [
-      NavProfileKey.subscriptionSectionTitle,
-      NavProfileKey.legalsSectionTitle,
-    ]) {
-      final title = find.byKey(key);
-      await tester.ensureVisible(title);
-      expect(tester.getTopLeft(title).dx, 24);
-      _expectTextStyle(tester, title, 12, FontWeight.w600, 15.36, white);
-    }
-    for (final key in [
-      NavProfileKey.subscriptionDivider,
-      NavProfileKey.legalsDivider,
-    ]) {
-      final divider = find.byKey(key);
-      expect(divider, findsOneWidget);
-      expect(tester.widget<Divider>(divider).color, colors.stroke.strokeColor3);
-      expect(tester.widget<Divider>(divider).thickness, 1);
-      expect(tester.getRect(divider).left, 24);
-      expect(tester.getRect(divider).width, 342);
-    }
-
-    final deleteAccount = find.byKey(NavProfileKey.deleteAccountTitle);
-    expect(
-      tester.widget<Text>(deleteAccount).style?.color,
-      colors.status.error,
-    );
-  });
+      await tester.ensureVisible(pin);
+      await tester.pumpAndSettle();
+      expect(pin.hitTestable(), findsOneWidget);
+      expect(find.byKey(NavProfileKey.astrologySystemTile), findsOneWidget);
+      tester.view.physicalSize = const Size(320, 680);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 void _expectTextStyle(

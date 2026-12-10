@@ -145,6 +145,7 @@ class _HomeScreenView extends StatefulWidget {
 class _HomeScreenViewState extends State<_HomeScreenView>
     with WidgetsBindingObserver {
   PageController? _pageController;
+  int _profileReturnIndex = AppBottomNavDestination.home.index;
 
   bool _backgrounded = false;
   bool _pinOpen = false;
@@ -467,6 +468,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
     if (index == AppBottomNavDestination.profile.index) {
+      _profileReturnIndex = pages.state.page;
       // The page cubit changes before PageView fires onPageChanged.
       unawaited(context.read<NotificationStatusCubit>().load());
     }
@@ -728,6 +730,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                             ),
                           ),
                       child: ProfileScreen(
+                        onBack: () => _onNavigationTap(_profileReturnIndex),
                         createPreferences:
                             widget.dependencies.createInterpretationPreferences,
                       ),
@@ -771,7 +774,8 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
                 final ownsChrome =
                     pageState.page == AppBottomNavDestination.film.index ||
-                    pageState.page == AppBottomNavDestination.home.index;
+                    pageState.page == AppBottomNavDestination.home.index ||
+                    pageState.page == AppBottomNavDestination.profile.index;
                 final pages = PageView(
                   physics: const NeverScrollableScrollPhysics(),
                   key: HomeKey.content,

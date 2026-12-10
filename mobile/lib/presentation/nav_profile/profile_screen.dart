@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/app_back_button.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
@@ -28,13 +30,20 @@ import 'package:astara/presentation/nav_profile/widgets/delete_account_content.d
 import 'package:astara/presentation/nav_profile/widgets/legals_section.dart';
 import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:astara/presentation/nav_profile/widgets/preferences_section.dart';
+import 'package:astara/presentation/nav_profile/widgets/profile_extra_settings.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/nav_profile/widgets/subscription_wallet_section.dart';
 import 'package:astara/presentation/nav_profile/widgets/user_profile_section/user_profile_section.dart';
 import 'package:astara/shared/utils/app_utils.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({required this.createPreferences, super.key});
+  const ProfileScreen({
+    required this.createPreferences,
+    this.onBack,
+    super.key,
+  });
+
+  final VoidCallback? onBack;
 
   /// Builds the bloc the astrology-system sheet owns, supplied by the Home
   /// composition boundary. A factory rather than an instance: the sheet is
@@ -101,91 +110,121 @@ class ProfileScreen extends StatelessWidget {
           listener: _authUserChangeListener,
         ),
       ],
-      child: Column(
-        children: [
-          //* User Profile Section: avatar, name and email above the list
-          Padding(
-            padding: EdgeInsets.fromLTRB(24.w, 48.h, 24.w, 24.h),
-            child: const UserProfileSection(),
-          ),
-
-          Expanded(
-            child: RefreshWrapper(
-              onRefresh: () => _onRefresh(context),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24.w, 12.h, 24.w, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    //* Preferences Section: reading, PIN, language, system, alerts
-                    PreferencesSection(
-                      onReadingVoicePressed: () {
-                        _onReadingVoicePressed(context);
-                      },
-                      onReadingDepthPressed: () {
-                        _onReadingDepthPressed(context);
-                      },
-                      onJournalPinPressed: () {
-                        _onJournalPinPressed(context);
-                      },
-                      onLanguagePressed: () {
-                        _onLanguagePressed(context);
-                      },
-                      onAstrologySystemPressed: () {
-                        _onAstrologySystemPressed(context);
-                      },
-                    ),
-
-                    // A full-width line centred in Figma's 24 + 24 gap.
-                    Divider(
-                      key: NavProfileKey.subscriptionDivider,
-                      height: 48.h,
-                      thickness: 1.r,
-                      color: context.appColors.stroke.strokeColor3,
-                    ),
-
-                    //* Subscription & Wallet Section: plan and restore rows
-                    SubscriptionWalletSection(
-                      onCurrentSubscriptionPressed: () {
-                        _onCurrentSubscriptionPressed(context);
-                      },
-                      onRestorePurchasesPressed: () {
-                        _onRestorePurchasesPressed(context);
-                      },
-                    ),
-
-                    Divider(
-                      key: NavProfileKey.legalsDivider,
-                      height: 48.h,
-                      thickness: 1.r,
-                      color: context.appColors.stroke.strokeColor3,
-                    ),
-
-                    //* Legals Section: policies, log out and delete account
-                    LegalsSection(
-                      onTermsPressed: () {
-                        _onTermsPressed(context);
-                      },
-                      onPrivacyPressed: () {
-                        _onPrivacyPressed(context);
-                      },
-                      onLogoutPressed: () {
-                        _onLogoutPressed(context);
-                      },
-                      onDeleteAccountPressed: () {
-                        _onDeleteAccountPressed(context);
-                      },
-                    ),
-                    16.verticalSpace,
-                    const AppCurrentVersion(),
-
-                    24.verticalSpace,
-                  ],
-                ),
-              ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF0F0F0F), Color(0xFF0F0F0F), Color(0xFF30281D)],
+              stops: [0, 0.7962, 1],
             ),
           ),
-        ],
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                //* Profile Toolbar Section: Back to the previous destination.
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    context.w(20),
+                    context.r(20),
+                    context.w(20),
+                    context.r(20),
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      label: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      button: true,
+                      child: AppBackButton(
+                        key: NavProfileKey.back,
+                        onPressed:
+                            onBack ?? () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: RefreshWrapper(
+                    onRefresh: () => _onRefresh(context),
+                    child: SingleChildScrollView(
+                      key: NavProfileKey.scrollView,
+                      padding: EdgeInsets.fromLTRB(
+                        context.w(24),
+                        context.r(8),
+                        context.w(24),
+                        MediaQuery.paddingOf(context).bottom + context.h(24),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          //* Identity Section: Existing avatar and account metadata.
+                          const UserProfileSection(),
+                          SizedBox(height: context.r(32)),
+
+                          //* Preferences Section: Reading, language and notifications.
+                          PreferencesSection(
+                            onReadingVoicePressed: () =>
+                                _onReadingVoicePressed(context),
+                            onReadingDepthPressed: () =>
+                                _onReadingDepthPressed(context),
+                            onLanguagePressed: () =>
+                                _onLanguagePressed(context),
+                          ),
+                          Divider(
+                            key: NavProfileKey.subscriptionDivider,
+                            height: context.r(48),
+                            thickness: 1,
+                            color: context.appColors.stroke.strokeColor3,
+                          ),
+
+                          //* Subscription Section: Plan and restore purchases.
+                          SubscriptionWalletSection(
+                            onCurrentSubscriptionPressed: () =>
+                                _onCurrentSubscriptionPressed(context),
+                            onRestorePurchasesPressed: () =>
+                                _onRestorePurchasesPressed(context),
+                          ),
+                          Divider(
+                            key: NavProfileKey.legalsDivider,
+                            height: context.r(48),
+                            thickness: 1,
+                            color: context.appColors.stroke.strokeColor3,
+                          ),
+
+                          //* Legal Section: Policies and account actions.
+                          LegalsSection(
+                            onTermsPressed: () => _onTermsPressed(context),
+                            onPrivacyPressed: () => _onPrivacyPressed(context),
+                            onLogoutPressed: () => _onLogoutPressed(context),
+                            onDeleteAccountPressed: () =>
+                                _onDeleteAccountPressed(context),
+                          ),
+                          SizedBox(height: context.r(38)),
+
+                          //* Extra Settings Section: Existing account controls below the reference.
+                          ProfileExtraSettings(
+                            onJournalPinPressed: () =>
+                                _onJournalPinPressed(context),
+                            onAstrologySystemPressed: () =>
+                                _onAstrologySystemPressed(context),
+                          ),
+                          SizedBox(height: context.h(16)),
+                          const AppCurrentVersion(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

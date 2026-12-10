@@ -17,6 +17,7 @@ import 'package:astara/domain/notification/i_notification_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/preferences_section.dart';
+import 'package:astara/presentation/nav_profile/widgets/profile_extra_settings.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 import '../../../support/test_auth_bloc.dart';
@@ -251,12 +252,18 @@ Widget _harness(NotificationStatusCubit cubit, {UserEntity? user}) =>
           ],
           child: const Scaffold(
             body: SingleChildScrollView(
-              child: PreferencesSection(
-                onReadingVoicePressed: _noop,
-                onReadingDepthPressed: _noop,
-                onJournalPinPressed: _noop,
-                onLanguagePressed: _noop,
-                onAstrologySystemPressed: _noop,
+              child: Column(
+                children: [
+                  PreferencesSection(
+                    onReadingVoicePressed: _noop,
+                    onReadingDepthPressed: _noop,
+                    onLanguagePressed: _noop,
+                  ),
+                  ProfileExtraSettings(
+                    onJournalPinPressed: _noop,
+                    onAstrologySystemPressed: _noop,
+                  ),
+                ],
               ),
             ),
           ),

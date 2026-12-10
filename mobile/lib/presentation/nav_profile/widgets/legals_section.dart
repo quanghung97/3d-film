@@ -23,11 +23,10 @@ class LegalsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return SettingsCard(
-      group: l10n.settingsLegalsSectionTitle,
-      groupKey: NavProfileKey.legalsSectionTitle,
       children: [
         SettingsTile(
           title: l10n.settingsTermsAndConditionsTitle,
+          titleKey: NavProfileKey.termsTitle,
           onTap: onTermsPressed,
         ),
         SettingsTile(

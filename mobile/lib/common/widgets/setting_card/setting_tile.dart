@@ -65,7 +65,7 @@ class SettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: verticalPadding.h),
+        padding: EdgeInsets.symmetric(vertical: context.r(verticalPadding)),
         child: Row(
           children: [
             Expanded(
@@ -143,19 +143,15 @@ class _SettingsTileContent extends StatelessWidget {
         Text(
           title,
           key: titleKey,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: context.textTheme.body.text4Medium.copyWith(color: titleColor),
         ),
 
         if (hasSubtitle) ...[
-          2.verticalSpace,
+          SizedBox(height: context.r(2)),
           Text(
             subtitle!,
             key: subtitleKey,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.body.text5Intrinsic128.copyWith(
+            style: context.textTheme.body.text5Mono.copyWith(
               color: context.appColors.text.base.whiteSecondary,
             ),
           ),

@@ -8,8 +8,6 @@ import 'package:astara/common/widgets/setting_card/setting_tile.dart';
 import 'package:astara/common/wrapper/auth_user_wrapper.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
-import 'package:astara/common/display/astrology_mode_display.dart';
-import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
@@ -22,18 +20,14 @@ class PreferencesSection extends StatelessWidget {
   const PreferencesSection({
     required this.onReadingVoicePressed,
     required this.onReadingDepthPressed,
-    required this.onJournalPinPressed,
     required this.onLanguagePressed,
-    required this.onAstrologySystemPressed,
     super.key,
   });
 
   final VoidCallback onReadingVoicePressed;
   final VoidCallback onReadingDepthPressed;
-  final VoidCallback onJournalPinPressed;
 
   final VoidCallback onLanguagePressed;
-  final VoidCallback onAstrologySystemPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +41,7 @@ class PreferencesSection extends StatelessWidget {
               children: [
                 SettingsTile(
                   title: l10n.settingsReadingVoiceTitle,
+                  titleKey: NavProfileKey.readingVoiceTitle,
                   subtitle: user.readingVoice?.title(l10n) ?? '...',
                   onTap: onReadingVoicePressed,
                 ),
@@ -56,38 +51,13 @@ class PreferencesSection extends StatelessWidget {
                   onTap: onReadingDepthPressed,
                 ),
                 SettingsTile(
-                  key: NavProfileKey.journalPinTile,
-                  title: l10n.settingsJournalSecurityPinTitle,
-                  titleKey: NavProfileKey.journalPinTitle,
-                  subtitle: user.hasJournalPin == false
-                      ? l10n.settingsJournalSecurityPinCreate
-                      : l10n.settingsJournalSecurityPinChange,
-                  subtitleKey: NavProfileKey.journalPinDescription,
-                  onTap: onJournalPinPressed,
-                ),
-                // SettingsTile(
-                //   title: l10n.journalAiOptinTitle,
-                //   subtitle: l10n.journalAiOptinSubtitle,
-                //   switchKey: NavProfileKey.aiOptinSwitch,
-                //   switchValue: user.journalAiOptin ?? false,
-                //   onSwitchChanged: onAiOptinChanged,
-                // ),
-
-                SettingsTile(
                   key: NavProfileKey.languagePreferenceTile,
                   title: l10n.settingsLanguageTitle,
+                  verticalPadding: 16,
                   subtitle: AppLanguageManager.mapLanguageCodeToName(
                     selectedLanguage,
                   ),
                   onTap: onLanguagePressed,
-                ),
-                SettingsTile(
-                  key: NavProfileKey.astrologySystemTile,
-                  title: l10n.settingsAstrologySystemTitle,
-                  verticalPadding: 16,
-                  subtitle: user.astrologyMode.displayName(l10n),
-                  subtitleKey: NavProfileKey.astrologySystemSubtitle,
-                  onTap: onAstrologySystemPressed,
                 ),
                 BlocListener<NotificationStatusCubit, NotificationStatusState>(
                   listenWhen: (previous, current) =>

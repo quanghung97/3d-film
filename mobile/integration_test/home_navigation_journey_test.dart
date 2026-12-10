@@ -33,6 +33,7 @@ import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/journal/entities/journal_pin_status.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
@@ -93,6 +94,48 @@ import 'package:astara/core/analytics/screen_view_tracker.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('CAPTURE_PROFILE_LAYOUT')) {
+    testWidgets('Profile renders from the sidebar and returns to Home', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          sidebarNavigation: true,
+          user: const UserEntity(
+            id: 'profile-layout',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            name: 'Arjuna',
+            email: 'arjuna@lifelight.ast',
+            readingVoice: ReadingVoiceEnum.poeticStoryteller,
+            readingLength: ReadingDepthEnum.balanced,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('profile')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NavProfileKey.username).hitTestable(), findsOneWidget);
+      final back = find.byKey(NavProfileKey.back);
+      expect(back.hitTestable(), findsOneWidget);
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll(RegExp('[-:]'), '')
+          .replaceFirst('T', '-');
+      await binding.takeScreenshot(
+        'profile--sidebar-entry--iphone-17e--en--western--$stamp',
+      );
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.upcomingList).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    return;
+  }
   testWidgets(
     'Birth chart and native Upcoming Events open the selected TSX scene',
     (tester) async {
@@ -1442,6 +1485,7 @@ Widget _harness({
   ScreenViewTracker? screenTracking,
   bool sidebarNavigation = false,
   int? initialIndex,
+  UserEntity? user,
   IFilmSkyRepository? filmSkyRepository,
   FakeLifeMapChartRepository? lifeMapChartRepository,
   IFilmUpcomingRepository? filmUpcomingRepository,
@@ -1452,7 +1496,9 @@ Widget _harness({
   // below the app would be out of their scope.
   return MultiBlocProvider(
     providers: [
-      BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+      BlocProvider<AuthBloc>(
+        create: (_) => user == null ? TestAuthBloc() : TestAuthBloc(user: user),
+      ),
       BlocProvider<AppLanguageBloc>(
         create: (_) =>
             testAppLanguageBloc()
