@@ -78,6 +78,45 @@ void main() {
     });
   });
 
+  test('plays a selected reading with its own native narration clip', () async {
+    final scripts = <String>[];
+    final narration = FilmNarrationController(
+      voicePackFor: (_) => null,
+      runJavaScript: (script) async => scripts.add(script),
+    );
+    addTearDown(narration.dispose);
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'film',
+      'filmId': 'film',
+      'locale': 'vi',
+      'readings': [
+        {'id': 'intro', 'text': 'Bầu trời của bạn.', 'locale': 'vi'},
+      ],
+      'readingDetails': [
+        {'id': 'detail', 'text': 'Đây là đoạn đọc lại.', 'locale': 'vi'},
+      ],
+    });
+    unawaited(
+      narration.handleWebMessage({
+        'type': 'narration.playReading',
+        'filmId': 'film',
+        'readingId': 'detail',
+      }),
+    );
+    await player.firstPlay.future.timeout(const Duration(seconds: 4));
+    expect(
+      scripts.any(
+        (script) =>
+            script.contains('setSingleNarrationPlan') &&
+            script.contains('"readingId":"detail"'),
+      ),
+      isTrue,
+    );
+    expect(deviceLocales, contains('vi-VN'));
+    expect(player.loads, 2);
+  });
+
   test('publishes a ready clock after resuming through buffering', () async {
     final scripts = <String>[];
     final narration = FilmNarrationController(

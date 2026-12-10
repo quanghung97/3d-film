@@ -137,6 +137,8 @@ class _FilmScreenState extends State<FilmScreen>
   Future<void> _javascriptQueue = Future<void>.value();
   bool _webViewClosing = false;
   bool get _sendingChart => _sendingChartGeneration == _chartSendGeneration;
+  bool get _waitForVoice =>
+      widget.localOverview || widget.downloadMissingVoicePack;
 
   @override
   bool get wantKeepAlive => true;
@@ -344,8 +346,7 @@ class _FilmScreenState extends State<FilmScreen>
       _controller = controller;
       _narration = FilmNarrationController(
         voicePackFor: _voicePackFor,
-        downloadMissingVoicePack:
-            widget.localOverview || widget.downloadMissingVoicePack,
+        downloadMissingVoicePack: _waitForVoice,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -408,7 +409,7 @@ class _FilmScreenState extends State<FilmScreen>
                     ui.playStatus == FilmPlayStatus.unavailable) {
                   _playWhenReady = null;
                 } else if (ui.active &&
-                    (widget.localOverview
+                    (_waitForVoice
                         ? ui.playStatus == FilmPlayStatus.ready
                         : ui.playStatus.canStart)) {
                   _playWhenReady = null;
@@ -495,7 +496,7 @@ class _FilmScreenState extends State<FilmScreen>
     }
     final status = _filmUi.value?.playStatus;
     if ((action == FilmAction.play && status == FilmPlayStatus.pending) ||
-        (widget.localOverview &&
+        (_waitForVoice &&
             status == FilmPlayStatus.preparing &&
             (action == FilmAction.play || action == FilmAction.playOverview))) {
       _playWhenReady = action;

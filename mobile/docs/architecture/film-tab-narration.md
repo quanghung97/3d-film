@@ -30,7 +30,7 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-07
+last-updated: 2026-12-10
 ---
 
 # Film narration
@@ -139,6 +139,8 @@ Film runs synthesis and preview locally after download. The worker loads only th
 After the final ONNX synthesis reply for the full Film, the controller releases the worker if no synthesis requests are pending. It then assembles the WAV timeline and preloads it for playback. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering. An in-flight preparation can finish while Film is inactive. A chart or language change cancels outstanding voice requests and replaces the timeline.
 
 The opening uses elapsed WebView time and automatically continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses its video, clears its source, and resets the media element when the shot ends or playback suspends. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
+
+For an individual reading, Replay sends `narration.playReading` to Flutter when narration is prepared. The controller synthesizes a clip for the selected reading, sends its timing plan to the WebView, and starts the native player. Replay within a paused Film timeline seeks the existing track; when narration is unavailable, the reading remains visual-only.
 
 The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause restores scene controls and resuming locks them again. Overview also restores controls at the chapter end.
 

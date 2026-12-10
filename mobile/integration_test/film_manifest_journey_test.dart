@@ -268,6 +268,7 @@ void main() {
             home: Scaffold(
               body: FilmScreen(
                 nativeChrome: true,
+                downloadMissingVoicePack: true,
                 isActive: true,
                 chartIdentity: filmChartIdentity(user),
                 repository: film,
@@ -301,6 +302,11 @@ void main() {
       (() => {
         const api = window.AstaraFilm;
         const setPlan = api.setNarrationPlan;
+        const nativeAction = api.nativeAction;
+        api.nativeAction = (action, value) => {
+          (window.__fallbackActions ??= []).push(action);
+          nativeAction(action, value);
+        };
         api.setNarrationPlan = plan => {
           window.__fallbackPlanReady = true;
           setPlan(plan);
@@ -317,6 +323,12 @@ void main() {
           if (message.startsWith('{')) {
             const event = JSON.parse(message);
             if (event.type === 'narration.prepare') window.__fallbackRequest = event;
+            if (event.type === 'film.ui') {
+              const {view, playing, active, playStatus, reading} = event;
+              window.__fallbackUi = {view, playing, active, playStatus, caption: reading?.caption};
+            }
+            if (event.type === 'narration.playOpening' || event.type === 'narration.playFilm')
+              (window.__fallbackPlayback ??= []).push(event.type);
           }
           send(message);
         }};
@@ -337,14 +349,22 @@ void main() {
       ''');
     });
     final caption = find.byKey(FilmKey.readingCaption);
-    await _until(
-      tester,
-      'starts English playback without another tap',
-      () async {
-        return caption.evaluate().isNotEmpty &&
-            tester.widget<Text>(caption).data == 'The sky is yours to read.';
-      },
-    );
+    try {
+      await _until(
+        tester,
+        'starts English playback without another tap',
+        () async {
+          return caption.evaluate().isNotEmpty &&
+              tester.widget<Text>(caption).data == 'The sky is yours to read.';
+        },
+      );
+    } on TestFailure {
+      final trace = await web.runJavaScriptReturningResult('''
+        JSON.stringify({ actions: window.__fallbackActions, ui: window.__fallbackUi,
+          playback: window.__fallbackPlayback, visibility: document.visibilityState })
+      ''');
+      fail('Retry did not start English playback. Film trace: $trace');
+    }
     expect(
       tester.widget<Text>(fallback).data,
       'Bài đọc và lời dẫn bằng tiếng Anh',
@@ -359,6 +379,102 @@ void main() {
     expect(await preferences.getString(voiceKey), 'vi');
     expect(Localizations.localeOf(tester.element(fallback)).languageCode, 'vi');
     expect(film.requests, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('replay narrates an individual reading through native controls', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'film-replay-journey',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      mode: AstrologyMode.western,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    final film = _FilmRepository(_westernManifest);
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmScreen(
+                nativeChrome: true,
+                isActive: true,
+                chartIdentity: filmChartIdentity(user),
+                repository: film,
+                voicePack: _InstalledEnglishVoicePack(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _until(
+      tester,
+      'mounted Film',
+      () async =>
+          find.byKey(FilmKey.webView).evaluate().isNotEmpty &&
+          film.requests == 1,
+    );
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    final pcm = base64Encode(Uint8List(22050 * 2));
+    await web.runJavaScript('''
+      (() => {
+        const api = window.AstaraFilm;
+        const setPlan = api.setNarrationPlan;
+        api.setNarrationPlan = plan => { window.__replayPrepared = true; setPlan(plan); };
+        const setSingle = api.setSingleNarrationPlan;
+        api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
+        api.synthesizeVoice = (id, locale, text) => {
+          window.AstaraFilmChannel.postMessage(JSON.stringify({
+            type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
+          }));
+        };
+      })();
+    ''');
+    film.deliver.complete();
+    await _until(
+      tester,
+      'prepared Film narration',
+      () => _has(web, 'window.__replayPrepared === true'),
+    );
+    await web.runJavaScript(
+      "window.AstaraFilm.nativeAction('reading', 'identity');",
+    );
+    await _until(
+      tester,
+      'showed the replay control',
+      () async => find.byKey(FilmKey.replayReading).evaluate().length == 1,
+    );
+    await _captureNativeFilm('reading-replay-ready');
+    await tester.tap(find.byKey(FilmKey.replayReading));
+    await _until(
+      tester,
+      'synthesized the selected reading',
+      () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

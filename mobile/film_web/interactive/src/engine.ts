@@ -967,7 +967,8 @@ const jumpWithinFilm = (chart: FilmChartPayload, direction: -1 | 1) => {
 export const replayReading = (reading: FilmReading, chart: FilmChartPayload) => {
   if (isFilmPlaying()) return;
   if (!reading.ruleScene || playbackChart !== chart || playbackIds[playbackIndex] !== reading.id) {
-    start(reading.id, chart, !reading.ruleScene);
+    if (narrationPlan) startNarrationReading(reading.id, chart);
+    else start(reading.id, chart, !reading.ruleScene);
     return;
   }
   if (!C.reduced) assignCameraVariant(reading, chart, true);
