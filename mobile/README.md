@@ -218,6 +218,9 @@ contain JSON; otherwise generation stops without changing existing output.
 Generated files under `lib/core/design_system/**/generated/` must not be edited
 manually.
 
+The design-system font families are **Font Normal = IBM Plex Mono** and **Font Serif = Lora**.
+Use the shared typography styles so the app keeps following these tokens.
+
 The command also generates
 `tool/figma_tokens/generated/figma_token_manifest.json`, used by the Figma
 workflow to map `boundVariables` to Dart APIs such as

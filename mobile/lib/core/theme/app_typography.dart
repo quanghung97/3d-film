@@ -18,7 +18,7 @@ final class AppTypography {
   final AppTitleTypography title;
   final AppBodyTypography body;
 
-  /// Body scale rendered with the design system's normal face (Manjari).
+  /// Body scale rendered with the design system's normal face (IBM Plex Mono).
   /// Resolve only when requested, reusing this instance's inherited theme.
   late final AppBodyTypography normal = AppBodyTypography(
     body._text.apply(fontFamily: AppTokenFontFamilies.normal),
@@ -233,7 +233,7 @@ final class AppBodyTypography {
 
   /// 14px/127.43% caption, the same intrinsic-% metric as [text6] one size
   /// up — used through `.normal` for the rectification step label (Figma
-  /// `297:1274`, Manjari 400/14).
+  /// `297:1274`, IBM Plex Mono 400/14).
   TextStyle get text4Caption => _text.bodyMedium!.copyWith(
     height: 1.2743,
     fontWeight: FontWeight.w400,
@@ -264,8 +264,8 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
-  /// 14px/140%, the Manjari metric — used through `.fontNormal` for the PIN
-  /// hint and calendar day numbers (Figma `860:9120` / `860:8119`, Manjari
+  /// 14px/140%, the IBM Plex Mono metric — used through `.fontNormal` for the PIN
+  /// hint and calendar day numbers (Figma `860:9120` / `860:8119`, IBM Plex Mono
   /// 400/14, line height 19.6). Neither [text4Intrinsic] (128%) nor
   /// [text4Caption] (127.43%) matches this ratio.
   TextStyle get text4Normal140 => _text.bodyMedium!.copyWith(
@@ -283,14 +283,12 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
-  /// 12px/140%, the Manjari metric one size down from [text4Normal140] — used
+  /// 12px/140%, the IBM Plex Mono metric one size down from [text4Normal140] — used
   /// through `.fontNormal` for the entry timestamp (Figma `339:10064`,
-  /// Manjari 400/12, line height 16.8).
-  TextStyle get text4Mono =>
-      text4Normal140.copyWith(fontFamily: 'IBM Plex Mono');
+  /// IBM Plex Mono 400/12, line height 16.8).
+  TextStyle get text4Mono => text4Normal140.fontNormal;
 
-  TextStyle get text5Mono =>
-      text5Normal140.copyWith(fontFamily: 'IBM Plex Mono');
+  TextStyle get text5Mono => text5Normal140.fontNormal;
 
   /// Small link on the Film panel: IBM Plex Mono regular, 10/14.
   TextStyle get filmCredits => text5Mono.copyWith(fontSize: 10.sp, height: 1.4);
@@ -310,9 +308,9 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
 
-  /// 10px/140%, the Manjari metric one size down from [text5Normal140] — used
+  /// 10px/140%, the IBM Plex Mono metric one size down from [text5Normal140] — used
   /// through `.fontNormal` for the rectification message timestamps (Figma
-  /// `2174:25040` / `2174:25277`, Manjari 400/10, line height 14). [text6] is
+  /// `2174:25040` / `2174:25277`, IBM Plex Mono 400/10, line height 14). [text6] is
   /// the same size at 127.43% and already has consumers elsewhere.
   TextStyle get text6Normal140 => _text.bodySmall!.copyWith(
     fontSize: 10.sp,

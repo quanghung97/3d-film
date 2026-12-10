@@ -217,6 +217,20 @@ void main() {
         ),
         isTrue,
       );
+      expect(
+        await web.runJavaScriptReturningResult('''
+          (() => {
+            const family = 'IBM Plex Mono';
+            const configured = getComputedStyle(document.documentElement)
+              .getPropertyValue('--font-normal');
+            const regular = [...document.fonts].find(
+              font => font.family.replaceAll('"', '') === family && font.weight === '400'
+            );
+            return configured.includes(family) && regular?.status === 'loaded';
+          })()
+        '''),
+        isTrue,
+      );
       expect(events.ephemerisRequests, contains(_HomeFilmEvents.exact));
       // Wait for the WebView to present the selected event after its sample arrives.
       await web.runJavaScript(

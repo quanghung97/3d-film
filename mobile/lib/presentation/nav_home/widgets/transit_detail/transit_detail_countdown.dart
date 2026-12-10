@@ -7,7 +7,7 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/shared/extensions/datetime_extensions.dart';
 
-/// Counts down to the transit (`Active next 5 days`: Manjari 400/14 at 140%
+/// Counts down to the transit (`Active next 5 days`: Font Normal 400/14 at 140%
 /// in `tx-base-white secondary`, start-aligned): days while its date is
 /// ahead, then the time it happens once the day has come — with the date,
 /// once that day has passed. Re-reads the clock every minute, so it turns

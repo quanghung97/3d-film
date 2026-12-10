@@ -14,7 +14,10 @@ final class FilmAssetServer {
   static const _indexAsset = '${_assetRoot}index.html';
   static const _nativeFonts = <String, String>{
     'fonts/Lora-Variable.ttf': 'assets/fonts/Lora-Variable.ttf',
-    'fonts/Manjari-Regular.ttf': 'assets/fonts/Manjari-Regular.ttf',
+    'fonts/IBMPlexMono-Regular.ttf': 'assets/fonts/IBMPlexMono-Regular.ttf',
+    'fonts/IBMPlexMono-Medium.ttf': 'assets/fonts/IBMPlexMono-Medium.ttf',
+    'fonts/IBMPlexMono-SemiBold.ttf': 'assets/fonts/IBMPlexMono-SemiBold.ttf',
+    'fonts/IBMPlexMono-Bold.ttf': 'assets/fonts/IBMPlexMono-Bold.ttf',
   };
 
   final AssetBundle _bundle;

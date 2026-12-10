@@ -6,7 +6,7 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/core/theme/app_typography.dart';
 
 void main() {
-  testWidgets('normal face is Manjari at every supported weight', (
+  testWidgets('normal face is IBM Plex Mono at every supported weight', (
     tester,
   ) async {
     late AppTypography typography;
@@ -27,9 +27,12 @@ void main() {
       normal.semibold,
       normal.bold,
     ]) {
-      expect(style.fontFamily, 'Manjari');
+      expect(style.fontFamily, 'IBM Plex Mono');
       expect(style.fontSize, typography.body.text4.fontSize);
     }
+    expect(typography.body.text4.fontNormal.fontFamily, 'IBM Plex Mono');
+    expect(typography.body.text4Mono.fontFamily, 'IBM Plex Mono');
+    expect(typography.body.text5Mono.fontFamily, 'IBM Plex Mono');
     expect(typography.body.text4.fontFamily, 'Lora');
     expect(identical(typography.normal, typography.normal), isTrue);
   });
@@ -467,7 +470,7 @@ void main() {
     expect(style.height, isNot(existing.height));
   });
 
-  testWidgets('provides Manjari body text 4 at 140%', (tester) async {
+  testWidgets('provides Normal body text 4 at 140%', (tester) async {
     late TextStyle style;
 
     await tester.pumpWidget(
@@ -509,7 +512,7 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
-  testWidgets('provides Manjari body text 5 at 140%', (tester) async {
+  testWidgets('provides Normal body text 5 at 140%', (tester) async {
     late TextStyle style;
 
     await tester.pumpWidget(
