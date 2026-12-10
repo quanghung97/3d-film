@@ -6,11 +6,11 @@ import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
-import { W, type FilmCameraFrame } from "./layout";
+import { W, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { step } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
-import { BODY_RADII, R, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec } from "../../src/lib/astro";
+import { BODY_RADII, PLANET_HALO_LIFT, PLANET_HALO_RADIUS_SCALE, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, skyBodyPositions } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
@@ -42,9 +42,9 @@ const PLANET_MODELS: Record<string, string> = {
 
 export type Assets = { tex: Record<string, unknown>; sky: Texture; usd?: unknown; sat?: unknown };
 
-const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number }> = ({ pos, color, size, opacity }) =>
-  <sprite position={pos} scale={[size, size, 1]}>
-    <spriteMaterial map={glowTexture()} color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
+const Glow: React.FC<{ pos: Vector3; color: string; size: number; opacity: number; behindBodies?: boolean }> = ({ pos, color, size, opacity, behindBodies = false }) =>
+  <sprite position={pos} scale={[size, size, 1]} renderOrder={behindBodies ? -1 : 0}>
+    <spriteMaterial map={glowTexture()} color={color} transparent={!behindBodies} opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
   </sprite>;
 
 const PLANET_GLOW_COLORS: Record<string, string> = {
@@ -84,19 +84,22 @@ const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number
   </group>;
 };
 
-const SunFlares: React.FC<{ radius: number; active: boolean }> = ({ radius, active }) => {
+const SunFlares: React.FC<{ radius: number; active: boolean; behindBodies: boolean }> = ({ radius, active, behindBodies }) => {
   return <group>
     {/* The original film uses a plasma close-up and soft corona, not geometric spike meshes. */}
-    <Glow pos={new Vector3()} color="#ffbf67" size={radius * 4} opacity={active ? 0.28 : 0.16} />
+    <Glow pos={new Vector3()} color="#ffbf67" size={radius * 4} opacity={active ? 0.28 : 0.16} behindBodies={behindBodies} />
   </group>;
 };
 
-const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot }) => {
+const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean; inSky: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot, inSky }) => {
   const planet = planetKey(body.planet);
   const radius = BODY_RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
   const node = planet === "North Node" || planet === "South Node";
   const sun = planet === "Sun";
+  const saturn = planet === "Saturn";
+  const ringYaw = saturn ? saturnRingYaw(pos) : 0;
+  const skyMoon = inSky && planet === "Moon";
   const color = colorOf(body.planet);
   const glowColor = PLANET_GLOW_COLORS[planet] ?? color;
   const glowPhase = useMemo(() => glowPhaseFor(planet), [planet]);
@@ -107,11 +110,12 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale *
     (storyShot ? active ? 0.79 : 0.28 : 1);
   const viewDirection = camPos.clone().sub(pos).normalize();
-  const haloPosition = pos.clone().addScaledVector(viewDirection, radius * 0.035);
+  const haloPosition = pos.clone().addScaledVector(viewDirection, radius * PLANET_HALO_LIFT);
+  const haloDiameter = 2 * radius * PLANET_HALO_RADIUS_SCALE;
   const targetKind = C.activeTarget?.kind;
   const readingModel = readingTarget && (targetKind === "body" || targetKind === "period" || targetKind === "aspect") && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat);
   const modelFile = PLANET_MODELS[planet];
-  const modelExtent = radius * (planet === "Saturn" ? 4.6 : 2);
+  const modelExtent = 2 * radius * (saturn ? SATURN_RING_SCALE : 1);
   const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
   const keyLightPos = model ? camPos.clone().sub(pos).normalize().multiplyScalar(radius * 3) : null;
   return <group>
@@ -121,26 +125,31 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
     {model
       ? <group position={pos}>
         {!sun && keyLightPos && <pointLight position={keyLightPos} color="#fff1de" intensity={3.5} distance={radius * 12} decay={2} />}
-        <group rotation={[0.2, time * 0.06, 0]}><PlanetModelInstance asset={model} time={time} reduced={C.reduced} /></group>
+        <group rotation={[0, ringYaw, 0]}>
+          <group rotation={[saturn ? SATURN_RING_TILT : 0.2, time * 0.06, 0]}>
+            <PlanetModelInstance asset={model} time={time} reduced={C.reduced} />
+          </group>
+        </group>
       </group>
       : node
         ? <mesh position={pos}><sphereGeometry args={[radius, 32, 24]} /><meshBasicMaterial color={planet === "North Node" ? "#090713" : "#292338"} /></mesh>
         : <mesh position={pos} rotation={[0.2, time * 0.06, 0]}>
           <sphereGeometry args={[radius, 48, 32]} />
-          {sun
-            ? <meshBasicMaterial map={texture} color="#fff0cf" toneMapped={false} />
+          {sun || skyMoon
+            ? <meshBasicMaterial map={texture} color={sun ? "#fff0cf" : "#ffffff"} toneMapped={false} />
             : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.16 + (active ? 0.18 : 0)} />}
         </mesh>}
-    {planet === "Saturn" && !model && <group position={pos}><SaturnRing r={radius} tex={tex.saturn_ring} /></group>}
+    {saturn && !model && <group position={pos} rotation={[0, ringYaw, 0]}><SaturnRing r={radius} tex={tex.saturn_ring} /></group>}
     <mesh position={[pos.x, pos.y / 2, pos.z]}>
       <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
-    <sprite position={haloPosition} scale={[radius * 4, radius * 4, 1]} renderOrder={5}>
-      <spriteMaterial map={planetHaloTexture()} color={glowColor} transparent opacity={glowOpacity} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+    {/* In Sky, blend halos into the background before drawing solid bodies. */}
+    <sprite position={haloPosition} scale={[haloDiameter, haloDiameter, 1]} renderOrder={inSky ? -1 : 5}>
+      <spriteMaterial map={planetHaloTexture()} color={glowColor} transparent={!inSky} opacity={glowOpacity} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>
-    {sun && <group position={pos}><SunFlares radius={radius} active={active} /></group>}
-    {sun && <pointLight position={pos} color="#ffe2be" intensity={4} distance={150} decay={2} />}
+    {sun && <group position={pos}><SunFlares radius={radius} active={active} behindBodies={inSky} /></group>}
+    {sun && !inSky && <pointLight position={pos} color="#ffe2be" intensity={4} distance={150} decay={2} />}
   </group>;
 };
 
@@ -251,6 +260,8 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   const transits = transitView();
   const display = transits ? skyChart(chart) : chart;
   const bodies = display.bodies;
+  const inSky = sky.active && !upcoming.active;
+  const skyPositions = inSky ? skyBodyPositions(display) : null;
   const target = transits ? null : C.activeTarget;
   const eventScene = upcoming.active ? C.upcomingScene : null;
   const direction = eventScene?.direction;
@@ -303,12 +314,12 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     <WheelStyleLayer chart={chart} target={target} beat={C.sceneBeat} time={t} reduced={C.reduced} />
     <Bokeh t={t} o={0.29} reduced={C.reduced} />
     {bodies.map((body) => {
-      const pos = bodyPos(body, chart);
+      const pos = skyPositions ? skyPositions.get(body.id) : bodyPos(body, chart);
       if (phaseMoon && body.id === "Moon" && pos && moonLight && a.tex.moon) {
         return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
       }
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene) || focusedNakshatra} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene) || focusedNakshatra} inSky={inSky} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
@@ -316,8 +327,10 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       <spriteMaterial map={romanTex("ASC")} color={focusedAscendant ? "#fff0bd" : "#d6e7ff"} transparent opacity={focusedAscendant ? 1 : 0.94} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>}
     {hoveredBody && (() => {
-      const pos = bodyPos(hoveredBody, chart);
-      return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={5.5} opacity={0.8} /> : null;
+      const pos = skyPositions ? skyPositions.get(hoveredBody.id) : bodyPos(hoveredBody, chart);
+      const radius = BODY_RADII[planetKey(hoveredBody.planet)] ?? 0.72;
+      const size = inSky ? Math.min(5.5, 2 * radius * PLANET_HALO_RADIUS_SCALE) : 5.5;
+      return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={size} opacity={0.8} behindBodies={inSky} /> : null;
     })()}
     {eventScene && <UpcomingSceneEffects scene={eventScene} tex={a.tex} />}
     {!transits && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
@@ -352,7 +365,7 @@ const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   return null;
 };
 
-export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; cameraFrame: FilmCameraFrame }> = ({ a, chart, cameraFrame }) => {
+export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; viewport: FilmViewport }> = ({ a, chart, viewport }) => {
   useTick();
   const relics = useNakshatraRelics();
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
@@ -365,6 +378,6 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; came
       ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
       : chart && closing
         ? <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-        : <><CameraRig cam={cam} frame={cameraFrame} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
+        : <><CameraRig cam={cam} frame={viewport.cameraFrame} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
   </>;
 };

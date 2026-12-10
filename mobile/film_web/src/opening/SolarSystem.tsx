@@ -6,6 +6,7 @@ import { staticFile, useDelayRender } from "remotion";
 import { useEffect, useState } from "react";
 import { PLANETS, PlanetName, helio, semiMajor } from "./astro";
 import { glowTexture } from "../lib/textures";
+import { SATURN_RING_SCALE, SATURN_RING_TILT } from "../lib/astro";
 
 export const ORBIT_K = 9;
 export const SIZE: Record<PlanetName | "moon", number> = { moon: 0.3, mercury: 0.32, venus: 0.55, earth: 0.6, mars: 0.42, jupiter: 1.35, saturn: 1.15, uranus: 0.8, neptune: 0.78 };
@@ -54,7 +55,7 @@ export const Planet3D: React.FC<{ name: PlanetName | "moon"; pos: Vector3; spin:
 
 export const SaturnRing: React.FC<{ r: number; tex: unknown }> = ({ r, tex }) => {
   const geo = useMemo(() => {
-    const g = new RingGeometry(r * 1.3, r * 2.3, 128, 1);
+    const g = new RingGeometry(r * 1.3, r * SATURN_RING_SCALE, 128, 1);
     // UV theo bán kính để texture dải vành (2048×64) chạy từ trong ra ngoài.
     const pos = g.attributes.position;
     const uv = g.attributes.uv;
@@ -65,7 +66,7 @@ export const SaturnRing: React.FC<{ r: number; tex: unknown }> = ({ r, tex }) =>
     return g;
   }, [r]);
   return (
-    <mesh geometry={geo} rotation={[-Math.PI / 2 + 0.45, 0, 0.2]}>
+    <mesh geometry={geo} rotation={[-Math.PI / 2 + SATURN_RING_TILT, 0, 0.2]}>
       <meshBasicMaterial map={tex as never} transparent opacity={0.85} side={DoubleSide} depthWrite={false} />
     </mesh>
   );

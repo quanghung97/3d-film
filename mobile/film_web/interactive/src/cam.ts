@@ -1,5 +1,6 @@
 import { Easing } from "remotion";
 import { Vector3 } from "three";
+import { ZODIAC_GYRO_RADIUS } from "../../src/lib/astro.ts";
 import { FRAMING, H, PORTRAIT, W, type FilmCameraFrame } from "./layout.ts";
 
 const UP = new Vector3(0, 1, 0);
@@ -48,7 +49,8 @@ export const aroundPoint = (point: Vector3, yawDeg: number, pitchDeg: number, di
 
 /** Explore orbit shared by every chart. */
 export class Orbit {
-  static DIST = PORTRAIT ? 150 : 118;
+  // Preserve the overview's framing as the outer ring grows from its original radius of 65.
+  static DIST = (PORTRAIT ? 150 : 118) * ZODIAC_GYRO_RADIUS / 65;
   static MIN = 46;
   static MAX = PORTRAIT ? 230 : 175;
 
