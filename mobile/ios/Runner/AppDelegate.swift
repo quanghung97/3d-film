@@ -1,4 +1,6 @@
 import Flutter
+import FirebaseAnalytics
+import FirebaseCore
 import UIKit
 import UserNotifications
 
@@ -8,6 +10,12 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Firebase persists collection settings across app launches. Start closed.
+    Analytics.setAnalyticsCollectionEnabled(false)
+    if FirebaseApp.app() == nil { FirebaseApp.configure() }
+    UserDefaults.standard.set(false, forKey: "FacebookAdvertiserIDCollectionEnabled")
+    UserDefaults.standard.set(false, forKey: "FacebookAutoLogAppEventsEnabled")
+
     // Route incoming notifications through the notification centre so the
     // firebase_messaging plugin sees them. Without a delegate, iOS never
     // hands a tapped notification back to the app and onMessageOpenedApp /

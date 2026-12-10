@@ -4275,4 +4275,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (Sung túc & Bảo vệ)';
+
+  @override
+  String get adsMeasurementTitle => 'Đo lường quảng cáo';
+
+  @override
+  String get adsMeasurementDescription =>
+      'Cho phép Astara chia sẻ sự kiện cài đặt, dùng thử và mua gói với Google, Meta và TikTok để đo lường quảng cáo. Lựa chọn này không ảnh hưởng đến việc sử dụng app và có thể đổi trong Hồ sơ.';
+
+  @override
+  String get adsMeasurementAllow => 'Cho phép đo lường';
+
+  @override
+  String get adsMeasurementDecline => 'Không cho phép';
 }

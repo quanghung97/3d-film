@@ -1,2 +1,2 @@
-"NSUserTrackingUsageDescription" = "Astara uses this to sign you in with Facebook and keep your account connected across sessions.";
+"NSUserTrackingUsageDescription" = "Astara uses this permission to measure which ads lead to an install, trial, or purchase.";
 "NSLocationWhenInUseUsageDescription" = "Astara uses your current location to personalize conversation guidance.";

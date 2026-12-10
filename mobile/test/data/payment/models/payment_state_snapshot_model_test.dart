@@ -30,6 +30,7 @@ void main() {
         expect(model.subscription?.isTrial, isTrue);
         expect(model.subscription?.trialEndsAt, '2026-12-06T00:00:00.000Z');
         expect(entity.subscription?.isTrial, isTrue);
+        expect(entity.subscription?.hasVerifiedTrialState, isTrue);
         expect(
           entity.subscription?.trialEndsAt,
           model.subscription?.trialEndsAt,
@@ -51,6 +52,10 @@ void main() {
           }),
         );
         expect(entity.subscription?.isTrial, isFalse);
+        expect(
+          entity.subscription?.hasVerifiedTrialState,
+          context.containsKey('isTrial'),
+        );
         expect(entity.subscription?.trialEndsAt, isNull);
         expect(entity.subscription?.trialStartEventId, isNull);
       });

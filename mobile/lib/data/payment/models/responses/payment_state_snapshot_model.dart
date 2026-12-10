@@ -98,8 +98,8 @@ abstract class PaymentSubscriptionSnapshotModel
     /// `autoRenewing` is the Store-confirmed renewal preference.
     required bool autoRenewing,
 
-    /// `isTrial` is the backend-verified active trial flag; older servers default to false.
-    @Default(false) bool isTrial,
+    /// Whether this is a verified trial. Null means the server did not report it.
+    bool? isTrial,
 
     /// `trialEndsAt` is a UTC ISO-8601 instant; null outside an active trial or on older servers.
     String? trialEndsAt,
@@ -127,7 +127,8 @@ abstract class PaymentSubscriptionSnapshotModel
         status: status,
         currentPeriodStart: currentPeriodStart,
         currentPeriodEnd: currentPeriodEnd,
-        isTrial: isTrial,
+        isTrial: isTrial ?? false,
+        hasVerifiedTrialState: isTrial != null,
         trialEndsAt: trialEndsAt,
         trialStartEventId: trialStartEventId,
         autoRenewing: autoRenewing,

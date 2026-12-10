@@ -2453,5 +2453,9 @@
   "nakshatraDhanishta": "Dhanishta (Thịnh vượng & Nhịp điệu)",
   "nakshatraShatabhisha": "Shatabhisha (Chữa lành & Bí ẩn)",
   "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Chiều sâu & Trí tuệ)",
-  "nakshatraRevati": "Revati (Sung túc & Bảo vệ)"
+  "nakshatraRevati": "Revati (Sung túc & Bảo vệ)",
+  "adsMeasurementTitle": "Đo lường quảng cáo",
+  "adsMeasurementDescription": "Cho phép Astara chia sẻ sự kiện cài đặt, dùng thử và mua gói với Google, Meta và TikTok để đo lường quảng cáo. Lựa chọn này không ảnh hưởng đến việc sử dụng app và có thể đổi trong Hồ sơ.",
+  "adsMeasurementAllow": "Cho phép đo lường",
+  "adsMeasurementDecline": "Không cho phép"
 }

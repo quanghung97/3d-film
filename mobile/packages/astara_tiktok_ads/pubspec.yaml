@@ -1,0 +1,20 @@
+name: astara_tiktok_ads
+description: Native bridge for the optional Astara TikTok App Events SDK.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.geniport.astara.tiktokads
+        pluginClass: TikTokAdsPlugin
+      ios:
+        pluginClass: TikTokAdsPlugin

@@ -8,6 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:astara/app/app.dart';
 import 'package:astara/app/di/injection.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
+import 'package:astara/core/analytics/tiktok_ads_events.dart';
 import 'package:astara/core/logging/app_bloc_observer.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/firebase_options.dart';
@@ -33,6 +35,9 @@ Future<void> main() async {
   Bloc.observer = const AppBlocObserver();
   await dotenv.load();
   await configureDependencies();
+  final adsConsent = sl<AdsConsentService>();
+  sl<TikTokAdsEvents>().attach();
+  unawaited(adsConsent.initialize());
   // Push notifications are best-effort: the service swallows its own errors,
   // so this never blocks startup.
   final pushService = sl<PushNotificationService>();
@@ -49,6 +54,7 @@ Future<void> main() async {
   binding.deferFirstFrame();
   runApp(
     AstaraApp(
+      adsConsent: adsConsent,
       onStartupReady: binding.allowFirstFrame,
       // The transport publishes events; the app decides the toast and route.
       pushNotificationService: pushService,

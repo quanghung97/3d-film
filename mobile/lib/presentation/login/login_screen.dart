@@ -13,6 +13,7 @@ import 'package:astara/presentation/login/widgets/reactivate_account_content.dar
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
@@ -58,6 +59,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
 
   void _requestTrackingIfReady() {
     if (!mounted ||
+        context.read<AdsConsentService?>() != null ||
         _trackingAttempted ||
         defaultTargetPlatform != TargetPlatform.iOS ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||

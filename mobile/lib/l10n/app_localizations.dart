@@ -6775,6 +6775,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Revati (Prosperity & Protection)'**
   String get nakshatraRevati;
+
+  /// No description provided for @adsMeasurementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad measurement'**
+  String get adsMeasurementTitle;
+
+  /// No description provided for @adsMeasurementDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Astara to share install, trial and purchase events with Google, Meta and TikTok to measure ads. Your choice does not affect app access. You can change it in Profile.'**
+  String get adsMeasurementDescription;
+
+  /// No description provided for @adsMeasurementAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow measurement'**
+  String get adsMeasurementAllow;
+
+  /// No description provided for @adsMeasurementDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not allow'**
+  String get adsMeasurementDecline;
 }
 
 class _AppLocalizationsDelegate

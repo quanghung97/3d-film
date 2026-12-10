@@ -3657,5 +3657,9 @@
   "nakshatraDhanishta": "Dhanishta (Riqueza & Ritmo)",
   "nakshatraShatabhisha": "Shatabhisha (Sanación & Misterio)",
   "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (Profundidad & Sabiduría)",
-  "nakshatraRevati": "Revati (Prosperidad & Protección)"
+  "nakshatraRevati": "Revati (Prosperidad & Protección)",
+  "adsMeasurementTitle": "Medición de anuncios",
+  "adsMeasurementDescription": "Permite que Astara comparta eventos de instalación, prueba y compra con Google, Meta y TikTok para medir anuncios. Tu elección no afecta al acceso a la aplicación y puedes cambiarla en Perfil.",
+  "adsMeasurementAllow": "Permitir la medición",
+  "adsMeasurementDecline": "No permitir"
 }

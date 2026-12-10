@@ -2,6 +2,8 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
+import 'package:astara/core/analytics/ads_conversion_reporter.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_user_property.dart';
@@ -15,15 +17,19 @@ import 'package:astara/core/storage/secure_store.dart';
 /// to be bootstrapped here.
 @LazySingleton(as: IAnalyticsService)
 class FirebaseAnalyticsService implements IAnalyticsService {
-  FirebaseAnalyticsService(this._store);
+  FirebaseAnalyticsService(this._store, {this.consent, this.conversions});
 
   final SecureStore _store;
+  final AdsConsentService? consent;
+  final AdsConversionReporter? conversions;
+  bool get _allowed => consent?.analyticsAllowed ?? true;
   final _pendingTrials = <String>{};
 
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
 
   @override
   Future<void> logScreenView(AnalyticsScreen screen) async {
+    if (!_allowed) return;
     try {
       await _analytics.logScreenView(
         screenName: screen.screenName,
@@ -39,6 +45,7 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     AnalyticsEvent event, {
     Map<AnalyticsParam, AnalyticsValue>? parameters,
   }) async {
+    if (!_allowed) return;
     String? trialEventId;
     try {
       if (event == AnalyticsEvent.startTrial) {
@@ -50,17 +57,22 @@ class FirebaseAnalyticsService implements IAnalyticsService {
         }
         trialEventId = id;
         final key = 'analytics.start_trial.v1.$id';
-        if (await _store.read(key) != null) return;
+        if (await _store.read(key) != null || !_allowed) return;
         // Claim before enqueue: never retry an ambiguously accepted conversion.
         // A crash here can lose an event; Firebase custom events have no ack/dedupe API.
         await _store.write(key, 'claimed');
       }
+      if (!_allowed) return;
       await _analytics.logEvent(
         name: event.wireName,
         parameters: parameters?.map(
           (param, value) => MapEntry(param.wireName, value.wireValue),
         ),
       );
+      final productId = parameters?[AnalyticsParam.productId]?.wireValue;
+      if (trialEventId != null && productId is String) {
+        await conversions?.trial(eventId: trialEventId, productId: productId);
+      }
     } catch (error, stackTrace) {
       _report('log "${event.wireName}"', error, stackTrace);
     } finally {
@@ -75,6 +87,7 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     required double value,
     required String currency,
   }) async {
+    if (!_allowed) return;
     try {
       await _analytics.logPurchase(
         value: value,
@@ -92,6 +105,7 @@ class FirebaseAnalyticsService implements IAnalyticsService {
 
   @override
   Future<void> logAppStoreTransaction(String transactionId) async {
+    if (!_allowed) return;
     try {
       await _analytics.logTransaction(transactionId);
     } catch (error, stackTrace) {
@@ -104,6 +118,11 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     AnalyticsUserProperty property,
     AnalyticsValue? value,
   ) async {
+    // Logout must clear identity even when collection is off.
+    if (!_allowed &&
+        !(property == AnalyticsUserProperty.userId && value == null)) {
+      return;
+    }
     try {
       final wireValue = value?.wireValue.toString();
       // Firebase reserves the user id and rejects it as an ordinary property.

@@ -106,6 +106,9 @@ abstract class PaymentSubscriptionSnapshotEntity
     /// Whether the backend verified this period as an active free trial.
     @Default(false) bool isTrial,
 
+    /// Whether the response explicitly identifies trial or paid status.
+    @Default(false) bool hasVerifiedTrialState,
+
     /// UTC ISO-8601 trial end; null outside a verified active free trial.
     String? trialEndsAt,
 

@@ -4139,4 +4139,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (번영 & 보호)';
+
+  @override
+  String get adsMeasurementTitle => '광고 측정';
+
+  @override
+  String get adsMeasurementDescription =>
+      '광고 효과 측정을 위해 Astara가 설치, 체험, 구매 이벤트를 Google, Meta, TikTok과 공유하도록 허용할 수 있습니다. 앱 사용에는 영향을 주지 않으며 프로필에서 변경할 수 있습니다.';
+
+  @override
+  String get adsMeasurementAllow => '측정 허용';
+
+  @override
+  String get adsMeasurementDecline => '허용하지 않음';
 }

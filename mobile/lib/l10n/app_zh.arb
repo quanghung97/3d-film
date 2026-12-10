@@ -3657,5 +3657,9 @@
   "nakshatraDhanishta": "Dhanishta (财富 & 节奏)",
   "nakshatraShatabhisha": "Shatabhisha (疗愈 & 神秘)",
   "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (深度 & 智慧)",
-  "nakshatraRevati": "Revati (繁荣 & 守护)"
+  "nakshatraRevati": "Revati (繁荣 & 守护)",
+  "adsMeasurementTitle": "广告衡量",
+  "adsMeasurementDescription": "允许 Astara 将安装、试用和购买事件分享给 Google、Meta 和 TikTok，用于衡量广告效果。此选择不影响使用应用，可在个人资料中更改。",
+  "adsMeasurementAllow": "允许衡量",
+  "adsMeasurementDecline": "不允许"
 }

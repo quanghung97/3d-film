@@ -4006,4 +4006,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (繁荣 & 守护)';
+
+  @override
+  String get adsMeasurementTitle => '广告衡量';
+
+  @override
+  String get adsMeasurementDescription =>
+      '允许 Astara 将安装、试用和购买事件分享给 Google、Meta 和 TikTok，用于衡量广告效果。此选择不影响使用应用，可在个人资料中更改。';
+
+  @override
+  String get adsMeasurementAllow => '允许衡量';
+
+  @override
+  String get adsMeasurementDecline => '不允许';
 }

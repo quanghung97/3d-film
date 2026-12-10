@@ -3345,5 +3345,9 @@
   "nakshatraRevati": "Revati (Prosperity & Protection)",
   "@nakshatraRevati": {
     "description": "Nakshatra display label in both astrology modes. Keep the Sanskrit proper name unchanged; translate only the symbolic meaning in parentheses."
-  }
+  },
+  "adsMeasurementTitle": "Ad measurement",
+  "adsMeasurementDescription": "Allow Astara to share install, trial and purchase events with Google, Meta and TikTok to measure ads. Your choice does not affect app access. You can change it in Profile.",
+  "adsMeasurementAllow": "Allow measurement",
+  "adsMeasurementDecline": "Do not allow"
 }

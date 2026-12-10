@@ -56,6 +56,39 @@
 		<string>ccbf67cde8c3bc3588e11ef12e49d7f5</string>
 		<key>FacebookDisplayName</key>
 		<string>Astara</string>
+		<key>FacebookAutoInitEnabled</key>
+		<false/>
+		<key>FacebookAutoLogAppEventsEnabled</key>
+		<false/>
+		<key>FacebookAutoLogMetaDataEnabled</key>
+		<false/>
+		<key>FacebookAdvertiserIDCollectionEnabled</key>
+		<false/>
+		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+		<false/>
+		<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE</key>
+		<false/>
+		<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE</key>
+		<false/>
+		<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA</key>
+		<false/>
+		<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+		<false/>
+		<key>SKAdNetworkItems</key>
+		<array>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>v9wttpbfk9.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>n38lu8286q.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>cstr6suwn9.skadnetwork</string>
+			</dict>
+		</array>
 		<key>FirebaseAutomaticScreenReportingEnabled</key>
 		<false/>
 		<key>ITSAppUsesNonExemptEncryption</key>
@@ -70,7 +103,7 @@
 			<true/>
 		</dict>
 		<key>NSUserTrackingUsageDescription</key>
-		<string>Astara uses this to sign you in with Facebook and keep your account connected across sessions.</string>
+		<string>Astara uses this permission to measure which ads lead to an install, trial, or purchase.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

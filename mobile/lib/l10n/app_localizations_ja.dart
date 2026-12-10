@@ -4129,4 +4129,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (繁栄 & 保護)';
+
+  @override
+  String get adsMeasurementTitle => '広告の計測';
+
+  @override
+  String get adsMeasurementDescription =>
+      '広告の効果を測るため、Astara がインストール、トライアル、購入のイベントを Google、Meta、TikTok と共有することを許可しますか。この設定はアプリの利用に影響せず、プロフィールで変更できます。';
+
+  @override
+  String get adsMeasurementAllow => '計測を許可';
+
+  @override
+  String get adsMeasurementDecline => '許可しない';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:astara/core/analytics/analytics_reporting.dart';
+import 'package:astara/core/analytics/ads_conversion_reporter.dart';
 import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
@@ -31,8 +32,12 @@ enum _PurchaseIntent { purchase, planChange, restore }
 /// purchase/restore) stays the same — only the DI-provided service changes.
 @injectable
 class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
-  PaywallBloc(this._iap, this._paymentRepository, this._analytics)
-    : super(const PaywallState()) {
+  PaywallBloc(
+    this._iap,
+    this._paymentRepository,
+    this._analytics, {
+    this.conversions,
+  }) : super(const PaywallState()) {
     on<PaywallProductsRequested>(_onProductsRequested);
     on<PaywallViewed>(_onViewed);
     on<PaywallPlanSelected>(_onPlanSelected);
@@ -44,6 +49,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   final IIapService _iap;
   final IPaymentRepository _paymentRepository;
   final IAnalyticsService _analytics;
+  final AdsConversionReporter? conversions;
   late final EventTrackingManager _eventTracking = EventTrackingManager(
     _analytics,
   );
@@ -286,6 +292,17 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
                 }
               } else {
                 _reportRevenue(verifiedProductId, event.purchase);
+                if (intent == _PurchaseIntent.purchase &&
+                    subscription?.hasVerifiedTrialState == true &&
+                    subscription?.provider == provider &&
+                    subscription?.currentProductId == verifiedProductId &&
+                    subscription?.status == StoreSubscriptionStatus.active) {
+                  _reportAdPurchase(
+                    verifiedProductId,
+                    event.purchase,
+                    provider,
+                  );
+                }
               }
             }
           } else if (_verifiedRestores.add(key)) {
@@ -496,6 +513,30 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         productId: productId.wireValue,
         plan: PaymentPlan.pro.analyticsName,
         value: product.rawPrice,
+        currency: product.currencyCode,
+      ),
+    );
+  }
+
+  void _reportAdPurchase(
+    StoreProductId productId,
+    IapPurchase purchase,
+    StorePaymentProvider provider,
+  ) {
+    final transactionId = purchase.transactionId;
+    final product = state.products
+        .where((entry) => entry.productId == productId)
+        .firstOrNull;
+    final reporter = conversions;
+    if (transactionId == null || product == null || reporter == null) {
+      return;
+    }
+    unawaited(
+      reporter.purchase(
+        store: provider.name,
+        transactionId: transactionId,
+        productId: product.id,
+        amount: product.rawPrice,
         currency: product.currencyCode,
       ),
     );

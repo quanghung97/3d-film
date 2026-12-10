@@ -17,9 +17,12 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:isar_community/isar.dart' as _i214;
 
+import '../../core/analytics/ads_consent_service.dart' as _i80;
+import '../../core/analytics/ads_conversion_reporter.dart' as _i15;
 import '../../core/analytics/event_tracking_manager.dart' as _i419;
 import '../../core/analytics/firebase_analytics_service.dart' as _i630;
 import '../../core/analytics/i_analytics_service.dart' as _i644;
+import '../../core/analytics/tiktok_ads_events.dart' as _i1062;
 import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
 import '../../core/bloc/app_language/app_language_bloc.dart' as _i313;
@@ -192,9 +195,9 @@ extension GetItInjectableX on _i174.GetIt {
     final networkModule = _$NetworkModule();
     final conversationCacheModule = _$ConversationCacheModule();
     final vendorModule = _$VendorModule();
-    final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
     final upcomingTransitCacheModule = _$UpcomingTransitCacheModule();
+    final socialAuthModule = _$SocialAuthModule();
     final notificationPermissionModule = _$NotificationPermissionModule();
     gh.factory<bool>(() => networkModule.debugDiagnosticsEnabled);
     gh.factory<_i108.RectificationScreeningBloc>(
@@ -213,9 +216,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i892.FirebaseMessaging>(
       () => vendorModule.firebaseMessaging,
     );
-    gh.lazySingleton<_i791.ISocialAuthService>(
-      () => socialAuthModule.socialAuthService(),
-    );
     gh.lazySingleton<_i741.AppLanguageManager>(
       () => _i741.AppLanguageManager(),
     );
@@ -226,9 +226,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.lazySingleton<_i644.IAnalyticsService>(
-      () => _i630.FirebaseAnalyticsService(gh<_i571.SecureStore>()),
-    );
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
     );
@@ -238,6 +235,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.photonDio,
       instanceName: 'dio.photon',
+    );
+    gh.lazySingleton<_i80.AdsConsentService>(
+      () => _i80.AdsConsentService(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
@@ -254,6 +254,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i682.IUpcomingTransitCache>(
       () => upcomingTransitCacheModule.upcomingTransitCache(
         gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.lazySingleton<_i644.IAnalyticsService>(
+      () => _i630.FirebaseAnalyticsService(
+        gh<_i571.SecureStore>(),
+        consent: gh<_i80.AdsConsentService>(),
+        conversions: gh<_i15.AdsConversionReporter>(),
       ),
     );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
@@ -277,6 +284,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i779.BirthPlaceApi>(
       () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.photon')),
     );
+    gh.lazySingleton<_i1062.TikTokAdsEvents>(
+      () => _i1062.TikTokAdsEvents(gh<_i80.AdsConsentService>()),
+    );
+    gh.lazySingleton<_i791.ISocialAuthService>(
+      () => socialAuthModule.socialAuthService(gh<_i80.AdsConsentService>()),
+    );
     gh.lazySingleton<_i86.AuthSessionCoordinator>(
       () => _i86.AuthSessionCoordinator(gh<_i541.LocalAuthSessionStore>()),
     );
@@ -298,6 +311,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
+    );
+    gh.lazySingleton<_i15.AdsConversionReporter>(
+      () => _i15.AdsConversionReporter(
+        gh<_i80.AdsConsentService>(),
+        gh<_i1062.TikTokAdsEvents>(),
+        gh<_i571.SecureStore>(),
+      ),
     );
     gh.lazySingleton<_i107.IFilmSkyRepository>(
       () => _i1019.FilmSkyRepository(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -382,13 +402,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i756.SynastryStreamDataSource>(),
         gh<_i541.LocalAuthSessionStore>(),
         gh<_i741.AppLanguageManager>(),
-      ),
-    );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(
-        gh<_i525.IIapService>(),
-        gh<_i46.IPaymentRepository>(),
-        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.lazySingleton<_i367.IAuthRepository>(
@@ -545,6 +558,14 @@ extension GetItInjectableX on _i174.GetIt {
         eventTracking: gh<_i419.EventTrackingManager>(),
       ),
     );
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(
+        gh<_i525.IIapService>(),
+        gh<_i46.IPaymentRepository>(),
+        gh<_i644.IAnalyticsService>(),
+        conversions: gh<_i15.AdsConversionReporter>(),
+      ),
+    );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
@@ -642,11 +663,11 @@ class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
 
 class _$VendorModule extends _i320.VendorModule {}
 
-class _$SocialAuthModule extends _i90.SocialAuthModule {}
-
 class _$IapModule extends _i41.IapModule {}
 
 class _$UpcomingTransitCacheModule extends _i798.UpcomingTransitCacheModule {}
+
+class _$SocialAuthModule extends _i90.SocialAuthModule {}
 
 class _$NotificationPermissionModule
     extends _i736.NotificationPermissionModule {}

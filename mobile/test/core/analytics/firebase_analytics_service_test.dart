@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/analytics/firebase_analytics_service.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
@@ -74,6 +75,19 @@ void main() {
             ),
           },
         );
+
+    test(
+      'startup without a resolved grant sends no measurement or trial claim',
+      () async {
+        final consent = AdsConsentService(store);
+        addTearDown(consent.dispose);
+        final analytics = FirebaseAnalyticsService(store, consent: consent);
+        await trial(analytics, id: eventId);
+        await analytics.logScreenView(AnalyticsScreen.profile);
+        expect(calls, isEmpty);
+        expect(await store.read('analytics.start_trial.v1.$eventId'), isNull);
+      },
+    );
 
     test('concurrent callbacks enqueue one SDK conversion', () async {
       final service = FirebaseAnalyticsService(store);

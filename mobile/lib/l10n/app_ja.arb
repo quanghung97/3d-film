@@ -3657,5 +3657,9 @@
   "nakshatraDhanishta": "Dhanishta (富 & リズム)",
   "nakshatraShatabhisha": "Shatabhisha (癒やし & 神秘)",
   "nakshatraUttaraBhadrapada": "Uttara Bhadrapada (深さ & 叡智)",
-  "nakshatraRevati": "Revati (繁栄 & 保護)"
+  "nakshatraRevati": "Revati (繁栄 & 保護)",
+  "adsMeasurementTitle": "広告の計測",
+  "adsMeasurementDescription": "広告の効果を測るため、Astara がインストール、トライアル、購入のイベントを Google、Meta、TikTok と共有することを許可しますか。この設定はアプリの利用に影響せず、プロフィールで変更できます。",
+  "adsMeasurementAllow": "計測を許可",
+  "adsMeasurementDecline": "許可しない"
 }

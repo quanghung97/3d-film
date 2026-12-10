@@ -59,7 +59,7 @@ _PaymentSubscriptionSnapshotModel _$PaymentSubscriptionSnapshotModelFromJson(
   currentPeriodStart: json['currentPeriodStart'] as String,
   currentPeriodEnd: json['currentPeriodEnd'] as String,
   autoRenewing: json['autoRenewing'] as bool,
-  isTrial: json['isTrial'] as bool? ?? false,
+  isTrial: json['isTrial'] as bool?,
   trialEndsAt: json['trialEndsAt'] as String?,
   trialStartEventId: json['trialStartEventId'] as String?,
   pendingProductId: $enumDecodeNullable(

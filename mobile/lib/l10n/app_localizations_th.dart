@@ -4277,4 +4277,17 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (ความรุ่งเรือง & การคุ้มครอง)';
+
+  @override
+  String get adsMeasurementTitle => 'Ad measurement';
+
+  @override
+  String get adsMeasurementDescription =>
+      'Allow Astara to share install, trial and purchase events with Google, Meta and TikTok to measure ads. Your choice does not affect app access. You can change it in Profile.';
+
+  @override
+  String get adsMeasurementAllow => 'Allow measurement';
+
+  @override
+  String get adsMeasurementDecline => 'Do not allow';
 }

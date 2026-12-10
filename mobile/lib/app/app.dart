@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/gen/assets.gen.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -9,6 +14,7 @@ import 'package:astara/app/notifications/push_notification_coordinator.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
 import 'package:astara/common/failures/sign_out_reason_display.dart';
@@ -22,6 +28,7 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/app_language/keys/app_language_key.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/presentation/privacy/widgets/ads_consent_dialog.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 
 /// Root widget of the app.
@@ -45,6 +52,7 @@ class AstaraApp extends StatefulWidget {
     this.appLanguageBloc,
     this.appLanguageManager,
     this.routerConfig,
+    this.adsConsent,
     this.pushNotificationService,
     this.notificationNavigationService,
   });
@@ -56,6 +64,7 @@ class AstaraApp extends StatefulWidget {
   final AppLanguageBloc? appLanguageBloc;
   final AppLanguageManager? appLanguageManager;
   final GoRouter? routerConfig;
+  final AdsConsentService? adsConsent;
 
   /// The FCM transport whose foreground/tap events this app turns into a toast
   /// and a route. Absent in tests that do not exercise push; the app then
@@ -93,6 +102,8 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   bool _confirmedLanguageRefreshPending = false;
   bool _startupPreparing = false;
   bool _startupReleased = false;
+  bool _consentShowing = false;
+  bool _trackingAttempted = false;
 
   void _startupRouteChanged() {
     if (_startupReleased || widget.onStartupReady == null) return;
@@ -144,6 +155,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
         }
         _startupReleased = true;
         widget.onStartupReady?.call();
+        _scheduleMeasurementPrompt();
       });
       WidgetsBinding.instance.scheduleFrame();
     });
@@ -170,6 +182,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       _refreshConfirmedLanguageAtHome,
     );
     _router.routerDelegate.addListener(_startupRouteChanged);
+    widget.adsConsent?.addListener(_scheduleMeasurementPrompt);
     final pushService = widget.pushNotificationService;
     if (pushService == null) return;
     _pushCoordinator = PushNotificationCoordinator(
@@ -185,6 +198,8 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(widget.adsConsent?.refresh());
+      _scheduleMeasurementPrompt();
       _authBloc.add(const AuthEvent.timezoneRefreshRequested());
       _authBloc.add(const AuthEvent.languageRefreshRequested());
     }
@@ -192,6 +207,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    widget.adsConsent?.removeListener(_scheduleMeasurementPrompt);
     WidgetsBinding.instance.removeObserver(this);
     _pushCoordinator?.dispose();
     _router.routerDelegate.removeListener(_startupRouteChanged);
@@ -199,6 +215,57 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       _refreshConfirmedLanguageAtHome,
     );
     super.dispose();
+  }
+
+  void _scheduleMeasurementPrompt() {
+    if (widget.adsConsent == null ||
+        !_startupReleased ||
+        !mounted ||
+        _consentShowing ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_updateMeasurementPermission());
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  Future<void> _updateMeasurementPermission() async {
+    final consent = widget.adsConsent;
+    final navigator = _router.routerDelegate.navigatorKey;
+    final context = navigator.currentContext;
+    if (consent == null ||
+        context == null ||
+        _consentShowing ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    _consentShowing = true;
+    try {
+      if (consent.claimPrompt()) {
+        final choice = await AdsConsentDialog.show(context);
+        if (choice != null) await consent.setDecision(choice);
+      }
+      if (!mounted ||
+          _trackingAttempted ||
+          !consent.mayRequestTracking ||
+          defaultTargetPlatform != TargetPlatform.iOS ||
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      _trackingAttempted = true;
+      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
+      if (!mounted || !consent.mayRequestTracking) return;
+      if (status == TrackingStatus.notDetermined) {
+        await AppTrackingTransparency.requestTrackingAuthorization();
+      }
+      await consent.refresh();
+    } on Exception {
+      // Permission presentation must not block app startup or sign-in.
+    } finally {
+      _consentShowing = false;
+    }
   }
 
   void _languageListener(BuildContext context, AppLanguageState state) {
@@ -328,6 +395,8 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       visibility: _detailVisibility,
       child: MultiBlocProvider(
         providers: [
+          if (widget.adsConsent case final consent?)
+            RepositoryProvider<AdsConsentService>.value(value: consent),
           BlocProvider<AuthBloc>.value(value: _authBloc),
           BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
         ],

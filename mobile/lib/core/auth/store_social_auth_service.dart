@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/config/app_config.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
@@ -25,6 +26,10 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// [_facebookSignIn]). Capturing it is best-effort: sign-in must still
 /// succeed when it is unavailable.
 class StoreSocialAuthService implements ISocialAuthService {
+  StoreSocialAuthService({this.adsConsent});
+
+  final AdsConsentService? adsConsent;
+
   @override
   Future<SocialSignInResult> signIn(SocialAuthProvider provider) async {
     // Each SDK reports a dismissed sheet in its own vocabulary. Normalizing
@@ -137,10 +142,12 @@ class StoreSocialAuthService implements ISocialAuthService {
   }
 
   Future<SocialSignInResult> _facebookSignIn() async {
+    await adsConsent?.prepareFacebookLogin();
     final isTrackingAuthorized =
         defaultTargetPlatform != TargetPlatform.iOS ||
-        await AppTrackingTransparency.trackingAuthorizationStatus ==
-            TrackingStatus.authorized;
+        ((adsConsent?.advertisingAllowed ?? true) &&
+            await AppTrackingTransparency.trackingAuthorizationStatus ==
+                TrackingStatus.authorized);
     final result = await FacebookAuth.instance.login(
       // `email` is required for Facebook to return one at all: the backend
       // asks Graph for the email field and reads the `email` claim from the

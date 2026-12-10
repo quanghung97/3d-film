@@ -1,0 +1,27 @@
+apply plugin: "com.android.library"
+
+android {
+    namespace = "com.geniport.astara.tiktokads"
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+repositories {
+    maven {
+        url = uri("https://jitpack.io")
+        content { includeGroup("com.github.tiktok") }
+    }
+}
+
+dependencies {
+    implementation("com.github.tiktok:tiktok-business-android-sdk:1.7.1")
+    implementation("com.android.installreferrer:installreferrer:2.2")
+}

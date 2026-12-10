@@ -106,7 +106,12 @@ dependencies:
   # ==========================================
   # 11. AUTHENTICATION (Social login)
   # ==========================================
-  flutter_facebook_auth: ^7.2.0
+  flutter_facebook_auth:
+    path: packages/flutter_facebook_auth
+  facebook_app_events:
+    path: packages/facebook_app_events
+  astara_tiktok_ads:
+    path: packages/astara_tiktok_ads
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.1.0
   app_tracking_transparency: ^2.0.7

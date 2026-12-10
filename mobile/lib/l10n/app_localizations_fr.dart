@@ -4373,4 +4373,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nakshatraRevati => 'Revati (Prospérité & Protection)';
+
+  @override
+  String get adsMeasurementTitle => 'Mesure publicitaire';
+
+  @override
+  String get adsMeasurementDescription =>
+      'Autorisez Astara à partager les événements d’installation, d’essai et d’achat avec Google, Meta et TikTok pour mesurer les publicités. Votre choix ne limite pas l’accès à l’application et peut être modifié dans le profil.';
+
+  @override
+  String get adsMeasurementAllow => 'Autoriser la mesure';
+
+  @override
+  String get adsMeasurementDecline => 'Ne pas autoriser';
 }
