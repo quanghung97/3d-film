@@ -35,7 +35,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeUpcomingTitle => 'Sự kiện sắp tới';
 
   @override
-  String get homeChatWithPriest => 'Trò chuyện với Tu sĩ';
+  String get homeChatWithPriest => 'Trò chuyện với The Priest';
 
   @override
   String get homeUpcomingTransitsEmpty =>
@@ -3465,11 +3465,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Cho phép vị trí để hỏi Priest';
+      'Cho phép vị trí để hỏi The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Vị trí giúp Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.';
+      'Vị trí giúp The Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.';
 
   @override
   String get conversationLocationPermissionAction => 'Cho phép vị trí';

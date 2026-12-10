@@ -175,6 +175,10 @@ void main() {
 
       await tester.tap(find.byKey(HomeKey.openSidebar));
       await tester.pumpAndSettle();
+      final chat = tester.widget<ListTile>(
+        find.byKey(HomeKey.sidebarDestination('ask')),
+      );
+      expect((chat.title! as Text).data, 'Chat with The Priest');
       final film = find.byKey(HomeKey.sidebarDestination('film'));
       expect(tester.widget<ListTile>(film).selected, isTrue);
       await _captureUpcomingScreen(binding, 'birth-chart-drawer');

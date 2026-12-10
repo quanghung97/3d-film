@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "تشغيل",
   "homeUpcomingTitle": "حدث قادم",
-  "homeChatWithPriest": "تحدث مع الكاهن",
+  "homeChatWithPriest": "تحدث مع The Priest",
   "homeUpcomingTransitsEmpty": "لا توجد عبورات رئيسية خلال الأشهر الثلاثة المقبلة.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -224,7 +224,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "اسأل المرشد",
+  "homeTransitOrbitDetailAskPriest": "اسأل The Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1297,11 +1297,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "اسأل المرشد",
+  "chartCycleAskPriest": "اسأل The Priest",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "اسأل عن دورة الحياة هذه واحصل على إرشاد من المرشد.",
+  "chartCycleAskPriestDescription": "اسأل عن دورة الحياة هذه واحصل على إرشاد من The Priest.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1470,7 +1470,7 @@
   },
   "houseDetailZodiacLabel": "البرج",
   "houseDetailPlanets": "الكواكب في هذا البيت",
-  "houseDetailAskPriestDescription": "اسأل عن {house} في خريطتك واحصل على إرشاد من المرشد",
+  "houseDetailAskPriestDescription": "اسأل عن {house} في خريطتك واحصل على إرشاد من The Priest",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1592,7 +1592,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "استكشف تأثير موضع {planet} في خريطتك واحصل على إرشاد من المرشد",
+  "planetDetailAskPriestDescription": "استكشف تأثير موضع {planet} في خريطتك واحصل على إرشاد من The Priest",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1653,8 +1653,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "اسأل المرشد",
-  "calendarAskPriestCaption": "اسأل عن تقويمك الشخصي واحصل على إرشاد من المرشد",
+  "calendarAskPriest": "اسأل The Priest",
+  "calendarAskPriestCaption": "اسأل عن تقويمك الشخصي واحصل على إرشاد من The Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1807,7 +1807,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "اسأل المرشد",
+  "askPriestTitle": "اسأل The Priest",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1892,11 +1892,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "تعرّف إلى المرشد",
+  "onboardingSlide1Title": "تعرّف إلى The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "يقدّم المرشد رؤى قديمة بلغة قريبة وواضحة. لا تحتاج إلى معرفة بالتنجيم أو التقليد الفيدي لفهم الرسائل بالكامل.",
+  "onboardingSlide1Description": "يقدّم The Priest رؤى قديمة بلغة قريبة وواضحة. لا تحتاج إلى معرفة بالتنجيم أو التقليد الفيدي لفهم الرسائل بالكامل.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1983,7 +1983,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "تفسير فلكي",
-  "ahaMomentContent": "في لحظة ميلادك الدقيقة، بدأت محاذاة الأجرام السماوية مسارًا روحيًا قويًا في بيت العلاقات والإخلاص.\n\nتقول حكمة المرشد: «ما تبحث عنه يبحث عنك أيضًا بسرعة الضوء».",
+  "ahaMomentContent": "في لحظة ميلادك الدقيقة، بدأت محاذاة الأجرام السماوية مسارًا روحيًا قويًا في بيت العلاقات والإخلاص.\n\nتقول حكمة The Priest: «ما تبحث عنه يبحث عنك أيضًا بسرعة الضوء».",
   "onboardingBirthDateTitle": "متى وُلدت؟",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2119,11 +2119,11 @@
   },
   "deepenYourCosmicJourneyTitle": "تعمّق في رحلتك الكونية",
   "deepenYourCosmicJourneyDescription": "احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.",
-  "proAskPriestDaily": "اسأل المرشد 8 مرات يوميًا",
+  "proAskPriestDaily": "اسأل The Priest 8 مرات يوميًا",
   "proExplorePersonalProfiles": "احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)",
   "proDiscoverSynastry": "اكتشف ديناميكيات العلاقات بالتوافق الفلكي",
   "proFreeBirthChartRectification": "حسّن خريطة ميلادك بتصحيح مجاني",
-  "lifetimeAskPriestDaily": "اسأل المرشد 10 مرات يوميًا",
+  "lifetimeAskPriestDaily": "اسأل The Priest 10 مرات يوميًا",
   "lifetimeExploreProfiles": "استكشف حتى 8 ملفات شخصية",
   "lifetimePayOnceForever": "ادفع مرة واحدة واستكشف دائمًا.",
   "lifetimeDiscoverSynastry": "اكتشف روابط أعمق بالتوافق الفلكي",
@@ -2385,7 +2385,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "اسمح للمرشد بقراءة يومياتك",
+  "journalAiOptinTitle": "اسمح لـThe Priest بقراءة يومياتك",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2393,11 +2393,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "هل تسمح للمرشد بقراءة يومياتك؟",
+  "journalAiOptinConsentTitle": "هل تسمح لـThe Priest بقراءة يومياتك؟",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "هل تسمح للمرشد بقراءة يومياتك لتخصيص قراءاتك؟ يمكنك إيقاف ذلك في أي وقت.",
+  "journalAiOptinConsentDescription": "هل تسمح لـThe Priest بقراءة يومياتك لتخصيص قراءاتك؟ يمكنك إيقاف ذلك في أي وقت.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2606,12 +2606,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "حذف التدوينة",
-  "conversationAskTitle": "اسأل المرشد",
-  "conversationAskDescription": "شارك ما تتساءل عنه. سيستعين المرشد بخريطتك لتقديم رؤى وإرشاد.",
+  "conversationAskTitle": "اسأل The Priest",
+  "conversationAskDescription": "شارك ما تتساءل عنه. سيستعين The Priest بخريطتك لتقديم رؤى وإرشاد.",
   "conversationAskPlaceholder": "اكتب سؤالك...",
   "conversationAskQuotaExhausted": "استخدمت جميع أسئلتك لهذا اليوم. عد غدًا.",
-  "conversationAskQuotaFreeExhausted": "استخدمت جميع أسئلتك للمرشد اليوم",
-  "conversationAskQuotaUpgrade": "رقِّ إلى Astara Pro للتحدث مع المرشد والحصول على إرشاد مخصص لك.",
+  "conversationAskQuotaFreeExhausted": "استخدمت جميع أسئلتك لـThe Priest اليوم",
+  "conversationAskQuotaUpgrade": "رقِّ إلى Astara Pro للتحدث مع The Priest والحصول على إرشاد مخصص لك.",
   "conversationAskQuota": "تبقى اليوم {remaining}/{total} سؤالًا",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2649,7 +2649,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "اسأل المرشد",
+  "askLetterListComposeSemantics": "اسأل The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2657,7 +2657,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "أرسل سؤالك الأول لتتلقى ردًا من المرشد.",
+  "conversationListEmptyDescription": "أرسل سؤالك الأول لتتلقى ردًا من The Priest.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2770,7 +2770,7 @@
   "conversationSuggestionWorkExam": "لدي اختبار مهم قريبًا. كيف أحافظ على هدوئي وأقدّم أفضل ما عندي؟",
   "conversationSuggestionWorkFinancialSecurity": "ما الخطوات التي تساعدني على الشعور بأمان مالي أكبر؟",
   "conversationSuggestionWorkGrowSavings": "ادخرت بعض المال. كيف أتعامل مع تنميته؟",
-  "conversationComposeDescription": "شارك ما يشغل بالك. سيستعين المرشد بخريطتك لتقديم سياق وإرشاد.",
+  "conversationComposeDescription": "شارك ما يشغل بالك. سيستعين The Priest بخريطتك لتقديم سياق وإرشاد.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2778,7 +2778,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "سؤال للمرشد",
+  "conversationComposeQuoteLabel": "سؤال لـThe Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2815,11 +2815,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "المرشد",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "المرشد يقرأ",
+  "conversationDetailPriestReadingLabel": "The Priest يقرأ",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2990,8 +2990,8 @@
   "commonCancel": "إلغاء",
   "deleteAccountSuccess": "تم تعطيل حسابك وجدولة حذفه بعد 30 يومًا.",
   "logoutSuccess": "تم تسجيل خروجك بنجاح.",
-  "conversationLocationPermissionTitle": "اسمح بالموقع لسؤال المرشد",
-  "conversationLocationPermissionDescription": "يساعد موقعك المرشد على تقديم إرشاد يناسب مكانك. سيبقى سؤالك ووصفه محفوظين هنا، ولن يُرسلا حتى تسمح بالوصول إلى الموقع.",
+  "conversationLocationPermissionTitle": "اسمح بالموقع لسؤال The Priest",
+  "conversationLocationPermissionDescription": "يساعد موقعك The Priest على تقديم إرشاد يناسب مكانك. سيبقى سؤالك ووصفه محفوظين هنا، ولن يُرسلا حتى تسمح بالوصول إلى الموقع.",
   "conversationLocationPermissionAction": "السماح بالموقع",
   "conversationLocationSettingsDescription": "الوصول إلى الموقع معطّل لتطبيق Astara. فعّله في الإعدادات ثم عد للمتابعة. سيبقى سؤالك ووصفه هنا حتى تمنح الإذن.",
   "onboardingLocationTitle": "قبل أن نبدأ",
@@ -3085,7 +3085,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "المرشد",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3097,7 +3097,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "المرشد يقرأ خريطتك",
+  "rectificationQaWaitingLabel": "The Priest يقرأ خريطتك",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3347,7 +3347,7 @@
   "synastryFeatureCompatibilityPoints": "نقاط التوافق",
   "synastryFeaturePlanetaryConjunctions": "اقترانات الكواكب",
   "synastryFeatureKarmicBonding": "مؤشرات الارتباط الروحي والكارمي",
-  "synastryFeatureSealedRemedies": "معالجات فلكية مختومة من المرشد",
+  "synastryFeatureSealedRemedies": "معالجات فلكية مختومة من The Priest",
   "synastryHistoryTitle": "شركاء تحققت من توافقك معهم",
   "synastryProfileCapFree": "بلغت حد الملفات الشخصية البالغ {count} (مجاني).",
   "@synastryProfileCapFree": {
@@ -3381,7 +3381,7 @@
   "synastryBirthTimeLabel": "وقت الميلاد",
   "synastrySaveProfile": "حفظ الشريك",
   "synastryPendingTitle": "جارٍ تحليل التوافق...",
-  "synastryPendingSubtitle": "يقرأ المرشد التفاصيل ويربطها لإعداد قراءة شخصية لك. قد يستغرق ذلك بضع دقائق!",
+  "synastryPendingSubtitle": "يقرأ The Priest التفاصيل ويربطها لإعداد قراءة شخصية لك. قد يستغرق ذلك بضع دقائق!",
   "synastryPendingPreparationTitle": "نجمع التفاصيل",
   "synastryPendingPreparationDescription": "نقارن بيانات توافقكما",
   "synastryPendingPreparationDescription2": "نرتّب بياناتكما",

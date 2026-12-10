@@ -35,7 +35,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeUpcomingTitle => 'حدث قادم';
 
   @override
-  String get homeChatWithPriest => 'تحدث مع الكاهن';
+  String get homeChatWithPriest => 'تحدث مع The Priest';
 
   @override
   String get homeUpcomingTransitsEmpty =>
@@ -199,7 +199,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'اسأل المرشد';
+  String get homeTransitOrbitDetailAskPriest => 'اسأل The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -961,11 +961,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'اسأل المرشد';
+  String get chartCycleAskPriest => 'اسأل The Priest';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'اسأل عن دورة الحياة هذه واحصل على إرشاد من المرشد.';
+      'اسأل عن دورة الحياة هذه واحصل على إرشاد من The Priest.';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1130,7 +1130,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'اسأل عن $house في خريطتك واحصل على إرشاد من المرشد';
+    return 'اسأل عن $house في خريطتك واحصل على إرشاد من The Priest';
   }
 
   @override
@@ -1333,7 +1333,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'استكشف تأثير موضع $planet في خريطتك واحصل على إرشاد من المرشد';
+    return 'استكشف تأثير موضع $planet في خريطتك واحصل على إرشاد من The Priest';
   }
 
   @override
@@ -1376,11 +1376,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calendarWindowBadLuck => 'ساعة أقل ملاءمة';
 
   @override
-  String get calendarAskPriest => 'اسأل المرشد';
+  String get calendarAskPriest => 'اسأل The Priest';
 
   @override
   String get calendarAskPriestCaption =>
-      'اسأل عن تقويمك الشخصي واحصل على إرشاد من المرشد';
+      'اسأل عن تقويمك الشخصي واحصل على إرشاد من The Priest';
 
   @override
   String get calendarStatusSupportive => 'داعم';
@@ -1637,7 +1637,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filmChartUnavailable => 'بيانات خريطتك غير متاحة لفيلم بعد.';
 
   @override
-  String get askPriestTitle => 'اسأل المرشد';
+  String get askPriestTitle => 'اسأل The Priest';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1695,11 +1695,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingGetStarted => 'ابدأ';
 
   @override
-  String get onboardingSlide1Title => 'تعرّف إلى المرشد';
+  String get onboardingSlide1Title => 'تعرّف إلى The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'يقدّم المرشد رؤى قديمة بلغة قريبة وواضحة. لا تحتاج إلى معرفة بالتنجيم أو التقليد الفيدي لفهم الرسائل بالكامل.';
+      'يقدّم The Priest رؤى قديمة بلغة قريبة وواضحة. لا تحتاج إلى معرفة بالتنجيم أو التقليد الفيدي لفهم الرسائل بالكامل.';
 
   @override
   String get onboardingSlide2Title => 'اكتشف قدرك';
@@ -1822,7 +1822,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'في لحظة ميلادك الدقيقة، بدأت محاذاة الأجرام السماوية مسارًا روحيًا قويًا في بيت العلاقات والإخلاص.\n\nتقول حكمة المرشد: «ما تبحث عنه يبحث عنك أيضًا بسرعة الضوء».';
+      'في لحظة ميلادك الدقيقة، بدأت محاذاة الأجرام السماوية مسارًا روحيًا قويًا في بيت العلاقات والإخلاص.\n\nتقول حكمة The Priest: «ما تبحث عنه يبحث عنك أيضًا بسرعة الضوء».';
 
   @override
   String get onboardingBirthDateTitle => 'متى وُلدت؟';
@@ -2090,7 +2090,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.';
 
   @override
-  String get proAskPriestDaily => 'اسأل المرشد 8 مرات يوميًا';
+  String get proAskPriestDaily => 'اسأل The Priest 8 مرات يوميًا';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2103,7 +2103,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proFreeBirthChartRectification => 'حسّن خريطة ميلادك بتصحيح مجاني';
 
   @override
-  String get lifetimeAskPriestDaily => 'اسأل المرشد 10 مرات يوميًا';
+  String get lifetimeAskPriestDaily => 'اسأل The Priest 10 مرات يوميًا';
 
   @override
   String get lifetimeExploreProfiles => 'استكشف حتى 8 ملفات شخصية';
@@ -2469,17 +2469,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'اسمح للمرشد بقراءة يومياتك';
+  String get journalAiOptinTitle => 'اسمح لـThe Priest بقراءة يومياتك';
 
   @override
   String get journalAiOptinSubtitle => 'يخصّص القراءات بناءً على ما تكتبه.';
 
   @override
-  String get journalAiOptinConsentTitle => 'هل تسمح للمرشد بقراءة يومياتك؟';
+  String get journalAiOptinConsentTitle =>
+      'هل تسمح لـThe Priest بقراءة يومياتك؟';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'هل تسمح للمرشد بقراءة يومياتك لتخصيص قراءاتك؟ يمكنك إيقاف ذلك في أي وقت.';
+      'هل تسمح لـThe Priest بقراءة يومياتك لتخصيص قراءاتك؟ يمكنك إيقاف ذلك في أي وقت.';
 
   @override
   String get journalAiOptinConsentAccept => 'سماح';
@@ -2648,11 +2649,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteJournalLabel => 'حذف التدوينة';
 
   @override
-  String get conversationAskTitle => 'اسأل المرشد';
+  String get conversationAskTitle => 'اسأل The Priest';
 
   @override
   String get conversationAskDescription =>
-      'شارك ما تتساءل عنه. سيستعين المرشد بخريطتك لتقديم رؤى وإرشاد.';
+      'شارك ما تتساءل عنه. سيستعين The Priest بخريطتك لتقديم رؤى وإرشاد.';
 
   @override
   String get conversationAskPlaceholder => 'اكتب سؤالك...';
@@ -2663,11 +2664,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get conversationAskQuotaFreeExhausted =>
-      'استخدمت جميع أسئلتك للمرشد اليوم';
+      'استخدمت جميع أسئلتك لـThe Priest اليوم';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'رقِّ إلى Astara Pro للتحدث مع المرشد والحصول على إرشاد مخصص لك.';
+      'رقِّ إلى Astara Pro للتحدث مع The Priest والحصول على إرشاد مخصص لك.';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2711,14 +2712,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askLetterListEmpty => 'ستظهر رسائلك هنا.';
 
   @override
-  String get askLetterListComposeSemantics => 'اسأل المرشد';
+  String get askLetterListComposeSemantics => 'اسأل The Priest';
 
   @override
   String get conversationListEmptyTitle => 'صندوق رسائلك هادئ.';
 
   @override
   String get conversationListEmptyDescription =>
-      'أرسل سؤالك الأول لتتلقى ردًا من المرشد.';
+      'أرسل سؤالك الأول لتتلقى ردًا من The Priest.';
 
   @override
   String get conversationListStartAsking => 'ابدأ بالسؤال';
@@ -3140,13 +3141,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      'شارك ما يشغل بالك. سيستعين المرشد بخريطتك لتقديم سياق وإرشاد.';
+      'شارك ما يشغل بالك. سيستعين The Priest بخريطتك لتقديم سياق وإرشاد.';
 
   @override
   String get conversationComposePlaceholder => 'أدخل سؤالك...';
 
   @override
-  String get conversationComposeQuoteLabel => 'سؤال للمرشد';
+  String get conversationComposeQuoteLabel => 'سؤال لـThe Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'إزالة الاقتباس';
@@ -3173,10 +3174,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conversationDetailYourLabel => 'أنت';
 
   @override
-  String get conversationDetailPriestLabel => 'المرشد';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'المرشد يقرأ';
+  String get conversationDetailPriestReadingLabel => 'The Priest يقرأ';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3467,11 +3468,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logoutSuccess => 'تم تسجيل خروجك بنجاح.';
 
   @override
-  String get conversationLocationPermissionTitle => 'اسمح بالموقع لسؤال المرشد';
+  String get conversationLocationPermissionTitle =>
+      'اسمح بالموقع لسؤال The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'يساعد موقعك المرشد على تقديم إرشاد يناسب مكانك. سيبقى سؤالك ووصفه محفوظين هنا، ولن يُرسلا حتى تسمح بالوصول إلى الموقع.';
+      'يساعد موقعك The Priest على تقديم إرشاد يناسب مكانك. سيبقى سؤالك ووصفه محفوظين هنا، ولن يُرسلا حتى تسمح بالوصول إلى الموقع.';
 
   @override
   String get conversationLocationPermissionAction => 'السماح بالموقع';
@@ -3583,7 +3585,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'المرشد';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle => 'نحلّل خريطة ميلادك';
@@ -3592,7 +3594,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => 'أدخل إجابتك...';
 
   @override
-  String get rectificationQaWaitingLabel => 'المرشد يقرأ خريطتك';
+  String get rectificationQaWaitingLabel => 'The Priest يقرأ خريطتك';
 
   @override
   String get rectificationQaQuotaExhausted =>
@@ -3860,7 +3862,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get synastryFeatureKarmicBonding => 'مؤشرات الارتباط الروحي والكارمي';
 
   @override
-  String get synastryFeatureSealedRemedies => 'معالجات فلكية مختومة من المرشد';
+  String get synastryFeatureSealedRemedies =>
+      'معالجات فلكية مختومة من The Priest';
 
   @override
   String get synastryHistoryTitle => 'شركاء تحققت من توافقك معهم';
@@ -3911,7 +3914,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'يقرأ المرشد التفاصيل ويربطها لإعداد قراءة شخصية لك. قد يستغرق ذلك بضع دقائق!';
+      'يقرأ The Priest التفاصيل ويربطها لإعداد قراءة شخصية لك. قد يستغرق ذلك بضع دقائق!';
 
   @override
   String get synastryPendingPreparationTitle => 'نجمع التفاصيل';

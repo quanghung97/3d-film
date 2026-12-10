@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "चलाएँ",
   "homeUpcomingTitle": "आगामी घटना",
-  "homeChatWithPriest": "पुरोहित से बात करें",
+  "homeChatWithPriest": "The Priest से बात करें",
   "homeUpcomingTransitsEmpty": "अगले 3 महीनों में कोई बड़ा गोचर नहीं है।",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -224,7 +224,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "ज्योतिषी से पूछें",
+  "homeTransitOrbitDetailAskPriest": "The Priest से पूछें",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1297,11 +1297,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "ज्योतिषी से पूछें",
+  "chartCycleAskPriest": "The Priest से पूछें",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "इस जीवन चक्र के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ।",
+  "chartCycleAskPriestDescription": "इस जीवन चक्र के बारे में पूछें और The Priest से मार्गदर्शन पाएँ।",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1470,7 +1470,7 @@
   },
   "houseDetailZodiacLabel": "राशि",
   "houseDetailPlanets": "इस भाव में ग्रह",
-  "houseDetailAskPriestDescription": "अपनी कुंडली के {house} के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ",
+  "houseDetailAskPriestDescription": "अपनी कुंडली के {house} के बारे में पूछें और The Priest से मार्गदर्शन पाएँ",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1592,7 +1592,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "जानें कि {planet} की स्थिति आपकी कुंडली को कैसे प्रभावित करती है और ज्योतिषी से मार्गदर्शन पाएँ",
+  "planetDetailAskPriestDescription": "जानें कि {planet} की स्थिति आपकी कुंडली को कैसे प्रभावित करती है और The Priest से मार्गदर्शन पाएँ",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1653,8 +1653,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "ज्योतिषी से पूछें",
-  "calendarAskPriestCaption": "अपने निजी कैलेंडर के बारे में पूछें और ज्योतिषी से मार्गदर्शन पाएँ",
+  "calendarAskPriest": "The Priest से पूछें",
+  "calendarAskPriestCaption": "अपने निजी कैलेंडर के बारे में पूछें और The Priest से मार्गदर्शन पाएँ",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1807,7 +1807,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "ज्योतिषी से पूछें",
+  "askPriestTitle": "The Priest से पूछें",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1892,11 +1892,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "ज्योतिषी से मिलें",
+  "onboardingSlide1Title": "The Priest से मिलें",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "ज्योतिषी प्राचीन ज्ञान को आसान भाषा में बताते हैं। संदेश पूरी तरह समझने के लिए आपको ज्योतिष या वैदिक ज्ञान की जानकारी होना ज़रूरी नहीं है।",
+  "onboardingSlide1Description": "The Priest प्राचीन ज्ञान को आसान भाषा में बताते हैं। संदेश पूरी तरह समझने के लिए आपको ज्योतिष या वैदिक ज्ञान की जानकारी होना ज़रूरी नहीं है।",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1983,7 +1983,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "ज्योतिषीय व्याख्या",
-  "ahaMomentContent": "आपके जन्म के ठीक समय ग्रहों के संयोग ने रिश्तों और समर्पण के भाव में एक प्रभावशाली आध्यात्मिक राह की शुरुआत की।\n\nज्योतिषी का ज्ञान कहता है: “जिसकी आप तलाश कर रहे हैं, वह भी प्रकाश की गति से आपको तलाश रहा है।”",
+  "ahaMomentContent": "आपके जन्म के ठीक समय ग्रहों के संयोग ने रिश्तों और समर्पण के भाव में एक प्रभावशाली आध्यात्मिक राह की शुरुआत की।\n\nThe Priest का ज्ञान कहता है: “जिसकी आप तलाश कर रहे हैं, वह भी प्रकाश की गति से आपको तलाश रहा है।”",
   "onboardingBirthDateTitle": "आपका जन्म कब हुआ था?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2119,11 +2119,11 @@
   },
   "deepenYourCosmicJourneyTitle": "अपनी ज्योतिषीय यात्रा को और गहरा बनाएँ",
   "deepenYourCosmicJourneyDescription": "गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।",
-  "proAskPriestDaily": "हर दिन ज्योतिषी से 8 बार पूछें",
+  "proAskPriestDaily": "हर दिन The Priest से 8 बार पूछें",
   "proExplorePersonalProfiles": "कुल 4 सिनैस्ट्री प्रोफ़ाइल सहेजें (1 मुफ़्त + Pro के साथ 3 अतिरिक्त)",
   "proDiscoverSynastry": "कुंडली मिलान से रिश्तों का तालमेल जानें",
   "proFreeBirthChartRectification": "मुफ़्त जन्म समय सुधार से अपनी कुंडली और सटीक बनाएँ",
-  "lifetimeAskPriestDaily": "हर दिन ज्योतिषी से 10 बार पूछें",
+  "lifetimeAskPriestDaily": "हर दिन The Priest से 10 बार पूछें",
   "lifetimeExploreProfiles": "8 तक प्रोफ़ाइल देखें",
   "lifetimePayOnceForever": "एक बार भुगतान करें। हमेशा खोजते रहें।",
   "lifetimeDiscoverSynastry": "कुंडली मिलान से गहरे जुड़ाव जानें",
@@ -2385,7 +2385,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "ज्योतिषी को अपनी डायरी पढ़ने दें",
+  "journalAiOptinTitle": "The Priest को अपनी डायरी पढ़ने दें",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2393,11 +2393,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "क्या ज्योतिषी को अपनी डायरी पढ़ने दें?",
+  "journalAiOptinConsentTitle": "क्या The Priest को अपनी डायरी पढ़ने दें?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "निजी व्याख्याएँ देने के लिए ज्योतिषी को अपनी डायरी पढ़ने की अनुमति दें? आप इसे कभी भी बंद कर सकते हैं।",
+  "journalAiOptinConsentDescription": "निजी व्याख्याएँ देने के लिए The Priest को अपनी डायरी पढ़ने की अनुमति दें? आप इसे कभी भी बंद कर सकते हैं।",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2606,12 +2606,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "डायरी मिटाएँ",
-  "conversationAskTitle": "ज्योतिषी से पूछें",
-  "conversationAskDescription": "मन में उठ रहे सवाल साझा करें। ज्योतिषी आपकी कुंडली देखकर समझ और मार्गदर्शन देंगे।",
+  "conversationAskTitle": "The Priest से पूछें",
+  "conversationAskDescription": "मन में उठ रहे सवाल साझा करें। The Priest आपकी कुंडली देखकर समझ और मार्गदर्शन देंगे।",
   "conversationAskPlaceholder": "अपना सवाल पूछें...",
   "conversationAskQuotaExhausted": "आज के आपके सभी सवाल इस्तेमाल हो गए हैं। कृपया कल फिर आएँ।",
-  "conversationAskQuotaFreeExhausted": "आज ज्योतिषी से पूछने के आपके सभी सवाल इस्तेमाल हो गए हैं",
-  "conversationAskQuotaUpgrade": "ज्योतिषी से बात करने और अपने लिए खास मार्गदर्शन पाने के लिए Astara Pro लें।",
+  "conversationAskQuotaFreeExhausted": "आज The Priest से पूछने के आपके सभी सवाल इस्तेमाल हो गए हैं",
+  "conversationAskQuotaUpgrade": "The Priest से बात करने और अपने लिए खास मार्गदर्शन पाने के लिए Astara Pro लें।",
   "conversationAskQuota": "आज {remaining}/{total} सवाल बाकी",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2649,7 +2649,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "ज्योतिषी से पूछें",
+  "askLetterListComposeSemantics": "The Priest से पूछें",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2657,7 +2657,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "ज्योतिषी का जवाब पाने के लिए अपना पहला सवाल भेजें।",
+  "conversationListEmptyDescription": "The Priest का जवाब पाने के लिए अपना पहला सवाल भेजें।",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2770,7 +2770,7 @@
   "conversationSuggestionWorkExam": "एक बड़ी परीक्षा आने वाली है। मैं शांत रहकर अपना सबसे अच्छा कैसे करूँ?",
   "conversationSuggestionWorkFinancialSecurity": "पैसों को लेकर अधिक सुरक्षित महसूस करने के लिए कौन-से कदम मदद करेंगे?",
   "conversationSuggestionWorkGrowSavings": "मैंने कुछ पैसे बचाए हैं। उन्हें बढ़ाने के बारे में कैसे सोचूँ?",
-  "conversationComposeDescription": "अपने मन की बात साझा करें। ज्योतिषी आपकी कुंडली के आधार पर संदर्भ और मार्गदर्शन देंगे।",
+  "conversationComposeDescription": "अपने मन की बात साझा करें। The Priest आपकी कुंडली के आधार पर संदर्भ और मार्गदर्शन देंगे।",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2778,7 +2778,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "ज्योतिषी से पूछ रहे हैं",
+  "conversationComposeQuoteLabel": "The Priest से पूछ रहे हैं",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2815,11 +2815,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "ज्योतिषी",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "ज्योतिषी पढ़ रहे हैं",
+  "conversationDetailPriestReadingLabel": "The Priest पढ़ रहे हैं",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2990,8 +2990,8 @@
   "commonCancel": "रद्द करें",
   "deleteAccountSuccess": "आपका खाता निष्क्रिय है और 30 दिन में मिटाने के लिए निर्धारित है।",
   "logoutSuccess": "आप लॉग आउट हो गए हैं।",
-  "conversationLocationPermissionTitle": "ज्योतिषी से पूछने के लिए लोकेशन की अनुमति दें",
-  "conversationLocationPermissionDescription": "आपकी लोकेशन से ज्योतिषी को आपकी जगह के अनुसार मार्गदर्शन देने में मदद मिलती है। आपका सवाल और उसका विवरण यहीं सहेजे हैं और लोकेशन की अनुमति देने तक भेजे नहीं जाएँगे।",
+  "conversationLocationPermissionTitle": "The Priest से पूछने के लिए लोकेशन की अनुमति दें",
+  "conversationLocationPermissionDescription": "आपकी लोकेशन से The Priest को आपकी जगह के अनुसार मार्गदर्शन देने में मदद मिलती है। आपका सवाल और उसका विवरण यहीं सहेजे हैं और लोकेशन की अनुमति देने तक भेजे नहीं जाएँगे।",
   "conversationLocationPermissionAction": "लोकेशन की अनुमति दें",
   "conversationLocationSettingsDescription": "Astara के लिए लोकेशन का ऐक्सेस बंद है। सेटिंग्स में इसे चालू करें, फिर आगे बढ़ने के लिए लौटें। अनुमति मिलने तक आपका सवाल और उसका विवरण यहीं रहेगा।",
   "onboardingLocationTitle": "शुरू करने से पहले",
@@ -3085,7 +3085,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "ज्योतिषी",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3097,7 +3097,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "ज्योतिषी आपकी कुंडली पढ़ रहे हैं",
+  "rectificationQaWaitingLabel": "The Priest आपकी कुंडली पढ़ रहे हैं",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3347,7 +3347,7 @@
   "synastryFeatureCompatibilityPoints": "मिलान के अंक",
   "synastryFeaturePlanetaryConjunctions": "ग्रहों की युतियाँ",
   "synastryFeatureKarmicBonding": "आध्यात्मिक और कर्म संबंध के संकेत",
-  "synastryFeatureSealedRemedies": "ज्योतिषी के मुहरबंद ज्योतिषीय उपाय",
+  "synastryFeatureSealedRemedies": "The Priest के मुहरबंद The Priestय उपाय",
   "synastryHistoryTitle": "वे साथी जिनका मिलान आपने देखा है",
   "synastryProfileCapFree": "आप {count} प्रोफ़ाइल की सीमा तक पहुँच गए हैं (मुफ़्त)।",
   "@synastryProfileCapFree": {
@@ -3381,7 +3381,7 @@
   "synastryBirthTimeLabel": "जन्म समय",
   "synastrySaveProfile": "साथी सहेजें",
   "synastryPendingTitle": "तालमेल का विश्लेषण हो रहा है...",
-  "synastryPendingSubtitle": "ज्योतिषी आपकी निजी व्याख्या तैयार करने के लिए विवरण पढ़कर जोड़ रहे हैं। इसमें कुछ मिनट लग सकते हैं!",
+  "synastryPendingSubtitle": "The Priest आपकी निजी व्याख्या तैयार करने के लिए विवरण पढ़कर जोड़ रहे हैं। इसमें कुछ मिनट लग सकते हैं!",
   "synastryPendingPreparationTitle": "विवरण जुटा रहे हैं",
   "synastryPendingPreparationDescription": "आपके मिलान के डेटा की तुलना कर रहे हैं",
   "synastryPendingPreparationDescription2": "आप दोनों का विवरण व्यवस्थित कर रहे हैं",

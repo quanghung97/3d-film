@@ -289,7 +289,7 @@ void main() {
         AppLocalizations.of(
           tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
         )!.proAskPriestDaily,
-        'Ask the Priest 8× every day',
+        'Ask The Priest 8× every day',
       );
       expect(
         tester

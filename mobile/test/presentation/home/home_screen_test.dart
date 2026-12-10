@@ -183,6 +183,54 @@ void main() {
     expect(list.hitTestable(), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('Vietnamese Upcoming Events and sidebar keep The Priest', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        sidebarNavigation: true,
+        locale: const Locale('vi'),
+        transitRepository: transitRepository,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ask = find.byKey(HomeKey.upcomingAsk);
+    final label = AppLocalizations.of(tester.element(ask))!.homeChatWithPriest;
+    expect(label, 'Trò chuyện với The Priest');
+    expect(ask.hitTestable(), findsOneWidget);
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          HomeKey.upcomingEvidenceBoundary,
+          screen: 'home-upcoming',
+          state: 'priest-name',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+    }
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pumpAndSettle();
+    final sidebarAsk = tester.widget<ListTile>(
+      find.byKey(HomeKey.sidebarDestination('ask')),
+    );
+    expect((sidebarAsk.title! as Text).data, label);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-sidebar',
+        state: 'priest-name',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Upcoming Events retries a failed load and keeps Ask reachable', (
     tester,
   ) async {

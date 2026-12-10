@@ -196,6 +196,11 @@ children: [
 
 Khoảng cách lấy theo design; `10.verticalSpace` chỉ là ví dụ.
 
+## Localization
+
+Keep **The Priest** as the character's proper name in every language. Translate
+the words around it, while preserving the spelling and capitalization of the name.
+
 ## Generate design tokens
 
 Place exported Figma token JSON files in the matching theme folder:

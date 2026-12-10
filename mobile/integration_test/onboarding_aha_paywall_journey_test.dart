@@ -246,7 +246,7 @@ void main() {
         AppLocalizations.of(
           tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
         )!.proAskPriestDaily,
-        'Ask the Priest 8× every day',
+        'Ask The Priest 8× every day',
       );
       if (const bool.fromEnvironment('CAPTURE_PAYWALL_SAVINGS_UI')) {
         final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(

@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "Oynat",
   "homeUpcomingTitle": "Yaklaşan etkinlik",
-  "homeChatWithPriest": "Rahiple sohbet et",
+  "homeChatWithPriest": "The Priest’le sohbet et",
   "homeUpcomingTransitsEmpty": "Önümüzdeki 3 ayda önemli bir transit yok.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -224,7 +224,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "Rehbere sor",
+  "homeTransitOrbitDetailAskPriest": "The Priest’e sor",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1297,11 +1297,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "Rehbere sor",
+  "chartCycleAskPriest": "The Priest’e sor",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "Bu yaşam döngüsü hakkında sorun ve Rehberden yol gösterici bir yanıt alın.",
+  "chartCycleAskPriestDescription": "Bu yaşam döngüsü hakkında sorun ve The Priest’den yol gösterici bir yanıt alın.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1470,7 +1470,7 @@
   },
   "houseDetailZodiacLabel": "Burç",
   "houseDetailPlanets": "Bu evdeki gezegenler",
-  "houseDetailAskPriestDescription": "Haritanızdaki {house} hakkında sorun ve Rehberden yol gösterici bir yanıt alın",
+  "houseDetailAskPriestDescription": "Haritanızdaki {house} hakkında sorun ve The Priest’den yol gösterici bir yanıt alın",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1592,7 +1592,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "{planet} konumunun haritanızı nasıl etkilediğini keşfedin ve Rehberden yol gösterici bir yanıt alın",
+  "planetDetailAskPriestDescription": "{planet} konumunun haritanızı nasıl etkilediğini keşfedin ve The Priest’den yol gösterici bir yanıt alın",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1653,8 +1653,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "Rehbere sor",
-  "calendarAskPriestCaption": "Kişisel takviminiz hakkında sorun ve Rehberden yol gösterici bir yanıt alın",
+  "calendarAskPriest": "The Priest’e sor",
+  "calendarAskPriestCaption": "Kişisel takviminiz hakkında sorun ve The Priest’den yol gösterici bir yanıt alın",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1807,7 +1807,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "Rehbere sor",
+  "askPriestTitle": "The Priest’e sor",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1892,11 +1892,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "Rehberle tanışın",
+  "onboardingSlide1Title": "The Priest’le tanışın",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "Rehber, kadim bilgileri anlaşılır bir dille sunar. Mesajları tam olarak anlamak için astroloji veya Vedik gelenek hakkında bilgi sahibi olmanız gerekmez.",
+  "onboardingSlide1Description": "The Priest, kadim bilgileri anlaşılır bir dille sunar. Mesajları tam olarak anlamak için astroloji veya Vedik gelenek hakkında bilgi sahibi olmanız gerekmez.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1983,7 +1983,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "Astrolojik yorum",
-  "ahaMomentContent": "Doğduğunuz anda gökyüzündeki dizilim, ilişkiler ve adanmışlık evinde güçlü bir manevi yolculuk başlattı.\n\nRehberin bilgeliğine göre: “Aradığınız şey de ışık hızıyla sizi arıyor.”",
+  "ahaMomentContent": "Doğduğunuz anda gökyüzündeki dizilim, ilişkiler ve adanmışlık evinde güçlü bir manevi yolculuk başlattı.\n\nThe Priest’in bilgeliğine göre: “Aradığınız şey de ışık hızıyla sizi arıyor.”",
   "onboardingBirthDateTitle": "Ne zaman doğdunuz?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2119,11 +2119,11 @@
   },
   "deepenYourCosmicJourneyTitle": "Kozmik yolculuğunuzu derinleştirin",
   "deepenYourCosmicJourneyDescription": "Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.",
-  "proAskPriestDaily": "Rehbere her gün 8 soru sorun",
+  "proAskPriestDaily": "The Priest’e her gün 8 soru sorun",
   "proExplorePersonalProfiles": "Toplam 4 Sinastri profili kaydedin (1 ücretsiz + Pro ile 3 ek profil)",
   "proDiscoverSynastry": "Sinastriyle ilişki dinamiklerini keşfedin",
   "proFreeBirthChartRectification": "Ücretsiz rektifikasyonla doğum haritanızı netleştirin",
-  "lifetimeAskPriestDaily": "Rehbere her gün 10 soru sorun",
+  "lifetimeAskPriestDaily": "The Priest’e her gün 10 soru sorun",
   "lifetimeExploreProfiles": "8 adede kadar profili keşfedin",
   "lifetimePayOnceForever": "Bir kez ödeyin. Süresiz keşfedin.",
   "lifetimeDiscoverSynastry": "Sinastriyle daha derin bağları keşfedin",
@@ -2385,7 +2385,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "Rehber günlüğünüzü okuyabilsin",
+  "journalAiOptinTitle": "The Priest günlüğünüzü okuyabilsin",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2393,11 +2393,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "Rehber günlüğünüzü okuyabilsin mi?",
+  "journalAiOptinConsentTitle": "The Priest günlüğünüzü okuyabilsin mi?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "Yorumları size özel hâle getirmek için Rehberin günlüğünüzü okumasına izin veriyor musunuz? Bunu istediğiniz zaman kapatabilirsiniz.",
+  "journalAiOptinConsentDescription": "Yorumları size özel hâle getirmek için The Priest’in günlüğünüzü okumasına izin veriyor musunuz? Bunu istediğiniz zaman kapatabilirsiniz.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2606,12 +2606,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Günlüğü sil",
-  "conversationAskTitle": "Rehbere sor",
-  "conversationAskDescription": "Merak ettiklerinizi paylaşın. Rehber, içgörü ve yol gösterici bilgiler sunmak için haritanızı inceleyecek.",
+  "conversationAskTitle": "The Priest’e sor",
+  "conversationAskDescription": "Merak ettiklerinizi paylaşın. The Priest, içgörü ve yol gösterici bilgiler sunmak için haritanızı inceleyecek.",
   "conversationAskPlaceholder": "Sorunuzu sorun...",
   "conversationAskQuotaExhausted": "Bugünkü tüm soru haklarınızı kullandınız. Lütfen yarın tekrar gelin.",
-  "conversationAskQuotaFreeExhausted": "Rehber için bugünkü tüm soru haklarınızı kullandınız",
-  "conversationAskQuotaUpgrade": "Rehberle konuşmak ve size özel rehberlik almak için Astara Pro’ya geçin.",
+  "conversationAskQuotaFreeExhausted": "The Priest için bugünkü tüm soru haklarınızı kullandınız",
+  "conversationAskQuotaUpgrade": "The Priest’le konuşmak ve size özel rehberlik almak için Astara Pro’ya geçin.",
   "conversationAskQuota": "Bugün kalan soru: {remaining}/{total}",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2649,7 +2649,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "Rehbere sor",
+  "askLetterListComposeSemantics": "The Priest’e sor",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2657,7 +2657,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "Rehberden yanıt almak için ilk sorunuzu gönderin.",
+  "conversationListEmptyDescription": "The Priest’den yanıt almak için ilk sorunuzu gönderin.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2770,7 +2770,7 @@
   "conversationSuggestionWorkExam": "Önemli bir sınav yaklaşıyor. Nasıl sakin kalıp elimden gelenin en iyisini yapabilirim?",
   "conversationSuggestionWorkFinancialSecurity": "Para konusunda daha güvende hissetmeme hangi adımlar yardımcı olur?",
   "conversationSuggestionWorkGrowSavings": "Biraz para biriktirdim. Birikimimi artırmaya nasıl yaklaşmalıyım?",
-  "conversationComposeDescription": "Aklınızdakileri paylaşın. Rehber, haritanızdan yararlanarak konuyu anlamlandırmanıza yardımcı olacak ve yol gösterecek.",
+  "conversationComposeDescription": "Aklınızdakileri paylaşın. The Priest, haritanızdan yararlanarak konuyu anlamlandırmanıza yardımcı olacak ve yol gösterecek.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2778,7 +2778,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "Rehbere soruluyor",
+  "conversationComposeQuoteLabel": "The Priest’e soruluyor",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2815,11 +2815,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "Rehber",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "Rehber okuyor",
+  "conversationDetailPriestReadingLabel": "The Priest okuyor",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2990,8 +2990,8 @@
   "commonCancel": "İptal",
   "deleteAccountSuccess": "Hesabınız devre dışı bırakıldı ve 30 gün sonra silinmek üzere planlandı.",
   "logoutSuccess": "Çıkış yaptınız.",
-  "conversationLocationPermissionTitle": "Rehbere sormak için konuma izin verin",
-  "conversationLocationPermissionDescription": "Konumunuz, Rehberin bulunduğunuz yere uygun rehberlik sunmasına yardımcı olur. Sorunuz ve açıklaması burada kayıtlı kalır; konum erişimine izin verene kadar gönderilmez.",
+  "conversationLocationPermissionTitle": "The Priest’e sormak için konuma izin verin",
+  "conversationLocationPermissionDescription": "Konumunuz, The Priest’in bulunduğunuz yere uygun rehberlik sunmasına yardımcı olur. Sorunuz ve açıklaması burada kayıtlı kalır; konum erişimine izin verene kadar gönderilmez.",
   "conversationLocationPermissionAction": "Konuma izin ver",
   "conversationLocationSettingsDescription": "Astara için konum erişimi kapalı. Ayarlardan açıp devam etmek için geri dönün. Sorunuz ve açıklaması, erişim izni verilene kadar burada kalacak.",
   "onboardingLocationTitle": "Başlamadan önce",
@@ -3085,7 +3085,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "Rehber",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3097,7 +3097,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "Rehber haritanızı okuyor",
+  "rectificationQaWaitingLabel": "The Priest haritanızı okuyor",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3347,7 +3347,7 @@
   "synastryFeatureCompatibilityPoints": "Uyum puanları",
   "synastryFeaturePlanetaryConjunctions": "Gezegen kavuşumları",
   "synastryFeatureKarmicBonding": "Manevi ve karmik bağ göstergeleri",
-  "synastryFeatureSealedRemedies": "Rehberden mühürlü astrolojik çözüm önerileri",
+  "synastryFeatureSealedRemedies": "The Priest’den mühürlü astrolojik çözüm önerileri",
   "synastryHistoryTitle": "Uyumuna baktığınız partnerler",
   "synastryProfileCapFree": "{count} profillik sınıra ulaştınız (Ücretsiz).",
   "@synastryProfileCapFree": {
@@ -3381,7 +3381,7 @@
   "synastryBirthTimeLabel": "Doğum saati",
   "synastrySaveProfile": "Partneri kaydet",
   "synastryPendingTitle": "Uyum analiz ediliyor...",
-  "synastryPendingSubtitle": "Rehber, size özel bir yorum hazırlamak için ayrıntıları okuyup ilişkilendiriyor. Bu işlem birkaç dakika sürebilir!",
+  "synastryPendingSubtitle": "The Priest, size özel bir yorum hazırlamak için ayrıntıları okuyup ilişkilendiriyor. Bu işlem birkaç dakika sürebilir!",
   "synastryPendingPreparationTitle": "Ayrıntılar derleniyor",
   "synastryPendingPreparationDescription": "Uyum verileriniz karşılaştırılıyor",
   "synastryPendingPreparationDescription2": "İkinizin bilgileri düzenleniyor",

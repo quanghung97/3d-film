@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "Воспроизвести",
   "homeUpcomingTitle": "Предстоящее событие",
-  "homeChatWithPriest": "Поговорить со священником",
+  "homeChatWithPriest": "Поговорить с The Priest",
   "homeUpcomingTransitsEmpty": "В ближайшие 3 месяца значимых транзитов нет.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -224,7 +224,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "Спросить Наставника",
+  "homeTransitOrbitDetailAskPriest": "Спросить The Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1297,11 +1297,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "Спросить Наставника",
+  "chartCycleAskPriest": "Спросить The Priest",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "Спросите об этом жизненном цикле и получите совет Наставника.",
+  "chartCycleAskPriestDescription": "Спросите об этом жизненном цикле и получите совет The Priest.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1470,7 +1470,7 @@
   },
   "houseDetailZodiacLabel": "Знак зодиака",
   "houseDetailPlanets": "Планеты в этом доме",
-  "houseDetailAskPriestDescription": "Спросите о доме {house} в вашей карте и получите совет Наставника",
+  "houseDetailAskPriestDescription": "Спросите о доме {house} в вашей карте и получите совет The Priest",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1592,7 +1592,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "Узнайте, как положение планеты {planet} влияет на вашу карту, и получите совет Наставника",
+  "planetDetailAskPriestDescription": "Узнайте, как положение планеты {planet} влияет на вашу карту, и получите совет The Priest",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1653,8 +1653,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "Спросить Наставника",
-  "calendarAskPriestCaption": "Спросите о своём личном календаре и получите совет Наставника",
+  "calendarAskPriest": "Спросить The Priest",
+  "calendarAskPriestCaption": "Спросите о своём личном календаре и получите совет The Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1807,7 +1807,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "Спросить Наставника",
+  "askPriestTitle": "Спросить The Priest",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1892,11 +1892,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "Знакомьтесь: Наставник",
+  "onboardingSlide1Title": "Знакомьтесь: The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "Наставник объясняет древние знания понятным языком. Чтобы понять его ответы, не нужно разбираться в астрологии или ведической традиции.",
+  "onboardingSlide1Description": "The Priest объясняет древние знания понятным языком. Чтобы понять его ответы, не нужно разбираться в астрологии или ведической традиции.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1983,7 +1983,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "Астрологическое толкование",
-  "ahaMomentContent": "В момент вашего рождения положение небесных тел обозначило важный духовный путь в сфере отношений и преданности.\n\nКак говорит Наставник: «То, что вы ищете, тоже ищет вас — со скоростью света».",
+  "ahaMomentContent": "В момент вашего рождения положение небесных тел обозначило важный духовный путь в сфере отношений и преданности.\n\nКак говорит The Priest: «То, что вы ищете, тоже ищет вас — со скоростью света».",
   "onboardingBirthDateTitle": "Когда вы родились?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2119,11 +2119,11 @@
   },
   "deepenYourCosmicJourneyTitle": "Узнайте больше о своём пути",
   "deepenYourCosmicJourneyDescription": "Откройте подробные метафизические расчёты и ежедневные гороскопы.",
-  "proAskPriestDaily": "Задавайте Наставнику 8 вопроса в день",
+  "proAskPriestDaily": "Задавайте The Priest 8 вопроса в день",
   "proExplorePersonalProfiles": "Сохраните всего 4 профиля синастрии (1 бесплатно + 3 дополнительных с Pro)",
   "proDiscoverSynastry": "Исследуйте динамику отношений с помощью синастрии",
   "proFreeBirthChartRectification": "Уточняйте натальную карту с бесплатной ректификацией",
-  "lifetimeAskPriestDaily": "Задавайте Наставнику 10 вопросов в день",
+  "lifetimeAskPriestDaily": "Задавайте The Priest 10 вопросов в день",
   "lifetimeExploreProfiles": "Изучайте до 8 профилей",
   "lifetimePayOnceForever": "Один платёж — доступ навсегда.",
   "lifetimeDiscoverSynastry": "Открывайте более глубокие связи с помощью синастрии",
@@ -2385,7 +2385,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "Разрешить Наставнику читать дневник",
+  "journalAiOptinTitle": "Разрешить The Priest читать дневник",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2393,11 +2393,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "Разрешить Наставнику читать ваш дневник?",
+  "journalAiOptinConsentTitle": "Разрешить The Priest читать ваш дневник?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "Разрешить Наставнику читать дневник для персонализации толкований? Это разрешение можно отключить в любое время.",
+  "journalAiOptinConsentDescription": "Разрешить The Priest читать дневник для персонализации толкований? Это разрешение можно отключить в любое время.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2606,12 +2606,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Удалить запись",
-  "conversationAskTitle": "Спросить Наставника",
-  "conversationAskDescription": "Расскажите, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.",
+  "conversationAskTitle": "Спросить The Priest",
+  "conversationAskDescription": "Расскажите, что вас волнует. The Priest обратится к вашей карте, чтобы предложить объяснение и совет.",
   "conversationAskPlaceholder": "Задайте вопрос…",
   "conversationAskQuotaExhausted": "Сегодня вы использовали все вопросы. Возвращайтесь завтра.",
-  "conversationAskQuotaFreeExhausted": "Сегодня вы использовали все вопросы к Наставнику",
-  "conversationAskQuotaUpgrade": "Перейдите на Astara Pro, чтобы общаться с Наставником и получать личные рекомендации.",
+  "conversationAskQuotaFreeExhausted": "Сегодня вы использовали все вопросы к The Priest",
+  "conversationAskQuotaUpgrade": "Перейдите на Astara Pro, чтобы общаться с The Priest и получать личные рекомендации.",
   "conversationAskQuota": "Сегодня осталось {remaining}/{total} вопросов",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2649,7 +2649,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "Спросить Наставника",
+  "askLetterListComposeSemantics": "Спросить The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2657,7 +2657,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "Задайте первый вопрос, чтобы получить ответ Наставника.",
+  "conversationListEmptyDescription": "Задайте первый вопрос, чтобы получить ответ The Priest.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2770,7 +2770,7 @@
   "conversationSuggestionWorkExam": "Скоро важный экзамен. Как сохранить спокойствие и показать лучший результат?",
   "conversationSuggestionWorkFinancialSecurity": "Какие шаги помогут мне чувствовать себя увереннее в финансовом плане?",
   "conversationSuggestionWorkGrowSavings": "У меня есть сбережения. Как подойти к их приумножению?",
-  "conversationComposeDescription": "Поделитесь тем, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.",
+  "conversationComposeDescription": "Поделитесь тем, что вас волнует. The Priest обратится к вашей карте, чтобы предложить объяснение и совет.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2778,7 +2778,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "Вопрос Наставнику",
+  "conversationComposeQuoteLabel": "Вопрос The Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2815,11 +2815,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "Наставник",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "Наставник читает",
+  "conversationDetailPriestReadingLabel": "The Priest читает",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2990,8 +2990,8 @@
   "commonCancel": "Отмена",
   "deleteAccountSuccess": "Ваш аккаунт отключён и будет удалён через 30 дней.",
   "logoutSuccess": "Вы вышли из аккаунта.",
-  "conversationLocationPermissionTitle": "Разрешите геолокацию, чтобы спросить Наставника",
-  "conversationLocationPermissionDescription": "Ваше местоположение помогает Наставнику давать рекомендации с учётом того, где вы находитесь. Вопрос и его описание сохранены здесь и не будут отправлены, пока вы не разрешите доступ к геолокации.",
+  "conversationLocationPermissionTitle": "Разрешите геолокацию, чтобы спросить The Priest",
+  "conversationLocationPermissionDescription": "Ваше местоположение помогает The Priest давать рекомендации с учётом того, где вы находитесь. Вопрос и его описание сохранены здесь и не будут отправлены, пока вы не разрешите доступ к геолокации.",
   "conversationLocationPermissionAction": "Разрешить геолокацию",
   "conversationLocationSettingsDescription": "Доступ к геолокации для Astara отключён. Включите его в настройках и вернитесь, чтобы продолжить. Вопрос и его описание останутся здесь до предоставления доступа.",
   "onboardingLocationTitle": "Прежде чем начать",
@@ -3085,7 +3085,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "Наставник",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3097,7 +3097,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "Наставник изучает вашу карту",
+  "rectificationQaWaitingLabel": "The Priest изучает вашу карту",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3347,7 +3347,7 @@
   "synastryFeatureCompatibilityPoints": "Баллы совместимости",
   "synastryFeaturePlanetaryConjunctions": "Соединения планет",
   "synastryFeatureKarmicBonding": "Показатели духовной и кармической связи",
-  "synastryFeatureSealedRemedies": "Запечатанные астрологические рекомендации Наставника",
+  "synastryFeatureSealedRemedies": "Запечатанные астрологические рекомендации The Priest",
   "synastryHistoryTitle": "Проверенные партнёры",
   "synastryProfileCapFree": "Достигнут лимит профилей: {count} (бесплатный тариф).",
   "@synastryProfileCapFree": {
@@ -3381,7 +3381,7 @@
   "synastryBirthTimeLabel": "Время рождения",
   "synastrySaveProfile": "Сохранить партнёра",
   "synastryPendingTitle": "Анализируем совместимость…",
-  "synastryPendingSubtitle": "Наставник изучает и сопоставляет сведения, чтобы подготовить личное толкование для вас. Это может занять несколько минут!",
+  "synastryPendingSubtitle": "The Priest изучает и сопоставляет сведения, чтобы подготовить личное толкование для вас. Это может занять несколько минут!",
   "synastryPendingPreparationTitle": "Собираем сведения",
   "synastryPendingPreparationDescription": "Сравниваем данные совместимости",
   "synastryPendingPreparationDescription2": "Упорядочиваем сведения о вас обоих",

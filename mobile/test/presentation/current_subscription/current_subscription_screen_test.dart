@@ -125,7 +125,7 @@ void main() {
     );
     expect(
       _textOf(tester, CurrentSubscriptionKey.featureItem(0)),
-      'Ask the Priest 5× every day',
+      'Ask The Priest 8× every day',
     );
     expect(
       _textOf(tester, CurrentSubscriptionKey.featureItem(3)),

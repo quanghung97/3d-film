@@ -252,7 +252,7 @@
   },
   "homeUpcomingPlay": "Phát",
   "homeUpcomingTitle": "Sự kiện sắp tới",
-  "homeChatWithPriest": "Trò chuyện với Tu sĩ",
+  "homeChatWithPriest": "Trò chuyện với The Priest",
   "homeUpcomingTransitsEmpty": "Không có vận trình lớn nào trong 3 tháng tới.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -2104,8 +2104,8 @@
   "commonCancel": "Hủy",
   "deleteAccountSuccess": "Tài khoản đã ngừng hoạt động và sẽ được xóa sau 30 ngày.",
   "logoutSuccess": "Bạn đã đăng xuất thành công.",
-  "conversationLocationPermissionTitle": "Cho phép vị trí để hỏi Priest",
-  "conversationLocationPermissionDescription": "Vị trí giúp Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.",
+  "conversationLocationPermissionTitle": "Cho phép vị trí để hỏi The Priest",
+  "conversationLocationPermissionDescription": "Vị trí giúp The Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.",
   "conversationLocationPermissionAction": "Cho phép vị trí",
   "conversationLocationSettingsDescription": "Quyền vị trí của Astara đang tắt. Hãy bật trong Cài đặt rồi quay lại để tiếp tục. Câu hỏi và phần mô tả sẽ được giữ ở đây cho đến khi bạn cấp quyền.",
   "onboardingLocationTitle": "Trước khi bắt đầu",

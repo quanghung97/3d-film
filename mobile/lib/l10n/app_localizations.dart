@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeChatWithPriest.
   ///
   /// In en, this message translates to:
-  /// **'Chat with Priest'**
+  /// **'Chat with The Priest'**
   String get homeChatWithPriest;
 
   /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
@@ -355,7 +355,7 @@ abstract class AppLocalizations {
   /// Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get homeTransitOrbitDetailAskPriest;
 
   /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
@@ -1518,7 +1518,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected house; house is its localized title, including the unknown-house fallback.
   ///
   /// In en, this message translates to:
-  /// **'Ask about {house} in your chart and receive guidance from the Priest'**
+  /// **'Ask about {house} in your chart and receive guidance from The Priest'**
   String houseDetailAskPriestDescription(String house);
 
   /// Localized overview themes for each selected house, not a chart calculation or personalized interpretation.
@@ -1667,7 +1667,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected Life Map planet; planet is its localized name.
   ///
   /// In en, this message translates to:
-  /// **'Explore how {planet}’s placement influences your chart and receive guidance from the Priest'**
+  /// **'Explore how {planet}’s placement influences your chart and receive guidance from The Priest'**
   String planetDetailAskPriestDescription(String planet);
 
   /// Overview tab of the Life Map
@@ -1757,7 +1757,7 @@ abstract class AppLocalizations {
   /// Helper text below the Personalized Calendar's ornate Priest action
   ///
   /// In en, this message translates to:
-  /// **'Ask about your Personalized Calendar and receive guidance from the Priest'**
+  /// **'Ask about your Personalized Calendar and receive guidance from The Priest'**
   String get calendarAskPriestCaption;
 
   /// No description provided for @calendarStatusSupportive.
@@ -2519,7 +2519,7 @@ abstract class AppLocalizations {
   /// No description provided for @ahaMomentContent.
   ///
   /// In en, this message translates to:
-  /// **'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"'**
+  /// **'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest shares this wisdom: \"That which you seek is also seeking you with the speed of light.\"'**
   String get ahaMomentContent;
 
   /// Question title on the onboarding birthdate step
@@ -3029,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @proAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 8× every day'**
+  /// **'Ask The Priest 8× every day'**
   String get proAskPriestDaily;
 
   /// No description provided for @proExplorePersonalProfiles.
@@ -3053,7 +3053,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifetimeAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 10× every day'**
+  /// **'Ask The Priest 10× every day'**
   String get lifetimeAskPriestDaily;
 
   /// No description provided for @lifetimeExploreProfiles.
@@ -4007,7 +4007,7 @@ abstract class AppLocalizations {
   /// No description provided for @conversationAskTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get conversationAskTitle;
 
   /// No description provided for @conversationAskDescription.
@@ -4121,7 +4121,7 @@ abstract class AppLocalizations {
   /// Accessible label for the Ask letter compose action
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get askLetterListComposeSemantics;
 
   /// Title shown when the conversation list has no entries
@@ -4787,7 +4787,7 @@ abstract class AppLocalizations {
   /// Header above the question field when the question will quote a passage selected in a Home transit's reading
   ///
   /// In en, this message translates to:
-  /// **'Asking the Priest'**
+  /// **'Asking The Priest'**
   String get conversationComposeQuoteLabel;
 
   /// Accessibility label of the × that drops the quoted passage above the question field
@@ -5364,13 +5364,13 @@ abstract class AppLocalizations {
   /// No description provided for @conversationLocationPermissionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow location to ask the Priest'**
+  /// **'Allow location to ask The Priest'**
   String get conversationLocationPermissionTitle;
 
   /// No description provided for @conversationLocationPermissionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
+  /// **'Your location helps The Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
   String get conversationLocationPermissionDescription;
 
   /// No description provided for @conversationLocationPermissionAction.

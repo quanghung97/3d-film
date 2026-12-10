@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "播放",
   "homeUpcomingTitle": "即将发生的事件",
-  "homeChatWithPriest": "与祭司聊天",
+  "homeChatWithPriest": "与The Priest聊天",
   "homeUpcomingTransitsEmpty": "未来 3 个月没有重要行运。",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -224,7 +224,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "向祭司提问",
+  "homeTransitOrbitDetailAskPriest": "向The Priest提问",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1297,11 +1297,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "向祭司提问",
+  "chartCycleAskPriest": "向The Priest提问",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "询问这个人生周期，获取祭司的指引。",
+  "chartCycleAskPriestDescription": "询问这个人生周期，获取The Priest的指引。",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1470,7 +1470,7 @@
   },
   "houseDetailZodiacLabel": "星座",
   "houseDetailPlanets": "本宫行星",
-  "houseDetailAskPriestDescription": "询问你星盘中的{house}，获取祭司的指引",
+  "houseDetailAskPriestDescription": "询问你星盘中的{house}，获取The Priest的指引",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1592,7 +1592,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "了解{planet}的位置如何影响你的星盘，获取祭司的指引",
+  "planetDetailAskPriestDescription": "了解{planet}的位置如何影响你的星盘，获取The Priest的指引",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1653,8 +1653,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "向祭司提问",
-  "calendarAskPriestCaption": "询问你的专属日历，获取祭司的指引",
+  "calendarAskPriest": "向The Priest提问",
+  "calendarAskPriestCaption": "询问你的专属日历，获取The Priest的指引",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1841,7 +1841,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "向祭司提问",
+  "askPriestTitle": "向The Priest提问",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1926,11 +1926,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "认识祭司",
+  "onboardingSlide1Title": "认识The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "祭司用亲切易懂的语言分享古老智慧。即使不了解占星或吠陀，你也能读懂这些解读。",
+  "onboardingSlide1Description": "The Priest用亲切易懂的语言分享古老智慧。即使不了解占星或吠陀，你也能读懂这些解读。",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -2017,7 +2017,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "占星解读",
-  "ahaMomentContent": "在你出生的那一刻，天体的排列在关系与奉献的宫位中开启了一段重要的心灵旅程。\n\n祭司的智慧如是说：“你所追寻的，也正以光速奔向你。”",
+  "ahaMomentContent": "在你出生的那一刻，天体的排列在关系与奉献的宫位中开启了一段重要的心灵旅程。\n\nThe Priest的智慧如是说：“你所追寻的，也正以光速奔向你。”",
   "onboardingBirthDateTitle": "你的出生日期是？",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2153,11 +2153,11 @@
   },
   "deepenYourCosmicJourneyTitle": "深入探索你的星象之旅",
   "deepenYourCosmicJourneyDescription": "解锁深入的玄学计算与每日运势。",
-  "proAskPriestDaily": "每天向祭司提问 8 次",
+  "proAskPriestDaily": "每天向The Priest提问 8 次",
   "proExplorePersonalProfiles": "共可保存 4 份合盘档案（免费 1 份，Pro 额外增加 3 份）",
   "proDiscoverSynastry": "通过合盘了解关系互动",
   "proFreeBirthChartRectification": "通过免费生时校正完善本命星盘",
-  "lifetimeAskPriestDaily": "每天向祭司提问 10 次",
+  "lifetimeAskPriestDaily": "每天向The Priest提问 10 次",
   "lifetimeExploreProfiles": "探索最多 8 份档案",
   "lifetimePayOnceForever": "一次付费，永久探索。",
   "lifetimeDiscoverSynastry": "通过合盘探索更深的联结",
@@ -2419,7 +2419,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "允许祭司阅读你的日记",
+  "journalAiOptinTitle": "允许The Priest阅读你的日记",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2427,11 +2427,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "允许祭司阅读你的日记吗？",
+  "journalAiOptinConsentTitle": "允许The Priest阅读你的日记吗？",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "是否允许祭司阅读日记，为你提供个性化解读？你可以随时关闭。",
+  "journalAiOptinConsentDescription": "是否允许The Priest阅读日记，为你提供个性化解读？你可以随时关闭。",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2640,12 +2640,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "删除日记",
-  "conversationAskTitle": "向祭司提问",
-  "conversationAskDescription": "说说你的疑问。祭司会参考你的星盘，提供见解与指引。",
+  "conversationAskTitle": "向The Priest提问",
+  "conversationAskDescription": "说说你的疑问。The Priest会参考你的星盘，提供见解与指引。",
   "conversationAskPlaceholder": "输入你的问题……",
   "conversationAskQuotaExhausted": "今日提问次数已用完，请明天再来。",
-  "conversationAskQuotaFreeExhausted": "你今天向祭司提问的次数已用完",
-  "conversationAskQuotaUpgrade": "升级 Astara Pro，与祭司交流，获取专属指引。",
+  "conversationAskQuotaFreeExhausted": "你今天向The Priest提问的次数已用完",
+  "conversationAskQuotaUpgrade": "升级 Astara Pro，与The Priest交流，获取专属指引。",
   "conversationAskQuota": "今日剩余 {remaining}/{total} 次提问",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2683,7 +2683,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "向祭司提问",
+  "askLetterListComposeSemantics": "向The Priest提问",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2691,7 +2691,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "发送第一个问题，获取祭司的回答。",
+  "conversationListEmptyDescription": "发送第一个问题，获取The Priest的回答。",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2804,7 +2804,7 @@
   "conversationSuggestionWorkExam": "重要考试快到了，怎样才能保持冷静、发挥水平？",
   "conversationSuggestionWorkFinancialSecurity": "采取哪些行动，能让我在金钱上更有安全感？",
   "conversationSuggestionWorkGrowSavings": "我存下了一些钱，该如何看待让它增值这件事？",
-  "conversationComposeDescription": "说说你的想法。祭司会参考你的星盘，提供背景说明与指引。",
+  "conversationComposeDescription": "说说你的想法。The Priest会参考你的星盘，提供背景说明与指引。",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2812,7 +2812,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "向祭司提问",
+  "conversationComposeQuoteLabel": "向The Priest提问",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2849,11 +2849,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "祭司",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "祭司正在阅读",
+  "conversationDetailPriestReadingLabel": "The Priest正在阅读",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -3024,8 +3024,8 @@
   "commonCancel": "取消",
   "deleteAccountSuccess": "账号已停用，并计划在 30 天后删除。",
   "logoutSuccess": "已成功退出登录。",
-  "conversationLocationPermissionTitle": "允许定位以向祭司提问",
-  "conversationLocationPermissionDescription": "你的位置有助于祭司提供符合所在地的指引。你的问题和描述会保留在这里，获得定位权限后才会发送。",
+  "conversationLocationPermissionTitle": "允许定位以向The Priest提问",
+  "conversationLocationPermissionDescription": "你的位置有助于The Priest提供符合所在地的指引。你的问题和描述会保留在这里，获得定位权限后才会发送。",
   "conversationLocationPermissionAction": "允许定位",
   "conversationLocationSettingsDescription": "Astara 的定位权限已关闭。请在设置中开启后返回继续。你的问题和描述会保留在这里，直到获得权限。",
   "onboardingLocationTitle": "开始之前",
@@ -3119,7 +3119,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "祭司",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3131,7 +3131,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "祭司正在阅读你的星盘",
+  "rectificationQaWaitingLabel": "The Priest正在阅读你的星盘",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3381,7 +3381,7 @@
   "synastryFeatureCompatibilityPoints": "契合度评分",
   "synastryFeaturePlanetaryConjunctions": "行星合相",
   "synastryFeatureKarmicBonding": "心灵与业力联结指标",
-  "synastryFeatureSealedRemedies": "祭司密封的占星调和建议",
+  "synastryFeatureSealedRemedies": "The Priest密封的占星调和建议",
   "synastryHistoryTitle": "已查看的伴侣",
   "synastryProfileCapFree": "已达到免费版的 {count} 份档案上限。",
   "@synastryProfileCapFree": {
@@ -3415,7 +3415,7 @@
   "synastryBirthTimeLabel": "出生时间",
   "synastrySaveProfile": "保存伴侣",
   "synastryPendingTitle": "正在分析契合度……",
-  "synastryPendingSubtitle": "祭司正在阅读并整合信息，为你准备专属解读。这可能需要几分钟！",
+  "synastryPendingSubtitle": "The Priest正在阅读并整合信息，为你准备专属解读。这可能需要几分钟！",
   "synastryPendingPreparationTitle": "正在收集信息",
   "synastryPendingPreparationDescription": "正在比较你们的契合度数据",
   "synastryPendingPreparationDescription2": "正在整理双方资料",

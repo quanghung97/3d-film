@@ -823,7 +823,7 @@ void main() {
       expect(find.byKey(ConversationComposeKey.quoteHeader), findsOneWidget);
       expect(
         _text(tester, ConversationComposeKey.quoteLabel),
-        'Asking the Priest',
+        'Asking The Priest',
       );
       expect(_text(tester, ConversationComposeKey.quoteText), '“$quote”');
 

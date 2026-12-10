@@ -35,7 +35,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeUpcomingTitle => 'Aankomende gebeurtenis';
 
   @override
-  String get homeChatWithPriest => 'Chat met de priester';
+  String get homeChatWithPriest => 'Chat met The Priest';
 
   @override
   String get homeUpcomingTransitsEmpty =>
@@ -196,7 +196,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Vraag het de Priester';
+  String get homeTransitOrbitDetailAskPriest => 'Vraag het aan The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -956,11 +956,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'Vraag het de Priester';
+  String get chartCycleAskPriest => 'Vraag het aan The Priest';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'Vraag naar deze levenscyclus en ontvang begeleiding van de Priester.';
+      'Vraag naar deze levenscyclus en ontvang begeleiding van The Priest.';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1120,7 +1120,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Vraag naar $house in je horoscoop en ontvang begeleiding van de Priester';
+    return 'Vraag naar $house in je horoscoop en ontvang begeleiding van The Priest';
   }
 
   @override
@@ -1323,7 +1323,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Ontdek hoe de positie van $planet je horoscoop beïnvloedt en ontvang begeleiding van de Priester';
+    return 'Ontdek hoe de positie van $planet je horoscoop beïnvloedt en ontvang begeleiding van The Priest';
   }
 
   @override
@@ -1366,11 +1366,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get calendarWindowBadLuck => 'Minder geschikt uur';
 
   @override
-  String get calendarAskPriest => 'Vraag het de Priester';
+  String get calendarAskPriest => 'Vraag het aan The Priest';
 
   @override
   String get calendarAskPriestCaption =>
-      'Vraag naar je persoonlijke kalender en ontvang begeleiding van de Priester';
+      'Vraag naar je persoonlijke kalender en ontvang begeleiding van The Priest';
 
   @override
   String get calendarStatusSupportive => 'Ondersteunend';
@@ -1629,7 +1629,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je horoscoop is nog niet beschikbaar voor Film.';
 
   @override
-  String get askPriestTitle => 'Vraag het de Priester';
+  String get askPriestTitle => 'Vraag het aan The Priest';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1688,11 +1688,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingGetStarted => 'Aan de slag';
 
   @override
-  String get onboardingSlide1Title => 'Ontmoet de Priester';
+  String get onboardingSlide1Title => 'Ontmoet The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'De Priester deelt oude inzichten op een toegankelijke manier. Je hoeft niets van astrologie of de Vedische traditie te weten om de berichten te begrijpen.';
+      'The Priest deelt oude inzichten op een toegankelijke manier. Je hoeft niets van astrologie of de Vedische traditie te weten om de berichten te begrijpen.';
 
   @override
   String get onboardingSlide2Title => 'Ontdek je bestemming';
@@ -1816,7 +1816,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'Op het precieze moment van je geboorte zette de kosmische stand een krachtig spiritueel pad in gang in het huis van relaties en toewijding.\n\nDe wijsheid van de Priester luidt: \"Wat jij zoekt, zoekt ook jou, met de snelheid van het licht.\"';
+      'Op het precieze moment van je geboorte zette de kosmische stand een krachtig spiritueel pad in gang in het huis van relaties en toewijding.\n\nDe wijsheid van The Priest luidt: \"Wat jij zoekt, zoekt ook jou, met de snelheid van het licht.\"';
 
   @override
   String get onboardingBirthDateTitle => 'Wanneer ben je geboren?';
@@ -2093,7 +2093,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.';
 
   @override
-  String get proAskPriestDaily => 'Stel de Priester elke dag 8 vragen';
+  String get proAskPriestDaily => 'Stel The Priest elke dag 8 vragen';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2107,7 +2107,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verfijn je geboortehoroscoop met gratis rectificatie';
 
   @override
-  String get lifetimeAskPriestDaily => 'Stel de Priester elke dag 10 vragen';
+  String get lifetimeAskPriestDaily => 'Stel The Priest elke dag 10 vragen';
 
   @override
   String get lifetimeExploreProfiles => 'Verken tot 8 profielen';
@@ -2488,17 +2488,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'Laat de Priester je dagboek lezen';
+  String get journalAiOptinTitle => 'Laat The Priest je dagboek lezen';
 
   @override
   String get journalAiOptinSubtitle => 'Stemt duidingen af op wat je schrijft.';
 
   @override
-  String get journalAiOptinConsentTitle => 'Mag de Priester je dagboek lezen?';
+  String get journalAiOptinConsentTitle => 'Mag The Priest je dagboek lezen?';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'Mag de Priester je dagboek lezen om je duidingen persoonlijker te maken? Je kunt dit op elk moment uitschakelen.';
+      'Mag The Priest je dagboek lezen om je duidingen persoonlijker te maken? Je kunt dit op elk moment uitschakelen.';
 
   @override
   String get journalAiOptinConsentAccept => 'Toestaan';
@@ -2669,11 +2669,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deleteJournalLabel => 'Dagboek verwijderen';
 
   @override
-  String get conversationAskTitle => 'Vraag het de Priester';
+  String get conversationAskTitle => 'Vraag het aan The Priest';
 
   @override
   String get conversationAskDescription =>
-      'Deel wat je bezighoudt. De Priester bekijkt je horoscoop voor inzicht en begeleiding.';
+      'Deel wat je bezighoudt. The Priest bekijkt je horoscoop voor inzicht en begeleiding.';
 
   @override
   String get conversationAskPlaceholder => 'Stel je vraag...';
@@ -2684,11 +2684,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conversationAskQuotaFreeExhausted =>
-      'Je hebt vandaag al je vragen aan de Priester gebruikt';
+      'Je hebt vandaag al je vragen aan The Priest gebruikt';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'Upgrade naar Astara Pro om met de Priester te praten en begeleiding op maat te ontvangen.';
+      'Upgrade naar Astara Pro om met The Priest te praten en begeleiding op maat te ontvangen.';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2733,14 +2733,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get askLetterListEmpty => 'Je brieven verschijnen hier.';
 
   @override
-  String get askLetterListComposeSemantics => 'Vraag het de Priester';
+  String get askLetterListComposeSemantics => 'Vraag het aan The Priest';
 
   @override
   String get conversationListEmptyTitle => 'Je brievenbus is nog leeg.';
 
   @override
   String get conversationListEmptyDescription =>
-      'Stuur je eerste vraag om een antwoord van de Priester te ontvangen.';
+      'Stuur je eerste vraag om een antwoord van The Priest te ontvangen.';
 
   @override
   String get conversationListStartAsking => 'Begin met vragen';
@@ -3162,13 +3162,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      'Deel wat je bezighoudt. De Priester gebruikt je horoscoop om context en begeleiding te bieden.';
+      'Deel wat je bezighoudt. The Priest gebruikt je horoscoop om context en begeleiding te bieden.';
 
   @override
   String get conversationComposePlaceholder => 'Vul je vraag in...';
 
   @override
-  String get conversationComposeQuoteLabel => 'Een vraag aan de Priester';
+  String get conversationComposeQuoteLabel => 'Een vraag aan The Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'Citaat verwijderen';
@@ -3196,10 +3196,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conversationDetailYourLabel => 'Jij';
 
   @override
-  String get conversationDetailPriestLabel => 'De Priester';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'De Priester leest';
+  String get conversationDetailPriestReadingLabel => 'The Priest leest';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3505,11 +3505,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Sta locatie toe om de Priester iets te vragen';
+      'Sta locatie toe om The Priest iets te vragen';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Je locatie helpt de Priester begeleiding te geven voor de plek waar je bent. Je vraag en de beschrijving blijven hier bewaard en worden pas verstuurd zodra je locatietoegang toestaat.';
+      'Je locatie helpt The Priest begeleiding te geven voor de plek waar je bent. Je vraag en de beschrijving blijven hier bewaard en worden pas verstuurd zodra je locatietoegang toestaat.';
 
   @override
   String get conversationLocationPermissionAction => 'Locatie toestaan';
@@ -3622,7 +3622,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'De Priester';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle => 'Je geboortehoroscoop analyseren';
@@ -3631,7 +3631,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => 'Vul je antwoord in...';
 
   @override
-  String get rectificationQaWaitingLabel => 'De Priester leest je horoscoop';
+  String get rectificationQaWaitingLabel => 'The Priest leest je horoscoop';
 
   @override
   String get rectificationQaQuotaExhausted =>
@@ -3898,7 +3898,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get synastryFeatureSealedRemedies =>
-      'Verzegelde astrologische remedies van de Priester';
+      'Verzegelde astrologische remedies van The Priest';
 
   @override
   String get synastryHistoryTitle => 'Partners die je hebt bekeken';
@@ -3949,7 +3949,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'De Priester leest de gegevens en legt verbanden om een persoonlijke duiding voor je te maken. Dit kan een paar minuten duren!';
+      'The Priest leest de gegevens en legt verbanden om een persoonlijke duiding voor je te maken. Dit kan een paar minuten duren!';
 
   @override
   String get synastryPendingPreparationTitle => 'De gegevens verzamelen';

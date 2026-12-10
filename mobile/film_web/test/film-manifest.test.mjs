@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { filmLabels } from '../interactive/src/film-locales.ts';
 import { groupsForChart, readingsForChart } from '../interactive/src/content.ts';
 import { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } from '../interactive/src/film-manifest.ts';
 import { filmReadingQuestion } from '../interactive/src/film-questions.ts';
+
+test('Film Ask labels keep The Priest in every supported language', () => {
+  for (const locale of ['en', 'es', 'fr', 'ja', 'ko', 'vi', 'zh']) {
+    assert.match(filmLabels(locale).ask, /The Priest/, locale);
+  }
+});
 
 const ascendant = { sign: 'Pisces', degree: '14°00′', nakshatra: 'Revati', pada: 1 };
 const jupiter = { id: 'jupiter', planet: 'Jupiter', houseNumber: 5, sign: 'Cancer', nakshatra: 'Pushya', pada: 2 };

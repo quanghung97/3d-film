@@ -28,7 +28,7 @@
   },
   "homeUpcomingPlay": "Play",
   "homeUpcomingTitle": "Upcoming Event",
-  "homeChatWithPriest": "Chat with Priest",
+  "homeChatWithPriest": "Chat with The Priest",
   "homeUpcomingTransitsEmpty": "No major transits in the next 3 months.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -119,7 +119,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "Ask the Priest",
+  "homeTransitOrbitDetailAskPriest": "Ask The Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1186,7 +1186,7 @@
   "@houseDetailEyebrow": {"description": "Uppercase introduction for the selected house", "placeholders": {"house": {"type": "String"}}},
   "houseDetailZodiacLabel": "Zodiac sign",
   "houseDetailPlanets": "Planets in this house",
-  "houseDetailAskPriestDescription": "Ask about {house} in your chart and receive guidance from the Priest",
+  "houseDetailAskPriestDescription": "Ask about {house} in your chart and receive guidance from The Priest",
   "@houseDetailAskPriestDescription": {"description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.", "placeholders": {"house": {"type": "String"}}},
   "houseDetailKeywords": "{house, select, 1 {Identity · Appearance · Life Path} 2 {Values · Resources · Security} 3 {Communication · Learning · Connections} 4 {Roots · Home · Belonging} 5 {Creativity · Romance · Joy} 6 {Routines · Work · Wellbeing} 7 {Partnerships · Cooperation · Commitment} 8 {Transformation · Intimacy · Shared resources} 9 {Beliefs · Exploration · Higher learning} 10 {Direction · Career · Responsibility} 11 {Friendships · Community · Aspirations} 12 {Inner life · Solitude · Letting go} other {Your personal birth chart}}",
   "@houseDetailKeywords": {"description": "Localized overview themes for each selected house, not a chart calculation or personalized interpretation.", "placeholders": {"house": {"type": "String"}}},
@@ -1220,7 +1220,7 @@
   "@planetDetailStatus": {"description": "Label for the provider-authored planet status shown verbatim in Life Map planet detail."},
   "planetDetailAskPriestQuestion": "How is {planet} in {sign} in {house}, at {mansion}, {quarter}, influencing my birth chart?",
   "@planetDetailAskPriestQuestion": {"description": "Immediately sent question about the selected planet's actual sign, house and system-specific mansion/quarter. Mansion and quarter include their localized labels.", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "house": {"type": "String"}, "mansion": {"type": "String"}, "quarter": {"type": "String"}}},
-  "planetDetailAskPriestDescription": "Explore how {planet}’s placement influences your chart and receive guidance from the Priest",
+  "planetDetailAskPriestDescription": "Explore how {planet}’s placement influences your chart and receive guidance from The Priest",
   "@planetDetailAskPriestDescription": {"description": "Consultation card for the selected Life Map planet; planet is its localized name.", "placeholders": {"planet": {"type": "String"}}},
   "overview": "Overview",
   "@overview": {
@@ -1275,7 +1275,7 @@
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
   "calendarAskPriest": "Ask The Priest",
-  "calendarAskPriestCaption": "Ask about your Personalized Calendar and receive guidance from the Priest",
+  "calendarAskPriestCaption": "Ask about your Personalized Calendar and receive guidance from The Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1633,7 +1633,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "Astrology Interpretation",
-  "ahaMomentContent": "At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"",
+  "ahaMomentContent": "At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest shares this wisdom: \"That which you seek is also seeking you with the speed of light.\"",
   "onboardingBirthDateTitle": "When were you born?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -1784,11 +1784,11 @@
   },
   "deepenYourCosmicJourneyTitle": "Deepen Your Cosmic Journey",
   "deepenYourCosmicJourneyDescription": "Unlock deep metaphysical calculations and daily horoscopes.",
-  "proAskPriestDaily": "Ask the Priest 8× every day",
+  "proAskPriestDaily": "Ask The Priest 8× every day",
   "proExplorePersonalProfiles": "Save 4 Synastry profiles total (1 free + 3 with Pro)",
   "proDiscoverSynastry": "Discover relationship dynamics with Synastry",
   "proFreeBirthChartRectification": "Refine your birth chart with free rectification",
-  "lifetimeAskPriestDaily": "Ask the Priest 10× every day",
+  "lifetimeAskPriestDaily": "Ask The Priest 10× every day",
   "lifetimeExploreProfiles": "Explore up to 8 profiles",
   "lifetimePayOnceForever": "Pay once. Keep exploring forever.",
   "lifetimeDiscoverSynastry": "Discover deeper connections with Synastry",
@@ -2269,7 +2269,7 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Delete Journal",
-  "conversationAskTitle": "Ask the Priest",
+  "conversationAskTitle": "Ask The Priest",
   "conversationAskDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
   "conversationAskPlaceholder": "Ask your question...",
   "conversationAskQuotaExhausted": "You've used all your questions for today. Please come back tomorrow.",
@@ -2310,7 +2310,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "Ask the Priest",
+  "askLetterListComposeSemantics": "Ask The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2439,7 +2439,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "Asking the Priest",
+  "conversationComposeQuoteLabel": "Asking The Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2645,8 +2645,8 @@
   "commonCancel": "Cancel",
   "deleteAccountSuccess": "Your account is deactivated and scheduled for deletion in 30 days.",
   "logoutSuccess": "You have been successfully logged out.",
-  "conversationLocationPermissionTitle": "Allow location to ask the Priest",
-  "conversationLocationPermissionDescription": "Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.",
+  "conversationLocationPermissionTitle": "Allow location to ask The Priest",
+  "conversationLocationPermissionDescription": "Your location helps The Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.",
   "conversationLocationPermissionAction": "Allow location",
   "conversationLocationSettingsDescription": "Location access is turned off for Astara. Enable it in Settings, then return to continue. Your question and its description will stay here until access is granted.",
   "onboardingLocationTitle": "Before we begin",

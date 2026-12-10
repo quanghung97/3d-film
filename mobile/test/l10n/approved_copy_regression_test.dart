@@ -59,6 +59,31 @@ void main() {
     );
   });
 
+  for (final locale in AppLocalizations.supportedLocales) {
+    test('The Priest stays a proper name in ${locale.languageCode}', () async {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(l10n.conversationDetailPriestLabel, 'The Priest');
+      expect(l10n.rectificationQaPriestName, 'The Priest');
+      for (final label in [
+        l10n.homeChatWithPriest,
+        l10n.conversationAskTitle,
+        l10n.chartCycleAskPriest,
+        l10n.calendarAskPriest,
+        l10n.conversationLocationPermissionTitle,
+        l10n.onboardingSlide1Title,
+        l10n.journalAiOptinConsentTitle,
+        l10n.conversationDetailPriestReadingLabel,
+        l10n.conversationComposeQuoteLabel,
+        l10n.conversationLocationPermissionDescription,
+        l10n.rectificationQaWaitingLabel,
+        l10n.proAskPriestDaily,
+        l10n.synastryPendingSubtitle,
+      ]) {
+        expect(label, contains('The Priest'));
+      }
+    });
+  }
+
   for (final entry in currentTransitCopy.entries) {
     test('ongoing transit date copy is localized in ${entry.key}', () async {
       final l10n = await AppLocalizations.delegate.load(Locale(entry.key));

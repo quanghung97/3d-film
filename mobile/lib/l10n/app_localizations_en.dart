@@ -35,7 +35,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUpcomingTitle => 'Upcoming Event';
 
   @override
-  String get homeChatWithPriest => 'Chat with Priest';
+  String get homeChatWithPriest => 'Chat with The Priest';
 
   @override
   String get homeUpcomingTransitsEmpty =>
@@ -195,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Ask the Priest';
+  String get homeTransitOrbitDetailAskPriest => 'Ask The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -1117,7 +1117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Ask about $house in your chart and receive guidance from the Priest';
+    return 'Ask about $house in your chart and receive guidance from The Priest';
   }
 
   @override
@@ -1320,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Explore how $planet’s placement influences your chart and receive guidance from the Priest';
+    return 'Explore how $planet’s placement influences your chart and receive guidance from The Priest';
   }
 
   @override
@@ -1367,7 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarAskPriestCaption =>
-      'Ask about your Personalized Calendar and receive guidance from the Priest';
+      'Ask about your Personalized Calendar and receive guidance from The Priest';
 
   @override
   String get calendarStatusSupportive => 'Supportive';
@@ -1811,7 +1811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"';
+      'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest shares this wisdom: \"That which you seek is also seeking you with the speed of light.\"';
 
   @override
   String get onboardingBirthDateTitle => 'When were you born?';
@@ -2083,7 +2083,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlock deep metaphysical calculations and daily horoscopes.';
 
   @override
-  String get proAskPriestDaily => 'Ask the Priest 8× every day';
+  String get proAskPriestDaily => 'Ask The Priest 8× every day';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2098,7 +2098,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Refine your birth chart with free rectification';
 
   @override
-  String get lifetimeAskPriestDaily => 'Ask the Priest 10× every day';
+  String get lifetimeAskPriestDaily => 'Ask The Priest 10× every day';
 
   @override
   String get lifetimeExploreProfiles => 'Explore up to 8 profiles';
@@ -2655,7 +2655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteJournalLabel => 'Delete Journal';
 
   @override
-  String get conversationAskTitle => 'Ask the Priest';
+  String get conversationAskTitle => 'Ask The Priest';
 
   @override
   String get conversationAskDescription =>
@@ -2718,7 +2718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askLetterListEmpty => 'Your letters will appear here.';
 
   @override
-  String get askLetterListComposeSemantics => 'Ask the Priest';
+  String get askLetterListComposeSemantics => 'Ask The Priest';
 
   @override
   String get conversationListEmptyTitle => 'Your mailbox is quiet.';
@@ -3153,7 +3153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationComposePlaceholder => 'Enter your question...';
 
   @override
-  String get conversationComposeQuoteLabel => 'Asking the Priest';
+  String get conversationComposeQuoteLabel => 'Asking The Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'Remove quote';
@@ -3486,11 +3486,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Allow location to ask the Priest';
+      'Allow location to ask The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
+      'Your location helps The Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
 
   @override
   String get conversationLocationPermissionAction => 'Allow location';

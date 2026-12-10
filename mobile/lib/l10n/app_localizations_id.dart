@@ -35,7 +35,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeUpcomingTitle => 'Peristiwa mendatang';
 
   @override
-  String get homeChatWithPriest => 'Mengobrol dengan pendeta';
+  String get homeChatWithPriest => 'Mengobrol dengan The Priest';
 
   @override
   String get homeUpcomingTransitsEmpty =>

@@ -141,7 +141,7 @@ class HomeUpcomingChatAction extends StatelessWidget {
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
                       ),
                       child: Center(
                         heightFactor: 1,

@@ -57,6 +57,12 @@ describe('NotificationType (Wave-2 additions)', () => {
       }
     });
 
+    it.each(LOCALES)('%s keeps The Priest in the answer notification', (lang) => {
+      expect(load(lang)[NotificationType.ASK_ANSWERED].title).toContain(
+        'The Priest',
+      );
+    });
+
     it.each(LOCALES)(
       '%s keeps the same categories as the fallback locale',
       (lang) => {
