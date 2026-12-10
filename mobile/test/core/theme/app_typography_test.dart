@@ -285,13 +285,23 @@ void main() {
   });
 
   testWidgets('provides body text 4 regular', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
     late TextStyle style;
+    late TextStyle intrinsic;
+    late TextStyle normal;
 
     await tester.pumpWidget(
       _harness(
         Builder(
           builder: (context) {
-            style = context.textTheme.body.text4;
+            final body = context.textTheme.body;
+            style = body.text4;
+            intrinsic = body.text4Intrinsic;
+            normal = body.text4Normal140.fontNormal;
+
             return const SizedBox.shrink();
           },
         ),
@@ -303,6 +313,13 @@ void main() {
     expect(style.fontWeight, FontWeight.w400);
     expect(style.height, 1);
     expect(style.letterSpacing, 0);
+    expect(intrinsic.height, closeTo(17.92 / 14, 0.001));
+    expect(normal.height, closeTo(1.4, 0.001));
+    expect(normal.fontFamily, 'IBM Plex Mono');
+
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(style.height, 1);
   });
 
   testWidgets('provides isolated comfortable body text 3 at 150%', (

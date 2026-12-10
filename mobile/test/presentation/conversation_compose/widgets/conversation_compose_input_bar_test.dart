@@ -5,7 +5,10 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 
+import '../../../visual/ui_evidence_capture.dart';
+
 void main() {
+  setUpAll(loadUiEvidenceFonts);
   testWidgets('keeps send disabled while the question is empty', (
     tester,
   ) async {
@@ -85,11 +88,14 @@ void main() {
 
     await tester.pumpWidget(
       _harness(
-        ConversationComposeInputBar(
-          controller: controller,
-          onChanged: (_) {},
-          onSend: () {},
-          placeholder: 'Enter your question...',
+        RepaintBoundary(
+          key: ConversationComposeKey.evidence,
+          child: ConversationComposeInputBar(
+            controller: controller,
+            onChanged: (_) {},
+            onSend: () {},
+            placeholder: 'Enter your question...',
+          ),
         ),
       ),
     );
@@ -99,7 +105,22 @@ void main() {
     await tester.enterText(field, 'What does my chart say? ' * 12);
     await tester.pump();
 
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     expect(tester.getSize(field).height, greaterThan(collapsed));
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        ConversationComposeKey.evidence,
+        screen: 'conversation-composer',
+        state: const String.fromEnvironment(
+          'BODY_TEXT_4_EVIDENCE_STATE',
+          defaultValue: 'after-multiline',
+        ),
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
   });
 
   testWidgets('enables and invokes send after text is entered', (tester) async {
