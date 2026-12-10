@@ -2,6 +2,7 @@ import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -34,6 +35,7 @@ class AccountConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final closeSize = context.r(24);
     return Dialog(
       backgroundColor: const Color(0xFF161616),
       insetPadding: EdgeInsets.symmetric(
@@ -70,10 +72,16 @@ class AccountConfirmationDialog extends StatelessWidget {
                   key: closeKey,
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   visualDensity: VisualDensity.compact,
-                  iconSize: context.r(20),
-                  color: colors.text.base.white,
+                  iconSize: closeSize,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
+                  icon:
+                      const SvgGenImage(
+                        'assets/icons/account_dialog_close.svg',
+                      ).svg(
+                        width: closeSize,
+                        height: closeSize,
+                        excludeFromSemantics: true,
+                      ),
                 ),
               ],
             ),

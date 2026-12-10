@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -53,7 +54,13 @@ void main() {
     final trigger = find.byKey(NavProfileKey.logoutTile);
     await tester.tap(trigger);
     await tester.pumpAndSettle();
-    expect(find.byKey(NavProfileKey.logoutClose).hitTestable(), findsOneWidget);
+    final close = find.byKey(NavProfileKey.logoutClose).hitTestable();
+    expect(close, findsOneWidget);
+    expect(
+      tester.widget<IconButton>(close).icon,
+      isA<SvgPicture>(),
+      reason: 'The close mark must render even without the Material icon font.',
+    );
     await tester.runAsync(
       () => captureUiEvidence(
         tester,
@@ -65,6 +72,12 @@ void main() {
       ),
     );
     await tester.tap(find.byKey(NavProfileKey.logoutStay));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavProfileKey.logoutDialog), findsNothing);
+    expect(confirmed, isFalse);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    await tester.tap(close);
     await tester.pumpAndSettle();
     expect(find.byKey(NavProfileKey.logoutDialog), findsNothing);
     expect(confirmed, isFalse);
