@@ -94,15 +94,70 @@ void main() {
       );
     }
   });
+
+  test(
+    'explicit retry clears a cached English failure after Vietnamese fails again',
+    () async {
+      final adapter = _FixtureAdapter(
+        failedLocales: {'vi'},
+        cachedEnglishFailure: true,
+      );
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+        ..httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final repository = FilmRepository(dio);
+
+      final film = await repository
+          .watch(locale: 'vi', mode: AstrologyMode.western, retry: true)
+          .single;
+
+      expect(film.locale, 'en');
+      expect(adapter.requests.map((request) => request.data), [
+        {'locale': 'vi', 'mode': 'western', 'retry': true},
+        {'locale': 'vi', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western', 'retry': true},
+        {'locale': 'en', 'mode': 'western'},
+      ]);
+    },
+  );
+
+  test(
+    'explicit retry reuses an available English fallback without restarting it',
+    () async {
+      final adapter = _FixtureAdapter(failedLocales: {'vi'});
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+        ..httpClientAdapter = adapter;
+      addTearDown(dio.close);
+
+      final film = await FilmRepository(
+        dio,
+      ).watch(locale: 'vi', mode: AstrologyMode.western, retry: true).single;
+
+      expect(film.locale, 'en');
+      expect(adapter.requests.map((request) => request.data), [
+        {'locale': 'vi', 'mode': 'western', 'retry': true},
+        {'locale': 'vi', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western'},
+      ]);
+    },
+  );
 }
 
 final class _FixtureAdapter implements HttpClientAdapter {
-  _FixtureAdapter({this.failedLocales = const {}, this.httpStatus = 200});
+  _FixtureAdapter({
+    this.failedLocales = const {},
+    this.httpStatus = 200,
+    this.cachedEnglishFailure = false,
+  });
 
   final Set<String> failedLocales;
   final int httpStatus;
+  final bool cachedEnglishFailure;
   final requests = <RequestOptions>[];
   final _attempts = <String, int>{};
+  bool _englishRestarted = false;
 
   @override
   Future<ResponseBody> fetch(
@@ -111,13 +166,20 @@ final class _FixtureAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final locale = (options.data as Map<String, dynamic>)['locale'] as String;
+    final request = options.data as Map<String, dynamic>;
+    final locale = request['locale'] as String;
+    if (cachedEnglishFailure && locale == 'en' && request['retry'] == true) {
+      _englishRestarted = true;
+      _attempts.remove('en');
+    }
     final attempt = _attempts.update(
       locale,
       (count) => count + 1,
       ifAbsent: () => 1,
     );
-    final data = attempt == 1
+    final data = cachedEnglishFailure && locale == 'en' && !_englishRestarted
+        ? {'status': 'failed', 'errorCode': 'FILM_GENERATION_FAILED'}
+        : attempt == 1
         ? {'status': 'pending', 'retryAfterMs': 1}
         : failedLocales.contains(locale)
         ? {'status': 'failed', 'errorCode': 'FILM_GENERATION_FAILED'}

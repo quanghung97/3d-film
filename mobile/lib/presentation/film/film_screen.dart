@@ -799,6 +799,7 @@ class _FilmScreenState extends State<FilmScreen>
       await send('setFilmRequest', 'unavailable');
       return;
     }
+    if (retry && widget.nativeChrome) _playWhenReady = true;
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
     final requestedLocale = normalizeFilmLocale(_filmLocale);

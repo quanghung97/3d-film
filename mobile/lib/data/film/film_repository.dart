@@ -91,8 +91,19 @@ final class FilmRepository implements IFilmRepository {
                         failure.reason != AppFailureReason.timeout)) {
                   rethrow;
                 }
-                // Try the existing English Film without restarting its job.
-                manifest = await poll('en');
+                // Reuse an existing English Film. Only an explicit Retry can
+                // restart an English job that the server reports as failed.
+                try {
+                  manifest = await poll('en');
+                } on AppFailure catch (fallbackFailure) {
+                  if (!retry ||
+                      cancellation.isCancelled ||
+                      fallbackFailure.reason !=
+                          AppFailureReason.aiUnavailable) {
+                    rethrow;
+                  }
+                  manifest = await poll('en', retry: true);
+                }
               }
               if (manifest != null && !cancellation.isCancelled) {
                 controller.add(manifest);

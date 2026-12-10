@@ -15,6 +15,8 @@ import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/film_sky_ephemeris.dart';
 import 'package:astara/domain/film/film_upcoming.dart';
@@ -105,7 +107,7 @@ const _voiceCases = [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Birth chart plays English when the Vietnamese Film fails', (
+  testWidgets('Retry Film waits for the English fallback and starts playing', (
     tester,
   ) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -131,9 +133,9 @@ void main() {
     )..add(const LifeMapChartEvent.started());
     addTearDown(auth.close);
     addTearDown(chart.close);
-    // The repository tests cover the two HTTP requests. Here its result is
-    // an English manifest delivered to the caller that requested Vietnamese.
-    final film = _FilmRepository(_westernManifest);
+    // Repository tests cover the HTTP retry. Here the initial request fails
+    // and the explicit retry delivers the fallback manifest.
+    final film = _FilmRepository(_westernManifest)..failFirstRequest = true;
 
     await tester.pumpWidget(
       MultiBlocProvider(
@@ -165,9 +167,17 @@ void main() {
 
     final play = find.byKey(FilmKey.play);
     final fallback = find.byKey(FilmKey.englishFallback);
-    await _until(tester, 'requests Vietnamese before playing', () async {
-      return film.requests == 1 && play.hitTestable().evaluate().isNotEmpty;
-    });
+    await _until(
+      tester,
+      'shows the retry control after both languages fail',
+      () async {
+        final status = find.byKey(FilmKey.playStatus);
+        return film.requests == 1 &&
+            play.hitTestable().evaluate().isNotEmpty &&
+            status.evaluate().isNotEmpty &&
+            tester.widget<Text>(status).data == 'Thử tạo phim lại';
+      },
+    );
     expect(film.locale, 'vi');
     expect(fallback, findsNothing);
     final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
@@ -199,7 +209,9 @@ void main() {
       })();
     ''');
     await tester.tap(play);
-    await tester.pump();
+    await _until(tester, 'starts a single retry', () async {
+      return film.requests == 2 && film.retried;
+    });
     film.deliver.complete();
     await _until(tester, 'prepares English narration', () {
       return _has(web, '''
@@ -232,7 +244,7 @@ void main() {
     await _captureNativeFilm('english-fallback-overview', locale: 'vi');
     expect(await preferences.getString(voiceKey), 'vi');
     expect(Localizations.localeOf(tester.element(fallback)).languageCode, 'vi');
-    expect(film.requests, 1);
+    expect(film.requests, 2);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -3231,6 +3243,8 @@ final class _FilmRepository implements IFilmRepository {
   final FilmManifest? _spanish;
   final deliver = Completer<void>();
   int requests = 0;
+  bool failFirstRequest = false;
+  bool retried = false;
   String? locale;
   AstrologyMode? mode;
 
@@ -3243,6 +3257,10 @@ final class _FilmRepository implements IFilmRepository {
     this.locale = locale;
     this.mode = mode;
     requests++;
+    retried = retry;
+    if (failFirstRequest && requests == 1) {
+      return Stream.error(const AppFailure(AppFailureReason.aiUnavailable));
+    }
     return Stream.fromFuture(
       deliver.future.then(
         (_) => locale == 'es' ? _spanish ?? manifest : manifest,
