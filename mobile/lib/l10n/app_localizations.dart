@@ -166,6 +166,24 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
+  /// No description provided for @homeUpcomingPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get homeUpcomingPlay;
+
+  /// No description provided for @homeUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Event'**
+  String get homeUpcomingTitle;
+
+  /// No description provided for @homeChatWithPriest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Priest'**
+  String get homeChatWithPriest;
+
   /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
   ///
   /// In en, this message translates to:

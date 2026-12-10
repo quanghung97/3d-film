@@ -107,33 +107,101 @@ void main() {
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
 
-  testWidgets('Film Home uses the sidebar to open Calendar and return', (
+  testWidgets('Home opens Upcoming Events and the drawer opens Birth chart', (
     tester,
   ) async {
     _setViewport(tester);
-    await tester.pumpWidget(_harness(sidebarNavigation: true));
-    await tester.pump();
+    await tester.pumpWidget(
+      _harness(sidebarNavigation: true, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
 
+    final list = find.byKey(HomeKey.upcomingList);
     final pages = tester.widget<PageView>(find.byKey(HomeKey.content));
-    expect(pages.controller!.page, AppBottomNavDestination.film.index);
+    expect(pages.controller!.page, AppBottomNavDestination.home.index);
+    expect(list, findsOneWidget);
     expect(find.byKey(AppBottomNavKey.bar), findsNothing);
-    await tester.tap(find.byKey(HomeKey.openSidebar));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(HomeKey.sidebar), findsOneWidget);
-    await tester.tap(find.byKey(HomeKey.sidebarDestination('calendar')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(pages.controller!.page, AppBottomNavDestination.calendar.index);
+    final event = find.byKey(HomeKey.upcomingEvent('upcoming-sun'));
+    expect(event, findsOneWidget);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'list',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(list, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(HomeKey.openSidebar));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.byKey(HomeKey.sidebarDestination('film')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final home = find.byKey(HomeKey.sidebarDestination('home'));
+    final film = find.byKey(HomeKey.sidebarDestination('film'));
+    expect(tester.widget<ListTile>(home).selected, isTrue);
+    expect(tester.widget<ListTile>(film).selected, isFalse);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'home-drawer',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(film);
+    await tester.pumpAndSettle();
     expect(pages.controller!.page, AppBottomNavDestination.film.index);
-    expect(find.byKey(AppBottomNavKey.bar), findsNothing);
+    expect(list.hitTestable(), findsNothing);
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListTile>(film).selected, isTrue);
+    await tester.tap(home);
+    await tester.pumpAndSettle();
+    expect(list.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Upcoming Events retries a failed load and keeps Ask reachable', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    transitRepository.upcomingFailure = const AppFailure(
+      AppFailureReason.network,
+    );
+    await tester.pumpWidget(
+      _harness(sidebarNavigation: true, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+
+    final retry = find.byKey(HomeKey.upcomingRetry);
+    expect(retry, findsOneWidget);
+    transitRepository.upcomingFailure = null;
+    transitRepository.upcoming = [];
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    final status = find.byKey(HomeKey.upcomingStatus);
+    expect(
+      tester.widget<Text>(status).data,
+      AppLocalizations.of(tester.element(status))!.homeUpcomingTransitsEmpty,
+    );
+    final ask = find.byKey(HomeKey.upcomingAsk);
+    expect(ask.hitTestable(), findsOneWidget);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      AppBottomNavDestination.ask.index,
+    );
   });
 
   testWidgets('shows Home immediately while the initial transit data loads', (

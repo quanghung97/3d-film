@@ -29,6 +29,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeGreetingFallback => '¡Hola!';
 
   @override
+  String get homeUpcomingPlay => 'Reproducir';
+
+  @override
+  String get homeUpcomingTitle => 'Próximo evento';
+
+  @override
+  String get homeChatWithPriest => 'Chatea con el sacerdote';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'No hay tránsitos importantes en los próximos 3 meses.';
 

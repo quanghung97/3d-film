@@ -37,6 +37,21 @@ test("switches back to the same article, topic and scroll without fetching again
   assert.equal(events.back(), "sky");
 });
 
+test("opens the specific event selected on Flutter Home at its requested anchor", () => {
+  const requests = [];
+  const events = new UpcomingEvents((message) => requests.push(message), () => {});
+  const second = { ...card, id: "second" };
+  events.open("readings", anchor, "vi", second.id);
+  events.receiveDeck(requests[0].requestId, { sky: sky(anchor), cards: [card, second] });
+  assert.equal(requests[0].atUtcMs, anchor);
+  assert.equal(events.card?.id, second.id);
+  assert.equal(events.topic?.topicId, "career");
+
+  events.open("readings", anchor, "vi", "missing");
+  assert.equal(events.failed, true);
+  assert.equal(events.card, undefined);
+});
+
 test("keeps the last deck on failure and drops an out-of-order deck", () => {
   const { events, requests } = setup();
   events.receiveDeck(requests[0].requestId, value(anchor));

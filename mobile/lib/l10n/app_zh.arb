@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "播放",
+  "homeUpcomingTitle": "即将发生的事件",
+  "homeChatWithPriest": "与祭司聊天",
   "homeUpcomingTransitsEmpty": "未来 3 个月没有重要行运。",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

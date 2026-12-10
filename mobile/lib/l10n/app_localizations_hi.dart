@@ -29,6 +29,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeGreetingFallback => 'नमस्ते!';
 
   @override
+  String get homeUpcomingPlay => 'चलाएँ';
+
+  @override
+  String get homeUpcomingTitle => 'आगामी घटना';
+
+  @override
+  String get homeChatWithPriest => 'पुरोहित से बात करें';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'अगले 3 महीनों में कोई बड़ा गोचर नहीं है।';
 

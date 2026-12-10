@@ -29,6 +29,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeGreetingFallback => 'こんにちは！';
 
   @override
+  String get homeUpcomingPlay => '再生';
+
+  @override
+  String get homeUpcomingTitle => '今後のイベント';
+
+  @override
+  String get homeChatWithPriest => '神官とチャット';
+
+  @override
   String get homeUpcomingTransitsEmpty => '今後3か月間に主なトランジットはありません。';
 
   @override

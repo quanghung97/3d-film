@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "تشغيل",
+  "homeUpcomingTitle": "حدث قادم",
+  "homeChatWithPriest": "تحدث مع الكاهن",
   "homeUpcomingTransitsEmpty": "لا توجد عبورات رئيسية خلال الأشهر الثلاثة المقبلة.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

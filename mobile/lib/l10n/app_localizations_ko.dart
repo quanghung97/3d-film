@@ -29,6 +29,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeGreetingFallback => '안녕하세요!';
 
   @override
+  String get homeUpcomingPlay => '재생';
+
+  @override
+  String get homeUpcomingTitle => '다가오는 이벤트';
+
+  @override
+  String get homeChatWithPriest => '사제와 대화하기';
+
+  @override
   String get homeUpcomingTransitsEmpty => '앞으로 3개월간 주요 트랜짓이 없어요.';
 
   @override

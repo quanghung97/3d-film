@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Putar",
+  "homeUpcomingTitle": "Peristiwa mendatang",
+  "homeChatWithPriest": "Mengobrol dengan pendeta",
   "homeUpcomingTransitsEmpty": "Tidak ada transit besar dalam 3 bulan ke depan.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

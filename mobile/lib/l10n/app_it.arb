@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Riproduci",
+  "homeUpcomingTitle": "Prossimo evento",
+  "homeChatWithPriest": "Parla con il sacerdote",
   "homeUpcomingTransitsEmpty": "Nessun transito importante nei prossimi 3 mesi.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

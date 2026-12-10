@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +14,6 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
-import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/paywall/entities/paywall_result.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/domain/location/i_location_manager.dart';
@@ -273,29 +270,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       intermediate: (user) => context.read<AuthBloc>().add(
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
-      finalSession: (user, _) async {
-        final router = GoRouter.of(context);
-        final authBloc = context.read<AuthBloc>();
-        final authenticated = authBloc.stream.firstWhere(
-          (state) => state is AuthAuthenticated && state.user.id == user.id,
-        );
-        authBloc.add(AuthEvent.onboardingSessionSaved(user));
-        await authenticated;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (authBloc.state is! AuthAuthenticated ||
-              authBloc.state.user?.id != user.id) {
-            return;
-          }
-          if (user.plan == PaymentPlan.free) {
-            unawaited(
-              router.push<PaywallResult>(
-                Routes.paywall,
-                extra: PaywallTrigger.onboarding,
-              ),
-            );
-          }
-        });
-      },
+      finalSession: (user, _) =>
+          context.read<AuthBloc>().add(AuthEvent.onboardingSessionSaved(user)),
     );
   }
 

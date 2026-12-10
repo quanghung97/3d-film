@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Afspelen",
+  "homeUpcomingTitle": "Aankomende gebeurtenis",
+  "homeChatWithPriest": "Chat met de priester",
   "homeUpcomingTransitsEmpty": "Geen belangrijke transits in de komende 3 maanden.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

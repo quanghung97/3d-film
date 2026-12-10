@@ -29,6 +29,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeGreetingFallback => 'Halo!';
 
   @override
+  String get homeUpcomingPlay => 'Putar';
+
+  @override
+  String get homeUpcomingTitle => 'Peristiwa mendatang';
+
+  @override
+  String get homeChatWithPriest => 'Mengobrol dengan pendeta';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Tidak ada transit besar dalam 3 bulan ke depan.';
 

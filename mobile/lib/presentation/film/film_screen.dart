@@ -61,6 +61,7 @@ class FilmScreen extends StatefulWidget {
     this.skyRepository,
     this.upcomingRepository,
     this.voicePack,
+    this.upcomingEvent,
     super.key,
   });
 
@@ -79,6 +80,9 @@ class FilmScreen extends StatefulWidget {
   /// Supplies live sky samples to the chart WebView.
   final IFilmSkyRepository? skyRepository;
   final IFilmUpcomingRepository? upcomingRepository;
+
+  /// Opens the single event selected in the Flutter Home list.
+  final ({String id, int at, String language})? upcomingEvent;
 
   /// The local Film voice asset store, supplied by device tests when isolated.
   final FilmVoicePackStore? voicePack;
@@ -104,6 +108,7 @@ class _FilmScreenState extends State<FilmScreen>
   bool _webReady = false;
   bool _chartSent = false;
   bool _chartRendered = false;
+  bool _upcomingEventOpened = false;
   bool _loadFailed = false;
   final _filmUi = ValueNotifier<FilmUiState?>(null);
   String _filmLocale = 'en';
@@ -172,6 +177,7 @@ class _FilmScreenState extends State<FilmScreen>
     _lastChartPayload = null;
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
   }
 
   Future<void> _changeVoice(
@@ -249,7 +255,10 @@ class _FilmScreenState extends State<FilmScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appForeground = state == AppLifecycleState.resumed;
     unawaited(_syncActivity());
-    if (_appForeground) unawaited(_requestManifest());
+    if (_appForeground) {
+      _openUpcomingIfReady();
+      unawaited(_requestManifest());
+    }
   }
 
   Future<void> _openFilm() async {
@@ -429,7 +438,25 @@ class _FilmScreenState extends State<FilmScreen>
       case 'chartRendered':
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
+        _openUpcomingIfReady();
     }
+  }
+
+  void _openUpcomingIfReady() {
+    final event = widget.upcomingEvent;
+    if (event == null ||
+        _upcomingEventOpened ||
+        !_appForeground ||
+        !_chartRendered ||
+        !_chartSent) {
+      return;
+    }
+    _upcomingEventOpened = true;
+    _nativeAction(FilmAction.openUpcomingEvent, {
+      'id': event.id,
+      'at': event.at,
+      'language': event.language,
+    });
   }
 
   void _nativeAction(FilmAction action, [Object? value]) {
@@ -606,6 +633,7 @@ class _FilmScreenState extends State<FilmScreen>
       ++_chartSendGeneration;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       return;
     }
@@ -614,6 +642,7 @@ class _FilmScreenState extends State<FilmScreen>
       ++_chartSendGeneration;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       return;
     }
@@ -640,6 +669,7 @@ class _FilmScreenState extends State<FilmScreen>
     unawaited(_narration?.clear());
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
     _filmUi.value = null;
     if (mounted) setState(() {});
     _sendingChartGeneration = generation;
@@ -681,6 +711,7 @@ class _FilmScreenState extends State<FilmScreen>
       }
       _lastChartPayload = payloadJson;
       setState(() => _chartSent = true);
+      _openUpcomingIfReady();
       unawaited(_requestManifest());
     } on PlatformException {
       if (mounted) setState(() => _loadFailed = true);
@@ -697,7 +728,8 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   Future<void> _requestManifest({bool retry = false}) async {
-    if (!mounted ||
+    if (widget.upcomingEvent != null ||
+        !mounted ||
         !widget.isActive ||
         !_appForeground ||
         !_chartSent ||
@@ -847,6 +879,7 @@ class _FilmScreenState extends State<FilmScreen>
       _lastChartPayload = null;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       if (mounted) setState(() {});
       return;
@@ -860,6 +893,7 @@ class _FilmScreenState extends State<FilmScreen>
     _webHandlesBack = false;
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
     unawaited(_clearChartInWeb());
     if (mounted) setState(() {});
   }
@@ -883,6 +917,7 @@ class _FilmScreenState extends State<FilmScreen>
     _webReady = false;
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
     _lastChartPayload = null;
     _filmUi.value = null;
     setState(() {
@@ -922,7 +957,8 @@ class _FilmScreenState extends State<FilmScreen>
 
     return PopScope(
       key: FilmKey.backScope,
-      canPop: !widget.isActive || !_webHandlesBack,
+      canPop:
+          widget.upcomingEvent != null || !widget.isActive || !_webHandlesBack,
       onPopInvokedWithResult: (didPop, _) {
         final scaffold = Scaffold.maybeOf(context);
         if (!didPop && widget.isActive && scaffold?.isDrawerOpen == true) {
@@ -993,6 +1029,9 @@ class _FilmScreenState extends State<FilmScreen>
                       action: _nativeAction,
                       onOpenSidebar: widget.onOpenSidebar,
                       onOpenProfile: widget.onOpenProfile,
+                      onCloseUpcoming: widget.upcomingEvent == null
+                          ? null
+                          : () => Navigator.of(context).pop(),
                       voice:
                           _voiceOverride ??
                           FilmReadingVoice.values.byName(

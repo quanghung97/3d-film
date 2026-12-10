@@ -29,6 +29,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeGreetingFallback => '你好！';
 
   @override
+  String get homeUpcomingPlay => '播放';
+
+  @override
+  String get homeUpcomingTitle => '即将发生的事件';
+
+  @override
+  String get homeChatWithPriest => '与祭司聊天';
+
+  @override
   String get homeUpcomingTransitsEmpty => '未来 3 个月没有重要行运。';
 
   @override

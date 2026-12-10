@@ -29,6 +29,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGreetingFallback => 'Xin chào!';
 
   @override
+  String get homeUpcomingPlay => 'Phát';
+
+  @override
+  String get homeUpcomingTitle => 'Sự kiện sắp tới';
+
+  @override
+  String get homeChatWithPriest => 'Trò chuyện với Tu sĩ';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Không có vận trình lớn nào trong 3 tháng tới.';
 

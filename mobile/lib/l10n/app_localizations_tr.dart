@@ -29,6 +29,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeGreetingFallback => 'Merhaba!';
 
   @override
+  String get homeUpcomingPlay => 'Oynat';
+
+  @override
+  String get homeUpcomingTitle => 'Yaklaşan etkinlik';
+
+  @override
+  String get homeChatWithPriest => 'Rahiple sohbet et';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Önümüzdeki 3 ayda önemli bir transit yok.';
 

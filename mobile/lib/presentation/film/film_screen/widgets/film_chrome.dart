@@ -1,3 +1,4 @@
+import 'package:astara/presentation/film/film_screen/widgets/film_event_detail.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/domain/film/film_preferences.dart';
@@ -21,6 +22,7 @@ class FilmChrome extends StatefulWidget {
     required this.action,
     this.onOpenSidebar,
     this.onOpenProfile,
+    this.onCloseUpcoming,
     this.voice = FilmReadingVoice.en,
     this.lineStyle = FilmLineStyle.blue,
     this.onVoiceChanged,
@@ -32,6 +34,7 @@ class FilmChrome extends StatefulWidget {
   final FilmCommand action;
   final VoidCallback? onOpenSidebar;
   final VoidCallback? onOpenProfile;
+  final VoidCallback? onCloseUpcoming;
   final FilmReadingVoice voice;
   final FilmLineStyle lineStyle;
   final Future<void> Function(FilmReadingVoice, ValueChanged<double>)?
@@ -219,81 +222,92 @@ class _FilmChromeState extends State<FilmChrome> {
     ScreenUtilPlus.of(context);
     return ValueListenableBuilder(
       valueListenable: widget.ui,
-      builder: (context, ui, _) => LayoutBuilder(
-        builder: (context, bounds) {
-          _measureFrame(ui);
-          final opening = ui?.view == FilmView.opening;
-          final panel = switch (ui?.view) {
-            FilmView.sky => FilmSkyPanel(state: ui!, action: widget.action),
-            FilmView.upcoming => FilmUpcomingPanel(
-              state: ui!,
-              action: widget.action,
-            ),
-            null => const SizedBox.shrink(),
-            _ => FilmReadingPanel(state: ui!, action: widget.action),
-          };
-          return Stack(
-            key: _stage,
-            fit: StackFit.expand,
-            children: [
-              //* Film Header Section: Current chart and native navigation.
-              if (!opening)
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: SafeArea(
-                    bottom: false,
-                    child: ConstrainedBox(
-                      key: _header,
-                      constraints: BoxConstraints(maxWidth: context.w(560)),
-                      child: FilmHeader(
-                        state: ui,
-                        onOpenSidebar: widget.onOpenSidebar,
-                        onOpenMenu: ui?.focused ?? false
-                            ? () => widget.action(FilmAction.focus, false)
-                            : _openSettings,
-                        onExplore: ui == null || ui.data.flag('locked')
-                            ? null
-                            : () => widget.action(FilmAction.readings, true),
-                      ),
-                    ),
-                  ),
-                ),
-              //* Film Panel Section: Controls for the active scene.
-              if (ui != null)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SafeArea(
-                    top: false,
-                    bottom: ui.focused || ui.view == FilmView.closing,
-                    child: NotificationListener<SizeChangedLayoutNotification>(
-                      onNotification: (_) {
-                        _measureFrame(ui);
-                        return false;
-                      },
-                      child: ConstrainedBox(
-                        key: _panel,
-                        constraints: BoxConstraints(
-                          maxWidth: context.w(560),
-                          maxHeight: bounds.maxHeight * 0.56,
-                        ),
-                        child: SizeChangedLayoutNotifier(child: panel),
-                      ),
-                    ),
-                  ),
-                ),
-              if (ui != null && ui.data.flag('drawer'))
-                FilmExploreSheet(
-                  state: ui,
-                  action: widget.action,
-                  onTools: () {
-                    widget.action(FilmAction.readings, false);
-                    _showMenu(ui);
-                  },
-                ),
-            ],
+      builder: (context, ui, _) {
+        if (widget.onCloseUpcoming case final close?) {
+          return FilmEventDetail(
+            state: ui,
+            action: widget.action,
+            onBack: close,
+            onSettings: _openSettings,
           );
-        },
-      ),
+        }
+        return LayoutBuilder(
+          builder: (context, bounds) {
+            _measureFrame(ui);
+            final opening = ui?.view == FilmView.opening;
+            final panel = switch (ui?.view) {
+              FilmView.sky => FilmSkyPanel(state: ui!, action: widget.action),
+              FilmView.upcoming => FilmUpcomingPanel(
+                state: ui!,
+                action: widget.action,
+              ),
+              null => const SizedBox.shrink(),
+              _ => FilmReadingPanel(state: ui!, action: widget.action),
+            };
+            return Stack(
+              key: _stage,
+              fit: StackFit.expand,
+              children: [
+                //* Film Header Section: Current chart and native navigation.
+                if (!opening)
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: SafeArea(
+                      bottom: false,
+                      child: ConstrainedBox(
+                        key: _header,
+                        constraints: BoxConstraints(maxWidth: context.w(560)),
+                        child: FilmHeader(
+                          state: ui,
+                          onOpenSidebar: widget.onOpenSidebar,
+                          onOpenMenu: ui?.focused ?? false
+                              ? () => widget.action(FilmAction.focus, false)
+                              : _openSettings,
+                          onExplore: ui == null || ui.data.flag('locked')
+                              ? null
+                              : () => widget.action(FilmAction.readings, true),
+                        ),
+                      ),
+                    ),
+                  ),
+                //* Film Panel Section: Controls for the active scene.
+                if (ui != null)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SafeArea(
+                      top: false,
+                      bottom: ui.focused || ui.view == FilmView.closing,
+                      child:
+                          NotificationListener<SizeChangedLayoutNotification>(
+                            onNotification: (_) {
+                              _measureFrame(ui);
+                              return false;
+                            },
+                            child: ConstrainedBox(
+                              key: _panel,
+                              constraints: BoxConstraints(
+                                maxWidth: context.w(560),
+                                maxHeight: bounds.maxHeight * 0.56,
+                              ),
+                              child: SizeChangedLayoutNotifier(child: panel),
+                            ),
+                          ),
+                    ),
+                  ),
+                if (ui != null && ui.data.flag('drawer'))
+                  FilmExploreSheet(
+                    state: ui,
+                    action: widget.action,
+                    onTools: () {
+                      widget.action(FilmAction.readings, false);
+                      _showMenu(ui);
+                    },
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

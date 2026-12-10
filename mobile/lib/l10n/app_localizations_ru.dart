@@ -29,6 +29,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeGreetingFallback => 'Здравствуйте!';
 
   @override
+  String get homeUpcomingPlay => 'Воспроизвести';
+
+  @override
+  String get homeUpcomingTitle => 'Предстоящее событие';
+
+  @override
+  String get homeChatWithPriest => 'Поговорить со священником';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'В ближайшие 3 месяца значимых транзитов нет.';
 

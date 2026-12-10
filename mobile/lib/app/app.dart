@@ -240,8 +240,9 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
         !_confirmedLanguageRefreshPending ||
         _authBloc.state is! AuthAuthenticated ||
         _router.routerDelegate.currentConfiguration.isEmpty ||
-        _router.routerDelegate.currentConfiguration.last.matchedLocation !=
-            Routes.home) {
+        !const {Routes.home, Routes.birthChart}.contains(
+          _router.routerDelegate.currentConfiguration.last.matchedLocation,
+        )) {
       return;
     }
     _confirmedLanguageRefreshPending = false;

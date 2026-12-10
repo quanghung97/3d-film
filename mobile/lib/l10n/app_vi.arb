@@ -250,6 +250,9 @@
   "@homeGreetingFallback": {
     "description": "Lời chào Trang chủ khi chưa có tên hồ sơ"
   },
+  "homeUpcomingPlay": "Phát",
+  "homeUpcomingTitle": "Sự kiện sắp tới",
+  "homeChatWithPriest": "Trò chuyện với Tu sĩ",
   "homeUpcomingTransitsEmpty": "Không có vận trình lớn nào trong 3 tháng tới.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

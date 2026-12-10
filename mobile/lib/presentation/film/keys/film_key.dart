@@ -32,6 +32,13 @@ abstract final class FilmKey {
   static ValueKey<String> preferenceOption(String id) =>
       ValueKey('film.preferenceOption.$id');
   static const exitFocus = ValueKey<String>('film.exitFocus');
+  static const eventDetail = ValueKey<String>('film.eventDetail');
+  static const eventDetailBack = ValueKey<String>('film.eventDetailBack');
+  static const eventDetailToggle = ValueKey<String>('film.eventDetailToggle');
+  static const eventDetailStory = ValueKey<String>('film.eventDetailStory');
+  static const eventDetailPlay = ValueKey<String>('film.eventDetailPlay');
+  static const eventDetailAsk = ValueKey<String>('film.eventDetailAsk');
+  static const eventDetailRetry = ValueKey<String>('film.eventDetailRetry');
   static const upcomingBack = ValueKey<String>('film.upcomingBack');
   static const skyPanel = ValueKey<String>('film.skyPanel');
   static const upcomingPanel = ValueKey<String>('film.upcomingPanel');

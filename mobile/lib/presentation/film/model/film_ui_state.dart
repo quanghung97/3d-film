@@ -28,6 +28,7 @@ enum FilmAction {
   skyRetry,
   skyPlanet,
   upcoming,
+  openUpcomingEvent,
   upcomingBack,
   upcomingRetry,
   event,

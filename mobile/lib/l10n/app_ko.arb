@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "재생",
+  "homeUpcomingTitle": "다가오는 이벤트",
+  "homeChatWithPriest": "사제와 대화하기",
   "homeUpcomingTransitsEmpty": "앞으로 3개월간 주요 트랜짓이 없어요.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"

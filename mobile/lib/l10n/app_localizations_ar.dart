@@ -29,6 +29,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGreetingFallback => 'مرحبًا!';
 
   @override
+  String get homeUpcomingPlay => 'تشغيل';
+
+  @override
+  String get homeUpcomingTitle => 'حدث قادم';
+
+  @override
+  String get homeChatWithPriest => 'تحدث مع الكاهن';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'لا توجد عبورات رئيسية خلال الأشهر الثلاثة المقبلة.';
 

@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
-/// Account and destinations from the Film Home sidebar (Figma 3232:112880).
+/// Account and destinations from Figma 3232:112880.
 class HomeSidebar extends StatelessWidget {
   const HomeSidebar({
     required this.selected,
@@ -33,12 +33,10 @@ class HomeSidebar extends StatelessWidget {
     final white = context.appColors.text.base.white;
     final label = context.textTheme.body.text4Intrinsic.copyWith(color: white);
     const destinations = [
+      AppBottomNavDestination.home,
       AppBottomNavDestination.film,
-      AppBottomNavDestination.chart,
       AppBottomNavDestination.ask,
       AppBottomNavDestination.profile,
-      AppBottomNavDestination.calendar,
-      AppBottomNavDestination.home,
     ];
     return Drawer(
       key: HomeKey.sidebar,
@@ -122,28 +120,32 @@ class HomeSidebar extends StatelessWidget {
                               ),
                               selected: destination == selected,
                               selectedTileColor: white.withValues(alpha: 0.15),
-                              leading:
-                                  destination == AppBottomNavDestination.film
-                                  ? Icon(
-                                      Icons.home_outlined,
-                                      size: context.r(24),
-                                      color: white,
-                                    )
-                                  : destination.iconWidget(
-                                      size: context.r(24),
-                                      tint: white,
-                                    ),
+                              leading: switch (destination) {
+                                AppBottomNavDestination.home =>
+                                  const SvgGenImage(
+                                    'assets/icons/home_sidebar_home.svg',
+                                  ),
+                                AppBottomNavDestination.film =>
+                                  const SvgGenImage(
+                                    'assets/icons/home_sidebar_birth_chart.svg',
+                                  ),
+                                AppBottomNavDestination.ask =>
+                                  const SvgGenImage(
+                                    'assets/icons/home_sidebar_priest.svg',
+                                  ),
+                                AppBottomNavDestination.profile =>
+                                  const SvgGenImage(
+                                    'assets/icons/home_sidebar_profile.svg',
+                                  ),
+                                _ => throw StateError(
+                                  'Not a sidebar destination',
+                                ),
+                              }.svg(width: context.r(24), height: context.r(24)),
                               title: Text(switch (destination) {
                                 AppBottomNavDestination.film =>
-                                  l10n.bottomNavHome,
-                                AppBottomNavDestination.ask =>
-                                  l10n.conversationAskTitle,
-                                AppBottomNavDestination.chart =>
                                   l10n.filmSidebarBirthChart,
-                                AppBottomNavDestination.home =>
-                                  l10n.homeTransitOrbitLabel,
-                                AppBottomNavDestination.calendar =>
-                                  l10n.calendarTitle,
+                                AppBottomNavDestination.ask =>
+                                  l10n.homeChatWithPriest,
                                 _ => destination.label(l10n),
                               }, style: label),
                               onTap: () {

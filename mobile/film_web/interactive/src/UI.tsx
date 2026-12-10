@@ -346,6 +346,15 @@ export const UI: React.FC<{
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
   const opening = Boolean(!showingTransits && chart.film && C.sceneBeat === "opening");
   const closing = Boolean(!showingTransits && chart.film && C.sceneBeat === "closing");
+  const detailPreview = useRef<string | null>(null);
+  const upcomingCard = upcoming.card;
+  useEffect(() => {
+    if (!upcomingCard || upcomingCard.id !== detailPreview.current) return;
+    detailPreview.current = null;
+    const milestones = sceneMilestones(upcomingCard.scene);
+    const preview = milestones.find(({ id }) => id === "exact") ?? milestones[0];
+    if (preview) upcoming.showScene(preview.at, (at) => sky.exactSample(at));
+  }, [upcomingCard]);
   const nativeAction = useRef<(action: string, value: unknown) => void>(() => {});
   const nativeState = useRef("");
   nativeAction.current = (action, value) => {
@@ -399,6 +408,16 @@ export const UI: React.FC<{
       case "skyRetry": sky.retry(); break;
       case "skyPlanet": if (value === null || typeof value === "string") sky.select(value); break;
       case "upcoming": if (!upcoming.active && !isFilmPlaying()) enterUpcoming(sky.active ? "sky" : "readings"); break;
+      case "openUpcomingEvent": {
+        if (typeof value !== "object" || value === null) break;
+        const { id, at, language } = value as { id?: unknown; at?: unknown; language?: unknown };
+        if (typeof id !== "string" || !id || typeof at !== "number" || !Number.isSafeInteger(at) || typeof language !== "string") break;
+        backToSky();
+        sky.suspend();
+        detailPreview.current = id;
+        upcoming.open("readings", at, language, id);
+        break;
+      }
       case "upcomingBack": backFromUpcoming(); break;
       case "upcomingRetry": upcoming.load(); break;
       case "event": if (typeof value === "string") upcoming.openCard(value); break;

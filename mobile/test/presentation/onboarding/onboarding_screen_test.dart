@@ -1409,7 +1409,7 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     );
     expect(authBloc.state.isAuthenticated, isTrue);
     expect(find.byKey(AhaMomentKey.screen), findsNothing);
-    expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
+    expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
   });
 
   testWidgets(

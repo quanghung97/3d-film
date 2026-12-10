@@ -202,7 +202,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(analytics.screens, isNotEmpty);
-    expect(analytics.screens.last, AnalyticsScreen.film);
+    expect(analytics.screens.last, AnalyticsScreen.home);
     await _selectSidebar(tester, AppBottomNavDestination.profile);
     expect(analytics.screens.last, AnalyticsScreen.profile);
     router.push<void>(
@@ -2307,11 +2307,17 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.birthChart, null),
+  _RedirectCase(AuthState.unauthenticated(), Routes.birthChart, Routes.login),
   _RedirectCase(AuthState.authenticated(_user), Routes.conversationDraft, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.rectification, null),
-  _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
+  _RedirectCase(
+    AuthState.authenticated(_user),
+    Routes.onboarding,
+    Routes.birthChart,
+  ),
   _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, Routes.login),
   _RedirectCase(AuthState.unauthenticated(), Routes.login, null),
   _RedirectCase(AuthState.unauthenticated(), Routes.componentAudit, null),

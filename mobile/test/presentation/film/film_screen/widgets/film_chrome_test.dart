@@ -8,6 +8,71 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('event detail dispatches the selected topic to Ask and Play', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({
+        'view': 'upcoming',
+        'active': true,
+        'upcoming': {
+          'topicId': 'work',
+          'card': {
+            'title': 'Moon in Libra',
+            'at': '2026-10-09T09:41:00Z',
+            'scenes': [
+              {'id': 'event'},
+            ],
+            'topics': [
+              {
+                'topicId': 'work',
+                'label': 'Work',
+                'title': 'Work and commitment',
+                'narrative': 'Make time for a conversation at work.',
+                'canAsk': true,
+              },
+            ],
+          },
+        },
+      }),
+    );
+    addTearDown(ui.dispose);
+    final commands = <FilmAction>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [_]) => commands.add(action),
+              onCloseUpcoming: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(FilmKey.eventDetailAsk));
+    await tester.tap(find.byKey(FilmKey.eventDetailPlay));
+    expect(commands, [FilmAction.ask, FilmAction.eventPlay]);
+
+    await tester.tap(find.byKey(FilmKey.eventDetailToggle));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'Film toggles chart aspects on Your Sky without opening Explore',
     (tester) async {
@@ -44,7 +109,7 @@ void main() {
       ui.value = const FilmUiState({...overview, 'showAspects': true});
       await tester.pump();
       expect(tester.getSemantics(toggle).label, 'Hide aspect');
-    semantics.dispose();
+      semantics.dispose();
       await tester.tap(toggle);
       expect(commands, [FilmAction.aspects, FilmAction.aspects]);
       expect(find.byKey(FilmKey.exploreSheet), findsNothing);

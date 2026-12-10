@@ -29,6 +29,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeGreetingFallback => 'สวัสดี!';
 
   @override
+  String get homeUpcomingPlay => 'เล่น';
+
+  @override
+  String get homeUpcomingTitle => 'เหตุการณ์ที่กำลังจะมาถึง';
+
+  @override
+  String get homeChatWithPriest => 'คุยกับนักบวช';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'ไม่มีดาวจรสำคัญในช่วง 3 เดือนข้างหน้า';
 

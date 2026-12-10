@@ -26,6 +26,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Oynat",
+  "homeUpcomingTitle": "Yaklaşan etkinlik",
+  "homeChatWithPriest": "Rahiple sohbet et",
   "homeUpcomingTransitsEmpty": "Önümüzdeki 3 ayda önemli bir transit yok.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
