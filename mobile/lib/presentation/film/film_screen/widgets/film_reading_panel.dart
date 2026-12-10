@@ -48,18 +48,28 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final opening = state.view == FilmView.opening;
     final closing = state.view == FilmView.closing;
     final locked = data.flag('locked');
-    final status = data.text('playStatus');
+    final status = state.playStatus;
+    final statusLabel = switch (status) {
+      FilmPlayStatus.ready => '',
+      FilmPlayStatus.failed => labels.text('retry'),
+      _ => labels.text(status.name),
+    };
     final finished = data.flag('finished');
     final play = FilmControl(
       controlKey: FilmKey.play,
-      tooltip: data.text('playLabel'),
-      icon: state.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+      tooltip: !state.playing && statusLabel.isNotEmpty
+          ? statusLabel
+          : data.text('playLabel'),
+      icon: switch (status) {
+        FilmPlayStatus.failed => Icons.refresh_rounded,
+        FilmPlayStatus.unavailable => Icons.lock_outline_rounded,
+        _ => state.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+      },
       gold: true,
-      onTap:
-          !state.active || opening || (status != 'ready' && status != 'failed')
+      onTap: !state.active || opening || status == FilmPlayStatus.unavailable
           ? null
           : () => action(
-              status == 'failed'
+              status == FilmPlayStatus.failed
                   ? FilmAction.retryFilm
                   : finished
                   ? FilmAction.replayFilm
@@ -103,13 +113,6 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final gap = SizedBox(height: AppSpacing.md);
     final credits = FilmImageInformation(
       onPressed: () => action(FilmAction.credits),
-    );
-    final statusLabel = labels.text(
-      status == 'idle'
-          ? 'pending'
-          : status == 'failed'
-          ? 'retry'
-          : status,
     );
     return FilmSurface(
       key: overview ? FilmKey.overview : FilmKey.reading,
@@ -184,16 +187,20 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                 ),
               ],
               if (overview) ...[
-                if (labels.text('gestures').trim().isNotEmpty) ...[
+                if (statusLabel.isNotEmpty) ...[
+                  gap,
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      statusLabel,
+                      key: FilmKey.playStatus,
+                      style: paragraph,
+                    ),
+                  ),
+                ] else if (labels.text('gestures').trim().isNotEmpty) ...[
                   gap,
                   Text(labels.text('gestures').toUpperCase(), style: mono),
                 ],
-                if (status != 'ready' && statusLabel.isNotEmpty)
-                  Semantics(
-                    liveRegion: true,
-                    label: statusLabel,
-                    child: const SizedBox.shrink(),
-                  ),
               ],
               gap,
               //* Film Actions Section: Ask and navigate between readings.
@@ -277,7 +284,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                   spacing: AppSpacing.md,
                   children: [
                     if (!locked &&
-                        status == 'ready' &&
+                        status == FilmPlayStatus.ready &&
                         labels.text('replay').trim().isNotEmpty)
                       TextButton(
                         onPressed: () => action(FilmAction.replayReading),

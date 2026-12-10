@@ -236,6 +236,74 @@ void main() {
     expect(find.byKey(FilmKey.settingsStyle), findsOneWidget);
   });
 
+  testWidgets('Film accepts Play during preparation and shows its status', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    const overview = {
+      'view': 'overview',
+      'active': true,
+      'playLabel': 'Play film',
+      'labels': {
+        'pending': 'Preparing film…',
+        'preparing': 'Preparing narration…',
+        'unavailable': 'Film requires a verified chart.',
+        'retry': 'Retry film',
+      },
+    };
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({...overview, 'playStatus': 'pending'}),
+    );
+    addTearDown(ui.dispose);
+    final commands = <FilmAction>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [_]) {
+                if (action != FilmAction.frame) commands.add(action);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.play);
+    final status = find.byKey(FilmKey.playStatus);
+    await tester.tap(play);
+    expect(commands, [FilmAction.play]);
+    expect(tester.widget<Text>(status).data, 'Preparing film…');
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'preparing'});
+    await tester.pump();
+    await tester.tap(play);
+    expect(commands, [FilmAction.play, FilmAction.play]);
+    expect(tester.widget<Text>(status).data, 'Preparing narration…');
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'failed'});
+    await tester.pump();
+    await tester.tap(play);
+    expect(commands.last, FilmAction.retryFilm);
+    expect(tester.widget<Text>(status).data, 'Retry film');
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'unavailable'});
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pump();
+    expect(tester.widget<InkWell>(play).onTap, isNull);
+    expect(tester.widget<Text>(status).data, 'Film requires a verified chart.');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'Film keeps native controls and reframes the same scene on resize',
     (tester) async {

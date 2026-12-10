@@ -1,5 +1,15 @@
 enum FilmView { overview, opening, reading, closing, sky, upcoming }
 
+enum FilmPlayStatus {
+  pending,
+  preparing,
+  ready,
+  failed,
+  unavailable;
+
+  bool get canStart => this == preparing || this == ready;
+}
+
 enum FilmAction {
   frame,
   play,
@@ -61,6 +71,13 @@ final class FilmUiState {
   bool get focused => data.flag('focused');
   bool get active => data.flag('active');
   bool get playing => data.flag('playing');
+  FilmPlayStatus get playStatus => switch (data.text('playStatus')) {
+    'idle' || 'pending' => FilmPlayStatus.pending,
+    'preparing' => FilmPlayStatus.preparing,
+    'ready' => FilmPlayStatus.ready,
+    'failed' => FilmPlayStatus.failed,
+    _ => FilmPlayStatus.unavailable,
+  };
   FilmUiData get labels => data.object('labels');
 }
 

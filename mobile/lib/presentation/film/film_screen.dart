@@ -120,6 +120,7 @@ class _FilmScreenState extends State<FilmScreen>
   double _storyTextScale = 1;
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
+  bool _playWhenReady = false;
   int _filmGeneration = 0;
   String? _lastChartPayload;
   int _loadGeneration = 0;
@@ -387,7 +388,19 @@ class _FilmScreenState extends State<FilmScreen>
         if (payload is Map<String, dynamic>) {
           if (widget.nativeChrome && payload['type'] == 'film.ui') {
             if (_chartSent || _sendingChart) {
-              _filmUi.value = FilmUiState(payload);
+              final ui = FilmUiState(payload);
+              _filmUi.value = ui;
+              if (_playWhenReady) {
+                if ((ui.view != FilmView.overview &&
+                        ui.view != FilmView.reading) ||
+                    ui.playStatus == FilmPlayStatus.failed ||
+                    ui.playStatus == FilmPlayStatus.unavailable) {
+                  _playWhenReady = false;
+                } else if (ui.active && ui.playStatus.canStart) {
+                  _playWhenReady = false;
+                  _nativeAction(FilmAction.play);
+                }
+              }
             }
             return;
           }
@@ -465,6 +478,17 @@ class _FilmScreenState extends State<FilmScreen>
         (!_chartSent && !_sendingChart) ||
         !widget.isActive) {
       return;
+    }
+    if (action == FilmAction.play &&
+        _filmUi.value?.playStatus == FilmPlayStatus.pending) {
+      _playWhenReady = true;
+      unawaited(_requestManifest());
+      return;
+    }
+    if (action == FilmAction.reading ||
+        action == FilmAction.sky ||
+        action == FilmAction.upcoming) {
+      _playWhenReady = false;
     }
     unawaited(
       _runFilmJavaScript(
@@ -723,6 +747,7 @@ class _FilmScreenState extends State<FilmScreen>
   void _invalidateManifest() {
     _filmGeneration++;
     _filmRequested = false;
+    _playWhenReady = false;
     unawaited(_filmSubscription?.cancel());
     _filmSubscription = null;
   }
@@ -835,6 +860,7 @@ class _FilmScreenState extends State<FilmScreen>
         _appForeground &&
         !_questionOpen &&
         !_nativeSettingsOpen;
+    if (!active) _playWhenReady = false;
     try {
       await _runFilmJavaScript(
         'window.astaraFilmSetActive?.($active);',

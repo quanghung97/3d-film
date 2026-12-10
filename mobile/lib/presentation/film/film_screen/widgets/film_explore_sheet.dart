@@ -116,8 +116,7 @@ class FilmExploreSheet extends StatelessWidget {
                                 if (showOverviewFilm)
                                   FilmControl(
                                     label: labels.text('overviewFilm'),
-                                    onTap:
-                                        state.data.text('playStatus') == 'ready'
+                                    onTap: state.playStatus.canStart
                                         ? () => action(FilmAction.playOverview)
                                         : null,
                                   ),

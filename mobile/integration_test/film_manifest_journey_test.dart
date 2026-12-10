@@ -444,22 +444,28 @@ void main() {
     );
     await _captureNativeFilm('overview');
     await web.runJavaScript('''
-      const api = window.AstaraFilm;
-      const install = api.setManifest;
-      api.setManifest = manifest => {
-        install(manifest);
-        if (manifest.filmId !== 'western-film-es') {
-          api.setNarrationError('Test without a device voice', manifest.filmId);
-        }
-      };
+      (() => {
+        const channel = window.AstaraFilmChannel;
+        const send = channel.postMessage.bind(channel);
+        window.AstaraFilmChannel = {postMessage: message => {
+          if (message.startsWith('{')) {
+            const event = JSON.parse(message);
+            if (event.type === 'narration.prepare' && event.locale === 'en') return;
+          }
+          send(message);
+        }};
+      })();
     ''');
-    film.deliver.complete();
-    await _until(tester, 'enables the Flutter play control', () async {
-      final play = find.byKey(FilmKey.play);
-      return play.evaluate().isNotEmpty &&
-          tester.widget<InkWell>(play).onTap != null;
+    await _until(tester, 'shows that the Film is being prepared', () async {
+      final status = find.byKey(FilmKey.playStatus);
+      return status.evaluate().isNotEmpty &&
+          tester.widget<Text>(status).data == 'Preparing film…';
     });
+    await _captureNativeFilm('after-play-pending');
     await tester.tap(find.byKey(FilmKey.play));
+    await tester.tap(find.byKey(FilmKey.play));
+    expect(film.requests, 1);
+    film.deliver.complete();
     await _until(
       tester,
       'starts playing the opening on the same WebView',
