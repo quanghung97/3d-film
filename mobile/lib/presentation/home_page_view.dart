@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/screen_view_tracker.dart';
-import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
@@ -21,6 +20,7 @@ import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_screen.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
 import 'package:astara/presentation/nav_calendar/calendar_screen.dart';
 import 'package:astara/presentation/nav_calendar/widgets/calendar_background.dart';
 import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
@@ -146,6 +146,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     with WidgetsBindingObserver {
   PageController? _pageController;
   int _profileReturnIndex = AppBottomNavDestination.home.index;
+  int _askReturnIndex = AppBottomNavDestination.home.index;
 
   bool _backgrounded = false;
   bool _pinOpen = false;
@@ -467,6 +468,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onNavigationTap(int index) {
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
+    if (index == AppBottomNavDestination.ask.index) {
+      _askReturnIndex = pages.state.page;
+    }
     if (index == AppBottomNavDestination.profile.index) {
       _profileReturnIndex = pages.state.page;
       // The page cubit changes before PageView fires onPageChanged.
@@ -697,6 +701,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                     key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
                     child: ConversationAskScreen(
                       createCubit: widget.dependencies.createConversationAsk,
+                      onBack: widget.sidebarNavigation
+                          ? () => _onNavigationTap(_askReturnIndex)
+                          : null,
                       isActive:
                           pageState.page == AppBottomNavDestination.ask.index,
                     ),
@@ -775,6 +782,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 final ownsChrome =
                     pageState.page == AppBottomNavDestination.film.index ||
                     pageState.page == AppBottomNavDestination.home.index ||
+                    pageState.page == AppBottomNavDestination.ask.index ||
                     pageState.page == AppBottomNavDestination.profile.index;
                 final pages = PageView(
                   physics: const NeverScrollableScrollPhysics(),
@@ -827,9 +835,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                       pageState.page == AppBottomNavDestination.calendar.index
                       ? const CalendarBackground(key: CalendarKey.background)
                       : pageState.page == AppBottomNavDestination.ask.index
-                      ? Assets.images.conversationBackground.image(
+                      ? const ColoredBox(
                           key: HomeKey.background,
-                          fit: BoxFit.cover,
+                          color: Colors.black,
+                          child: ConversationNightBackdrop(showAskStar: true),
                         )
                       : null,
                 );

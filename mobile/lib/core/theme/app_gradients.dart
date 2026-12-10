@@ -32,6 +32,13 @@ abstract final class AppGradients {
     colors: [Color(0xFFEFE1BB), Color(0xFFEDD4AE)],
   );
 
+  /// Ask composer send surface, Figma fill style 105:3585.
+  static const conversationGuideSend = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [Color(0xFFEFE1BB), Color(0xFFEDD4AE)],
+  );
+
   /// Gold-to-white accent for life-cycle borders and progress.
   static const lifeCycleGoldWhite = LinearGradient(
     colors: [Color(0xFFE0B177), Color(0xFFFFF7E0)],

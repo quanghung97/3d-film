@@ -2673,6 +2673,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationFilmGuide => 'Người dẫn đường của bạn';
 
   @override
+  String get conversationGuideTextOrMeet =>
+      'Hôm nay tôi nên nhắn tin hay gặp trực tiếp để đạt mục tiêu?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Sắp tới tôi nên đi du lịch hay tiết kiệm tiền?';
+
+  @override
+  String get conversationGuideExReturn => 'Người cũ có thể quay lại không?';
+
+  @override
   String get conversationFilmMoreQuestions => 'Thêm câu hỏi';
 
   @override

@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "Чтобы достичь цели, лучше сегодня написать сообщение или встретиться лично?",
+  "conversationGuideTravelOrSave": "Стоит ли мне в ближайшее время поехать в путешествие или сберечь деньги?",
+  "conversationGuideExReturn": "Может ли моя бывшая любовь вернуться?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "ru",
   "appTitle": "Astara",

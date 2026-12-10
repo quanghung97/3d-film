@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "목표를 이루려면 오늘 메시지를 보낼까요, 직접 만날까요?",
+  "conversationGuideTravelOrSave": "가까운 시일에 여행을 갈까요, 돈을 모을까요?",
+  "conversationGuideExReturn": "헤어진 연인이 돌아올 수 있을까요?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "ko",
   "appTitle": "Astara",

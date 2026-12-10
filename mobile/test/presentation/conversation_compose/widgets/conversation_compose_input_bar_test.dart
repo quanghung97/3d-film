@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 
@@ -21,7 +22,7 @@ void main() {
         ConversationComposeInputBar(
           controller: controller,
           onChanged: (_) {},
-          onSend: () {},
+          onSend: () => true,
           placeholder: 'Enter your question...',
         ),
       ),
@@ -54,7 +55,7 @@ void main() {
           ConversationComposeInputBar(
             controller: controller,
             onChanged: (_) {},
-            onSend: () {},
+            onSend: () => true,
             placeholder: 'Enter your question...',
           ),
         ),
@@ -93,7 +94,7 @@ void main() {
           child: ConversationComposeInputBar(
             controller: controller,
             onChanged: (_) {},
-            onSend: () {},
+            onSend: () => true,
             placeholder: 'Enter your question...',
           ),
         ),
@@ -134,7 +135,10 @@ void main() {
         ConversationComposeInputBar(
           controller: controller,
           onChanged: (_) {},
-          onSend: () => sendCount += 1,
+          onSend: () {
+            sendCount++;
+            return true;
+          },
           placeholder: 'Enter your question...',
         ),
       ),
@@ -162,7 +166,7 @@ void main() {
         ConversationComposeInputBar(
           controller: controller,
           onChanged: (_) {},
-          onSend: () {},
+          onSend: () => true,
           placeholder: 'Enter your question...',
           isSending: true,
         ),
@@ -187,7 +191,7 @@ void main() {
         ConversationComposeInputBar(
           controller: controller,
           onChanged: (_) {},
-          onSend: () {},
+          onSend: () => true,
           placeholder: 'Enter your question...',
           isLoading: true,
         ),
@@ -214,7 +218,7 @@ void main() {
         ConversationComposeInputBar(
           controller: controller,
           onChanged: (_) {},
-          onSend: () {},
+          onSend: () => true,
           placeholder: 'Enter your question...',
         ),
       ),
@@ -235,6 +239,7 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     home: Scaffold(bottomNavigationBar: child),
   ),
 );

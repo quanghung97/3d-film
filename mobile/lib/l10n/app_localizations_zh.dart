@@ -2545,7 +2545,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationFilmMoreQuestions => 'More questions';
+  String get conversationGuideTextOrMeet => '为了实现目标，我今天该发消息还是当面见面？';
+
+  @override
+  String get conversationGuideTravelOrSave => '近期我该去旅行还是存钱？';
+
+  @override
+  String get conversationGuideExReturn => '前任有可能回来吗？';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => '历史记录';

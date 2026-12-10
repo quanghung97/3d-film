@@ -238,6 +238,11 @@ void main() {
       });
       expect(find.byKey(ConversationDetailKey.filmGuide), findsOneWidget);
       expect(find.byKey(ConversationComposeKey.inputBar), findsOneWidget);
+      final question = tester.widget<Text>(
+        find.byKey(ConversationComposeKey.suggestionText('guide.textOrMeet')),
+      );
+      expect(question.style?.color, const Color(0xFFFFFFFF));
+      expect(question.style?.fontFamily, 'IBM Plex Mono');
       return tester.widget<TextField>(field).controller!.text;
     }
 

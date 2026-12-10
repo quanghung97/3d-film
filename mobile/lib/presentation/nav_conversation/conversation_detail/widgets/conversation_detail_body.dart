@@ -1,8 +1,5 @@
-import 'package:astara/common/widgets/app_bar_wrapper.dart';
-import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
-import 'package:astara/presentation/nav_conversation/conversation_ask/widgets/conversation_ask_history_action.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
-import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_ask_header.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -82,9 +79,7 @@ class ConversationDetailBody extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (showFilmGuide)
-          const ConversationNightBackdrop()
-        else if (permissionGate == null)
+        if (!showFilmGuide && permissionGate == null)
           Positioned.fill(
             child: Assets.images.transitOrbit.backgroundMoon.image(
               fit: BoxFit.fitHeight,
@@ -94,24 +89,20 @@ class ConversationDetailBody extends StatelessWidget {
           bottom: false,
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: showFilmGuide
-                    ? AppBarWrapper(
-                        title: '',
-                        backButtonKey: AppBarWrapperKey.backButton,
-                        padding: EdgeInsets.symmetric(vertical: context.h(12)),
-                        onBack: () => context.pop(),
-                        trailing: ConversationAskHistoryAction(
-                          hasUnreadReply: false,
-                          onPressed: () => context.push<void>(
-                            Routes.conversationHistory,
-                            extra: ConversationListArrival(),
-                          ),
-                        ),
-                      )
-                    : AskPriestAppBar(onBack: () => context.pop()),
-              ),
+              if (showFilmGuide)
+                //* Header Section: Back to Film or open History.
+                ConversationAskHeader(
+                  onBack: () => context.pop(),
+                  onHistory: () => context.push<void>(
+                    Routes.conversationHistory,
+                    extra: ConversationListArrival(),
+                  ),
+                )
+              else
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: AskPriestAppBar(onBack: () => context.pop()),
+                ),
               //* Transit Section: the Home transit the conversation was
               //* asked from.
               if (state.conversation?.transit ?? state.transit
@@ -137,7 +128,7 @@ class ConversationDetailBody extends StatelessWidget {
                   onAssistantRendered: onAssistantRendered,
                 ),
               ),
-              if (permissionGate == null) ...[
+              if (!showFilmGuide && permissionGate == null) ...[
                 AppConstants.intputBarHeight.verticalSpace,
                 // The composer grows by the quote it carries.
                 if (state.draftQuote != null)

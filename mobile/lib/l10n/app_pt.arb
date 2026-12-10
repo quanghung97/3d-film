@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "Para alcançar meu objetivo, devo mandar uma mensagem ou me encontrar pessoalmente hoje?",
+  "conversationGuideTravelOrSave": "Devo viajar ou poupar dinheiro em breve?",
+  "conversationGuideExReturn": "Meu ex pode voltar?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "pt",
   "appTitle": "Astara",

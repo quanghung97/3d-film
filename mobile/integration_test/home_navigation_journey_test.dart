@@ -60,6 +60,7 @@ import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -182,6 +183,21 @@ void main() {
       final film = find.byKey(HomeKey.sidebarDestination('film'));
       expect(tester.widget<ListTile>(film).selected, isTrue);
       await _captureUpcomingScreen(binding, 'birth-chart-drawer');
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('ask')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(AppBarWrapperKey.backButton).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ConversationComposeKey.askHistory).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.tabBody('film')).hitTestable(), findsOneWidget);
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(HomeKey.sidebarDestination('home')));
       await tester.pumpAndSettle();
 

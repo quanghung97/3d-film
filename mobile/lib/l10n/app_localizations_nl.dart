@@ -2709,7 +2709,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationFilmMoreQuestions => 'More questions';
+  String get conversationGuideTextOrMeet =>
+      'Kan ik vandaag beter een bericht sturen of afspreken om mijn doel te bereiken?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Kan ik binnenkort beter reizen of geld sparen?';
+
+  @override
+  String get conversationGuideExReturn => 'Zou mijn ex terug kunnen komen?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'Geschiedenis';

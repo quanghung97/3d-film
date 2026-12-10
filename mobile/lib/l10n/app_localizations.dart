@@ -4070,10 +4070,28 @@ abstract class AppLocalizations {
   /// **'Your cosmic guide'**
   String get conversationFilmGuide;
 
+  /// No description provided for @conversationGuideTextOrMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I text or meet in person today to achieve my goal?'**
+  String get conversationGuideTextOrMeet;
+
+  /// No description provided for @conversationGuideTravelOrSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I travel/save money in the near future?'**
+  String get conversationGuideTravelOrSave;
+
+  /// No description provided for @conversationGuideExReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my ex come back?'**
+  String get conversationGuideExReturn;
+
   /// No description provided for @conversationFilmMoreQuestions.
   ///
   /// In en, this message translates to:
-  /// **'More questions'**
+  /// **'More question'**
   String get conversationFilmMoreQuestions;
 
   /// No description provided for @conversationHistoryTitle.

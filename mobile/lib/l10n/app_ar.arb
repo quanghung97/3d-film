@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "هل أرسل رسالة أم ألتقي شخصيًا اليوم لتحقيق هدفي؟",
+  "conversationGuideTravelOrSave": "هل أسافر أم أوفّر المال في المستقبل القريب؟",
+  "conversationGuideExReturn": "هل يمكن أن يعود حبيبي السابق؟",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "ar",
   "appTitle": "Astara",

@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "Kan ik vandaag beter een bericht sturen of afspreken om mijn doel te bereiken?",
+  "conversationGuideTravelOrSave": "Kan ik binnenkort beter reizen of geld sparen?",
+  "conversationGuideExReturn": "Zou mijn ex terug kunnen komen?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "nl",
   "appTitle": "Astara",

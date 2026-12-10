@@ -990,6 +990,76 @@ void main() {
     expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
   });
 
+  testWidgets(
+    'Film draft stays readable in Western mode with a prefilled VI question',
+    (tester) async {
+      tester.view
+        ..devicePixelRatio = 3
+        ..physicalSize = const Size(1290, 2796)
+        ..padding = const FakeViewPadding(top: 177, bottom: 102);
+      addTearDown(tester.view.reset);
+      final bloc = _bloc(_Repository(_detail(messages: const [])));
+      addTearDown(bloc.close);
+      const draft = 'Lá số Tây phương ảnh hưởng đến tôi như thế nào?';
+      await tester.pumpWidget(
+        _harness(
+          bloc,
+          fromFilm: true,
+          isDraft: true,
+          initialMessage: draft,
+          locale: const Locale('vi'),
+          theme: AppTheme.western,
+        ),
+      );
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      await _settle(tester);
+
+      final guide = find.byKey(ConversationDetailKey.filmGuide);
+      final suggestion = find.byKey(
+        ConversationComposeKey.suggestionText('guide.textOrMeet'),
+      );
+      expect(guide, findsOneWidget);
+      expect(
+        tester.widget<Text>(suggestion).style?.color,
+        const Color(0xFFFFFFFF),
+      );
+      expect(
+        tester.widget<Text>(suggestion).style?.fontFamily,
+        'IBM Plex Mono',
+      );
+      expect(_fieldText(tester), draft);
+      expect(
+        find.byKey(ConversationComposeKey.sendAction).hitTestable(),
+        findsOneWidget,
+      );
+      if (_captureEvidence) {
+        await tester.runAsync(() async {
+          final context = tester.element(guide);
+          for (final path in [
+            'assets/images/conversation_night.webp',
+            'assets/images/conversation_ask_star.png',
+            'assets/images/conversation_guide.webp',
+            'assets/images/conversation_history_clock.webp',
+            'assets/icons/icon_message_star.png',
+          ]) {
+            await precacheImage(AssetImage(path), context);
+          }
+        });
+        await tester.pump();
+        await tester.runAsync(
+          () => captureUiEvidence(
+            tester,
+            _captureKey,
+            screen: 'film-ask',
+            state: 'after-prefilled',
+            locale: 'vi',
+            theme: 'western',
+          ),
+        );
+      }
+    },
+  );
+
   testWidgets('creates the conversation in place on the first draft send', (
     tester,
   ) async {
@@ -1528,8 +1598,10 @@ Widget _harness(
   String? initialMessage,
   bool autoSubmitInitialMessage = false,
   bool isDraft = false,
+  bool fromFilm = false,
   double textScale = 1,
   Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -1540,7 +1612,7 @@ Widget _harness(
       ).copyWith(textScaler: TextScaler.linear(textScale)),
       child: child!,
     ),
-    theme: AppTheme.vedic,
+    theme: theme ?? AppTheme.vedic,
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -1572,6 +1644,7 @@ Widget _harness(
           initialMessage: initialMessage,
           autoSubmitInitialMessage: autoSubmitInitialMessage,
           isDraft: isDraft,
+          fromFilm: fromFilm,
         ),
       ),
     ),

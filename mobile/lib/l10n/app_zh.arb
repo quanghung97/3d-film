@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "为了实现目标，我今天该发消息还是当面见面？",
+  "conversationGuideTravelOrSave": "近期我该去旅行还是存钱？",
+  "conversationGuideExReturn": "前任有可能回来吗？",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "zh",
   "appTitle": "Astara",

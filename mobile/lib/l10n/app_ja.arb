@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "今日の目標を達成するには、メッセージを送るべき？直接会うべき？",
+  "conversationGuideTravelOrSave": "近いうちに旅行するべき？それとも貯金するべき？",
+  "conversationGuideExReturn": "元恋人とやり直せる？",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "ja",
   "appTitle": "Astara",

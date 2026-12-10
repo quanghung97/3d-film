@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/common/widgets/loading/app_circular_progress.dart';
 import 'package:astara/core/theme/app_colors.dart';
@@ -20,16 +23,24 @@ class ConversationComposeInputBar extends StatelessWidget {
     this.isLoading = false,
     this.quote,
     this.onQuoteDismissed,
+    this.guideStyle = false,
+    this.fieldKey = ConversationComposeKey.questionField,
+    this.sendKey = ConversationComposeKey.sendAction,
     super.key,
   });
 
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
-  final VoidCallback? onSend;
+
+  /// Returns whether sending was accepted so rejected drafts stay editable.
+  final bool Function()? onSend;
   final String placeholder;
   final bool isSending;
   final bool enabled;
   final bool isLoading;
+  final bool guideStyle;
+  final Key fieldKey;
+  final Key sendKey;
 
   /// The passage the question will quote, shown under "Asking the Priest"
   /// above the field (Figma `2174:28298`); null hides the header.
@@ -44,7 +55,7 @@ class ConversationComposeInputBar extends StatelessWidget {
   static double get _quoteGap => 8.r;
 
   /// Shared height of the collapsed field and the send action.
-  static double get _controlSize => 48.r;
+  double _controlSize(BuildContext context) => context.r(guideStyle ? 52 : 48);
 
   bool get _fieldEnabled => enabled && !isSending;
 
@@ -58,20 +69,38 @@ class ConversationComposeInputBar extends StatelessWidget {
   void _submit() {
     if (!_canSendText(controller.text)) return;
 
-    onSend?.call();
-    controller.clear();
+    if (onSend?.call() == true) controller.clear();
   }
 
   @override
   Widget build(BuildContext context) {
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final controlSize = _controlSize(context);
     return Container(
       key: ConversationComposeKey.inputBar,
-      padding: EdgeInsets.fromLTRB(12.r, 16.r, 12.r, 16.r),
+      padding: guideStyle
+          ? EdgeInsets.fromLTRB(
+              context.w(12),
+              context.h(12),
+              context.w(12),
+              keyboardVisible
+                  ? context.h(12)
+                  : math.max(
+                      context.h(32),
+                      MediaQuery.paddingOf(context).bottom,
+                    ),
+            )
+          : EdgeInsets.fromLTRB(12.r, 16.r, 12.r, 16.r),
       decoration: BoxDecoration(
         color: context.appColors.input.wrapBackground,
-        border: Border(
-          top: BorderSide(color: context.appColors.input.border, width: 1.r),
-        ),
+        border: guideStyle
+            ? null
+            : Border(
+                top: BorderSide(
+                  color: context.appColors.input.border,
+                  width: 1.r,
+                ),
+              ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -82,12 +111,14 @@ class ConversationComposeInputBar extends StatelessWidget {
           ],
           Row(
             children: [
-              Expanded(child: _buildTextField(context)),
+              Expanded(child: _buildTextField(context, controlSize)),
               8.horizontalSpace,
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (_, value, _) => _SendButton(
-                  size: _controlSize,
+                  buttonKey: sendKey,
+                  size: controlSize,
+                  guideStyle: guideStyle,
                   enabled: _canSendText(value.text),
                   loading: isLoading || isSending,
                   onPressed: _submit,
@@ -100,18 +131,22 @@ class ConversationComposeInputBar extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField(BuildContext context) {
+  Widget _buildTextField(BuildContext context, double controlSize) {
     final typography = AppTypography.of(context);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: _controlSize, maxHeight: 96.r),
+      constraints: BoxConstraints(
+        minHeight: controlSize,
+        maxHeight: guideStyle ? math.max(controlSize, context.h(96)) : 96.r,
+      ),
       child: TextField(
-        key: ConversationComposeKey.questionField,
+        key: fieldKey,
         controller: controller,
         enabled: _fieldEnabled,
         minLines: 1,
         maxLines: 3,
         maxLength: SendMessageInput.maxMessageLength,
+        maxLengthEnforcement: guideStyle ? MaxLengthEnforcement.none : null,
         textInputAction: TextInputAction.send,
         onChanged: onChanged,
         onSubmitted: (_) => _submit(),
@@ -123,29 +158,43 @@ class ConversationComposeInputBar extends StatelessWidget {
           color: context.appColors.text.base.white,
         ),
         decoration: InputDecoration(
+          isDense: guideStyle,
           hintText: placeholder,
-          hintStyle: typography.body.text4.copyWith(
-            color: const Color(0xFF8E8E93),
-          ),
+          hintStyle:
+              (guideStyle
+                      ? typography.body.text4Intrinsic
+                      : typography.body.text4)
+                  .copyWith(color: AppColors.conversationComposerPlaceholder),
           filled: true,
-          fillColor: const Color(0xFF1D1F20),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.r,
-            vertical: 10.r,
-          ),
+          fillColor: guideStyle
+              ? context.appColors.text.base.white.withValues(alpha: 0.1)
+              : AppColors.conversationComposerFieldFill,
+          contentPadding: guideStyle
+              ? EdgeInsets.only(
+                  right: context.w(12),
+                  top: context.h(6),
+                  bottom: context.h(6),
+                )
+              : EdgeInsets.symmetric(horizontal: 16.r, vertical: 10.r),
 
           // Figma node 1402:12193.
           prefixIcon: Padding(
-            padding: EdgeInsets.only(left: 16.r, right: 10.r, bottom: 2.h),
-            child: Assets.icons.iconMessageStar.image(
-              width: 30.r,
-              height: 30.r,
-              fit: BoxFit.cover,
+            padding: guideStyle
+                ? EdgeInsets.symmetric(horizontal: context.w(12))
+                : EdgeInsets.only(left: 16.r, right: 10.r, bottom: 2.h),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Assets.icons.iconMessageStar.image(
+                width: context.r(guideStyle ? 32 : 30),
+                height: context.r(guideStyle ? 32 : 30),
+                fit: BoxFit.cover,
+              ),
             ),
           ),
           prefixIconConstraints: BoxConstraints(
-            minWidth: 30.r,
-            minHeight: 30.r,
+            minWidth: context.r(30),
+            minHeight: guideStyle ? controlSize : context.r(30),
           ),
           border: _border(context),
           enabledBorder: _border(context),
@@ -156,12 +205,14 @@ class ConversationComposeInputBar extends StatelessWidget {
     );
   }
 
-  OutlineInputBorder _border(BuildContext context, {bool? isFocused = false}) =>
+  OutlineInputBorder _border(BuildContext context, {bool isFocused = false}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(26.r),
+        borderRadius: BorderRadius.circular(context.r(guideStyle ? 80 : 26)),
         borderSide: BorderSide(
-          color: isFocused!
+          color: isFocused
               ? context.appColors.text.base.white.withValues(alpha: 0.5)
+              : guideStyle
+              ? context.appColors.text.base.white.withValues(alpha: 0.18)
               : context.appColors.input.wrapBackground,
           width: 1.r,
         ),
@@ -267,28 +318,35 @@ class _SendButton extends StatelessWidget {
     required this.enabled,
     required this.loading,
     required this.onPressed,
+    required this.buttonKey,
+    required this.guideStyle,
   });
 
   final double size;
   final bool enabled;
   final bool loading;
   final VoidCallback onPressed;
+  final Key buttonKey;
+  final bool guideStyle;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
       child: IconButton(
-        key: ConversationComposeKey.sendAction,
+        key: buttonKey,
+        tooltip: AppLocalizations.of(context)!.conversationAskSendSemantics,
         onPressed: enabled && !loading ? onPressed : null,
         padding: EdgeInsets.zero,
         icon: Container(
           key: ConversationComposeKey.sendSurface,
-          width: size - 8.r,
-          height: size - 8.r,
-          decoration: const BoxDecoration(
+          width: guideStyle ? size : size - 8.r,
+          height: guideStyle ? size : size - 8.r,
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: AppGradients.subtleCardBorder,
+            gradient: guideStyle
+                ? AppGradients.conversationGuideSend
+                : AppGradients.subtleCardBorder,
           ),
           alignment: Alignment.center,
           child: loading
@@ -297,8 +355,11 @@ class _SendButton extends StatelessWidget {
                   size: 20.r,
                 )
               : Opacity(
-                  opacity: enabled ? 1 : 0.5,
-                  child: Assets.icons.iconSend.svg(width: 20.r, height: 20.r),
+                  opacity: guideStyle || enabled ? 1 : 0.5,
+                  child: Assets.icons.iconSend.svg(
+                    width: context.r(guideStyle ? 24 : 20),
+                    height: context.r(guideStyle ? 24 : 20),
+                  ),
                 ),
         ),
       ),

@@ -2688,7 +2688,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationFilmMoreQuestions => 'More questions';
+  String get conversationGuideTextOrMeet =>
+      'هل أرسل رسالة أم ألتقي شخصيًا اليوم لتحقيق هدفي؟';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'هل أسافر أم أوفّر المال في المستقبل القريب؟';
+
+  @override
+  String get conversationGuideExReturn => 'هل يمكن أن يعود حبيبي السابق؟';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'السجل';

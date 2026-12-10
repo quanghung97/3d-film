@@ -1,7 +1,10 @@
 import 'dart:async';
 
-import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_film_guide.dart';
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_ask_guide.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
@@ -458,8 +461,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                       }
                     : null;
                 return showFilmGuide
-                    ? ConversationFilmGuide(
+                    ? ConversationAskGuide(
+                        key: ConversationDetailKey.filmGuide,
+                        moreQuestionsKey: ConversationDetailKey.filmGuideMore,
                         onQuestionSelected: onQuestionSelected,
+                        onMoreQuestions: () =>
+                            context.push<void>(Routes.conversationQuestions),
                       )
                     : ConversationSuggestedQuestions(
                         onQuestionSelected: onQuestionSelected,
@@ -500,7 +507,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 state.acceptedSeed != null,
             builder: (context, isReady) => ConversationComposeInputBar(
               controller: _messageController,
-              placeholder: l10n.conversationComposePlaceholder,
+              guideStyle: showFilmGuide,
+              placeholder: showFilmGuide
+                  ? l10n.conversationAskPlaceholder
+                  : l10n.conversationComposePlaceholder,
               isSending: state.isSubmitting || state.hasActiveGeneration,
               enabled: !state.isRefreshing && state.hasLocationPermission,
               isLoading: !isReady,
@@ -516,6 +526,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 );
                 // Jump to latest message after sending.
                 _scrollToBottom();
+                return true;
               },
             ),
           );
@@ -527,7 +538,24 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             key: ConversationDetailKey.screen,
             resizeToAvoidBottomInset: false,
             backgroundColor: showFilmGuide ? Colors.black : null,
-            body: state.hasLocationPermission
+            body: showFilmGuide
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      //* Backdrop Section: Stationary night sky behind the draft.
+                      const ConversationNightBackdrop(showAskStar: true),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: keyboard),
+                        child: Column(
+                          children: [
+                            Expanded(child: transcript),
+                            composer,
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : state.hasLocationPermission
                 ? Stack(
                     children: [
                       Padding(
@@ -546,11 +574,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                   )
                 : Stack(
                     children: [
-                      if (!showFilmGuide)
-                        Positioned.fill(
-                          child: Assets.images.transitOrbit.backgroundMoon
-                              .image(fit: BoxFit.cover),
+                      Positioned.fill(
+                        child: Assets.images.transitOrbit.backgroundMoon.image(
+                          fit: BoxFit.cover,
                         ),
+                      ),
                       Padding(
                         padding: EdgeInsets.only(bottom: bottomInset),
                         child: Column(
