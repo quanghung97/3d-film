@@ -55,6 +55,7 @@ class FilmScreen extends StatefulWidget {
     required this.isActive,
     required this.chartIdentity,
     this.nativeChrome = false,
+    this.localOverview = false,
     this.onOpenSidebar,
     this.onOpenProfile,
     this.repository,
@@ -68,6 +69,9 @@ class FilmScreen extends StatefulWidget {
   /// Whether the Home shell currently has the Film destination selected.
   final bool isActive;
   final bool nativeChrome;
+
+  /// Builds a short Film from the Birth Chart already loaded on the device.
+  final bool localOverview;
   final VoidCallback? onOpenSidebar;
   final VoidCallback? onOpenProfile;
 
@@ -120,7 +124,7 @@ class _FilmScreenState extends State<FilmScreen>
   double _storyTextScale = 1;
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
-  bool _playWhenReady = false;
+  FilmAction? _playWhenReady;
   int _filmGeneration = 0;
   String? _lastChartPayload;
   int _loadGeneration = 0;
@@ -390,15 +394,19 @@ class _FilmScreenState extends State<FilmScreen>
             if (_chartSent || _sendingChart) {
               final ui = FilmUiState(payload);
               _filmUi.value = ui;
-              if (_playWhenReady) {
+              final queuedPlay = _playWhenReady;
+              if (queuedPlay != null) {
                 if ((ui.view != FilmView.overview &&
                         ui.view != FilmView.reading) ||
                     ui.playStatus == FilmPlayStatus.failed ||
                     ui.playStatus == FilmPlayStatus.unavailable) {
-                  _playWhenReady = false;
-                } else if (ui.active && ui.playStatus.canStart) {
-                  _playWhenReady = false;
-                  _nativeAction(FilmAction.play);
+                  _playWhenReady = null;
+                } else if (ui.active &&
+                    (widget.localOverview
+                        ? ui.playStatus == FilmPlayStatus.ready
+                        : ui.playStatus.canStart)) {
+                  _playWhenReady = null;
+                  _nativeAction(queuedPlay);
                 }
               }
             }
@@ -479,16 +487,20 @@ class _FilmScreenState extends State<FilmScreen>
         !widget.isActive) {
       return;
     }
-    if (action == FilmAction.play &&
-        _filmUi.value?.playStatus == FilmPlayStatus.pending) {
-      _playWhenReady = true;
-      unawaited(_requestManifest());
+    final status = _filmUi.value?.playStatus;
+    if ((action == FilmAction.play && status == FilmPlayStatus.pending) ||
+        (widget.localOverview &&
+            status == FilmPlayStatus.preparing &&
+            (action == FilmAction.play || action == FilmAction.playOverview))) {
+      _playWhenReady = action;
+      if (!widget.localOverview) unawaited(_requestManifest());
       return;
     }
     if (action == FilmAction.reading ||
         action == FilmAction.sky ||
-        action == FilmAction.upcoming) {
-      _playWhenReady = false;
+        action == FilmAction.upcoming ||
+        action == FilmAction.overview) {
+      _playWhenReady = null;
     }
     unawaited(
       _runFilmJavaScript(
@@ -718,7 +730,7 @@ class _FilmScreenState extends State<FilmScreen>
               ],
             };
       await _runFilmJavaScript(
-        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}));'
+        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}),${widget.localOverview});'
         'window.AstaraFilm.configureSky?.(${jsonEncode(skyNames)});'
         'window.AstaraFilm.setLineStyle?.(${jsonEncode(_lineStyle.name)});'
         'window.AstaraFilm.configureUpcoming?.(${_upcomingBridge != null && _skyBridge != null});'
@@ -747,13 +759,14 @@ class _FilmScreenState extends State<FilmScreen>
   void _invalidateManifest() {
     _filmGeneration++;
     _filmRequested = false;
-    _playWhenReady = false;
+    _playWhenReady = null;
     unawaited(_filmSubscription?.cancel());
     _filmSubscription = null;
   }
 
   Future<void> _requestManifest({bool retry = false}) async {
-    if (widget.upcomingEvent != null ||
+    if (widget.localOverview ||
+        widget.upcomingEvent != null ||
         !mounted ||
         !widget.isActive ||
         !_appForeground ||
@@ -799,7 +812,7 @@ class _FilmScreenState extends State<FilmScreen>
       await send('setFilmRequest', 'unavailable');
       return;
     }
-    if (retry && widget.nativeChrome) _playWhenReady = true;
+    if (retry && widget.nativeChrome) _playWhenReady = FilmAction.play;
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
     final requestedLocale = normalizeFilmLocale(_filmLocale);
@@ -870,7 +883,7 @@ class _FilmScreenState extends State<FilmScreen>
         _appForeground &&
         !_questionOpen &&
         !_nativeSettingsOpen;
-    if (!active) _playWhenReady = false;
+    if (!active) _playWhenReady = null;
     try {
       await _runFilmJavaScript(
         'window.astaraFilmSetActive?.($active);',

@@ -479,6 +479,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   C.sceneT = 0;
   C.readingElapsed = 0;
   const duration = durationFor(reading);
+  if (!narrationTimelineEnabled && playingOverview && chart.film?.localOverview) C.speechDuration = duration;
   const direction = C.playing ? directionForReading(reading, chart, duration) : undefined;
   playbackSceneBeats = C.playing
     ? sceneBeatsFor(reading, chart, duration, direction)
@@ -619,7 +620,7 @@ const playFilmNarration = (filmId: string, plan: NarrationPlan, seconds: number)
 };
 
 /** Starts a short chart-specific film using the supplied reading data. */
-export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = false) => {
+export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = chart.film?.localOverview ?? false) => {
   const film = chart.film;
   if (!film || !C.appActive || isFilmPlaying()) return;
   const readings = overview ? filmOverviewReadings(film) : film.readings;
@@ -1035,8 +1036,8 @@ const narrationReading = (reading: FilmReading) => ({
 export const narrationConfigForChart = (chart: FilmChartPayload) => ({
   chartKey: chart.film?.id,
   filmId: chart.film?.id,
-  openingDuration: C.reduced ? 0 : OPENING_DURATION,
-  closingDuration: C.reduced ? 0 : CLOSING_DURATION,
+  openingDuration: C.reduced || chart.film?.localOverview ? 0 : OPENING_DURATION,
+  closingDuration: C.reduced || chart.film?.localOverview ? 0 : CLOSING_DURATION,
   readings: chart.film?.readings.map(narrationReading) ?? [],
   readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map(narrationReading),
 });

@@ -60,7 +60,8 @@ export function nativeFilmState(chart: FilmChartPayload, names: SkyNames | null,
     playLabel: C.playing ? film.pause : C.narrationError ? film.withoutVoice : film.play,
     reading: reading && { id: reading.id, title: reading.label, kicker: reading.kicker, data: reading.data,
       text: reading.text, paced: !!reading.ruleScene,
-      caption: C.narrationMode ? captionFor(reading, reading.text, reading.locale ?? chart.locale, C.readingElapsed, C.speechDuration) : undefined },
+      caption: C.narrationMode || chart.film?.localOverview
+        ? captionFor(reading, reading.text, reading.locale ?? chart.locale, C.readingElapsed, C.speechDuration) : undefined },
     voiceEnabled: !!supportedFilmLocale(chart.locale),
     groups: C.drawer ? groupsForChart(chart).map(({ title, ids }) => ({
       title,

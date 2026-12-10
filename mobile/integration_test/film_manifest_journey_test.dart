@@ -107,6 +107,114 @@ const _voiceCases = [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('Birth chart Play builds a Vietnamese overview on device', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    const voiceKey = 'film.voice.film-local-overview';
+    final preferences = SharedPreferencesAsync();
+    await preferences.setString(voiceKey, 'vi');
+    addTearDown(() => preferences.remove(voiceKey));
+    final user = UserEntity(
+      id: 'film-local-overview',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      mode: AstrologyMode.western,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    final film = _FilmRepository()..failFirstRequest = true;
+    final voice = _PendingVietnameseVoicePack();
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmScreen(
+                nativeChrome: true,
+                localOverview: true,
+                isActive: true,
+                chartIdentity: filmChartIdentity(user),
+                repository: film,
+                voicePack: voice,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.play);
+    final status = find.byKey(FilmKey.playStatus);
+    await _until(tester, 'prepares the on-device voice', () async {
+      return play.hitTestable().evaluate().isNotEmpty &&
+          status.evaluate().isNotEmpty &&
+          tester.widget<Text>(status).data == 'Đang chuẩn bị lời dẫn…';
+    });
+    expect(film.requests, 0);
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    final pcm = base64Encode(Uint8List(24000 * 2 * 3));
+    await web.runJavaScript('''
+      window.__overviewVoices = [];
+      window.AstaraFilm.synthesizeVoice = (id, locale, text) => {
+        window.__overviewVoices.push({locale, text});
+        window.AstaraFilmChannel.postMessage(JSON.stringify({
+          type: 'narration.voiceResult', id, sampleRate: 24000, pcm: '$pcm'
+        }));
+      };
+    ''');
+    await tester.tap(play);
+    expect(find.byKey(FilmKey.reading), findsNothing);
+    voice.installed.complete(true);
+
+    final caption = find.byKey(FilmKey.readingCaption);
+    await _until(tester, 'plays Vietnamese captions after one tap', () async {
+      return caption.evaluate().isNotEmpty &&
+          (tester.widget<Text>(caption).data ?? '').contains('Lá số của bạn');
+    });
+    expect(
+      await _has(web, '''
+        window.__overviewVoices.length === 3 &&
+        window.__overviewVoices.every(({locale}) => locale === 'vi') &&
+        window.__overviewVoices[2].text.includes('Mặt Trăng')
+      '''),
+      isTrue,
+    );
+    expect(find.byKey(FilmKey.englishFallback), findsNothing);
+    await _captureNativeFilm('local-overview-playing', locale: 'vi');
+    await tester.tap(find.byKey(FilmKey.viewOverview));
+    await _until(tester, 'returns to Your Sky', () async {
+      return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+          find.byKey(FilmKey.reading).evaluate().isEmpty;
+    });
+    await _captureNativeFilm('local-overview-returned', locale: 'vi');
+    expect(film.requests, 0);
+    expect(await preferences.getString(voiceKey), 'vi');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('Retry Film waits for the English fallback and starts playing', (
     tester,
   ) async {
@@ -3301,6 +3409,15 @@ final class _InstalledEnglishVoicePack extends FilmVoicePackStore {
 
   @override
   Future<bool> isInstalled() async => true;
+}
+
+final class _PendingVietnameseVoicePack extends FilmVoicePackStore {
+  _PendingVietnameseVoicePack() : super(locale: 'vi');
+
+  final installed = Completer<bool>();
+
+  @override
+  Future<bool> isInstalled() => installed.future;
 }
 
 final class _SpanishVoicePack extends FilmVoicePackStore {

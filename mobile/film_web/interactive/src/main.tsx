@@ -21,7 +21,7 @@ const lineStyles = { blue: "#49ccff", green: "#89e178", white: "#f3f0dc", pink: 
 declare global {
   interface Window {
     AstaraFilm?: {
-      setChart: (payload: unknown) => void;
+      setChart: (payload: unknown, localOverview?: boolean) => void;
       clearChart: () => void;
       configureSky: (names: SkyNames | null) => void;
       configureUpcoming: (enabled: boolean) => void;
@@ -132,11 +132,11 @@ const App: React.FC = () => {
   }, []);
   useEffect(() => {
     window.AstaraFilm = {
-      setChart: (payload) => {
+      setChart: (payload, localOverview) => {
         C.filmRequest = "idle";
         C.showAspects = !nativeChrome;
         resetSky();
-        setFilmChart(payload);
+        setFilmChart(payload, localOverview);
         resetForChart();
       },
       clearChart: () => { C.filmRequest = "idle"; resetSky(); resetForChart(); clearFilmChart(); },
