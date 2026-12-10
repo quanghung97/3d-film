@@ -606,7 +606,7 @@ void main() {
     expect(find.byKey(FilmKey.creditsClose).hitTestable(), findsOneWidget);
     await closeCredits();
 
-    Future<void> openTool(Key key) async {
+    Future<void> openTool(Key key, {bool captureMenu = false}) async {
       await tester.tap(find.byKey(FilmKey.allReadings));
       await _until(
         tester,
@@ -615,11 +615,14 @@ void main() {
       );
       await tester.tap(find.byKey(FilmKey.exploreTools));
       await tester.pump();
-      await _until(
-        tester,
-        'opens native Film tools',
-        () async => find.byKey(key).hitTestable().evaluate().isNotEmpty,
-      );
+      await _until(tester, 'opens native Film tools', () async {
+        final tool = find.byKey(key).hitTestable();
+        return tool.evaluate().isNotEmpty &&
+            ModalRoute.of(tester.element(tool))?.animation?.status ==
+                AnimationStatus.completed;
+      });
+      expect(find.byKey(FilmKey.voiceTool), findsNothing);
+      if (captureMenu) await _captureNativeFilm('tools-without-voice');
       await tester.ensureVisible(find.byKey(key));
       await tester.tap(find.byKey(key));
       await tester.pump();
@@ -630,33 +633,7 @@ void main() {
       );
     }
 
-    await openTool(FilmKey.voiceTool);
-    final voice = find.byKey(FilmKey.voiceSheet);
-    await _until(
-      tester,
-      'presents the native voice pack sheet',
-      () async =>
-          find
-              .byKey(FilmKey.voiceDownload)
-              .hitTestable()
-              .evaluate()
-              .isNotEmpty &&
-          ModalRoute.of(tester.element(voice))?.animation?.status ==
-              AnimationStatus.completed,
-    );
-    await _captureNativeFilm('voice-pack');
-    expect(
-      tester.getSize(voice).height,
-      lessThan(tester.getSize(find.byKey(FilmKey.screen)).height * .5),
-    );
-    await tester.tap(find.byKey(FilmKey.voiceClose));
-    await _until(
-      tester,
-      'closes the native voice pack sheet',
-      () async => voice.evaluate().isEmpty,
-    );
-
-    await openTool(FilmKey.sky);
+    await openTool(FilmKey.sky, captureMenu: true);
     await _until(
       tester,
       'shows Flutter sky',

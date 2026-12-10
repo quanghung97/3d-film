@@ -45,7 +45,6 @@ enum FilmAction {
   topic,
   eventScene,
   eventPlay,
-  voice,
   credits,
   ask,
   skipClosing,

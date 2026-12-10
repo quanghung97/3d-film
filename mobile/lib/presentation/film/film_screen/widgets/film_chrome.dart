@@ -177,13 +177,6 @@ class _FilmChromeState extends State<FilmChrome> {
                       () => widget.action(FilmAction.upcoming),
                       key: FilmKey.upcoming,
                     ),
-                  if (data.flag('voiceEnabled'))
-                    item(
-                      labels.text('voice'),
-                      Icons.record_voice_over_outlined,
-                      () => widget.action(FilmAction.voice),
-                      key: FilmKey.voiceTool,
-                    ),
                   if (data.flag('hasAspects'))
                     item(
                       labels.text('aspects'),

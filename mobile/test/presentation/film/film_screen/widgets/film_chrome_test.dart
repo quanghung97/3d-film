@@ -207,12 +207,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Film header opens a dedicated settings route', (tester) async {
+  testWidgets('Film voice settings are only in the dedicated settings route', (
+    tester,
+  ) async {
     final ui = ValueNotifier<FilmUiState?>(
       const FilmUiState({
         'view': 'overview',
         'active': true,
-        'labels': {'controls': 'Settings'},
+        'drawer': true,
+        'voiceEnabled': true,
+        'skyEnabled': true,
+        'labels': {'controls': 'Settings', 'sky': 'Sky', 'voice': 'Voice'},
       }),
     );
     addTearDown(ui.dispose);
@@ -224,11 +229,24 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: FilmChrome(ui: ui, action: (_, [_]) {}),
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [value]) {
+                if (action == FilmAction.readings) {
+                  ui.value = FilmUiState({...ui.value!.data, 'drawer': value});
+                }
+              },
+            ),
           ),
         ),
       ),
     );
+    await tester.tap(find.byKey(FilmKey.exploreTools));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.sky).hitTestable(), findsOneWidget);
+    expect(find.byKey(FilmKey.voiceTool), findsNothing);
+    await tester.tap(find.byKey(FilmKey.sky));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(FilmKey.tools));
     await tester.pumpAndSettle();
     expect(find.byKey(FilmKey.settings), findsOneWidget);
