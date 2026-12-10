@@ -107,19 +107,19 @@ const _voiceCases = [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Birth chart Play builds a Vietnamese overview on device', (
+  testWidgets('Birth chart downloads the default voice and plays locally', (
     tester,
   ) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     const voiceKey = 'film.voice.film-local-overview';
     final preferences = SharedPreferencesAsync();
-    await preferences.setString(voiceKey, 'vi');
+    await preferences.remove(voiceKey);
     addTearDown(() => preferences.remove(voiceKey));
     final user = UserEntity(
       id: 'film-local-overview',
       isNewUser: false,
       hasCompletedOnboarding: true,
-      language: 'en',
+      language: 'vi',
       mode: AstrologyMode.western,
       accessMode: AccessMode.lifeMap,
       birthDate: DateTime(1990, 12, 2),
@@ -173,6 +173,10 @@ void main() {
           tester.widget<Text>(status).data == 'Đang chuẩn bị lời dẫn…';
     });
     expect(film.requests, 0);
+    await _until(tester, 'starts installing the default voice', () async {
+      return voice.downloadRequests > 0;
+    });
+    expect(voice.downloadRequests, 1);
     final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
     final web = WebViewController.fromPlatform(view.platform.params.controller);
     final pcm = base64Encode(Uint8List(24000 * 2 * 3));
@@ -187,7 +191,8 @@ void main() {
     ''');
     await tester.tap(play);
     expect(find.byKey(FilmKey.reading), findsNothing);
-    voice.installed.complete(true);
+    await _captureNativeFilm('default-voice-preparing', locale: 'vi');
+    voice.download.complete();
 
     final caption = find.byKey(FilmKey.readingCaption);
     await _until(tester, 'plays Vietnamese captions after one tap', () async {
@@ -211,7 +216,8 @@ void main() {
     });
     await _captureNativeFilm('local-overview-returned', locale: 'vi');
     expect(film.requests, 0);
-    expect(await preferences.getString(voiceKey), 'vi');
+    expect(voice.downloadRequests, 1);
+    expect(await preferences.getString(voiceKey), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -3414,10 +3420,20 @@ final class _InstalledEnglishVoicePack extends FilmVoicePackStore {
 final class _PendingVietnameseVoicePack extends FilmVoicePackStore {
   _PendingVietnameseVoicePack() : super(locale: 'vi');
 
-  final installed = Completer<bool>();
+  final download = Completer<void>();
+  int downloadRequests = 0;
 
   @override
-  Future<bool> isInstalled() => installed.future;
+  Future<bool> isInstalled() async => download.isCompleted;
+
+  @override
+  Future<void> install({
+    required CancelToken cancelToken,
+    required void Function(int) onProgress,
+  }) async {
+    downloadRequests++;
+    await download.future;
+  }
 }
 
 final class _SpanishVoicePack extends FilmVoicePackStore {

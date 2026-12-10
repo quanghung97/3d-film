@@ -340,6 +340,7 @@ class _FilmScreenState extends State<FilmScreen>
       _controller = controller;
       _narration = FilmNarrationController(
         voicePackFor: _voicePackFor,
+        downloadMissingVoicePack: widget.localOverview,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
