@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Test keys for the Home screen.
 abstract final class HomeKey {
   static const sidebar = ValueKey<String>('home.sidebar');
+  static const sidebarAvatar = ValueKey<String>('home.sidebarAvatar');
   static const openSidebar = ValueKey<String>('home.openSidebar');
   static const sidebarLogout = ValueKey<String>('home.sidebarLogout');
   static const upcomingList = ValueKey<String>('home.upcomingList');

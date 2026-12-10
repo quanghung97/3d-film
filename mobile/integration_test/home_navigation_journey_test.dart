@@ -176,6 +176,10 @@ void main() {
 
       await tester.tap(find.byKey(HomeKey.openSidebar));
       await tester.pumpAndSettle();
+      final avatar = find.byKey(HomeKey.sidebarAvatar);
+      expect(avatar.hitTestable(), findsOneWidget);
+      final avatarSize = tester.getSize(avatar);
+      expect(avatarSize.width, closeTo(avatarSize.height, 0.01));
       final chat = tester.widget<ListTile>(
         find.byKey(HomeKey.sidebarDestination('ask')),
       );

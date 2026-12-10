@@ -30,6 +30,10 @@ class HomeSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = context.select((AuthBloc bloc) => bloc.state.user);
+    final avatarUrl = user?.avatarUrl?.trim();
+    final avatar = avatarUrl != null && avatarUrl.isNotEmpty
+        ? NetworkImage(avatarUrl)
+        : null;
     final white = context.appColors.text.base.white;
     final label = context.textTheme.body.text4Intrinsic.copyWith(color: white);
     const destinations = [
@@ -74,16 +78,28 @@ class HomeSidebar extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: AppSpacing.lg),
-                        CircleAvatar(
-                          radius: context.r(16),
-                          foregroundImage: switch (user?.avatarUrl) {
-                            final String url when url.isNotEmpty =>
-                              NetworkImage(url),
-                            _ => null,
-                          },
-                          child: Icon(
-                            Icons.person_outline,
-                            size: context.r(16),
+                        //* Sidebar Avatar Section: Photo fills the circular frame.
+                        Center(
+                          child: Container(
+                            foregroundDecoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0x332D3A2D),
+                                width: context.r(0.25),
+                              ),
+                            ),
+                            child: CircleAvatar(
+                              key: HomeKey.sidebarAvatar,
+                              radius: context.r(16),
+                              backgroundColor: const Color(0xFFF0EDEB),
+                              backgroundImage: const AssetImage(
+                                'assets/images/home_sidebar_avatar.png',
+                              ),
+                              foregroundImage: avatar,
+                              onForegroundImageError: avatar == null
+                                  ? null
+                                  : (_, _) {},
+                            ),
                           ),
                         ),
                         SizedBox(height: AppSpacing.sm),
