@@ -494,6 +494,18 @@ void main() {
         find.byKey(OnboardingKey.readingVoiceLock('beginnerFriendly')),
         findsNothing,
       );
+      expect(
+        tester
+            .widget<SizedBox>(
+              find.byKey(
+                OnboardingKey.readingVoiceSelectionIndicator(
+                  'beginnerFriendly',
+                ),
+              ),
+            )
+            .child,
+        isA<Center>(),
+      );
       await tester.ensureVisible(beginnerFriendly);
       await tester.tap(beginnerFriendly);
       await tester.pump();

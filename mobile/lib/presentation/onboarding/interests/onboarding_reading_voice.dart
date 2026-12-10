@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_voice_options.dart'
     as reading_voice;
-import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
+import 'package:astara/presentation/onboarding/shared/widgets/onboarding_reading_choice.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 
@@ -50,8 +50,9 @@ class OnboardingReadingVoiceStep extends StatelessWidget {
             separatorBuilder: (_, _) => SizedBox(height: 12.h),
             itemBuilder: (context, index) {
               final voice = voices[index];
-              return OnboardingReadingVoiceCard(
-                key: OnboardingKey.readingVoiceOption(voice.name),
+              return OnboardingReadingChoice(
+                semanticsLabel: voice.title(l10n),
+                cardKey: OnboardingKey.readingVoiceOption(voice.name),
                 titleKey: OnboardingKey.readingVoiceTitle(voice.name),
                 descriptionKey: OnboardingKey.readingVoiceDescription(
                   voice.name,

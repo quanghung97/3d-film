@@ -31,8 +31,14 @@ class _NoRepository implements IOnboardingRepository {
 
 void main() {
   setUpAll(() async => loadUiEvidenceFonts());
-  for (var index = 5; index <= 9; index++) {
-    testWidgets('capture onboarding step $index', (tester) async {
+  for (final (index, locale) in [
+    for (var index = 5; index <= 9; index++) (index, const Locale('en')),
+    (7, const Locale('vi')),
+    (8, const Locale('vi')),
+  ]) {
+    testWidgets('capture onboarding step $index in ${locale.languageCode}', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -84,7 +90,7 @@ void main() {
           autoRebuild: false,
           builder: (_, _) => MaterialApp(
             theme: AppTheme.western,
-            locale: const Locale('en'),
+            locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -119,17 +125,45 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      if (index == 7 || index == 8) {
+        final indicator = index == 7
+            ? OnboardingKey.readingVoiceSelectionIndicator('beginnerFriendly')
+            : OnboardingKey.readingLengthSelectionIndicator('brief');
+        expect(
+          tester.widget<SizedBox>(find.byKey(indicator)).child,
+          isA<Center>(),
+        );
+        final badge = index == 7
+            ? OnboardingKey.readingVoiceLock('digitalSoulmate')
+            : OnboardingKey.readingLengthLock('balanced');
+        expect(tester.getSize(find.byKey(badge)).width, greaterThan(0));
+      }
       expect(tester.takeException(), isNull);
       await tester.runAsync(
         () => captureUiEvidence(
           tester,
           OnboardingKey.captureBoundary,
-          screen: 'onboarding-step-$index',
-          state: 'controlled',
-          locale: 'en',
+          screen: switch (index) {
+            7 => 'onboarding-reading-voice',
+            8 => 'onboarding-reading-depth',
+            _ => 'onboarding-step-$index',
+          },
+          state: 'after-selected',
+          locale: locale.languageCode,
           theme: 'western',
         ),
       );
+      if (index == 7 || index == 8) {
+        for (final size in const [
+          Size(320, 700),
+          Size(700, 320),
+          Size(390, 844),
+        ]) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      }
     });
   }
 }
