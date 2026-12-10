@@ -29,6 +29,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeGreetingFallback => 'こんにちは！';
 
   @override
+  String get homeUpcomingPlay => '再生';
+
+  @override
+  String get homeUpcomingTitle => '今後のイベント';
+
+  @override
+  String get homeChatWithPriest => 'The Priestとチャット';
+
+  @override
   String get homeUpcomingTransitsEmpty => '今後3か月間に主なトランジットはありません。';
 
   @override
@@ -185,7 +194,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'プリーストに質問する';
+  String get homeTransitOrbitDetailAskPriest => 'The Priestに質問する';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -928,11 +937,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'プリーストに質問する';
+  String get chartCycleAskPriest => 'The Priestに質問する';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'この人生の周期について質問し、プリーストからアドバイスを受けられます。';
+      'この人生の周期について質問し、The Priestからアドバイスを受けられます。';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1089,7 +1098,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'チャートの$houseについて質問し、プリーストからアドバイスを受けられます';
+    return 'チャートの$houseについて質問し、The Priestからアドバイスを受けられます';
   }
 
   @override
@@ -1271,7 +1280,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return '$planetの配置がチャートに与える影響について、プリーストからアドバイスを受けられます';
+    return '$planetの配置がチャートに与える影響について、The Priestからアドバイスを受けられます';
   }
 
   @override
@@ -1314,10 +1323,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarWindowBadLuck => 'あまり適さない時間帯';
 
   @override
-  String get calendarAskPriest => 'プリーストに質問する';
+  String get calendarAskPriest => 'The Priestに質問する';
 
   @override
-  String get calendarAskPriestCaption => 'あなたのカレンダーについて質問し、プリーストからアドバイスを受けられます';
+  String get calendarAskPriestCaption =>
+      'あなたのカレンダーについて質問し、The Priestからアドバイスを受けられます';
 
   @override
   String get calendarStatusSupportive => '後押しあり';
@@ -1450,6 +1460,67 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bottomNavFilm => '映画';
 
   @override
+  String get filmYourSky => 'あなたの空';
+
+  @override
+  String get filmOverviewTitle => 'あなたの情報から作った出生図。';
+
+  @override
+  String get filmExploreHint =>
+      'ASCや惑星をタップすると位置を確認できます。星座やハウス番号をタップするか、探索ですべての詳細を確認できます。';
+
+  @override
+  String get filmViewAspect => 'アスペクトを表示';
+
+  @override
+  String get filmHideAspect => 'アスペクトを非表示';
+
+  @override
+  String get filmAskNow => '今すぐ質問';
+
+  @override
+  String get filmViewOverview => '概要を見る';
+
+  @override
+  String get filmImageInformation => '画像情報';
+
+  @override
+  String get filmExploreMenu => '探索';
+
+  @override
+  String get filmSidebarBirthChart => '出生図';
+
+  @override
+  String get filmSettingsTitle => '設定';
+
+  @override
+  String get filmSettingsVoice => '動画の音声';
+
+  @override
+  String get filmSettingsStyle => '動画スタイル';
+
+  @override
+  String get filmLineColor => '線の色';
+
+  @override
+  String get filmPreferenceChange => '変更';
+
+  @override
+  String get filmLineGreen => '緑';
+
+  @override
+  String get filmLineBlue => '青';
+
+  @override
+  String get filmLineWhite => '白';
+
+  @override
+  String get filmLinePink => 'ピンク';
+
+  @override
+  String get filmVoiceDownloadStay => '音声のダウンロード中です。この画面のままお待ちください。';
+
+  @override
   String get filmVoiceTitle => 'フィルムの音声';
 
   @override
@@ -1506,7 +1577,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filmChartUnavailable => 'Film 用のチャートはまだ利用できません。';
 
   @override
-  String get askPriestTitle => 'プリーストに質問する';
+  String get askPriestTitle => 'The Priestに質問する';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1523,6 +1594,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loadingHide => '読み込み表示を閉じる';
+
+  @override
+  String get paywallStartWithPro => 'Proで始める';
 
   @override
   String get paywallPlanWeekly => '週額';
@@ -1561,11 +1635,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingGetStarted => '始める';
 
   @override
-  String get onboardingSlide1Title => 'プリーストに出会う';
+  String get onboardingSlide1Title => 'The Priestに出会う';
 
   @override
   String get onboardingSlide1Description =>
-      'プリーストは、古くから伝わる知恵を親しみやすい言葉でお届けします。占星術やヴェーダの知識がなくても、内容を理解できます。';
+      'The Priestは、古くから伝わる知恵を親しみやすい言葉でお届けします。占星術やヴェーダの知識がなくても、内容を理解できます。';
 
   @override
   String get onboardingSlide2Title => '自分の運命を知る';
@@ -1684,7 +1758,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'あなたが生まれた瞬間の星の配置は、人間関係と献身のハウスに、力強い精神的な道のりを示していました。\n\nプリーストの言葉：「あなたが求めるものもまた、光の速さであなたを求めています。」';
+      'あなたが生まれた瞬間の星の配置は、人間関係と献身のハウスに、力強い精神的な道のりを示していました。\n\nThe Priestの言葉：「あなたが求めるものもまた、光の速さであなたを求めています。」';
 
   @override
   String get onboardingBirthDateTitle => '生年月日を教えてください';
@@ -1909,6 +1983,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginSubtitle => '続行する方法を選んでください。';
 
   @override
+  String get loginWelcomeSubtitle => '自分自身を理解しましょう';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => '今までにない深さで';
+
+  @override
+  String get loginSignUpWithApple => 'Appleで登録';
+
+  @override
+  String get loginSignUpWithGoogle => 'Googleで登録';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebookで登録';
+
+  @override
   String get loginContinueWithGoogle => 'Googleで続ける';
 
   @override
@@ -1933,7 +2022,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => 'より詳しい占星術の計算と、毎日の運勢を利用できます。';
 
   @override
-  String get proAskPriestDaily => 'プリーストに毎日8回質問';
+  String get proAskPriestDaily => 'The Priestに毎日8回質問';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -1946,7 +2035,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proFreeBirthChartRectification => '無料の出生時刻修正でチャートを調整';
 
   @override
-  String get lifetimeAskPriestDaily => 'プリーストに毎日10回質問';
+  String get lifetimeAskPriestDaily => 'The Priestに毎日10回質問';
 
   @override
   String get lifetimeExploreProfiles => '最大8人分のプロフィールを確認';
@@ -2288,17 +2377,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'プリーストが日記を読むことを許可する';
+  String get journalAiOptinTitle => 'The Priestが日記を読むことを許可する';
 
   @override
   String get journalAiOptinSubtitle => '日記の内容をリーディングに反映します。';
 
   @override
-  String get journalAiOptinConsentTitle => 'プリーストが日記を読むことを許可しますか？';
+  String get journalAiOptinConsentTitle => 'The Priestが日記を読むことを許可しますか？';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'あなたに合ったリーディングを作成するため、プリーストが日記を読むことを許可しますか？この設定はいつでもオフにできます。';
+      'あなたに合ったリーディングを作成するため、The Priestが日記を読むことを許可しますか？この設定はいつでもオフにできます。';
 
   @override
   String get journalAiOptinConsentAccept => '許可する';
@@ -2460,11 +2549,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteJournalLabel => '日記を削除';
 
   @override
-  String get conversationAskTitle => 'プリーストに質問する';
+  String get conversationAskTitle => 'The Priestに質問する';
 
   @override
   String get conversationAskDescription =>
-      '気になっていることを教えてください。プリーストがあなたのチャートをもとに、解釈とアドバイスをお届けします。';
+      '気になっていることを教えてください。The Priestがあなたのチャートをもとに、解釈とアドバイスをお届けします。';
 
   @override
   String get conversationAskPlaceholder => '質問を入力…';
@@ -2473,11 +2562,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversationAskQuotaExhausted => '今日の質問回数をすべて使い切りました。明日またご利用ください。';
 
   @override
-  String get conversationAskQuotaFreeExhausted => '今日のプリーストへの質問回数をすべて使い切りました';
+  String get conversationAskQuotaFreeExhausted =>
+      '今日のThe Priestへの質問回数をすべて使い切りました';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'Astara Proにアップグレードして、プリーストとの対話や、あなたに合ったアドバイスをご利用ください。';
+      'Astara Proにアップグレードして、The Priestとの対話や、あなたに合ったアドバイスをご利用ください。';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2492,6 +2582,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get conversationAskHistoryUnreadSemantics => '履歴、未読の返信あり';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet => '今日の目標を達成するには、メッセージを送るべき？直接会うべき？';
+
+  @override
+  String get conversationGuideTravelOrSave => '近いうちに旅行するべき？それとも貯金するべき？';
+
+  @override
+  String get conversationGuideExReturn => '元恋人とやり直せる？';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => '履歴';
@@ -2515,14 +2620,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askLetterListEmpty => '手紙はここに表示されます。';
 
   @override
-  String get askLetterListComposeSemantics => 'プリーストに質問する';
+  String get askLetterListComposeSemantics => 'The Priestに質問する';
 
   @override
   String get conversationListEmptyTitle => 'まだ手紙は届いていません。';
 
   @override
   String get conversationListEmptyDescription =>
-      '最初の質問を送って、プリーストからの返信を受け取りましょう。';
+      '最初の質問を送って、The Priestからの返信を受け取りましょう。';
 
   @override
   String get conversationListStartAsking => '質問する';
@@ -2932,13 +3037,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      '気になっていることを教えてください。プリーストがチャートをもとに、背景の解釈とアドバイスをお届けします。';
+      '気になっていることを教えてください。The Priestがチャートをもとに、背景の解釈とアドバイスをお届けします。';
 
   @override
   String get conversationComposePlaceholder => '質問を入力…';
 
   @override
-  String get conversationComposeQuoteLabel => 'プリーストへの質問';
+  String get conversationComposeQuoteLabel => 'The Priestへの質問';
 
   @override
   String get conversationComposeQuoteDismiss => '引用を削除';
@@ -2965,10 +3070,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversationDetailYourLabel => 'あなた';
 
   @override
-  String get conversationDetailPriestLabel => 'プリースト';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'プリーストが確認しています';
+  String get conversationDetailPriestReadingLabel => 'The Priestが確認しています';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3247,11 +3352,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get logoutSuccess => 'ログアウトしました。';
 
   @override
-  String get conversationLocationPermissionTitle => '位置情報を許可してプリーストに質問する';
+  String get conversationLocationPermissionTitle => '位置情報を許可してThe Priestに質問する';
 
   @override
   String get conversationLocationPermissionDescription =>
-      '位置情報は、現在地に合ったアドバイスをお届けするために使用します。質問とその説明はここに保存され、位置情報へのアクセスを許可するまで送信されません。';
+      '位置情報を使って、The Priest が現在地に合ったアドバイスをお届けします。質問とその説明はここに保存され、位置情報へのアクセスを許可するまで送信されません。';
 
   @override
   String get conversationLocationPermissionAction => '位置情報を許可';
@@ -3360,7 +3465,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'プリースト';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle => '出生チャートを分析しています';
@@ -3369,7 +3474,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => '回答を入力…';
 
   @override
-  String get rectificationQaWaitingLabel => 'プリーストがチャートを読み解いています';
+  String get rectificationQaWaitingLabel => 'The Priestがチャートを読み解いています';
 
   @override
   String get rectificationQaQuotaExhausted => '今月の出生時刻修正は利用済みです。来月またご利用ください。';
@@ -3624,7 +3729,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get synastryFeatureKarmicBonding => '精神的・カルマ的なつながりの指標';
 
   @override
-  String get synastryFeatureSealedRemedies => 'プリーストから封書で届く占星術の改善策';
+  String get synastryFeatureSealedRemedies => 'The Priestから封書で届く占星術の改善策';
 
   @override
   String get synastryHistoryTitle => 'これまで相性を見た相手';
@@ -3674,7 +3779,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'プリーストが情報を読み解き、関連付けながら、二人のためのリーディングを準備しています。数分かかる場合があります。';
+      'The Priestが情報を読み解き、関連付けながら、二人のためのリーディングを準備しています。数分かかる場合があります。';
 
   @override
   String get synastryPendingPreparationTitle => '情報を集めています';

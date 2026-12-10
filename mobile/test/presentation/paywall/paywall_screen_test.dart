@@ -6,6 +6,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/app_router.dart';
+import 'package:astara/common/widgets/keys/app_button_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/iap/i_iap_service.dart';
@@ -42,6 +43,68 @@ void main() {
       expect(l10n.proAskPriestDaily, isNot(contains('5')));
     });
   }
+
+  testWidgets('onboarding shows the Store plans in a scrollable paywall', (
+    tester,
+  ) async {
+    final iap = _FakeIapService();
+    final bloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, bloc, trigger: PaywallTrigger.onboarding);
+
+    expect(find.byKey(PaywallKey.scrollView), findsOneWidget);
+    expect(
+      tester
+          .widget<InkWell>(find.byKey(PaywallKey.startTrialButton))
+          .borderRadius,
+      BorderRadius.circular(999),
+    );
+    expect(
+      tester
+          .widgetList<Text>(find.byKey(AppButtonKey.label))
+          .map((t) => t.data),
+      contains('Start with Pro'),
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(PaywallKey.planPrice(StoreProductId.monthly.wireValue)),
+          )
+          .data,
+      r'$7.99',
+    );
+    await tester.tap(
+      find.byKey(PaywallKey.planCard(StoreProductId.annual.wireValue)),
+    );
+    await tester.pump();
+    expect(bloc.state.selectedProductId, StoreProductId.annual);
+  });
+
+  testWidgets('onboarding stays scrollable after a mounted resize', (
+    tester,
+  ) async {
+    final iap = _FakeIapService();
+    final bloc = PaywallBloc(
+      iap,
+      _ProPaymentRepository(),
+      const NoopAnalyticsService(),
+    );
+    addTearDown(bloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, bloc, trigger: PaywallTrigger.onboarding);
+
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(PaywallKey.continueWithFreeButton));
+    await tester.pump();
+    expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('calculates annual savings from Store prices', (tester) async {
     final iap = _FakeIapService();
@@ -226,7 +289,7 @@ void main() {
         AppLocalizations.of(
           tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
         )!.proAskPriestDaily,
-        'Ask the Priest 8× every day',
+        'Ask The Priest 8× every day',
       );
       expect(
         tester
@@ -310,8 +373,27 @@ Future<Future<PaywallResult?>> _pumpPaywall(
   WidgetTester tester,
   PaywallBloc paywallBloc, {
   Locale locale = const Locale('en'),
+  PaywallTrigger trigger = PaywallTrigger.ordinary,
 }) async {
   final purchaseResult = Completer<PaywallResult?>();
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/launcher',
+    routes: [
+      GoRoute(
+        path: '/launcher',
+        builder: (context, state) =>
+            _PaywallLauncher(onResult: purchaseResult.complete),
+      ),
+      GoRoute(
+        path: '/paywall',
+        builder: (context, state) => BlocProvider.value(
+          value: paywallBloc,
+          child: PaywallScreen(trigger: trigger),
+        ),
+      ),
+    ],
+  );
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
@@ -320,24 +402,7 @@ Future<Future<PaywallResult?>> _pumpPaywall(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: GoRouter(
-          navigatorKey: rootNavigatorKey,
-          initialLocation: '/launcher',
-          routes: [
-            GoRoute(
-              path: '/launcher',
-              builder: (context, state) =>
-                  _PaywallLauncher(onResult: purchaseResult.complete),
-            ),
-            GoRoute(
-              path: '/paywall',
-              builder: (context, state) => BlocProvider.value(
-                value: paywallBloc,
-                child: const PaywallScreen(),
-              ),
-            ),
-          ],
-        ),
+        routerConfig: router,
       ),
     ),
   );

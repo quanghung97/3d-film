@@ -32,11 +32,13 @@ class OnboardingReadingDepth extends StatelessWidget {
 
     return Column(
       children: [
+        //* Progress Header Section: Show the active onboarding step.
         OnboardingProfileHeader(
           step: step,
           totalSteps: totalSteps,
           title: l10n.onboardingReadingLengthTitle,
         ),
+        //* Reading Choices Section: Offer three reading depths.
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -44,16 +46,12 @@ class OnboardingReadingDepth extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 20.h,
-                  ),
+                  padding: EdgeInsets.fromLTRB(16.w, 48.h, 16.w, 20.h),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final length in ReadingDepthEnum.values) ...[
                         if (length != ReadingDepthEnum.values.first)
-                          SizedBox(height: 16.h),
+                          SizedBox(height: 12.h),
                         OnboardingReadingDepthCard(
                           cardKey: OnboardingKey.readingLengthOption(
                             length.name,
@@ -70,6 +68,9 @@ class OnboardingReadingDepth extends StatelessWidget {
                               OnboardingKey.readingLengthSelectionIndicator(
                                 length.name,
                               ),
+                          proLabelKey: OnboardingKey.readingLengthProLabel(
+                            length.name,
+                          ),
                           title: length.title(l10n),
                           description: length.description(l10n),
                           selected: length == selected,

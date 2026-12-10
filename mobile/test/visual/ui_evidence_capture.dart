@@ -12,6 +12,7 @@ Future<void> loadUiEvidenceFonts() async {
   if (!_captureUiEvidence) return;
   for (final entry in const {
     'Lora': ['assets/fonts/Lora-Variable.ttf'],
+    'IBM Plex Mono': ['assets/fonts/IBMPlexMono-Regular.ttf'],
     'Cormorant Garamond': ['assets/fonts/CormorantGaramond-Variable.ttf'],
     'Manjari': ['assets/fonts/Manjari-Regular.ttf'],
   }.entries) {

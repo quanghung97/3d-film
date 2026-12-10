@@ -16,10 +16,12 @@ import { upcoming } from "./film-upcoming";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
 import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
+const lineStyles = { blue: "#49ccff", green: "#89e178", white: "#f3f0dc", pink: "#ff8bcc" } as const;
+
 declare global {
   interface Window {
     AstaraFilm?: {
-      setChart: (payload: unknown) => void;
+      setChart: (payload: unknown, localOverview?: boolean) => void;
       clearChart: () => void;
       configureSky: (names: SkyNames | null) => void;
       configureUpcoming: (enabled: boolean) => void;
@@ -29,7 +31,7 @@ declare global {
       receiveUpcomingVoice: (clipId: number, plan: Parameters<typeof upcoming.receiveVoice>[1]) => void;
       setUpcomingClock: (clipId: number, elapsed: number, playing: boolean) => void;
       receiveSky: (requestId: number, samples: SkySample[] | null) => void;
-      setManifest: (manifest: unknown) => void;
+      setManifest: (manifest: unknown, englishFallback?: boolean) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
       setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
@@ -38,6 +40,8 @@ declare global {
       synthesizeVoice: typeof synthesizeVoice;
       releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;
+      nativeAction?: (action: string, value?: unknown) => void;
+      setLineStyle: (style: string) => void;
     };
     AstaraFilmChannel?: { postMessage: (message: string) => void };
   }
@@ -88,6 +92,7 @@ function useCameraFrame(target: FilmCameraFrame | null) {
 }
 
 const App: React.FC = () => {
+  const nativeChrome = new URLSearchParams(location.search).get("chrome") === "native";
   const chart = useFilmChart();
   const tex = useSolarTextures(), sky = useSkyTexture();
   const fonts = useFontsReady();
@@ -127,20 +132,31 @@ const App: React.FC = () => {
   }, []);
   useEffect(() => {
     window.AstaraFilm = {
-      setChart: (payload) => { C.filmRequest = "idle"; resetSky(); setFilmChart(payload); resetForChart(); },
+      setChart: (payload, localOverview) => {
+        C.filmRequest = "idle";
+        C.showAspects = !nativeChrome;
+        resetSky();
+        setFilmChart(payload, localOverview);
+        resetForChart();
+      },
       clearChart: () => { C.filmRequest = "idle"; resetSky(); resetForChart(); clearFilmChart(); },
       configureSky: setSkyNames,
       configureUpcoming: setUpcomingEnabled,
+      setLineStyle: (style) => {
+        if (!Object.hasOwn(lineStyles, style)) return;
+        C.lineColor = lineStyles[style as keyof typeof lineStyles];
+        bump();
+      },
       setUpcomingTextScale: (scale) => document.documentElement.style.setProperty("--film-story-text-scale", String(scale)),
       receiveUpcoming: (id, deck) => upcoming.receiveDeck(id, deck),
       receiveUpcomingScene: (id, samples) => upcoming.receiveScene(id, samples),
       receiveUpcomingVoice: (id, plan) => upcoming.receiveVoice(id, plan),
       setUpcomingClock: (id, elapsed, playing) => upcoming.voiceClock(id, elapsed, playing),
       receiveSky: (requestId, samples) => skyTimeline.receive(requestId, samples),
-      setManifest: (manifest) => {
+      setManifest: (manifest, englishFallback) => {
         try {
           const oldFilm = getFilmChart()?.film;
-          setFilmManifest(manifest);
+          setFilmManifest(manifest, englishFallback);
           if (oldFilm && oldFilm !== getFilmChart()?.film) resetForChart();
           C.filmRequest = "idle";
         } catch (error) {
@@ -178,9 +194,9 @@ const App: React.FC = () => {
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && ready ? <>
       <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} cameraFrame={cameraFrame} />
+        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} viewport={viewport} />
       </Canvas>
-      <UI stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
+      <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
         upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />
     </> : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: normal.fontFamily, letterSpacing: 4, color: "#c3c2c9", fontSize: 14 }}>{chart ? "LOADING YOUR SKY…" : "WAITING FOR YOUR CHART…"}</div>}
   </div>;

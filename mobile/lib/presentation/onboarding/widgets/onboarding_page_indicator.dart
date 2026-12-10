@@ -40,7 +40,7 @@ class OnboardingPageIndicator extends StatelessWidget {
         if (useCarouselDesign && page != null) {
           final progress = (1 - (page! - index).abs()).clamp(0.0, 1.0);
           return Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs / 2),
+            padding: EdgeInsets.symmetric(horizontal: context.w(4)),
             child: Container(
               key: dotKeyBuilder?.call(index),
               width: inactiveWidth + (activeWidth - inactiveWidth) * progress,
@@ -93,7 +93,7 @@ class OnboardingPageIndicator extends StatelessWidget {
             width:
                 activeWidth +
                 (pageCount - 1) * inactiveWidth +
-                pageCount * AppSpacing.xs,
+                pageCount * context.w(8),
             height: indicatorHeight,
             child: dots,
           )

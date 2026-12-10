@@ -5,6 +5,7 @@ import 'dart:math' show max;
 import 'dart:typed_data';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
@@ -20,6 +21,7 @@ final class FilmNarrationController {
   FilmNarrationController({
     required this.runJavaScript,
     required this._voicePackFor,
+    this.downloadMissingVoicePack = false,
   }) : _voice = FilmOnnxVoice(runJavaScript) {
     _positionSubscription = _player
         .createPositionStream(
@@ -44,6 +46,7 @@ final class FilmNarrationController {
 
   final Future<void> Function(String script) runJavaScript;
   final FilmVoicePackStore? Function(String locale) _voicePackFor;
+  final bool downloadMissingVoicePack;
   final FilmOnnxVoice _voice;
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer(handleAudioSessionActivation: false);
@@ -52,6 +55,7 @@ final class FilmNarrationController {
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
   Map<String, dynamic>? _prepareMessage;
+  CancelToken? _voicePackDownload;
   String? _onnxLocale;
   AudioPlayer? _previewPlayer;
   int _previewGeneration = 0;
@@ -194,6 +198,7 @@ final class FilmNarrationController {
 
   /// Invalidates queued speech when Film receives a different chart.
   Future<void> clear() async {
+    _voicePackDownload?.cancel();
     final stop = _stopUpcoming();
     _prepareMessage = null;
     _chartKey = null;
@@ -213,8 +218,9 @@ final class FilmNarrationController {
   Future<void> _queuePreparation(
     Map<String, dynamic> message,
     String chartKey,
-    String filmId,
-  ) {
+    String filmId, {
+    bool allowVoiceDownload = true,
+  }) {
     _prepareMessage = message;
     _chartKey = chartKey;
     _filmId = filmId;
@@ -223,6 +229,7 @@ final class FilmNarrationController {
       chartKey,
       _prepareFuture,
       _upcomingPreparation,
+      allowVoiceDownload: downloadMissingVoicePack && allowVoiceDownload,
     );
     _prepareFuture = preparation;
     return preparation;
@@ -248,7 +255,8 @@ final class FilmNarrationController {
       rethrow;
     }
     if (_disposed || !identical(message, _prepareMessage)) return;
-    await _queuePreparation(message, filmId, filmId);
+    // A manual voice refresh may follow removal of the installed pack.
+    await _queuePreparation(message, filmId, filmId, allowVoiceDownload: false);
   }
 
   Future<void> playVoicePreview(String locale, String sample) async {
@@ -293,8 +301,9 @@ final class FilmNarrationController {
     Map<String, dynamic> message,
     String chartKey,
     Future<void>? previousPreparation,
-    Future<void>? upcomingPreparation,
-  ) async {
+    Future<void>? upcomingPreparation, {
+    required bool allowVoiceDownload,
+  }) async {
     await previousPreparation;
     await upcomingPreparation;
     if (_disposed || chartKey != _chartKey) return;
@@ -311,10 +320,34 @@ final class FilmNarrationController {
         .catchError((_) => _workDirectory!);
     _workDirectory = null;
     if (_disposed || chartKey != _chartKey) return;
-    await _prepare(message, chartKey);
+    await _prepare(message, chartKey, allowVoiceDownload: allowVoiceDownload);
   }
 
-  Future<void> _prepare(Map<String, dynamic> message, String chartKey) async {
+  Future<bool> _ensureVoicePack(
+    FilmVoicePackStore pack,
+    String chartKey, {
+    required bool allowVoiceDownload,
+  }) async {
+    if (await pack.isInstalled().catchError((_) => false)) return true;
+    if (!allowVoiceDownload || _disposed || chartKey != _chartKey) return false;
+
+    final token = CancelToken();
+    _voicePackDownload = token;
+    try {
+      await pack.install(cancelToken: token, onProgress: (_) {});
+      return true;
+    } on Exception {
+      return false;
+    } finally {
+      _voicePackDownload = null;
+    }
+  }
+
+  Future<void> _prepare(
+    Map<String, dynamic> message,
+    String chartKey, {
+    required bool allowVoiceDownload,
+  }) async {
     try {
       final readings = (message['readings'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
@@ -342,7 +375,11 @@ final class FilmNarrationController {
       final voiceLocale = supportedFilmLocale(locale);
       final pack = voiceLocale == null ? null : _voicePackFor(voiceLocale);
       if (pack != null &&
-          await pack.isInstalled().catchError((_) => false) &&
+          await _ensureVoicePack(
+            pack,
+            chartKey,
+            allowVoiceDownload: allowVoiceDownload,
+          ) &&
           !_disposed &&
           chartKey == _chartKey) {
         try {
@@ -945,6 +982,7 @@ final class FilmNarrationController {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _voicePackDownload?.cancel();
     unawaited(_voice.release().catchError((_) {}));
     _previewGeneration++;
     _playbackClockActive = false;

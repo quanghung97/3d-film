@@ -44,9 +44,8 @@ class OnboardingConsentAcknowledgementSection extends StatelessWidget {
                   child: Text(
                     l10n.onboardingConsentAcknowledgement,
                     key: OnboardingKey.consentAcknowledgement,
-                    style: typography.body.text4.copyWith(
-                      color: colors.text.secondary,
-                      height: 1.h,
+                    style: typography.body.text4Intrinsic.copyWith(
+                      color: colors.text.onOverlaySecondary,
                     ),
                   ),
                 ),

@@ -6,7 +6,7 @@
 
 abstract final class AppTokenFontFamilies {
   /// Figma token: Font Normal
-  static const String normal = 'Manjari';
+  static const String normal = 'IBM Plex Mono';
 
   /// Figma token: Font Serif
   static const String serif = 'Lora';

@@ -122,6 +122,7 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.birthChart,
   Routes.calendarTab,
   Routes.lifeMap,
   Routes.lifeMapHouseDetail,
@@ -305,6 +306,16 @@ GoRouter buildAppRouter(
             builder: (context, state) => _homeRoute(
               authBloc: authBloc,
               screenTracking: screenTracking,
+              user: authBloc.state.user,
+            ),
+          ),
+          GoRoute(
+            path: Routes.birthChart,
+            name: Routes.birthChart,
+            builder: (context, state) => _homeRoute(
+              authBloc: authBloc,
+              screenTracking: screenTracking,
+              initialIndex: AppBottomNavDestination.film.index,
               user: authBloc.state.user,
             ),
           ),
@@ -796,6 +807,9 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
         _ => null,
       },
       isDraft: conversationId == Routes.draftConversationId,
+      fromFilm:
+          state.extra is ConversationDraftArgs &&
+          (state.extra! as ConversationDraftArgs).fromFilm,
       autoSubmitInitialMessage: switch (state.extra) {
         ConversationDraftArgs(:final submitImmediately) => submitImmediately,
         _ => false,
@@ -811,7 +825,7 @@ Widget _conversationDetailRoute(BuildContext context, GoRouterState state) {
 Widget _homeRoute({
   required AuthBloc authBloc,
   required ScreenViewTracker screenTracking,
-  int initialIndex = 0,
+  int? initialIndex,
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   UserEntity? user,
 }) => HomePageView(
@@ -821,6 +835,7 @@ Widget _homeRoute({
       ? sl<NotificationNavigationService>()
       : null,
   initialIndex: initialIndex,
+  sidebarNavigation: true,
   initialCalendarTab: initialCalendarTab,
   user: user,
 );
@@ -873,9 +888,9 @@ int _redirectPhase(AuthState state) => switch (state) {
 String? _resolveRedirect(AuthBloc authBloc, String location) {
   return switch (authBloc.state) {
     AuthInitial() || AuthLoading() => Routes.splash,
-    AuthAuthenticated() => () {
-      return _isAuthenticatedReachable(location) ? null : Routes.home;
-    }(),
+    AuthAuthenticated() when location == Routes.onboarding => Routes.birthChart,
+    AuthAuthenticated() =>
+      _isAuthenticatedReachable(location) ? null : Routes.home,
     AuthUnauthenticated() => () {
       if (_unauthenticatedPaths.contains(location)) {
         return null;

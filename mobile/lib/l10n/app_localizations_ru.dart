@@ -29,6 +29,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeGreetingFallback => 'Здравствуйте!';
 
   @override
+  String get homeUpcomingPlay => 'Воспроизвести';
+
+  @override
+  String get homeUpcomingTitle => 'Предстоящее событие';
+
+  @override
+  String get homeChatWithPriest => 'Поговорить с The Priest';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'В ближайшие 3 месяца значимых транзитов нет.';
 
@@ -190,7 +199,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Спросить Наставника';
+  String get homeTransitOrbitDetailAskPriest => 'Спросить The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -953,11 +962,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'Спросить Наставника';
+  String get chartCycleAskPriest => 'Спросить The Priest';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'Спросите об этом жизненном цикле и получите совет Наставника.';
+      'Спросите об этом жизненном цикле и получите совет The Priest.';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1120,7 +1129,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Спросите о доме $house в вашей карте и получите совет Наставника';
+    return 'Спросите о доме $house в вашей карте и получите совет The Priest';
   }
 
   @override
@@ -1323,7 +1332,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Узнайте, как положение планеты $planet влияет на вашу карту, и получите совет Наставника';
+    return 'Узнайте, как положение планеты $planet влияет на вашу карту, и получите совет The Priest';
   }
 
   @override
@@ -1366,11 +1375,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calendarWindowBadLuck => 'Менее подходящий час';
 
   @override
-  String get calendarAskPriest => 'Спросить Наставника';
+  String get calendarAskPriest => 'Спросить The Priest';
 
   @override
   String get calendarAskPriestCaption =>
-      'Спросите о своём личном календаре и получите совет Наставника';
+      'Спросите о своём личном календаре и получите совет The Priest';
 
   @override
   String get calendarStatusSupportive => 'Благоприятно';
@@ -1509,6 +1518,68 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bottomNavFilm => 'Фильм';
 
   @override
+  String get filmYourSky => 'YOUR SKY';
+
+  @override
+  String get filmOverviewTitle => 'A chart built from your details.';
+
+  @override
+  String get filmExploreHint =>
+      'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.';
+
+  @override
+  String get filmViewAspect => 'View Aspect';
+
+  @override
+  String get filmHideAspect => 'Hide aspect';
+
+  @override
+  String get filmAskNow => 'Ask now';
+
+  @override
+  String get filmViewOverview => 'View overview';
+
+  @override
+  String get filmImageInformation => 'Image information';
+
+  @override
+  String get filmExploreMenu => 'Explore';
+
+  @override
+  String get filmSidebarBirthChart => 'Birth chart';
+
+  @override
+  String get filmSettingsTitle => 'Settings';
+
+  @override
+  String get filmSettingsVoice => 'Video Voice';
+
+  @override
+  String get filmSettingsStyle => 'Video style';
+
+  @override
+  String get filmLineColor => 'Line color';
+
+  @override
+  String get filmPreferenceChange => 'Change';
+
+  @override
+  String get filmLineGreen => 'Green';
+
+  @override
+  String get filmLineBlue => 'Blue';
+
+  @override
+  String get filmLineWhite => 'White';
+
+  @override
+  String get filmLinePink => 'Pink';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Downloading your voice. Stay on this screen.';
+
+  @override
   String get filmVoiceTitle => 'Film voice';
 
   @override
@@ -1568,7 +1639,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmChartUnavailable => 'Ваша карта пока недоступна для Film.';
 
   @override
-  String get askPriestTitle => 'Спросить Наставника';
+  String get askPriestTitle => 'Спросить The Priest';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1585,6 +1656,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loadingHide => 'Скрыть загрузку';
+
+  @override
+  String get paywallStartWithPro => 'Начать с Pro';
 
   @override
   String get paywallPlanWeekly => 'На неделю';
@@ -1623,11 +1697,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingGetStarted => 'Начать';
 
   @override
-  String get onboardingSlide1Title => 'Знакомьтесь: Наставник';
+  String get onboardingSlide1Title => 'Знакомьтесь: The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'Наставник объясняет древние знания понятным языком. Чтобы понять его ответы, не нужно разбираться в астрологии или ведической традиции.';
+      'The Priest объясняет древние знания понятным языком. Чтобы понять его ответы, не нужно разбираться в астрологии или ведической традиции.';
 
   @override
   String get onboardingSlide2Title => 'Откройте свою судьбу';
@@ -1750,7 +1824,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'В момент вашего рождения положение небесных тел обозначило важный духовный путь в сфере отношений и преданности.\n\nКак говорит Наставник: «То, что вы ищете, тоже ищет вас — со скоростью света».';
+      'В момент вашего рождения положение небесных тел обозначило важный духовный путь в сфере отношений и преданности.\n\nКак говорит The Priest: «То, что вы ищете, тоже ищет вас — со скоростью света».';
 
   @override
   String get onboardingBirthDateTitle => 'Когда вы родились?';
@@ -1986,6 +2060,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginSubtitle => 'Выберите способ входа.';
 
   @override
+  String get loginWelcomeSubtitle => 'Поймите себя глубже,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'чем когда-либо прежде';
+
+  @override
+  String get loginSignUpWithApple => 'Регистрация через Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Регистрация через Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Регистрация через Facebook';
+
+  @override
   String get loginContinueWithGoogle => 'Продолжить с Google';
 
   @override
@@ -2013,7 +2102,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте подробные метафизические расчёты и ежедневные гороскопы.';
 
   @override
-  String get proAskPriestDaily => 'Задавайте Наставнику 8 вопроса в день';
+  String get proAskPriestDaily => 'Задавайте The Priest 8 вопроса в день';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2029,7 +2118,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lifetimeAskPriestDaily =>
-      'Задавайте Наставнику 10 вопросов в день';
+      'Задавайте The Priest 10 вопросов в день';
 
   @override
   String get lifetimeExploreProfiles => 'Изучайте до 8 профилей';
@@ -2407,7 +2496,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'Разрешить Наставнику читать дневник';
+  String get journalAiOptinTitle => 'Разрешить The Priest читать дневник';
 
   @override
   String get journalAiOptinSubtitle =>
@@ -2415,11 +2504,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get journalAiOptinConsentTitle =>
-      'Разрешить Наставнику читать ваш дневник?';
+      'Разрешить The Priest читать ваш дневник?';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'Разрешить Наставнику читать дневник для персонализации толкований? Это разрешение можно отключить в любое время.';
+      'Разрешить The Priest читать дневник для персонализации толкований? Это разрешение можно отключить в любое время.';
 
   @override
   String get journalAiOptinConsentAccept => 'Разрешить';
@@ -2588,11 +2677,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteJournalLabel => 'Удалить запись';
 
   @override
-  String get conversationAskTitle => 'Спросить Наставника';
+  String get conversationAskTitle => 'Спросить The Priest';
 
   @override
   String get conversationAskDescription =>
-      'Расскажите, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.';
+      'Расскажите, что вас волнует. The Priest обратится к вашей карте, чтобы предложить объяснение и совет.';
 
   @override
   String get conversationAskPlaceholder => 'Задайте вопрос…';
@@ -2603,11 +2692,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get conversationAskQuotaFreeExhausted =>
-      'Сегодня вы использовали все вопросы к Наставнику';
+      'Сегодня вы использовали все вопросы к The Priest';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'Перейдите на Astara Pro, чтобы общаться с Наставником и получать личные рекомендации.';
+      'Перейдите на Astara Pro, чтобы общаться с The Priest и получать личные рекомендации.';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2623,6 +2712,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get conversationAskHistoryUnreadSemantics =>
       'История, есть непрочитанный ответ';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Чтобы достичь цели, лучше сегодня написать сообщение или встретиться лично?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Стоит ли мне в ближайшее время поехать в путешествие или сберечь деньги?';
+
+  @override
+  String get conversationGuideExReturn =>
+      'Может ли моя бывшая любовь вернуться?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'История';
@@ -2646,14 +2753,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get askLetterListEmpty => 'Здесь появятся ваши письма.';
 
   @override
-  String get askLetterListComposeSemantics => 'Спросить Наставника';
+  String get askLetterListComposeSemantics => 'Спросить The Priest';
 
   @override
   String get conversationListEmptyTitle => 'В вашем почтовом ящике пока тихо.';
 
   @override
   String get conversationListEmptyDescription =>
-      'Задайте первый вопрос, чтобы получить ответ Наставника.';
+      'Задайте первый вопрос, чтобы получить ответ The Priest.';
 
   @override
   String get conversationListStartAsking => 'Задать вопрос';
@@ -3075,13 +3182,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      'Поделитесь тем, что вас волнует. Наставник обратится к вашей карте, чтобы предложить объяснение и совет.';
+      'Поделитесь тем, что вас волнует. The Priest обратится к вашей карте, чтобы предложить объяснение и совет.';
 
   @override
   String get conversationComposePlaceholder => 'Введите вопрос…';
 
   @override
-  String get conversationComposeQuoteLabel => 'Вопрос Наставнику';
+  String get conversationComposeQuoteLabel => 'Вопрос The Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'Убрать цитату';
@@ -3109,10 +3216,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conversationDetailYourLabel => 'Вы';
 
   @override
-  String get conversationDetailPriestLabel => 'Наставник';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'Наставник читает';
+  String get conversationDetailPriestReadingLabel => 'The Priest читает';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3416,11 +3523,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Разрешите геолокацию, чтобы спросить Наставника';
+      'Разрешите геолокацию, чтобы спросить The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Ваше местоположение помогает Наставнику давать рекомендации с учётом того, где вы находитесь. Вопрос и его описание сохранены здесь и не будут отправлены, пока вы не разрешите доступ к геолокации.';
+      'Ваше местоположение помогает The Priest давать рекомендации с учётом того, где вы находитесь. Вопрос и его описание сохранены здесь и не будут отправлены, пока вы не разрешите доступ к геолокации.';
 
   @override
   String get conversationLocationPermissionAction => 'Разрешить геолокацию';
@@ -3533,7 +3640,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'Наставник';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle =>
@@ -3543,7 +3650,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => 'Введите ответ…';
 
   @override
-  String get rectificationQaWaitingLabel => 'Наставник изучает вашу карту';
+  String get rectificationQaWaitingLabel => 'The Priest изучает вашу карту';
 
   @override
   String get rectificationQaQuotaExhausted =>
@@ -3814,7 +3921,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get synastryFeatureSealedRemedies =>
-      'Запечатанные астрологические рекомендации Наставника';
+      'Запечатанные астрологические рекомендации The Priest';
 
   @override
   String get synastryHistoryTitle => 'Проверенные партнёры';
@@ -3865,7 +3972,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'Наставник изучает и сопоставляет сведения, чтобы подготовить личное толкование для вас. Это может занять несколько минут!';
+      'The Priest изучает и сопоставляет сведения, чтобы подготовить личное толкование для вас. Это может занять несколько минут!';
 
   @override
   String get synastryPendingPreparationTitle => 'Собираем сведения';

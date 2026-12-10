@@ -497,6 +497,30 @@ void main() {
     expect(find.byKey(ConversationComposeKey.askHistoryBadge), findsNothing);
   });
 
+  testWidgets('rapid repeated quick questions open only one draft', (
+    tester,
+  ) async {
+    final location = FakeLocationManager()
+      ..checkedPermission = LocationPermissionState.whileInUse;
+    final cubit = ConversationAskCubit(_Repository(), location);
+    final router = _router(cubit);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(_routerHarness(router));
+    await tester.pumpAndSettle();
+
+    final action = find.byKey(
+      ConversationComposeKey.suggestion('guide.textOrMeet'),
+    );
+    await tester.tap(action);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationDraft);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    expect(router.canPop(), isFalse);
+  });
+
   testWidgets(
     'typed question opens one immediate draft and suggestions do not request permission',
     (tester) async {

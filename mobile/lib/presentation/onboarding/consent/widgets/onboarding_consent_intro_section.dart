@@ -5,7 +5,7 @@ import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
-/// Introductory title, divider and explanation for the consent card.
+/// Introductory eyebrow, title, and explanation for the consent step.
 class OnboardingConsentIntroSection extends StatelessWidget {
   const OnboardingConsentIntroSection({super.key});
 
@@ -14,23 +14,29 @@ class OnboardingConsentIntroSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.onboardingConsentCardTitle,
-          style: typography.body.text1.copyWith(color: colors.text.onPrimary),
+          l10n.onboardingConsentTitle,
+          key: OnboardingKey.title,
+          style: typography.body.text4Mono.copyWith(
+            color: colors.text.onOverlay,
+          ),
         ),
-        SizedBox(height: 16.h),
-        Divider(height: 1, thickness: 1, color: colors.border.secondary),
-        SizedBox(height: 16.h),
+        SizedBox(height: 12.h),
+        Text(
+          l10n.onboardingConsentCardTitle,
+          style: typography.body.text1Intrinsic.copyWith(
+            color: colors.text.onOverlay,
+          ),
+        ),
+        SizedBox(height: 12.h),
         Text(
           l10n.onboardingConsentDescription,
           key: OnboardingKey.consentDescription,
-          style: typography.body.text4.copyWith(
-            color: colors.text.secondary,
-            height: 1.2.h,
+          style: typography.body.text4Intrinsic.copyWith(
+            color: colors.text.onOverlaySecondary,
           ),
         ),
       ],

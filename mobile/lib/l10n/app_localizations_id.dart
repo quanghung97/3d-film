@@ -29,6 +29,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeGreetingFallback => 'Halo!';
 
   @override
+  String get homeUpcomingPlay => 'Putar';
+
+  @override
+  String get homeUpcomingTitle => 'Peristiwa mendatang';
+
+  @override
+  String get homeChatWithPriest => 'Mengobrol dengan The Priest';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Tidak ada transit besar dalam 3 bulan ke depan.';
 
@@ -1495,6 +1504,68 @@ class AppLocalizationsId extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'YOUR SKY';
+
+  @override
+  String get filmOverviewTitle => 'A chart built from your details.';
+
+  @override
+  String get filmExploreHint =>
+      'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.';
+
+  @override
+  String get filmViewAspect => 'View Aspect';
+
+  @override
+  String get filmHideAspect => 'Hide aspect';
+
+  @override
+  String get filmAskNow => 'Ask now';
+
+  @override
+  String get filmViewOverview => 'View overview';
+
+  @override
+  String get filmImageInformation => 'Image information';
+
+  @override
+  String get filmExploreMenu => 'Explore';
+
+  @override
+  String get filmSidebarBirthChart => 'Birth chart';
+
+  @override
+  String get filmSettingsTitle => 'Settings';
+
+  @override
+  String get filmSettingsVoice => 'Video Voice';
+
+  @override
+  String get filmSettingsStyle => 'Video style';
+
+  @override
+  String get filmLineColor => 'Line color';
+
+  @override
+  String get filmPreferenceChange => 'Change';
+
+  @override
+  String get filmLineGreen => 'Green';
+
+  @override
+  String get filmLineBlue => 'Blue';
+
+  @override
+  String get filmLineWhite => 'White';
+
+  @override
+  String get filmLinePink => 'Pink';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Downloading your voice. Stay on this screen.';
+
+  @override
   String get filmVoiceTitle => 'Film voice';
 
   @override
@@ -1570,6 +1641,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loadingHide => 'Sembunyikan indikator pemuatan';
+
+  @override
+  String get paywallStartWithPro => 'Mulai dengan Pro';
 
   @override
   String get paywallPlanWeekly => 'Mingguan';
@@ -1968,6 +2042,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Pilih cara untuk melanjutkan.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Pahami dirimu lebih dalam';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'dari sebelumnya';
+
+  @override
+  String get loginSignUpWithApple => 'Daftar dengan Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Daftar dengan Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Lanjutkan dengan Google';
@@ -2603,6 +2692,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get conversationAskHistoryUnreadSemantics =>
       'Riwayat, balasan belum dibaca';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Untuk mencapai tujuanku hari ini, sebaiknya aku berkirim pesan atau bertemu langsung?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Dalam waktu dekat, sebaiknya aku bepergian atau menabung?';
+
+  @override
+  String get conversationGuideExReturn => 'Mungkinkah mantanku kembali?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'Riwayat';

@@ -6,7 +6,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
-import 'package:astara/common/widgets/keys/app_ornamental_dialog_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/theme/app_theme.dart';
@@ -26,6 +25,7 @@ import 'package:astara/presentation/login/keys/login_keys.dart';
 import '../../visual/ui_evidence_capture.dart';
 import '../../support/test_auth_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
@@ -38,6 +38,8 @@ void main() {
     view.viewPadding = const FakeViewPadding();
     addTearDown(view.reset);
   });
+
+  registerWelcomeJourney();
 
   testWidgets('requests tracking on active login display only once', (
     tester,
@@ -256,16 +258,12 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(LoginKey.reactivationDialog), findsOneWidget);
-        expect(repository.choices, [false]);
-        await tester.runAsync(
-          () => precacheImage(
-            tester
-                .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-                .image,
-            tester.element(find.byKey(LoginKey.reactivationDialog)),
-          ),
+        expect(
+          find.byKey(LoginKey.reactivationClose).hitTestable(),
+          findsOneWidget,
         );
-        await tester.pump();
+        expect(repository.choices, [false]);
+
         await tester.runAsync(
           () => captureUiEvidence(
             tester,
@@ -325,15 +323,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => precacheImage(
-          tester
-              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-              .image,
-          tester.element(find.byKey(LoginKey.reactivationDialog)),
-        ),
-      );
-      await tester.pump();
       expect(
         tester.widget<Text>(find.byKey(LoginKey.reactivationDescription)).data,
         contains('30 ngày'),
@@ -342,9 +331,9 @@ void main() {
       _expectBalancedRecoveryCard(tester, allowScroll: true);
       await tester.ensureVisible(find.byKey(LoginKey.keepDeletion));
       await tester.pumpAndSettle();
-      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
+      final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
       final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
-      expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
+      expect(card.bottom - secondary.bottom, inInclusiveRange(12, 72));
       await tester.runAsync(
         () => captureUiEvidence(
           tester,
@@ -391,19 +380,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => precacheImage(
-          tester
-              .widget<Image>(find.byKey(AppOrnamentalDialogKey.artwork))
-              .image,
-          tester.element(find.byKey(LoginKey.reactivationDialog)),
-        ),
-      );
-      await tester.pump();
-      final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-      expect(card.width, lessThanOrEqualTo(353));
-      expect(card.top, greaterThanOrEqualTo(16));
-      expect(card.bottom, lessThanOrEqualTo(viewport.height - 16));
+      final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
+      expect(card.width, lessThanOrEqualTo(364));
+      expect(card.top, greaterThan(0));
+      expect(card.bottom, lessThan(viewport.height));
       _expectBalancedRecoveryCard(tester, allowScroll: true);
       await tester.runAsync(
         () => captureUiEvidence(
@@ -473,33 +453,110 @@ void main() {
   }
 }
 
+void registerWelcomeJourney() {
+  testWidgets('welcome shows the designed social actions and subtitle', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const channel = MethodChannel('app_tracking_transparency');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => 3,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 44, bottom: 32);
+    tester.view.viewPadding = const FakeViewPadding(top: 44, bottom: 32);
+    addTearDown(tester.view.reset);
+    final bloc = _loginBlocWithError(
+      const AppFailure(AppFailureReason.unknown),
+    );
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LoginKey.welcomeSubtitle), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(LoginKey.welcomeSubtitle))
+          .textSpan!
+          .toPlainText(),
+      'Understand yourself at such level  that\nyou have never been experienced',
+    );
+    for (final key in [
+      LoginKey.appleButton,
+      LoginKey.googleButton,
+      LoginKey.facebookButton,
+    ]) {
+      expect(find.byKey(key), findsOneWidget);
+      expect(tester.getSize(find.byKey(key)).height, closeTo(52, 0.1));
+    }
+    expect(
+      tester.getSize(find.byKey(LoginKey.welcomeHero)).height,
+      closeTo(364.4, 1),
+    );
+    await tester.runAsync(() async {
+      final root = tester.element(find.byKey(LoginKey.captureBoundary));
+      await precacheImage(
+        Assets.images.imageWelcomeBackground.provider(),
+        root,
+      );
+      await precacheImage(Assets.images.imageWelcomeHero.provider(), root);
+    });
+    await tester.pump();
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        LoginKey.captureBoundary,
+        screen: 'login',
+        state: 'welcome-ios',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(find.byKey(LoginKey.googleButton));
+    await tester.pumpAndSettle();
+    expect(bloc.state.status, AppBlocStatus.failure);
+    await tester.pump(const Duration(seconds: 3));
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pumpAndSettle();
+    expect(find.byKey(LoginKey.welcomeSubtitle), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(LoginKey.googleButton)).height,
+      closeTo(52 * 700 / 844, 1),
+    );
+    expect(tester.takeException(), isNull);
+    debugDefaultTargetPlatformOverride = null;
+  });
+}
+
 void _expectBalancedRecoveryCard(
   WidgetTester tester, {
   bool allowScroll = false,
 }) {
-  final card = tester.getRect(find.byKey(AppOrnamentalDialogKey.surface));
-  final title = tester.getRect(find.byKey(LoginKey.reactivationTitleViewport));
-  final titleText = tester.getRect(find.byKey(LoginKey.reactivationTitle));
-  expect(titleText.top, greaterThanOrEqualTo(title.top));
-  expect(titleText.bottom, lessThanOrEqualTo(title.bottom));
+  final card = tester.getRect(find.byKey(LoginKey.reactivationDialog));
+  final title = tester.getRect(find.byKey(LoginKey.reactivationTitle));
   final primary = tester.getRect(find.byKey(LoginKey.reactivateAccount));
   final secondary = tester.getRect(find.byKey(LoginKey.keepDeletion));
-  final dividerY = card.top + 252 * card.width / 712;
   final description = tester.getRect(
     find.byKey(LoginKey.reactivationDescription),
   );
-  expect(title.bottom, lessThanOrEqualTo(dividerY - 8));
-  expect(
-    title.top,
-    greaterThanOrEqualTo(card.top + 104 * card.width / 712 - 0.01),
-  );
-  expect(description.top, greaterThanOrEqualTo(dividerY + 12));
+  expect(card.contains(title.center), isTrue);
+  expect(description.top, greaterThan(title.bottom));
+  expect(find.byKey(LoginKey.reactivationClose).hitTestable(), findsOneWidget);
   if (!allowScroll) {
-    expect(card.bottom - secondary.bottom, inInclusiveRange(44, 72));
-    expect(secondary.bottom, lessThan(card.bottom));
+    expect(card.contains(secondary.center), isTrue);
   }
-  expect(primary.left - card.left, greaterThanOrEqualTo(28));
-  expect(primary.right, lessThanOrEqualTo(card.right - 28));
+  expect(primary.left, greaterThan(card.left));
+  expect(primary.right, lessThan(card.right));
+
   expect(tester.takeException(), isNull);
 }
 

@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "วันนี้ควรส่งข้อความหรือไปพบกันเพื่อให้บรรลุเป้าหมายดี?",
+  "conversationGuideTravelOrSave": "เร็ว ๆ นี้ควรเดินทางท่องเที่ยวหรือเก็บเงินดี?",
+  "conversationGuideExReturn": "แฟนเก่าจะกลับมาไหม?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "th",
   "appTitle": "Astara",
@@ -26,6 +29,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "เล่น",
+  "homeUpcomingTitle": "เหตุการณ์ที่กำลังจะมาถึง",
+  "homeChatWithPriest": "คุยกับThe Priest",
   "homeUpcomingTransitsEmpty": "ไม่มีดาวจรสำคัญในช่วง 3 เดือนข้างหน้า",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -221,7 +227,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "ถามผู้ชี้แนะ",
+  "homeTransitOrbitDetailAskPriest": "ถามThe Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1294,11 +1300,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "ถามผู้ชี้แนะ",
+  "chartCycleAskPriest": "ถามThe Priest",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "ถามเกี่ยวกับวัฏจักรชีวิตนี้และรับคำแนะนำจากผู้ชี้แนะ",
+  "chartCycleAskPriestDescription": "ถามเกี่ยวกับวัฏจักรชีวิตนี้และรับคำแนะนำจากThe Priest",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1467,7 +1473,7 @@
   },
   "houseDetailZodiacLabel": "ราศี",
   "houseDetailPlanets": "ดาวในเรือนนี้",
-  "houseDetailAskPriestDescription": "ถามเกี่ยวกับ{house} ในดวงของคุณและรับคำแนะนำจากผู้ชี้แนะ",
+  "houseDetailAskPriestDescription": "ถามเกี่ยวกับ{house} ในดวงของคุณและรับคำแนะนำจากThe Priest",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1589,7 +1595,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "สำรวจว่าตำแหน่งของ{planet} มีอิทธิพลต่อดวงของคุณอย่างไร และรับคำแนะนำจากผู้ชี้แนะ",
+  "planetDetailAskPriestDescription": "สำรวจว่าตำแหน่งของ{planet} มีอิทธิพลต่อดวงของคุณอย่างไร และรับคำแนะนำจากThe Priest",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1650,8 +1656,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "ถามผู้ชี้แนะ",
-  "calendarAskPriestCaption": "ถามเกี่ยวกับปฏิทินเฉพาะคุณและรับคำแนะนำจากผู้ชี้แนะ",
+  "calendarAskPriest": "ถามThe Priest",
+  "calendarAskPriestCaption": "ถามเกี่ยวกับปฏิทินเฉพาะคุณและรับคำแนะนำจากThe Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1804,7 +1810,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "ถามผู้ชี้แนะ",
+  "askPriestTitle": "ถามThe Priest",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1840,6 +1846,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "เริ่มต้นด้วย Pro",
   "paywallPlanWeekly": "รายสัปดาห์",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -1888,11 +1895,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "พบกับผู้ชี้แนะ",
+  "onboardingSlide1Title": "พบกับThe Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "ผู้ชี้แนะถ่ายทอดภูมิปัญญาดั้งเดิมด้วยภาษาที่เข้าถึงง่าย คุณไม่จำเป็นต้องรู้เรื่องโหราศาสตร์หรือศาสตร์เวทมาก่อนก็เข้าใจคำแนะนำได้",
+  "onboardingSlide1Description": "The Priestถ่ายทอดภูมิปัญญาดั้งเดิมด้วยภาษาที่เข้าถึงง่าย คุณไม่จำเป็นต้องรู้เรื่องโหราศาสตร์หรือศาสตร์เวทมาก่อนก็เข้าใจคำแนะนำได้",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1979,7 +1986,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "คำตีความทางโหราศาสตร์",
-  "ahaMomentContent": "ณ วินาทีที่คุณเกิด ตำแหน่งของดวงดาวได้เริ่มต้นเส้นทางทางจิตวิญญาณอันเข้มแข็งในเรือนแห่งความสัมพันธ์และความทุ่มเท\n\nผู้ชี้แนะกล่าวไว้ว่า “สิ่งที่คุณแสวงหาก็กำลังมุ่งมาหาคุณด้วยความเร็วแสงเช่นกัน”",
+  "ahaMomentContent": "ณ วินาทีที่คุณเกิด ตำแหน่งของดวงดาวได้เริ่มต้นเส้นทางทางจิตวิญญาณอันเข้มแข็งในเรือนแห่งความสัมพันธ์และความทุ่มเท\n\nThe Priestกล่าวไว้ว่า “สิ่งที่คุณแสวงหาก็กำลังมุ่งมาหาคุณด้วยความเร็วแสงเช่นกัน”",
   "onboardingBirthDateTitle": "คุณเกิดวันที่เท่าไร?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2084,6 +2091,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "เข้าใจตัวเองอย่างลึกซึ้ง",
+  "loginWelcomeSubtitleEmphasis": "กว่าที่เคย",
+  "loginSignUpWithApple": "สมัครด้วย Apple",
+  "loginSignUpWithGoogle": "สมัครด้วย Google",
+  "loginSignUpWithFacebook": "สมัครด้วย Facebook",
   "loginContinueWithGoogle": "ดำเนินการต่อด้วย Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"
@@ -2110,11 +2122,11 @@
   },
   "deepenYourCosmicJourneyTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
   "deepenYourCosmicJourneyDescription": "ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน",
-  "proAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 8 ครั้ง",
+  "proAskPriestDaily": "ถามThe Priestได้วันละ 8 ครั้ง",
   "proExplorePersonalProfiles": "บันทึกโปรไฟล์เทียบดวงได้รวม 4 โปรไฟล์ (ฟรี 1 + เพิ่มอีก 3 ด้วย Pro)",
   "proDiscoverSynastry": "ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์",
   "proFreeBirthChartRectification": "ปรับเวลาเกิดฟรีเพื่อให้ดวงกำเนิดแม่นยำขึ้น",
-  "lifetimeAskPriestDaily": "ถามผู้ชี้แนะได้วันละ 10 ครั้ง",
+  "lifetimeAskPriestDaily": "ถามThe Priestได้วันละ 10 ครั้ง",
   "lifetimeExploreProfiles": "สำรวจได้สูงสุด 8 โปรไฟล์",
   "lifetimePayOnceForever": "จ่ายครั้งเดียว สำรวจได้ตลอดไป",
   "lifetimeDiscoverSynastry": "ค้นพบสายสัมพันธ์ที่ลึกขึ้นผ่านดวงสัมพันธ์",
@@ -2376,7 +2388,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "ให้ผู้ชี้แนะอ่านบันทึกของคุณ",
+  "journalAiOptinTitle": "ให้The Priestอ่านบันทึกของคุณ",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2384,11 +2396,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "ให้ผู้ชี้แนะอ่านบันทึกของคุณไหม?",
+  "journalAiOptinConsentTitle": "ให้The Priestอ่านบันทึกของคุณไหม?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "อนุญาตให้ผู้ชี้แนะอ่านบันทึกเพื่อปรับคำอ่านให้เหมาะกับคุณไหม? คุณปิดได้ทุกเมื่อ",
+  "journalAiOptinConsentDescription": "อนุญาตให้The Priestอ่านบันทึกเพื่อปรับคำอ่านให้เหมาะกับคุณไหม? คุณปิดได้ทุกเมื่อ",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2597,12 +2609,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "ลบบันทึก",
-  "conversationAskTitle": "ถามผู้ชี้แนะ",
-  "conversationAskDescription": "เล่าเรื่องที่คุณสงสัย ผู้ชี้แนะจะอ่านดวงของคุณเพื่อให้มุมมองและคำแนะนำ",
+  "conversationAskTitle": "ถามThe Priest",
+  "conversationAskDescription": "เล่าเรื่องที่คุณสงสัย The Priestจะอ่านดวงของคุณเพื่อให้มุมมองและคำแนะนำ",
   "conversationAskPlaceholder": "ถามคำถามของคุณ...",
   "conversationAskQuotaExhausted": "คุณใช้สิทธิ์ถามของวันนี้ครบแล้ว กลับมาใหม่พรุ่งนี้",
-  "conversationAskQuotaFreeExhausted": "คุณใช้สิทธิ์ถามผู้ชี้แนะของวันนี้ครบแล้ว",
-  "conversationAskQuotaUpgrade": "อัปเกรดเป็น Astara Pro เพื่อพูดคุยกับผู้ชี้แนะและรับคำแนะนำเฉพาะคุณ",
+  "conversationAskQuotaFreeExhausted": "คุณใช้สิทธิ์ถามThe Priestของวันนี้ครบแล้ว",
+  "conversationAskQuotaUpgrade": "อัปเกรดเป็น Astara Pro เพื่อพูดคุยกับThe Priestและรับคำแนะนำเฉพาะคุณ",
   "conversationAskQuota": "วันนี้เหลือ {remaining}/{total} คำถาม",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2640,7 +2652,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "ถามผู้ชี้แนะ",
+  "askLetterListComposeSemantics": "ถามThe Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2648,7 +2660,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "ส่งคำถามแรกเพื่อรับคำตอบจากผู้ชี้แนะ",
+  "conversationListEmptyDescription": "ส่งคำถามแรกเพื่อรับคำตอบจากThe Priest",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2761,7 +2773,7 @@
   "conversationSuggestionWorkExam": "ฉันกำลังจะมีสอบสำคัญ จะตั้งสติและทำให้ดีที่สุดได้ยังไง?",
   "conversationSuggestionWorkFinancialSecurity": "ก้าวไหนจะช่วยให้ฉันรู้สึกมั่นคงทางการเงินขึ้น?",
   "conversationSuggestionWorkGrowSavings": "ฉันมีเงินเก็บอยู่บ้าง ควรวางแนวทางต่อยอดเงินยังไง?",
-  "conversationComposeDescription": "เล่าสิ่งที่อยู่ในใจ ผู้ชี้แนะจะใช้ดวงของคุณประกอบมุมมองและคำแนะนำ",
+  "conversationComposeDescription": "เล่าสิ่งที่อยู่ในใจ The Priestจะใช้ดวงของคุณประกอบมุมมองและคำแนะนำ",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2769,7 +2781,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "ถามผู้ชี้แนะ",
+  "conversationComposeQuoteLabel": "ถามThe Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2806,11 +2818,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "ผู้ชี้แนะ",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "ผู้ชี้แนะกำลังอ่าน",
+  "conversationDetailPriestReadingLabel": "The Priestกำลังอ่าน",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2981,8 +2993,8 @@
   "commonCancel": "ยกเลิก",
   "deleteAccountSuccess": "ปิดใช้งานบัญชีแล้ว และกำหนดลบในอีก 30 วัน",
   "logoutSuccess": "ออกจากระบบแล้ว",
-  "conversationLocationPermissionTitle": "อนุญาตตำแหน่งเพื่อถามผู้ชี้แนะ",
-  "conversationLocationPermissionDescription": "ตำแหน่งของคุณช่วยให้ผู้ชี้แนะให้คำแนะนำตามพื้นที่ที่คุณอยู่ คำถามและรายละเอียดจะเก็บไว้ที่นี่ และจะยังไม่ส่งจนกว่าคุณจะอนุญาตให้เข้าถึงตำแหน่ง",
+  "conversationLocationPermissionTitle": "อนุญาตตำแหน่งเพื่อถามThe Priest",
+  "conversationLocationPermissionDescription": "ตำแหน่งของคุณช่วยให้The Priestให้คำแนะนำตามพื้นที่ที่คุณอยู่ คำถามและรายละเอียดจะเก็บไว้ที่นี่ และจะยังไม่ส่งจนกว่าคุณจะอนุญาตให้เข้าถึงตำแหน่ง",
   "conversationLocationPermissionAction": "อนุญาตตำแหน่ง",
   "conversationLocationSettingsDescription": "Astara ยังเข้าถึงตำแหน่งไม่ได้ เปิดสิทธิ์ในการตั้งค่าแล้วกลับมาดำเนินการต่อ คำถามและรายละเอียดจะอยู่ที่นี่จนกว่าจะได้รับอนุญาต",
   "onboardingLocationTitle": "ก่อนเริ่มต้น",
@@ -3076,7 +3088,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "ผู้ชี้แนะ",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3088,7 +3100,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "ผู้ชี้แนะกำลังอ่านดวงของคุณ",
+  "rectificationQaWaitingLabel": "The Priestกำลังอ่านดวงของคุณ",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3338,7 +3350,7 @@
   "synastryFeatureCompatibilityPoints": "คะแนนความเข้ากันได้",
   "synastryFeaturePlanetaryConjunctions": "มุมกุมของดาว",
   "synastryFeatureKarmicBonding": "ตัวบ่งชี้สายสัมพันธ์ทางจิตวิญญาณและกรรม",
-  "synastryFeatureSealedRemedies": "คำแนะนำทางโหราศาสตร์จากผู้ชี้แนะในซองจดหมาย",
+  "synastryFeatureSealedRemedies": "คำแนะนำทางโหราศาสตร์จากThe Priestในซองจดหมาย",
   "synastryHistoryTitle": "คนที่คุณเคยเทียบดวงด้วย",
   "synastryProfileCapFree": "คุณเพิ่มโปรไฟล์ครบ {count} โปรไฟล์แล้ว (ฟรี)",
   "@synastryProfileCapFree": {
@@ -3372,7 +3384,7 @@
   "synastryBirthTimeLabel": "เวลาเกิด",
   "synastrySaveProfile": "บันทึกคนเทียบดวง",
   "synastryPendingTitle": "กำลังวิเคราะห์ความเข้ากันได้...",
-  "synastryPendingSubtitle": "ผู้ชี้แนะกำลังอ่านและเชื่อมโยงข้อมูลเพื่อเตรียมคำอ่านเฉพาะคุณ อาจใช้เวลาสักครู่!",
+  "synastryPendingSubtitle": "The Priestกำลังอ่านและเชื่อมโยงข้อมูลเพื่อเตรียมคำอ่านเฉพาะคุณ อาจใช้เวลาสักครู่!",
   "synastryPendingPreparationTitle": "กำลังรวบรวมข้อมูล",
   "synastryPendingPreparationDescription": "กำลังเปรียบเทียบข้อมูลความเข้ากันได้",
   "synastryPendingPreparationDescription2": "กำลังจัดระเบียบข้อมูลของคุณทั้งสอง",

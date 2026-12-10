@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/core/theme/app_radius.dart';
-import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/presentation/onboarding/carousel/onboarding_carousel_slide_data.dart';
 import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_slide.dart';
+import 'package:astara/common/widgets/button/app_glass_button.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -39,23 +39,18 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
   List<OnboardingCarouselSlideData> _slides(AppLocalizations l10n) => [
     OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselPriest,
+      // Keep the doorway framing of Figma 3216:8001 as the viewport changes.
+      artworkScale: 1.12,
+      artworkAlignment: const Alignment(0, -0.8),
       title: l10n.onboardingSlide1Title,
       description: l10n.onboardingSlide1Description,
     ),
     OnboardingCarouselSlideData(
-      artwork: Assets.videos.onboardingCarouselBirthTime,
-      title: l10n.onboardingSlide4Title,
-      description: l10n.onboardingSlide4Description,
-    ),
-    OnboardingCarouselSlideData(
       artwork: Assets.videos.onboardingCarouselCompatibility,
+      artworkScale: 1.2,
+      artworkAlignment: const Alignment(0, -0.6),
       title: l10n.onboardingSlide5Title,
       description: l10n.onboardingSlide5Description,
-    ),
-    OnboardingCarouselSlideData(
-      artwork: Assets.videos.onboardingCarouselTiming,
-      title: l10n.onboardingSlide6Title,
-      description: l10n.onboardingSlide6Description,
     ),
   ];
 
@@ -129,8 +124,8 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
               ),
               //* Skip Section: Keep the exit action fixed above the artwork.
               Positioned(
-                top: topInset + context.h(12),
-                right: context.w(24),
+                top: topInset + context.h(6),
+                right: context.w(12),
                 child: TextButton(
                   key: OnboardingKey.carouselSkipButton,
                   onPressed: _complete,
@@ -149,6 +144,7 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                   ),
                   child: Text(
                     l10n.onboardingSkip,
+                    key: OnboardingKey.carouselSkipLabel,
                     style: context.textTheme.body.text4Medium.copyWith(
                       color: context.appColors.text.onOverlaySecondary,
                     ),
@@ -176,10 +172,10 @@ class _OnboardingCarouselState extends State<OnboardingCarousel> {
                       ),
                     ),
                     SizedBox(height: context.h(24)),
-                    AppButton(
-                      label: l10n.onboardingContinue,
+                    AppGlassButton(
                       buttonKey: OnboardingKey.carouselContinueButton,
-                      size: AppButtonSize.l,
+                      labelKey: OnboardingKey.carouselContinueLabel,
+                      label: l10n.onboardingContinue,
                       onPressed: () => _onContinue(slides.length),
                     ),
                   ],

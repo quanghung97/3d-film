@@ -10,8 +10,11 @@ abstract final class Routes {
 
   static const String login = '/login';
 
-  /// Post-auth landing screen.
+  /// Upcoming Events; the default landing for returning sessions.
   static const String home = '/home';
+
+  /// Film birth chart, selected after completing onboarding.
+  static const String birthChart = '/birth-chart';
 
   /// Personalized Calendar tab, including arrival from the daily digest.
   static const String calendarTab = '/calendar';

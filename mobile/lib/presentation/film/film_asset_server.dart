@@ -7,17 +7,22 @@ import 'package:flutter/services.dart';
 /// Serves the bundled Film site on an ephemeral IPv4 loopback port.
 final class FilmAssetServer {
   /// Creates a server for the bundled Film assets.
-  FilmAssetServer({required this._voicePackFor}) : _bundle = rootBundle;
+  FilmAssetServer({required this._voicePackFor, this.nativeChrome = false})
+    : _bundle = rootBundle;
 
   static const _assetRoot = 'assets/film_web/';
   static const _indexAsset = '${_assetRoot}index.html';
   static const _nativeFonts = <String, String>{
     'fonts/Lora-Variable.ttf': 'assets/fonts/Lora-Variable.ttf',
-    'fonts/Manjari-Regular.ttf': 'assets/fonts/Manjari-Regular.ttf',
+    'fonts/IBMPlexMono-Regular.ttf': 'assets/fonts/IBMPlexMono-Regular.ttf',
+    'fonts/IBMPlexMono-Medium.ttf': 'assets/fonts/IBMPlexMono-Medium.ttf',
+    'fonts/IBMPlexMono-SemiBold.ttf': 'assets/fonts/IBMPlexMono-SemiBold.ttf',
+    'fonts/IBMPlexMono-Bold.ttf': 'assets/fonts/IBMPlexMono-Bold.ttf',
   };
 
   final AssetBundle _bundle;
   final FilmVoicePackStore? Function(String locale) _voicePackFor;
+  final bool nativeChrome;
 
   HttpServer? _server;
   Set<String> _assets = const {};
@@ -45,7 +50,10 @@ final class FilmAssetServer {
       scheme: 'http',
       host: _server!.address.address,
       port: _server!.port,
-      queryParameters: const {'layout': 'portrait'},
+      queryParameters: {
+        'layout': 'portrait',
+        if (nativeChrome) 'chrome': 'native',
+      },
     );
   }
 

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { resolveFilmManifest, type ResolvedFilm } from "./film-manifest";
+import { buildLocalOverviewFilm, resolveFilmManifest, type ResolvedFilm } from "./film-manifest";
 
 export type FilmChartPayload = {
   schemaVersion: 1;
@@ -230,13 +230,15 @@ const normalize = (input: unknown): FilmChartPayload => {
 
 export const parseFilmChartPayload = normalize;
 export const getFilmChart = () => current;
-export const setFilmChart = (payload: unknown) => {
-  current = normalize(payload);
+let localOverviewRevision = 0;
+export const setFilmChart = (payload: unknown, localOverview = false) => {
+  const chart = normalize(payload);
+  current = localOverview ? { ...chart, film: buildLocalOverviewFilm(chart, ++localOverviewRevision) } : chart;
   notify();
 };
-export const setFilmManifest = (manifest: unknown) => {
+export const setFilmManifest = (manifest: unknown, englishFallback = false) => {
   if (!current) throw new TypeError("The Film chart is unavailable");
-  const film = resolveFilmManifest(manifest, current);
+  const film = resolveFilmManifest(manifest, current, englishFallback);
   if (current.film?.id === film.id) return;
   current = { ...current, film };
   notify();

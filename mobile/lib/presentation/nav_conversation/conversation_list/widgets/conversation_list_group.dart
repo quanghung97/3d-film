@@ -9,7 +9,7 @@ import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
-/// Renders one local-date heading and its opened or sealed letter cards.
+/// Renders one local-date heading and its conversation rows.
 class ConversationDateGroupSection extends StatelessWidget {
   const ConversationDateGroupSection({
     required this.group,
@@ -28,14 +28,15 @@ class ConversationDateGroupSection extends StatelessWidget {
         Text(
           _groupLabel(context),
           key: ConversationListKey.dateGroup(group.date),
-          style: context.textTheme.body.text5.semibold
-              .copyWith(color: context.appColors.text.base.white)
-              .fontNormal,
+          style: context.textTheme.body.text3Normal140.copyWith(
+            fontFamily: 'IBM Plex Mono',
+            color: context.appColors.text.base.white,
+          ),
         ),
         SizedBox(height: 8.h),
-        for (final conversation in group.conversations) ...[
+        for (final (index, conversation) in group.conversations.indexed) ...[
+          if (index > 0) SizedBox(height: 8.h),
           _conversationCard(conversation),
-          SizedBox(height: 16.h),
         ],
       ],
     );
@@ -58,7 +59,7 @@ class ConversationDateGroupSection extends StatelessWidget {
     )) {
       return l10n.askLetterListYesterday;
     }
-    return DateFormat.yMMMMd(
+    return DateFormat.MMMMd(
       Localizations.localeOf(context).toString(),
     ).format(group.date);
   }

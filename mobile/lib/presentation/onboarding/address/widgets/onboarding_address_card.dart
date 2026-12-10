@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/common/widgets/app_dialog_bg.dart';
 import 'package:astara/common/widgets/search/app_search_field.dart';
-import 'package:astara/common/widgets/text_gradient.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/core/theme/app_gradients.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
@@ -32,59 +29,38 @@ class OnboardingAddressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final typography = AppTypography.of(context);
-
+    ScreenUtilPlus.of(context);
     return SizedBox(
       key: OnboardingKey.addressCard,
       width: double.infinity,
-      height: 343.h,
-      child: Stack(
-        children: [
-          const Positioned.fill(child: AppDialogBg()),
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: 32.h,
-                left: 24.w,
-                right: 24.w,
-                bottom: 24.h,
-              ),
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (context, value, child) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    //* Address Label Section: Identifies the birthplace field.
-                    Text(
-                      l10n.onboardingAddressCityLabel,
-                      key: OnboardingKey.addressLabel,
-                      style: typography.body.compact.semibold.copyWith(
-                        color: context.appColors.text.onPrimary,
-                        fontSize: 12.sp,
-                        height: 16 / 12,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    //* Address Search Section: Captures the city query.
-                    AppSearchField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      fieldKey: OnboardingKey.addressSearchField,
-                      hintText: l10n.onboardingAddressSearchHint,
-                      onChanged: onQueryChanged,
-                    ),
-                    if (value.text.trim().length >= 2 &&
-                        searchState.status != AddressSearchStatus.idle &&
-                        searchState.query == value.text) ...[
-                      SizedBox(height: 8.h),
-                      Expanded(child: _buildSearchContent(context)),
-                    ],
-                  ],
+      height: 247.h,
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (context, value, child) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            //* Address Search Section: Captures the city query.
+            AppSearchField(
+              onDarkSurface: true,
+              controller: controller,
+              focusNode: focusNode,
+              fieldKey: OnboardingKey.addressSearchField,
+              hintText: l10n.onboardingAddressSearchHint,
+              onChanged: onQueryChanged,
+            ),
+            if (value.text.trim().length >= 2 &&
+                searchState.status != AddressSearchStatus.idle &&
+                searchState.query == value.text) ...[
+              SizedBox(height: 12.h),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: _buildSearchContent(context),
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -93,7 +69,7 @@ class OnboardingAddressCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final messageStyle = AppTypography.of(
       context,
-    ).body.compact.copyWith(color: context.appColors.text.primary);
+    ).body.compact.copyWith(color: context.appColors.text.onOverlay);
     return switch (searchState.status) {
       AddressSearchStatus.loading => Padding(
         padding: EdgeInsets.only(top: 16.h),
@@ -125,16 +101,15 @@ class OnboardingAddressCard extends StatelessWidget {
   Widget _buildResults(BuildContext context) => Container(
     key: OnboardingKey.addressResults,
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.5),
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(AppRadius.xs),
-      border: Border.all(
-        color: context.appColors.text.primary.withValues(alpha: 0.15),
-      ),
+      border: Border.all(color: context.appColors.border.faint),
     ),
     clipBehavior: Clip.antiAlias,
     child: ListView.separated(
       key: OnboardingKey.addressResultsList,
       primary: false,
+      shrinkWrap: true,
       padding: EdgeInsets.zero,
       itemCount: searchState.results.length,
       itemBuilder: (context, index) => _AddressResultRow(
@@ -166,8 +141,8 @@ class _AddressResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: highlighted
-        ? context.appColors.surface.frame
-        : Colors.white.withValues(alpha: 10 / 255),
+        ? AppColors.onboardingSelectedFill
+        : context.appColors.bg.unactive.withValues(alpha: 0.1),
     child: InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -184,19 +159,18 @@ class _AddressResultRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.body.text4Intrinsic.copyWith(
                     color: highlighted
-                        ? context.appColors.text.darkBlue.primary
-                        : context.appColors.text.muted,
+                        ? context.appColors.text.onOverlay
+                        : context.appColors.text.onOverlaySecondary,
                   ),
                 ),
               ),
               if (highlighted) ...[
                 SizedBox(width: 8.w),
-                TextGradient(
-                  gradient: AppGradients.primaryBorder,
-                  child: Text(
-                    selectLabel,
-                    key: OnboardingKey.addressResultSelect(place.placeId),
-                    style: context.textTheme.body.text5,
+                Text(
+                  selectLabel,
+                  key: OnboardingKey.addressResultSelect(place.placeId),
+                  style: context.textTheme.body.text5Intrinsic.copyWith(
+                    color: context.appColors.text.onOverlay,
                   ),
                 ),
               ],

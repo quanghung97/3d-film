@@ -29,6 +29,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGreetingFallback => 'Xin chào!';
 
   @override
+  String get homeUpcomingPlay => 'Phát';
+
+  @override
+  String get homeUpcomingTitle => 'Sự kiện sắp tới';
+
+  @override
+  String get homeChatWithPriest => 'Trò chuyện với The Priest';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Không có vận trình lớn nào trong 3 tháng tới.';
 
@@ -1467,6 +1476,68 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'BẦU TRỜI CỦA BẠN';
+
+  @override
+  String get filmOverviewTitle => 'Lá số được dựng từ thông tin của bạn.';
+
+  @override
+  String get filmExploreHint =>
+      'Chạm vào ASC hoặc một hành tinh để xem vị trí. Chạm vào biểu tượng cung hoặc số nhà để mở nhà đó, hoặc xem tất cả trong Khám phá.';
+
+  @override
+  String get filmViewAspect => 'Hiện góc chiếu';
+
+  @override
+  String get filmHideAspect => 'Ẩn góc chiếu';
+
+  @override
+  String get filmAskNow => 'Hỏi ngay';
+
+  @override
+  String get filmViewOverview => 'Xem tổng quan';
+
+  @override
+  String get filmImageInformation => 'Thông tin hình ảnh';
+
+  @override
+  String get filmExploreMenu => 'Khám phá';
+
+  @override
+  String get filmSidebarBirthChart => 'Lá số';
+
+  @override
+  String get filmSettingsTitle => 'Cài đặt';
+
+  @override
+  String get filmSettingsVoice => 'Giọng đọc video';
+
+  @override
+  String get filmSettingsStyle => 'Phong cách video';
+
+  @override
+  String get filmLineColor => 'Màu đường nét';
+
+  @override
+  String get filmPreferenceChange => 'Thay đổi';
+
+  @override
+  String get filmLineGreen => 'Xanh lá';
+
+  @override
+  String get filmLineBlue => 'Xanh dương';
+
+  @override
+  String get filmLineWhite => 'Trắng';
+
+  @override
+  String get filmLinePink => 'Hồng';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Đang tải giọng đọc. Vui lòng ở lại màn hình này.';
+
+  @override
   String get filmVoiceTitle => 'Giọng đọc Film';
 
   @override
@@ -1541,6 +1612,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loadingHide => 'Ẩn trạng thái tải';
+
+  @override
+  String get paywallStartWithPro => 'Bắt đầu với Pro';
 
   @override
   String get paywallPlanWeekly => 'Hàng tuần';
@@ -1942,6 +2016,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loginSubtitle => 'Chọn một cách để tiếp tục.';
+
+  @override
+  String get loginWelcomeSubtitle => 'Thấu hiểu bản thân sâu sắc hơn';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'bao giờ hết';
+
+  @override
+  String get loginSignUpWithApple => 'Đăng ký bằng Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Đăng ký bằng Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Đăng ký bằng Facebook';
 
   @override
   String get loginContinueWithGoogle => 'Tiếp tục với Google';
@@ -2579,6 +2668,23 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get conversationAskHistoryUnreadSemantics =>
       'Lịch sử, có phản hồi chưa đọc';
+
+  @override
+  String get conversationFilmGuide => 'Người dẫn đường của bạn';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Hôm nay tôi nên nhắn tin hay gặp trực tiếp để đạt mục tiêu?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Sắp tới tôi nên đi du lịch hay tiết kiệm tiền?';
+
+  @override
+  String get conversationGuideExReturn => 'Người cũ có thể quay lại không?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'Thêm câu hỏi';
 
   @override
   String get conversationHistoryTitle => 'Lịch sử';
@@ -3370,11 +3476,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Cho phép vị trí để hỏi Priest';
+      'Cho phép vị trí để hỏi The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Vị trí giúp Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.';
+      'Vị trí giúp The Priest đưa ra lời khuyên phù hợp với nơi bạn đang ở. Câu hỏi và phần mô tả vẫn được giữ ở đây, chỉ gửi sau khi bạn cho phép truy cập vị trí.';
 
   @override
   String get conversationLocationPermissionAction => 'Cho phép vị trí';

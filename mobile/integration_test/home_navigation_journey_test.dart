@@ -1,10 +1,19 @@
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
+import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/film/film_sky_ephemeris.dart';
+import 'package:astara/domain/film/film_upcoming.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/domain/transit/entities/transit_event_topic.dart';
+import 'package:astara/presentation/film/keys/film_key.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
-import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -24,6 +33,7 @@ import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
+import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/journal/entities/journal_pin_status.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
@@ -50,6 +60,7 @@ import 'package:astara/presentation/nav_chart/keys/chart_key.dart';
 import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/home_page_view.dart';
+import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -84,6 +95,208 @@ import 'package:astara/core/analytics/screen_view_tracker.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('CAPTURE_PROFILE_LAYOUT')) {
+    testWidgets('Profile renders from the sidebar and returns to Home', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          sidebarNavigation: true,
+          user: const UserEntity(
+            id: 'profile-layout',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            name: 'Arjuna',
+            email: 'arjuna@lifelight.ast',
+            readingVoice: ReadingVoiceEnum.poeticStoryteller,
+            readingLength: ReadingDepthEnum.balanced,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('profile')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NavProfileKey.username).hitTestable(), findsOneWidget);
+      final back = find.byKey(NavProfileKey.back);
+      expect(back.hitTestable(), findsOneWidget);
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .substring(0, 19)
+          .replaceAll(RegExp('[-:]'), '')
+          .replaceFirst('T', '-');
+      await binding.takeScreenshot(
+        'profile--sidebar-entry--iphone-17e--en--western--$stamp',
+      );
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.upcomingList).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    return;
+  }
+  testWidgets(
+    'Birth chart and native Upcoming Events open the selected TSX scene',
+    (tester) async {
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final events = _HomeFilmEvents();
+      await tester.pumpWidget(
+        _harness(
+          sidebarNavigation: true,
+          initialIndex: AppBottomNavDestination.film.index,
+          transitRepository: FakeTransitRepository(
+            upcoming: _HomeFilmEvents.list,
+          ),
+          filmSkyRepository: events,
+          lifeMapChartRepository: FakeLifeMapChartRepository(
+            chart: const VedicPartnerChartResult(
+              houses: [
+                VedicPartnerChartHouse(
+                  house: 1,
+                  sign: ZodiacSign.libra,
+                  planets: [
+                    VedicPartnerChartPlanet(
+                      planet: AstrologyPlanet.moon,
+                      sign: ZodiacSign.libra,
+                      degree: '5°00′',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          filmUpcomingRepository: _HomeFilmDeck(events),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.tabBody('film')).hitTestable(), findsOneWidget);
+
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
+      final avatar = find.byKey(HomeKey.sidebarAvatar);
+      expect(avatar.hitTestable(), findsOneWidget);
+      final avatarSize = tester.getSize(avatar);
+      expect(avatarSize.width, closeTo(avatarSize.height, 0.01));
+      final chat = tester.widget<ListTile>(
+        find.byKey(HomeKey.sidebarDestination('ask')),
+      );
+      expect((chat.title! as Text).data, 'Chat with The Priest');
+      final film = find.byKey(HomeKey.sidebarDestination('film'));
+      expect(tester.widget<ListTile>(film).selected, isTrue);
+      await _captureUpcomingScreen(binding, 'birth-chart-drawer');
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('ask')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(AppBarWrapperKey.backButton).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(ConversationComposeKey.askHistory).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(AppBarWrapperKey.backButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(HomeKey.tabBody('film')).hitTestable(), findsOneWidget);
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('home')));
+      await tester.pumpAndSettle();
+
+      final list = find.byKey(HomeKey.upcomingList);
+      expect(list.hitTestable(), findsOneWidget);
+      final screen = tester.getRect(find.byKey(HomeKey.screen));
+      expect(tester.getRect(list).bottom, screen.bottom);
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(list), const Rect.fromLTWH(0, 104, 390, 740));
+        expect(
+          tester.getRect(find.byKey(HomeKey.upcomingAsk)),
+          const Rect.fromLTWH(24, 768, 342, 52),
+        );
+      }
+      await _captureUpcomingScreen(binding, 'upcoming-list');
+      final event = find.byKey(HomeKey.upcomingEvent('upcoming-moon'));
+      await tester.tap(event);
+
+      final scene = find.byKey(FilmKey.eventDetail);
+      final toggle = find.byKey(FilmKey.eventDetailToggle);
+      final timeout = Stopwatch()..start();
+      while (timeout.elapsed < const Duration(seconds: 15) &&
+          (toggle.evaluate().isEmpty ||
+              !events.ephemerisRequests.contains(_HomeFilmEvents.exact))) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(scene, findsOneWidget);
+      expect(find.byKey(FilmKey.loadError), findsNothing);
+      expect(toggle, findsOneWidget);
+      final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+      final web = WebViewController.fromPlatform(
+        view.platform.params.controller,
+      );
+      expect(
+        await web.runJavaScriptReturningResult(
+          'Boolean(document.querySelector(".film-canvas canvas"))',
+        ),
+        isTrue,
+      );
+      expect(
+        await web.runJavaScriptReturningResult('''
+          (() => {
+            const family = 'IBM Plex Mono';
+            const configured = getComputedStyle(document.documentElement)
+              .getPropertyValue('--font-normal');
+            const regular = [...document.fonts].find(
+              font => font.family.replaceAll('"', '') === family && font.weight === '400'
+            );
+            return configured.includes(family) && regular?.status === 'loaded';
+          })()
+        '''),
+        isTrue,
+      );
+      expect(events.ephemerisRequests, contains(_HomeFilmEvents.exact));
+      // Wait for the WebView to present the selected event after its sample arrives.
+      await web.runJavaScript(
+        'requestAnimationFrame(() => requestAnimationFrame(() => { window.upcomingCaptureReady = true; }));',
+      );
+      while (timeout.elapsed < const Duration(seconds: 20) &&
+          await web.runJavaScriptReturningResult(
+                'Boolean(window.upcomingCaptureReady)',
+              ) !=
+              true) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      final panel = tester.getRect(scene);
+      final play = find.byKey(FilmKey.eventDetailPlay);
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
+      }
+      expect(find.byKey(FilmKey.eventDetailStory), findsNothing);
+      await _captureUpcomingScreen(binding, 'event-collapsed');
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(tester.getRect(scene).top, lessThan(panel.top));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(scene).top, lessThan(panel.top - 180));
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
+      }
+      expect(toggle.hitTestable(), findsOneWidget);
+      expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+      await _captureUpcomingScreen(binding, 'event-expanded');
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(scene).top, closeTo(panel.top, 1));
+      await tester.tap(find.byKey(FilmKey.eventDetailBack));
+      await tester.pumpAndSettle();
+      expect(event.hitTestable(), findsOneWidget);
+    },
+  );
+
+  if (const bool.fromEnvironment('CAPTURE_UPCOMING_HOME')) return;
   life_map.main();
   nodeDetailMotionTests();
   rahuSphereRasterTests();
@@ -1308,6 +1521,12 @@ Widget _harness({
   FakeTransitRepository? transitRepository,
   Locale locale = const Locale('en'),
   ScreenViewTracker? screenTracking,
+  bool sidebarNavigation = false,
+  int? initialIndex,
+  UserEntity? user,
+  IFilmSkyRepository? filmSkyRepository,
+  FakeLifeMapChartRepository? lifeMapChartRepository,
+  IFilmUpcomingRepository? filmUpcomingRepository,
 }) {
   final journalRepository = _EmptyJournalRepository();
   // `AuthBloc` and the language bloc sit ABOVE `MaterialApp`, as `app.dart`
@@ -1315,7 +1534,9 @@ Widget _harness({
   // below the app would be out of their scope.
   return MultiBlocProvider(
     providers: [
-      BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+      BlocProvider<AuthBloc>(
+        create: (_) => user == null ? TestAuthBloc() : TestAuthBloc(user: user),
+      ),
       BlocProvider<AppLanguageBloc>(
         create: (_) =>
             testAppLanguageBloc()
@@ -1327,6 +1548,7 @@ Widget _harness({
       builder: (context, _) => MaterialApp(
         navigatorKey: rootNavigatorKey,
         navigatorObservers: [?screenTracking],
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.western,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1357,10 +1579,15 @@ Widget _harness({
             ),
           ],
           child: HomePageView(
+            sidebarNavigation: sidebarNavigation,
+            initialIndex: initialIndex,
             screenTracking: screenTracking,
             dependencies: homeDependenciesFixture(
               journalRepository: journalRepository,
               transitRepository: transitRepository ?? FakeTransitRepository(),
+              filmSkyRepository: filmSkyRepository,
+              lifeMapChartRepository: lifeMapChartRepository,
+              filmUpcomingRepository: filmUpcomingRepository,
               rectificationRepository: FakeRectificationRepository(),
             ),
           ),
@@ -1368,6 +1595,122 @@ Widget _harness({
       ),
     ),
   );
+}
+
+Future<void> _captureUpcomingScreen(
+  IntegrationTestWidgetsFlutterBinding binding,
+  String state,
+) async {
+  if (!const bool.fromEnvironment('CAPTURE_UPCOMING_HOME')) {
+    return;
+  }
+  final date = DateTime.now().toIso8601String();
+  final stamp = date
+      .substring(0, 19)
+      .replaceAll(RegExp('[-:]'), '')
+      .replaceFirst('T', '-');
+  final name = 'home--$state--iphone-17e--en--western--$stamp';
+  await binding.takeScreenshot(name);
+}
+
+final class _HomeFilmEvents implements IFilmSkyRepository {
+  static final exact = DateTime.utc(
+    2026,
+    11,
+    24,
+    14,
+    45,
+  ).millisecondsSinceEpoch;
+  static const title = 'Venus stations retrograde in Virgo:';
+  static const preview =
+      'What you once valued iss being put back. If the '
+      'balance is titled, confront it now before  simmering resentment pushes '
+      'you toward a decision that cannot easily be reversed.';
+  static const listing = '$title What you once valued iss being put back';
+  static final list = [
+    for (final (index, transit)
+        in UpcomingTransitFixtures.transits.take(7).indexed)
+      transit.copyWith(
+        occursAt: DateTime.fromMillisecondsSinceEpoch(exact, isUtc: true),
+        title: index == 2 ? '$title $preview' : listing,
+      ),
+  ];
+  final ephemerisRequests = <int>[];
+
+  FilmSkySample _sample(int at) => FilmSkySample(
+    utcMs: at,
+    bodies: const [
+      FilmSkyBody(
+        planet: AstrologyPlanet.moon,
+        longitudeDeg: 185,
+        latitudeDeg: 0,
+        distanceAu: 0.00257,
+        longitudeSpeedDegPerDay: 13,
+      ),
+    ],
+  );
+
+  Stream<FilmUpcoming> deck(int atUtcMs, String language) {
+    final time = DateTime.fromMillisecondsSinceEpoch(exact, isUtc: true);
+    const topics = [
+      TransitEventTopic(
+        topicId: 'relationships',
+        label: 'Marriage and Long-term Commitment',
+        title: preview,
+        narrative: '$preview\n\n$title $preview\n\n$title $preview',
+        chatQuestion:
+            'What can I learn about my relationships from this event?',
+      ),
+      TransitEventTopic(
+        topicId: 'income',
+        label: 'Income and Financial',
+        title: preview,
+        narrative: '$preview\n\n$title $preview',
+        chatQuestion: 'How can I understand my finances during this event?',
+      ),
+    ];
+    return Stream.value(
+      FilmUpcoming(
+        sky: _sample(atUtcMs),
+        cards: [
+          FilmUpcomingCard(
+            id: 'upcoming-sun',
+            masterTitle: 'A brighter sense of purpose',
+            sortAtUtc: time.subtract(const Duration(days: 1)),
+            topics: topics,
+          ),
+          FilmUpcomingCard(
+            id: 'upcoming-moon',
+            masterTitle: title,
+            sortAtUtc: time,
+            topics: topics,
+            scene: FilmUpcomingScene(
+              bodyIds: const [AstrologyPlanet.moon],
+              eventAtUtc: time,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Stream<List<FilmSkySample>> read({
+    required int atUtcMs,
+    required bool includeTimeline,
+  }) {
+    ephemerisRequests.add(atUtcMs);
+    return Stream.value([_sample(atUtcMs)]);
+  }
+}
+
+final class _HomeFilmDeck implements IFilmUpcomingRepository {
+  const _HomeFilmDeck(this.events);
+  final _HomeFilmEvents events;
+
+  @override
+  Stream<FilmUpcoming> read({required int atUtcMs, required String language}) =>
+      events.deck(atUtcMs, language);
 }
 
 Widget _testChartScreen() {

@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "Para alcançar meu objetivo, devo mandar uma mensagem ou me encontrar pessoalmente hoje?",
+  "conversationGuideTravelOrSave": "Devo viajar ou poupar dinheiro em breve?",
+  "conversationGuideExReturn": "Meu ex pode voltar?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "pt",
   "appTitle": "Astara",
@@ -26,6 +29,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Reproduzir",
+  "homeUpcomingTitle": "Próximo evento",
+  "homeChatWithPriest": "Converse com The Priest",
   "homeUpcomingTransitsEmpty": "Não há trânsitos importantes nos próximos 3 meses.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -221,7 +227,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "Perguntar ao Sacerdote",
+  "homeTransitOrbitDetailAskPriest": "Perguntar a The Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1294,11 +1300,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "Perguntar ao Sacerdote",
+  "chartCycleAskPriest": "Perguntar a The Priest",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "Pergunte sobre este ciclo de vida e receba orientação do Sacerdote.",
+  "chartCycleAskPriestDescription": "Pergunte sobre este ciclo de vida e receba orientação de The Priest.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1467,7 +1473,7 @@
   },
   "houseDetailZodiacLabel": "Signo do zodíaco",
   "houseDetailPlanets": "Planetas nesta casa",
-  "houseDetailAskPriestDescription": "Pergunte sobre {house} no seu mapa e receba orientação do Sacerdote",
+  "houseDetailAskPriestDescription": "Pergunte sobre {house} no seu mapa e receba orientação de The Priest",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1589,7 +1595,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "Explore como a posição de {planet} influencia o seu mapa e receba orientação do Sacerdote",
+  "planetDetailAskPriestDescription": "Explore como a posição de {planet} influencia o seu mapa e receba orientação de The Priest",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1650,8 +1656,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "Perguntar ao Sacerdote",
-  "calendarAskPriestCaption": "Pergunte sobre o seu Calendário personalizado e receba orientação do Sacerdote",
+  "calendarAskPriest": "Perguntar a The Priest",
+  "calendarAskPriestCaption": "Pergunte sobre o seu Calendário personalizado e receba orientação de The Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1804,7 +1810,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "Perguntar ao Sacerdote",
+  "askPriestTitle": "Perguntar a The Priest",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1840,6 +1846,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Começar com Pro",
   "paywallPlanWeekly": "Semanal",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -1888,11 +1895,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "Conheça o Sacerdote",
+  "onboardingSlide1Title": "Conheça The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "O Sacerdote partilha conhecimentos antigos numa linguagem acessível. Não precisa de conhecer astrologia ou a tradição védica para compreender as mensagens.",
+  "onboardingSlide1Description": "The Priest partilha conhecimentos antigos numa linguagem acessível. Não precisa de conhecer astrologia ou a tradição védica para compreender as mensagens.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1979,7 +1986,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "Interpretação astrológica",
-  "ahaMomentContent": "No momento exato do seu nascimento, o alinhamento cósmico deu início a um poderoso caminho espiritual na casa das relações e da devoção.\n\nA sabedoria do Sacerdote diz: “Aquilo que procura também o procura à velocidade da luz.”",
+  "ahaMomentContent": "No momento exato do seu nascimento, o alinhamento cósmico deu início a um poderoso caminho espiritual na casa das relações e da devoção.\n\nA sabedoria de The Priest diz: “Aquilo que procura também o procura à velocidade da luz.”",
   "onboardingBirthDateTitle": "Quando nasceu?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2084,6 +2091,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Compreenda-se mais profundamente",
+  "loginWelcomeSubtitleEmphasis": "do que nunca",
+  "loginSignUpWithApple": "Cadastre-se com a Apple",
+  "loginSignUpWithGoogle": "Cadastre-se com o Google",
+  "loginSignUpWithFacebook": "Cadastre-se com o Facebook",
   "loginContinueWithGoogle": "Continuar com Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"
@@ -2110,11 +2122,11 @@
   },
   "deepenYourCosmicJourneyTitle": "Aprofunde a sua jornada cósmica",
   "deepenYourCosmicJourneyDescription": "Desbloqueie cálculos metafísicos aprofundados e horóscopos diários.",
-  "proAskPriestDaily": "Pergunte ao Sacerdote 8 vezes por dia",
+  "proAskPriestDaily": "Pergunte a The Priest 8 vezes por dia",
   "proExplorePersonalProfiles": "Guarde 4 perfis de Sinastria no total (1 grátis + 3 adicionais com Pro)",
   "proDiscoverSynastry": "Descubra a dinâmica das relações com a Sinastria",
   "proFreeBirthChartRectification": "Ajuste o seu mapa natal com retificação gratuita",
-  "lifetimeAskPriestDaily": "Pergunte ao Sacerdote 10 vezes por dia",
+  "lifetimeAskPriestDaily": "Pergunte a The Priest 10 vezes por dia",
   "lifetimeExploreProfiles": "Explore até 8 perfis",
   "lifetimePayOnceForever": "Pague uma vez. Continue a explorar para sempre.",
   "lifetimeDiscoverSynastry": "Descubra ligações mais profundas com a Sinastria",
@@ -2376,7 +2388,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "Deixe o Sacerdote ler o seu diário",
+  "journalAiOptinTitle": "Deixe The Priest ler o seu diário",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2384,11 +2396,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "Permitir que o Sacerdote leia o seu diário?",
+  "journalAiOptinConsentTitle": "Permitir que The Priest leia o seu diário?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "Permite que o Sacerdote leia o seu diário para personalizar as leituras? Pode desativar esta opção a qualquer momento.",
+  "journalAiOptinConsentDescription": "Permite que The Priest leia o seu diário para personalizar as leituras? Pode desativar esta opção a qualquer momento.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2597,12 +2609,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Eliminar diário",
-  "conversationAskTitle": "Perguntar ao Sacerdote",
-  "conversationAskDescription": "Partilhe as suas dúvidas. O Sacerdote irá consultar o seu mapa para oferecer compreensão e orientação.",
+  "conversationAskTitle": "Perguntar a The Priest",
+  "conversationAskDescription": "Partilhe as suas dúvidas. The Priest irá consultar o seu mapa para oferecer compreensão e orientação.",
   "conversationAskPlaceholder": "Faça a sua pergunta...",
   "conversationAskQuotaExhausted": "Já usou todas as suas perguntas de hoje. Volte amanhã.",
-  "conversationAskQuotaFreeExhausted": "Já usou todas as suas perguntas ao Sacerdote de hoje",
-  "conversationAskQuotaUpgrade": "Passe para Astara Pro para falar com o Sacerdote e receber orientação só para si.",
+  "conversationAskQuotaFreeExhausted": "Já usou todas as suas perguntas a The Priest de hoje",
+  "conversationAskQuotaUpgrade": "Passe para Astara Pro para falar com The Priest e receber orientação só para si.",
   "conversationAskQuota": "Restam {remaining}/{total} perguntas hoje",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2640,7 +2652,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "Perguntar ao Sacerdote",
+  "askLetterListComposeSemantics": "Perguntar a The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2648,7 +2660,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "Envie a sua primeira pergunta para receber uma resposta do Sacerdote.",
+  "conversationListEmptyDescription": "Envie a sua primeira pergunta para receber uma resposta de The Priest.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2761,7 +2773,7 @@
   "conversationSuggestionWorkExam": "Aproxima-se uma prova importante. Como posso manter a calma e dar o meu melhor?",
   "conversationSuggestionWorkFinancialSecurity": "Que passos me ajudariam a sentir mais segurança financeira?",
   "conversationSuggestionWorkGrowSavings": "Tenho algum dinheiro de parte. Como devo pensar em fazê-lo crescer?",
-  "conversationComposeDescription": "Partilhe o que lhe vai na mente. O Sacerdote usará o seu mapa para oferecer contexto e orientação.",
+  "conversationComposeDescription": "Partilhe o que lhe vai na mente. The Priest usará o seu mapa para oferecer contexto e orientação.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2769,7 +2781,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "A perguntar ao Sacerdote",
+  "conversationComposeQuoteLabel": "A perguntar a The Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2806,11 +2818,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "O Sacerdote",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "O Sacerdote está a ler",
+  "conversationDetailPriestReadingLabel": "The Priest está a ler",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2981,8 +2993,8 @@
   "commonCancel": "Cancelar",
   "deleteAccountSuccess": "A sua conta foi desativada e será eliminada dentro de 30 dias.",
   "logoutSuccess": "Saiu da sua conta com sucesso.",
-  "conversationLocationPermissionTitle": "Permita a localização para perguntar ao Sacerdote",
-  "conversationLocationPermissionDescription": "A sua localização ajuda o Sacerdote a oferecer orientação para o local onde está. A sua pergunta e a descrição ficam guardadas aqui e só serão enviadas quando permitir o acesso à localização.",
+  "conversationLocationPermissionTitle": "Permita a localização para perguntar a The Priest",
+  "conversationLocationPermissionDescription": "A sua localização ajuda The Priest a oferecer orientação para o local onde está. A sua pergunta e a descrição ficam guardadas aqui e só serão enviadas quando permitir o acesso à localização.",
   "conversationLocationPermissionAction": "Permitir localização",
   "conversationLocationSettingsDescription": "O acesso à localização está desativado para a Astara. Ative-o nas Definições e volte para continuar. A sua pergunta e a descrição permanecerão aqui até conceder o acesso.",
   "onboardingLocationTitle": "Antes de começarmos",
@@ -3076,7 +3088,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "O Sacerdote",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3088,7 +3100,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "O Sacerdote está a ler o seu mapa",
+  "rectificationQaWaitingLabel": "The Priest está a ler o seu mapa",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3338,7 +3350,7 @@
   "synastryFeatureCompatibilityPoints": "Pontos de compatibilidade",
   "synastryFeaturePlanetaryConjunctions": "Conjunções planetárias",
   "synastryFeatureKarmicBonding": "Indicadores de ligação espiritual e cármica",
-  "synastryFeatureSealedRemedies": "Recomendações astrológicas seladas do Sacerdote",
+  "synastryFeatureSealedRemedies": "Recomendações astrológicas seladas de The Priest",
   "synastryHistoryTitle": "Pessoas já consultadas",
   "synastryProfileCapFree": "Atingiu o limite de {count} perfis (Gratuito).",
   "@synastryProfileCapFree": {
@@ -3372,7 +3384,7 @@
   "synastryBirthTimeLabel": "Hora de nascimento",
   "synastrySaveProfile": "Guardar pessoa",
   "synastryPendingTitle": "A analisar a compatibilidade...",
-  "synastryPendingSubtitle": "O Sacerdote está a ler e a relacionar os detalhes para preparar uma leitura pessoal para si. Isto pode demorar alguns minutos!",
+  "synastryPendingSubtitle": "The Priest está a ler e a relacionar os detalhes para preparar uma leitura pessoal para si. Isto pode demorar alguns minutos!",
   "synastryPendingPreparationTitle": "A reunir os detalhes",
   "synastryPendingPreparationDescription": "A comparar os vossos dados de compatibilidade",
   "synastryPendingPreparationDescription2": "A organizar os dados de ambos",

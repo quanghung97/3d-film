@@ -51,6 +51,24 @@ void main() {
     );
   });
 
+  test('upcoming event keeps local time, calendar date and GMT offset', () {
+    final event = DateTime(2026, 12, 7, 13, 25);
+    final label = event.toUtc().toLocalizedEventDateTime(
+      locale: const Locale('en'),
+    );
+    expect(label, startsWith('Dec 7,2026 at 1:25'));
+    final match = RegExp(r'GMT([+-])(\d+)(?::(\d{2}))?$').firstMatch(label)!;
+    final minutes = int.parse(match[2]!) * 60 + int.parse(match[3] ?? '0');
+    expect(
+      match[1] == '-' ? -minutes : minutes,
+      event.timeZoneOffset.inMinutes,
+    );
+    expect(
+      event.toLocalizedEventDateTime(locale: const Locale('vi')),
+      contains('13:25 GMT'),
+    );
+  });
+
   group('transit moment labels', () {
     final event = DateTime(2026, 3, 12, 9, 41);
 

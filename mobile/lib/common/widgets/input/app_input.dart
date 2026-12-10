@@ -32,6 +32,7 @@ class AppInput extends StatefulWidget {
     this.initialValue,
     this.placeholder,
     this.onChanged,
+    this.onDarkSurface = false,
     this.enabled = true,
     this.maxLength,
     this.fieldKey,
@@ -51,6 +52,7 @@ class AppInput extends StatefulWidget {
   final String? placeholder;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+  final bool onDarkSurface;
 
   /// Optional key for the inner text field when a feature needs to target it.
   final Key? fieldKey;
@@ -109,13 +111,16 @@ class _AppInputState extends State<AppInput> {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     // The multi-line field sets its own smaller type scale in Figma.
+    final tone = widget.onDarkSurface ? AppInputTone.dark : widget.tone;
     final textStyle =
         (widget.type.isMultiline
                 ? typography.label.small
+                : widget.onDarkSurface
+                ? typography.body.text4Intrinsic
                 : typography.body.compact)
             .copyWith(
               color: widget.enabled
-                  ? widget.tone.textColor(colors)
+                  ? tone.textColor(colors)
                   : colors.text.placeholder,
             );
     final trailing = widget.type.trailingAsset;
@@ -135,16 +140,21 @@ class _AppInputState extends State<AppInput> {
           : [LengthLimitingTextInputFormatter(widget.maxLength)],
       style: textStyle,
       decoration: InputDecoration(
+        isDense: widget.onDarkSurface,
         hintText: widget.placeholder,
-        hintStyle: textStyle.copyWith(
-          color: widget.tone.placeholderColor(colors),
-        ),
+        hintStyle: textStyle.copyWith(color: tone.placeholderColor(colors)),
         filled: true,
         fillColor: widget.enabled
-            ? widget.tone.fillColor(colors)
+            ? (widget.onDarkSurface
+                  ? Colors.transparent
+                  : tone.fillColor(colors))
             : colors.input.disabledBackground,
         contentPadding: EdgeInsets.all(
-          widget.type.isMultiline ? AppSpacing.md : 14.r,
+          widget.type.isMultiline
+              ? AppSpacing.md
+              : widget.onDarkSurface
+              ? context.h(14)
+              : 14.r,
         ),
         // Figma draws no stroke in any state; a zero-width side keeps the
         // shape and radius without painting an outline.
@@ -181,14 +191,18 @@ class _AppInputState extends State<AppInput> {
           controller: _controller,
           maxLength: widget.maxLength!,
           textKey: widget.counterKey,
-          color: widget.tone.counterColor(colors),
+          color: tone.counterColor(colors),
         ),
       ],
     );
   }
 
-  OutlineInputBorder get _border => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.xs),
-    borderSide: BorderSide.none,
-  );
+  InputBorder get _border => widget.onDarkSurface
+      ? UnderlineInputBorder(
+          borderSide: BorderSide(color: context.appColors.border.onOverlay),
+        )
+      : OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          borderSide: BorderSide.none,
+        );
 }

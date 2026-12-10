@@ -99,6 +99,7 @@ export class UpcomingEvents {
 
   private id = 0;
   private cardId: string | null = null;
+  private requestedCardId?: string;
   private topicId: string | null = null;
   private readonly samples = new Map<number, SkySample>();
   private deckLanguage: "vi" | "en" | null = null;
@@ -137,7 +138,7 @@ export class UpcomingEvents {
     ) ? [before, exact, after] : null;
   }
 
-  open(origin: TabOrigin, at: number, locale: string) {
+  open(origin: TabOrigin, at: number, locale: string, eventId?: string) {
     const language = /^vi(?:$|[-_])/i.test(locale) ? "vi" : "en";
     if (!this.active && !this.card) {
       this.origin = origin;
@@ -151,9 +152,14 @@ export class UpcomingEvents {
       this.anchor = at;
       this.language = language;
     }
+    this.requestedCardId = eventId;
+    if (eventId && eventId !== this.cardId) this.closeCard();
     this.active = true;
     if (this.deck?.sky.utcMs !== at || this.deckLanguage !== language) this.load();
-    else this.failed = false;
+    else {
+      this.failed = false;
+      this.selectRequestedCard();
+    }
     this.notify();
   }
 
@@ -174,6 +180,7 @@ export class UpcomingEvents {
       this.deck = deck;
       this.deckLanguage = this.language;
       this.listScrollTop = null;
+      this.selectRequestedCard();
       if (this.cardId && !this.card?.topics.length) this.closeCard();
       else if (this.card && !this.topic) this.selectTopic(this.card.topics[0].topicId);
       if (this.sceneSample && !sceneMilestones(this.card?.scene).some(({ at }) => at === this.sceneSample?.utcMs)) {
@@ -181,6 +188,13 @@ export class UpcomingEvents {
       }
     }
     this.notify();
+  }
+
+  private selectRequestedCard() {
+    const id = this.requestedCardId;
+    if (!id) return;
+    if (this.cardId !== id) this.openCard(id);
+    this.failed = this.cardId !== id;
   }
 
   openCard(id: string) {
@@ -393,6 +407,7 @@ export class UpcomingEvents {
     this.closeCard();
     this.suspend();
     this.deck = null;
+    this.requestedCardId = undefined;
     this.deckLanguage = null;
     this.listScrollTop = null;
     this.anchor = 0;

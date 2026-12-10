@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "목표를 이루려면 오늘 메시지를 보낼까요, 직접 만날까요?",
+  "conversationGuideTravelOrSave": "가까운 시일에 여행을 갈까요, 돈을 모을까요?",
+  "conversationGuideExReturn": "헤어진 연인이 돌아올 수 있을까요?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "ko",
   "appTitle": "Astara",
@@ -26,6 +29,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "재생",
+  "homeUpcomingTitle": "다가오는 이벤트",
+  "homeChatWithPriest": "The Priest와 대화하기",
   "homeUpcomingTransitsEmpty": "앞으로 3개월간 주요 트랜짓이 없어요.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -221,7 +227,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "프리스트에게 질문하기",
+  "homeTransitOrbitDetailAskPriest": "The Priest에게 질문하기",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1294,11 +1300,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "프리스트에게 질문하기",
+  "chartCycleAskPriest": "The Priest에게 질문하기",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "이 인생 주기에 대해 질문하고 프리스트의 조언을 받아보세요.",
+  "chartCycleAskPriestDescription": "이 인생 주기에 대해 질문하고 The Priest의 조언을 받아보세요.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1467,7 +1473,7 @@
   },
   "houseDetailZodiacLabel": "별자리",
   "houseDetailPlanets": "이 하우스의 행성",
-  "houseDetailAskPriestDescription": "차트의 {house}에 대해 질문하고 프리스트의 조언을 받아보세요",
+  "houseDetailAskPriestDescription": "차트의 {house}에 대해 질문하고 The Priest의 조언을 받아보세요",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1589,7 +1595,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "{planet}의 배치가 차트에 주는 영향을 살펴보고 프리스트의 조언을 받아보세요",
+  "planetDetailAskPriestDescription": "{planet}의 배치가 차트에 주는 영향을 살펴보고 The Priest의 조언을 받아보세요",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1650,8 +1656,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "프리스트에게 질문하기",
-  "calendarAskPriestCaption": "맞춤 달력에 대해 질문하고 프리스트의 조언을 받아보세요",
+  "calendarAskPriest": "The Priest에게 질문하기",
+  "calendarAskPriestCaption": "맞춤 달력에 대해 질문하고 The Priest의 조언을 받아보세요",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1793,6 +1799,26 @@
   "@bottomNavFilm": {
     "description": "Film tab label for the fixed chart demo"
   },
+  "filmYourSky": "나의 하늘",
+  "filmOverviewTitle": "나의 정보로 만든 출생 차트.",
+  "filmExploreHint": "ASC나 행성을 탭해 위치를 확인하세요. 별자리 기호나 하우스 번호를 탭하거나 탐색에서 모든 정보를 확인할 수 있어요.",
+  "filmViewAspect": "각 관계 보기",
+  "filmHideAspect": "각 관계 숨기기",
+  "filmAskNow": "지금 질문하기",
+  "filmViewOverview": "개요 보기",
+  "filmImageInformation": "이미지 정보",
+  "filmExploreMenu": "탐색",
+  "filmSidebarBirthChart": "출생 차트",
+  "filmSettingsTitle": "설정",
+  "filmSettingsVoice": "영상 음성",
+  "filmSettingsStyle": "영상 스타일",
+  "filmLineColor": "선 색상",
+  "filmPreferenceChange": "변경",
+  "filmLineGreen": "초록",
+  "filmLineBlue": "파랑",
+  "filmLineWhite": "흰색",
+  "filmLinePink": "분홍",
+  "filmVoiceDownloadStay": "음성을 다운로드 중입니다. 이 화면에서 기다려 주세요.",
   "filmVoiceTitle": "필름 음성",
   "filmVoiceChecking": "음성 팩을 확인하는 중…",
   "filmVoiceDownloadSize": "{size} MB를 다운로드하면 이 음성을 오프라인에서 사용할 수 있습니다.",
@@ -1818,7 +1844,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "프리스트에게 질문하기",
+  "askPriestTitle": "The Priest에게 질문하기",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1854,6 +1880,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Pro로 시작",
   "paywallPlanWeekly": "주간",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -1902,11 +1929,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "프리스트를 만나보세요",
+  "onboardingSlide1Title": "The Priest를 만나보세요",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "프리스트는 오래된 지혜를 친근한 말로 전해요. 점성술이나 베다 지식이 없어도 내용을 쉽게 이해할 수 있어요.",
+  "onboardingSlide1Description": "The Priest는 오래된 지혜를 친근한 말로 전해요. 점성술이나 베다 지식이 없어도 내용을 쉽게 이해할 수 있어요.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1993,7 +2020,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "점성술 해석",
-  "ahaMomentContent": "태어난 바로 그 순간, 천체의 배치는 관계와 헌신의 하우스에서 깊은 영적 여정을 열었어요.\n\n프리스트의 지혜는 이렇게 전해요. “당신이 찾는 것 역시 빛의 속도로 당신을 찾고 있어요.”",
+  "ahaMomentContent": "태어난 바로 그 순간, 천체의 배치는 관계와 헌신의 하우스에서 깊은 영적 여정을 열었어요.\n\nThe Priest의 지혜는 이렇게 전해요. “당신이 찾는 것 역시 빛의 속도로 당신을 찾고 있어요.”",
   "onboardingBirthDateTitle": "언제 태어났나요?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2098,6 +2125,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "자신을 깊이 이해하세요",
+  "loginWelcomeSubtitleEmphasis": "그 어느 때보다 깊이",
+  "loginSignUpWithApple": "Apple로 가입",
+  "loginSignUpWithGoogle": "Google로 가입",
+  "loginSignUpWithFacebook": "Facebook으로 가입",
   "loginContinueWithGoogle": "Google로 계속",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"
@@ -2124,11 +2156,11 @@
   },
   "deepenYourCosmicJourneyTitle": "별과 함께 더 깊이 알아보세요",
   "deepenYourCosmicJourneyDescription": "심층 형이상학 계산과 매일의 운세를 만나보세요.",
-  "proAskPriestDaily": "매일 프리스트에게 8회 질문",
+  "proAskPriestDaily": "매일 The Priest에게 8회 질문",
   "proExplorePersonalProfiles": "시너스트리 프로필 총 4개 저장 (무료 1개 + Pro로 3개 추가)",
   "proDiscoverSynastry": "시너스트리로 관계의 흐름 알아보기",
   "proFreeBirthChartRectification": "무료 보정으로 출생 차트 정밀하게 맞추기",
-  "lifetimeAskPriestDaily": "매일 프리스트에게 10회 질문",
+  "lifetimeAskPriestDaily": "매일 The Priest에게 10회 질문",
   "lifetimeExploreProfiles": "최대 8개의 프로필 살펴보기",
   "lifetimePayOnceForever": "한 번 결제하고 평생 탐색하세요.",
   "lifetimeDiscoverSynastry": "시너스트리로 더 깊은 유대 알아보기",
@@ -2390,7 +2422,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "프리스트에게 일기 읽기 허용",
+  "journalAiOptinTitle": "The Priest에게 일기 읽기 허용",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2398,11 +2430,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "프리스트가 일기를 읽도록 허용할까요?",
+  "journalAiOptinConsentTitle": "The Priest가 일기를 읽도록 허용할까요?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "맞춤 해석을 위해 프리스트가 일기를 읽도록 허용할까요? 언제든 끌 수 있어요.",
+  "journalAiOptinConsentDescription": "맞춤 해석을 위해 The Priest가 일기를 읽도록 허용할까요? 언제든 끌 수 있어요.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2611,12 +2643,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "일기 삭제",
-  "conversationAskTitle": "프리스트에게 질문하기",
-  "conversationAskDescription": "궁금한 이야기를 들려주세요. 프리스트가 차트를 살펴보고 통찰과 조언을 전해요.",
+  "conversationAskTitle": "The Priest에게 질문하기",
+  "conversationAskDescription": "궁금한 이야기를 들려주세요. The Priest가 차트를 살펴보고 통찰과 조언을 전해요.",
   "conversationAskPlaceholder": "질문을 입력해 주세요...",
   "conversationAskQuotaExhausted": "오늘의 질문 횟수를 모두 사용했어요. 내일 다시 찾아주세요.",
-  "conversationAskQuotaFreeExhausted": "오늘 프리스트에게 할 수 있는 질문을 모두 사용했어요",
-  "conversationAskQuotaUpgrade": "Astara Pro로 업그레이드하고 프리스트와 대화하며 나만을 위한 조언을 받아보세요.",
+  "conversationAskQuotaFreeExhausted": "오늘 The Priest에게 할 수 있는 질문을 모두 사용했어요",
+  "conversationAskQuotaUpgrade": "Astara Pro로 업그레이드하고 The Priest와 대화하며 나만을 위한 조언을 받아보세요.",
   "conversationAskQuota": "오늘 질문 {remaining}/{total}회 남음",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2654,7 +2686,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "프리스트에게 질문하기",
+  "askLetterListComposeSemantics": "The Priest에게 질문하기",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2662,7 +2694,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "첫 질문을 보내고 프리스트의 답변을 받아보세요.",
+  "conversationListEmptyDescription": "첫 질문을 보내고 The Priest의 답변을 받아보세요.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2775,7 +2807,7 @@
   "conversationSuggestionWorkExam": "중요한 시험을 앞두고 있어요. 어떻게 침착하게 실력을 발휘할 수 있을까요?",
   "conversationSuggestionWorkFinancialSecurity": "돈에 대한 불안을 줄이려면 어떤 단계를 밟으면 좋을까요?",
   "conversationSuggestionWorkGrowSavings": "모아둔 돈이 조금 있어요. 이 돈을 불리려면 어떤 관점에서 접근하면 좋을까요?",
-  "conversationComposeDescription": "마음속 이야기를 들려주세요. 프리스트가 차트를 바탕으로 맥락과 조언을 전해요.",
+  "conversationComposeDescription": "마음속 이야기를 들려주세요. The Priest가 차트를 바탕으로 맥락과 조언을 전해요.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2783,7 +2815,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "프리스트에게 질문",
+  "conversationComposeQuoteLabel": "The Priest에게 질문",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2820,11 +2852,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "프리스트",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "프리스트가 읽고 있어요",
+  "conversationDetailPriestReadingLabel": "The Priest가 읽고 있어요",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2995,8 +3027,8 @@
   "commonCancel": "취소",
   "deleteAccountSuccess": "계정이 비활성화됐으며 30일 후 삭제될 예정이에요.",
   "logoutSuccess": "로그아웃됐어요.",
-  "conversationLocationPermissionTitle": "프리스트에게 질문하려면 위치를 허용해 주세요",
-  "conversationLocationPermissionDescription": "위치는 프리스트가 현재 장소에 맞는 조언을 전하는 데 도움이 돼요. 질문과 설명은 여기에 보관되며 위치 접근을 허용하기 전에는 전송되지 않아요.",
+  "conversationLocationPermissionTitle": "The Priest에게 질문하려면 위치를 허용해 주세요",
+  "conversationLocationPermissionDescription": "위치는 The Priest가 현재 장소에 맞는 조언을 전하는 데 도움이 돼요. 질문과 설명은 여기에 보관되며 위치 접근을 허용하기 전에는 전송되지 않아요.",
   "conversationLocationPermissionAction": "위치 허용",
   "conversationLocationSettingsDescription": "Astara의 위치 접근이 꺼져 있어요. 설정에서 켠 뒤 돌아와 계속해 주세요. 접근이 허용될 때까지 질문과 설명은 여기에 보관돼요.",
   "onboardingLocationTitle": "시작하기 전에",
@@ -3090,7 +3122,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "프리스트",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3102,7 +3134,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "프리스트가 차트를 읽고 있어요",
+  "rectificationQaWaitingLabel": "The Priest가 차트를 읽고 있어요",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3352,7 +3384,7 @@
   "synastryFeatureCompatibilityPoints": "궁합 점수",
   "synastryFeaturePlanetaryConjunctions": "행성의 합",
   "synastryFeatureKarmicBonding": "영적 유대와 카르마적 인연 지표",
-  "synastryFeatureSealedRemedies": "프리스트가 봉인해 전하는 점성술 처방",
+  "synastryFeatureSealedRemedies": "The Priest가 봉인해 전하는 점성술 처방",
   "synastryHistoryTitle": "확인한 상대",
   "synastryProfileCapFree": "무료 요금제의 프로필 {count}개 한도에 도달했어요.",
   "@synastryProfileCapFree": {
@@ -3386,7 +3418,7 @@
   "synastryBirthTimeLabel": "출생 시간",
   "synastrySaveProfile": "상대 저장",
   "synastryPendingTitle": "궁합 분석 중...",
-  "synastryPendingSubtitle": "프리스트가 정보를 읽고 연결하며 맞춤 해석을 준비하고 있어요. 몇 분 정도 걸릴 수 있어요.",
+  "synastryPendingSubtitle": "The Priest가 정보를 읽고 연결하며 맞춤 해석을 준비하고 있어요. 몇 분 정도 걸릴 수 있어요.",
   "synastryPendingPreparationTitle": "정보 모으기",
   "synastryPendingPreparationDescription": "궁합 데이터를 비교하고 있어요",
   "synastryPendingPreparationDescription2": "두 사람의 정보를 정리하고 있어요",

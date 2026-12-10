@@ -16,29 +16,33 @@ import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conv
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/widgets/conversation_location_permission.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_ask_header.dart';
 
 /// Owns Ask's controller for the lifetime of its mounted Home tab.
 class ConversationAskScreen extends StatelessWidget {
   const ConversationAskScreen({
     required this.createCubit,
     required this.isActive,
+    this.onBack,
     super.key,
   });
 
   final ConversationAskCubit Function() createCubit;
   final bool isActive;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit(),
-    child: _ConversationAskBody(isActive: isActive),
+    child: _ConversationAskBody(isActive: isActive, onBack: onBack),
   );
 }
 
 class _ConversationAskBody extends StatefulWidget {
-  const _ConversationAskBody({required this.isActive});
+  const _ConversationAskBody({required this.isActive, this.onBack});
 
   final bool isActive;
+  final VoidCallback? onBack;
 
   @override
   State<_ConversationAskBody> createState() => _ConversationAskBodyState();
@@ -51,6 +55,7 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
 
   int _activation = 0;
   bool _wasCurrent = false;
+  bool _openingDraft = false;
 
   bool get _isCurrent =>
       mounted &&
@@ -121,7 +126,7 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
 
   bool _submit(String question) {
     final text = question.trim();
-    if (!_isCurrent) return false;
+    if (!_isCurrent || _openingDraft) return false;
     final state = context.read<ConversationAskCubit>().state;
     if (text.isEmpty ||
         state.isRequestingLocation ||
@@ -147,11 +152,12 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
       );
       return false;
     }
+    _openingDraft = true;
     unawaited(
       _open(
         Routes.conversationDraft,
         extra: ConversationDraftArgs(question: text, submitImmediately: true),
-      ),
+      ).whenComplete(() => _openingDraft = false),
     );
     return true;
   }
@@ -168,12 +174,29 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, auth) {
         if (auth.paymentState == null) {
-          return ConversationAskPaymentGate(
-            failed:
-                !auth.isRefreshingEntitlement &&
-                auth.entitlementRefreshError != null,
-            onRetry: () => context.read<AuthBloc>().add(
-              const AuthEvent.entitlementRefreshRequested(),
+          return SafeArea(
+            top: widget.onBack != null,
+            bottom: false,
+            child: Column(
+              children: [
+                ConversationAskHeader(
+                  onBack: widget.onBack,
+                  onHistory: _openHistory,
+                  hasUnreadReply: context.select(
+                    (ConversationAskCubit cubit) => cubit.state.hasUnreadReply,
+                  ),
+                ),
+                Expanded(
+                  child: ConversationAskPaymentGate(
+                    failed:
+                        !auth.isRefreshingEntitlement &&
+                        auth.entitlementRefreshError != null,
+                    onRetry: () => context.read<AuthBloc>().add(
+                      const AuthEvent.entitlementRefreshRequested(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         }
@@ -201,6 +224,7 @@ class _ConversationAskBodyState extends State<_ConversationAskBody>
               },
             ),
             onQuestionSubmitted: _submit,
+            onBack: widget.onBack,
             onHistory: _openHistory,
             onSuggestions: () => unawaited(_open(Routes.conversationQuestions)),
           ),

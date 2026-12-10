@@ -29,6 +29,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingFallback => 'Hello!';
 
   @override
+  String get homeUpcomingPlay => 'Play';
+
+  @override
+  String get homeUpcomingTitle => 'Upcoming Event';
+
+  @override
+  String get homeChatWithPriest => 'Chat with The Priest';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'No major transits in the next 3 months.';
 
@@ -186,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Ask the Priest';
+  String get homeTransitOrbitDetailAskPriest => 'Ask The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -1108,7 +1117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Ask about $house in your chart and receive guidance from the Priest';
+    return 'Ask about $house in your chart and receive guidance from The Priest';
   }
 
   @override
@@ -1311,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Explore how $planet’s placement influences your chart and receive guidance from the Priest';
+    return 'Explore how $planet’s placement influences your chart and receive guidance from The Priest';
   }
 
   @override
@@ -1358,7 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarAskPriestCaption =>
-      'Ask about your Personalized Calendar and receive guidance from the Priest';
+      'Ask about your Personalized Calendar and receive guidance from The Priest';
 
   @override
   String get calendarStatusSupportive => 'Supportive';
@@ -1495,6 +1504,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'YOUR SKY';
+
+  @override
+  String get filmOverviewTitle => 'A chart built from your details.';
+
+  @override
+  String get filmExploreHint =>
+      'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.';
+
+  @override
+  String get filmViewAspect => 'View Aspect';
+
+  @override
+  String get filmHideAspect => 'Hide aspect';
+
+  @override
+  String get filmAskNow => 'Ask now';
+
+  @override
+  String get filmViewOverview => 'View overview';
+
+  @override
+  String get filmImageInformation => 'Image information';
+
+  @override
+  String get filmExploreMenu => 'Explore';
+
+  @override
+  String get filmSidebarBirthChart => 'Birth chart';
+
+  @override
+  String get filmSettingsTitle => 'Settings';
+
+  @override
+  String get filmSettingsVoice => 'Video Voice';
+
+  @override
+  String get filmSettingsStyle => 'Video style';
+
+  @override
+  String get filmLineColor => 'Line color';
+
+  @override
+  String get filmPreferenceChange => 'Change';
+
+  @override
+  String get filmLineGreen => 'Green';
+
+  @override
+  String get filmLineBlue => 'Blue';
+
+  @override
+  String get filmLineWhite => 'White';
+
+  @override
+  String get filmLinePink => 'Pink';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Downloading your voice. Stay on this screen.';
+
+  @override
   String get filmVoiceTitle => 'Film voice';
 
   @override
@@ -1572,6 +1643,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingHide => 'Hide loading';
+
+  @override
+  String get paywallStartWithPro => 'Start with Pro';
 
   @override
   String get paywallPlanWeekly => 'Weekly';
@@ -1737,7 +1811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"';
+      'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest shares this wisdom: \"That which you seek is also seeking you with the speed of light.\"';
 
   @override
   String get onboardingBirthDateTitle => 'When were you born?';
@@ -1968,6 +2042,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubtitle => 'Choose a way to continue.';
 
   @override
+  String get loginWelcomeSubtitle => 'Understand yourself at such level  that';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'you have never been experienced';
+
+  @override
+  String get loginSignUpWithApple => 'Sign up with Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Sign up with Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Sign up with Facebook';
+
+  @override
   String get loginContinueWithGoogle => 'Continue with Google';
 
   @override
@@ -1994,7 +2083,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlock deep metaphysical calculations and daily horoscopes.';
 
   @override
-  String get proAskPriestDaily => 'Ask the Priest 8× every day';
+  String get proAskPriestDaily => 'Ask The Priest 8× every day';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2009,7 +2098,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Refine your birth chart with free rectification';
 
   @override
-  String get lifetimeAskPriestDaily => 'Ask the Priest 10× every day';
+  String get lifetimeAskPriestDaily => 'Ask The Priest 10× every day';
 
   @override
   String get lifetimeExploreProfiles => 'Explore up to 8 profiles';
@@ -2566,7 +2655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteJournalLabel => 'Delete Journal';
 
   @override
-  String get conversationAskTitle => 'Ask the Priest';
+  String get conversationAskTitle => 'Ask The Priest';
 
   @override
   String get conversationAskDescription =>
@@ -2602,6 +2691,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationAskHistoryUnreadSemantics => 'History, unread reply';
 
   @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Should I text or meet in person today to achieve my goal?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Should I travel/save money in the near future?';
+
+  @override
+  String get conversationGuideExReturn => 'Could my ex come back?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
+
+  @override
   String get conversationHistoryTitle => 'History';
 
   @override
@@ -2623,7 +2729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askLetterListEmpty => 'Your letters will appear here.';
 
   @override
-  String get askLetterListComposeSemantics => 'Ask the Priest';
+  String get askLetterListComposeSemantics => 'Ask The Priest';
 
   @override
   String get conversationListEmptyTitle => 'Your mailbox is quiet.';
@@ -3058,7 +3164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationComposePlaceholder => 'Enter your question...';
 
   @override
-  String get conversationComposeQuoteLabel => 'Asking the Priest';
+  String get conversationComposeQuoteLabel => 'Asking The Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'Remove quote';
@@ -3391,11 +3497,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Allow location to ask the Priest';
+      'Allow location to ask The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
+      'Your location helps The Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.';
 
   @override
   String get conversationLocationPermissionAction => 'Allow location';

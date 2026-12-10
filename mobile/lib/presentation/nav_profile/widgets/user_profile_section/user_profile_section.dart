@@ -25,30 +25,33 @@ class UserProfileSection extends StatelessWidget {
 
         return Row(
           children: [
-            //* Circle Avatar with border container
-            AppCircularAvatar(avatarUrl: avatarUrl, initialName: initial),
-
-            SizedBox(width: 16.w),
-            //* User information column
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user?.name ?? '',
-                  key: NavProfileKey.username,
-                  style: context.textTheme.body.text2Intrinsic.medium.copyWith(
-                    color: context.appColors.text.base.white,
+            AppCircularAvatar(
+              key: NavProfileKey.avatar,
+              avatarUrl: avatarUrl,
+              initialName: initial,
+            ),
+            SizedBox(width: context.w(16)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    displayName,
+                    key: NavProfileKey.username,
+                    style: context.textTheme.body.text2Intrinsic.medium
+                        .copyWith(color: context.appColors.text.base.white),
                   ),
-                ),
-                2.verticalSpace,
-                Text(
-                  user?.email ?? '',
-                  key: NavProfileKey.userEmail,
-                  style: context.textTheme.body.text5Intrinsic128.copyWith(
-                    color: context.appColors.text.base.whiteSecondary,
+                  SizedBox(height: context.r(2)),
+                  Text(
+                    user?.email ?? '',
+                    key: NavProfileKey.userEmail,
+                    style: context.textTheme.body.text5Mono.copyWith(
+                      color: context.appColors.text.base.whiteSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         );

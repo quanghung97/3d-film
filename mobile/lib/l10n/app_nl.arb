@@ -1,4 +1,7 @@
 {
+  "conversationGuideTextOrMeet": "Kan ik vandaag beter een bericht sturen of afspreken om mijn doel te bereiken?",
+  "conversationGuideTravelOrSave": "Kan ik binnenkort beter reizen of geld sparen?",
+  "conversationGuideExReturn": "Zou mijn ex terug kunnen komen?",
   "splashTagline": "Vedic wisdom, personally yours",
   "@@locale": "nl",
   "appTitle": "Astara",
@@ -26,6 +29,9 @@
   "@homeGreetingFallback": {
     "description": "Home greeting used before a profile name is available"
   },
+  "homeUpcomingPlay": "Afspelen",
+  "homeUpcomingTitle": "Aankomende gebeurtenis",
+  "homeChatWithPriest": "Chat met The Priest",
   "homeUpcomingTransitsEmpty": "Geen belangrijke transits in de komende 3 maanden.",
   "@homeUpcomingTransitsEmpty": {
     "description": "Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months"
@@ -221,7 +227,7 @@
       }
     }
   },
-  "homeTransitOrbitDetailAskPriest": "Vraag het de Priester",
+  "homeTransitOrbitDetailAskPriest": "Vraag het aan The Priest",
   "@homeTransitOrbitDetailAskPriest": {
     "description": "Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage"
   },
@@ -1294,11 +1300,11 @@
       }
     }
   },
-  "chartCycleAskPriest": "Vraag het de Priester",
+  "chartCycleAskPriest": "Vraag het aan The Priest",
   "@chartCycleAskPriest": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
-  "chartCycleAskPriestDescription": "Vraag naar deze levenscyclus en ontvang begeleiding van de Priester.",
+  "chartCycleAskPriestDescription": "Vraag naar deze levenscyclus en ontvang begeleiding van The Priest.",
   "@chartCycleAskPriestDescription": {
     "description": "Life-cycle card action and editable chat draft copy."
   },
@@ -1467,7 +1473,7 @@
   },
   "houseDetailZodiacLabel": "Dierenriemteken",
   "houseDetailPlanets": "Planeten in dit huis",
-  "houseDetailAskPriestDescription": "Vraag naar {house} in je horoscoop en ontvang begeleiding van de Priester",
+  "houseDetailAskPriestDescription": "Vraag naar {house} in je horoscoop en ontvang begeleiding van The Priest",
   "@houseDetailAskPriestDescription": {
     "description": "Consultation card for the selected house; house is its localized title, including the unknown-house fallback.",
     "placeholders": {
@@ -1589,7 +1595,7 @@
       }
     }
   },
-  "planetDetailAskPriestDescription": "Ontdek hoe de positie van {planet} je horoscoop beïnvloedt en ontvang begeleiding van de Priester",
+  "planetDetailAskPriestDescription": "Ontdek hoe de positie van {planet} je horoscoop beïnvloedt en ontvang begeleiding van The Priest",
   "@planetDetailAskPriestDescription": {
     "description": "Consultation card for the selected Life Map planet; planet is its localized name.",
     "placeholders": {
@@ -1650,8 +1656,8 @@
   "@calendarWindowBadLuck": {
     "description": "Names an unfavourable time window; read out for the BAD LUCK badge and used in the Ask Priest quote"
   },
-  "calendarAskPriest": "Vraag het de Priester",
-  "calendarAskPriestCaption": "Vraag naar je persoonlijke kalender en ontvang begeleiding van de Priester",
+  "calendarAskPriest": "Vraag het aan The Priest",
+  "calendarAskPriestCaption": "Vraag naar je persoonlijke kalender en ontvang begeleiding van The Priest",
   "@calendarAskPriestCaption": {
     "description": "Helper text below the Personalized Calendar's ornate Priest action"
   },
@@ -1804,7 +1810,7 @@
   "@bottomNavProfile": {
     "description": "Bottom navigation Profile label"
   },
-  "askPriestTitle": "Vraag het de Priester",
+  "askPriestTitle": "Vraag het aan The Priest",
   "@askPriestTitle": {
     "description": "Ask The Priest screen title"
   },
@@ -1840,6 +1846,7 @@
   "@loadingHide": {
     "description": "Debug-only action to dismiss the loading dialog"
   },
+  "paywallStartWithPro": "Begin met Pro",
   "paywallPlanWeekly": "Wekelijks",
   "@paywallPlanWeekly": {
     "description": "Weekly subscription plan title"
@@ -1888,11 +1895,11 @@
   "@onboardingGetStarted": {
     "description": "Final carousel slide CTA, continues to the onboarding profile"
   },
-  "onboardingSlide1Title": "Ontmoet de Priester",
+  "onboardingSlide1Title": "Ontmoet The Priest",
   "@onboardingSlide1Title": {
     "description": "Onboarding carousel slide 1 title"
   },
-  "onboardingSlide1Description": "De Priester deelt oude inzichten op een toegankelijke manier. Je hoeft niets van astrologie of de Vedische traditie te weten om de berichten te begrijpen.",
+  "onboardingSlide1Description": "The Priest deelt oude inzichten op een toegankelijke manier. Je hoeft niets van astrologie of de Vedische traditie te weten om de berichten te begrijpen.",
   "@onboardingSlide1Description": {
     "description": "Onboarding carousel slide 1 description"
   },
@@ -1979,7 +1986,7 @@
     "description": "Shown when onboarding returns no chart signatures, including unknown birth time."
   },
   "ahaMomentCardTitle": "Astrologische duiding",
-  "ahaMomentContent": "Op het precieze moment van je geboorte zette de kosmische stand een krachtig spiritueel pad in gang in het huis van relaties en toewijding.\n\nDe wijsheid van de Priester luidt: \"Wat jij zoekt, zoekt ook jou, met de snelheid van het licht.\"",
+  "ahaMomentContent": "Op het precieze moment van je geboorte zette de kosmische stand een krachtig spiritueel pad in gang in het huis van relaties en toewijding.\n\nDe wijsheid van The Priest luidt: \"Wat jij zoekt, zoekt ook jou, met de snelheid van het licht.\"",
   "onboardingBirthDateTitle": "Wanneer ben je geboren?",
   "@onboardingBirthDateTitle": {
     "description": "Question title on the onboarding birthdate step"
@@ -2084,6 +2091,11 @@
   "@loginSubtitle": {
     "description": "Login screen subtitle"
   },
+  "loginWelcomeSubtitle": "Leer jezelf beter begrijpen",
+  "loginWelcomeSubtitleEmphasis": "dan ooit tevoren",
+  "loginSignUpWithApple": "Registreren met Apple",
+  "loginSignUpWithGoogle": "Registreren met Google",
+  "loginSignUpWithFacebook": "Registreren met Facebook",
   "loginContinueWithGoogle": "Doorgaan met Google",
   "@loginContinueWithGoogle": {
     "description": "Google sign-in button"
@@ -2110,11 +2122,11 @@
   },
   "deepenYourCosmicJourneyTitle": "Verdiep je kosmische reis",
   "deepenYourCosmicJourneyDescription": "Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.",
-  "proAskPriestDaily": "Stel de Priester elke dag 8 vragen",
+  "proAskPriestDaily": "Stel The Priest elke dag 8 vragen",
   "proExplorePersonalProfiles": "Bewaar in totaal 4 synastrieprofielen (1 gratis + 3 extra met Pro)",
   "proDiscoverSynastry": "Ontdek relatiedynamieken met Synastrie",
   "proFreeBirthChartRectification": "Verfijn je geboortehoroscoop met gratis rectificatie",
-  "lifetimeAskPriestDaily": "Stel de Priester elke dag 10 vragen",
+  "lifetimeAskPriestDaily": "Stel The Priest elke dag 10 vragen",
   "lifetimeExploreProfiles": "Verken tot 8 profielen",
   "lifetimePayOnceForever": "Betaal één keer. Blijf altijd ontdekken.",
   "lifetimeDiscoverSynastry": "Ontdek diepere verbindingen met Synastrie",
@@ -2376,7 +2388,7 @@
       }
     }
   },
-  "journalAiOptinTitle": "Laat de Priester je dagboek lezen",
+  "journalAiOptinTitle": "Laat The Priest je dagboek lezen",
   "@journalAiOptinTitle": {
     "description": "S-07-01 AI opt-in row title"
   },
@@ -2384,11 +2396,11 @@
   "@journalAiOptinSubtitle": {
     "description": "S-07-01 AI opt-in row subtitle"
   },
-  "journalAiOptinConsentTitle": "Mag de Priester je dagboek lezen?",
+  "journalAiOptinConsentTitle": "Mag The Priest je dagboek lezen?",
   "@journalAiOptinConsentTitle": {
     "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
   },
-  "journalAiOptinConsentDescription": "Mag de Priester je dagboek lezen om je duidingen persoonlijker te maken? Je kunt dit op elk moment uitschakelen.",
+  "journalAiOptinConsentDescription": "Mag The Priest je dagboek lezen om je duidingen persoonlijker te maken? Je kunt dit op elk moment uitschakelen.",
   "@journalAiOptinConsentDescription": {
     "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
   },
@@ -2597,12 +2609,12 @@
     "description": "Message shown when the journal title is empty"
   },
   "deleteJournalLabel": "Dagboek verwijderen",
-  "conversationAskTitle": "Vraag het de Priester",
-  "conversationAskDescription": "Deel wat je bezighoudt. De Priester bekijkt je horoscoop voor inzicht en begeleiding.",
+  "conversationAskTitle": "Vraag het aan The Priest",
+  "conversationAskDescription": "Deel wat je bezighoudt. The Priest bekijkt je horoscoop voor inzicht en begeleiding.",
   "conversationAskPlaceholder": "Stel je vraag...",
   "conversationAskQuotaExhausted": "Je hebt al je vragen voor vandaag gebruikt. Kom morgen terug.",
-  "conversationAskQuotaFreeExhausted": "Je hebt vandaag al je vragen aan de Priester gebruikt",
-  "conversationAskQuotaUpgrade": "Upgrade naar Astara Pro om met de Priester te praten en begeleiding op maat te ontvangen.",
+  "conversationAskQuotaFreeExhausted": "Je hebt vandaag al je vragen aan The Priest gebruikt",
+  "conversationAskQuotaUpgrade": "Upgrade naar Astara Pro om met The Priest te praten en begeleiding op maat te ontvangen.",
   "conversationAskQuota": "Vandaag nog {remaining}/{total} vragen over",
   "@conversationAskQuota": {
     "description": "Authoritative remaining and total daily Ask allowance below the question field",
@@ -2640,7 +2652,7 @@
   "@askLetterListEmpty": {
     "description": "Empty Ask letter inbox message"
   },
-  "askLetterListComposeSemantics": "Vraag het de Priester",
+  "askLetterListComposeSemantics": "Vraag het aan The Priest",
   "@askLetterListComposeSemantics": {
     "description": "Accessible label for the Ask letter compose action"
   },
@@ -2648,7 +2660,7 @@
   "@conversationListEmptyTitle": {
     "description": "Title shown when the conversation list has no entries"
   },
-  "conversationListEmptyDescription": "Stuur je eerste vraag om een antwoord van de Priester te ontvangen.",
+  "conversationListEmptyDescription": "Stuur je eerste vraag om een antwoord van The Priest te ontvangen.",
   "@conversationListEmptyDescription": {
     "description": "Supporting copy shown when the conversation list has no entries"
   },
@@ -2761,7 +2773,7 @@
   "conversationSuggestionWorkExam": "Er komt een belangrijke toets aan. Hoe blijf ik rustig en presteer ik zo goed mogelijk?",
   "conversationSuggestionWorkFinancialSecurity": "Welke stappen helpen me meer financiële zekerheid te voelen?",
   "conversationSuggestionWorkGrowSavings": "Ik heb wat geld opzijgezet. Hoe kan ik het laten groeien?",
-  "conversationComposeDescription": "Deel wat je bezighoudt. De Priester gebruikt je horoscoop om context en begeleiding te bieden.",
+  "conversationComposeDescription": "Deel wat je bezighoudt. The Priest gebruikt je horoscoop om context en begeleiding te bieden.",
   "@conversationComposeDescription": {
     "description": "Supporting copy shown in the empty conversation composer"
   },
@@ -2769,7 +2781,7 @@
   "@conversationComposePlaceholder": {
     "description": "Placeholder for the conversation composer question field"
   },
-  "conversationComposeQuoteLabel": "Een vraag aan de Priester",
+  "conversationComposeQuoteLabel": "Een vraag aan The Priest",
   "@conversationComposeQuoteLabel": {
     "description": "Header above the question field when the question will quote a passage selected in a Home transit's reading"
   },
@@ -2806,11 +2818,11 @@
   "@conversationDetailYourLabel": {
     "description": "Sender label for the authenticated user's Conversation message"
   },
-  "conversationDetailPriestLabel": "De Priester",
+  "conversationDetailPriestLabel": "The Priest",
   "@conversationDetailPriestLabel": {
     "description": "Sender label for an assistant Conversation message"
   },
-  "conversationDetailPriestReadingLabel": "De Priester leest",
+  "conversationDetailPriestReadingLabel": "The Priest leest",
   "@conversationDetailPriestReadingLabel": {
     "description": "Sender label for an assistant Conversation message that is still queued or generating"
   },
@@ -2981,8 +2993,8 @@
   "commonCancel": "Annuleren",
   "deleteAccountSuccess": "Je account is gedeactiveerd en wordt over 30 dagen verwijderd.",
   "logoutSuccess": "Je bent uitgelogd.",
-  "conversationLocationPermissionTitle": "Sta locatie toe om de Priester iets te vragen",
-  "conversationLocationPermissionDescription": "Je locatie helpt de Priester begeleiding te geven voor de plek waar je bent. Je vraag en de beschrijving blijven hier bewaard en worden pas verstuurd zodra je locatietoegang toestaat.",
+  "conversationLocationPermissionTitle": "Sta locatie toe om The Priest iets te vragen",
+  "conversationLocationPermissionDescription": "Je locatie helpt The Priest begeleiding te geven voor de plek waar je bent. Je vraag en de beschrijving blijven hier bewaard en worden pas verstuurd zodra je locatietoegang toestaat.",
   "conversationLocationPermissionAction": "Locatie toestaan",
   "conversationLocationSettingsDescription": "Locatietoegang voor Astara staat uit. Schakel dit in via Instellingen en kom terug om door te gaan. Je vraag en de beschrijving blijven hier staan totdat je toegang toestaat.",
   "onboardingLocationTitle": "Voordat we beginnen",
@@ -3076,7 +3088,7 @@
       }
     }
   },
-  "rectificationQaPriestName": "De Priester",
+  "rectificationQaPriestName": "The Priest",
   "@rectificationQaPriestName": {
     "description": "Q&A assistant persona name (Figma copy)"
   },
@@ -3088,7 +3100,7 @@
   "@rectificationQaComposerPlaceholder": {
     "description": "Q&A composer text-field placeholder"
   },
-  "rectificationQaWaitingLabel": "De Priester leest je horoscoop",
+  "rectificationQaWaitingLabel": "The Priest leest je horoscoop",
   "@rectificationQaWaitingLabel": {
     "description": "Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet"
   },
@@ -3338,7 +3350,7 @@
   "synastryFeatureCompatibilityPoints": "Compatibiliteitspunten",
   "synastryFeaturePlanetaryConjunctions": "Planeetconjuncties",
   "synastryFeatureKarmicBonding": "Aanwijzingen voor spirituele en karmische verbondenheid",
-  "synastryFeatureSealedRemedies": "Verzegelde astrologische remedies van de Priester",
+  "synastryFeatureSealedRemedies": "Verzegelde astrologische remedies van The Priest",
   "synastryHistoryTitle": "Partners die je hebt bekeken",
   "synastryProfileCapFree": "Je hebt de limiet van {count} profielen bereikt (Gratis).",
   "@synastryProfileCapFree": {
@@ -3372,7 +3384,7 @@
   "synastryBirthTimeLabel": "Geboortetijd",
   "synastrySaveProfile": "Partner opslaan",
   "synastryPendingTitle": "Compatibiliteit analyseren...",
-  "synastryPendingSubtitle": "De Priester leest de gegevens en legt verbanden om een persoonlijke duiding voor je te maken. Dit kan een paar minuten duren!",
+  "synastryPendingSubtitle": "The Priest leest de gegevens en legt verbanden om een persoonlijke duiding voor je te maken. Dit kan een paar minuten duren!",
   "synastryPendingPreparationTitle": "De gegevens verzamelen",
   "synastryPendingPreparationDescription": "Jullie compatibiliteitsgegevens vergelijken",
   "synastryPendingPreparationDescription2": "De gegevens van jullie beiden ordenen",

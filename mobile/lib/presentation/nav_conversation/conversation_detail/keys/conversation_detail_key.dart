@@ -5,6 +5,11 @@ abstract final class ConversationDetailKey {
   /// Route-level detail screen.
   static const screen = ValueKey<String>('conversationDetail.screen');
 
+  static const filmGuide = ValueKey<String>('conversationDetail.filmGuide');
+  static const filmGuideMore = ValueKey<String>(
+    'conversationDetail.filmGuideMore',
+  );
+
   /// Chronological message viewport.
   static const scrollable = ValueKey<String>('conversationDetail.scrollable');
 

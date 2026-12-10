@@ -29,8 +29,9 @@ class OnboardingConsent extends StatelessWidget {
           step: step,
           totalSteps: totalSteps,
           title: l10n.onboardingConsentTitle,
+          showTitle: false,
         ),
-        67.verticalSpace,
+        48.verticalSpace,
         Expanded(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w),

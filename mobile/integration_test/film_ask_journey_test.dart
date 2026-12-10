@@ -31,7 +31,9 @@ import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/co
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
+import 'package:astara/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +126,7 @@ void main() {
                         initialMessage: args.question,
                         autoSubmitInitialMessage: args.submitImmediately,
                         isDraft: true,
+                        fromFilm: args.fromFilm,
                       ),
                     );
                   },
@@ -212,9 +215,13 @@ void main() {
       final stamp =
           '${date.substring(0, 10).replaceAll('-', '')}-'
           '${date.substring(11, 19).replaceAll(':', '')}';
-      await binding.takeScreenshot(
-        'film-ask--$state--iphone-18-pro-max--${appLocale.value.languageCode}--vedic--$stamp',
-      );
+      final name =
+          'film-ask--$state--iphone-17e--${appLocale.value.languageCode}--vedic--$stamp';
+      final bytes = await binding.takeScreenshot(name);
+      final directory = await getApplicationDocumentsDirectory();
+      await File(
+        '${directory.path}/$name.png',
+      ).writeAsBytes(bytes, flush: true);
     }
 
     final field = find.byKey(ConversationComposeKey.questionField);
@@ -229,6 +236,13 @@ void main() {
               "document.querySelector('.layer[data-film-inactive]') !== null",
             );
       });
+      expect(find.byKey(ConversationDetailKey.filmGuide), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.inputBar), findsOneWidget);
+      final question = tester.widget<Text>(
+        find.byKey(ConversationComposeKey.suggestionText('guide.textOrMeet')),
+      );
+      expect(question.style?.color, const Color(0xFFFFFFFF));
+      expect(question.style?.fontFamily, 'IBM Plex Mono');
       return tester.widget<TextField>(field).controller!.text;
     }
 

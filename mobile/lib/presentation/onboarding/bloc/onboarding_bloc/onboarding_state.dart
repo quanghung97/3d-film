@@ -50,9 +50,7 @@ extension OnboardingStateContinue on OnboardingState {
                 (birthLatitude != null && birthLongitude != null)),
       AppConstants.onboardingBirthTimePhysicalPage => true,
       AppConstants.onboardingBirthTimePickerPhysicalPage =>
-        birthTimeKnowledge == BirthTimeKnowledge.unknown ||
-            (birthTimeKnowledge == BirthTimeKnowledge.known &&
-                birthTime != null),
+        birthTimeKnowledge == BirthTimeKnowledge.known && birthTime != null,
       AppConstants.onboardingInterestsPhysicalPage => interests.length == 1,
       AppConstants.onboardingReadingVoicePhysicalPage => interests.length == 1,
       AppConstants.onboardingReadingLengthPhysicalPage => true,

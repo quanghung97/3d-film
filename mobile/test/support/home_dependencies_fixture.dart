@@ -1,3 +1,5 @@
+import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
@@ -86,6 +88,8 @@ HomeDependencies homeDependenciesFixture({
   IConversationRepository? conversationRepository,
   ILocationManager? locationManager,
   bool forceLocalizedRefresh = false,
+  IFilmSkyRepository? filmSkyRepository,
+  IFilmUpcomingRepository? filmUpcomingRepository,
 }) {
   final notifications = notificationRepository ?? InertNotificationRepository();
   final transits = transitRepository ?? FakeTransitRepository();
@@ -132,6 +136,8 @@ HomeDependencies homeDependenciesFixture({
     createLifeMapChart: () => LifeMapChartBloc(
       lifeMapChartRepository ?? FakeLifeMapChartRepository(),
     ),
+    filmSkyRepository: filmSkyRepository,
+    filmUpcomingRepository: filmUpcomingRepository,
     journalRepository: journalRepository,
     forceLocalizedRefresh: forceLocalizedRefresh,
   );

@@ -4,13 +4,11 @@ import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_typography.dart';
 
 /// Underlined text action under the focused orbit section (Figma
-/// `Frame 1000004543` / `Frame 1000004544`: Manjari 400/14 at 140%,
+/// `Frame 1000004543` / `Frame 1000004544`: Font Normal 400/14 at 140%,
 /// underlined, `Text/tx-base-white-secondary`, 4px vertical padding).
 ///
 /// The underline is a bottom border rather than [TextDecoration.underline]:
-/// Manjari has no Vietnamese letters such as ế, ề, ậ or ỏ, and a text
-/// decoration breaks wherever a fallback font takes over those glyphs. A
-/// border stays one continuous line under the whole label.
+/// A border stays continuous even when the text uses fallback glyphs.
 class TransitOrbitLink extends StatelessWidget {
   const TransitOrbitLink({
     required this.label,

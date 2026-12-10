@@ -1,0 +1,387 @@
+import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/film/film_screen/widgets/film_chrome.dart';
+import 'package:astara/presentation/film/keys/film_key.dart';
+import 'package:astara/presentation/film/model/film_ui_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('event detail dispatches the selected topic to Ask and Play', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    tester.view
+      ..padding = const FakeViewPadding(top: 44, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
+    addTearDown(tester.view.reset);
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({
+        'view': 'upcoming',
+        'active': true,
+        'upcoming': {
+          'topicId': 'work',
+          'card': {
+            'title': 'Moon in Libra',
+            'at': '2026-10-09T09:41:00Z',
+            'scenes': [
+              {'id': 'event'},
+            ],
+            'topics': [
+              {
+                'topicId': 'work',
+                'label': 'Work',
+                'title': 'Work and commitment',
+                'narrative': 'Make time for a conversation at work.',
+                'canAsk': true,
+              },
+            ],
+          },
+        },
+      }),
+    );
+    addTearDown(ui.dispose);
+    final commands = <FilmAction>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [_]) => commands.add(action),
+              onCloseUpcoming: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.eventDetailPlay);
+    final ask = find.byKey(FilmKey.eventDetailAsk);
+    expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
+    expect(tester.getRect(ask), const Rect.fromLTWH(334, 575, 32, 32));
+    await tester.tap(ask);
+    await tester.tap(find.byKey(FilmKey.eventDetailPlay));
+    expect(commands, [FilmAction.ask, FilmAction.eventPlay]);
+
+    await tester.tap(find.byKey(FilmKey.eventDetailToggle));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
+    expect(tester.getRect(ask), const Rect.fromLTWH(334, 303, 32, 32));
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets(
+    'Film toggles chart aspects on Your Sky without opening Explore',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      const overview = {'view': 'overview', 'active': true, 'hasAspects': true};
+      final ui = ValueNotifier<FilmUiState?>(const FilmUiState(overview));
+      final semantics = tester.ensureSemantics();
+      addTearDown(ui.dispose);
+      final commands = <FilmAction>[];
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmChrome(
+                ui: ui,
+                action: (action, [_]) {
+                  if (action != FilmAction.frame) commands.add(action);
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      final toggle = find.byKey(FilmKey.aspectToggle);
+      await tester.tap(toggle);
+      expect(commands, [FilmAction.aspects]);
+      expect(tester.getSemantics(toggle).label, 'View Aspect');
+      ui.value = const FilmUiState({...overview, 'showAspects': true});
+      await tester.pump();
+      expect(tester.getSemantics(toggle).label, 'Hide aspect');
+      semantics.dispose();
+      await tester.tap(toggle);
+      expect(commands, [FilmAction.aspects, FilmAction.aspects]);
+      expect(find.byKey(FilmKey.exploreSheet), findsNothing);
+      expect(find.byKey(FilmKey.overview), findsOneWidget);
+    },
+  );
+
+  testWidgets('Film reading hugs a short caption and scrolls for long copy', (
+    tester,
+  ) async {
+    const shortCaption = 'El cielo está listo para ti.';
+    FilmUiState reading(String caption, {bool playing = true}) => FilmUiState({
+      'view': 'reading',
+      'active': true,
+      'playing': playing,
+      'locked': playing,
+      'playStatus': 'ready',
+      'playLabel': playing ? 'Pause' : 'Play',
+      'reading': {
+        'id': 'opening',
+        'title': 'Apertura',
+        'caption': caption,
+        'text': caption,
+        'paced': true,
+      },
+      'labels': {'replay': 'Repetir lectura'},
+    });
+    final ui = ValueNotifier<FilmUiState?>(reading(shortCaption));
+    addTearDown(ui.dispose);
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    final frames = <List<double>>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        autoRebuild: false,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [data]) {
+                if (action == FilmAction.frame) {
+                  frames.add(data! as List<double>);
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final sheet = find.byKey(FilmKey.reading);
+    final credits = find.byKey(FilmKey.imageInformation);
+    final shortHeight = tester.getSize(sheet).height;
+    expect(shortHeight, lessThan(844 * .4));
+    expect(tester.getBottomLeft(sheet).dy, 844);
+    expect(tester.getBottomLeft(credits).dy, lessThanOrEqualTo(844 - 34));
+    expect(find.byKey(FilmKey.viewOverview).hitTestable(), findsOneWidget);
+    expect(frames.last[3], tester.getTopLeft(sheet).dy);
+
+    ui.value = reading(List.filled(30, shortCaption).join(' '));
+    await tester.pump();
+    expect(tester.getSize(sheet).height, greaterThan(shortHeight));
+    expect(tester.getTopLeft(sheet).dy, greaterThan(0));
+    expect(credits.hitTestable(), findsNothing);
+    await tester.ensureVisible(credits);
+    await tester.pump();
+    expect(credits.hitTestable(), findsOneWidget);
+
+    tester.view.physicalSize = const Size(320, 600);
+    ui.value = reading(shortCaption);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sheet).height, lessThan(shortHeight));
+    expect(credits.hitTestable(), findsOneWidget);
+    expect(frames.last[3], tester.getTopLeft(sheet).dy);
+
+    ui.value = reading(shortCaption, playing: false);
+    await tester.pump();
+    expect(find.byKey(FilmKey.viewOverview).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Film voice settings are only in the dedicated settings route', (
+    tester,
+  ) async {
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({
+        'view': 'overview',
+        'active': true,
+        'drawer': true,
+        'voiceEnabled': true,
+        'skyEnabled': true,
+        'labels': {'controls': 'Settings', 'sky': 'Sky', 'voice': 'Voice'},
+      }),
+    );
+    addTearDown(ui.dispose);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [value]) {
+                if (action == FilmAction.readings) {
+                  ui.value = FilmUiState({...ui.value!.data, 'drawer': value});
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(FilmKey.exploreTools));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.sky).hitTestable(), findsOneWidget);
+    expect(find.byKey(FilmKey.voiceTool), findsNothing);
+    await tester.tap(find.byKey(FilmKey.sky));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(FilmKey.tools));
+    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.settings), findsOneWidget);
+    expect(find.byKey(FilmKey.settingsVoice), findsOneWidget);
+    expect(find.byKey(FilmKey.settingsStyle), findsOneWidget);
+  });
+
+  testWidgets('Film accepts Play during preparation and shows its status', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    const overview = {
+      'view': 'overview',
+      'active': true,
+      'playLabel': 'Play film',
+      'labels': {
+        'pending': 'Preparing film…',
+        'preparing': 'Preparing narration…',
+        'unavailable': 'Film requires a verified chart.',
+        'retry': 'Retry film',
+        'englishStory': 'Story and narration in English',
+      },
+    };
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({...overview, 'playStatus': 'pending'}),
+    );
+    addTearDown(ui.dispose);
+    final commands = <FilmAction>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmChrome(
+              ui: ui,
+              action: (action, [_]) {
+                if (action != FilmAction.frame) commands.add(action);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.play);
+    final status = find.byKey(FilmKey.playStatus);
+    await tester.tap(play);
+    expect(commands, [FilmAction.play]);
+    expect(tester.widget<Text>(status).data, 'Preparing film…');
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'preparing'});
+    await tester.pump();
+    await tester.tap(play);
+    expect(commands, [FilmAction.play, FilmAction.play]);
+    expect(tester.widget<Text>(status).data, 'Preparing narration…');
+
+    final fallback = find.byKey(FilmKey.englishFallback);
+    expect(fallback, findsNothing);
+    ui.value = const FilmUiState({
+      ...overview,
+      'playStatus': 'ready',
+      'englishFallback': true,
+    });
+    await tester.pump();
+    expect(
+      tester.widget<Text>(fallback).data,
+      'Story and narration in English',
+    );
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'failed'});
+    await tester.pump();
+    await tester.tap(play);
+    expect(commands.last, FilmAction.retryFilm);
+    expect(tester.widget<Text>(status).data, 'Retry film');
+
+    ui.value = const FilmUiState({...overview, 'playStatus': 'unavailable'});
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pump();
+    expect(tester.widget<InkWell>(play).onTap, isNull);
+    expect(tester.widget<Text>(status).data, 'Film requires a verified chart.');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Film keeps native controls and reframes the same scene on resize',
+    (tester) async {
+      final ui = ValueNotifier<FilmUiState?>(
+        const FilmUiState({
+          'view': 'overview',
+          'active': true,
+          'playStatus': 'ready',
+          'playLabel': 'Play film',
+          'labels': {'gestures': 'Drag to rotate · Pinch to zoom'},
+        }),
+      );
+      addTearDown(ui.dispose);
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      final commands = <(FilmAction, Object?)>[];
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          autoRebuild: false,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmChrome(
+                ui: ui,
+                action: (action, [data]) => commands.add((action, data)),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(FilmKey.overview), findsOneWidget);
+      expect((commands.last.$2! as List<double>).first, 390);
+
+      await tester.tap(find.byKey(FilmKey.play));
+      expect(commands.last.$1, FilmAction.play);
+      tester.view.physicalSize = const Size(320, 600);
+      await tester.pump();
+      final (action, size) = commands.last;
+      expect(action, FilmAction.frame);
+      expect((size! as List<double>).take(2), [320, 600]);
+      expect(find.byKey(FilmKey.overview), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}

@@ -196,6 +196,11 @@ children: [
 
 Khoảng cách lấy theo design; `10.verticalSpace` chỉ là ví dụ.
 
+## Localization
+
+Keep **The Priest** as the character's proper name in every language. Translate
+the words around it, while preserving the spelling and capitalization of the name.
+
 ## Generate design tokens
 
 Place exported Figma token JSON files in the matching theme folder:
@@ -217,6 +222,9 @@ spacing and radius must have the same values in both folders. Both folders must
 contain JSON; otherwise generation stops without changing existing output.
 Generated files under `lib/core/design_system/**/generated/` must not be edited
 manually.
+
+The design-system font families are **Font Normal = IBM Plex Mono** and **Font Serif = Lora**.
+Use the shared typography styles so the app keeps following these tokens.
 
 The command also generates
 `tool/figma_tokens/generated/figma_token_manifest.json`, used by the Figma

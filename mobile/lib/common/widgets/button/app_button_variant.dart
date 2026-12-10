@@ -9,6 +9,9 @@ enum AppButtonVariant {
   /// Alternative low-contrast action: transparent fill, subtle border.
   secondary,
 
+  /// Translucent navy pill for secondary actions in onboarding.
+  glassSecondary,
+
   /// Low-emphasis action: tinted fill, no border.
   tertiary,
 

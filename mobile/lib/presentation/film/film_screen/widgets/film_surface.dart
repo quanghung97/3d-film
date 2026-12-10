@@ -1,0 +1,44 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:astara/core/theme/app_radius.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+
+/// Tinted panel shared by the native Film states (Figma 3215:7893, 3225:15302).
+class FilmSurface extends StatelessWidget {
+  const FilmSurface({required this.child, this.safeBottom = true, super.key});
+
+  final bool safeBottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(top: Radius.circular(AppRadius.xl));
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: context.r(12), sigmaY: context.r(12)),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0x99080B11),
+            borderRadius: radius,
+            border: Border.all(
+              color: const Color(0x80FFFFFF),
+              width: context.r(0.75),
+            ),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              bottom: safeBottom,
+              left: false,
+              right: false,
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

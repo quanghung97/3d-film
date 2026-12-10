@@ -15,67 +15,161 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_page.dart';
 import 'package:astara/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
+
 void main() {
   setUpAll(loadUiEvidenceFonts);
 
-  testWidgets('shows authoritative remaining quota below Ask field', (
+  testWidgets('Ask uses the guide colors and a docked composer', (
     tester,
   ) async {
     _viewport(tester);
-    final auth = TestAuthBloc.withQuota(remaining: 2, limit: 3);
+    await tester.pumpWidget(_harness(_page()));
+
+    final question = find.byKey(
+      ConversationComposeKey.suggestionText('guide.textOrMeet'),
+    );
+    expect(question, findsOneWidget);
+    final style = tester.widget<Text>(question).style!;
+    expect(style.color, const Color(0xFFFFFFFF));
+    expect(style.fontFamily, 'IBM Plex Mono');
+    expect(style.height, closeTo(1.4, 0.001));
+    final field = find.byKey(ConversationComposeKey.askQuestionField);
+    expect(tester.getRect(field), const Rect.fromLTWH(12, 760, 306, 52));
+    expect(
+      tester.getSize(find.byKey(ConversationComposeKey.askSend)),
+      const Size.square(52),
+    );
+  });
+
+  testWidgets('fits the Figma Sidebar viewport with the night backdrop', (
+    tester,
+  ) async {
+    _viewport(tester);
+    tester.view.padding = const FakeViewPadding(top: 44, bottom: 32);
+    final auth = TestAuthBloc();
     addTearDown(auth.close);
     await tester.pumpWidget(
-      BlocProvider<AuthBloc>.value(
-        value: auth,
-        child: _harness(_page(), auth: auth),
-      ),
-    );
-    expect(find.byKey(ConversationComposeKey.askQuota), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      '2/3 questions remaining today',
-    );
-    expect(
-      tester.getRect(find.byKey(ConversationComposeKey.askQuota)).top,
-      greaterThan(
-        tester
-            .getRect(find.byKey(ConversationComposeKey.askQuestionField))
-            .bottom,
-      ),
-    );
-    auth.emit(
-      AuthState.authenticated(
-        auth.state.user!,
-        paymentState: auth.state.paymentState!.copyWith(
-          conversationQuota: auth.state.paymentState!.conversationQuota
-              .copyWith(remaining: 0),
+      _harness(
+        RepaintBoundary(
+          key: ConversationComposeKey.askEvidence,
+          child: HomeScaffold(
+            drawer: const Drawer(),
+            edgeToEdge: true,
+            selectedIndex: 2,
+            onNavigationTap: (_) {},
+            background: const ColoredBox(
+              color: Colors.black,
+              child: ConversationNightBackdrop(showAskStar: true),
+            ),
+            body: ConversationAskPage(
+              hasUnreadReply: false,
+              canAsk: true,
+              permissionGate: const SizedBox.shrink(),
+              onQuestionSubmitted: (_) => false,
+              onHistory: () {},
+              onSuggestions: () {},
+              onBack: () {},
+            ),
+          ),
         ),
+        auth: auth,
+        scaffold: false,
       ),
     );
-    await tester.pump();
-    expect(
-      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      'You’ve used all your questions for The Priest today',
+    final context = tester.element(
+      find.byKey(ConversationComposeKey.askScreen),
     );
-    tester.view.physicalSize = const Size(320, 568);
-    await tester.pumpWidget(
-      BlocProvider<AuthBloc>.value(
-        value: auth,
-        child: _harness(
-          _page(),
-          locale: const Locale('vi'),
-          textScale: 1.6,
-          auth: auth,
-        ),
+    await tester.runAsync(() async {
+      for (final asset in [
+        const AssetGenImage('assets/images/conversation_night.webp'),
+        const AssetGenImage('assets/images/conversation_guide.webp'),
+        Assets.images.conversationHistoryClock,
+        Assets.icons.iconMessageStar,
+      ]) {
+        await precacheImage(asset.provider(), context);
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(ConversationComposeKey.askTitle)).dy,
+      closeTo(360, 1),
+    );
+    expect(
+      tester.getRect(find.byKey(ConversationComposeKey.askQuestionField)),
+      const Rect.fromLTWH(12, 760, 306, 52),
+    );
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        ConversationComposeKey.askEvidence,
+        screen: 'sidebar-ask',
+        state: 'after-empty',
+        locale: 'en',
+        theme: 'vedic',
       ),
     );
-    await tester.pump();
-    expect(
-      tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
-      'Bạn đã hết lượt hỏi The Priest hôm nay',
-    );
-    expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'shows authoritative remaining quota above the docked Ask field',
+    (tester) async {
+      _viewport(tester);
+      final auth = TestAuthBloc.withQuota(remaining: 2, limit: 3);
+      addTearDown(auth.close);
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: auth,
+          child: _harness(_page(), auth: auth),
+        ),
+      );
+      expect(find.byKey(ConversationComposeKey.askQuota), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        '2/3 questions remaining today',
+      );
+      expect(
+        tester.getRect(find.byKey(ConversationComposeKey.askQuota)).bottom,
+        lessThan(
+          tester
+              .getRect(find.byKey(ConversationComposeKey.askQuestionField))
+              .top,
+        ),
+      );
+      auth.emit(
+        AuthState.authenticated(
+          auth.state.user!,
+          paymentState: auth.state.paymentState!.copyWith(
+            conversationQuota: auth.state.paymentState!.conversationQuota
+                .copyWith(remaining: 0),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        'You’ve used all your questions for The Priest today',
+      );
+      tester.view.physicalSize = const Size(320, 568);
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: auth,
+          child: _harness(
+            _page(),
+            locale: const Locale('vi'),
+            textScale: 1.6,
+            auth: auth,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(ConversationComposeKey.askQuota)).data,
+        'Bạn đã hết lượt hỏi The Priest hôm nay',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final limit in [0, 3]) {
     testWidgets('captures exhausted Free allowance $limit in Vietnamese', (
@@ -187,7 +281,7 @@ void main() {
           final titleRect = tester.getRect(
             find.byKey(ConversationComposeKey.askTitle),
           );
-          expect(titleRect.top, closeTo(236, 1));
+          expect(titleRect.center.dx, closeTo(195, 1));
         }
         expect(tester.takeException(), isNull);
       },

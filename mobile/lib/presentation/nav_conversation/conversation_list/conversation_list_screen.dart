@@ -8,8 +8,7 @@ import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/widgets/conversation_list_body.dart';
@@ -49,14 +48,11 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
         );
       },
       child: Scaffold(
-        backgroundColor: context.appColors.bg.scaffold,
+        backgroundColor: Colors.black,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Assets.images.conversationBackground.image(
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
+            const ConversationNightBackdrop(),
             SafeArea(
               child: Column(
                 children: [

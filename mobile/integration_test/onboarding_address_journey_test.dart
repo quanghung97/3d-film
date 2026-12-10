@@ -1,7 +1,7 @@
-import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:astara/domain/user/entities/app_language_choice.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -14,6 +14,7 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
+import 'package:astara/core/iap/i_iap_service.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
@@ -39,184 +40,18 @@ import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_b
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:astara/presentation/onboarding/onboarding_screen.dart';
 import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
+import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:astara/presentation/paywall/keys/paywall_key.dart';
+import 'package:astara/presentation/paywall/paywall_screen.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'submits an unknown exact-time picker choice only on Continue and reaches interests',
-    (tester) async {
-      final sessionStore = _TrackingLocalAuthSessionStore();
-      final resumedUser = _incompleteUser(
-        name: 'Linh',
-        birthDate: DateTime(1996, 9, 14),
-        birthCity: 'Hanoi',
-        birthTimezone: 'Asia/Ho_Chi_Minh',
-        birthTimeKnowledge: BirthTimeKnowledge.known,
-        nextRequiredCheckpoint: OnboardingCheckpoint.birthTime,
-      );
-      final authBloc = _JourneyAuthBloc(
-        sessionStore: sessionStore,
-        initialUser: resumedUser,
-        isColdStartSession: true,
-      );
-      final onboardingRepository = _ScriptedOnboardingRepository({
-        OnboardingCheckpoint.birthTimeKnowledge:
-            OnboardingSubmitResult.intermediate(
-              _incompleteUser(
-                name: 'Linh',
-                birthCity: 'Hanoi',
-                birthTimezone: 'Asia/Ho_Chi_Minh',
-                birthTimeKnowledge: BirthTimeKnowledge.unknown,
-                nextRequiredCheckpoint: OnboardingCheckpoint.preferences,
-              ),
-            ),
-      });
-      final onboardingBloc = OnboardingBloc(
-        onboardingRepository,
-        const NoopAnalyticsService(),
-      );
-      addTearDown(() async {
-        await onboardingBloc.close();
-        await authBloc.close();
-      });
-
-      await tester.pumpWidget(
-        _harness(
-          authBloc: authBloc,
-          onboardingBloc: onboardingBloc,
-          birthPlaceRepository: const _FakeBirthPlaceRepository([]),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(OnboardingKey.carousel), findsNothing);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pumpAndSettle();
-      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
-      if (const bool.fromEnvironment('CAPTURE_ONBOARDING_WARNING')) {
-        await binding.convertFlutterSurfaceToImage();
-        await tester.pump();
-        final bytes = await binding.takeScreenshot(
-          'onboarding-unknown-time-warning',
-        );
-        final stamp = DateTime.now().toIso8601String().replaceAll(
-          RegExp(r'[:.]'),
-          '-',
-        );
-        final file = File(
-          '${Directory.systemTemp.path}/unknown-time--warning--android-emulator--en--western--$stamp.png',
-        );
-        await file.parent.create(recursive: true);
-        await file.writeAsBytes(bytes);
-      }
-      expect(onboardingRepository.submissions, isEmpty);
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeCancel));
-      await tester.pumpAndSettle();
-      expect(onboardingBloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-      await tester.pumpAndSettle();
-
-      expect(onboardingRepository.submissions, isEmpty);
-      expect(
-        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
-        isNotNull,
-      );
-      await _continue(tester);
-
-      expect(onboardingRepository.submissions, hasLength(1));
-      expect(
-        onboardingRepository.submissions.single.checkpoint,
-        OnboardingCheckpoint.birthTimeKnowledge,
-      );
-      expect(
-        onboardingRepository.submissions.single.birthTimeKnowledge,
-        BirthTimeKnowledge.unknown,
-      );
-      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsNothing);
-
-      await tester.tap(find.byKey(OnboardingKey.interestOption('health')));
-      await tester.pump();
-      await _continue(tester);
-
-      expect(onboardingRepository.submissions, hasLength(1));
-      expect(find.byKey(OnboardingKey.readingVoiceScrollView), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'selecting an unknown birth time advances without tapping Continue',
-    (tester) async {
-      final resumedUser = _incompleteUser(
-        name: 'Linh',
-        birthDate: DateTime(1996, 9, 14),
-        birthCity: 'Hanoi',
-        birthTimezone: 'Asia/Ho_Chi_Minh',
-        nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
-      );
-      final authBloc = _JourneyAuthBloc(
-        sessionStore: _TrackingLocalAuthSessionStore(),
-        initialUser: resumedUser,
-        isColdStartSession: true,
-      );
-      final onboardingRepository = _ScriptedOnboardingRepository({
-        OnboardingCheckpoint.birthTimeKnowledge:
-            OnboardingSubmitResult.intermediate(
-              _incompleteUser(
-                name: 'Linh',
-                birthDate: DateTime(1996, 9, 14),
-                birthCity: 'Hanoi',
-                birthTimezone: 'Asia/Ho_Chi_Minh',
-                birthTimeKnowledge: BirthTimeKnowledge.unknown,
-                nextRequiredCheckpoint: OnboardingCheckpoint.preferences,
-              ),
-            ),
-      });
-      final onboardingBloc = OnboardingBloc(
-        onboardingRepository,
-        const NoopAnalyticsService(),
-      );
-      addTearDown(() async {
-        await onboardingBloc.close();
-        await authBloc.close();
-      });
-
-      await tester.pumpWidget(
-        _harness(
-          authBloc: authBloc,
-          onboardingBloc: onboardingBloc,
-          birthPlaceRepository: const _FakeBirthPlaceRepository([]),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
-      await tester.pumpAndSettle();
-      expect(onboardingRepository.submissions, isEmpty);
-      await tester.tap(find.byKey(OnboardingKey.unknownTimeAgree));
-      await tester.pumpAndSettle();
-
-      expect(onboardingRepository.submissions, hasLength(1));
-      expect(
-        onboardingRepository.submissions.single.birthTimeKnowledge,
-        BirthTimeKnowledge.unknown,
-      );
-      expect(onboardingRepository.submissions.single.birthTime, isNull);
-      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
-      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'submits profile through consent with local interests and authenticates after the final session',
-    (tester) async {
+  for (final plan in PaymentPlan.values) {
+    testWidgets('completes onboarding at Birth chart (${plan.name})', (
+      tester,
+    ) async {
       const hanoi = BirthPlaceEntity(
         placeId: 13,
         displayName: 'Hanoi, Vietnam',
@@ -322,7 +157,7 @@ void main() {
           ),
         ),
         OnboardingCheckpoint.consent: OnboardingSubmitResult.finalSession(
-          _completedUser(),
+          _completedUser().copyWith(plan: plan),
           signatures: const [
             OnboardingSignature(
               id: 'sig-1',
@@ -342,6 +177,7 @@ void main() {
         const NoopAnalyticsService(),
       );
       const birthPlaceRepository = _FakeBirthPlaceRepository([hanoi]);
+      Object? paywallExtra;
       final router = GoRouter(
         navigatorKey: rootNavigatorKey,
         initialLocation: Routes.onboarding,
@@ -349,7 +185,7 @@ void main() {
         redirect: (_, state) =>
             authBloc.state.isAuthenticated &&
                 state.uri.path == Routes.onboarding
-            ? Routes.home
+            ? Routes.birthChart
             : null,
         routes: [
           GoRoute(
@@ -367,16 +203,22 @@ void main() {
           // The journey ends at authentication; Home's unrelated repositories
           // are outside this onboarding fixture.
           GoRoute(
-            path: Routes.home,
+            path: Routes.birthChart,
             builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
           ),
           GoRoute(
-            path: Routes.ahaMoment,
-            builder: (_, state) => AhaMomentScreen(
-              signatures:
-                  (state.extra as AhaMomentRouteArgs?)?.signatures ?? const [],
-              onContinue: () async {},
-            ),
+            path: Routes.paywall,
+            builder: (context, state) {
+              paywallExtra = state.extra;
+              return BlocProvider(
+                create: (_) => PaywallBloc(
+                  _JourneyIapService(),
+                  _UnusedPaymentRepository(),
+                  const NoopAnalyticsService(),
+                )..add(const PaywallEvent.productsRequested()),
+                child: PaywallScreen(trigger: paywallExtra as PaywallTrigger),
+              );
+            },
           ),
         ],
       );
@@ -456,12 +298,7 @@ void main() {
       await swipe.moveBy(const Offset(160, 0));
       await swipe.up();
       await tester.pumpAndSettle();
-      const carouselTitles = [
-        'Meet The Priest',
-        'Find Your True Birth Time',
-        'See How Your Fate Aligns',
-        'Time It With the Stars',
-      ];
+      const carouselTitles = ['Meet The Priest', 'See How Your Fate Aligns'];
       for (var index = 0; index < carouselTitles.length; index++) {
         expect(find.byKey(OnboardingKey.nameField), findsNothing);
         expect(
@@ -594,26 +431,26 @@ void main() {
       expect(onboardingBloc.state.birthPlace, hanoi);
 
       await _continue(tester);
-      expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
-      await tester.tap(find.byKey(OnboardingKey.birthTimeYesOption));
-      await tester.pump();
-      await _continue(tester);
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);
+      expect(
+        find.byKey(OnboardingKey.birthTimePickerUnknownChip),
+        findsNothing,
+      );
       expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-      final hourWheel = tester.widget<CupertinoPicker>(
-        find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNull,
+      );
+      expect(onboardingBloc.state.birthTime, isNull);
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerAmOption));
+      await tester.pumpAndSettle();
+      expect(
+        onboardingBloc.state.birthTime,
+        const TimeOfDay(hour: 4, minute: 0),
       );
       expect(
-        (hourWheel.childDelegate as ListWheelChildBuilderDelegate).childCount,
-        24,
-      );
-      expect(find.byKey(OnboardingKey.birthTimePickerAmOption), findsNothing);
-      expect(find.byKey(OnboardingKey.birthTimePickerPmOption), findsNothing);
-      final selectedHour = tester.widget<Text>(
-        find.byKey(OnboardingKey.birthTimePickerHourValue),
-      );
-      expect(
-        int.parse(selectedHour.data!),
-        onboardingBloc.state.birthTime!.hour,
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
       );
       if (const bool.fromEnvironment('CAPTURE_TIME_UI')) {
         await tester.pumpAndSettle();
@@ -628,7 +465,7 @@ void main() {
             .replaceAll(':', '')
             .replaceAll('T', '-');
         await binding.takeScreenshot(
-          'onboarding-birth-time--after-24h-wheel--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
+          'onboarding-birth-time--after-period-selected--${viewport.width.round()}x${viewport.height.round()}--en--western--$timestamp',
         );
       }
 
@@ -677,19 +514,27 @@ void main() {
       expect(find.byKey(OnboardingKey.readingLengthList), findsNothing);
       await _continue(tester);
       expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
-      final readingViewport = tester.getRect(
-        find.byKey(OnboardingKey.readingLengthList),
+      final proBadge = find.byKey(
+        OnboardingKey.readingLengthProLabel('balanced'),
       );
-      final briefCard = tester.getRect(
-        find.byKey(OnboardingKey.readingLengthOption('brief')),
+      expect(tester.widget<Text>(proBadge).data, 'PRO');
+      final paidCard = tester.getRect(
+        find.byKey(OnboardingKey.readingLengthOption('balanced')),
       );
-      final deepCard = tester.getRect(
-        find.byKey(OnboardingKey.readingLengthOption('deep')),
+      expect(
+        paidCard.right - tester.getRect(proBadge).right,
+        closeTo(tester.element(proBadge).w(22), 1),
       );
-      if (deepCard.bottom - briefCard.top <= readingViewport.height) {
-        expect(
-          (briefCard.top + deepCard.bottom) / 2,
-          closeTo(readingViewport.center.dy, 1),
+      if (const bool.fromEnvironment('CAPTURE_READING_DEPTH_UI') &&
+          plan == PaymentPlan.free) {
+        final timestamp = DateTime.now()
+            .toIso8601String()
+            .substring(0, 19)
+            .replaceAll('-', '')
+            .replaceAll(':', '')
+            .replaceAll('T', '-');
+        await binding.takeScreenshot(
+          'onboarding-reading-depth--brief-selected--iphone-17e--en--western--$timestamp',
         );
       }
       await tester.ensureVisible(
@@ -744,30 +589,13 @@ void main() {
         ],
       );
       expect(authBloc.state.isAuthenticated, isTrue);
-      // The one-time Aha moment is pushed over the authenticated destination
-      // after the redirect settles (F02: phát aha moment một lần). An
-      // imperative push does not change the reported location, so assert on
-      // the mounted screen and let that frame run first.
-      await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, Routes.home);
-      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-      expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
-      await tester.pump(const Duration(seconds: 4));
-      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-      expect(
-        router.routerDelegate.currentConfiguration.last.matchedLocation,
-        Routes.ahaMoment,
-      );
-      await tester.drag(
-        find.byKey(AhaMomentKey.carousel),
-        const Offset(-400, 0),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(AhaMomentKey.signatureCard('sig-2')), findsOneWidget);
-      expect(find.byKey(AhaMomentKey.signatureQuestion('sig-2')), findsNothing);
+      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+      expect(paywallExtra, isNull);
+      expect(router.routeInformationProvider.value.uri.path, Routes.birthChart);
       expect(tester.takeException(), isNull);
-    },
-  );
+    });
+  }
 }
 
 Future<void> _continue(WidgetTester tester) async {
@@ -775,30 +603,6 @@ Future<void> _continue(WidgetTester tester) async {
   await tester.pump();
   await tester.pumpAndSettle();
 }
-
-Widget _harness({
-  required AuthBloc authBloc,
-  required OnboardingBloc onboardingBloc,
-  required IBirthPlaceRepository birthPlaceRepository,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>.value(value: authBloc),
-        BlocProvider<OnboardingBloc>.value(value: onboardingBloc),
-        BlocProvider<AddressSearchBloc>(
-          create: (_) => AddressSearchBloc(birthPlaceRepository),
-        ),
-      ],
-      child: OnboardingScreen(locationManager: FakeLocationManager()),
-    ),
-  ),
-);
 
 Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
     ScreenUtilPlusInit(
@@ -813,6 +617,7 @@ Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
           ),
         ],
         child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           theme: AppTheme.western,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -994,4 +799,41 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
     required StoreProductId? productRef,
     required String receiptData,
   }) => throw UnimplementedError();
+}
+
+final class _JourneyIapService implements IIapService {
+  @override
+  Future<List<IapProduct>> queryProducts() async => const [
+    IapProduct(
+      productId: StoreProductId.monthly,
+      title: 'Monthly',
+      priceDisplay: r'$7.99',
+      rawPrice: 7.99,
+      currencyCode: 'USD',
+    ),
+    IapProduct(
+      productId: StoreProductId.annual,
+      title: 'Yearly',
+      priceDisplay: r'$79.99',
+      rawPrice: 79.99,
+      currencyCode: 'USD',
+    ),
+  ];
+
+  @override
+  Stream<IapPurchase> get purchaseUpdates => const Stream.empty();
+
+  @override
+  Future<void> buy(IapProduct product) => throw UnimplementedError();
+
+  @override
+  Future<void> changeSubscription(IapProduct product) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> completePurchase(IapPurchase purchase) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<IapPurchase>> restorePurchases() => throw UnimplementedError();
 }

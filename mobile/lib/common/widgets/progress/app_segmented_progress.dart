@@ -10,6 +10,7 @@ class AppSegmentedProgress extends StatelessWidget {
     required this.current,
     this.completedSegments,
     this.onSegmentTap,
+    this.monochrome = false,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class AppSegmentedProgress extends StatelessWidget {
 
   /// Called for a reachable segment's 0-based index.
   final ValueChanged<int>? onSegmentTap;
+  final bool monochrome;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +41,15 @@ class AppSegmentedProgress extends StatelessWidget {
     return SizedBox(
       key: AppSegmentedProgressKey.progress,
       width: double.infinity,
-      height: hasTapTarget ? 24.h : 4.h,
+      height: monochrome
+          ? context.h(12)
+          : hasTapTarget
+          ? 24.h
+          : 4.h,
       child: Row(
         children: [
           for (var index = 0; index < total; index++) ...[
-            if (index > 0) SizedBox(width: 4.w),
+            if (index > 0) SizedBox(width: context.w(monochrome ? 2 : 4)),
             Expanded(
               child: GestureDetector(
                 key: AppSegmentedProgressKey.segment(index),
@@ -57,12 +63,17 @@ class AppSegmentedProgress extends StatelessWidget {
                     ? () => onSegmentTap?.call(index)
                     : null,
                 child: Align(
+                  alignment: monochrome
+                      ? Alignment.bottomCenter
+                      : Alignment.center,
                   child: SizedBox(
                     height: 4.h,
                     width: double.infinity,
                     child: Opacity(
                       key: AppSegmentedProgressKey.segmentVisual(index),
-                      opacity: savedSegments == null
+                      opacity: monochrome
+                          ? (index == currentIndex ? 1 : 0.4)
+                          : savedSegments == null
                           ? index < activeCount
                                 ? 1
                                 : 0.28
@@ -73,12 +84,15 @@ class AppSegmentedProgress extends StatelessWidget {
                           : 0.18,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color:
-                              index == currentIndex ||
-                                  savedSegments?.contains(index) == true
+                          color: monochrome
+                              ? context.appColors.text.onOverlaySecondary
+                              : index == currentIndex ||
+                                    savedSegments?.contains(index) == true
                               ? context.appColors.text.accent
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(2.r),
+                          borderRadius: monochrome
+                              ? null
+                              : BorderRadius.circular(2.r),
                         ),
                       ),
                     ),

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/core/theme/app_gradients.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -138,17 +137,17 @@ void main() {
         final context = tester.element(find.byKey(titleKey));
         expect(
           tester.widget<Text>(find.byKey(titleKey)).style,
-          AppTypography.of(context).body.text3Intrinsic.semibold.copyWith(
-            color: context.appColors.text.onPrimary,
+          AppTypography.of(context).body.text5Intrinsic128.semibold.copyWith(
+            color: context.appColors.text.onOverlay,
           ),
         );
         expect(
           tester.widget<Text>(find.byKey(descriptionKey)).style,
-          AppTypography.of(
-            context,
-          ).body.text4Intrinsic.copyWith(color: context.appColors.text.muted),
+          AppTypography.of(context).body.text5Mono.copyWith(
+            color: context.appColors.text.onOverlaySecondary,
+          ),
         );
-        expect(_gradient(tester, indicatorKey), AppGradients.primaryBorder);
+        expect(tester.widget<Icon>(find.byKey(indicatorKey)).icon, Icons.check);
         expect(
           tester.getSemantics(find.byKey(optionKey)).flagsCollection.isSelected,
           Tristate.isTrue,
@@ -189,13 +188,13 @@ void main() {
         final context = tester.element(find.byKey(titleKey));
         expect(
           tester.widget<Text>(find.byKey(titleKey)).style,
-          AppTypography.of(context).body.text3Intrinsic.semibold.copyWith(
-            color: context.appColors.text.onOverlaySecondary,
+          AppTypography.of(context).body.text5Intrinsic128.semibold.copyWith(
+            color: context.appColors.text.onOverlay,
           ),
         );
         expect(
           tester.widget<Text>(find.byKey(descriptionKey)).style,
-          AppTypography.of(context).body.text4Intrinsic.copyWith(
+          AppTypography.of(context).body.text5Mono.copyWith(
             color: context.appColors.text.onOverlaySecondary,
           ),
         );
@@ -243,11 +242,6 @@ Widget _harness(Locale locale, Widget child) => ScreenUtilPlusInit(
     ),
   ),
 );
-
-LinearGradient? _gradient(WidgetTester tester, Key key) =>
-    (tester.widget<Container>(find.byKey(key)).decoration! as BoxDecoration)
-            .gradient
-        as LinearGradient?;
 
 String _title(Locale locale) =>
     locale.languageCode == 'vi' ? 'Người hướng dẫn thực tế' : 'Practical Coach';

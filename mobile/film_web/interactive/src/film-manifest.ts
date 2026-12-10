@@ -1,6 +1,6 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import type { FilmReading } from "./content";
+import { readingsForChart, type FilmReading } from "./content.ts";
 import { filmLabels, filmLocale, type FilmLocale } from "./film-locales.ts";
 
 const SECTIONS = {
@@ -20,7 +20,7 @@ const lower = (v: unknown) => typeof v === "string" ? v.trim().toLowerCase() : "
 const same = (a: unknown, b: unknown) => lower(a) !== "" && lower(a) === lower(b);
 const houseTarget = (houseNumber: number): FilmSceneTarget => ({ kind: "house", id: String(houseNumber), houseNumber });
 
-export type ResolvedFilm = { id: string; locale: FilmLocale; readings: (FilmReading & { section: Section })[] };
+export type ResolvedFilm = { id: string; locale: FilmLocale; localOverview?: true; readings: (FilmReading & { section: Section })[] };
 export const filmOverviewReadings = (film?: ResolvedFilm) =>
   film?.readings.filter(({ section }) => section === "overview") ?? [];
 
@@ -40,6 +40,38 @@ const spokenNode = (node: MarkdownNode): string => {
   return (node.children ?? []).map(spokenNode).join(["root", "blockquote", "list", "listItem"].includes(node.type) ? " " : "");
 };
 export const spokenFilmText = (markdown: string) => spokenNode(fromMarkdown(markdown)).replace(/\s+/g, " ").trim();
+
+/** Assemble a short overview from chart facts, independent of the server manifest. */
+export function buildLocalOverviewFilm(chart: FilmChartPayload, revision = 0): ResolvedFilm {
+  const locale = filmLocale(chart.locale);
+  const source = chart.birthTimeVerified ? chart : {
+    ...chart, ascendant: undefined,
+    bodies: chart.bodies.map((body) => ({ ...body, houseNumber: undefined })),
+  };
+  const readings = readingsForChart(source);
+  const overview = readings[0];
+  const ascendant = readings.find(({ target }) => target.kind === "ascendant");
+  const bodies = readings.filter(({ target }) => target.kind === "body");
+  const mainBodies = ["sun", "moon"].flatMap((planet) => {
+    const body = source.bodies.find((entry) => lower(entry.planet) === planet);
+    return bodies.filter(({ target }) => target.bodyId === body?.id);
+  });
+  const selected = [overview, ...(ascendant ? [ascendant] : []), ...(mainBodies.length ? mainBodies : bodies.slice(0, 1))];
+  return {
+    id: `local-overview:${locale}:${revision}`, locale, localOverview: true,
+    readings: selected.map((reading) => {
+      // The next sentence of the manual overview invites the user to tap a planet.
+      const text = reading === overview
+        ? new Intl.Segmenter(locale, { granularity: "sentence" }).segment(reading.text)[Symbol.iterator]().next().value?.segment.trim() ?? reading.text
+        : reading.text;
+      return {
+        ...reading, id: `local-film-${reading.id}`, section: "overview",
+        label: reading === overview ? filmLabels(locale).overviewFilm : reading.label,
+        text, plainText: spokenFilmText(text),
+      };
+    }),
+  };
+}
 
 export const spokenWordsIn = (text: string, locale: string) =>
   Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(text)).filter(({ isWordLike }) => isWordLike).length;
@@ -103,13 +135,13 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
   }
 }
 
-export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): ResolvedFilm {
+export function resolveFilmManifest(input: unknown, chart: FilmChartPayload, englishFallback = false): ResolvedFilm {
+  const locale = englishFallback ? "en" : filmLocale(chart.locale);
   if (!chart.birthTimeVerified || !record(input) || typeof input.filmId !== "string"
     || !input.filmId || input.status !== "committed" || input.registryVersion !== "1.0" || input.policyVersion !== "1.0"
     || input.openingScene !== "OPENING" || input.endingScene !== "ENDING" || !Array.isArray(input.readings)
-    || (input.mode ?? "vedic") !== chart.mode || input.locale !== filmLocale(chart.locale))
+    || (input.mode ?? "vedic") !== chart.mode || input.locale !== locale)
     throw new TypeError("Unsupported or uncommitted chart film");
-  const locale = filmLocale(chart.locale);
   const fixedIntro = introScenes(chart.mode);
   const seen = new Set<string>();
   const covered = new Set<Slot>();

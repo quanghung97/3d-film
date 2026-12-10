@@ -8,6 +8,32 @@ import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('optional period controls preserve a canonical 24-hour value', (
+    tester,
+  ) async {
+    TimeOfDay? selected;
+    await tester.pumpWidget(
+      _harness(
+        AppTimePicker(
+          initialTime: const TimeOfDay(hour: 0, minute: 7),
+          showPeriod: true,
+          onChanged: (time) => selected = time,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(AppTimePickerKey.selectedHour)).data,
+      '12',
+    );
+    await tester.tap(find.byKey(AppTimePickerKey.pmOption));
+    await tester.pumpAndSettle();
+    expect(selected, const TimeOfDay(hour: 12, minute: 7));
+    await tester.tap(find.byKey(AppTimePickerKey.amOption));
+    await tester.pumpAndSettle();
+    expect(selected, const TimeOfDay(hour: 0, minute: 7));
+  });
+
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;

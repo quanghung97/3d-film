@@ -7,6 +7,7 @@ final analyticsRouteScreens = <String, AnalyticsScreen>{
   Routes.login: AnalyticsScreen.login,
   Routes.onboarding: AnalyticsScreen.onboarding,
   Routes.home: AnalyticsScreen.home,
+  Routes.birthChart: AnalyticsScreen.film,
   Routes.calendarTab: AnalyticsScreen.calendar,
   Routes.journalTab: AnalyticsScreen.journalLocked,
   Routes.conversationList: AnalyticsScreen.ask,

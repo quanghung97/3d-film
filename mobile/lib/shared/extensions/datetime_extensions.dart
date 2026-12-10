@@ -59,6 +59,24 @@ extension DateTimeX on DateTime {
         '${local.toAmPmTime()}';
   }
 
+  /// Device-local event timestamp with its offset, including fractional zones.
+  String toLocalizedEventDateTime({required Locale locale}) {
+    final local = toLocal();
+    final code = locale.toString();
+    final date = locale.languageCode == 'en'
+        ? DateFormat("MMM d,y 'at'", code).add_jm()
+        : DateFormat.yMMMd(code).add_jm();
+    final offset = local.timeZoneOffset;
+    final minutes = offset.inMinutes.abs();
+    final hours = minutes ~/ 60;
+    final remainder = minutes % 60;
+    final sign = offset.isNegative ? '-' : '+';
+    final zone = remainder == 0
+        ? '$sign$hours'
+        : '$sign$hours:${remainder.toTwoDigits}';
+    return '${date.format(local)} GMT$zone';
+  }
+
   /// Localized abbreviated month, capitalized because it stands alone as a
   /// line: `"Mar"` (`en`), `"Tháng 3"` (`vi`).
   String toShortMonthLabel(Locale locale) =>

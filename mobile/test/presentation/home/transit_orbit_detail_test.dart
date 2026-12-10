@@ -1848,7 +1848,7 @@ void main() {
   });
 
   group('selecting the reading', () {
-    testWidgets('offers Ask the Priest and Copy over the selection', (
+    testWidgets('offers Ask The Priest and Copy over the selection', (
       tester,
     ) async {
       await _pumpDetail(tester, moon, now: DateTime(2026, 3, 7));
@@ -1863,7 +1863,7 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(HomeKey.transitOrbitDetailSelectionAsk)),
         matchesSemantics(
-          label: 'Ask the Priest',
+          label: 'Ask The Priest',
           isButton: true,
           hasTapAction: true,
         ),

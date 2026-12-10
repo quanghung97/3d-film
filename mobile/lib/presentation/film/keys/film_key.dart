@@ -2,6 +2,54 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys for the Film tab and its WebView.
 abstract final class FilmKey {
+  static const header = ValueKey<String>('film.header');
+  static const overview = ValueKey<String>('film.overview');
+  static const reading = ValueKey<String>('film.reading');
+  static const readingCaption = ValueKey<String>('film.readingCaption');
+  static const imageInformation = ValueKey<String>('film.imageInformation');
+  static const play = ValueKey<String>('film.play');
+  static const playStatus = ValueKey<String>('film.playStatus');
+  static const englishFallback = ValueKey<String>('film.englishFallback');
+  static const allReadings = ValueKey<String>('film.allReadings');
+  static const aspectToggle = ValueKey<String>('film.aspectToggle');
+  static const ask = ValueKey<String>('film.ask');
+  static const sky = ValueKey<String>('film.sky');
+  static const upcoming = ValueKey<String>('film.upcoming');
+  static const focus = ValueKey<String>('film.focus');
+  static const tools = ValueKey<String>('film.tools');
+  static const settings = ValueKey<String>('film.settings');
+  static const exploreSheet = ValueKey<String>('film.exploreSheet');
+  static const exploreTools = ValueKey<String>('film.exploreTools');
+  static const exploreList = ValueKey<String>('film.exploreList');
+  static const creditsSheet = ValueKey<String>('film.creditsSheet');
+  static const creditsList = ValueKey<String>('film.creditsList');
+  static const creditsClose = ValueKey<String>('film.creditsClose');
+  static const settingsVoice = ValueKey<String>('film.settingsVoice');
+  static const settingsStyle = ValueKey<String>('film.settingsStyle');
+  static const settingsBack = ValueKey<String>('film.settingsBack');
+  static const preferenceCarousel = ValueKey<String>('film.preferenceCarousel');
+  static const preferenceChange = ValueKey<String>('film.preferenceChange');
+  static const preferenceClose = ValueKey<String>('film.preferenceClose');
+  static const preferenceProgress = ValueKey<String>('film.preferenceProgress');
+  static ValueKey<String> preferenceOption(String id) =>
+      ValueKey('film.preferenceOption.$id');
+  static const exitFocus = ValueKey<String>('film.exitFocus');
+  static const eventDetail = ValueKey<String>('film.eventDetail');
+  static const eventDetailBack = ValueKey<String>('film.eventDetailBack');
+  static const eventDetailToggle = ValueKey<String>('film.eventDetailToggle');
+  static const eventDetailStory = ValueKey<String>('film.eventDetailStory');
+  static const eventDetailPlay = ValueKey<String>('film.eventDetailPlay');
+  static const eventDetailAsk = ValueKey<String>('film.eventDetailAsk');
+  static const eventDetailRetry = ValueKey<String>('film.eventDetailRetry');
+  static const upcomingBack = ValueKey<String>('film.upcomingBack');
+  static const skyPanel = ValueKey<String>('film.skyPanel');
+  static const upcomingPanel = ValueKey<String>('film.upcomingPanel');
+  static const viewOverview = ValueKey<String>('film.viewOverview');
+  static ValueKey<String> readingEntry(String id) =>
+      ValueKey('film.readingEntry.$id');
+  static ValueKey<String> eventEntry(String id) =>
+      ValueKey('film.eventEntry.$id');
+
   /// Routes system Back to the active in-Film panel.
   static const backScope = ValueKey<String>('film.backScope');
 
@@ -24,6 +72,7 @@ abstract final class FilmKey {
   static const loadError = ValueKey<String>('film.loadError');
 
   static const voiceSheet = ValueKey<String>('film.voiceSheet');
+  static const voiceTool = ValueKey<String>('film.voiceTool');
   static const voiceName = ValueKey<String>('film.voiceName');
   static const voiceStatus = ValueKey<String>('film.voiceStatus');
   static const voiceDownload = ValueKey<String>('film.voiceDownload');

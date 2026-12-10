@@ -20,6 +20,17 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Unbound title fill in First Glimpse (Figma `2452:18100`).
   static const firstGlimpseTitle = Color(0xFFE8E3D9);
 
+  /// Resolved Figma paints for onboarding selections. The file-local
+  /// variables 3218:25175 and 3218:26507 are absent from the token export.
+  static const onboardingSelectedFill = Color(0x26FFFFFF);
+  static const onboardingSelectedBorder = Color(0xB3FFFFFF);
+
+  /// Unbound check stroke from reading depth (Figma 3218:26549).
+  static const onboardingSelectionCheck = Color(0xFFDDDDDD);
+
+  /// Resolved Figma variable 3282:24277, absent from the token export.
+  static const onboardingSecondaryActionFill = Color(0x73101622);
+
   /// Unbound canvas fill of the onboarding carousel (Figma `2740:25801`).
   static const onboardingCarouselBackground = Color(0xFF0A0A0A);
 

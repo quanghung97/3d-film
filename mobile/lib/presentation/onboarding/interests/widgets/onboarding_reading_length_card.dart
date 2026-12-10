@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:astara/common/widgets/app_dialog_bg.dart';
-import 'package:astara/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/core/theme/app_gradients.dart';
-import 'package:astara/core/theme/app_spacing.dart';
+import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
+import 'package:astara/l10n/app_localizations.dart';
 
-/// Feature-local reading-length card matching the active/deactive Figma frame.
+/// Reading-detail choice from Figma 3218:26544, 3218:26550 and 3218:26556.
 class OnboardingReadingDepthCard extends StatelessWidget {
   const OnboardingReadingDepthCard({
     required this.cardKey,
@@ -22,6 +20,7 @@ class OnboardingReadingDepthCard extends StatelessWidget {
     this.titleKey,
     this.descriptionKey,
     this.selectionIndicatorKey,
+    this.proLabelKey,
     super.key,
   });
 
@@ -30,6 +29,7 @@ class OnboardingReadingDepthCard extends StatelessWidget {
   final Key? titleKey;
   final Key? descriptionKey;
   final Key? selectionIndicatorKey;
+  final Key? proLabelKey;
   final String title;
   final String description;
   final bool selected;
@@ -39,110 +39,141 @@ class OnboardingReadingDepthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ScreenUtilPlus.of(context);
     final colors = context.appColors;
-    final typography = AppTypography.of(context);
-    final borderRadius = BorderRadius.circular(2.r);
-    final titleColor = selected
-        ? colors.text.onPrimary
-        : colors.text.onOverlaySecondary;
+    final body = context.textTheme.body;
+    final radius = BorderRadius.circular(AppRadius.xs);
 
     return Semantics(
-      container: true,
       button: true,
       selected: selected,
-      label: title,
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: 80.h),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: borderRadius,
-          child: InkWell(
-            key: cardKey,
-            onTap: onTap,
-            borderRadius: borderRadius,
-            child: Semantics(
-              selected: selected,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3.h),
-                      child: AppCardBg(isActive: selected),
-                    ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          key: cardKey,
+          onTap: onTap,
+          borderRadius: radius,
+          child: Semantics(
+            selected: selected,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: context.h(pro ? 66 : 68)),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  border: selected
+                      ? Border.all(color: AppColors.onboardingSelectedBorder)
+                      : null,
+                ),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    color: selected
+                        ? AppColors.onboardingSelectedFill
+                        : colors.bg.unactive.withValues(alpha: 0.1),
                   ),
-                  Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+                      horizontal: context.w(16),
+                      vertical: context.h(12),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Flexible(
+                                  Expanded(
                                     child: Text(
                                       title,
                                       key: titleKey,
-                                      style: typography
-                                          .body
-                                          .text3Intrinsic
-                                          .semibold
-                                          .copyWith(color: titleColor),
+                                      style: body.text5Intrinsic128.semibold
+                                          .copyWith(
+                                            color: colors.text.onOverlay,
+                                          ),
                                     ),
                                   ),
                                   if (pro) ...[
-                                    SizedBox(width: AppSpacing.sm),
-                                    AppCardSelectProBadge(selected: selected),
+                                    SizedBox(width: context.w(12)),
+                                    _ProBadge(
+                                      key: locked ? lockKey : null,
+                                      labelKey: proLabelKey,
+                                    ),
                                   ],
                                 ],
                               ),
-                              SizedBox(height: 2.h),
+                              SizedBox(height: context.h(4)),
                               Text(
                                 description,
                                 key: descriptionKey,
-                                style: typography.body.text4Intrinsic.copyWith(
-                                  color: selected
-                                      ? colors.text.muted
-                                      : colors.text.onOverlaySecondary,
+                                style: body.text5Mono.copyWith(
+                                  color: colors.text.onOverlaySecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        if (locked) ...[
-                          SizedBox(width: AppSpacing.sm),
-                          KeyedSubtree(
-                            key: lockKey,
-                            child: Assets.images.imageCardSelectLock.image(
-                              width: 22.r,
-                              height: 32.r,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ] else if (selected)
-                          Container(
+                        if (selected) ...[
+                          SizedBox(width: context.w(12)),
+                          SizedBox.square(
                             key: selectionIndicatorKey,
-                            width: 8.r,
-                            height: 8.r,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: AppGradients.primaryBorder,
+                            dimension: context.r(12),
+                            child: Center(
+                              child: Assets.icons.iconCheck.svg(
+                                width: context.r(9),
+                                height: context.r(7),
+                                excludeFromSemantics: true,
+                                colorFilter: const ColorFilter.mode(
+                                  AppColors.onboardingSelectionCheck,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProBadge extends StatelessWidget {
+  const _ProBadge({this.labelKey, super.key});
+
+  final Key? labelKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.chip.selectedBackground,
+        border: Border.all(
+          color: colors.border.secondary,
+          width: context.r(0.5),
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.w(6),
+          vertical: context.h(2),
+        ),
+        child: Text(
+          AppLocalizations.of(context)!.cardSelectPro,
+          key: labelKey,
+          style: context.textTheme.body.text5Mono.copyWith(
+            color: colors.text.accent,
           ),
         ),
       ),

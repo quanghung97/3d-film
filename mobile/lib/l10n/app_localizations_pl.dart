@@ -29,6 +29,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get homeGreetingFallback => 'Cześć!';
 
   @override
+  String get homeUpcomingPlay => 'Odtwórz';
+
+  @override
+  String get homeUpcomingTitle => 'Nadchodzące wydarzenie';
+
+  @override
+  String get homeChatWithPriest => 'Porozmawiaj z The Priest';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Brak ważnych tranzytów w najbliższych 3 miesiącach.';
 
@@ -189,7 +198,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Zapytaj Kapłana';
+  String get homeTransitOrbitDetailAskPriest => 'Zapytaj The Priest';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -955,11 +964,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'Zapytaj Kapłana';
+  String get chartCycleAskPriest => 'Zapytaj The Priest';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'Zapytaj o ten cykl życia i otrzymaj wskazówki od Kapłana.';
+      'Zapytaj o ten cykl życia i otrzymaj wskazówki od The Priest.';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1124,7 +1133,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Zapytaj o $house w swoim horoskopie i otrzymaj wskazówki od Kapłana';
+    return 'Zapytaj o $house w swoim horoskopie i otrzymaj wskazówki od The Priest';
   }
 
   @override
@@ -1327,7 +1336,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return 'Odkryj, jak położenie planety $planet wpływa na Twój horoskop, i otrzymaj wskazówki od Kapłana';
+    return 'Odkryj, jak położenie planety $planet wpływa na Twój horoskop, i otrzymaj wskazówki od The Priest';
   }
 
   @override
@@ -1370,11 +1379,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get calendarWindowBadLuck => 'Mniej sprzyjająca godzina';
 
   @override
-  String get calendarAskPriest => 'Zapytaj Kapłana';
+  String get calendarAskPriest => 'Zapytaj The Priest';
 
   @override
   String get calendarAskPriestCaption =>
-      'Zapytaj o swój osobisty kalendarz i otrzymaj wskazówki od Kapłana';
+      'Zapytaj o swój osobisty kalendarz i otrzymaj wskazówki od The Priest';
 
   @override
   String get calendarStatusSupportive => 'Sprzyjający';
@@ -1512,6 +1521,68 @@ class AppLocalizationsPl extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'YOUR SKY';
+
+  @override
+  String get filmOverviewTitle => 'A chart built from your details.';
+
+  @override
+  String get filmExploreHint =>
+      'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.';
+
+  @override
+  String get filmViewAspect => 'View Aspect';
+
+  @override
+  String get filmHideAspect => 'Hide aspect';
+
+  @override
+  String get filmAskNow => 'Ask now';
+
+  @override
+  String get filmViewOverview => 'View overview';
+
+  @override
+  String get filmImageInformation => 'Image information';
+
+  @override
+  String get filmExploreMenu => 'Explore';
+
+  @override
+  String get filmSidebarBirthChart => 'Birth chart';
+
+  @override
+  String get filmSettingsTitle => 'Settings';
+
+  @override
+  String get filmSettingsVoice => 'Video Voice';
+
+  @override
+  String get filmSettingsStyle => 'Video style';
+
+  @override
+  String get filmLineColor => 'Line color';
+
+  @override
+  String get filmPreferenceChange => 'Change';
+
+  @override
+  String get filmLineGreen => 'Green';
+
+  @override
+  String get filmLineBlue => 'Blue';
+
+  @override
+  String get filmLineWhite => 'White';
+
+  @override
+  String get filmLinePink => 'Pink';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Downloading your voice. Stay on this screen.';
+
+  @override
   String get filmVoiceTitle => 'Film voice';
 
   @override
@@ -1572,7 +1643,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twój horoskop nie jest jeszcze dostępny w Film.';
 
   @override
-  String get askPriestTitle => 'Zapytaj Kapłana';
+  String get askPriestTitle => 'Zapytaj The Priest';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1589,6 +1660,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get loadingHide => 'Ukryj ładowanie';
+
+  @override
+  String get paywallStartWithPro => 'Zacznij z Pro';
 
   @override
   String get paywallPlanWeekly => 'Tygodniowy';
@@ -1628,11 +1702,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onboardingGetStarted => 'Rozpocznij';
 
   @override
-  String get onboardingSlide1Title => 'Poznaj Kapłana';
+  String get onboardingSlide1Title => 'Poznaj The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'Kapłan przekazuje dawną wiedzę w przystępny sposób. Nie musisz znać astrologii ani tradycji wedyjskiej, aby w pełni zrozumieć jego przesłania.';
+      'The Priest przekazuje dawną wiedzę w przystępny sposób. Nie musisz znać astrologii ani tradycji wedyjskiej, aby w pełni zrozumieć jego przesłania.';
 
   @override
   String get onboardingSlide2Title => 'Odkryj swoje przeznaczenie';
@@ -1755,7 +1829,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'W chwili Twoich narodzin układ ciał niebieskich zapoczątkował silną ścieżkę duchową w domu relacji i oddania.\n\nMądrość Kapłana mówi: „To, czego szukasz, również szuka Ciebie z prędkością światła”.';
+      'W chwili Twoich narodzin układ ciał niebieskich zapoczątkował silną ścieżkę duchową w domu relacji i oddania.\n\nMądrość The Priest mówi: „To, czego szukasz, również szuka Ciebie z prędkością światła”.';
 
   @override
   String get onboardingBirthDateTitle => 'Kiedy przypada Twoja data urodzenia?';
@@ -1992,6 +2066,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get loginSubtitle => 'Wybierz sposób kontynuowania.';
 
   @override
+  String get loginWelcomeSubtitle => 'Poznaj siebie głębiej';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'niż kiedykolwiek wcześniej';
+
+  @override
+  String get loginSignUpWithApple => 'Zarejestruj się przez Apple';
+
+  @override
+  String get loginSignUpWithGoogle => 'Zarejestruj się przez Google';
+
+  @override
+  String get loginSignUpWithFacebook => 'Zarejestruj się przez Facebook';
+
+  @override
   String get loginContinueWithGoogle => 'Kontynuuj z Google';
 
   @override
@@ -2019,7 +2108,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Odblokuj zaawansowane obliczenia metafizyczne i codzienne horoskopy.';
 
   @override
-  String get proAskPriestDaily => 'Pytaj Kapłana 8 razy dziennie';
+  String get proAskPriestDaily => 'Pytaj The Priest 8 razy dziennie';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2033,7 +2122,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Uściślij horoskop urodzeniowy dzięki bezpłatnej rektyfikacji';
 
   @override
-  String get lifetimeAskPriestDaily => 'Pytaj Kapłana 10 razy dziennie';
+  String get lifetimeAskPriestDaily => 'Pytaj The Priest 10 razy dziennie';
 
   @override
   String get lifetimeExploreProfiles => 'Poznawaj nawet 8 profili';
@@ -2415,7 +2504,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'Pozwól Kapłanowi czytać Twój dziennik';
+  String get journalAiOptinTitle => 'Pozwól The Priest czytać Twój dziennik';
 
   @override
   String get journalAiOptinSubtitle =>
@@ -2423,11 +2512,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get journalAiOptinConsentTitle =>
-      'Pozwolić Kapłanowi czytać dziennik?';
+      'Pozwolić The Priest czytać dziennik?';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'Czy pozwalasz Kapłanowi czytać Twój dziennik, aby dopasować interpretacje? Możesz wyłączyć tę opcję w dowolnym momencie.';
+      'Czy pozwalasz The Priest czytać Twój dziennik, aby dopasować interpretacje? Możesz wyłączyć tę opcję w dowolnym momencie.';
 
   @override
   String get journalAiOptinConsentAccept => 'Zezwól';
@@ -2596,11 +2685,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deleteJournalLabel => 'Usuń wpis';
 
   @override
-  String get conversationAskTitle => 'Zapytaj Kapłana';
+  String get conversationAskTitle => 'Zapytaj The Priest';
 
   @override
   String get conversationAskDescription =>
-      'Podziel się tym, co Cię nurtuje. Kapłan poszuka w Twoim horoskopie wyjaśnień i wskazówek.';
+      'Podziel się tym, co Cię nurtuje. The Priest poszuka w Twoim horoskopie wyjaśnień i wskazówek.';
 
   @override
   String get conversationAskPlaceholder => 'Zadaj pytanie...';
@@ -2611,11 +2700,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get conversationAskQuotaFreeExhausted =>
-      'Wykorzystano wszystkie dzisiejsze pytania do Kapłana';
+      'Wykorzystano wszystkie dzisiejsze pytania do The Priest';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'Przejdź na Astara Pro, aby rozmawiać z Kapłanem i otrzymywać wskazówki tylko dla Ciebie.';
+      'Przejdź na Astara Pro, aby rozmawiać z The Priest i otrzymywać wskazówki tylko dla Ciebie.';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2631,6 +2720,23 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get conversationAskHistoryUnreadSemantics =>
       'Historia, nieprzeczytana odpowiedź';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Czy dziś lepiej napisać wiadomość, czy spotkać się osobiście, by osiągnąć mój cel?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Czy w najbliższym czasie lepiej podróżować, czy oszczędzać?';
+
+  @override
+  String get conversationGuideExReturn => 'Czy moja dawna miłość może wrócić?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'Historia';
@@ -2654,14 +2760,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get askLetterListEmpty => 'Tutaj pojawią się Twoje listy.';
 
   @override
-  String get askLetterListComposeSemantics => 'Zapytaj Kapłana';
+  String get askLetterListComposeSemantics => 'Zapytaj The Priest';
 
   @override
   String get conversationListEmptyTitle => 'Twoja skrzynka jest cicha.';
 
   @override
   String get conversationListEmptyDescription =>
-      'Wyślij pierwsze pytanie, aby otrzymać odpowiedź od Kapłana.';
+      'Wyślij pierwsze pytanie, aby otrzymać odpowiedź od The Priest.';
 
   @override
   String get conversationListStartAsking => 'Zadaj pierwsze pytanie';
@@ -3083,13 +3189,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      'Podziel się tym, co masz na myśli. Kapłan wykorzysta Twój horoskop, aby nadać temu kontekst i zaproponować wskazówki.';
+      'Podziel się tym, co masz na myśli. The Priest wykorzysta Twój horoskop, aby nadać temu kontekst i zaproponować wskazówki.';
 
   @override
   String get conversationComposePlaceholder => 'Wpisz pytanie...';
 
   @override
-  String get conversationComposeQuoteLabel => 'Pytanie do Kapłana';
+  String get conversationComposeQuoteLabel => 'Pytanie do The Priest';
 
   @override
   String get conversationComposeQuoteDismiss => 'Usuń cytat';
@@ -3117,10 +3223,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get conversationDetailYourLabel => 'Ty';
 
   @override
-  String get conversationDetailPriestLabel => 'Kapłan';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'Kapłan czyta';
+  String get conversationDetailPriestReadingLabel => 'The Priest czyta';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3425,11 +3531,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Zezwól na lokalizację, aby zapytać Kapłana';
+      'Zezwól na lokalizację, aby zapytać The Priest';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Twoja lokalizacja pomaga Kapłanowi udzielać wskazówek dopasowanych do miejsca, w którym jesteś. Pytanie i jego opis pozostaną tutaj i nie zostaną wysłane, dopóki nie zezwolisz na dostęp do lokalizacji.';
+      'Twoja lokalizacja pomaga The Priest udzielać wskazówek dopasowanych do miejsca, w którym jesteś. Pytanie i jego opis pozostaną tutaj i nie zostaną wysłane, dopóki nie zezwolisz na dostęp do lokalizacji.';
 
   @override
   String get conversationLocationPermissionAction => 'Zezwól na lokalizację';
@@ -3541,7 +3647,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'Kapłan';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle =>
@@ -3551,7 +3657,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => 'Wpisz odpowiedź...';
 
   @override
-  String get rectificationQaWaitingLabel => 'Kapłan odczytuje Twój horoskop';
+  String get rectificationQaWaitingLabel =>
+      'The Priest odczytuje Twój horoskop';
 
   @override
   String get rectificationQaQuotaExhausted =>
@@ -3821,7 +3928,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get synastryFeatureSealedRemedies =>
-      'Zapieczętowane zalecenia astrologiczne od Kapłana';
+      'Zapieczętowane zalecenia astrologiczne od The Priest';
 
   @override
   String get synastryHistoryTitle => 'Sprawdzone osoby';
@@ -3872,7 +3979,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'Kapłan odczytuje i łączy szczegóły, aby przygotować osobistą interpretację. Może to potrwać kilka minut!';
+      'The Priest odczytuje i łączy szczegóły, aby przygotować osobistą interpretację. Może to potrwać kilka minut!';
 
   @override
   String get synastryPendingPreparationTitle => 'Zbieramy szczegóły';

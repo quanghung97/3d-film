@@ -29,6 +29,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeGreetingFallback => 'Merhaba!';
 
   @override
+  String get homeUpcomingPlay => 'Oynat';
+
+  @override
+  String get homeUpcomingTitle => 'Yaklaşan etkinlik';
+
+  @override
+  String get homeChatWithPriest => 'The Priest’le sohbet et';
+
+  @override
   String get homeUpcomingTransitsEmpty =>
       'Önümüzdeki 3 ayda önemli bir transit yok.';
 
@@ -186,7 +195,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => 'Rehbere sor';
+  String get homeTransitOrbitDetailAskPriest => 'The Priest’e sor';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -940,11 +949,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => 'Rehbere sor';
+  String get chartCycleAskPriest => 'The Priest’e sor';
 
   @override
   String get chartCycleAskPriestDescription =>
-      'Bu yaşam döngüsü hakkında sorun ve Rehberden yol gösterici bir yanıt alın.';
+      'Bu yaşam döngüsü hakkında sorun ve The Priest’den yol gösterici bir yanıt alın.';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1102,7 +1111,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return 'Haritanızdaki $house hakkında sorun ve Rehberden yol gösterici bir yanıt alın';
+    return 'Haritanızdaki $house hakkında sorun ve The Priest’den yol gösterici bir yanıt alın';
   }
 
   @override
@@ -1305,7 +1314,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return '$planet konumunun haritanızı nasıl etkilediğini keşfedin ve Rehberden yol gösterici bir yanıt alın';
+    return '$planet konumunun haritanızı nasıl etkilediğini keşfedin ve The Priest’den yol gösterici bir yanıt alın';
   }
 
   @override
@@ -1348,11 +1357,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get calendarWindowBadLuck => 'Daha az uygun saat';
 
   @override
-  String get calendarAskPriest => 'Rehbere sor';
+  String get calendarAskPriest => 'The Priest’e sor';
 
   @override
   String get calendarAskPriestCaption =>
-      'Kişisel takviminiz hakkında sorun ve Rehberden yol gösterici bir yanıt alın';
+      'Kişisel takviminiz hakkında sorun ve The Priest’den yol gösterici bir yanıt alın';
 
   @override
   String get calendarStatusSupportive => 'Destekleyici';
@@ -1492,6 +1501,68 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bottomNavFilm => 'Film';
 
   @override
+  String get filmYourSky => 'YOUR SKY';
+
+  @override
+  String get filmOverviewTitle => 'A chart built from your details.';
+
+  @override
+  String get filmExploreHint =>
+      'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.';
+
+  @override
+  String get filmViewAspect => 'View Aspect';
+
+  @override
+  String get filmHideAspect => 'Hide aspect';
+
+  @override
+  String get filmAskNow => 'Ask now';
+
+  @override
+  String get filmViewOverview => 'View overview';
+
+  @override
+  String get filmImageInformation => 'Image information';
+
+  @override
+  String get filmExploreMenu => 'Explore';
+
+  @override
+  String get filmSidebarBirthChart => 'Birth chart';
+
+  @override
+  String get filmSettingsTitle => 'Settings';
+
+  @override
+  String get filmSettingsVoice => 'Video Voice';
+
+  @override
+  String get filmSettingsStyle => 'Video style';
+
+  @override
+  String get filmLineColor => 'Line color';
+
+  @override
+  String get filmPreferenceChange => 'Change';
+
+  @override
+  String get filmLineGreen => 'Green';
+
+  @override
+  String get filmLineBlue => 'Blue';
+
+  @override
+  String get filmLineWhite => 'White';
+
+  @override
+  String get filmLinePink => 'Pink';
+
+  @override
+  String get filmVoiceDownloadStay =>
+      'Downloading your voice. Stay on this screen.';
+
+  @override
   String get filmVoiceTitle => 'Film voice';
 
   @override
@@ -1551,7 +1622,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get filmChartUnavailable => 'Film için haritanız henüz mevcut değil.';
 
   @override
-  String get askPriestTitle => 'Rehbere sor';
+  String get askPriestTitle => 'The Priest’e sor';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1568,6 +1639,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loadingHide => 'Yükleme göstergesini gizle';
+
+  @override
+  String get paywallStartWithPro => 'Pro ile başla';
 
   @override
   String get paywallPlanWeekly => 'Haftalık';
@@ -1607,11 +1681,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingGetStarted => 'Başlayın';
 
   @override
-  String get onboardingSlide1Title => 'Rehberle tanışın';
+  String get onboardingSlide1Title => 'The Priest’le tanışın';
 
   @override
   String get onboardingSlide1Description =>
-      'Rehber, kadim bilgileri anlaşılır bir dille sunar. Mesajları tam olarak anlamak için astroloji veya Vedik gelenek hakkında bilgi sahibi olmanız gerekmez.';
+      'The Priest, kadim bilgileri anlaşılır bir dille sunar. Mesajları tam olarak anlamak için astroloji veya Vedik gelenek hakkında bilgi sahibi olmanız gerekmez.';
 
   @override
   String get onboardingSlide2Title => 'Kaderinizi keşfedin';
@@ -1734,7 +1808,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      'Doğduğunuz anda gökyüzündeki dizilim, ilişkiler ve adanmışlık evinde güçlü bir manevi yolculuk başlattı.\n\nRehberin bilgeliğine göre: “Aradığınız şey de ışık hızıyla sizi arıyor.”';
+      'Doğduğunuz anda gökyüzündeki dizilim, ilişkiler ve adanmışlık evinde güçlü bir manevi yolculuk başlattı.\n\nThe Priest’in bilgeliğine göre: “Aradığınız şey de ışık hızıyla sizi arıyor.”';
 
   @override
   String get onboardingBirthDateTitle => 'Ne zaman doğdunuz?';
@@ -1970,6 +2044,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loginSubtitle => 'Devam etmek için bir yöntem seçin.';
 
   @override
+  String get loginWelcomeSubtitle => 'Kendinizi derinlemesine anlayın,';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => 'hiç olmadığı kadar';
+
+  @override
+  String get loginSignUpWithApple => 'Apple ile kaydol';
+
+  @override
+  String get loginSignUpWithGoogle => 'Google ile kaydol';
+
+  @override
+  String get loginSignUpWithFacebook => 'Facebook ile kaydol';
+
+  @override
   String get loginContinueWithGoogle => 'Google ile devam et';
 
   @override
@@ -1998,7 +2087,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.';
 
   @override
-  String get proAskPriestDaily => 'Rehbere her gün 8 soru sorun';
+  String get proAskPriestDaily => 'The Priest’e her gün 8 soru sorun';
 
   @override
   String get proExplorePersonalProfiles =>
@@ -2012,7 +2101,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ücretsiz rektifikasyonla doğum haritanızı netleştirin';
 
   @override
-  String get lifetimeAskPriestDaily => 'Rehbere her gün 10 soru sorun';
+  String get lifetimeAskPriestDaily => 'The Priest’e her gün 10 soru sorun';
 
   @override
   String get lifetimeExploreProfiles => '8 adede kadar profili keşfedin';
@@ -2390,18 +2479,19 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => 'Rehber günlüğünüzü okuyabilsin';
+  String get journalAiOptinTitle => 'The Priest günlüğünüzü okuyabilsin';
 
   @override
   String get journalAiOptinSubtitle =>
       'Yazdıklarınızla yorumları size özel hâle getirir.';
 
   @override
-  String get journalAiOptinConsentTitle => 'Rehber günlüğünüzü okuyabilsin mi?';
+  String get journalAiOptinConsentTitle =>
+      'The Priest günlüğünüzü okuyabilsin mi?';
 
   @override
   String get journalAiOptinConsentDescription =>
-      'Yorumları size özel hâle getirmek için Rehberin günlüğünüzü okumasına izin veriyor musunuz? Bunu istediğiniz zaman kapatabilirsiniz.';
+      'Yorumları size özel hâle getirmek için The Priest’in günlüğünüzü okumasına izin veriyor musunuz? Bunu istediğiniz zaman kapatabilirsiniz.';
 
   @override
   String get journalAiOptinConsentAccept => 'İzin ver';
@@ -2569,11 +2659,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deleteJournalLabel => 'Günlüğü sil';
 
   @override
-  String get conversationAskTitle => 'Rehbere sor';
+  String get conversationAskTitle => 'The Priest’e sor';
 
   @override
   String get conversationAskDescription =>
-      'Merak ettiklerinizi paylaşın. Rehber, içgörü ve yol gösterici bilgiler sunmak için haritanızı inceleyecek.';
+      'Merak ettiklerinizi paylaşın. The Priest, içgörü ve yol gösterici bilgiler sunmak için haritanızı inceleyecek.';
 
   @override
   String get conversationAskPlaceholder => 'Sorunuzu sorun...';
@@ -2584,11 +2674,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get conversationAskQuotaFreeExhausted =>
-      'Rehber için bugünkü tüm soru haklarınızı kullandınız';
+      'The Priest için bugünkü tüm soru haklarınızı kullandınız';
 
   @override
   String get conversationAskQuotaUpgrade =>
-      'Rehberle konuşmak ve size özel rehberlik almak için Astara Pro’ya geçin.';
+      'The Priest’le konuşmak ve size özel rehberlik almak için Astara Pro’ya geçin.';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2604,6 +2694,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get conversationAskHistoryUnreadSemantics =>
       'Geçmiş, okunmamış yanıt var';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet =>
+      'Hedefime ulaşmak için bugün mesaj atmalı mıyım yoksa yüz yüze mi görüşmeliyim?';
+
+  @override
+  String get conversationGuideTravelOrSave =>
+      'Yakın zamanda seyahat etmeli miyim yoksa para mı biriktirmeliyim?';
+
+  @override
+  String get conversationGuideExReturn => 'Eski sevgilim geri dönebilir mi?';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => 'Geçmiş';
@@ -2627,14 +2734,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get askLetterListEmpty => 'Mektuplarınız burada görünecek.';
 
   @override
-  String get askLetterListComposeSemantics => 'Rehbere sor';
+  String get askLetterListComposeSemantics => 'The Priest’e sor';
 
   @override
   String get conversationListEmptyTitle => 'Posta kutunuz sessiz.';
 
   @override
   String get conversationListEmptyDescription =>
-      'Rehberden yanıt almak için ilk sorunuzu gönderin.';
+      'The Priest’den yanıt almak için ilk sorunuzu gönderin.';
 
   @override
   String get conversationListStartAsking => 'Sormaya başlayın';
@@ -3056,13 +3163,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get conversationComposeDescription =>
-      'Aklınızdakileri paylaşın. Rehber, haritanızdan yararlanarak konuyu anlamlandırmanıza yardımcı olacak ve yol gösterecek.';
+      'Aklınızdakileri paylaşın. The Priest, haritanızdan yararlanarak konuyu anlamlandırmanıza yardımcı olacak ve yol gösterecek.';
 
   @override
   String get conversationComposePlaceholder => 'Sorunuzu girin...';
 
   @override
-  String get conversationComposeQuoteLabel => 'Rehbere soruluyor';
+  String get conversationComposeQuoteLabel => 'The Priest’e soruluyor';
 
   @override
   String get conversationComposeQuoteDismiss => 'Alıntıyı kaldır';
@@ -3090,10 +3197,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get conversationDetailYourLabel => 'Siz';
 
   @override
-  String get conversationDetailPriestLabel => 'Rehber';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => 'Rehber okuyor';
+  String get conversationDetailPriestReadingLabel => 'The Priest okuyor';
 
   @override
   String get conversationDetailChartGuidanceLabel =>
@@ -3394,11 +3501,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get conversationLocationPermissionTitle =>
-      'Rehbere sormak için konuma izin verin';
+      'The Priest’e sormak için konuma izin verin';
 
   @override
   String get conversationLocationPermissionDescription =>
-      'Konumunuz, Rehberin bulunduğunuz yere uygun rehberlik sunmasına yardımcı olur. Sorunuz ve açıklaması burada kayıtlı kalır; konum erişimine izin verene kadar gönderilmez.';
+      'Konumunuz, The Priest’in bulunduğunuz yere uygun rehberlik sunmasına yardımcı olur. Sorunuz ve açıklaması burada kayıtlı kalır; konum erişimine izin verene kadar gönderilmez.';
 
   @override
   String get conversationLocationPermissionAction => 'Konuma izin ver';
@@ -3511,7 +3618,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => 'Rehber';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle => 'Doğum haritanız analiz ediliyor';
@@ -3520,7 +3627,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => 'Yanıtınızı girin...';
 
   @override
-  String get rectificationQaWaitingLabel => 'Rehber haritanızı okuyor';
+  String get rectificationQaWaitingLabel => 'The Priest haritanızı okuyor';
 
   @override
   String get rectificationQaQuotaExhausted =>
@@ -3786,7 +3893,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get synastryFeatureSealedRemedies =>
-      'Rehberden mühürlü astrolojik çözüm önerileri';
+      'The Priest’den mühürlü astrolojik çözüm önerileri';
 
   @override
   String get synastryHistoryTitle => 'Uyumuna baktığınız partnerler';
@@ -3837,7 +3944,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get synastryPendingSubtitle =>
-      'Rehber, size özel bir yorum hazırlamak için ayrıntıları okuyup ilişkilendiriyor. Bu işlem birkaç dakika sürebilir!';
+      'The Priest, size özel bir yorum hazırlamak için ayrıntıları okuyup ilişkilendiriyor. Bu işlem birkaç dakika sürebilir!';
 
   @override
   String get synastryPendingPreparationTitle => 'Ayrıntılar derleniyor';

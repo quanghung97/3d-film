@@ -8,18 +8,19 @@ import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/screen_view_tracker.dart';
-import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/constants/app_constants.dart';
+import 'package:astara/domain/transit/entities/transit_event.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_screen.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
 import 'package:astara/presentation/nav_calendar/calendar_screen.dart';
 import 'package:astara/presentation/nav_calendar/widgets/calendar_background.dart';
 import 'package:astara/presentation/nav_calendar/keys/calendar_key.dart';
@@ -34,7 +35,9 @@ import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_cha
 import 'package:astara/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/home_transit_orbit_screen.dart';
+import 'package:astara/presentation/nav_home/home_upcoming/home_upcoming_screen.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:astara/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
@@ -52,11 +55,12 @@ import 'package:astara/presentation/synastry/synastry_screen.dart';
 class HomePageView extends StatelessWidget {
   const HomePageView({
     required this.dependencies,
-    this.initialIndex = 0,
+    this.initialIndex,
     this.initialCalendarTab = CalendarTab.personalized,
     this.user,
     this.notificationNavigation,
     this.screenTracking,
+    this.sidebarNavigation = false,
     super.key,
   });
 
@@ -66,7 +70,7 @@ class HomePageView extends StatelessWidget {
   final HomeDependencies dependencies;
 
   /// The page shown when the home shell is first built.
-  final int initialIndex;
+  final int? initialIndex;
 
   /// The Calendar sub-tab shown first — Journal for the journal deep link.
   final CalendarTab initialCalendarTab;
@@ -76,9 +80,12 @@ class HomePageView extends StatelessWidget {
 
   final NotificationNavigationService? notificationNavigation;
   final ScreenViewTracker? screenTracking;
+  final bool sidebarNavigation;
 
   @override
   Widget build(BuildContext context) {
+    final initialIndex =
+        this.initialIndex ?? AppBottomNavDestination.home.index;
     return MultiBlocProvider(
       providers: [
         BlocProvider<HomePageControllerCubit>(
@@ -106,6 +113,7 @@ class HomePageView extends StatelessWidget {
         ),
       ],
       child: _HomeScreenView(
+        sidebarNavigation: sidebarNavigation,
         dependencies: dependencies,
         user: user,
         notificationNavigation: notificationNavigation,
@@ -118,12 +126,14 @@ class HomePageView extends StatelessWidget {
 class _HomeScreenView extends StatefulWidget {
   const _HomeScreenView({
     required this.dependencies,
+    required this.sidebarNavigation,
     this.user,
     this.notificationNavigation,
     this.screenTracking,
   });
 
   final HomeDependencies dependencies;
+  final bool sidebarNavigation;
   final UserEntity? user;
   final NotificationNavigationService? notificationNavigation;
   final ScreenViewTracker? screenTracking;
@@ -135,6 +145,8 @@ class _HomeScreenView extends StatefulWidget {
 class _HomeScreenViewState extends State<_HomeScreenView>
     with WidgetsBindingObserver {
   PageController? _pageController;
+  int _profileReturnIndex = AppBottomNavDestination.home.index;
+  int _askReturnIndex = AppBottomNavDestination.home.index;
 
   bool _backgrounded = false;
   bool _pinOpen = false;
@@ -456,7 +468,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   void _onNavigationTap(int index) {
     final pages = context.read<HomePageControllerCubit>();
     if (pages.state.page == index) return;
+    if (index == AppBottomNavDestination.ask.index) {
+      _askReturnIndex = pages.state.page;
+    }
     if (index == AppBottomNavDestination.profile.index) {
+      _profileReturnIndex = pages.state.page;
       // The page cubit changes before PageView fires onPageChanged.
       unawaited(context.read<NotificationStatusCubit>().load());
     }
@@ -464,6 +480,39 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     if (_showsJournal(pages.state.page, tab)) _concealJournal();
     if (_showsJournal(index, tab)) _enterJournal();
     pages.selectPage(index);
+  }
+
+  void _openUpcomingEvent(BuildContext context, TransitEvent event) {
+    final dependencies = widget.dependencies;
+    final selection = (
+      id: event.id,
+      at: DateTime.now().millisecondsSinceEpoch,
+      language: Localizations.localeOf(context).languageCode,
+    );
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          body: BlocSelector<AuthBloc, AuthState, FilmChartIdentity>(
+            selector: (state) => filmChartIdentity(state.user),
+            builder: (_, identity) => BlocProvider(
+              key: ValueKey(identity),
+              create: (_) =>
+                  dependencies.createLifeMapChart()
+                    ..add(const LifeMapChartEvent.started()),
+              child: FilmScreen(
+                isActive: true,
+                chartIdentity: identity,
+                nativeChrome: true,
+                skyRepository: dependencies.filmSkyRepository,
+                upcomingRepository: dependencies.filmUpcomingRepository,
+                upcomingEvent: selection,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _reportSelectedScreen() {
@@ -624,10 +673,22 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                 final tabBodies = [
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-                    child: HomeTransitOrbitScreen(
-                      isVisible:
-                          pageState.page == AppBottomNavDestination.home.index,
-                    ),
+                    child: widget.sidebarNavigation
+                        ? Builder(
+                            builder: (context) => HomeUpcomingScreen(
+                              onOpenSidebar: Scaffold.of(context).openDrawer,
+                              onOpenEvent: (event) =>
+                                  _openUpcomingEvent(context, event),
+                              onAsk: () => _onNavigationTap(
+                                AppBottomNavDestination.ask.index,
+                              ),
+                            ),
+                          )
+                        : HomeTransitOrbitScreen(
+                            isVisible:
+                                pageState.page ==
+                                AppBottomNavDestination.home.index,
+                          ),
                   ),
                   KeyedSubtree(
                     key: HomeKey.tabBody(AppBottomNavDestination.calendar.name),
@@ -640,6 +701,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                     key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
                     child: ConversationAskScreen(
                       createCubit: widget.dependencies.createConversationAsk,
+                      onBack: widget.sidebarNavigation
+                          ? () => _onNavigationTap(_askReturnIndex)
+                          : null,
                       isActive:
                           pageState.page == AppBottomNavDestination.ask.index,
                     ),
@@ -673,6 +737,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                             ),
                           ),
                       child: ProfileScreen(
+                        onBack: () => _onNavigationTap(_profileReturnIndex),
                         createPreferences:
                             widget.dependencies.createInterpretationPreferences,
                       ),
@@ -689,6 +754,16 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                               widget.dependencies.createLifeMapChart()
                                 ..add(const LifeMapChartEvent.started()),
                           child: FilmScreen(
+                            nativeChrome: widget.sidebarNavigation,
+                            localOverview: widget.sidebarNavigation,
+                            onOpenSidebar: widget.sidebarNavigation
+                                ? () => Scaffold.of(context).openDrawer()
+                                : null,
+                            onOpenProfile: widget.sidebarNavigation
+                                ? () => _onNavigationTap(
+                                    AppBottomNavDestination.profile.index,
+                                  )
+                                : null,
                             chartIdentity: chartIdentity,
                             repository: widget.dependencies.filmRepository,
                             skyRepository:
@@ -705,21 +780,54 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                   ),
                 ];
 
+                final ownsChrome =
+                    pageState.page == AppBottomNavDestination.film.index ||
+                    pageState.page == AppBottomNavDestination.home.index ||
+                    pageState.page == AppBottomNavDestination.ask.index ||
+                    pageState.page == AppBottomNavDestination.profile.index;
+                final pages = PageView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  key: HomeKey.content,
+                  controller: _pageController ??= PageController(
+                    initialPage: pageState.page,
+                  ),
+                  onPageChanged: _onPageChanged,
+                  // Home's planet backdrop reaches past its page, up behind the
+                  // status bar; pages still fill the screen width, so nothing
+                  // spills sideways into a neighbouring page.
+                  clipBehavior: Clip.none,
+                  children: tabBodies,
+                );
                 return HomeScaffold(
                   key: HomeKey.screen,
-                  body: PageView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    key: HomeKey.content,
-                    controller: _pageController ??= PageController(
-                      initialPage: pageState.page,
-                    ),
-                    onPageChanged: _onPageChanged,
-                    // Home's planet backdrop reaches past its page, up behind the
-                    // status bar; pages still fill the screen width, so nothing
-                    // spills sideways into a neighbouring page.
-                    clipBehavior: Clip.none,
-                    children: tabBodies,
-                  ),
+                  drawer: widget.sidebarNavigation
+                      ? HomeSidebar(
+                          selected:
+                              AppBottomNavDestination.values[pageState.page],
+                          onSelected: (destination) =>
+                              _onNavigationTap(destination.index),
+                        )
+                      : null,
+                  edgeToEdge: widget.sidebarNavigation && ownsChrome,
+                  body: widget.sidebarNavigation
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!ownsChrome)
+                              Builder(
+                                builder: (context) => IconButton(
+                                  key: HomeKey.openSidebar,
+                                  tooltip: MaterialLocalizations.of(
+                                    context,
+                                  ).openAppDrawerTooltip,
+                                  onPressed: Scaffold.of(context).openDrawer,
+                                  icon: const Icon(Icons.menu),
+                                ),
+                              ),
+                            Expanded(child: pages),
+                          ],
+                        )
+                      : pages,
                   selectedIndex: pageState.page,
                   busyIndex: pageState.busyIndex,
                   onNavigationTap: _onNavigationTap,
@@ -728,9 +836,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                       pageState.page == AppBottomNavDestination.calendar.index
                       ? const CalendarBackground(key: CalendarKey.background)
                       : pageState.page == AppBottomNavDestination.ask.index
-                      ? Assets.images.conversationBackground.image(
+                      ? const ColoredBox(
                           key: HomeKey.background,
-                          fit: BoxFit.cover,
+                          color: Colors.black,
+                          child: ConversationNightBackdrop(showAskStar: true),
                         )
                       : null,
                 );

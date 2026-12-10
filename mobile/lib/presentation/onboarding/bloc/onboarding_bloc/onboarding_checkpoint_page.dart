@@ -7,6 +7,20 @@ import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 /// index. `preferences` intentionally opens the interests page; its command
 /// is submitted only after the following reading-voice page.
 abstract final class OnboardingCheckpointPage {
+  static OnboardingCheckpoint? checkpointForUser(UserEntity? user) {
+    // Existing incomplete sessions that skipped time now need to supply it.
+    if (user != null &&
+        !user.hasCompletedOnboarding &&
+        user.birthTimeKnowledge == BirthTimeKnowledge.unknown &&
+        user.isCompleteProfileStep &&
+        user.profileSubmittedAt != null &&
+        user.isCompleteBirthDateStep &&
+        user.isCompleteBirthPlaceStep) {
+      return OnboardingCheckpoint.birthTimeKnowledge;
+    }
+    return user?.computedNextRequiredCheckpoint;
+  }
+
   static int? pageIndexFor(OnboardingCheckpoint? checkpoint) =>
       switch (checkpoint) {
         OnboardingCheckpoint.profile =>
@@ -21,10 +35,7 @@ abstract final class OnboardingCheckpointPage {
           AppConstants.onboardingPageIndexForPhysicalPage(
             AppConstants.onboardingAddressPhysicalPage,
           ),
-        OnboardingCheckpoint.birthTimeKnowledge =>
-          AppConstants.onboardingPageIndexForPhysicalPage(
-            AppConstants.onboardingBirthTimePhysicalPage,
-          ),
+        OnboardingCheckpoint.birthTimeKnowledge ||
         OnboardingCheckpoint.birthTime =>
           AppConstants.onboardingPageIndexForPhysicalPage(
             AppConstants.onboardingBirthTimePickerPhysicalPage,
@@ -59,10 +70,6 @@ abstract final class OnboardingCheckpointPage {
       AppConstants.onboardingPageIndexForPhysicalPage(
         AppConstants.onboardingAddressPhysicalPage,
       ),
-    AppConstants.onboardingBirthTimeStep =>
-      AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePhysicalPage,
-      ),
     AppConstants.onboardingBirthTimePickerStep =>
       AppConstants.onboardingPageIndexForPhysicalPage(
         AppConstants.onboardingBirthTimePickerPhysicalPage,
@@ -89,7 +96,7 @@ abstract final class OnboardingCheckpointPage {
   static Set<int> completedSegmentIndexes(UserEntity? user) {
     if (user == null) return const {};
 
-    final completed = <int>{};
+    final completed = <int>{0};
     void add(int semanticStep) => completed.add(semanticStep - 1);
 
     if (user.profileSubmittedAt == null || !user.isCompleteProfileStep) {
@@ -103,13 +110,12 @@ abstract final class OnboardingCheckpointPage {
     if (!user.isCompleteBirthPlaceStep) return completed;
     add(AppConstants.onboardingAddressStep);
 
-    if (!user.isCompleteBirthTimeKnowledgeStep) return completed;
-    add(AppConstants.onboardingBirthTimeStep);
-
-    if (user.birthTimeKnowledge == BirthTimeKnowledge.known) {
-      if (user.birthHour == null || user.birthMinute == null) return completed;
-      add(AppConstants.onboardingBirthTimePickerStep);
+    if (user.birthTimeKnowledge != BirthTimeKnowledge.known ||
+        user.birthHour == null ||
+        user.birthMinute == null) {
+      return completed;
     }
+    add(AppConstants.onboardingBirthTimePickerStep);
 
     if (!user.isCompletePreferencesStep) return completed;
     add(AppConstants.onboardingInterestsStep);

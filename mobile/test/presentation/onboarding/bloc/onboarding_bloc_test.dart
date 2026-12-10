@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
-import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/network/api_exception.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/auth/entities/access_mode.dart';
@@ -38,7 +37,7 @@ void main() {
       OnboardingCheckpointPage.pageIndexFor(
         OnboardingCheckpoint.birthTimeKnowledge,
       ),
-      3,
+      4,
     );
     expect(
       OnboardingCheckpointPage.pageIndexFor(OnboardingCheckpoint.birthTime),
@@ -187,7 +186,7 @@ void main() {
         currentPage: 4,
         birthTimeKnowledge: BirthTimeKnowledge.unknown,
       ).canContinue,
-      isTrue,
+      isFalse,
     );
     expect(
       const OnboardingState(
@@ -449,67 +448,102 @@ void main() {
     },
   );
 
-  test('submits a known birth time in canonical HH:mm:ss form', () async {
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-        _user(next: OnboardingCheckpoint.preferences),
-      ),
-    );
-    final bloc = _bloc(repository);
-
-    bloc
-      ..add(const OnboardingEvent.pageChanged(4))
-      ..add(
-        const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 7)),
-      )
-      ..add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
-
-    final submission = repository.submissions.single;
-    expect(submission.checkpoint, OnboardingCheckpoint.birthTime);
-    expect(submission.birthTime, '09:07:00');
-    expect(submission.birthTimeKnowledge, isNull);
-
-    await bloc.close();
-  });
-
   test(
-    'submits an unknown choice from the exact-time picker as birth-time knowledge',
+    'requires a chosen time and writes known before the canonical time',
     () async {
       final repository = _ScriptedOnboardingRepository(
-        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-          _user(
-            next: OnboardingCheckpoint.preferences,
-            birthTimeKnowledge: BirthTimeKnowledge.unknown,
-          ),
+        onSubmit: (submission) async => OnboardingSubmitResult.intermediate(
+          submission.checkpoint == OnboardingCheckpoint.birthTimeKnowledge
+              ? _user(next: OnboardingCheckpoint.birthTime)
+              : _user(
+                  next: OnboardingCheckpoint.preferences,
+                  birthTimeKnowledge: BirthTimeKnowledge.known,
+                  birthHour: 9,
+                  birthMinute: 7,
+                ),
         ),
       );
       final bloc = _bloc(repository);
-
-      bloc
-        ..add(const OnboardingEvent.pageChanged(4))
-        ..add(
-          const OnboardingEvent.birthTimeKnowledgeChanged(
-            BirthTimeKnowledge.unknown,
-          ),
-        );
+      addTearDown(bloc.close);
+      bloc.add(
+        OnboardingEvent.initialized(
+          user: _user(next: OnboardingCheckpoint.birthTimeKnowledge),
+        ),
+      );
       await _settleBloc();
-
-      expect(bloc.state.birthTime, isNull);
-      expect(bloc.state.canContinue, isTrue);
-
+      expect(bloc.state.currentPage, 4);
+      expect(bloc.state.canContinue, isFalse);
       bloc.add(const OnboardingEvent.continueRequested());
       await _settleBloc();
+      expect(repository.submissions, isEmpty);
 
-      final submission = repository.submissions.single;
-      expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
-      expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
-      expect(submission.birthTime, isNull);
+      bloc
+        ..add(
+          const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 7)),
+        )
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions.map((s) => s.checkpoint), [
+        OnboardingCheckpoint.birthTimeKnowledge,
+        OnboardingCheckpoint.birthTime,
+      ]);
+      expect(
+        repository.submissions.first.birthTimeKnowledge,
+        BirthTimeKnowledge.known,
+      );
+      expect(repository.submissions.last.birthTime, '09:07:00');
       expect(bloc.state.currentPage, 5);
-
-      await bloc.close();
     },
   );
+
+  test('retries a rejected time without repeating saved knowledge', () async {
+    var rejected = false;
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (submission) async {
+        if (submission.checkpoint == OnboardingCheckpoint.birthTimeKnowledge) {
+          return OnboardingSubmitResult.intermediate(
+            _user(next: OnboardingCheckpoint.birthTime),
+          );
+        }
+        if (!rejected) {
+          rejected = true;
+          throw StateError('temporary failure');
+        }
+        return OnboardingSubmitResult.intermediate(
+          _user(
+            next: OnboardingCheckpoint.preferences,
+            birthTimeKnowledge: BirthTimeKnowledge.known,
+            birthHour: 13,
+            birthMinute: 0,
+          ),
+        );
+      },
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+    bloc
+      ..add(
+        OnboardingEvent.initialized(
+          user: _user(next: OnboardingCheckpoint.birthTimeKnowledge),
+        ),
+      )
+      ..add(
+        const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 13, minute: 0)),
+      )
+      ..add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(bloc.state.status, AppBlocStatus.failure);
+    expect(bloc.state.birthTime, const TimeOfDay(hour: 13, minute: 0));
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+    expect(repository.submissions.map((s) => s.checkpoint), [
+      OnboardingCheckpoint.birthTimeKnowledge,
+      OnboardingCheckpoint.birthTime,
+      OnboardingCheckpoint.birthTime,
+    ]);
+    expect(bloc.state.currentPage, 5);
+  });
 
   test('advances Interests locally and makes no repository request', () async {
     final repository = _ScriptedOnboardingRepository();
@@ -903,7 +937,8 @@ void main() {
     await _settleBloc();
 
     expect(bloc.state.currentPage, 4);
-    expect(bloc.state.birthTime, AppConstants.onboardingDefaultBirthTime);
+    expect(bloc.state.birthTime, isNull);
+    expect(bloc.state.canContinue, isFalse);
 
     await bloc.close();
   });

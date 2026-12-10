@@ -166,6 +166,24 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
+  /// No description provided for @homeUpcomingPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get homeUpcomingPlay;
+
+  /// No description provided for @homeUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Event'**
+  String get homeUpcomingTitle;
+
+  /// No description provided for @homeChatWithPriest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with The Priest'**
+  String get homeChatWithPriest;
+
   /// Shown in place of the Home transit orbit when the user has no upcoming transits in the next three months
   ///
   /// In en, this message translates to:
@@ -337,7 +355,7 @@ abstract class AppLocalizations {
   /// Action in the toolbar shown over text selected in a Home transit's detail: ask The Priest about the selected passage
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get homeTransitOrbitDetailAskPriest;
 
   /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
@@ -1500,7 +1518,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected house; house is its localized title, including the unknown-house fallback.
   ///
   /// In en, this message translates to:
-  /// **'Ask about {house} in your chart and receive guidance from the Priest'**
+  /// **'Ask about {house} in your chart and receive guidance from The Priest'**
   String houseDetailAskPriestDescription(String house);
 
   /// Localized overview themes for each selected house, not a chart calculation or personalized interpretation.
@@ -1649,7 +1667,7 @@ abstract class AppLocalizations {
   /// Consultation card for the selected Life Map planet; planet is its localized name.
   ///
   /// In en, this message translates to:
-  /// **'Explore how {planet}’s placement influences your chart and receive guidance from the Priest'**
+  /// **'Explore how {planet}’s placement influences your chart and receive guidance from The Priest'**
   String planetDetailAskPriestDescription(String planet);
 
   /// Overview tab of the Life Map
@@ -1739,7 +1757,7 @@ abstract class AppLocalizations {
   /// Helper text below the Personalized Calendar's ornate Priest action
   ///
   /// In en, this message translates to:
-  /// **'Ask about your Personalized Calendar and receive guidance from the Priest'**
+  /// **'Ask about your Personalized Calendar and receive guidance from The Priest'**
   String get calendarAskPriestCaption;
 
   /// No description provided for @calendarStatusSupportive.
@@ -1940,6 +1958,126 @@ abstract class AppLocalizations {
   /// **'Film'**
   String get bottomNavFilm;
 
+  /// No description provided for @filmYourSky.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SKY'**
+  String get filmYourSky;
+
+  /// No description provided for @filmOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A chart built from your details.'**
+  String get filmOverviewTitle;
+
+  /// No description provided for @filmExploreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap ASC or a planet to explore its placement. Tap a zodiac glyph or house number to open that house, or browse every detail in Explore.'**
+  String get filmExploreHint;
+
+  /// No description provided for @filmViewAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'View Aspect'**
+  String get filmViewAspect;
+
+  /// No description provided for @filmHideAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide aspect'**
+  String get filmHideAspect;
+
+  /// No description provided for @filmAskNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask now'**
+  String get filmAskNow;
+
+  /// No description provided for @filmViewOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'View overview'**
+  String get filmViewOverview;
+
+  /// No description provided for @filmImageInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Image information'**
+  String get filmImageInformation;
+
+  /// No description provided for @filmExploreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get filmExploreMenu;
+
+  /// No description provided for @filmSidebarBirthChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth chart'**
+  String get filmSidebarBirthChart;
+
+  /// No description provided for @filmSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get filmSettingsTitle;
+
+  /// No description provided for @filmSettingsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Voice'**
+  String get filmSettingsVoice;
+
+  /// No description provided for @filmSettingsStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video style'**
+  String get filmSettingsStyle;
+
+  /// No description provided for @filmLineColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Line color'**
+  String get filmLineColor;
+
+  /// No description provided for @filmPreferenceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get filmPreferenceChange;
+
+  /// No description provided for @filmLineGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get filmLineGreen;
+
+  /// No description provided for @filmLineBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get filmLineBlue;
+
+  /// No description provided for @filmLineWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get filmLineWhite;
+
+  /// No description provided for @filmLinePink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get filmLinePink;
+
+  /// No description provided for @filmVoiceDownloadStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading your voice. Stay on this screen.'**
+  String get filmVoiceDownloadStay;
+
   /// No description provided for @filmVoiceTitle.
   ///
   /// In en, this message translates to:
@@ -2071,6 +2209,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide loading'**
   String get loadingHide;
+
+  /// Onboarding paywall action to start a paid Pro plan
+  ///
+  /// In en, this message translates to:
+  /// **'Start with Pro'**
+  String get paywallStartWithPro;
 
   /// Weekly subscription plan title
   ///
@@ -2375,7 +2519,7 @@ abstract class AppLocalizations {
   /// No description provided for @ahaMomentContent.
   ///
   /// In en, this message translates to:
-  /// **'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"'**
+  /// **'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest shares this wisdom: \"That which you seek is also seeking you with the speed of light.\"'**
   String get ahaMomentContent;
 
   /// Question title on the onboarding birthdate step
@@ -2804,6 +2948,36 @@ abstract class AppLocalizations {
   /// **'Choose a way to continue.'**
   String get loginSubtitle;
 
+  /// Subtitle on the welcome and social sign-up screen
+  ///
+  /// In en, this message translates to:
+  /// **'Understand yourself at such level  that'**
+  String get loginWelcomeSubtitle;
+
+  /// Emphasized second part of the welcome subtitle, displayed after loginWelcomeSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'you have never been experienced'**
+  String get loginWelcomeSubtitleEmphasis;
+
+  /// Welcome screen sign-up button for Apple (iOS only)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Apple'**
+  String get loginSignUpWithApple;
+
+  /// Welcome screen sign-up button for Google
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Google'**
+  String get loginSignUpWithGoogle;
+
+  /// Welcome screen sign-up button for Facebook
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Facebook'**
+  String get loginSignUpWithFacebook;
+
   /// Google sign-in button
   ///
   /// In en, this message translates to:
@@ -2855,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @proAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 8× every day'**
+  /// **'Ask The Priest 8× every day'**
   String get proAskPriestDaily;
 
   /// No description provided for @proExplorePersonalProfiles.
@@ -2879,7 +3053,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifetimeAskPriestDaily.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest 10× every day'**
+  /// **'Ask The Priest 10× every day'**
   String get lifetimeAskPriestDaily;
 
   /// No description provided for @lifetimeExploreProfiles.
@@ -3833,7 +4007,7 @@ abstract class AppLocalizations {
   /// No description provided for @conversationAskTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get conversationAskTitle;
 
   /// No description provided for @conversationAskDescription.
@@ -3890,6 +4064,36 @@ abstract class AppLocalizations {
   /// **'History, unread reply'**
   String get conversationAskHistoryUnreadSemantics;
 
+  /// No description provided for @conversationFilmGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cosmic guide'**
+  String get conversationFilmGuide;
+
+  /// No description provided for @conversationGuideTextOrMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I text or meet in person today to achieve my goal?'**
+  String get conversationGuideTextOrMeet;
+
+  /// No description provided for @conversationGuideTravelOrSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I travel/save money in the near future?'**
+  String get conversationGuideTravelOrSave;
+
+  /// No description provided for @conversationGuideExReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Could my ex come back?'**
+  String get conversationGuideExReturn;
+
+  /// No description provided for @conversationFilmMoreQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'More question'**
+  String get conversationFilmMoreQuestions;
+
   /// No description provided for @conversationHistoryTitle.
   ///
   /// In en, this message translates to:
@@ -3935,7 +4139,7 @@ abstract class AppLocalizations {
   /// Accessible label for the Ask letter compose action
   ///
   /// In en, this message translates to:
-  /// **'Ask the Priest'**
+  /// **'Ask The Priest'**
   String get askLetterListComposeSemantics;
 
   /// Title shown when the conversation list has no entries
@@ -4601,7 +4805,7 @@ abstract class AppLocalizations {
   /// Header above the question field when the question will quote a passage selected in a Home transit's reading
   ///
   /// In en, this message translates to:
-  /// **'Asking the Priest'**
+  /// **'Asking The Priest'**
   String get conversationComposeQuoteLabel;
 
   /// Accessibility label of the × that drops the quoted passage above the question field
@@ -5178,13 +5382,13 @@ abstract class AppLocalizations {
   /// No description provided for @conversationLocationPermissionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow location to ask the Priest'**
+  /// **'Allow location to ask The Priest'**
   String get conversationLocationPermissionTitle;
 
   /// No description provided for @conversationLocationPermissionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your location helps the Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
+  /// **'Your location helps The Priest give guidance for where you are. Your question and its description are saved here and will not be sent until you allow location access.'**
   String get conversationLocationPermissionDescription;
 
   /// No description provided for @conversationLocationPermissionAction.

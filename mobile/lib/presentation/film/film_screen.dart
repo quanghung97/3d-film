@@ -19,6 +19,9 @@ import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/film_preferences.dart';
+import 'package:astara/core/storage/film_preferences_store.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
@@ -37,6 +40,9 @@ import 'package:astara/presentation/film/film_upcoming_bridge.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/film/model/film_chart_payload.dart';
+import 'package:astara/presentation/film/model/film_ui_state.dart';
+import 'package:astara/presentation/film/film_screen/widgets/film_chrome.dart';
+import 'package:astara/presentation/film/film_screen/widgets/film_credits_sheet.dart';
 import 'package:astara/presentation/film/widgets/film_status_panel.dart';
 import 'package:astara/presentation/film/widgets/film_voice_sheet.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
@@ -48,15 +54,26 @@ class FilmScreen extends StatefulWidget {
   const FilmScreen({
     required this.isActive,
     required this.chartIdentity,
+    this.nativeChrome = false,
+    this.localOverview = false,
+    this.onOpenSidebar,
+    this.onOpenProfile,
     this.repository,
     this.skyRepository,
     this.upcomingRepository,
     this.voicePack,
+    this.upcomingEvent,
     super.key,
   });
 
   /// Whether the Home shell currently has the Film destination selected.
   final bool isActive;
+  final bool nativeChrome;
+
+  /// Builds a short Film from the Birth Chart already loaded on the device.
+  final bool localOverview;
+  final VoidCallback? onOpenSidebar;
+  final VoidCallback? onOpenProfile;
 
   /// Authenticated user and birth inputs that own the provided chart bloc.
   final FilmChartIdentity chartIdentity;
@@ -67,6 +84,9 @@ class FilmScreen extends StatefulWidget {
   /// Supplies live sky samples to the chart WebView.
   final IFilmSkyRepository? skyRepository;
   final IFilmUpcomingRepository? upcomingRepository;
+
+  /// Opens the single event selected in the Flutter Home list.
+  final ({String id, int at, String language})? upcomingEvent;
 
   /// The local Film voice asset store, supplied by device tests when isolated.
   final FilmVoicePackStore? voicePack;
@@ -79,6 +99,7 @@ class _FilmScreenState extends State<FilmScreen>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   final _voicePacks = <String, FilmVoicePackStore>{};
   bool _voiceSheetOpen = false;
+  bool _nativeSettingsOpen = false;
   bool _questionOpen = false;
   FilmAssetServer? _assetServer;
   FilmNarrationController? _narration;
@@ -91,17 +112,27 @@ class _FilmScreenState extends State<FilmScreen>
   bool _webReady = false;
   bool _chartSent = false;
   bool _chartRendered = false;
+  bool _upcomingEventOpened = false;
   bool _loadFailed = false;
+  final _filmUi = ValueNotifier<FilmUiState?>(null);
   String _filmLocale = 'en';
+  FilmReadingVoice? _voiceOverride;
+  FilmLineStyle _lineStyle = FilmLineStyle.blue;
+  FilmPreferencesStore? _preferences;
+  bool _preferencesLoaded = false;
+  CancelToken? _preferenceDownload;
   double _storyTextScale = 1;
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
+  FilmAction? _playWhenReady;
   int _filmGeneration = 0;
   String? _lastChartPayload;
   int _loadGeneration = 0;
   int _chartSendGeneration = 0;
+  int? _sendingChartGeneration;
   Future<void> _javascriptQueue = Future<void>.value();
   bool _webViewClosing = false;
+  bool get _sendingChart => _sendingChartGeneration == _chartSendGeneration;
 
   @override
   bool get wantKeepAlive => true;
@@ -113,7 +144,93 @@ class _FilmScreenState extends State<FilmScreen>
     _appForeground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if ((widget.nativeChrome, widget.chartIdentity.userId) case (
+      true,
+      final String userId,
+    )) {
+      _preferences = FilmPreferencesStore(userId);
+      unawaited(_restorePreferences());
+    } else {
+      _preferencesLoaded = true;
+    }
     unawaited(_openFilm());
+  }
+
+  Future<void> _restorePreferences() async {
+    final preferences = _preferences!;
+    try {
+      final voice = await preferences.readVoice();
+      final style = await preferences.readStyle();
+      if (!mounted) return;
+      _voiceOverride = voice;
+      _lineStyle = style;
+    } catch (_) {
+      // Film can use the app language and default style if storage is unavailable.
+    }
+    if (!mounted) return;
+    setState(() => _preferencesLoaded = true);
+    _useFilmLocale();
+    unawaited(_sendChartIfReady());
+  }
+
+  void _useFilmLocale() {
+    final locale =
+        _voiceOverride?.name ?? Localizations.localeOf(context).languageCode;
+    if (_filmLocale == locale) return;
+    _filmLocale = locale;
+    _invalidateManifest();
+    _lastChartPayload = null;
+    _chartSent = false;
+    _chartRendered = false;
+    _upcomingEventOpened = false;
+  }
+
+  Future<void> _changeVoice(
+    FilmReadingVoice voice,
+    ValueChanged<double> progress,
+  ) async {
+    final pack = _voicePackFor(voice.name)!;
+    final previous = _filmLocale;
+    final token = CancelToken();
+    _preferenceDownload = token;
+    try {
+      final installed = await pack.isInstalled();
+      if (!installed) {
+        await pack.install(
+          cancelToken: token,
+          onProgress: (bytes) =>
+              progress((bytes / pack.downloadBytes).clamp(0.0, 1.0)),
+        );
+      }
+      if (!mounted) return;
+      await _preferences?.saveVoice(voice);
+      if (!mounted) return;
+      setState(() {
+        _voiceOverride = voice;
+        _useFilmLocale();
+      });
+      if (previous != _filmLocale) {
+        await _sendChartIfReady();
+      } else if (!installed) {
+        await _narration?.refreshVoice(voice.name);
+      }
+    } finally {
+      if (_preferenceDownload == token) _preferenceDownload = null;
+    }
+  }
+
+  Future<void> _changeStyle(FilmLineStyle style) async {
+    await _preferences?.saveStyle(style);
+    if (!mounted) return;
+    setState(() => _lineStyle = style);
+    final controller = _controller;
+    if (_webReady && controller != null) {
+      await _runFilmJavaScript(
+        'window.AstaraFilm?.setLineStyle?.(${jsonEncode(style.name)});',
+        controller: controller,
+        generation: _loadGeneration,
+      );
+    }
   }
 
   @override
@@ -125,15 +242,9 @@ class _FilmScreenState extends State<FilmScreen>
       _storyTextScale = textScale;
       unawaited(_syncUpcomingTextScale());
     }
-    final locale = Localizations.localeOf(context).languageCode;
-    if (_filmLocale != locale) {
-      _filmLocale = locale;
-      _invalidateManifest();
-      _lastChartPayload = null;
-      _chartSent = false;
-      _chartRendered = false;
-      unawaited(_sendChartIfReady());
-    }
+    final previous = _filmLocale;
+    _useFilmLocale();
+    if (previous != _filmLocale) unawaited(_sendChartIfReady());
   }
 
   @override
@@ -149,13 +260,23 @@ class _FilmScreenState extends State<FilmScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appForeground = state == AppLifecycleState.resumed;
     unawaited(_syncActivity());
-    if (_appForeground) unawaited(_requestManifest());
+    if (_appForeground) {
+      _openUpcomingIfReady();
+      unawaited(_requestManifest());
+    }
   }
 
   Future<void> _openFilm() async {
+    if (WebViewPlatform.instance == null) {
+      setState(() => _loadFailed = true);
+      return;
+    }
     final generation = ++_loadGeneration;
     _webViewClosing = false;
-    final assetServer = FilmAssetServer(voicePackFor: _voicePackFor);
+    final assetServer = FilmAssetServer(
+      voicePackFor: _voicePackFor,
+      nativeChrome: widget.nativeChrome,
+    );
     try {
       final uri = await assetServer.start();
       if (!mounted || generation != _loadGeneration) {
@@ -219,6 +340,7 @@ class _FilmScreenState extends State<FilmScreen>
       _controller = controller;
       _narration = FilmNarrationController(
         voicePackFor: _voicePackFor,
+        downloadMissingVoicePack: widget.localOverview,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -269,6 +391,42 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
+          if (widget.nativeChrome && payload['type'] == 'film.ui') {
+            if (_chartSent || _sendingChart) {
+              final ui = FilmUiState(payload);
+              _filmUi.value = ui;
+              final queuedPlay = _playWhenReady;
+              if (queuedPlay != null) {
+                if ((ui.view != FilmView.overview &&
+                        ui.view != FilmView.reading) ||
+                    ui.playStatus == FilmPlayStatus.failed ||
+                    ui.playStatus == FilmPlayStatus.unavailable) {
+                  _playWhenReady = null;
+                } else if (ui.active &&
+                    (widget.localOverview
+                        ? ui.playStatus == FilmPlayStatus.ready
+                        : ui.playStatus.canStart)) {
+                  _playWhenReady = null;
+                  _nativeAction(queuedPlay);
+                }
+              }
+            }
+            return;
+          }
+          if (widget.nativeChrome && payload['type'] == 'film.credits') {
+            if (widget.isActive && _appForeground) {
+              unawaited(
+                AppBottomSheet.show<void>(
+                  context: context,
+                  builder: (_) => FilmCreditsSheet(
+                    key: FilmKey.creditsSheet,
+                    entries: payload.objects('entries').toList(),
+                  ),
+                ),
+              );
+            }
+            return;
+          }
           if (payload case {
             'type': 'film.back',
             'enabled': final bool enabled,
@@ -302,7 +460,56 @@ class _FilmScreenState extends State<FilmScreen>
       case 'chartRendered':
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
+        _openUpcomingIfReady();
     }
+  }
+
+  void _openUpcomingIfReady() {
+    final event = widget.upcomingEvent;
+    if (event == null ||
+        _upcomingEventOpened ||
+        !_appForeground ||
+        !_chartRendered ||
+        !_chartSent) {
+      return;
+    }
+    _upcomingEventOpened = true;
+    _nativeAction(FilmAction.openUpcomingEvent, {
+      'id': event.id,
+      'at': event.at,
+      'language': event.language,
+    });
+  }
+
+  void _nativeAction(FilmAction action, [Object? value]) {
+    final controller = _controller;
+    if (controller == null ||
+        (!_chartSent && !_sendingChart) ||
+        !widget.isActive) {
+      return;
+    }
+    final status = _filmUi.value?.playStatus;
+    if ((action == FilmAction.play && status == FilmPlayStatus.pending) ||
+        (widget.localOverview &&
+            status == FilmPlayStatus.preparing &&
+            (action == FilmAction.play || action == FilmAction.playOverview))) {
+      _playWhenReady = action;
+      if (!widget.localOverview) unawaited(_requestManifest());
+      return;
+    }
+    if (action == FilmAction.reading ||
+        action == FilmAction.sky ||
+        action == FilmAction.upcoming ||
+        action == FilmAction.overview) {
+      _playWhenReady = null;
+    }
+    unawaited(
+      _runFilmJavaScript(
+        'window.AstaraFilm?.nativeAction?.(${jsonEncode(action.name)},${jsonEncode(value)});',
+        controller: controller,
+        generation: _loadGeneration,
+      ).onError<PlatformException>((_, _) {}),
+    );
   }
 
   bool _handleQuestion(Map<String, dynamic> payload) {
@@ -382,6 +589,7 @@ class _FilmScreenState extends State<FilmScreen>
         Routes.conversationDraft,
         extra: ConversationDraftArgs(
           question: question,
+          fromFilm: true,
           transit: transit,
           mode: mode,
         ),
@@ -452,7 +660,7 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   Future<void> _sendChartIfReady() async {
-    if (!mounted || !_pageLoaded || !_webReady) return;
+    if (!mounted || !_preferencesLoaded || !_pageLoaded || !_webReady) return;
     final generation = ++_chartSendGeneration;
     final controller = _controller;
     if (controller == null) return;
@@ -462,6 +670,7 @@ class _FilmScreenState extends State<FilmScreen>
       ++_chartSendGeneration;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       return;
     }
@@ -470,6 +679,7 @@ class _FilmScreenState extends State<FilmScreen>
       ++_chartSendGeneration;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       return;
     }
@@ -496,9 +706,14 @@ class _FilmScreenState extends State<FilmScreen>
     unawaited(_narration?.clear());
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
+    _filmUi.value = null;
     if (mounted) setState(() {});
+    _sendingChartGeneration = generation;
     try {
-      final l10n = AppLocalizations.of(context)!;
+      final l10n = _voiceOverride == null
+          ? AppLocalizations.of(context)!
+          : lookupAppLocalizations(Locale(_filmLocale));
       final skyNames = _skyBridge == null
           ? null
           : {
@@ -516,8 +731,9 @@ class _FilmScreenState extends State<FilmScreen>
               ],
             };
       await _runFilmJavaScript(
-        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}));'
+        'window.AstaraFilm.setChart(JSON.parse(${jsonEncode(payloadJson)}),${widget.localOverview});'
         'window.AstaraFilm.configureSky?.(${jsonEncode(skyNames)});'
+        'window.AstaraFilm.setLineStyle?.(${jsonEncode(_lineStyle.name)});'
         'window.AstaraFilm.configureUpcoming?.(${_upcomingBridge != null && _skyBridge != null});'
         'window.AstaraFilm.setUpcomingTextScale?.($_storyTextScale);',
         controller: controller,
@@ -532,21 +748,27 @@ class _FilmScreenState extends State<FilmScreen>
       }
       _lastChartPayload = payloadJson;
       setState(() => _chartSent = true);
+      _openUpcomingIfReady();
       unawaited(_requestManifest());
     } on PlatformException {
       if (mounted) setState(() => _loadFailed = true);
+    } finally {
+      if (_sendingChartGeneration == generation) _sendingChartGeneration = null;
     }
   }
 
   void _invalidateManifest() {
     _filmGeneration++;
     _filmRequested = false;
+    _playWhenReady = null;
     unawaited(_filmSubscription?.cancel());
     _filmSubscription = null;
   }
 
   Future<void> _requestManifest({bool retry = false}) async {
-    if (!mounted ||
+    if (widget.localOverview ||
+        widget.upcomingEvent != null ||
+        !mounted ||
         !widget.isActive ||
         !_appForeground ||
         !_chartSent ||
@@ -569,11 +791,16 @@ class _FilmScreenState extends State<FilmScreen>
     final generation = ++_filmGeneration;
     final load = _loadGeneration;
     bool isCurrent() => mounted && generation == _filmGeneration;
-    Future<void> send(String method, Object data) async {
+    Future<void> send(
+      String method,
+      Object data, {
+      bool englishFallback = false,
+    }) async {
       if (!isCurrent()) return;
+      final fallbackArgument = englishFallback ? ', true' : '';
       try {
         await _runFilmJavaScript(
-          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))}));',
+          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))})$fallbackArgument);',
           controller: controller,
           generation: load,
         );
@@ -586,16 +813,21 @@ class _FilmScreenState extends State<FilmScreen>
       await send('setFilmRequest', 'unavailable');
       return;
     }
+    if (retry && widget.nativeChrome) _playWhenReady = FilmAction.play;
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
+    final requestedLocale = normalizeFilmLocale(_filmLocale);
     _filmSubscription = repository
-        .watch(
-          mode: chart.mode,
-          locale: normalizeFilmLocale(_filmLocale),
-          retry: retry,
-        )
+        .watch(mode: chart.mode, locale: requestedLocale, retry: retry)
         .listen(
-          (manifest) => unawaited(send('setManifest', manifest.toJson())),
+          (manifest) => unawaited(
+            send(
+              'setManifest',
+              manifest.toJson(),
+              englishFallback:
+                  requestedLocale != 'en' && manifest.locale == 'en',
+            ),
+          ),
           onError: (Object error, StackTrace _) {
             final unavailable =
                 error is AppFailure &&
@@ -611,6 +843,7 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   Future<void> _clearChartInWeb() async {
+    if (mounted) _filmUi.value = null;
     _invalidateManifest();
     _skyBridge?.cancel();
     _upcomingBridge?.cancel();
@@ -646,7 +879,12 @@ class _FilmScreenState extends State<FilmScreen>
     if (!_pageLoaded || !_webReady) return;
     final controller = _controller;
     if (controller == null) return;
-    final active = widget.isActive && _appForeground && !_questionOpen;
+    final active =
+        widget.isActive &&
+        _appForeground &&
+        !_questionOpen &&
+        !_nativeSettingsOpen;
+    if (!active) _playWhenReady = null;
     try {
       await _runFilmJavaScript(
         'window.astaraFilmSetActive?.($active);',
@@ -691,6 +929,7 @@ class _FilmScreenState extends State<FilmScreen>
       _lastChartPayload = null;
       _chartSent = false;
       _chartRendered = false;
+      _upcomingEventOpened = false;
       unawaited(_clearChartInWeb());
       if (mounted) setState(() {});
       return;
@@ -704,6 +943,7 @@ class _FilmScreenState extends State<FilmScreen>
     _webHandlesBack = false;
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
     unawaited(_clearChartInWeb());
     if (mounted) setState(() {});
   }
@@ -727,7 +967,9 @@ class _FilmScreenState extends State<FilmScreen>
     _webReady = false;
     _chartSent = false;
     _chartRendered = false;
+    _upcomingEventOpened = false;
     _lastChartPayload = null;
+    _filmUi.value = null;
     setState(() {
       _webHandlesBack = false;
       _loadFailed = false;
@@ -743,6 +985,8 @@ class _FilmScreenState extends State<FilmScreen>
 
   @override
   void dispose() {
+    _preferenceDownload?.cancel();
+    _filmUi.dispose();
     _webViewClosing = true;
     ++_loadGeneration;
     ++_chartSendGeneration;
@@ -763,8 +1007,14 @@ class _FilmScreenState extends State<FilmScreen>
 
     return PopScope(
       key: FilmKey.backScope,
-      canPop: !widget.isActive || !_webHandlesBack,
+      canPop:
+          widget.upcomingEvent != null || !widget.isActive || !_webHandlesBack,
       onPopInvokedWithResult: (didPop, _) {
+        final scaffold = Scaffold.maybeOf(context);
+        if (!didPop && widget.isActive && scaffold?.isDrawerOpen == true) {
+          scaffold!.closeDrawer();
+          return;
+        }
         final controller = _controller;
         if (!didPop &&
             widget.isActive &&
@@ -815,7 +1065,7 @@ class _FilmScreenState extends State<FilmScreen>
                 chartIdentityCurrent &&
                 (chartUnavailable || chartFailed);
 
-            return ColoredBox(
+            final film = ColoredBox(
               key: FilmKey.screen,
               color: Colors.black,
               child: Stack(
@@ -823,6 +1073,28 @@ class _FilmScreenState extends State<FilmScreen>
                 children: [
                   if (_controller case final controller?)
                     WebViewWidget(key: FilmKey.webView, controller: controller),
+                  if (widget.nativeChrome)
+                    FilmChrome(
+                      ui: _filmUi,
+                      action: _nativeAction,
+                      onOpenSidebar: widget.onOpenSidebar,
+                      onOpenProfile: widget.onOpenProfile,
+                      onCloseUpcoming: widget.upcomingEvent == null
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      voice:
+                          _voiceOverride ??
+                          FilmReadingVoice.values.byName(
+                            normalizeFilmLocale(_filmLocale),
+                          ),
+                      lineStyle: _lineStyle,
+                      onVoiceChanged: _preferencesLoaded ? _changeVoice : null,
+                      onStyleChanged: _preferencesLoaded ? _changeStyle : null,
+                      onSettingsVisibilityChanged: (open) {
+                        _nativeSettingsOpen = open;
+                        unawaited(_syncActivity());
+                      },
+                    ),
                   if (showingLoading)
                     Center(
                       key: FilmKey.loading,
@@ -851,6 +1123,12 @@ class _FilmScreenState extends State<FilmScreen>
                 ],
               ),
             );
+            return widget.nativeChrome
+                ? AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SystemUiOverlayStyle.light,
+                    child: film,
+                  )
+                : film;
           },
         ),
       ),

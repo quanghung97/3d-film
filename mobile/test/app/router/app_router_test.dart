@@ -39,7 +39,12 @@ import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 import 'package:astara/domain/location/entities/location_permission_state.dart';
 import 'package:astara/domain/location/i_location_manager.dart';
-import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/film_sky_ephemeris.dart';
+import 'package:astara/domain/film/film_upcoming.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:astara/domain/notification/i_notification_permission_manager.dart';
 import 'package:astara/core/iap/i_iap_service.dart';
 import 'package:astara/core/identifiers/client_message_id_generator.dart';
@@ -198,8 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(analytics.screens, isNotEmpty);
     expect(analytics.screens.last, AnalyticsScreen.home);
-    await tester.tap(find.byKey(AppBottomNavKey.tab('profile')));
-    await tester.pumpAndSettle();
+    await _selectSidebar(tester, AppBottomNavDestination.profile);
     expect(analytics.screens.last, AnalyticsScreen.profile);
     router.push<void>(
       Routes.ahaMoment,
@@ -898,7 +902,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
-    expect(find.byKey(AppBottomNavKey.tab('ask')), findsNothing);
+    expect(find.byKey(HomeKey.openSidebar), findsNothing);
     expect(find.byKey(ConversationListKey.composeButton), findsNothing);
     expect(find.byKey(ConversationListKey.emptyIllustration), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.topics), findsNothing);
@@ -906,7 +910,7 @@ void main() {
     await tester.tap(find.byKey(ConversationListKey.backButton));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
-    expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
+    expect(find.byKey(HomeKey.openSidebar), findsOneWidget);
     expect(router.canPop(), isFalse);
     for (var cycle = 0; cycle < 2; cycle++) {
       await tester.tap(find.byKey(ConversationComposeKey.askHistory));
@@ -1532,7 +1536,7 @@ void lifeMapPriestQuestionRoutingTests() {
           tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
           2,
         );
-        expect(find.byKey(AppBottomNavKey.tab('ask')), findsOneWidget);
+        expect(find.byKey(HomeKey.openSidebar), findsOneWidget);
         expect(router.canPop(), isFalse);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -2027,6 +2031,9 @@ Future<String?> _redirectFor(
 }
 
 void _registerNotificationBadgeCubit() {
+  sl.registerSingleton<IFilmRepository>(_InertFilmRepository());
+  sl.registerSingleton<IFilmSkyRepository>(_InertFilmSkyRepository());
+  sl.registerSingleton<IFilmUpcomingRepository>(_InertFilmUpcomingRepository());
   sl.registerSingleton<AppLanguageManager>(testLanguageManager('en'));
   sl.registerSingleton<IConversationRepository>(_EmptyConversationRepository());
   sl.registerSingleton<ILocationManager>(FakeLocationManager(testCoordinate()));
@@ -2086,6 +2093,39 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<JournalListBloc>(
     () => JournalListBloc(sl<IJournalRepository>()),
   );
+}
+
+Future<void> _selectSidebar(
+  WidgetTester tester,
+  AppBottomNavDestination destination,
+) async {
+  await tester.tap(find.byKey(HomeKey.openSidebar));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(HomeKey.sidebarDestination(destination.name)));
+  await tester.pumpAndSettle();
+}
+
+final class _InertFilmRepository implements IFilmRepository {
+  @override
+  Stream<FilmManifest> watch({
+    required AstrologyMode mode,
+    required String locale,
+    bool retry = false,
+  }) => const Stream.empty();
+}
+
+final class _InertFilmSkyRepository implements IFilmSkyRepository {
+  @override
+  Stream<List<FilmSkySample>> read({
+    required int atUtcMs,
+    required bool includeTimeline,
+  }) => const Stream.empty();
+}
+
+final class _InertFilmUpcomingRepository implements IFilmUpcomingRepository {
+  @override
+  Stream<FilmUpcoming> read({required int atUtcMs, required String language}) =>
+      const Stream.empty();
 }
 
 final class _RouterInterpretationRepository
@@ -2267,11 +2307,17 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.birthChart, null),
+  _RedirectCase(AuthState.unauthenticated(), Routes.birthChart, Routes.login),
   _RedirectCase(AuthState.authenticated(_user), Routes.conversationDraft, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.rectification, null),
-  _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
+  _RedirectCase(
+    AuthState.authenticated(_user),
+    Routes.onboarding,
+    Routes.birthChart,
+  ),
   _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, Routes.login),
   _RedirectCase(AuthState.unauthenticated(), Routes.login, null),
   _RedirectCase(AuthState.unauthenticated(), Routes.componentAudit, null),
@@ -2377,14 +2423,15 @@ void registerLogoutJourney({
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.profile.name)),
-        );
-        await tester.pumpAndSettle();
+        await _selectSidebar(tester, AppBottomNavDestination.profile);
         await tester.ensureVisible(find.byKey(NavProfileKey.logoutTile));
         await tester.tap(find.byKey(NavProfileKey.logoutTile));
         await tester.pumpAndSettle();
         await capture?.call(tester, 'before-confirm');
+        expect(
+          find.byKey(NavProfileKey.logoutClose).hitTestable(),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(NavProfileKey.logoutConfirm));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 250));

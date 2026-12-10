@@ -10,7 +10,7 @@ import { nextReadingId, previousReadingId, readingForChart, readingsForChart, ty
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
 import { CLOSING_DURATION, OPENING_DURATION } from "./FilmOpening";
-import { BODY_RADII, ascendantLongitude, bodyLongitude, bodyPos, houseMid } from "../../src/lib/astro";
+import { BODY_RADII, ascendantLongitude, bodyLongitude, bodyPos, houseMid, skyBodyPositions } from "../../src/lib/astro";
 import {
   CAMERA_ENTRY_SECONDS, cameraAspectForFilm, cameraFlyArc, cameraMacroForTarget, cameraMoveForTarget, cameraNakshatraForFilm, cameraPacingForScene,
   cameraRestForTarget, cameraSkyForFilm, cameraTrackForTarget, cameraTwinForTargets, pickCameraVariant, type CameraMove,
@@ -479,6 +479,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   C.sceneT = 0;
   C.readingElapsed = 0;
   const duration = durationFor(reading);
+  if (!narrationTimelineEnabled && playingOverview && chart.film?.localOverview) C.speechDuration = duration;
   const direction = C.playing ? directionForReading(reading, chart, duration) : undefined;
   playbackSceneBeats = C.playing
     ? sceneBeatsFor(reading, chart, duration, direction)
@@ -619,7 +620,7 @@ const playFilmNarration = (filmId: string, plan: NarrationPlan, seconds: number)
 };
 
 /** Starts a short chart-specific film using the supplied reading data. */
-export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = false) => {
+export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overview = chart.film?.localOverview ?? false) => {
   const film = chart.film;
   if (!film || !C.appActive || isFilmPlaying()) return;
   const readings = overview ? filmOverviewReadings(film) : film.readings;
@@ -864,7 +865,6 @@ export const resetForChart = () => {
   C.readingId = null;
   C.ruleScene = false;
   C.drawer = false;
-  C.showAspects = true;
   C.wall = 0;
   C.sceneT = 0;
   C.sceneBeat = "wide";
@@ -922,6 +922,11 @@ const returnToSky = () => {
 
 export const backToSky = () => {
   if (!isFilmPlaying()) returnToSky();
+};
+
+export const leaveFilmPlayback = () => {
+  if (playbackOpening) postNative({ type: "narration.stop" });
+  returnToSky();
 };
 
 export const skipClosing = () => {
@@ -1031,8 +1036,8 @@ const narrationReading = (reading: FilmReading) => ({
 export const narrationConfigForChart = (chart: FilmChartPayload) => ({
   chartKey: chart.film?.id,
   filmId: chart.film?.id,
-  openingDuration: C.reduced ? 0 : OPENING_DURATION,
-  closingDuration: C.reduced ? 0 : CLOSING_DURATION,
+  openingDuration: C.reduced || chart.film?.localOverview ? 0 : OPENING_DURATION,
+  closingDuration: C.reduced || chart.film?.localOverview ? 0 : CLOSING_DURATION,
   readings: chart.film?.readings.map(narrationReading) ?? [],
   readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map(narrationReading),
 });
@@ -1315,8 +1320,7 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
     stepChartReadingCamera(dt);
   } else if (!C.playing || !playbackCameraTrack) {
     if (sky.active && sky.selectedPlanet && chart) {
-      const body = skyChart(chart).bodies.find(({ id }) => id === sky.selectedPlanet);
-      const point = body && bodyPos(body, chart);
+      const point = skyBodyPositions(skyChart(chart)).get(sky.selectedPlanet);
       if (point) orbit.follow(sky.selectedPlanet, point, BODY_FOCUS_DISTANCE);
     }
     C.cam = orbit.step(dt, C.reduced);

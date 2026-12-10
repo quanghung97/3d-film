@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:astara/common/widgets/button/app_button_size.dart';
@@ -55,9 +57,11 @@ class AppButton extends StatelessWidget {
     final colors = context.appColors;
     final isEnabled = enabled && onPressed != null;
 
-    final radius = variant == AppButtonVariant.tertiary
-        ? AppRadius.xs
-        : AppRadius.xxs;
+    final radius = switch (variant) {
+      AppButtonVariant.glassSecondary => AppRadius.full,
+      AppButtonVariant.tertiary => AppRadius.xs,
+      _ => AppRadius.xxs,
+    };
 
     final borderRadius = BorderRadius.circular(radius);
 
@@ -65,6 +69,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => colors.text.onPrimary,
 
       AppButtonVariant.outline ||
+      AppButtonVariant.glassSecondary ||
       AppButtonVariant.secondary => colors.text.onOverlay,
 
       AppButtonVariant.tertiary => colors.text.muted,
@@ -76,6 +81,9 @@ class AppButton extends StatelessWidget {
 
     final fill = switch (variant) {
       AppButtonVariant.primary => colors.action.primary,
+
+      AppButtonVariant.glassSecondary =>
+        AppColors.onboardingSecondaryActionFill,
 
       AppButtonVariant.tertiary => colors.action.secondaryTint.withValues(
         alpha: 0.1,
@@ -97,7 +105,8 @@ class AppButton extends StatelessWidget {
             alpha: 0.08,
           ),
 
-          AppButtonVariant.secondary => Colors.white.withValues(alpha: 0.06),
+          AppButtonVariant.secondary || AppButtonVariant.glassSecondary =>
+            Colors.white.withValues(alpha: 0.06),
 
           AppButtonVariant.tertiary => colors.action.secondaryTint.withValues(
             alpha: 0.08,
@@ -112,11 +121,15 @@ class AppButton extends StatelessWidget {
       return Colors.transparent;
     });
 
-    final textStyle =
-        (variant == AppButtonVariant.primary
-                ? AppTypography.of(context).body.compact.medium
-                : AppTypography.of(context).body.compact.regular)
-            .copyWith(color: resolvedTextColor, fontSize: size.fontSize.sp);
+    final body = context.textTheme.body;
+    final textStyle = (switch (variant) {
+      AppButtonVariant.primary => body.compact.medium,
+      AppButtonVariant.glassSecondary => body.text3Intrinsic,
+      _ => body.compact.regular,
+    }).copyWith(color: resolvedTextColor, fontSize: size.fontSize.sp);
+    final height = variant == AppButtonVariant.glassSecondary
+        ? context.h(size.height)
+        : size.height.r;
 
     final horizontalPadding = variant == AppButtonVariant.link
         ? 0.0
@@ -192,6 +205,36 @@ class AppButton extends StatelessWidget {
         child: surface,
       ),
 
+      AppButtonVariant.glassSecondary => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x59000000),
+              blurRadius: context.r(18),
+              offset: Offset(0, context.h(6)),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: context.r(12),
+              sigmaY: context.r(12),
+            ),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0x29FFFFFF)),
+                borderRadius: borderRadius,
+              ),
+              child: surface,
+            ),
+          ),
+        ),
+      ),
+
       AppButtonVariant.tertiary || AppButtonVariant.link => surface,
     };
 
@@ -199,10 +242,10 @@ class AppButton extends StatelessWidget {
       opacity: isEnabled ? 1 : 0.5,
       child: wrapLabel
           ? ConstrainedBox(
-              constraints: BoxConstraints(minHeight: size.height.r),
+              constraints: BoxConstraints(minHeight: height),
               child: surface,
             )
-          : SizedBox(height: size.height.r, child: surface),
+          : SizedBox(height: height, child: surface),
     );
   }
 }

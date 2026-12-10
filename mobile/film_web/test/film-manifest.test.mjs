@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { filmLabels } from '../interactive/src/film-locales.ts';
 import { groupsForChart, readingsForChart } from '../interactive/src/content.ts';
-import { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } from '../interactive/src/film-manifest.ts';
+import * as filmManifest from '../interactive/src/film-manifest.ts';
+const { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } = filmManifest;
 import { filmReadingQuestion } from '../interactive/src/film-questions.ts';
+
+test('Film Ask labels keep The Priest in every supported language', () => {
+  for (const locale of ['en', 'es', 'fr', 'ja', 'ko', 'vi', 'zh']) {
+    assert.match(filmLabels(locale).ask, /The Priest/, locale);
+  }
+});
 
 const ascendant = { sign: 'Pisces', degree: '14°00′', nakshatra: 'Revati', pada: 1 };
 const jupiter = { id: 'jupiter', planet: 'Jupiter', houseNumber: 5, sign: 'Cancer', nakshatra: 'Pushya', pada: 2 };
@@ -140,6 +148,34 @@ test('committed narration is accepted for seven locales and English fallback', (
     assert.equal(resolveFilmManifest(input, { ...chart, locale }).locale, locale);
   }
   assert.equal(resolveFilmManifest(manifest(), { ...chart, locale: 'de-DE' }).locale, 'en');
+});
+
+test('builds a Vietnamese Film overview using only the loaded chart', () => {
+  const natal = { ...chart, mode: 'western', locale: 'vi', bodies: [moon, jupiter] };
+  assert.equal(typeof filmManifest.buildLocalOverviewFilm, 'function');
+  const film = filmManifest.buildLocalOverviewFilm(natal);
+  assert.equal(film.localOverview, true);
+  assert.equal(film.locale, 'vi');
+  assert.deepEqual(film.readings.map(({ target }) => target.kind), ['overview', 'ascendant', 'body']);
+  assert.equal(film.readings[2].target.bodyId, 'moon');
+  assert.match(film.readings[2].plainText, /Mặt Trăng.*Cự Giải/);
+  assert.ok(film.readings.every(({ locale, section, plainText }) => locale === 'vi' && section === 'overview' && plainText));
+  assert.ok(film.readings.every(({ id }) => !readingsForChart(natal).some((reading) => reading.id === id)));
+  const limited = filmManifest.buildLocalOverviewFilm({ ...natal, birthTimeVerified: false });
+  assert.deepEqual(limited.readings.map(({ target }) => target.kind), ['overview', 'body']);
+  assert.doesNotMatch(limited.readings[1].plainText, /Nhà 5/);
+});
+
+test('accepts only explicit English fallback for a chart with a supported non-English voice', () => {
+  const vietnamese = { ...chart, locale: 'vi' };
+  assert.throws(() => resolveFilmManifest(manifest(), vietnamese));
+  const film = resolveFilmManifest(manifest(), vietnamese, true);
+  assert.equal(film.locale, 'en');
+  assert.equal(film.readings[4].label, 'Your nature');
+  assert.ok(film.readings.every(reading => reading.locale === 'en'));
+  assert.equal(vietnamese.locale, 'vi');
+  assert.throws(() => resolveFilmManifest({ ...manifest(), locale: 'es' }, vietnamese, true));
+  assert.throws(() => resolveFilmManifest({ ...manifest(), mode: 'western' }, vietnamese, true));
 });
 
 test('All Readings describes the chart in the selected Film language before a manifest arrives', () => {

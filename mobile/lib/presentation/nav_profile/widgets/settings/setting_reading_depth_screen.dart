@@ -16,7 +16,7 @@ import 'package:astara/domain/paywall/entities/paywall_result.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
-import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
+import 'package:astara/presentation/onboarding/interests/widgets/onboarding_reading_choice.dart';
 
 class SettingReadingDepthScreen extends StatelessWidget {
   const SettingReadingDepthScreen({required this.createPreferences, super.key});
@@ -130,8 +130,8 @@ class _SettingReadingDepthView extends StatelessWidget {
                       separatorBuilder: (_, _) => SizedBox(height: 16.h),
                       itemBuilder: (context, index) {
                         final value = ReadingDepthEnum.values[index];
-                        return OnboardingReadingDepthCard(
-                          cardKey: SettingReadingDepthKey.readingDepthOption(
+                        return OnboardingReadingChoice(
+                          actionKey: SettingReadingDepthKey.readingDepthOption(
                             value.name,
                           ),
                           lockKey: SettingReadingDepthKey.readingDepthLock(

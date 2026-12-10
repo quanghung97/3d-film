@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:astara/app/router/routes.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_ask_guide.dart';
+import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_detail_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
@@ -29,6 +33,7 @@ class ConversationDetailScreen extends StatefulWidget {
     this.initialMessage,
     this.autoSubmitInitialMessage = false,
     this.isDraft = false,
+    this.fromFilm = false,
     super.key,
   });
 
@@ -44,6 +49,8 @@ class ConversationDetailScreen extends StatefulWidget {
   /// Whether this route is a new draft with no server-side Conversation yet.
   final bool isDraft;
 
+  final bool fromFilm;
+
   @override
   State<ConversationDetailScreen> createState() =>
       _ConversationDetailScreenState();
@@ -56,6 +63,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   );
   AppFailure? _lastToastedError;
   // Router refreshes can rebuild this route without its original extras.
+  late final _fromFilm = widget.fromFilm;
   late final _autoSubmitInitialMessage = widget.autoSubmitInitialMessage;
   var _autoSubmitScheduled = false;
   var _autoSubmitCompleted = false;
@@ -399,11 +407,18 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             previous.isRefreshing != current.isRefreshing ||
             previous.conversation != current.conversation ||
             previous.acceptedSeed != current.acceptedSeed ||
+            previous.pendingUserMessage != current.pendingUserMessage ||
             previous.draftQuote != current.draftQuote ||
             previous.locationPermission != current.locationPermission ||
             previous.isRequestingLocation != current.isRequestingLocation,
         builder: (context, state) {
+          final showFilmGuide =
+              _fromFilm &&
+              state.isDraft &&
+              state.pendingUserMessage == null &&
+              state.acceptedSeed == null;
           final transcript = ConversationTranscript(
+            showFilmGuide: showFilmGuide,
             permissionGate: state.hasLocationPermission
                 ? null
                 : ConversationLocationPermission(
@@ -422,15 +437,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                   previous.paymentState != current.paymentState ||
                   previous.isRefreshingEntitlement !=
                       current.isRefreshingEntitlement,
-              builder: (context, auth) => ConversationSuggestedQuestions(
-                onQuestionSelected:
+              builder: (context, auth) {
+                final onQuestionSelected =
                     (widget.isDraft ||
                             (auth.paymentState != null &&
                                 !auth.isRefreshingEntitlement)) &&
                         state.canSubmit &&
                         state.hasLocationPermission &&
                         !state.isRefreshing
-                    ? (question) {
+                    ? (String question) {
                         final bloc = context.read<ConversationDetailBloc>();
                         if (!bloc.state.isDraft ||
                             !bloc.state.canSubmit ||
@@ -444,8 +459,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                         );
                         _scrollToBottom();
                       }
-                    : null,
-              ),
+                    : null;
+                return showFilmGuide
+                    ? ConversationAskGuide(
+                        key: ConversationDetailKey.filmGuide,
+                        moreQuestionsKey: ConversationDetailKey.filmGuideMore,
+                        onQuestionSelected: onQuestionSelected,
+                        onMoreQuestions: () =>
+                            context.push<void>(Routes.conversationQuestions),
+                      )
+                    : ConversationSuggestedQuestions(
+                        onQuestionSelected: onQuestionSelected,
+                      );
+              },
             ),
             scrollController: _scrollController,
             onAssistantRendered: _onRendered,
@@ -481,7 +507,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 state.acceptedSeed != null,
             builder: (context, isReady) => ConversationComposeInputBar(
               controller: _messageController,
-              placeholder: l10n.conversationComposePlaceholder,
+              guideStyle: showFilmGuide,
+              placeholder: showFilmGuide
+                  ? l10n.conversationAskPlaceholder
+                  : l10n.conversationComposePlaceholder,
               isSending: state.isSubmitting || state.hasActiveGeneration,
               enabled: !state.isRefreshing && state.hasLocationPermission,
               isLoading: !isReady,
@@ -497,6 +526,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 );
                 // Jump to latest message after sending.
                 _scrollToBottom();
+                return true;
               },
             ),
           );
@@ -507,7 +537,25 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           return Scaffold(
             key: ConversationDetailKey.screen,
             resizeToAvoidBottomInset: false,
-            body: state.hasLocationPermission
+            backgroundColor: showFilmGuide ? Colors.black : null,
+            body: showFilmGuide
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      //* Backdrop Section: Stationary night sky behind the draft.
+                      const ConversationNightBackdrop(showAskStar: true),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: keyboard),
+                        child: Column(
+                          children: [
+                            Expanded(child: transcript),
+                            composer,
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : state.hasLocationPermission
                 ? Stack(
                     children: [
                       Padding(

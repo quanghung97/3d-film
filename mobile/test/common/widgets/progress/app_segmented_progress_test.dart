@@ -6,6 +6,36 @@ import 'package:astara/common/widgets/progress/app_segmented_progress.dart';
 import 'package:astara/core/theme/app_theme.dart';
 
 void main() {
+  testWidgets(
+    'onboarding progress uses compact gaps and only highlights the current step',
+    (tester) async {
+      int? tapped;
+      await tester.pumpWidget(
+        _harness(
+          AppSegmentedProgress(
+            total: 8,
+            current: 7,
+            completedSegments: const {0, 1, 2, 3, 4, 5},
+            onSegmentTap: (index) => tapped = index,
+            monochrome: true,
+          ),
+        ),
+      );
+      final first = find.byKey(AppSegmentedProgressKey.segmentVisual(0));
+      final second = find.byKey(AppSegmentedProgressKey.segmentVisual(1));
+      final surface = find.byKey(AppSegmentedProgressKey.progress);
+      expect(
+        tester.getRect(second).left - tester.getRect(first).right,
+        closeTo(tester.element(first).w(2), 0.01),
+      );
+      expect(tester.getRect(first).bottom, tester.getRect(surface).bottom);
+      expect(_opacityOf(tester, 0), 0.4);
+      expect(_opacityOf(tester, 6), 1);
+      await tester.tap(find.byKey(AppSegmentedProgressKey.segment(1)));
+      expect(tapped, 1);
+    },
+  );
+
   testWidgets('renders one segment per total, no more, no less', (
     tester,
   ) async {

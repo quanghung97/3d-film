@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:astara/common/display/plan_display.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/button/app_button.dart';
+import 'package:astara/common/widgets/button/app_glass_button.dart';
+import 'package:astara/common/widgets/keys/app_button_key.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
 import 'package:astara/common/widgets/plan_card.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
@@ -22,6 +24,8 @@ import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:astara/presentation/paywall/keys/paywall_key.dart';
+import 'package:astara/presentation/paywall/paywall_screen/widgets/onboarding_paywall_free_button.dart';
+import 'package:astara/presentation/paywall/paywall_screen/widgets/onboarding_paywall_plan_card.dart';
 import 'package:astara/presentation/paywall/widgets/paywall_feature_chips.dart';
 import 'package:astara/shared/extensions/iap_product_extensions.dart';
 
@@ -102,15 +106,23 @@ class _PaywallScreenState extends State<PaywallScreen> {
           // final isLoading = state.loadProductsStatus == AppBlocStatus.loading;
           // final selectedId = state.selectedProductId;
           final selectedPlanType = state.selectedPlanType;
+          final onboarding = trigger == PaywallTrigger.onboarding;
+          final titleStyle = onboarding
+              ? context.textTheme.title.paywallOnboarding
+              : context.textTheme.title.large.regular.copyWith(fontSize: 30.sp);
+          final descriptionStyle = onboarding
+              ? context.textTheme.body.text4Intrinsic
+              : context.textTheme.body.compact;
 
           return Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Stack(
+              clipBehavior: onboarding ? Clip.none : Clip.hardEdge,
               children: [
                 Positioned(
                   top: 0,
-                  left: 0,
-                  right: 0,
+                  left: onboarding ? -16.w : 0,
+                  right: onboarding ? -16.w : 0,
                   child: Assets.images.imagePaywallHero.image(
                     fit: BoxFit.fitWidth,
                   ),
@@ -119,6 +131,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 SafeArea(
                   child: LayoutBuilder(
                     builder: (context, constraints) => SingleChildScrollView(
+                      key: PaywallKey.scrollView,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           minHeight: constraints.maxHeight,
@@ -129,18 +142,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               240.verticalSpace,
                               Text(
                                 l10n.deepenYourCosmicJourneyTitle,
-                                style: context.textTheme.title.large.regular
-                                    .copyWith(
-                                      color: context.appColors.text.base.white,
-                                      fontFamily: AppTokenFontFamilies.serif,
-                                      fontSize: 30.sp,
-                                    ),
+                                style: titleStyle.copyWith(
+                                  color: context.appColors.text.base.white,
+                                  fontFamily: AppTokenFontFamilies.serif,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                               16.verticalSpace,
                               Text(
                                 l10n.deepenYourCosmicJourneyDescription,
-                                style: context.textTheme.body.compact.copyWith(
+                                style: descriptionStyle.copyWith(
                                   color: context.appColors.text.base.white
                                       .withValues(alpha: 0.8),
                                   fontFamily: AppTokenFontFamilies.serif,
@@ -161,20 +172,38 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               ),
                               16.verticalSpace,
                               const Spacer(),
-                              AppButton(
-                                label: l10n.paywallCta,
-                                buttonKey: PaywallKey.startTrialButton,
-                                onPressed: () => _requestPurchase(context),
-                              ),
-                              8.verticalSpace,
-                              AppButton(
-                                label: l10n.continueWithFree,
-                                variant: AppButtonVariant.secondary,
-                                buttonKey: PaywallKey.continueWithFreeButton,
-                                onPressed: () => context.pop(
-                                  PaywallResult.cancelled(trigger),
+                              if (onboarding)
+                                AppGlassButton(
+                                  label: l10n.paywallStartWithPro,
+                                  labelKey: AppButtonKey.label,
+                                  buttonKey: PaywallKey.startTrialButton,
+                                  onPressed: () => _requestPurchase(context),
+                                )
+                              else
+                                AppButton(
+                                  label: l10n.paywallCta,
+                                  buttonKey: PaywallKey.startTrialButton,
+                                  onPressed: () => _requestPurchase(context),
                                 ),
-                              ),
+                              8.verticalSpace,
+                              if (onboarding) ...[
+                                OnboardingPaywallFreeButton(
+                                  onPressed: () => context.pop(
+                                    PaywallResult.cancelled(trigger),
+                                  ),
+                                ),
+                                // Reserve the design's disclosure area without
+                                // claiming trial terms the Store did not provide.
+                                45.verticalSpace,
+                              ] else
+                                AppButton(
+                                  label: l10n.continueWithFree,
+                                  variant: AppButtonVariant.secondary,
+                                  buttonKey: PaywallKey.continueWithFreeButton,
+                                  onPressed: () => context.pop(
+                                    PaywallResult.cancelled(trigger),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -223,26 +252,47 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       return Expanded(
                         child: Padding(
                           padding: EdgeInsets.only(
-                            right: plan != products.last.productId ? 16.w : 0,
+                            right: plan != products.last.productId
+                                ? (trigger == PaywallTrigger.onboarding
+                                      ? 12.w
+                                      : 16.w)
+                                : 0,
                           ),
-                          child: PlanCard(
-                            key: PaywallKey.planCard(plan.wireValue),
-                            fullWidth: true,
-                            onTap: () {
-                              context.read<PaywallBloc>().add(
-                                PaywallEvent.planSelected(plan),
-                              );
-                            },
-                            planType: plan,
-                            isActive: plan == selectedPlanType,
-                            priceDisplay: product.priceDisplay,
-                            priceKey: PaywallKey.planPrice(plan.wireValue),
-                            savingsLabel:
-                                plan == StoreProductId.annual && savings != null
-                                ? l10n.paywallAnnualSavings(savings)
-                                : null,
-                            savingsKey: PaywallKey.annualSavings,
-                          ),
+                          child: trigger == PaywallTrigger.onboarding
+                              ? OnboardingPaywallPlanCard(
+                                  key: PaywallKey.planCard(plan.wireValue),
+                                  product: product,
+                                  selected: plan == selectedPlanType,
+                                  onTap: () => context.read<PaywallBloc>().add(
+                                    PaywallEvent.planSelected(plan),
+                                  ),
+                                  savings:
+                                      plan == StoreProductId.annual &&
+                                          savings != null
+                                      ? l10n.paywallAnnualSavings(savings)
+                                      : null,
+                                )
+                              : PlanCard(
+                                  key: PaywallKey.planCard(plan.wireValue),
+                                  fullWidth: true,
+                                  onTap: () {
+                                    context.read<PaywallBloc>().add(
+                                      PaywallEvent.planSelected(plan),
+                                    );
+                                  },
+                                  planType: plan,
+                                  isActive: plan == selectedPlanType,
+                                  priceDisplay: product.priceDisplay,
+                                  priceKey: PaywallKey.planPrice(
+                                    plan.wireValue,
+                                  ),
+                                  savingsLabel:
+                                      plan == StoreProductId.annual &&
+                                          savings != null
+                                      ? l10n.paywallAnnualSavings(savings)
+                                      : null,
+                                  savingsKey: PaywallKey.annualSavings,
+                                ),
                         ),
                       );
                     })

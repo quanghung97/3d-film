@@ -107,6 +107,164 @@ void main() {
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });
 
+  testWidgets('Home opens Upcoming Events and the drawer opens Birth chart', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.view
+      ..padding = const FakeViewPadding(top: 44, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
+    await tester.pumpWidget(
+      _harness(sidebarNavigation: true, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+
+    final list = find.byKey(HomeKey.upcomingList);
+    final pages = tester.widget<PageView>(find.byKey(HomeKey.content));
+    expect(pages.controller!.page, AppBottomNavDestination.home.index);
+    expect(list, findsOneWidget);
+    expect(find.byKey(AppBottomNavKey.bar), findsNothing);
+    final event = find.byKey(HomeKey.upcomingEvent('upcoming-sun'));
+    expect(event, findsOneWidget);
+    expect(tester.getRect(list), const Rect.fromLTWH(0, 104, 390, 740));
+    expect(
+      tester.getRect(find.byKey(HomeKey.upcomingAsk)),
+      const Rect.fromLTWH(24, 768, 342, 52),
+    );
+    expect(tester.getTopLeft(event).dx, 24);
+    final today = tester.getRect(find.byKey(HomeKey.upcomingToday));
+    expect(today.topLeft, const Offset(24, 128));
+    expect(tester.getTopLeft(event).dy, today.bottom + 12);
+
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'list',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(list, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pumpAndSettle();
+    final home = find.byKey(HomeKey.sidebarDestination('home'));
+    final film = find.byKey(HomeKey.sidebarDestination('film'));
+    expect(tester.widget<ListTile>(home).selected, isTrue);
+    expect(tester.widget<ListTile>(film).selected, isFalse);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'home-drawer',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(film);
+    await tester.pumpAndSettle();
+    expect(pages.controller!.page, AppBottomNavDestination.film.index);
+    expect(list.hitTestable(), findsNothing);
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListTile>(film).selected, isTrue);
+    await tester.tap(home);
+    await tester.pumpAndSettle();
+    expect(list.hitTestable(), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('Vietnamese Upcoming Events and sidebar keep The Priest', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        sidebarNavigation: true,
+        locale: const Locale('vi'),
+        transitRepository: transitRepository,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ask = find.byKey(HomeKey.upcomingAsk);
+    final label = AppLocalizations.of(tester.element(ask))!.homeChatWithPriest;
+    expect(label, 'Trò chuyện với The Priest');
+    expect(ask.hitTestable(), findsOneWidget);
+    if (const bool.fromEnvironment('CAPTURE_UI_EVIDENCE')) {
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          HomeKey.upcomingEvidenceBoundary,
+          screen: 'home-upcoming',
+          state: 'priest-name',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+    }
+
+    await tester.tap(find.byKey(HomeKey.openSidebar));
+    await tester.pumpAndSettle();
+    final sidebarAsk = tester.widget<ListTile>(
+      find.byKey(HomeKey.sidebarDestination('ask')),
+    );
+    expect((sidebarAsk.title! as Text).data, label);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-sidebar',
+        state: 'priest-name',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Upcoming Events retries a failed load and keeps Ask reachable', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    transitRepository.upcomingFailure = const AppFailure(
+      AppFailureReason.network,
+    );
+    await tester.pumpWidget(
+      _harness(sidebarNavigation: true, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+
+    final retry = find.byKey(HomeKey.upcomingRetry);
+    expect(retry, findsOneWidget);
+    transitRepository.upcomingFailure = null;
+    transitRepository.upcoming = [];
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    final status = find.byKey(HomeKey.upcomingStatus);
+    expect(
+      tester.widget<Text>(status).data,
+      AppLocalizations.of(tester.element(status))!.homeUpcomingTransitsEmpty,
+    );
+    final ask = find.byKey(HomeKey.upcomingAsk);
+    expect(ask.hitTestable(), findsOneWidget);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      AppBottomNavDestination.ask.index,
+    );
+  });
+
   testWidgets('shows Home immediately while the initial transit data loads', (
     tester,
   ) async {
@@ -142,7 +300,12 @@ void main() {
     await tester.pumpWidget(_harness(screenTracking: tracking));
     await tester.pumpAndSettle();
     expect(analytics.screens, [AnalyticsScreen.home]);
-    for (final destination in AppBottomNavDestination.values.skip(1)) {
+    for (final destination
+        in AppBottomNavDestination.values
+            .skip(1)
+            .where(
+              (destination) => destination != AppBottomNavDestination.film,
+            )) {
       await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
       await tester.pumpAndSettle();
     }
@@ -1377,7 +1540,8 @@ Future<void> _captureUpcomingEvidence(WidgetTester tester, String state) async {
 /// the shell's dependencies are resolved, so nothing inside the widget tree
 /// reaches for the container and no test has to mutate it.
 Widget _harness({
-  int initialIndex = 0,
+  int? initialIndex,
+  bool sidebarNavigation = false,
   Locale locale = const Locale('en'),
   CalendarTab initialCalendarTab = CalendarTab.personalized,
   int unreadCount = 0,
@@ -1396,6 +1560,7 @@ Widget _harness({
   final resolvedAuthBloc =
       authBloc ?? (user == null ? TestAuthBloc() : TestAuthBloc(user: user));
   final child = HomePageView(
+    sidebarNavigation: sidebarNavigation,
     screenTracking: screenTracking,
     initialIndex: initialIndex,
     initialCalendarTab: initialCalendarTab,

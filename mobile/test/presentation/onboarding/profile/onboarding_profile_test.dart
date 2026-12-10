@@ -109,16 +109,14 @@ void main() {
           find.byKey(OnboardingKey.genderOption('prefer_not_to_say')),
         );
         expect(card.bottom, greaterThan(lastOption.bottom));
-        expect(card.bottom - lastOption.bottom, closeTo(32.h, 1));
+        expect(card.bottom - lastOption.bottom, closeTo(9.r, 1));
         expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
   }
 
-  testWidgets('centers the compact profile card between title and Continue', (
-    tester,
-  ) async {
+  testWidgets('positions profile fields near the heading', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -162,9 +160,8 @@ void main() {
     final title = tester.getRect(find.byKey(OnboardingKey.title));
     final card = tester.getRect(find.byKey(OnboardingKey.profileCard));
     final footer = tester.getRect(find.byKey(OnboardingKey.continueButton));
-    final regionTop = title.bottom + 16.h;
-    expect(card.center.dy, closeTo((regionTop + footer.top) / 2, 1));
-    expect(card.top - title.bottom, greaterThan(40));
+    expect(card.top - title.bottom, lessThan(40));
+    expect(card.bottom, lessThan(footer.top));
     expect(tester.takeException(), isNull);
   });
 

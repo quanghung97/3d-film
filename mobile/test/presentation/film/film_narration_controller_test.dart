@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_frames/src/messages.g.dart';
@@ -131,6 +132,38 @@ void main() {
     await _waitForPlayingClock(scripts, 4.5);
     await narration.handleWebMessage({'type': 'narration.pause'});
   });
+
+  test(
+    'tries the missing default pack before using speech on the device',
+    () async {
+      final scripts = <String>[];
+      final voice = _UnavailablePack();
+      final narration = FilmNarrationController(
+        voicePackFor: (locale) => locale == 'vi' ? voice : null,
+        downloadMissingVoicePack: true,
+        runJavaScript: (script) async => scripts.add(script),
+      );
+      addTearDown(narration.dispose);
+
+      await narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'local-vi',
+        'filmId': 'local-vi',
+        'locale': 'vi',
+        'readings': [
+          {'id': 'overview', 'text': 'Đây là lá số của bạn.'},
+        ],
+        'readingDetails': <Map<String, Object>>[],
+      });
+
+      expect(voice.installAttempts, 1);
+      expect(deviceLocales, ['vi-VN']);
+      expect(
+        scripts.any((script) => script.contains('setNarrationPlan')),
+        isTrue,
+      );
+    },
+  );
 
   test(
     'uses only the matching voice rate and falls back after ONNX failure',
@@ -334,4 +367,20 @@ final class _InstalledPack extends FilmVoicePackStore {
 
   @override
   Future<bool> isInstalled() async => true;
+}
+
+final class _UnavailablePack extends FilmVoicePackStore {
+  int installAttempts = 0;
+
+  @override
+  Future<bool> isInstalled() async => false;
+
+  @override
+  Future<void> install({
+    required CancelToken cancelToken,
+    required void Function(int) onProgress,
+  }) async {
+    installAttempts++;
+    throw const SocketException('No connection');
+  }
 }

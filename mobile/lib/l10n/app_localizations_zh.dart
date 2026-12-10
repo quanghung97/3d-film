@@ -29,6 +29,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeGreetingFallback => '你好！';
 
   @override
+  String get homeUpcomingPlay => '播放';
+
+  @override
+  String get homeUpcomingTitle => '即将发生的事件';
+
+  @override
+  String get homeChatWithPriest => '与The Priest聊天';
+
+  @override
   String get homeUpcomingTransitsEmpty => '未来 3 个月没有重要行运。';
 
   @override
@@ -184,7 +193,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get homeTransitOrbitDetailAskPriest => '向祭司提问';
+  String get homeTransitOrbitDetailAskPriest => '向The Priest提问';
 
   @override
   String homeTransitTitle(String planet, String position) {
@@ -923,10 +932,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chartCycleAskPriest => '向祭司提问';
+  String get chartCycleAskPriest => '向The Priest提问';
 
   @override
-  String get chartCycleAskPriestDescription => '询问这个人生周期，获取祭司的指引。';
+  String get chartCycleAskPriestDescription => '询问这个人生周期，获取The Priest的指引。';
 
   @override
   String chartCycleQuestionLevel(String mode, String tier) {
@@ -1083,7 +1092,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String houseDetailAskPriestDescription(String house) {
-    return '询问你星盘中的$house，获取祭司的指引';
+    return '询问你星盘中的$house，获取The Priest的指引';
   }
 
   @override
@@ -1261,7 +1270,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String planetDetailAskPriestDescription(String planet) {
-    return '了解$planet的位置如何影响你的星盘，获取祭司的指引';
+    return '了解$planet的位置如何影响你的星盘，获取The Priest的指引';
   }
 
   @override
@@ -1304,10 +1313,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarWindowBadLuck => '较不适宜的时段';
 
   @override
-  String get calendarAskPriest => '向祭司提问';
+  String get calendarAskPriest => '向The Priest提问';
 
   @override
-  String get calendarAskPriestCaption => '询问你的专属日历，获取祭司的指引';
+  String get calendarAskPriestCaption => '询问你的专属日历，获取The Priest的指引';
 
   @override
   String get calendarStatusSupportive => '有利';
@@ -1439,6 +1448,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bottomNavFilm => '影片';
 
   @override
+  String get filmYourSky => '你的星空';
+
+  @override
+  String get filmOverviewTitle => '按你的资料绘制的出生星盘。';
+
+  @override
+  String get filmExploreHint => '轻点上升点或行星查看位置，轻点星座或宫位编号打开对应宫位，也可以在探索中浏览详情。';
+
+  @override
+  String get filmViewAspect => '显示相位';
+
+  @override
+  String get filmHideAspect => '隐藏相位';
+
+  @override
+  String get filmAskNow => '立即提问';
+
+  @override
+  String get filmViewOverview => '查看概览';
+
+  @override
+  String get filmImageInformation => '图片信息';
+
+  @override
+  String get filmExploreMenu => '探索';
+
+  @override
+  String get filmSidebarBirthChart => '出生星盘';
+
+  @override
+  String get filmSettingsTitle => '设置';
+
+  @override
+  String get filmSettingsVoice => '视频语音';
+
+  @override
+  String get filmSettingsStyle => '视频风格';
+
+  @override
+  String get filmLineColor => '线条颜色';
+
+  @override
+  String get filmPreferenceChange => '更改';
+
+  @override
+  String get filmLineGreen => '绿色';
+
+  @override
+  String get filmLineBlue => '蓝色';
+
+  @override
+  String get filmLineWhite => '白色';
+
+  @override
+  String get filmLinePink => '粉色';
+
+  @override
+  String get filmVoiceDownloadStay => '正在下载语音，请停留在此页面。';
+
+  @override
   String get filmVoiceTitle => '影片旁白';
 
   @override
@@ -1494,7 +1563,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filmChartUnavailable => 'Film 暂无可用的星盘数据。';
 
   @override
-  String get askPriestTitle => '向祭司提问';
+  String get askPriestTitle => '向The Priest提问';
 
   @override
   String askPriestRemainingToday(int remaining, int limit) {
@@ -1511,6 +1580,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loadingHide => '隐藏加载提示';
+
+  @override
+  String get paywallStartWithPro => '开始使用 Pro';
 
   @override
   String get paywallPlanWeekly => '周订阅';
@@ -1549,11 +1621,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingGetStarted => '开始使用';
 
   @override
-  String get onboardingSlide1Title => '认识祭司';
+  String get onboardingSlide1Title => '认识The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      '祭司用亲切易懂的语言分享古老智慧。即使不了解占星或吠陀，你也能读懂这些解读。';
+      'The Priest用亲切易懂的语言分享古老智慧。即使不了解占星或吠陀，你也能读懂这些解读。';
 
   @override
   String get onboardingSlide2Title => '探索你的命运';
@@ -1669,7 +1741,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ahaMomentContent =>
-      '在你出生的那一刻，天体的排列在关系与奉献的宫位中开启了一段重要的心灵旅程。\n\n祭司的智慧如是说：“你所追寻的，也正以光速奔向你。”';
+      '在你出生的那一刻，天体的排列在关系与奉献的宫位中开启了一段重要的心灵旅程。\n\nThe Priest的智慧如是说：“你所追寻的，也正以光速奔向你。”';
 
   @override
   String get onboardingBirthDateTitle => '你的出生日期是？';
@@ -1891,6 +1963,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginSubtitle => '选择一种方式继续。';
 
   @override
+  String get loginWelcomeSubtitle => '深入了解自己';
+
+  @override
+  String get loginWelcomeSubtitleEmphasis => '达到前所未有的深度';
+
+  @override
+  String get loginSignUpWithApple => '使用 Apple 注册';
+
+  @override
+  String get loginSignUpWithGoogle => '使用 Google 注册';
+
+  @override
+  String get loginSignUpWithFacebook => '使用 Facebook 注册';
+
+  @override
   String get loginContinueWithGoogle => '使用 Google 继续';
 
   @override
@@ -1915,7 +2002,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deepenYourCosmicJourneyDescription => '解锁深入的玄学计算与每日运势。';
 
   @override
-  String get proAskPriestDaily => '每天向祭司提问 8 次';
+  String get proAskPriestDaily => '每天向The Priest提问 8 次';
 
   @override
   String get proExplorePersonalProfiles => '共可保存 4 份合盘档案（免费 1 份，Pro 额外增加 3 份）';
@@ -1927,7 +2014,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get proFreeBirthChartRectification => '通过免费生时校正完善本命星盘';
 
   @override
-  String get lifetimeAskPriestDaily => '每天向祭司提问 10 次';
+  String get lifetimeAskPriestDaily => '每天向The Priest提问 10 次';
 
   @override
   String get lifetimeExploreProfiles => '探索最多 8 份档案';
@@ -2253,17 +2340,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get journalAiOptinTitle => '允许祭司阅读你的日记';
+  String get journalAiOptinTitle => '允许The Priest阅读你的日记';
 
   @override
   String get journalAiOptinSubtitle => '根据你的记录提供个性化解读。';
 
   @override
-  String get journalAiOptinConsentTitle => '允许祭司阅读你的日记吗？';
+  String get journalAiOptinConsentTitle => '允许The Priest阅读你的日记吗？';
 
   @override
   String get journalAiOptinConsentDescription =>
-      '是否允许祭司阅读日记，为你提供个性化解读？你可以随时关闭。';
+      '是否允许The Priest阅读日记，为你提供个性化解读？你可以随时关闭。';
 
   @override
   String get journalAiOptinConsentAccept => '允许';
@@ -2422,10 +2509,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteJournalLabel => '删除日记';
 
   @override
-  String get conversationAskTitle => '向祭司提问';
+  String get conversationAskTitle => '向The Priest提问';
 
   @override
-  String get conversationAskDescription => '说说你的疑问。祭司会参考你的星盘，提供见解与指引。';
+  String get conversationAskDescription => '说说你的疑问。The Priest会参考你的星盘，提供见解与指引。';
 
   @override
   String get conversationAskPlaceholder => '输入你的问题……';
@@ -2434,10 +2521,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationAskQuotaExhausted => '今日提问次数已用完，请明天再来。';
 
   @override
-  String get conversationAskQuotaFreeExhausted => '你今天向祭司提问的次数已用完';
+  String get conversationAskQuotaFreeExhausted => '你今天向The Priest提问的次数已用完';
 
   @override
-  String get conversationAskQuotaUpgrade => '升级 Astara Pro，与祭司交流，获取专属指引。';
+  String get conversationAskQuotaUpgrade =>
+      '升级 Astara Pro，与The Priest交流，获取专属指引。';
 
   @override
   String conversationAskQuota(int remaining, int total) {
@@ -2452,6 +2540,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get conversationAskHistoryUnreadSemantics => '历史记录，有未读回信';
+
+  @override
+  String get conversationFilmGuide => 'Your cosmic guide';
+
+  @override
+  String get conversationGuideTextOrMeet => '为了实现目标，我今天该发消息还是当面见面？';
+
+  @override
+  String get conversationGuideTravelOrSave => '近期我该去旅行还是存钱？';
+
+  @override
+  String get conversationGuideExReturn => '前任有可能回来吗？';
+
+  @override
+  String get conversationFilmMoreQuestions => 'More question';
 
   @override
   String get conversationHistoryTitle => '历史记录';
@@ -2475,13 +2578,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askLetterListEmpty => '你的来信将显示在这里。';
 
   @override
-  String get askLetterListComposeSemantics => '向祭司提问';
+  String get askLetterListComposeSemantics => '向The Priest提问';
 
   @override
   String get conversationListEmptyTitle => '你的信箱暂时很安静。';
 
   @override
-  String get conversationListEmptyDescription => '发送第一个问题，获取祭司的回答。';
+  String get conversationListEmptyDescription => '发送第一个问题，获取The Priest的回答。';
 
   @override
   String get conversationListStartAsking => '开始提问';
@@ -2823,13 +2926,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationSuggestionWorkGrowSavings => '我存下了一些钱，该如何看待让它增值这件事？';
 
   @override
-  String get conversationComposeDescription => '说说你的想法。祭司会参考你的星盘，提供背景说明与指引。';
+  String get conversationComposeDescription =>
+      '说说你的想法。The Priest会参考你的星盘，提供背景说明与指引。';
 
   @override
   String get conversationComposePlaceholder => '输入你的问题……';
 
   @override
-  String get conversationComposeQuoteLabel => '向祭司提问';
+  String get conversationComposeQuoteLabel => '向The Priest提问';
 
   @override
   String get conversationComposeQuoteDismiss => '移除引用';
@@ -2855,10 +2959,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationDetailYourLabel => '你';
 
   @override
-  String get conversationDetailPriestLabel => '祭司';
+  String get conversationDetailPriestLabel => 'The Priest';
 
   @override
-  String get conversationDetailPriestReadingLabel => '祭司正在阅读';
+  String get conversationDetailPriestReadingLabel => 'The Priest正在阅读';
 
   @override
   String get conversationDetailChartGuidanceLabel => '正在查看星盘，整理背景与指引';
@@ -3129,11 +3233,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logoutSuccess => '已成功退出登录。';
 
   @override
-  String get conversationLocationPermissionTitle => '允许定位以向祭司提问';
+  String get conversationLocationPermissionTitle => '允许定位以向The Priest提问';
 
   @override
   String get conversationLocationPermissionDescription =>
-      '你的位置有助于祭司提供符合所在地的指引。你的问题和描述会保留在这里，获得定位权限后才会发送。';
+      '你的位置有助于The Priest提供符合所在地的指引。你的问题和描述会保留在这里，获得定位权限后才会发送。';
 
   @override
   String get conversationLocationPermissionAction => '允许定位';
@@ -3241,7 +3345,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rectificationQaPriestName => '祭司';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
   String get rectificationQaPriestSubtitle => '正在分析你的本命星盘';
@@ -3250,7 +3354,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rectificationQaComposerPlaceholder => '输入你的回答……';
 
   @override
-  String get rectificationQaWaitingLabel => '祭司正在阅读你的星盘';
+  String get rectificationQaWaitingLabel => 'The Priest正在阅读你的星盘';
 
   @override
   String get rectificationQaQuotaExhausted => '本月校正次数已用完，请下个月再来调整出生时间。';
@@ -3502,7 +3606,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get synastryFeatureKarmicBonding => '心灵与业力联结指标';
 
   @override
-  String get synastryFeatureSealedRemedies => '祭司密封的占星调和建议';
+  String get synastryFeatureSealedRemedies => 'The Priest密封的占星调和建议';
 
   @override
   String get synastryHistoryTitle => '已查看的伴侣';
@@ -3551,7 +3655,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get synastryPendingTitle => '正在分析契合度……';
 
   @override
-  String get synastryPendingSubtitle => '祭司正在阅读并整合信息，为你准备专属解读。这可能需要几分钟！';
+  String get synastryPendingSubtitle =>
+      'The Priest正在阅读并整合信息，为你准备专属解读。这可能需要几分钟！';
 
   @override
   String get synastryPendingPreparationTitle => '正在收集信息';

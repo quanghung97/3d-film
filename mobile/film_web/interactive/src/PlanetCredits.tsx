@@ -10,7 +10,7 @@ type PlanetCredit = {
   note?: string;
 };
 
-const CREDITS: PlanetCredit[] = [
+export const CREDITS: PlanetCredit[] = [
   {
     planet: "Sun",
     title: "Sun",

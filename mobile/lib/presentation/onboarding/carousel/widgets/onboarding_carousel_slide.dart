@@ -9,7 +9,7 @@ import 'package:astara/presentation/onboarding/carousel/onboarding_carousel_slid
 import 'package:astara/presentation/onboarding/carousel/widgets/onboarding_carousel_video.dart';
 import 'package:astara/presentation/onboarding/keys/onboarding_key.dart';
 
-/// Artwork and copy from the four supplied Figma onboarding-carousel frames.
+/// Artwork and copy from the two supplied Figma onboarding-carousel frames.
 class OnboardingCarouselSlide extends StatelessWidget {
   const OnboardingCarouselSlide({
     required this.slide,
@@ -48,6 +48,8 @@ class OnboardingCarouselSlide extends StatelessWidget {
                       key: OnboardingKey.carouselArtwork(index),
                       videoReadyKey: OnboardingKey.carouselVideoReady(index),
                       asset: slide.artwork,
+                      scale: slide.artworkScale,
+                      alignment: slide.artworkAlignment,
                       active: active,
                     ),
                     Positioned.fill(
@@ -81,7 +83,7 @@ class OnboardingCarouselSlide extends StatelessWidget {
                       context.w(24),
                       compact ? 0 : context.h(27),
                       context.w(24),
-                      compact ? 0 : context.h(16),
+                      0,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
