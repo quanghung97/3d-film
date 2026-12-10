@@ -477,65 +477,67 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('replay narrates an individual reading through native controls', (
-    tester,
-  ) async {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final user = UserEntity(
-      id: 'film-replay-journey',
-      isNewUser: false,
-      hasCompletedOnboarding: true,
-      language: 'en',
-      mode: AstrologyMode.western,
-      accessMode: AccessMode.lifeMap,
-      birthDate: DateTime(1990, 12, 2),
-      birthHour: 6,
-      birthMinute: 30,
-      birthTimezone: 'America/Los_Angeles',
-    );
-    final auth = TestAuthBloc(user: user);
-    final chart = LifeMapChartBloc(
-      FakeLifeMapChartRepository(chart: _westernChart),
-    )..add(const LifeMapChartEvent.started());
-    final film = _FilmRepository(_westernManifest);
-    addTearDown(auth.close);
-    addTearDown(chart.close);
-    await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<AuthBloc>.value(value: auth),
-          BlocProvider<LifeMapChartBloc>.value(value: chart),
-        ],
-        child: ScreenUtilPlusInit(
-          designSize: const Size(390, 844),
-          builder: (_, _) => MaterialApp(
-            theme: AppTheme.western,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: FilmScreen(
-                nativeChrome: true,
-                isActive: true,
-                chartIdentity: filmChartIdentity(user),
-                repository: film,
-                voicePack: _InstalledEnglishVoicePack(),
+  testWidgets(
+    'Film Play narrates the reading and Explore separates its overview CTA',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final user = UserEntity(
+        id: 'film-replay-journey',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        mode: AstrologyMode.western,
+        accessMode: AccessMode.lifeMap,
+        birthDate: DateTime(1990, 12, 2),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'America/Los_Angeles',
+      );
+      final auth = TestAuthBloc(user: user);
+      final chart = LifeMapChartBloc(
+        FakeLifeMapChartRepository(chart: _westernChart),
+      )..add(const LifeMapChartEvent.started());
+      final film = _FilmRepository(_westernManifest);
+      addTearDown(auth.close);
+      addTearDown(chart.close);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<LifeMapChartBloc>.value(value: chart),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.western,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: FilmScreen(
+                  nativeChrome: true,
+                  isActive: true,
+                  chartIdentity: filmChartIdentity(user),
+                  repository: film,
+                  voicePack: _InstalledEnglishVoicePack(),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await _until(
-      tester,
-      'mounted Film',
-      () async =>
-          find.byKey(FilmKey.webView).evaluate().isNotEmpty &&
-          film.requests == 1,
-    );
-    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
-    final web = WebViewController.fromPlatform(view.platform.params.controller);
-    final pcm = base64Encode(Uint8List(22050 * 2));
-    await web.runJavaScript('''
+      );
+      await _until(
+        tester,
+        'mounted Film',
+        () async =>
+            find.byKey(FilmKey.webView).evaluate().isNotEmpty &&
+            film.requests == 1,
+      );
+      final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+      final web = WebViewController.fromPlatform(
+        view.platform.params.controller,
+      );
+      final pcm = base64Encode(Uint8List(22050 * 2));
+      await web.runJavaScript('''
       (() => {
         const api = window.AstaraFilm;
         const setPlan = api.setNarrationPlan;
@@ -549,53 +551,72 @@ void main() {
         };
       })();
     ''');
-    film.deliver.complete();
-    await _until(
-      tester,
-      'prepared Film narration',
-      () => _has(web, 'window.__replayPrepared === true'),
-    );
-    await web.runJavaScript(
-      "window.AstaraFilm.nativeAction('reading', 'identity');",
-    );
-    await _until(
-      tester,
-      'showed the replay control',
-      () async => find.byKey(FilmKey.replayReading).evaluate().length == 1,
-    );
-    await _captureNativeFilm('reading-replay-ready');
-    await tester.tap(find.byKey(FilmKey.replayReading));
-    await _until(
-      tester,
-      'synthesized the selected reading',
-      () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
-    );
-    await tester.tap(find.byKey(FilmKey.viewOverview));
-    final info = find.byKey(FilmKey.imageInformation);
-    await _until(
-      tester,
-      'returns to the chart with image information',
-      () async =>
-          find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
-          info.hitTestable().evaluate().isNotEmpty,
-    );
-    await tester.tap(info);
-    final close = find.byKey(FilmKey.creditsClose);
-    await _until(
-      tester,
-      'shows the native image information header',
-      () async =>
-          find.byKey(FilmKey.creditsTitle).evaluate().isNotEmpty &&
-          close.hitTestable().evaluate().isNotEmpty,
-    );
-    await tester.tap(close);
-    await _until(
-      tester,
-      'dismisses the credits',
-      () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      film.deliver.complete();
+      await _until(
+        tester,
+        'prepared Film narration',
+        () => _has(web, 'window.__replayPrepared === true'),
+      );
+      await web.runJavaScript(
+        "window.AstaraFilm.nativeAction('reading', 'identity');",
+      );
+      await _until(
+        tester,
+        'showed the reading and its main Play control',
+        () async =>
+            find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+            find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
+      );
+      expect(find.byKey(FilmKey.replayReading), findsNothing);
+      await _captureNativeFilm('reading-without-replay');
+      await tester.tap(find.byKey(FilmKey.play));
+      await _until(
+        tester,
+        'synthesized the selected reading',
+        () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
+      );
+      await tester.tap(find.byKey(FilmKey.viewOverview));
+      final info = find.byKey(FilmKey.imageInformation);
+      await _until(
+        tester,
+        'returns to the chart with image information',
+        () async =>
+            find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+            info.hitTestable().evaluate().isNotEmpty,
+      );
+      await tester.tap(info);
+      final close = find.byKey(FilmKey.creditsClose);
+      await _until(
+        tester,
+        'shows the native image information header',
+        () async =>
+            find.byKey(FilmKey.creditsTitle).evaluate().isNotEmpty &&
+            close.hitTestable().evaluate().isNotEmpty,
+      );
+      await tester.tap(close);
+      await _until(
+        tester,
+        'dismisses the credits',
+        () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
+      );
+      await tester.tap(find.byKey(FilmKey.allReadings));
+      final overviewFilm = find.byKey(FilmKey.exploreOverviewFilm);
+      final firstGroup = find.byKey(FilmKey.exploreFirstGroupTitle);
+      await _until(
+        tester,
+        'shows the separated Film overview and readings',
+        () async =>
+            overviewFilm.hitTestable().evaluate().isNotEmpty &&
+            firstGroup.evaluate().isNotEmpty,
+      );
+      expect(
+        tester.getTopLeft(firstGroup).dy -
+            tester.getBottomLeft(overviewFilm).dy,
+        greaterThan(12),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('native Film controls open readings in the same scene WebView', (
     tester,

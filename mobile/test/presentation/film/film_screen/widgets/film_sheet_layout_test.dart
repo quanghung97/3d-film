@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../visual/ui_evidence_capture.dart';
 
 const _creditsEvidence = ValueKey('film.creditsEvidence');
+const _exploreEvidence = ValueKey('film.exploreEvidence');
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
@@ -111,37 +112,50 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.padding = const FakeViewPadding(top: 44, bottom: 34);
     final count = ValueNotifier(1);
+    final commands = <FilmAction>[];
     addTearDown(count.dispose);
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         autoRebuild: false,
-        builder: (_, _) => MaterialApp(
-          theme: AppTheme.western,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ValueListenableBuilder(
-              valueListenable: count,
-              builder: (_, length, _) => FilmExploreSheet(
-                state: FilmUiState({
-                  'labels': {'aspects': 'Aspects', 'close': 'Close'},
-                  'groups': [
-                    {
-                      'title': 'Aspects',
-                      'entries': [
-                        for (var index = 0; index < length; index++)
-                          {
-                            'id': 'aspect-$index',
-                            'title': 'Jupiter aspects House ${index + 1}',
-                            'description': 'Jupiter → House ${index + 1}',
-                          },
-                      ],
+        builder: (_, _) => RepaintBoundary(
+          key: _exploreEvidence,
+          child: MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              backgroundColor: Colors.black,
+              body: ValueListenableBuilder(
+                valueListenable: count,
+                builder: (_, length, _) => FilmExploreSheet(
+                  state: FilmUiState({
+                    'overviewFilm': true,
+                    'playStatus': 'ready',
+                    'labels': {
+                      'overviewFilm': 'Film Tổng quan',
+                      'close': 'Đóng',
                     },
-                  ],
-                }),
-                action: (_, [_]) {},
-                onTools: () {},
+                    'groups': [
+                      {
+                        'title': 'Tổng quan lá số',
+                        'entries': [
+                          for (var index = 0; index < length; index++)
+                            {
+                              'id': 'aspect-$index',
+                              'title': 'Bài đọc ${index + 1}',
+                              'description':
+                                  'Xem các vị trí trong lá số của bạn',
+                            },
+                        ],
+                      },
+                    ],
+                  }),
+                  action: (action, [_]) => commands.add(action),
+                  onTools: () {},
+                ),
               ),
             ),
           ),
@@ -150,6 +164,24 @@ void main() {
     );
     final sheet = find.byKey(FilmKey.exploreSheet);
     final list = find.byKey(FilmKey.exploreList);
+    final cta = find.byKey(FilmKey.exploreOverviewFilm);
+    final heading = find.byKey(FilmKey.exploreFirstGroupTitle);
+    expect(
+      tester.getTopLeft(heading).dy - tester.getBottomLeft(cta).dy,
+      greaterThanOrEqualTo(20),
+    );
+    await tester.tap(cta);
+    expect(commands, [FilmAction.playOverview]);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _exploreEvidence,
+        screen: 'film-explore',
+        state: 'separated-overview',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
     final short = tester.getSize(sheet).height;
     expect(short, lessThan(300));
     expect(tester.getBottomLeft(sheet).dy, 844);

@@ -28,6 +28,12 @@ abstract final class FilmKey {
   static const exploreSheet = ValueKey<String>('film.exploreSheet');
   static const exploreTools = ValueKey<String>('film.exploreTools');
   static const exploreList = ValueKey<String>('film.exploreList');
+  static const exploreOverviewFilm = ValueKey<String>(
+    'film.exploreOverviewFilm',
+  );
+  static const exploreFirstGroupTitle = ValueKey<String>(
+    'film.exploreFirstGroupTitle',
+  );
   static const creditsSheet = ValueKey<String>('film.creditsSheet');
   static const creditsList = ValueKey<String>('film.creditsList');
   static const creditsClose = ValueKey<String>('film.creditsClose');

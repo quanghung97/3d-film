@@ -291,72 +291,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('replay reading is white and dispatches its action', (
-    tester,
-  ) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
-    addTearDown(tester.view.reset);
-    final commands = <FilmAction>[];
-    final ui = ValueNotifier<FilmUiState?>(
-      const FilmUiState({
-        'view': 'reading',
-        'active': true,
-        'playStatus': 'ready',
-        'reading': {
-          'id': 'intro',
-          'title': 'Tổng quan lá số',
-          'text': 'Đây là bầu trời vào thời điểm bạn sinh ra.',
-        },
-        'labels': {'replay': 'Đọc lại'},
-      }),
-    );
-    addTearDown(ui.dispose);
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => RepaintBoundary(
-          key: _replayEvidence,
-          child: MaterialApp(
-            theme: AppTheme.western,
-            locale: const Locale('vi'),
-            debugShowCheckedModeBanner: false,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              backgroundColor: Colors.black,
-              body: FilmChrome(
-                ui: ui,
-                action: (action, [_]) => commands.add(action),
+  testWidgets(
+    'Film reading uses its main Play control without a replay button',
+    (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      final commands = <FilmAction>[];
+      final ui = ValueNotifier<FilmUiState?>(
+        const FilmUiState({
+          'view': 'reading',
+          'active': true,
+          'playStatus': 'ready',
+          'reading': {
+            'id': 'intro',
+            'title': 'Tổng quan lá số',
+            'text': 'Đây là bầu trời vào thời điểm bạn sinh ra.',
+          },
+          'labels': {'replay': 'Đọc lại'},
+        }),
+      );
+      addTearDown(ui.dispose);
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => RepaintBoundary(
+            key: _replayEvidence,
+            child: MaterialApp(
+              theme: AppTheme.western,
+              locale: const Locale('vi'),
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                backgroundColor: Colors.black,
+                body: FilmChrome(
+                  ui: ui,
+                  action: (action, [_]) => commands.add(action),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    final replay = find.byKey(FilmKey.replayReading);
-    final button = tester.widget<TextButton>(replay);
-    final foreground =
-        button.style?.foregroundColor?.resolve({}) ??
-        TextButtonTheme.of(
-          tester.element(replay),
-        ).style?.foregroundColor?.resolve({}) ??
-        Theme.of(tester.element(replay)).colorScheme.primary;
-    expect(foreground, Colors.white);
-    await tester.runAsync(
-      () => captureUiEvidence(
-        tester,
-        _replayEvidence,
-        screen: 'film-reading',
-        state: 'replay-white',
-        locale: 'vi',
-        theme: 'western',
-      ),
-    );
-    await tester.tap(replay);
-    expect(commands, contains(FilmAction.replayReading));
-  });
+      );
+      expect(find.byKey(FilmKey.replayReading), findsNothing);
+      expect(
+        find.byKey(FilmKey.imageInformation).hitTestable(),
+        findsOneWidget,
+      );
+      await tester.runAsync(
+        () => captureUiEvidence(
+          tester,
+          _replayEvidence,
+          screen: 'film-reading',
+          state: 'without-replay',
+          locale: 'vi',
+          theme: 'western',
+        ),
+      );
+      await tester.tap(find.byKey(FilmKey.play));
+      expect(commands, contains(FilmAction.play));
+    },
+  );
 
   testWidgets('Film voice settings are only in the dedicated settings route', (
     tester,

@@ -115,15 +115,21 @@ class FilmExploreSheet extends StatelessWidget {
                               children: [
                                 if (showOverviewFilm)
                                   FilmControl(
+                                    controlKey: FilmKey.exploreOverviewFilm,
                                     label: labels.text('overviewFilm'),
                                     onTap: state.playStatus.canStart
                                         ? () => action(FilmAction.playOverview)
                                         : null,
                                   ),
+                                if (showOverviewFilm && groups.isNotEmpty)
+                                  SizedBox(height: AppSpacing.xl),
                                 for (final (index, group)
                                     in groups.indexed) ...[
                                   Text(
                                     group.text('title').toUpperCase(),
+                                    key: index == 0
+                                        ? FilmKey.exploreFirstGroupTitle
+                                        : null,
                                     style: typography.text4Intrinsic.copyWith(
                                       color: Colors.white,
                                     ),

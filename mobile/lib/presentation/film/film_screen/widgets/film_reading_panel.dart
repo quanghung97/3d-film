@@ -1,5 +1,4 @@
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
-import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -287,28 +286,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                 ),
               ],
               gap,
-              if (overview)
-                Center(child: credits)
-              else
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.md,
-                  children: [
-                    if (!locked &&
-                        status == FilmPlayStatus.ready &&
-                        labels.text('replay').trim().isNotEmpty)
-                      TextButton(
-                        key: FilmKey.replayReading,
-                        style: TextButton.styleFrom(
-                          foregroundColor: context.appColors.text.base.white,
-                        ),
-                        onPressed: () => action(FilmAction.replayReading),
-                        child: Text(labels.text('replay')),
-                      ),
-                    credits,
-                  ],
-                ),
+              Center(child: credits),
             ],
           ),
         ),
