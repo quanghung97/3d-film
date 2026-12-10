@@ -10,6 +10,7 @@ import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/app_current_version.dart';
+import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,6 +37,7 @@ class HomeSidebar extends StatelessWidget {
         : null;
     final white = context.appColors.text.base.white;
     final label = context.textTheme.body.text4Intrinsic.copyWith(color: white);
+    final destructiveColor = context.appColors.status.error;
     const destinations = [
       AppBottomNavDestination.home,
       AppBottomNavDestination.film,
@@ -172,7 +174,7 @@ class HomeSidebar extends StatelessWidget {
                           ),
                       ],
                     ),
-                    //* Sidebar Footer Section: Log out and display the installed version.
+                    //* Sidebar Footer Section: Account actions and installed version.
                     Padding(
                       padding: EdgeInsets.only(
                         top: AppSpacing.xl,
@@ -181,7 +183,37 @@ class HomeSidebar extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Divider(color: white.withValues(alpha: 0.25)),
+                          if (user != null)
+                            ListTile(
+                              key: HomeKey.sidebarDeleteAccount,
+                              dense: true,
+                              minTileHeight: context.h(48),
+                              leading: Icon(
+                                Icons.delete_outline,
+                                size: context.r(24),
+                                color: destructiveColor,
+                              ),
+                              title: Text(
+                                l10n.settingsDeleteAccountTitle,
+                                style: label.copyWith(color: destructiveColor),
+                              ),
+                              onTap: () {
+                                final auth = context.read<AuthBloc>();
+                                AccountConfirmationDialog.show<void>(
+                                  context,
+                                  (dialogContext) => DeleteAccountContent(
+                                    onDeleteConfirmed: () {
+                                      Navigator.of(dialogContext).pop();
+                                      auth.add(const AuthEvent.deleteAccount());
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          Divider(
+                            key: HomeKey.sidebarAccountDivider,
+                            color: white.withValues(alpha: 0.25),
+                          ),
                           ListTile(
                             key: HomeKey.sidebarLogout,
                             dense: true,

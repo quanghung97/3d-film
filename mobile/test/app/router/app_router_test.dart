@@ -6,6 +6,8 @@ import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/app/app.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/login/keys/login_keys.dart';
 import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -154,6 +156,7 @@ final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
 
 void main() {
   registerLogoutJourney();
+  registerSidebarDeleteAccountJourney();
   testWidgets('analytics maps all production routes to stable screen names', (
     tester,
   ) async {
@@ -2488,7 +2491,129 @@ void registerLogoutJourney({
   }
 }
 
+void registerSidebarDeleteAccountJourney({
+  Future<void> Function(String state)? capture,
+}) {
+  testWidgets(
+    'Sidebar deletion requires consent and retains a failed session',
+    (tester) async {
+      await sl.reset();
+      _registerNotificationBadgeCubit();
+      _registerConversationListBloc();
+      sl.registerFactory<LoginBloc>(
+        () => LoginBloc(
+          _UnusedSocialAuthService(),
+          _UnusedAuthRepository(),
+          const NoopAnalyticsService(),
+        ),
+      );
+      addTearDown(sl.reset);
+      final storage = _LogoutStore();
+      final session = LocalAuthSessionStore(storage);
+      final user = _user.copyWith(language: 'vi');
+      await session.save(
+        accessToken: 'fixture-access',
+        refreshToken: 'fixture-refresh',
+        user: user,
+      );
+      final requests = <Completer<void>>[];
+      final auth = AuthBloc(
+        _UnusedAuthRepository(),
+        session,
+        _LogoutUserRepository(
+          onDelete: () {
+            final request = Completer<void>();
+            requests.add(request);
+            return request.future;
+          },
+        ),
+        _UnusedPaymentRepository(),
+      );
+      addTearDown(auth.close);
+      addTearDown(() {
+        for (final request in requests) {
+          if (!request.isCompleted) request.complete();
+        }
+        AppLoadingDialog.dismiss();
+      });
+      auth.add(AuthEvent.loginSucceeded(user));
+      await tester.runAsync(
+        () => auth.stream.firstWhere((state) => state is AuthAuthenticated),
+      );
+      final language = AppLanguageBloc(storage)
+        ..emit(const AppLanguageState.ready('vi'));
+      addTearDown(language.close);
+      final router = buildAppRouter(auth);
+      addTearDown(router.dispose);
+      _routerHarness(router, auth);
+      await tester.pumpWidget(
+        AstaraApp(
+          authBloc: auth,
+          appLanguageBloc: language,
+          appLanguageManager: sl<AppLanguageManager>(),
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(HomeKey.openSidebar));
+      await tester.pumpAndSettle();
+      final item = find.byKey(HomeKey.sidebarDeleteAccount);
+      await tester.ensureVisible(item);
+      await tester.pumpAndSettle();
+      await capture?.call('after-sidebar-open');
+
+      Future<void> openConfirmation() async {
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+        expect(find.byKey(NavProfileKey.deleteAccountDialog), findsOneWidget);
+      }
+
+      await openConfirmation();
+      await capture?.call('after-confirmation-open');
+      await tester.tap(find.byKey(NavProfileKey.deleteAccountClose));
+      await tester.pumpAndSettle();
+      expect(requests, isEmpty);
+      expect(await session.hasSession(), isTrue);
+
+      final confirm = find.byKey(NavProfileKey.deleteAccountConfirm);
+      await openConfirmation();
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(requests, hasLength(1));
+      expect(AppLoadingDialog.isShowing, isTrue);
+      expect(find.byKey(NavProfileKey.deleteAccountDialog), findsNothing);
+      requests.single.completeError(const AppFailure(AppFailureReason.network));
+      await tester.pumpAndSettle();
+      expect(AppLoadingDialog.isShowing, isFalse);
+      expect(await session.hasSession(), isTrue);
+      expect(find.byKey(AppToastKey.message), findsOneWidget);
+      expect(item.hitTestable(), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+      await openConfirmation();
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pump();
+      expect(requests, hasLength(2));
+      requests.last.complete();
+      await tester.pumpAndSettle();
+      expect(AppLoadingDialog.isShowing, isFalse);
+      expect(await session.hasSession(), isFalse);
+      expect(router.state.uri.path, Routes.login);
+      expect(find.byKey(LoginKey.content), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}
+
 final class _LogoutUserRepository implements IUserRepository {
+  _LogoutUserRepository({this.onDelete});
+
+  final Future<void> Function()? onDelete;
+
   @override
   Future<UserEntity> updateLanguage(
     AppLanguageChoice language, {
@@ -2503,7 +2628,8 @@ final class _LogoutUserRepository implements IUserRepository {
     bool Function()? isSessionCurrent,
   }) async => _user;
   @override
-  Future<void> deleteAccount() => throw UnimplementedError();
+  Future<void> deleteAccount() =>
+      onDelete?.call() ?? (throw UnimplementedError());
 }
 
 final class _LogoutStore implements SecureStore {

@@ -9,15 +9,21 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/screen_view_tracker.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:astara/common/widgets/loading/app_loading.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
+import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_ask/conversation_ask_screen.dart';
 import 'package:astara/presentation/nav_conversation/shared/widgets/conversation_night_backdrop.dart';
@@ -552,6 +558,21 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       previous.birthHour != current.birthHour ||
       previous.birthMinute != current.birthMinute;
 
+  void _onDeleteAccountStatusChanged(BuildContext context, AuthState state) {
+    if (state.deleteAccountStatus.isLoading) {
+      AppLoading.show();
+      return;
+    }
+    AppLoading.dismiss(context);
+    if (state.deleteAccountStatus.isFailure) {
+      final l10n = AppLocalizations.of(context)!;
+      AppToast.show(
+        message: state.deleteAccountError.displayMessageOrGeneric(l10n),
+        type: AppToastType.error,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -583,6 +604,11 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         forceRefresh: widget.dependencies.forceLocalizedRefresh,
         child: MultiBlocListener(
           listeners: [
+            BlocListener<AuthBloc, AuthState>(
+              listenWhen: (previous, current) =>
+                  previous.deleteAccountStatus != current.deleteAccountStatus,
+              listener: _onDeleteAccountStatusChanged,
+            ),
             BlocListener<JournalTabCubit, JournalTabState>(
               listenWhen: (previous, current) =>
                   previous.authorized != current.authorized,

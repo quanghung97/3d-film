@@ -7,6 +7,7 @@ import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -20,6 +21,75 @@ const _fallbackAsset = 'assets/images/home_sidebar_avatar.png';
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
+
+  testWidgets('Delete Account is the last item before the logout divider', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final auth = TestAuthBloc();
+    addTearDown(auth.close);
+    await tester.pumpWidget(
+      BlocProvider<AuthBloc>.value(
+        value: auth,
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          autoRebuild: false,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: HomeSidebar(
+                  selected: AppBottomNavDestination.home,
+                  onSelected: _ignoreSelection,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final profile = find.byKey(HomeKey.sidebarDestination('profile'));
+    final delete = find.byKey(HomeKey.sidebarDeleteAccount);
+    final divider = find.byKey(HomeKey.sidebarAccountDivider);
+    final logout = find.byKey(HomeKey.sidebarLogout);
+    expect(delete.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(profile).dy,
+      lessThan(tester.getTopLeft(delete).dy),
+    );
+    expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
+    expect(tester.getBottomLeft(divider).dy, tester.getTopLeft(logout).dy);
+
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavProfileKey.deleteAccountDialog), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
+          .data,
+      contains('30 ngày'),
+    );
+    await tester.tap(find.byKey(NavProfileKey.deleteAccountCancel));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavProfileKey.deleteAccountDialog), findsNothing);
+    expect(auth.dispatchedEvents.whereType<AuthDeleteAccount>(), isEmpty);
+
+    tester.view.physicalSize = const Size(320, 450);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(logout);
+    await tester.pumpAndSettle();
+    expect(delete.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Sidebar avatar stays square on resize and fills the circle', (
     tester,

@@ -4,13 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
-import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/app_back_button.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/account_confirmation_dialog.dart';
 import 'package:astara/common/widgets/loading/app_loading.dart';
 import 'package:astara/common/widgets/refresh_wrapper.dart';
-import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
@@ -21,7 +19,6 @@ import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'dart:async';
 
-import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:astara/presentation/nav_profile/widgets/bottom_sheet/astrology_system_sheet.dart';
@@ -59,22 +56,6 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
-  void _authDeleteAccountStatusListener(BuildContext context, AuthState state) {
-    if (state.deleteAccountStatus.isLoading) {
-      AppLoading.show();
-    } else {
-      AppLoading.dismiss(context);
-      final l10n = AppLocalizations.of(context)!;
-      if (state.deleteAccountStatus.isFailure) {
-        AppToast.show(
-          message: state.deleteAccountError.displayMessageOrGeneric(l10n),
-        );
-      } else if (state.deleteAccountStatus.isSuccess) {
-        AppToast.show(message: l10n.deleteAccountSuccess);
-      }
-    }
-  }
-
   Future<void> _onRefresh(BuildContext context) async {
     final bloc = context.read<UserProfileBloc>();
     final completed = bloc.stream.firstWhere(
@@ -98,11 +79,6 @@ class ProfileScreen extends StatelessWidget {
           listenWhen: (previous, current) =>
               previous.logoutStatus != current.logoutStatus,
           listener: _authLogoutStatusListener,
-        ),
-        BlocListener<AuthBloc, AuthState>(
-          listenWhen: (previous, current) =>
-              previous.deleteAccountStatus != current.deleteAccountStatus,
-          listener: _authDeleteAccountStatusListener,
         ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (previous, current) =>
