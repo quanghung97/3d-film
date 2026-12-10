@@ -202,6 +202,15 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                   Text(labels.text('gestures').toUpperCase(), style: mono),
                 ],
               ],
+              if (state.englishFallback &&
+                  labels.text('englishStory').isNotEmpty) ...[
+                gap,
+                Text(
+                  labels.text('englishStory'),
+                  key: FilmKey.englishFallback,
+                  style: paragraph,
+                ),
+              ],
               gap,
               //* Film Actions Section: Ask and navigate between readings.
               if (overview)

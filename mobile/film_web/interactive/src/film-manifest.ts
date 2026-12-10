@@ -103,13 +103,13 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
   }
 }
 
-export function resolveFilmManifest(input: unknown, chart: FilmChartPayload): ResolvedFilm {
+export function resolveFilmManifest(input: unknown, chart: FilmChartPayload, englishFallback = false): ResolvedFilm {
+  const locale = englishFallback ? "en" : filmLocale(chart.locale);
   if (!chart.birthTimeVerified || !record(input) || typeof input.filmId !== "string"
     || !input.filmId || input.status !== "committed" || input.registryVersion !== "1.0" || input.policyVersion !== "1.0"
     || input.openingScene !== "OPENING" || input.endingScene !== "ENDING" || !Array.isArray(input.readings)
-    || (input.mode ?? "vedic") !== chart.mode || input.locale !== filmLocale(chart.locale))
+    || (input.mode ?? "vedic") !== chart.mode || input.locale !== locale)
     throw new TypeError("Unsupported or uncommitted chart film");
-  const locale = filmLocale(chart.locale);
   const fixedIntro = introScenes(chart.mode);
   const seen = new Set<string>();
   const covered = new Set<Slot>();

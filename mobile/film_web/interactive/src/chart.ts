@@ -234,9 +234,9 @@ export const setFilmChart = (payload: unknown) => {
   current = normalize(payload);
   notify();
 };
-export const setFilmManifest = (manifest: unknown) => {
+export const setFilmManifest = (manifest: unknown, englishFallback = false) => {
   if (!current) throw new TypeError("The Film chart is unavailable");
-  const film = resolveFilmManifest(manifest, current);
+  const film = resolveFilmManifest(manifest, current, englishFallback);
   if (current.film?.id === film.id) return;
   current = { ...current, film };
   notify();

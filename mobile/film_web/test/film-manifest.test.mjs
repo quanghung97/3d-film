@@ -149,6 +149,18 @@ test('committed narration is accepted for seven locales and English fallback', (
   assert.equal(resolveFilmManifest(manifest(), { ...chart, locale: 'de-DE' }).locale, 'en');
 });
 
+test('accepts only explicit English fallback for a chart with a supported non-English voice', () => {
+  const vietnamese = { ...chart, locale: 'vi' };
+  assert.throws(() => resolveFilmManifest(manifest(), vietnamese));
+  const film = resolveFilmManifest(manifest(), vietnamese, true);
+  assert.equal(film.locale, 'en');
+  assert.equal(film.readings[4].label, 'Your nature');
+  assert.ok(film.readings.every(reading => reading.locale === 'en'));
+  assert.equal(vietnamese.locale, 'vi');
+  assert.throws(() => resolveFilmManifest({ ...manifest(), locale: 'es' }, vietnamese, true));
+  assert.throws(() => resolveFilmManifest({ ...manifest(), mode: 'western' }, vietnamese, true));
+});
+
 test('All Readings describes the chart in the selected Film language before a manifest arrives', () => {
   for (const mode of ['vedic', 'western']) {
     const vietnamese = {

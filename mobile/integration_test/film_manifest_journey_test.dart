@@ -105,6 +105,137 @@ const _voiceCases = [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('Birth chart plays English when the Vietnamese Film fails', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    const voiceKey = 'film.voice.film-english-fallback';
+    final preferences = SharedPreferencesAsync();
+    await preferences.setString(voiceKey, 'vi');
+    addTearDown(() => preferences.remove(voiceKey));
+    final user = UserEntity(
+      id: 'film-english-fallback',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      mode: AstrologyMode.western,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    // The repository tests cover the two HTTP requests. Here its result is
+    // an English manifest delivered to the caller that requested Vietnamese.
+    final film = _FilmRepository(_westernManifest);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmScreen(
+                nativeChrome: true,
+                isActive: true,
+                chartIdentity: filmChartIdentity(user),
+                repository: film,
+                voicePack: _InstalledEnglishVoicePack(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.play);
+    final fallback = find.byKey(FilmKey.englishFallback);
+    await _until(tester, 'requests Vietnamese before playing', () async {
+      return film.requests == 1 && play.hitTestable().evaluate().isNotEmpty;
+    });
+    expect(film.locale, 'vi');
+    expect(fallback, findsNothing);
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    final pcm = base64Encode(Uint8List(22050 * 2 * 3));
+    await web.runJavaScript('''
+      (() => {
+        const api = window.AstaraFilm;
+        const setPlan = api.setNarrationPlan;
+        api.setNarrationPlan = plan => {
+          window.__fallbackPlanReady = true;
+          setPlan(plan);
+        };
+        api.synthesizeVoice = (id, locale, text) => {
+          (window.__fallbackVoices ??= []).push(locale);
+          window.AstaraFilmChannel.postMessage(JSON.stringify({
+            type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
+          }));
+        };
+        const channel = window.AstaraFilmChannel;
+        const send = channel.postMessage.bind(channel);
+        window.AstaraFilmChannel = {postMessage: message => {
+          if (message.startsWith('{')) {
+            const event = JSON.parse(message);
+            if (event.type === 'narration.prepare') window.__fallbackRequest = event;
+          }
+          send(message);
+        }};
+      })();
+    ''');
+    await tester.tap(play);
+    await tester.pump();
+    film.deliver.complete();
+    await _until(tester, 'prepares English narration', () {
+      return _has(web, '''
+        window.__fallbackPlanReady === true &&
+        window.__fallbackRequest.locale === 'en' &&
+        window.__fallbackRequest.readings.every(reading => reading.locale === 'en') &&
+        window.__fallbackVoices.length > 0 &&
+        window.__fallbackVoices.every(locale => locale === 'en')
+      ''');
+    });
+    final caption = find.byKey(FilmKey.readingCaption);
+    await _until(
+      tester,
+      'starts English playback without another tap',
+      () async {
+        return caption.evaluate().isNotEmpty &&
+            tester.widget<Text>(caption).data == 'The sky is yours to read.';
+      },
+    );
+    expect(
+      tester.widget<Text>(fallback).data,
+      'Bài đọc và lời dẫn bằng tiếng Anh',
+    );
+    await _captureNativeFilm('english-fallback-playing', locale: 'vi');
+    await tester.tap(find.byKey(FilmKey.viewOverview));
+    await _until(tester, 'returns to the Vietnamese chart overview', () async {
+      return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+          fallback.evaluate().isNotEmpty;
+    });
+    await _captureNativeFilm('english-fallback-overview', locale: 'vi');
+    expect(await preferences.getString(voiceKey), 'vi');
+    expect(Localizations.localeOf(tester.element(fallback)).languageCode, 'vi');
+    expect(film.requests, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('native Film controls open readings in the same scene WebView', (
     tester,
   ) async {
@@ -3072,7 +3203,7 @@ Future<void> _until(
   fail('Timed out before the Film WebView $expected');
 }
 
-Future<void> _captureNativeFilm(String state) async {
+Future<void> _captureNativeFilm(String state, {String locale = 'en'}) async {
   if (!const bool.fromEnvironment('CAPTURE_FILM_HOME') || !Platform.isIOS) {
     return;
   }
@@ -3083,7 +3214,7 @@ Future<void> _captureNativeFilm(String state) async {
       .replaceAll(':', '')
       .replaceAll('-', '')
       .replaceFirst('T', '-');
-  final name = 'film-home--$state--iphone-17e--en--western--$timestamp';
+  final name = 'film-home--$state--iphone-17e--$locale--western--$timestamp';
   final bytes = await IntegrationTestWidgetsFlutterBinding.instance
       .takeScreenshot(name);
   final file = File('${target.path}/$name.png');
@@ -3145,6 +3276,13 @@ FilmManifest _spanishFilmManifest() {
         ),
     ],
   );
+}
+
+final class _InstalledEnglishVoicePack extends FilmVoicePackStore {
+  _InstalledEnglishVoicePack() : super(locale: 'en');
+
+  @override
+  Future<bool> isInstalled() async => true;
 }
 
 final class _SpanishVoicePack extends FilmVoicePackStore {

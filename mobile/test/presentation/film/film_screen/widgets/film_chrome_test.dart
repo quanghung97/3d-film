@@ -252,6 +252,7 @@ void main() {
         'preparing': 'Preparing narration…',
         'unavailable': 'Film requires a verified chart.',
         'retry': 'Retry film',
+        'englishStory': 'Story and narration in English',
       },
     };
     final ui = ValueNotifier<FilmUiState?>(
@@ -289,6 +290,19 @@ void main() {
     await tester.tap(play);
     expect(commands, [FilmAction.play, FilmAction.play]);
     expect(tester.widget<Text>(status).data, 'Preparing narration…');
+
+    final fallback = find.byKey(FilmKey.englishFallback);
+    expect(fallback, findsNothing);
+    ui.value = const FilmUiState({
+      ...overview,
+      'playStatus': 'ready',
+      'englishFallback': true,
+    });
+    await tester.pump();
+    expect(
+      tester.widget<Text>(fallback).data,
+      'Story and narration in English',
+    );
 
     ui.value = const FilmUiState({...overview, 'playStatus': 'failed'});
     await tester.pump();

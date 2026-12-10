@@ -31,7 +31,7 @@ declare global {
       receiveUpcomingVoice: (clipId: number, plan: Parameters<typeof upcoming.receiveVoice>[1]) => void;
       setUpcomingClock: (clipId: number, elapsed: number, playing: boolean) => void;
       receiveSky: (requestId: number, samples: SkySample[] | null) => void;
-      setManifest: (manifest: unknown) => void;
+      setManifest: (manifest: unknown, englishFallback?: boolean) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
       setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
@@ -153,10 +153,10 @@ const App: React.FC = () => {
       receiveUpcomingVoice: (id, plan) => upcoming.receiveVoice(id, plan),
       setUpcomingClock: (id, elapsed, playing) => upcoming.voiceClock(id, elapsed, playing),
       receiveSky: (requestId, samples) => skyTimeline.receive(requestId, samples),
-      setManifest: (manifest) => {
+      setManifest: (manifest, englishFallback) => {
         try {
           const oldFilm = getFilmChart()?.film;
-          setFilmManifest(manifest);
+          setFilmManifest(manifest, englishFallback);
           if (oldFilm && oldFilm !== getFilmChart()?.film) resetForChart();
           C.filmRequest = "idle";
         } catch (error) {

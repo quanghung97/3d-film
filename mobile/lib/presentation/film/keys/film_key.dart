@@ -9,6 +9,7 @@ abstract final class FilmKey {
   static const imageInformation = ValueKey<String>('film.imageInformation');
   static const play = ValueKey<String>('film.play');
   static const playStatus = ValueKey<String>('film.playStatus');
+  static const englishFallback = ValueKey<String>('film.englishFallback');
   static const allReadings = ValueKey<String>('film.allReadings');
   static const aspectToggle = ValueKey<String>('film.aspectToggle');
   static const ask = ValueKey<String>('film.ask');

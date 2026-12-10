@@ -29,7 +29,7 @@ final class FilmRepository implements IFilmRepository {
       final cancellation = CancelToken();
       controller.onCancel = cancellation.cancel;
 
-      Future<void> poll() async {
+      Future<FilmManifest?> poll(String language, {bool retry = false}) async {
         final elapsed = Stopwatch()..start();
         var restart = retry;
         while (!cancellation.isCancelled &&
@@ -55,8 +55,7 @@ final class FilmRepository implements IFilmRepository {
               if (manifest.locale != language || manifest.mode != mode) {
                 throw const FormatException('Unexpected Film locale or mode');
               }
-              if (!cancellation.isCancelled) controller.add(manifest);
-              return;
+              return manifest;
             case 'failed':
               throw const AppFailure(AppFailureReason.aiUnavailable);
             case 'pending':
@@ -75,13 +74,29 @@ final class FilmRepository implements IFilmRepository {
         if (!cancellation.isCancelled) {
           throw const AppFailure(AppFailureReason.timeout);
         }
+        return null;
       }
 
       unawaited(() async {
         try {
           await guardFailure(() async {
             try {
-              await poll();
+              FilmManifest? manifest;
+              try {
+                manifest = await poll(language, retry: retry);
+              } on AppFailure catch (failure) {
+                if (language == 'en' ||
+                    cancellation.isCancelled ||
+                    (failure.reason != AppFailureReason.aiUnavailable &&
+                        failure.reason != AppFailureReason.timeout)) {
+                  rethrow;
+                }
+                // Try the existing English Film without restarting its job.
+                manifest = await poll('en');
+              }
+              if (manifest != null && !cancellation.isCancelled) {
+                controller.add(manifest);
+              }
             } on DioException catch (error) {
               final status = error.response?.statusCode;
               if (status == 404 || status == 412) {

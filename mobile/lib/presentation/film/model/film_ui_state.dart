@@ -71,6 +71,7 @@ final class FilmUiState {
   bool get focused => data.flag('focused');
   bool get active => data.flag('active');
   bool get playing => data.flag('playing');
+  bool get englishFallback => data.flag('englishFallback');
   FilmPlayStatus get playStatus => switch (data.text('playStatus')) {
     'idle' || 'pending' => FilmPlayStatus.pending,
     'preparing' => FilmPlayStatus.preparing,

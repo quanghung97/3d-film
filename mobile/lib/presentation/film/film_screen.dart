@@ -777,11 +777,16 @@ class _FilmScreenState extends State<FilmScreen>
     final generation = ++_filmGeneration;
     final load = _loadGeneration;
     bool isCurrent() => mounted && generation == _filmGeneration;
-    Future<void> send(String method, Object data) async {
+    Future<void> send(
+      String method,
+      Object data, {
+      bool englishFallback = false,
+    }) async {
       if (!isCurrent()) return;
+      final fallbackArgument = englishFallback ? ', true' : '';
       try {
         await _runFilmJavaScript(
-          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))}));',
+          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))})$fallbackArgument);',
           controller: controller,
           generation: load,
         );
@@ -796,14 +801,18 @@ class _FilmScreenState extends State<FilmScreen>
     }
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
+    final requestedLocale = normalizeFilmLocale(_filmLocale);
     _filmSubscription = repository
-        .watch(
-          mode: chart.mode,
-          locale: normalizeFilmLocale(_filmLocale),
-          retry: retry,
-        )
+        .watch(mode: chart.mode, locale: requestedLocale, retry: retry)
         .listen(
-          (manifest) => unawaited(send('setManifest', manifest.toJson())),
+          (manifest) => unawaited(
+            send(
+              'setManifest',
+              manifest.toJson(),
+              englishFallback:
+                  requestedLocale != 'en' && manifest.locale == 'en',
+            ),
+          ),
           onError: (Object error, StackTrace _) {
             final unavailable =
                 error is AppFailure &&
