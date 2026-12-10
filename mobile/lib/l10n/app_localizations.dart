@@ -2168,6 +2168,24 @@ abstract class AppLocalizations {
   /// **'Every birth chart offers a different perspective. On October 15, look up and find Jupiter in the night sky.'**
   String get filmVoiceSample;
 
+  /// No description provided for @filmGenerationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The film service could not generate your chart film. Please try again.'**
+  String get filmGenerationFailed;
+
+  /// No description provided for @filmInvalidManifest.
+  ///
+  /// In en, this message translates to:
+  /// **'The film data does not match your chart or could not be read. Please try again.'**
+  String get filmInvalidManifest;
+
+  /// No description provided for @filmServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The film service is temporarily unavailable. Please try again later.'**
+  String get filmServiceUnavailable;
+
   /// Message shown when chart film data or the embedded Film scene fails to load
   ///
   /// In en, this message translates to:

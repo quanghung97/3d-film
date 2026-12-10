@@ -1574,6 +1574,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '출생 차트마다 다른 관점을 보여 줍니다. 10월 15일, 밤하늘을 올려다보며 목성을 찾아보세요.';
 
   @override
+  String get filmGenerationFailed => '출생 차트의 영상을 생성할 수 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get filmInvalidManifest =>
+      '영상 데이터를 읽을 수 없거나 출생 차트와 일치하지 않아요. 다시 시도해 주세요.';
+
+  @override
+  String get filmServiceUnavailable => '영상 서비스가 일시적으로 중단되었어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
   String get filmLoadFailed => '차트 필름을 불러오지 못했습니다. 다시 시도해 주세요.';
 
   @override

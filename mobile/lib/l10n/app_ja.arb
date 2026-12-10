@@ -1833,6 +1833,9 @@
   "filmVoiceRemove": "音声パックを削除",
   "filmVoiceClose": "閉じる",
   "filmVoiceSample": "出生図は一人ひとりに違った視点をもたらします。10月15日、夜空を見上げて木星を探しましょう。",
+  "filmGenerationFailed": "出生図のフィルムを生成できませんでした。もう一度お試しください。",
+  "filmInvalidManifest": "フィルムのデータを読み取れないか、出生図と一致しません。もう一度お試しください。",
+  "filmServiceUnavailable": "フィルムのサービスは一時的に利用できません。時間をおいてお試しください。",
   "filmLoadFailed": "チャートムービーを読み込めませんでした。もう一度お試しください。",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

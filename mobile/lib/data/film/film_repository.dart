@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/core/network/dio_scope.dart';
 import 'package:astara/data/core/failures/repository_failure_guard.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
@@ -51,18 +52,32 @@ final class FilmRepository implements IFilmRepository {
           }
           switch (body['status']) {
             case 'ready':
-              final manifest = _decode(body['manifest']);
+              final FilmManifest manifest;
+              try {
+                manifest = _decode(body['manifest']);
+                // The decoder casts untrusted JSON fields at this boundary.
+                // ignore: avoid_catching_errors
+              } on TypeError {
+                throw const FormatException('Invalid Film manifest field type');
+              }
               if (manifest.locale != language || manifest.mode != mode) {
                 throw const FormatException('Unexpected Film locale or mode');
               }
               return manifest;
             case 'failed':
-              throw const AppFailure(AppFailureReason.aiUnavailable);
-            case 'pending':
-              final delay = (body['retryAfterMs'] as int? ?? 5000).clamp(
-                100,
-                12000,
+              final code = body['errorCode'] == 'FILM_GENERATION_FAILED'
+                  ? 'FILM_GENERATION_FAILED'
+                  : 'unrecognized or missing code';
+              appTalker.warning(
+                'Chart Film job failed (${mode.wireValue}/$language, $code)',
               );
+              throw const AppFailure(AppFailureReason.filmGenerationFailed);
+            case 'pending':
+              final delay =
+                  (body['retryAfterMs'] is int
+                          ? body['retryAfterMs'] as int
+                          : 5000)
+                      .clamp(100, 12000);
               await Future.any([
                 Future<void>.delayed(Duration(milliseconds: delay)),
                 cancellation.whenCancel,
@@ -87,7 +102,7 @@ final class FilmRepository implements IFilmRepository {
               } on AppFailure catch (failure) {
                 if (language == 'en' ||
                     cancellation.isCancelled ||
-                    (failure.reason != AppFailureReason.aiUnavailable &&
+                    (failure.reason != AppFailureReason.filmGenerationFailed &&
                         failure.reason != AppFailureReason.timeout)) {
                   rethrow;
                 }
@@ -99,7 +114,7 @@ final class FilmRepository implements IFilmRepository {
                   if (!retry ||
                       cancellation.isCancelled ||
                       fallbackFailure.reason !=
-                          AppFailureReason.aiUnavailable) {
+                          AppFailureReason.filmGenerationFailed) {
                     rethrow;
                   }
                   manifest = await poll('en', retry: true);
@@ -113,7 +128,16 @@ final class FilmRepository implements IFilmRepository {
               if (status == 404 || status == 412) {
                 throw const AppFailure(AppFailureReason.invalidResourceState);
               }
+              if (status == 503) {
+                appTalker.warning('Chart Film service unavailable (HTTP 503)');
+                throw const AppFailure(AppFailureReason.aiUnavailable);
+              }
               rethrow;
+            } on FormatException catch (error) {
+              appTalker.warning(
+                'Invalid Chart Film response: ${error.message}',
+              );
+              throw const AppFailure(AppFailureReason.filmInvalidManifest);
             }
           });
         } catch (error, stack) {

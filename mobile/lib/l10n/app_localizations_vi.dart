@@ -1589,6 +1589,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mỗi lá số mở ra một góc nhìn khác về chính mình. Ngày 15 tháng 10, hãy ngắm bầu trời và lắng nghe câu chuyện của Cung Mọc Song Ngư.';
 
   @override
+  String get filmGenerationFailed =>
+      'Dịch vụ không tạo được Film cho lá số của bạn. Vui lòng thử lại.';
+
+  @override
+  String get filmInvalidManifest =>
+      'Dữ liệu Film không đọc được hoặc không khớp với lá số. Vui lòng thử lại.';
+
+  @override
+  String get filmServiceUnavailable =>
+      'Dịch vụ tạo Film đang tạm thời không khả dụng. Vui lòng thử lại sau.';
+
+  @override
   String get filmLoadFailed => 'Không thể tải phim lá số. Hãy thử lại.';
 
   @override

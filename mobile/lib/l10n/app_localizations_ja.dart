@@ -1571,6 +1571,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '出生図は一人ひとりに違った視点をもたらします。10月15日、夜空を見上げて木星を探しましょう。';
 
   @override
+  String get filmGenerationFailed => '出生図のフィルムを生成できませんでした。もう一度お試しください。';
+
+  @override
+  String get filmInvalidManifest => 'フィルムのデータを読み取れないか、出生図と一致しません。もう一度お試しください。';
+
+  @override
+  String get filmServiceUnavailable => 'フィルムのサービスは一時的に利用できません。時間をおいてお試しください。';
+
+  @override
   String get filmLoadFailed => 'チャートムービーを読み込めませんでした。もう一度お試しください。';
 
   @override

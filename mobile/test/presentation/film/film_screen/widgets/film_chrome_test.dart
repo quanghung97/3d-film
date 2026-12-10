@@ -1,3 +1,6 @@
+import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_chrome.dart';
@@ -10,9 +13,77 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../visual/ui_evidence_capture.dart';
 
 const _replayEvidence = ValueKey('film-replay-evidence');
+const _errorEvidence = ValueKey('film-error-evidence');
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
+  testWidgets('Film generation toast leaves the Retry control visible', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ui = ValueNotifier<FilmUiState?>(
+      const FilmUiState({
+        'view': 'overview',
+        'active': true,
+        'playStatus': 'failed',
+        'labels': {'retry': 'Thử tạo phim lại'},
+      }),
+    );
+    addTearDown(ui.dispose);
+    final commands = <FilmAction>[];
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => RepaintBoundary(
+          key: _errorEvidence,
+          child: MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              backgroundColor: Colors.black,
+              body: FilmChrome(
+                ui: ui,
+                action: (action, [_]) => commands.add(action),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final retry = find.byKey(FilmKey.play);
+    final message = AppLocalizations.of(
+      tester.element(retry),
+    )!.filmGenerationFailed;
+    AppToast.show(
+      message: message,
+      type: AppToastType.error,
+      messageKey: FilmKey.generationErrorToast,
+    );
+    await tester.pump();
+    expect(find.byKey(FilmKey.generationErrorToast), findsOneWidget);
+    expect(retry.hitTestable(), findsOneWidget);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _errorEvidence,
+        screen: 'film',
+        state: 'generation-error-toast',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
+    await tester.tap(retry);
+    expect(commands, contains(FilmAction.retryFilm));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byKey(FilmKey.generationErrorToast), findsNothing);
+  });
   testWidgets('event detail dispatches the selected topic to Ask and Play', (
     tester,
   ) async {

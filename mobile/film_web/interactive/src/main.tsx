@@ -31,7 +31,7 @@ declare global {
       receiveUpcomingVoice: (clipId: number, plan: Parameters<typeof upcoming.receiveVoice>[1]) => void;
       setUpcomingClock: (clipId: number, elapsed: number, playing: boolean) => void;
       receiveSky: (requestId: number, samples: SkySample[] | null) => void;
-      setManifest: (manifest: unknown, englishFallback?: boolean) => void;
+      setManifest: (manifest: unknown, englishFallback?: boolean, generation?: number) => void;
       setFilmRequest: (status: typeof C.filmRequest) => void;
       setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
@@ -153,7 +153,7 @@ const App: React.FC = () => {
       receiveUpcomingVoice: (id, plan) => upcoming.receiveVoice(id, plan),
       setUpcomingClock: (id, elapsed, playing) => upcoming.voiceClock(id, elapsed, playing),
       receiveSky: (requestId, samples) => skyTimeline.receive(requestId, samples),
-      setManifest: (manifest, englishFallback) => {
+      setManifest: (manifest, englishFallback, generation) => {
         try {
           const oldFilm = getFilmChart()?.film;
           setFilmManifest(manifest, englishFallback);
@@ -162,6 +162,9 @@ const App: React.FC = () => {
         } catch (error) {
           console.warn("Film manifest rejected", error);
           C.filmRequest = "failed";
+          if (generation !== undefined) {
+            window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "film.manifestRejected", generation }));
+          }
         }
         bump();
       },

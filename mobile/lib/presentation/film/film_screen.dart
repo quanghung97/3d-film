@@ -8,6 +8,9 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/display/astrology_display.dart';
+import 'package:astara/common/failures/app_failure_display.dart';
+import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
@@ -397,6 +400,17 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
+          if (payload case {
+            'type': 'film.manifestRejected',
+            'generation': final int generation,
+          }) {
+            if (generation == _filmGeneration) {
+              _showManifestFailure(
+                const AppFailure(AppFailureReason.filmInvalidManifest),
+              );
+            }
+            return;
+          }
           if (widget.nativeChrome && payload['type'] == 'film.ui') {
             if (_chartSent || _sendingChart) {
               final ui = FilmUiState(payload);
@@ -771,6 +785,31 @@ class _FilmScreenState extends State<FilmScreen>
     _filmSubscription = null;
   }
 
+  void _showManifestFailure(AppFailure failure) {
+    if (!mounted ||
+        !widget.isActive ||
+        !_appForeground ||
+        _nativeSettingsOpen ||
+        _questionOpen ||
+        failure.isCancelled) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final message = switch (failure.reason) {
+      AppFailureReason.filmGenerationFailed => l10n.filmGenerationFailed,
+      AppFailureReason.filmInvalidManifest => l10n.filmInvalidManifest,
+      AppFailureReason.invalidResourceState => l10n.filmChartUnavailable,
+      AppFailureReason.aiUnavailable => l10n.filmServiceUnavailable,
+      _ => failure.displayMessage(l10n),
+    };
+    AppToast.show(
+      message: message,
+      type: AppToastType.error,
+      duration: const Duration(seconds: 5),
+      messageKey: FilmKey.generationErrorToast,
+    );
+  }
+
   Future<void> _requestManifest({bool retry = false}) async {
     if (widget.localOverview ||
         widget.upcomingEvent != null ||
@@ -803,10 +842,12 @@ class _FilmScreenState extends State<FilmScreen>
       bool englishFallback = false,
     }) async {
       if (!isCurrent()) return;
-      final fallbackArgument = englishFallback ? ', true' : '';
+      final manifestArguments = method == 'setManifest'
+          ? ', $englishFallback, $generation'
+          : '';
       try {
         await _runFilmJavaScript(
-          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))})$fallbackArgument);',
+          'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))})$manifestArguments);',
           controller: controller,
           generation: load,
         );
@@ -835,9 +876,14 @@ class _FilmScreenState extends State<FilmScreen>
             ),
           ),
           onError: (Object error, StackTrace _) {
+            if (!isCurrent()) return;
+            final failure = error is AppFailure
+                ? error
+                : const AppFailure(AppFailureReason.unknown);
+            if (failure.isCancelled) return;
             final unavailable =
-                error is AppFailure &&
-                error.reason == AppFailureReason.invalidResourceState;
+                failure.reason == AppFailureReason.invalidResourceState;
+            _showManifestFailure(failure);
             unawaited(
               send('setFilmRequest', unavailable ? 'unavailable' : 'failed'),
             );

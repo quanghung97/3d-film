@@ -1445,6 +1445,9 @@
       }
     }
   },
+  "filmGenerationFailed": "The film service could not generate your chart film. Please try again.",
+  "filmInvalidManifest": "The film data does not match your chart or could not be read. Please try again.",
+  "filmServiceUnavailable": "The film service is temporarily unavailable. Please try again later.",
   "filmLoadFailed": "We couldn't load your chart film. Please try again.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

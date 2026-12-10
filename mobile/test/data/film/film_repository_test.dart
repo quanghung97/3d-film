@@ -64,7 +64,7 @@ void main() {
       (
         200,
         {'vi', 'en'},
-        AppFailureReason.aiUnavailable,
+        AppFailureReason.filmGenerationFailed,
         ['vi', 'vi', 'en', 'en'],
       ),
     ]) {
@@ -94,6 +94,43 @@ void main() {
       );
     }
   });
+
+  test(
+    'distinguishes an invalid manifest and a service outage from a failed job',
+    () async {
+      for (final (adapter, reason) in [
+        (
+          _FixtureAdapter(malformedManifest: true),
+          AppFailureReason.filmInvalidManifest,
+        ),
+        (_FixtureAdapter(httpStatus: 503), AppFailureReason.aiUnavailable),
+        (_FixtureAdapter(httpStatus: 429), AppFailureReason.rateLimited),
+      ]) {
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+          ..httpClientAdapter = adapter;
+        addTearDown(dio.close);
+        await expectLater(
+          FilmRepository(
+            dio,
+          ).watch(locale: 'vi', mode: AstrologyMode.western).single,
+          throwsA(
+            isA<AppFailure>().having(
+              (failure) => failure.reason,
+              'reason',
+              reason,
+            ),
+          ),
+        );
+        expect(
+          adapter.requests.every(
+            (request) =>
+                (request.data as Map<String, dynamic>)['locale'] == 'vi',
+          ),
+          isTrue,
+        );
+      }
+    },
+  );
 
   test(
     'explicit retry clears a cached English failure after Vietnamese fails again',
@@ -150,11 +187,13 @@ final class _FixtureAdapter implements HttpClientAdapter {
     this.failedLocales = const {},
     this.httpStatus = 200,
     this.cachedEnglishFailure = false,
+    this.malformedManifest = false,
   });
 
   final Set<String> failedLocales;
   final int httpStatus;
   final bool cachedEnglishFailure;
+  final bool malformedManifest;
   final requests = <RequestOptions>[];
   final _attempts = <String, int>{};
   bool _englishRestarted = false;
@@ -187,7 +226,7 @@ final class _FixtureAdapter implements HttpClientAdapter {
             'status': 'ready',
             'manifest': {
               'filmId': 'verified-film',
-              'status': 'committed',
+              'status': malformedManifest ? 'draft' : 'committed',
               'registryVersion': '1.0',
               'policyVersion': '1.0',
               'chartRevision': '2026-12-02T05:00:00.000Z',

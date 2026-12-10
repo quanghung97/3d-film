@@ -118,6 +118,8 @@ extension AppFailureDisplay on AppFailure {
     // ------------------------------------------------------------------------
     AppFailureReason.storageFailure => l10n.apiErrorStorage,
     AppFailureReason.aiUnavailable => l10n.apiErrorAiUnavailable,
+    AppFailureReason.filmGenerationFailed ||
+    AppFailureReason.filmInvalidManifest => l10n.filmLoadFailed,
     AppFailureReason.jobDispatchFailed => l10n.apiErrorJobDispatch,
     AppFailureReason.internalServerError => l10n.apiErrorServer,
 

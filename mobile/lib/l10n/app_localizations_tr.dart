@@ -1615,6 +1615,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Every birth chart offers a different perspective. On October 15, look up and find Jupiter in the night sky.';
 
   @override
+  String get filmGenerationFailed =>
+      'The film service could not generate your chart film. Please try again.';
+
+  @override
+  String get filmInvalidManifest =>
+      'The film data does not match your chart or could not be read. Please try again.';
+
+  @override
+  String get filmServiceUnavailable =>
+      'The film service is temporarily unavailable. Please try again later.';
+
+  @override
   String get filmLoadFailed =>
       'Astroloji filmi yüklenemedi. Lütfen tekrar deneyin.';
 

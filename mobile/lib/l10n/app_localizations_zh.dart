@@ -1557,6 +1557,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filmVoiceSample => '每张星盘都能带来一个不同的视角。10月15日，抬头在夜空中寻找木星。';
 
   @override
+  String get filmGenerationFailed => '影片服务无法生成你的星盘影片，请重试。';
+
+  @override
+  String get filmInvalidManifest => '影片数据无法读取，或与星盘不符，请重试。';
+
+  @override
+  String get filmServiceUnavailable => '影片服务暂时无法使用，请稍后再试。';
+
+  @override
   String get filmLoadFailed => '无法加载您的星盘影片。请重试。';
 
   @override

@@ -220,6 +220,12 @@ enum AppFailureReason {
   /// [internalServerError].
   aiUnavailable,
 
+  /// Core Vedic reported that it could not generate the chart Film.
+  filmGenerationFailed,
+
+  /// The Film response is unreadable or its scenes do not match the chart.
+  filmInvalidManifest,
+
   /// `JOB-001` — a background job could not be dispatched.
   jobDispatchFailed,
 

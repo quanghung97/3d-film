@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
@@ -220,6 +221,100 @@ void main() {
     expect(await preferences.getString(voiceKey), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'Film explains generation and manifest failures while keeping Retry',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final user = UserEntity(
+        id: 'film-generation-errors',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        mode: AstrologyMode.western,
+        accessMode: AccessMode.lifeMap,
+        birthDate: DateTime(1990, 12, 2),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'America/Los_Angeles',
+      );
+      final auth = TestAuthBloc(user: user);
+      final chart = LifeMapChartBloc(
+        FakeLifeMapChartRepository(chart: _westernChart),
+      )..add(const LifeMapChartEvent.started());
+      addTearDown(auth.close);
+      addTearDown(chart.close);
+      final source = _westernManifest;
+      final film = _FilmRepository(
+        FilmManifest(
+          filmId: source.filmId,
+          locale: 'vi',
+          mode: source.mode,
+          chartRevision: source.chartRevision,
+          dashaAsOf: source.dashaAsOf,
+          registryVersion: source.registryVersion,
+          policyVersion: source.policyVersion,
+          knowledgeVersion: source.knowledgeVersion,
+          readings: [],
+        ),
+      )..firstFailure = const AppFailure(AppFailureReason.filmGenerationFailed);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<LifeMapChartBloc>.value(value: chart),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              navigatorKey: rootNavigatorKey,
+              theme: AppTheme.western,
+              debugShowCheckedModeBanner: false,
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: FilmScreen(
+                  nativeChrome: true,
+                  isActive: true,
+                  chartIdentity: filmChartIdentity(user),
+                  repository: film,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final status = find.byKey(FilmKey.playStatus);
+      final toast = find.byKey(FilmKey.generationErrorToast);
+      Future<void> expectFailure(String label, String capture) async {
+        await _until(
+          tester,
+          'shows $label with Retry',
+          () async =>
+              toast.evaluate().isNotEmpty &&
+              tester.widget<Text>(toast).data!.contains(label) &&
+              status.evaluate().isNotEmpty &&
+              tester.widget<Text>(status).data == 'Thử tạo phim lại',
+        );
+        expect(toast, findsOneWidget);
+        await _captureNativeFilm(capture, locale: 'vi');
+      }
+
+      await expectFailure('không tạo được Film', 'generation-error');
+      await _until(
+        tester,
+        'dismisses the first error toast',
+        () async => toast.evaluate().isEmpty,
+      );
+      await tester.tap(find.byKey(FilmKey.play));
+      film.deliver.complete();
+      await expectFailure('không khớp với lá số', 'invalid-manifest-error');
+      expect(film.requests, 2);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('Retry Film waits for the English fallback and starts playing', (
     tester,
@@ -3451,6 +3546,7 @@ final class _FilmRepository implements IFilmRepository {
   final deliver = Completer<void>();
   int requests = 0;
   bool failFirstRequest = false;
+  AppFailure? firstFailure;
   bool retried = false;
   String? locale;
   AstrologyMode? mode;
@@ -3465,6 +3561,9 @@ final class _FilmRepository implements IFilmRepository {
     this.mode = mode;
     requests++;
     retried = retry;
+    if (requests == 1 && firstFailure != null) {
+      return Stream.error(firstFailure!);
+    }
     if (failFirstRequest && requests == 1) {
       return Stream.error(const AppFailure(AppFailureReason.aiUnavailable));
     }

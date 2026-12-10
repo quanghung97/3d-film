@@ -1833,6 +1833,9 @@
   "filmVoiceRemove": "Eliminar paquete de voz",
   "filmVoiceClose": "Cerrar",
   "filmVoiceSample": "Cada carta natal ofrece una perspectiva distinta. El 15 de octubre, busca Júpiter en el cielo nocturno.",
+  "filmGenerationFailed": "El servicio no pudo generar la película de tu carta natal. Inténtalo de nuevo.",
+  "filmInvalidManifest": "Los datos de la película no se pudieron leer o no coinciden con tu carta natal. Inténtalo de nuevo.",
+  "filmServiceUnavailable": "El servicio de películas no está disponible temporalmente. Inténtalo más tarde.",
   "filmLoadFailed": "No pudimos cargar la película de tu carta astral. Inténtalo de nuevo.",
   "@filmLoadFailed": {
     "description": "Message shown when chart film data or the embedded Film scene fails to load"

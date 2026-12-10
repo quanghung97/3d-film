@@ -1628,6 +1628,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chaque thème natal offre un point de vue différent. Le 15 octobre, levez les yeux et cherchez Jupiter dans le ciel nocturne.';
 
   @override
+  String get filmGenerationFailed =>
+      'Le service n’a pas pu créer le film de votre thème natal. Veuillez réessayer.';
+
+  @override
+  String get filmInvalidManifest =>
+      'Les données du film sont illisibles ou ne correspondent pas à votre thème natal. Veuillez réessayer.';
+
+  @override
+  String get filmServiceUnavailable =>
+      'Le service de film est temporairement indisponible. Veuillez réessayer plus tard.';
+
+  @override
   String get filmLoadFailed =>
       'Impossible de charger le film de votre thème astral. Réessayez.';
 

@@ -1631,6 +1631,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cada carta natal ofrece una perspectiva distinta. El 15 de octubre, busca Júpiter en el cielo nocturno.';
 
   @override
+  String get filmGenerationFailed =>
+      'El servicio no pudo generar la película de tu carta natal. Inténtalo de nuevo.';
+
+  @override
+  String get filmInvalidManifest =>
+      'Los datos de la película no se pudieron leer o no coinciden con tu carta natal. Inténtalo de nuevo.';
+
+  @override
+  String get filmServiceUnavailable =>
+      'El servicio de películas no está disponible temporalmente. Inténtalo más tarde.';
+
+  @override
   String get filmLoadFailed =>
       'No pudimos cargar la película de tu carta astral. Inténtalo de nuevo.';
 

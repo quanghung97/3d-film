@@ -149,6 +149,8 @@ class AppFailure implements Exception {
 
     AppFailureReason.storageFailure ||
     AppFailureReason.aiUnavailable ||
+    AppFailureReason.filmGenerationFailed ||
+    AppFailureReason.filmInvalidManifest ||
     AppFailureReason.jobDispatchFailed ||
     AppFailureReason.internalServerError => AppFailureCategory.server,
 
