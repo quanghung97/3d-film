@@ -14,6 +14,9 @@ void main() {
     tester.view
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
+    tester.view
+      ..padding = const FakeViewPadding(top: 44, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
     addTearDown(tester.view.reset);
     final ui = ValueNotifier<FilmUiState?>(
       const FilmUiState({
@@ -60,18 +63,26 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(FilmKey.eventDetailAsk));
+    final play = find.byKey(FilmKey.eventDetailPlay);
+    final ask = find.byKey(FilmKey.eventDetailAsk);
+    expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
+    expect(tester.getRect(ask), const Rect.fromLTWH(334, 575, 32, 32));
+    await tester.tap(ask);
     await tester.tap(find.byKey(FilmKey.eventDetailPlay));
     expect(commands, [FilmAction.ask, FilmAction.eventPlay]);
 
     await tester.tap(find.byKey(FilmKey.eventDetailToggle));
+    await tester.pump();
     await tester.pumpAndSettle();
+
     expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
+    expect(tester.getRect(ask), const Rect.fromLTWH(334, 303, 32, 32));
     tester.view.physicalSize = const Size(320, 568);
     await tester.pumpAndSettle();
     expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets(
     'Film toggles chart aspects on Your Sky without opening Explore',

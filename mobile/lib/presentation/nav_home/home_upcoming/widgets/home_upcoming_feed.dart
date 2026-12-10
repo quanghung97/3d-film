@@ -42,21 +42,29 @@ class HomeUpcomingFeed extends StatelessWidget {
           };
           return ListView.separated(
             key: HomeKey.upcomingList,
-            padding: EdgeInsets.symmetric(
-              horizontal: context.w(24),
-              vertical: context.h(24),
+            padding: EdgeInsets.fromLTRB(
+              context.w(24),
+              context.h(24),
+              context.w(24),
+              MediaQuery.paddingOf(context).bottom + context.h(12),
             ),
             itemCount: events.isEmpty ? 2 : events.length + 1,
             separatorBuilder: (_, i) => i == 0
                 ? SizedBox(height: AppSpacing.md)
                 : Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Divider(height: 1, color: separatorColor),
+                    padding: EdgeInsets.symmetric(vertical: context.h(12)),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: separatorColor)),
+                      ),
+                      child: const SizedBox(height: 0),
+                    ),
                   ),
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Wrap(
-                  spacing: AppSpacing.sm,
+                  key: HomeKey.upcomingToday,
+                  spacing: context.w(10),
                   runSpacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -131,7 +139,10 @@ class _EventRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: () => onOpenEvent(event),
         child: Padding(
-          padding: EdgeInsets.all(AppSpacing.md),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.w(12),
+            vertical: context.h(12),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

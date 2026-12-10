@@ -6,7 +6,9 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 /// Tinted panel shared by the native Film states (Figma 3215:7893, 3225:15302).
 class FilmSurface extends StatelessWidget {
-  const FilmSurface({required this.child, super.key});
+  const FilmSurface({required this.child, this.safeBottom = true, super.key});
+
+  final bool safeBottom;
   final Widget child;
 
   @override
@@ -29,6 +31,7 @@ class FilmSurface extends StatelessWidget {
             type: MaterialType.transparency,
             child: SafeArea(
               top: false,
+              bottom: safeBottom,
               left: false,
               right: false,
               child: child,

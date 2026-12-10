@@ -6,6 +6,7 @@ abstract final class HomeKey {
   static const openSidebar = ValueKey<String>('home.openSidebar');
   static const sidebarLogout = ValueKey<String>('home.sidebarLogout');
   static const upcomingList = ValueKey<String>('home.upcomingList');
+  static const upcomingToday = ValueKey<String>('home.upcomingToday');
   static const upcomingHeading = ValueKey<String>('home.upcomingHeading');
   static const upcomingLoading = ValueKey<String>('home.upcomingLoading');
   static const upcomingStatus = ValueKey<String>('home.upcomingStatus');

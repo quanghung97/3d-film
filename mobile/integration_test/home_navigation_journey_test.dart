@@ -102,6 +102,9 @@ void main() {
         _harness(
           sidebarNavigation: true,
           initialIndex: AppBottomNavDestination.film.index,
+          transitRepository: FakeTransitRepository(
+            upcoming: _HomeFilmEvents.list,
+          ),
           filmSkyRepository: events,
           lifeMapChartRepository: FakeLifeMapChartRepository(
             chart: const VedicPartnerChartResult(
@@ -135,7 +138,17 @@ void main() {
       await tester.tap(find.byKey(HomeKey.sidebarDestination('home')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(HomeKey.upcomingList).hitTestable(), findsOneWidget);
+      final list = find.byKey(HomeKey.upcomingList);
+      expect(list.hitTestable(), findsOneWidget);
+      final screen = tester.getRect(find.byKey(HomeKey.screen));
+      expect(tester.getRect(list).bottom, screen.bottom);
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(list), const Rect.fromLTWH(0, 104, 390, 740));
+        expect(
+          tester.getRect(find.byKey(HomeKey.upcomingAsk)),
+          const Rect.fromLTWH(24, 768, 342, 52),
+        );
+      }
       await _captureUpcomingScreen(binding, 'upcoming-list');
       final event = find.byKey(HomeKey.upcomingEvent('upcoming-moon'));
       await tester.tap(event);
@@ -175,6 +188,10 @@ void main() {
       }
       await tester.pumpAndSettle();
       final panel = tester.getRect(scene);
+      final play = find.byKey(FilmKey.eventDetailPlay);
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
+      }
       expect(find.byKey(FilmKey.eventDetailStory), findsNothing);
       await _captureUpcomingScreen(binding, 'event-collapsed');
       await tester.tap(toggle);
@@ -183,6 +200,9 @@ void main() {
       expect(tester.getRect(scene).top, lessThan(panel.top));
       await tester.pumpAndSettle();
       expect(tester.getRect(scene).top, lessThan(panel.top - 180));
+      if (screen.size == const Size(390, 844)) {
+        expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
+      }
       expect(toggle.hitTestable(), findsOneWidget);
       expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
       await _captureUpcomingScreen(binding, 'event-expanded');
@@ -1510,7 +1530,27 @@ Future<void> _captureUpcomingScreen(
 }
 
 final class _HomeFilmEvents implements IFilmSkyRepository {
-  static final exact = DateTime.utc(2026, 10, 9, 9, 41).millisecondsSinceEpoch;
+  static final exact = DateTime.utc(
+    2026,
+    11,
+    24,
+    14,
+    45,
+  ).millisecondsSinceEpoch;
+  static const title = 'Venus stations retrograde in Virgo:';
+  static const preview =
+      'What you once valued iss being put back. If the '
+      'balance is titled, confront it now before  simmering resentment pushes '
+      'you toward a decision that cannot easily be reversed.';
+  static const listing = '$title What you once valued iss being put back';
+  static final list = [
+    for (final (index, transit)
+        in UpcomingTransitFixtures.transits.take(7).indexed)
+      transit.copyWith(
+        occursAt: DateTime.fromMillisecondsSinceEpoch(exact, isUtc: true),
+        title: index == 2 ? '$title $preview' : listing,
+      ),
+  ];
   final ephemerisRequests = <int>[];
 
   FilmSkySample _sample(int at) => FilmSkySample(
@@ -1531,12 +1571,18 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
     const topics = [
       TransitEventTopic(
         topicId: 'relationships',
-        label: 'Relationships',
-        title: 'A changing rhythm around marriage',
-        narrative:
-            'The Moon turns your attention to commitment. Take time to listen to each other.',
+        label: 'Marriage and Long-term Commitment',
+        title: preview,
+        narrative: '$preview\n\n$title $preview\n\n$title $preview',
         chatQuestion:
             'What can I learn about my relationships from this event?',
+      ),
+      TransitEventTopic(
+        topicId: 'income',
+        label: 'Income and Financial',
+        title: preview,
+        narrative: '$preview\n\n$title $preview',
+        chatQuestion: 'How can I understand my finances during this event?',
       ),
     ];
     return Stream.value(
@@ -1551,7 +1597,7 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
           ),
           FilmUpcomingCard(
             id: 'upcoming-moon',
-            masterTitle: 'A changing rhythm around marriage',
+            masterTitle: title,
             sortAtUtc: time,
             topics: topics,
             scene: FilmUpcomingScene(

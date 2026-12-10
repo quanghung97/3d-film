@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:astara/domain/transit/entities/transit_event.dart';
 import 'package:astara/presentation/nav_home/home_upcoming/widgets/home_upcoming_actions.dart';
 import 'package:astara/presentation/nav_home/home_upcoming/widgets/home_upcoming_feed.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -23,6 +25,12 @@ class HomeUpcomingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blur = context.r(9);
+    final inset = MediaQuery.paddingOf(context).top;
+    // Figma positions the toolbar below a 44pt status area. On iOS the
+    // leading 8pt toolbar padding can absorb up to 3pt of additional inset.
+    final toolbarOffset = defaultTargetPlatform == TargetPlatform.iOS
+        ? math.max(0.0, math.min(context.h(3), inset - context.h(44)))
+        : 0.0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: ColoredBox(
@@ -31,29 +39,36 @@ class HomeUpcomingScreen extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             //* Horizon Section: The decorative planetary backdrop.
-            ClipRect(
+            Positioned(
+              left: -context.w(47),
+              top: 0,
+              width: context.w(485),
+              height: context.h(862),
               child: ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
                 child: Image.asset(
                   'assets/images/home_upcoming_horizon.webp',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
+                  fit: BoxFit.fill,
                   excludeFromSemantics: true,
                 ),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  //* Header Section: Opens the sidebar and labels the feed.
-                  HomeUpcomingHeader(onOpenSidebar: onOpenSidebar),
-                  //* Feed Section: Shows the user's transit cards.
-                  Expanded(child: HomeUpcomingFeed(onOpenEvent: onOpenEvent)),
-                  //* Chat Action Section: Opens the existing Ask destination.
-                  HomeUpcomingChatAction(onTap: onAsk),
-                ],
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              extendBody: true,
+              body: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    HomeUpcomingHeader(
+                      onOpenSidebar: onOpenSidebar,
+                      toolbarOffset: toolbarOffset,
+                    ),
+                    Expanded(child: HomeUpcomingFeed(onOpenEvent: onOpenEvent)),
+                  ],
+                ),
               ),
+              bottomNavigationBar: HomeUpcomingChatAction(onTap: onAsk),
             ),
           ],
         ),

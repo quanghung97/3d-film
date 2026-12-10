@@ -63,8 +63,9 @@ extension DateTimeX on DateTime {
   String toLocalizedEventDateTime({required Locale locale}) {
     final local = toLocal();
     final code = locale.toString();
-    final date = DateFormat.yMMMd(code).format(local);
-    final time = DateFormat.jm(code).format(local);
+    final date = locale.languageCode == 'en'
+        ? DateFormat("MMM d,y 'at'", code).add_jm()
+        : DateFormat.yMMMd(code).add_jm();
     final offset = local.timeZoneOffset;
     final minutes = offset.inMinutes.abs();
     final hours = minutes ~/ 60;
@@ -73,7 +74,7 @@ extension DateTimeX on DateTime {
     final zone = remainder == 0
         ? '$sign$hours'
         : '$sign$hours:${remainder.toTwoDigits}';
-    return '$date · $time GMT$zone';
+    return '${date.format(local)} GMT$zone';
   }
 
   /// Localized abbreviated month, capitalized because it stands alone as a

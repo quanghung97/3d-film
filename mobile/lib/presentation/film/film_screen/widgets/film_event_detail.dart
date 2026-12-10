@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:astara/common/widgets/loading/app_circular_progress.dart';
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
@@ -12,6 +13,8 @@ import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_ui_state.dart';
 import 'package:astara/presentation/film/shared/widgets/film_control.dart';
 import 'package:astara/shared/extensions/datetime_extensions.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -48,6 +51,10 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
     final topicIndex = topics.indexWhere(
       (topic) => topic.text('topicId') == topicId,
     );
+    final topInset = MediaQuery.paddingOf(context).top;
+    final toolbarOffset = defaultTargetPlatform == TargetPlatform.iOS
+        ? math.max(0.0, math.min(context.h(3), topInset - context.h(44)))
+        : 0.0;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 340);
@@ -59,9 +66,11 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.w(22),
-                vertical: context.h(8),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                context.w(22),
+                context.h(8) - toolbarOffset,
+                context.w(10),
+                0,
               ),
               child: Row(
                 children: [
@@ -73,6 +82,7 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                     ).backButtonTooltip,
                     onTap: widget.onBack,
                     bare: true,
+                    header: true,
                   ),
                   Expanded(
                     child: Text(
@@ -87,6 +97,8 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                     asset: 'assets/icons/film_event_settings.svg',
                     tooltip: l10n.filmSettingsTitle,
                     onTap: widget.onSettings,
+                    header: true,
+                    smallIcon: true,
                   ),
                 ],
               ),
@@ -95,15 +107,15 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
           //* Event Panel Section: Resizes over the same mounted TSX scene.
           Align(
             alignment: Alignment.bottomCenter,
-            child: AnimatedSize(
-              key: FilmKey.eventDetail,
+            child: TweenAnimationBuilder<double>(
               duration: duration,
               curve: Curves.easeInOutCubic,
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
+              tween: Tween<double>(end: context.h(_expanded ? 578 : 306)),
+              builder: (context, height, child) => SizedBox(
+                key: FilmKey.eventDetail,
                 width: bounds.maxWidth,
                 height: math.min(
-                  context.h(_expanded ? 566 : 294),
+                  height,
                   math.max(
                     0,
                     bounds.maxHeight -
@@ -111,60 +123,65 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                         context.h(72),
                   ),
                 ),
-                child: topicIndex < 0
-                    ? FilmSurface(
-                        child: Center(
-                          child: data.flag('failed')
-                              ? TextButton(
-                                  key: FilmKey.eventDetailRetry,
-                                  onPressed: () =>
-                                      widget.action(FilmAction.upcomingRetry),
-                                  child: Text(
-                                    l10n.homeUpcomingTransitsLoadFailed,
-                                  ),
-                                )
-                              : AppCircularProgress(size: context.r(24)),
-                        ),
-                      )
-                    : Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            top: context.h(12),
-                            child: FilmSurface(
-                              child: _EventContent(
-                                card: card,
-                                data: data,
-                                topics: topics,
-                                topicIndex: topicIndex,
-                                expanded: _expanded,
-                                state: widget.state!,
-                                onAction: widget.action,
-                              ),
+                child: child,
+              ),
+              child: topicIndex < 0
+                  ? FilmSurface(
+                      child: Center(
+                        child: data.flag('failed')
+                            ? TextButton(
+                                key: FilmKey.eventDetailRetry,
+                                onPressed: () =>
+                                    widget.action(FilmAction.upcomingRetry),
+                                child: Text(
+                                  l10n.homeUpcomingTransitsLoadFailed,
+                                ),
+                              )
+                            : AppCircularProgress(size: context.r(24)),
+                      ),
+                    )
+                  : Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          top: context.h(12),
+                          child: FilmSurface(
+                            safeBottom: false,
+                            child: _EventContent(
+                              card: card,
+                              data: data,
+                              topics: topics,
+                              topicIndex: topicIndex,
+                              expanded: _expanded,
+                              state: widget.state!,
+                              onAction: widget.action,
                             ),
                           ),
-                          Align(
-                            alignment: Alignment.topCenter,
-                            heightFactor: 1,
-                            child: Semantics(
-                              expanded: _expanded,
-                              child: IconButton(
-                                key: FilmKey.eventDetailToggle,
-                                tooltip: _expanded
-                                    ? MaterialLocalizations.of(
-                                        context,
-                                      ).expansionTileExpandedTapHint
-                                    : MaterialLocalizations.of(
-                                        context,
-                                      ).expansionTileCollapsedTapHint,
-                                onPressed: () =>
-                                    setState(() => _expanded = !_expanded),
-                                padding: EdgeInsets.zero,
-                                constraints: BoxConstraints.tightFor(
-                                  width: context.r(44),
-                                  height: context.r(32),
-                                ),
-                                icon: AnimatedRotation(
+                        ),
+                        Align(
+                          alignment: Alignment.topCenter,
+                          heightFactor: 1,
+                          child: Semantics(
+                            expanded: _expanded,
+                            child: IconButton(
+                              key: FilmKey.eventDetailToggle,
+                              tooltip: _expanded
+                                  ? MaterialLocalizations.of(
+                                      context,
+                                    ).expansionTileExpandedTapHint
+                                  : MaterialLocalizations.of(
+                                      context,
+                                    ).expansionTileCollapsedTapHint,
+                              onPressed: () =>
+                                  setState(() => _expanded = !_expanded),
+                              padding: EdgeInsets.zero,
+                              constraints: BoxConstraints.tightFor(
+                                width: context.r(44),
+                                height: context.r(32),
+                              ),
+                              icon: Transform.translate(
+                                offset: Offset(0, -context.h(11)),
+                                child: AnimatedRotation(
                                   turns: _expanded ? 0.5 : 0,
                                   duration: duration,
                                   child:
@@ -178,9 +195,9 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                               ),
                             ),
                           ),
-                        ],
-                      ),
-              ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ],
@@ -227,30 +244,38 @@ class _EventContent extends StatelessWidget {
     final story = topic.text('narrative');
     final title = card.text('title');
     final caption = playback.text('caption');
-    final summary = [
-      title,
-      if (topic.text('title') != title && topic.text('title').isNotEmpty)
-        topic.text('title'),
-    ].join(' · ');
+    final lead = story.split('\n\n').first.trim();
+    final summary = topic.text('title').trim();
+    final preview = lead.isEmpty && summary != title ? summary : lead;
+    final separator = title.endsWith(':') || title.endsWith('.') ? ' ' : ': ';
+    final condensed = preview.isEmpty || preview.startsWith(title)
+        ? (preview.isEmpty ? title : preview)
+        : '$title$separator$preview';
     final label = AppLocalizations.of(context)!.homeChatWithPriest;
     final material = MaterialLocalizations.of(context);
     final storyStyle = (expanded ? body.text4Intrinsic : body.text3Intrinsic)
         .copyWith(color: white);
 
-    return Column(
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final reserved = defaultTargetPlatform == TargetPlatform.iOS
+        ? bottom - context.h(16)
+        : bottom;
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              context.w(24),
-              context.h(24),
-              context.w(24),
-              AppSpacing.sm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            context.w(24),
+            context.h(24),
+            0,
+            context.h(100) + math.max(0, reserved - context.h(19)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                child: Row(
                   children: [
                     Expanded(
                       child: Text(
@@ -273,153 +298,270 @@ class _EventContent extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  expanded ? title : summary,
-                  style: (expanded ? body.text2Intrinsic : body.text3Intrinsic)
-                      .copyWith(color: white),
-                ),
-                if (caption.isNotEmpty && playing) ...[
-                  SizedBox(height: AppSpacing.sm),
-                  Text(caption, style: storyStyle.copyWith(color: gold)),
-                ] else if (!expanded) ...[
-                  SizedBox(height: AppSpacing.xs),
-                  Text(
-                    topic.text('narrative').split('\n\n').first,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                    style: storyStyle,
+              ),
+              SizedBox(height: context.h(12)),
+              if (expanded) ...[
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                  child: Text(
+                    title,
+                    style: body.text2Intrinsic.copyWith(color: white),
                   ),
-                ],
-                if (expanded) ...[
-                  SizedBox(height: AppSpacing.md),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final item in topics)
-                          TextButton(
-                            onPressed: () => onAction(
-                              FilmAction.topic,
-                              item.text('topicId'),
-                            ),
-                            style: TextButton.styleFrom(foregroundColor: white),
-                            child: Text(
-                              item.text('label'),
-                              style: body.text5Mono.copyWith(
-                                color: item == topic
-                                    ? white
-                                    : colors.text.base.whiteSecondary,
-                                decoration: item == topic
-                                    ? TextDecoration.underline
-                                    : null,
-                              ),
-                            ),
-                          ),
-                      ],
+                ),
+                if (preview.isNotEmpty) ...[
+                  SizedBox(height: context.h(8)),
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                    child: AppMarkdown(
+                      preview,
+                      surface: AppMarkdownSurface.dark,
+                      style: storyStyle,
+                      incremental: false,
                     ),
                   ),
-                  SizedBox(height: AppSpacing.md),
-                  AppMarkdown(
+                ],
+                SizedBox(height: context.h(24)),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    spacing: context.w(4),
+                    children: [
+                      for (final item in topics)
+                        _TopicTab(
+                          label: item.text('label'),
+                          selected: item == topic,
+                          onTap: () =>
+                              onAction(FilmAction.topic, item.text('topicId')),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: context.h(24)),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                  child: AppMarkdown(
                     story,
                     key: FilmKey.eventDetailStory,
                     surface: AppMarkdownSurface.dark,
                     style: storyStyle,
                     incremental: false,
                   ),
-                ],
-                if (data.flag('sceneFailed'))
-                  Text(labels.text('skyFailed'), style: storyStyle)
-                else if (card.objects('scenes').isEmpty)
-                  Text(labels.text('missingScene'), style: storyStyle),
-              ],
-            ),
+                ),
+              ] else if (!playing || caption.isEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                  child: AppMarkdown(
+                    condensed,
+                    surface: AppMarkdownSurface.dark,
+                    style: storyStyle,
+                    incremental: false,
+                  ),
+                ),
+              if (caption.isNotEmpty && playing)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.w(24)),
+                  child: Text(caption, style: storyStyle.copyWith(color: gold)),
+                ),
+              if (data.flag('sceneFailed'))
+                Text(labels.text('skyFailed'), style: storyStyle)
+              else if (card.objects('scenes').isEmpty)
+                Text(labels.text('missingScene'), style: storyStyle),
+            ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            context.w(24),
-            AppSpacing.sm,
-            context.w(24),
-            AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              if (expanded) ...[
-                FilmControl(
-                  icon: Icons.chevron_left,
-                  tooltip: material.previousPageTooltip,
-                  onTap: topicIndex > 0
-                      ? () => onAction(
-                          FilmAction.topic,
-                          topics[topicIndex - 1].text('topicId'),
-                        )
-                      : null,
-                ),
-                SizedBox(width: AppSpacing.md),
-              ],
-              Expanded(
-                child: OutlinedButton(
-                  key: FilmKey.eventDetailPlay,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: gold,
-                    disabledForegroundColor: gold.withValues(alpha: 0.48),
-                    side: BorderSide(color: gold.withValues(alpha: 0.7)),
-                    minimumSize: Size(0, context.h(44)),
-                    backgroundColor: const Color(0x55382A16),
-                  ),
-                  onPressed: canPlay
-                      ? () => onAction(FilmAction.eventPlay)
-                      : null,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (playing)
-                        Icon(Icons.pause, size: context.r(20))
-                      else
-                        const SvgGenImage(
-                          'assets/icons/film_event_play.svg',
-                        ).svg(
-                          width: context.r(15),
-                          height: context.r(16),
-                          colorFilter: ColorFilter.mode(gold, BlendMode.srcIn),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Color(0xFF1C1C1C)],
+                stops: [0.03, 0.75],
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                context.w(24),
+                context.h(32),
+                context.w(24),
+                math.max(context.h(expanded ? 19 : 25), reserved),
+              ),
+              child: Row(
+                children: [
+                  if (expanded) ...[
+                    _TopicArrow(
+                      icon: Icons.chevron_left,
+                      tooltip: material.previousPageTooltip,
+                      onTap: topicIndex > 0
+                          ? () => onAction(
+                              FilmAction.topic,
+                              topics[topicIndex - 1].text('topicId'),
+                            )
+                          : null,
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        gradient: const LinearGradient(
+                          begin: Alignment.bottomLeft,
+                          end: Alignment.topRight,
+                          colors: [
+                            Color(0xD9594D3E),
+                            Color(0xAA221E1B),
+                            Color(0xE606080C),
+                          ],
+                          stops: [0, 0.5, 1],
                         ),
-                      SizedBox(width: AppSpacing.sm),
-                      Flexible(
-                        child: Text(
-                          playing
-                              ? labels.text('pause')
-                              : AppLocalizations.of(context)!.homeUpcomingPlay,
-                          style: body.text3Intrinsic.copyWith(
-                            color: canPlay
-                                ? gold
-                                : gold.withValues(alpha: 0.48),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0x38E18C3A),
+                            blurRadius: context.r(16),
+                            offset: Offset(-context.w(4), context.h(4)),
                           ),
+                        ],
+                      ),
+                      child: OutlinedButton(
+                        key: FilmKey.eventDetailPlay,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: gold,
+                          disabledForegroundColor: gold.withValues(alpha: 0.48),
+                          side: BorderSide(color: gold.withValues(alpha: 0.6)),
+                          minimumSize: Size(0, context.h(44)),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.w(12),
+                            vertical: context.h(6),
+                          ),
+                          backgroundColor: Colors.transparent,
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: canPlay
+                            ? () => onAction(FilmAction.eventPlay)
+                            : null,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (playing)
+                              Icon(Icons.pause, size: context.r(20))
+                            else
+                              const SvgGenImage(
+                                'assets/icons/film_event_play.svg',
+                              ).svg(
+                                width: context.r(15),
+                                height: context.r(16),
+                                colorFilter: ColorFilter.mode(
+                                  gold,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            SizedBox(width: AppSpacing.sm),
+                            Flexible(
+                              child: Text(
+                                playing
+                                    ? labels.text('pause')
+                                    : AppLocalizations.of(
+                                        context,
+                                      )!.homeUpcomingPlay,
+                                style: body.text3Intrinsic.copyWith(
+                                  color: canPlay
+                                      ? gold
+                                      : gold.withValues(alpha: 0.48),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  if (expanded) ...[
+                    SizedBox(width: AppSpacing.md),
+                    _TopicArrow(
+                      icon: Icons.chevron_right,
+                      tooltip: material.nextPageTooltip,
+                      onTap: topicIndex < topics.length - 1
+                          ? () => onAction(
+                              FilmAction.topic,
+                              topics[topicIndex + 1].text('topicId'),
+                            )
+                          : null,
+                    ),
+                  ],
+                ],
               ),
-              if (expanded) ...[
-                SizedBox(width: AppSpacing.md),
-                FilmControl(
-                  icon: Icons.chevron_right,
-                  tooltip: material.nextPageTooltip,
-                  onTap: topicIndex < topics.length - 1
-                      ? () => onAction(
-                          FilmAction.topic,
-                          topics[topicIndex + 1].text('topicId'),
-                        )
-                      : null,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+class _TopicTab extends StatelessWidget {
+  const _TopicTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final white = context.appColors.text.base.white;
+    return Semantics(
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: BoxConstraints(minHeight: context.h(32)),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.w(8),
+            vertical: context.h(7),
+          ),
+          decoration: selected
+              ? BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      width: context.h(4 / 3),
+                      color: white.withValues(alpha: 0.7),
+                    ),
+                  ),
+                )
+              : null,
+          child: Text(
+            label,
+            style: context.textTheme.body.text5Mono.copyWith(
+              color: selected
+                  ? white
+                  : context.appColors.text.base.whiteSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopicArrow extends StatelessWidget {
+  const _TopicArrow({required this.icon, required this.tooltip, this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: context.w(44),
+    height: context.h(44),
+    child: FilmControl(icon: icon, tooltip: tooltip, onTap: onTap),
+  );
 }
 
 class _IconAction extends StatelessWidget {
@@ -429,6 +571,8 @@ class _IconAction extends StatelessWidget {
     required this.onTap,
     this.buttonKey,
     this.bare = false,
+    this.header = false,
+    this.smallIcon = false,
   });
 
   final String asset;
@@ -436,6 +580,8 @@ class _IconAction extends StatelessWidget {
   final VoidCallback? onTap;
   final Key? buttonKey;
   final bool bare;
+  final bool header;
+  final bool smallIcon;
 
   @override
   Widget build(BuildContext context) => IconButton(
@@ -443,6 +589,13 @@ class _IconAction extends StatelessWidget {
     tooltip: tooltip,
     onPressed: onTap,
     padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(
+      minimumSize: Size(
+        context.w(header ? 48 : 32),
+        context.h(header ? 48 : 32),
+      ),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
     icon: DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -457,9 +610,10 @@ class _IconAction extends StatelessWidget {
       child: SizedBox.square(
         dimension: context.r(32),
         child: Center(
-          child: SvgGenImage(
-            asset,
-          ).svg(width: context.r(24), height: context.r(24)),
+          child: SvgGenImage(asset).svg(
+            width: context.r(smallIcon ? 16 : 24),
+            height: context.r(smallIcon ? 16 : 24),
+          ),
         ),
       ),
     ),

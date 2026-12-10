@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
@@ -5,14 +7,21 @@ import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 /// Upcoming Events app bar (Figma 3263:22922).
 class HomeUpcomingHeader extends StatelessWidget {
-  const HomeUpcomingHeader({required this.onOpenSidebar, super.key});
+  const HomeUpcomingHeader({
+    required this.onOpenSidebar,
+    required this.toolbarOffset,
+    super.key,
+  });
 
   final VoidCallback onOpenSidebar;
+  final double toolbarOffset;
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +30,9 @@ class HomeUpcomingHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         context.w(22),
-        context.h(5),
+        context.h(8) - toolbarOffset,
         context.w(30),
-        context.h(5),
+        context.h(4),
       ),
       child: Row(
         children: [
@@ -31,6 +40,10 @@ class HomeUpcomingHeader extends StatelessWidget {
             key: HomeKey.openSidebar,
             tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
             onPressed: onOpenSidebar,
+            constraints: BoxConstraints(
+              minWidth: context.w(48),
+              minHeight: context.h(48),
+            ),
             icon: const SvgGenImage('assets/icons/home_upcoming_menu.svg').svg(
               width: context.r(16),
               height: context.r(16),
@@ -62,6 +75,11 @@ class HomeUpcomingChatAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final gold = context.appColors.text.yellow.primary;
     final radius = BorderRadius.circular(AppRadius.full);
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    // The 34pt iOS safe area includes space above its home indicator.
+    final reserved = defaultTargetPlatform == TargetPlatform.iOS
+        ? bottom - context.h(16)
+        : bottom;
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -72,12 +90,13 @@ class HomeUpcomingChatAction extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
+        bottom: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             context.w(24),
-            context.h(16),
+            context.h(32),
             context.w(24),
-            context.h(3),
+            math.max(context.h(24), reserved),
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -101,24 +120,24 @@ class HomeUpcomingChatAction extends StatelessWidget {
                 key: HomeKey.upcomingAsk,
                 onTap: onTap,
                 borderRadius: radius,
-                child: Ink(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    gradient: const LinearGradient(
-                      begin: Alignment.bottomLeft,
-                      end: Alignment.topRight,
-                      colors: [
-                        Color(0xFF645037),
-                        Color(0xFF362E24),
-                        Color(0xFF08090D),
-                      ],
-                      stops: [0, 0.55, 1],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: context.h(52)),
+                  child: Ink(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: radius,
+                      gradient: const LinearGradient(
+                        begin: Alignment.bottomLeft,
+                        end: Alignment.topRight,
+                        colors: [
+                          Color(0xFF645037),
+                          Color(0xFF362E24),
+                          Color(0xFF08090D),
+                        ],
+                        stops: [0, 0.55, 1],
+                      ),
+                      border: Border.all(color: gold.withValues(alpha: 0.55)),
                     ),
-                    border: Border.all(color: gold.withValues(alpha: 0.55)),
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: context.h(52)),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,

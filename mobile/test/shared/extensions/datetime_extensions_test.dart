@@ -56,7 +56,7 @@ void main() {
     final label = event.toUtc().toLocalizedEventDateTime(
       locale: const Locale('en'),
     );
-    expect(label, startsWith('Dec 7, 2026 · 1:25'));
+    expect(label, startsWith('Dec 7,2026 at 1:25'));
     final match = RegExp(r'GMT([+-])(\d+)(?::(\d{2}))?$').firstMatch(label)!;
     final minutes = int.parse(match[2]!) * 60 + int.parse(match[3] ?? '0');
     expect(

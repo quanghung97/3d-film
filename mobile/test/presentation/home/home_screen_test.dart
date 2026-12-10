@@ -111,6 +111,9 @@ void main() {
     tester,
   ) async {
     _setViewport(tester);
+    tester.view
+      ..padding = const FakeViewPadding(top: 44, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
     await tester.pumpWidget(
       _harness(sidebarNavigation: true, transitRepository: transitRepository),
     );
@@ -123,6 +126,16 @@ void main() {
     expect(find.byKey(AppBottomNavKey.bar), findsNothing);
     final event = find.byKey(HomeKey.upcomingEvent('upcoming-sun'));
     expect(event, findsOneWidget);
+    expect(tester.getRect(list), const Rect.fromLTWH(0, 104, 390, 740));
+    expect(
+      tester.getRect(find.byKey(HomeKey.upcomingAsk)),
+      const Rect.fromLTWH(24, 768, 342, 52),
+    );
+    expect(tester.getTopLeft(event).dx, 24);
+    final today = tester.getRect(find.byKey(HomeKey.upcomingToday));
+    expect(today.topLeft, const Offset(24, 128));
+    expect(tester.getTopLeft(event).dy, today.bottom + 12);
+
     await tester.runAsync(
       () => captureUiEvidence(
         tester,
@@ -168,7 +181,7 @@ void main() {
     await tester.tap(home);
     await tester.pumpAndSettle();
     expect(list.hitTestable(), findsOneWidget);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('Upcoming Events retries a failed load and keeps Ask reachable', (
     tester,
