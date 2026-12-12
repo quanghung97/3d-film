@@ -478,14 +478,15 @@ void main() {
   });
 
   testWidgets(
-    'Film Play narrates the reading and Explore separates its overview CTA',
+    'Native Vietnamese Film plays past the Sun from the chart and Explore',
     (tester) async {
+      const realVoice = bool.fromEnvironment('FILM_VOICE_DEVICE_TEST');
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final user = UserEntity(
         id: 'film-replay-journey',
         isNewUser: false,
         hasCompletedOnboarding: true,
-        language: 'en',
+        language: 'vi',
         mode: AstrologyMode.western,
         accessMode: AccessMode.lifeMap,
         birthDate: DateTime(1990, 12, 2),
@@ -495,9 +496,10 @@ void main() {
       );
       final auth = TestAuthBloc(user: user);
       final chart = LifeMapChartBloc(
-        FakeLifeMapChartRepository(chart: _westernChart),
+        FakeLifeMapChartRepository(chart: _westernSunChart),
       )..add(const LifeMapChartEvent.started());
-      final film = _FilmRepository(_westernManifest);
+      final film = _FilmRepository(_westernSunManifest);
+      final fakeVoice = _PendingVietnameseVoicePack()..download.complete();
       addTearDown(auth.close);
       addTearDown(chart.close);
       await tester.pumpWidget(
@@ -509,7 +511,9 @@ void main() {
           child: ScreenUtilPlusInit(
             designSize: const Size(390, 844),
             builder: (_, _) => MaterialApp(
+              debugShowCheckedModeBanner: false,
               theme: AppTheme.western,
+              locale: const Locale('vi'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
@@ -518,7 +522,8 @@ void main() {
                   isActive: true,
                   chartIdentity: filmChartIdentity(user),
                   repository: film,
-                  voicePack: _InstalledEnglishVoicePack(),
+                  voicePack: realVoice ? FilmVoicePackStore() : fakeVoice,
+                  downloadMissingVoicePack: true,
                 ),
               ),
             ),
@@ -539,12 +544,25 @@ void main() {
       final pcm = base64Encode(Uint8List(22050 * 2));
       await web.runJavaScript('''
       (() => {
+        const channel = window.AstaraFilmChannel;
+        const post = channel.postMessage.bind(channel);
+        window.filmTestPlayedReadings = new Set();
+        window.AstaraFilmChannel = { postMessage: message => {
+          if (message.startsWith('{')) {
+            const state = JSON.parse(message);
+            if (state.type === 'film.ui' && state.reading) {
+              window.filmTestLastReading = [state.reading.id, state.playing];
+              if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
+            }
+          }
+          post(message);
+        }};
         const api = window.AstaraFilm;
         const setPlan = api.setNarrationPlan;
-        api.setNarrationPlan = plan => { window.__replayPrepared = true; setPlan(plan); };
+        api.setNarrationPlan = plan => { window.filmTestVoiceEngine = plan.voiceEngine; setPlan(plan); };
         const setSingle = api.setSingleNarrationPlan;
         api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
-        api.synthesizeVoice = (id, locale, text) => {
+        if (!$realVoice) api.synthesizeVoice = (id, locale, text) => {
           window.AstaraFilmChannel.postMessage(JSON.stringify({
             type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
           }));
@@ -554,8 +572,8 @@ void main() {
       film.deliver.complete();
       await _until(
         tester,
-        'prepared Film narration',
-        () => _has(web, 'window.__replayPrepared === true'),
+        'prepared Vietnamese Film narration',
+        () => _has(web, "window.filmTestVoiceEngine === 'tiny-voca-vi'"),
       );
       await web.runJavaScript(
         "window.AstaraFilm.nativeAction('reading', 'identity');",
@@ -568,7 +586,7 @@ void main() {
             find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
       );
       expect(find.byKey(FilmKey.replayReading), findsNothing);
-      await _captureNativeFilm('reading-without-replay');
+      await _captureNativeFilm('reading-without-replay', locale: 'vi');
       await tester.tap(find.byKey(FilmKey.play));
       await _until(
         tester,
@@ -614,6 +632,40 @@ void main() {
             tester.getBottomLeft(overviewFilm).dy,
         greaterThan(12),
       );
+      await tester.tap(overviewFilm);
+      await _until(
+        tester,
+        'played the Sun, the Moon, and the end of the Overview clip',
+        () => _has(web, '''
+          window.filmTestLastReading?.[0] === 'weaknesses' &&
+          window.filmTestLastReading?.[1] === false
+        '''),
+      );
+      expect(
+        await web.runJavaScriptReturningResult(
+          "[...window.filmTestPlayedReadings].join(',')",
+        ),
+        'identity,personality,strengths,weaknesses',
+      );
+      await tester.tap(find.byKey(FilmKey.viewOverview));
+      await _until(tester, 'returned to the chart after the clip', () async {
+        return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
+      });
+      await _until(
+        tester,
+        'became visible for the animated opening',
+        () => _has(web, '!document.hidden'),
+      );
+      await web.runJavaScript('window.filmTestPlayedReadings.clear();');
+      await tester.tap(find.byKey(FilmKey.play));
+      await _until(
+        tester,
+        'played past the Sun when started from the main chart',
+        () => _has(web, '''
+          [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
+        '''),
+      );
+      await _captureNativeFilm('full-film-past-sun', locale: 'vi');
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -4216,6 +4268,58 @@ final _westernManifest = FilmManifest(
     ..._manifest.readings.where(
       (reading) => !['intro', 'overview'].contains(reading.section),
     ),
+  ],
+);
+
+final _westernSunChart = WesternPartnerChartResult(
+  ascendant: _westernChart.ascendant,
+  houses: [
+    ..._westernChart.houses!,
+    const WesternPartnerChartHouse(
+      house: 6,
+      sign: ZodiacSign.leo,
+      planets: [
+        WesternPartnerChartPlanet(
+          planet: AstrologyPlanet.sun,
+          sign: ZodiacSign.leo,
+          degree: '14°00′',
+        ),
+      ],
+    ),
+  ],
+);
+
+final _westernSunManifest = FilmManifest(
+  filmId: 'western-sun-film',
+  locale: 'vi',
+  mode: _westernManifest.mode,
+  chartRevision: _westernManifest.chartRevision,
+  dashaAsOf: _westernManifest.dashaAsOf,
+  registryVersion: _westernManifest.registryVersion,
+  policyVersion: _westernManifest.policyVersion,
+  knowledgeVersion: _westernManifest.knowledgeVersion,
+  readings: [
+    for (final reading in _westernManifest.readings)
+      _reading(
+        reading.readingId,
+        reading.section,
+        reading.slot,
+        reading.sceneType,
+        switch (reading.readingId) {
+          'identity' => const {'planet': 'sun', 'sign': 'leo', 'house': 6},
+          'personality' => const {
+            'planet': 'moon',
+            'sign': 'cancer',
+            'house': 5,
+          },
+          _ => reading.toJson()['sceneParams']! as Map<String, Object?>,
+        },
+        switch (reading.readingId) {
+          'identity' => 'Mặt Trời của bạn nằm ở cung Sư Tử.',
+          'personality' => 'Mặt Trăng của bạn nằm ở cung Cự Giải.',
+          _ => 'Hãy quan sát bầu trời của bạn.',
+        },
+      ),
   ],
 );
 
