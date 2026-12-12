@@ -352,6 +352,14 @@ void main() {
       );
       await tester.tap(find.byKey(FilmKey.play));
       expect(commands, contains(FilmAction.play));
+      final reading = ui.value!;
+      for (final status in ['failed', 'unavailable']) {
+        ui.value = FilmUiState({...reading.data, 'playStatus': status});
+        await tester.pump();
+        commands.clear();
+        await tester.tap(find.byKey(FilmKey.play));
+        expect(commands, [FilmAction.play], reason: status);
+      }
     },
   );
 

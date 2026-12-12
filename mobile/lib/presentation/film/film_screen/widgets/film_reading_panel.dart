@@ -48,7 +48,12 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final opening = state.view == FilmView.opening;
     final closing = state.view == FilmView.closing;
     final locked = data.flag('locked');
-    final status = state.playStatus;
+    final filmStatus = state.playStatus;
+    final readingWithoutFilm =
+        state.view == FilmView.reading &&
+        (filmStatus == FilmPlayStatus.failed ||
+            filmStatus == FilmPlayStatus.unavailable);
+    final status = readingWithoutFilm ? FilmPlayStatus.ready : filmStatus;
     final statusLabel = switch (status) {
       FilmPlayStatus.ready => '',
       FilmPlayStatus.failed => labels.text('retry'),
@@ -59,6 +64,8 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
       controlKey: FilmKey.play,
       tooltip: !state.playing && statusLabel.isNotEmpty
           ? statusLabel
+          : readingWithoutFilm
+          ? labels.text('withoutVoice')
           : data.text('playLabel'),
       icon: switch (status) {
         FilmPlayStatus.failed => Icons.refresh_rounded,

@@ -547,9 +547,11 @@ void main() {
         const channel = window.AstaraFilmChannel;
         const post = channel.postMessage.bind(channel);
         window.filmTestPlayedReadings = new Set();
+        window.filmTestFullStarts = 0;
         window.AstaraFilmChannel = { postMessage: message => {
           if (message.startsWith('{')) {
             const state = JSON.parse(message);
+            if (state.type === 'narration.playOpening' || state.type === 'narration.playFilm') window.filmTestFullStarts++;
             if (state.type === 'film.ui' && state.reading) {
               window.filmTestLastReading = [state.reading.id, state.playing];
               if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
@@ -559,7 +561,7 @@ void main() {
         }};
         const api = window.AstaraFilm;
         const setPlan = api.setNarrationPlan;
-        api.setNarrationPlan = plan => { window.filmTestVoiceEngine = plan.voiceEngine; setPlan(plan); };
+        api.setNarrationPlan = plan => { window.filmTestPlan = plan; setPlan(plan); };
         const setSingle = api.setSingleNarrationPlan;
         api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
         if (!$realVoice) api.synthesizeVoice = (id, locale, text) => {
@@ -573,7 +575,7 @@ void main() {
       await _until(
         tester,
         'prepared Vietnamese Film narration',
-        () => _has(web, "window.filmTestVoiceEngine === 'tiny-voca-vi'"),
+        () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
       );
       await web.runJavaScript(
         "window.AstaraFilm.nativeAction('reading', 'identity');",
@@ -651,6 +653,36 @@ void main() {
       await _until(tester, 'returned to the chart after the clip', () async {
         return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
       });
+      await web.runJavaScript('''
+        const api = window.AstaraFilm;
+        api.setNarrationError('Voice unavailable', window.filmTestPlan.filmId);
+        api.nativeAction('reading', 'body-sun');
+        window.filmTestFullStarts = 0;
+      ''');
+      await _until(
+        tester,
+        'showed the selected reading without voice',
+        () async {
+          return find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+              await _has(web, "window.filmTestLastReading?.[0] === 'body-sun'");
+        },
+      );
+      await tester.tap(find.byKey(FilmKey.play));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        await web.runJavaScriptReturningResult('window.filmTestFullStarts'),
+        0,
+        reason: 'A reading without narration must not start the full Film',
+      );
+      expect(find.byKey(FilmKey.reading), findsOneWidget);
+      await _captureNativeFilm('single-reading-without-voice', locale: 'vi');
+      await tester.tap(find.byKey(FilmKey.viewOverview));
+      await _until(tester, 'returned from the selected reading', () async {
+        return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
+      });
+      await web.runJavaScript(
+        'window.AstaraFilm.setNarrationPlan(window.filmTestPlan);',
+      );
       await _until(
         tester,
         'became visible for the animated opening',

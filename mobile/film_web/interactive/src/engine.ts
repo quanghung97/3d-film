@@ -735,7 +735,13 @@ export const installSingleNarrationPlan = (
 };
 
 export const togglePlayback = (chart: FilmChartPayload) => {
-  if (!chart.film || !C.appActive || playbackOpening) return;
+  if (!C.appActive || playbackOpening) return;
+  if (C.mode === "read" && C.readingId && !playbackChart && !narrationPlan) {
+    const reading = readingForChart(chart, C.readingId);
+    if (reading) replayReading(reading, chart);
+    return;
+  }
+  if (!chart.film) return;
   if (filmReturnPoint?.filmId === chart.film?.id && filmReturnPoint && C.mode === "explore" && !playbackChart) {
     const saved = filmReturnPoint;
     if (narrationPlan) {
