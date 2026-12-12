@@ -13,12 +13,14 @@ class ConversationLocationPermission extends StatelessWidget {
     required this.permission,
     required this.isRequesting,
     required this.onPressed,
+    this.leading,
     super.key,
   });
 
   final LocationPermissionState? permission;
   final bool isRequesting;
   final VoidCallback onPressed;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,10 @@ class ConversationLocationPermission extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (leading case final child?) ...[
+                      child,
+                      SizedBox(height: AppSpacing.xl),
+                    ],
                     Text(
                       l10n.conversationLocationPermissionTitle,
                       textAlign: TextAlign.center,

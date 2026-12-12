@@ -884,6 +884,7 @@ void main() {
       bloc.add(ConversationDetailEvent.draftStarted(transit: transit));
       await _settle(tester);
 
+      expect(find.byKey(ConversationDetailKey.filmGuide), findsOneWidget);
       expect(
         _fieldText(tester),
         'What should I finish first?',
@@ -991,7 +992,7 @@ void main() {
   });
 
   testWidgets(
-    'Film draft stays readable in Western mode with a prefilled VI question',
+    'Film draft fills the main Ask box and keeps the question editable',
     (tester) async {
       tester.view
         ..devicePixelRatio = 3
@@ -1015,19 +1016,24 @@ void main() {
       await _settle(tester);
 
       final guide = find.byKey(ConversationDetailKey.filmGuide);
-      final suggestion = find.byKey(
-        ConversationComposeKey.suggestionText('guide.textOrMeet'),
-      );
+      final field = find.byKey(ConversationComposeKey.questionField);
+      final title = find.byKey(ConversationComposeKey.askTitle);
+      final more = find.byKey(ConversationDetailKey.filmGuideMore);
       expect(guide, findsOneWidget);
       expect(
-        tester.widget<Text>(suggestion).style?.color,
-        const Color(0xFFFFFFFF),
+        tester.getTopLeft(field).dy,
+        greaterThan(tester.getBottomLeft(title).dy),
       );
       expect(
-        tester.widget<Text>(suggestion).style?.fontFamily,
+        tester.getBottomLeft(field).dy,
+        lessThan(tester.getTopLeft(more).dy),
+      );
+      expect(find.byKey(ConversationComposeKey.inputBar), findsOneWidget);
+      expect(_fieldText(tester), draft);
+      expect(
+        tester.widget<TextField>(field).style?.fontFamily,
         'IBM Plex Mono',
       );
-      expect(_fieldText(tester), draft);
       expect(
         find.byKey(ConversationComposeKey.sendAction).hitTestable(),
         findsOneWidget,
@@ -1051,14 +1057,64 @@ void main() {
             tester,
             _captureKey,
             screen: 'film-ask',
-            state: 'after-prefilled',
+            state: 'after-centered-prefill',
             locale: 'vi',
             theme: 'western',
           ),
         );
       }
+      for (final size in [const Size(960, 1704), const Size(2532, 1170)]) {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(_fieldText(tester), draft);
+      }
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Tôi cần chú ý điều gì trong lá số?');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 440);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(_fieldText(tester), 'Tôi cần chú ý điều gì trong lá số?');
     },
   );
+
+  testWidgets('Film Ask keeps the question visible while location is blocked', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final location = FakeLocationManager(
+      testCoordinate(),
+      LocationPermissionState.denied,
+    );
+    final bloc = _bloc(
+      _Repository(_detail(messages: const [])),
+      location: location,
+    );
+    addTearDown(bloc.close);
+    const question = 'How might this transit affect my work?';
+    await tester.pumpWidget(
+      _harness(bloc, isDraft: true, fromFilm: true, initialMessage: question),
+    );
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    final field = find.byKey(ConversationComposeKey.questionField);
+    final permission = find.byKey(
+      ConversationDetailKey.locationPermissionAction,
+    );
+    expect(_fieldText(tester), question);
+    expect(tester.widget<TextField>(field).enabled, isFalse);
+    expect(
+      tester.getBottomLeft(field).dy,
+      lessThan(tester.getTopLeft(permission).dy),
+    );
+    location.permission = LocationPermissionState.whileInUse;
+    await tester.tap(permission);
+    await _settle(tester);
+    expect(_fieldText(tester), question);
+    expect(tester.widget<TextField>(field).enabled, isTrue);
+    expect(find.byKey(ConversationComposeKey.inputBar), findsOneWidget);
+  });
 
   testWidgets('creates the conversation in place on the first draft send', (
     tester,

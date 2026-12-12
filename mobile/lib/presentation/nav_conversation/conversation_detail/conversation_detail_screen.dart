@@ -64,6 +64,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   AppFailure? _lastToastedError;
   // Router refreshes can rebuild this route without its original extras.
   late final _fromFilm = widget.fromFilm;
+  late final _hasEditablePrefill =
+      !_autoSubmitInitialMessage &&
+      widget.initialMessage?.trim().isNotEmpty == true;
   late final _autoSubmitInitialMessage = widget.autoSubmitInitialMessage;
   var _autoSubmitScheduled = false;
   var _autoSubmitCompleted = false;
@@ -413,16 +416,53 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
             previous.isRequestingLocation != current.isRequestingLocation,
         builder: (context, state) {
           final showFilmGuide =
-              _fromFilm &&
+              (_fromFilm || (_hasEditablePrefill && state.transit != null)) &&
               state.isDraft &&
               state.pendingUserMessage == null &&
               state.acceptedSeed == null;
+          final showInlineComposer = showFilmGuide && _hasEditablePrefill;
+          final composer = EntitlementGate(
+            refreshOnEntry: !widget.isDraft,
+            // The composer waits for the conversation on existing chats.
+            // Drafts rely on the create endpoint to enforce quota.
+            alsoWaitFor:
+                widget.isDraft ||
+                state.isDraft ||
+                state.conversation != null ||
+                state.acceptedSeed != null,
+            builder: (context, isReady) => ConversationComposeInputBar(
+              controller: _messageController,
+              guideStyle: showFilmGuide,
+              inline: showInlineComposer,
+              placeholder: showFilmGuide
+                  ? l10n.conversationAskPlaceholder
+                  : l10n.conversationComposePlaceholder,
+              isSending: state.isSubmitting || state.hasActiveGeneration,
+              enabled: !state.isRefreshing && state.hasLocationPermission,
+              isLoading: !isReady,
+              quote: state.draftQuote,
+              onQuoteDismissed: () => context
+                  .read<ConversationDetailBloc>()
+                  .add(const ConversationDetailEvent.quoteDismissed()),
+              onSend: () {
+                context.read<ConversationDetailBloc>().add(
+                  ConversationDetailEvent.messageSubmitted(
+                    _messageController.text,
+                  ),
+                );
+                // Jump to latest message after sending.
+                _scrollToBottom();
+                return true;
+              },
+            ),
+          );
           final transcript = ConversationTranscript(
             showFilmGuide: showFilmGuide,
             permissionGate: state.hasLocationPermission
                 ? null
                 : ConversationLocationPermission(
                     permission: state.locationPermission,
+                    leading: showInlineComposer ? composer : null,
                     isRequesting: state.isRequestingLocation,
                     onPressed: () => context.read<ConversationDetailBloc>().add(
                       state.locationPermission?.requiresSettingsRedirect == true
@@ -464,6 +504,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                     ? ConversationAskGuide(
                         key: ConversationDetailKey.filmGuide,
                         moreQuestionsKey: ConversationDetailKey.filmGuideMore,
+                        questionComposer: showInlineComposer ? composer : null,
                         onQuestionSelected: onQuestionSelected,
                         onMoreQuestions: () =>
                             context.push<void>(Routes.conversationQuestions),
@@ -496,40 +537,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 .read<ConversationDetailBloc>()
                 .add(const ConversationDetailEvent.retryRequested()),
           );
-          final composer = EntitlementGate(
-            refreshOnEntry: !widget.isDraft,
-            // The composer waits for the conversation on existing chats.
-            // Drafts rely on the create endpoint to enforce quota.
-            alsoWaitFor:
-                widget.isDraft ||
-                state.isDraft ||
-                state.conversation != null ||
-                state.acceptedSeed != null,
-            builder: (context, isReady) => ConversationComposeInputBar(
-              controller: _messageController,
-              guideStyle: showFilmGuide,
-              placeholder: showFilmGuide
-                  ? l10n.conversationAskPlaceholder
-                  : l10n.conversationComposePlaceholder,
-              isSending: state.isSubmitting || state.hasActiveGeneration,
-              enabled: !state.isRefreshing && state.hasLocationPermission,
-              isLoading: !isReady,
-              quote: state.draftQuote,
-              onQuoteDismissed: () => context
-                  .read<ConversationDetailBloc>()
-                  .add(const ConversationDetailEvent.quoteDismissed()),
-              onSend: () {
-                context.read<ConversationDetailBloc>().add(
-                  ConversationDetailEvent.messageSubmitted(
-                    _messageController.text,
-                  ),
-                );
-                // Jump to latest message after sending.
-                _scrollToBottom();
-                return true;
-              },
-            ),
-          );
           final keyboard = MediaQuery.viewInsetsOf(context).bottom;
           final bottomInset = keyboard > 0
               ? keyboard
@@ -549,7 +556,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                         child: Column(
                           children: [
                             Expanded(child: transcript),
-                            composer,
+                            if (!showInlineComposer) composer,
                           ],
                         ),
                       ),

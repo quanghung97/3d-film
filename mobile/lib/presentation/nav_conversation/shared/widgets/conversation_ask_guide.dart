@@ -12,12 +12,14 @@ class ConversationAskGuide extends StatelessWidget {
   const ConversationAskGuide({
     required this.onQuestionSelected,
     required this.onMoreQuestions,
+    this.questionComposer,
     this.moreQuestionsKey = ConversationComposeKey.askSuggestions,
     super.key,
   });
 
   final ValueChanged<String>? onQuestionSelected;
   final VoidCallback onMoreQuestions;
+  final Widget? questionComposer;
   final Key moreQuestionsKey;
 
   @override
@@ -67,27 +69,31 @@ class ConversationAskGuide extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: context.h(24)),
-                //* Suggestions Section: Localized quick questions and the full list.
-                for (final (id, question) in questions) ...[
-                  TextButton(
-                    key: ConversationComposeKey.suggestion(id),
-                    onPressed: onQuestionSelected == null
-                        ? null
-                        : () => onQuestionSelected!(question),
-                    style: buttonStyle.copyWith(
-                      minimumSize: WidgetStatePropertyAll(
-                        Size(0, context.h(id == 'guide.exReturn' ? 25 : 52)),
+                //* Question Section: Edit a supplied question or choose a suggestion.
+                if (questionComposer case final composer?) ...[
+                  composer,
+                  SizedBox(height: context.h(12)),
+                ] else
+                  for (final (id, question) in questions) ...[
+                    TextButton(
+                      key: ConversationComposeKey.suggestion(id),
+                      onPressed: onQuestionSelected == null
+                          ? null
+                          : () => onQuestionSelected!(question),
+                      style: buttonStyle.copyWith(
+                        minimumSize: WidgetStatePropertyAll(
+                          Size(0, context.h(id == 'guide.exReturn' ? 25 : 52)),
+                        ),
+                      ),
+                      child: Text(
+                        question,
+                        key: ConversationComposeKey.suggestionText(id),
+                        textAlign: TextAlign.center,
+                        style: questionStyle,
                       ),
                     ),
-                    child: Text(
-                      question,
-                      key: ConversationComposeKey.suggestionText(id),
-                      textAlign: TextAlign.center,
-                      style: questionStyle,
-                    ),
-                  ),
-                  SizedBox(height: context.h(4)),
-                ],
+                    SizedBox(height: context.h(4)),
+                  ],
                 TextButton(
                   key: moreQuestionsKey,
                   onPressed: onMoreQuestions,

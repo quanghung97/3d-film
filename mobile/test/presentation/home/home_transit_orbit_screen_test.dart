@@ -588,6 +588,7 @@ void main() {
 
       final args = drafts.single;
       expect(args.question, soonest.chatQuestions.first);
+      expect(args.submitImmediately, isFalse);
       expect(args.quote, isNull);
       final transit = args.transit!;
       expect(transit.eventId, soonest.id);

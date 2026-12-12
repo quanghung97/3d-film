@@ -24,6 +24,7 @@ class ConversationComposeInputBar extends StatelessWidget {
     this.quote,
     this.onQuoteDismissed,
     this.guideStyle = false,
+    this.inline = false,
     this.fieldKey = ConversationComposeKey.questionField,
     this.sendKey = ConversationComposeKey.sendAction,
     super.key,
@@ -39,6 +40,7 @@ class ConversationComposeInputBar extends StatelessWidget {
   final bool enabled;
   final bool isLoading;
   final bool guideStyle;
+  final bool inline;
   final Key fieldKey;
   final Key sendKey;
 
@@ -78,7 +80,9 @@ class ConversationComposeInputBar extends StatelessWidget {
     final controlSize = _controlSize(context);
     return Container(
       key: ConversationComposeKey.inputBar,
-      padding: guideStyle
+      padding: inline
+          ? EdgeInsets.zero
+          : guideStyle
           ? EdgeInsets.fromLTRB(
               context.w(12),
               context.h(12),
@@ -92,8 +96,8 @@ class ConversationComposeInputBar extends StatelessWidget {
             )
           : EdgeInsets.fromLTRB(12.r, 16.r, 12.r, 16.r),
       decoration: BoxDecoration(
-        color: context.appColors.input.wrapBackground,
-        border: guideStyle
+        color: inline ? null : context.appColors.input.wrapBackground,
+        border: inline || guideStyle
             ? null
             : Border(
                 top: BorderSide(
@@ -133,6 +137,9 @@ class ConversationComposeInputBar extends StatelessWidget {
 
   Widget _buildTextField(BuildContext context, double controlSize) {
     final typography = AppTypography.of(context);
+    final inputStyle = inline
+        ? typography.body.text4Mono
+        : typography.body.text4;
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -154,16 +161,14 @@ class ConversationComposeInputBar extends StatelessWidget {
         buildCounter:
             (_, {required currentLength, required isFocused, maxLength}) =>
                 null,
-        style: typography.body.text4.copyWith(
-          color: context.appColors.text.base.white,
-        ),
+        style: inputStyle.copyWith(color: context.appColors.text.base.white),
         decoration: InputDecoration(
           isDense: guideStyle,
           hintText: placeholder,
           hintStyle:
-              (guideStyle
+              (guideStyle && !inline
                       ? typography.body.text4Intrinsic
-                      : typography.body.text4)
+                      : inputStyle)
                   .copyWith(color: AppColors.conversationComposerPlaceholder),
           filled: true,
           fillColor: guideStyle

@@ -238,11 +238,16 @@ void main() {
       });
       expect(find.byKey(ConversationDetailKey.filmGuide), findsOneWidget);
       expect(find.byKey(ConversationComposeKey.inputBar), findsOneWidget);
-      final question = tester.widget<Text>(
-        find.byKey(ConversationComposeKey.suggestionText('guide.textOrMeet')),
+      final title = find.byKey(ConversationComposeKey.askTitle);
+      final more = find.byKey(ConversationDetailKey.filmGuideMore);
+      expect(
+        tester.getTopLeft(field).dy,
+        greaterThan(tester.getBottomLeft(title).dy),
       );
-      expect(question.style?.color, const Color(0xFFFFFFFF));
-      expect(question.style?.fontFamily, 'IBM Plex Mono');
+      expect(
+        tester.getBottomLeft(field).dy,
+        lessThan(tester.getTopLeft(more).dy),
+      );
       return tester.widget<TextField>(field).controller!.text;
     }
 
