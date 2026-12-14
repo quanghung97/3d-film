@@ -1,4 +1,5 @@
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/film/film_sky_ephemeris.dart';
@@ -270,10 +271,13 @@ void main() {
       await tester.pumpAndSettle();
       final panel = tester.getRect(scene);
       final play = find.byKey(FilmKey.eventDetailPlay);
+      final preview = find.byKey(FilmKey.eventDetailPreview);
+      final story = find.byKey(FilmKey.eventDetailStory);
       if (screen.size == const Size(390, 844)) {
         expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
       }
-      expect(find.byKey(FilmKey.eventDetailStory), findsNothing);
+      expect(preview, findsOneWidget);
+      expect(story, findsNothing);
       await _captureUpcomingScreen(binding, 'event-collapsed');
       await tester.tap(toggle);
       await tester.pump();
@@ -285,11 +289,31 @@ void main() {
         expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
       }
       expect(toggle.hitTestable(), findsOneWidget);
-      expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+      expect(story, findsOneWidget);
       await _captureUpcomingScreen(binding, 'event-expanded');
+      expect(preview, findsNothing);
+      expect(
+        tester.widget<AppMarkdown>(story).data,
+        _HomeFilmEvents.relationshipsNarrative,
+      );
+      final income = find.byKey(FilmKey.eventDetailTopic('income'));
+      await tester.ensureVisible(income);
+      await tester.tap(income);
+      final topicTimeout = Stopwatch()..start();
+      while (topicTimeout.elapsed < const Duration(seconds: 5) &&
+          tester.widget<AppMarkdown>(story).data !=
+              _HomeFilmEvents.incomeNarrative) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(
+        tester.widget<AppMarkdown>(story).data,
+        _HomeFilmEvents.incomeNarrative,
+      );
+      expect(preview, findsNothing);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(tester.getRect(scene).top, closeTo(panel.top, 1));
+      expect(preview, findsOneWidget);
       await tester.tap(find.byKey(FilmKey.eventDetailBack));
       await tester.pumpAndSettle();
       expect(event.hitTestable(), findsOneWidget);
@@ -1627,6 +1651,13 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
       'balance is titled, confront it now before  simmering resentment pushes '
       'you toward a decision that cannot easily be reversed.';
   static const listing = '$title What you once valued iss being put back';
+  static const relationshipsNarrative =
+      '$preview\n\n'
+      'Talk about what each of you expects before changing an agreement. '
+      'Give the other person time to explain what matters most to them.';
+  static const incomeNarrative =
+      'Review your income before changing your budget.\n\n'
+      'Check which expenses are fixed and which you can adjust.';
   static final list = [
     for (final (index, transit)
         in UpcomingTransitFixtures.transits.take(7).indexed)
@@ -1657,7 +1688,7 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
         topicId: 'relationships',
         label: 'Marriage and Long-term Commitment',
         title: preview,
-        narrative: '$preview\n\n$title $preview\n\n$title $preview',
+        narrative: relationshipsNarrative,
         chatQuestion:
             'What can I learn about my relationships from this event?',
       ),
@@ -1665,7 +1696,7 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
         topicId: 'income',
         label: 'Income and Financial',
         title: preview,
-        narrative: '$preview\n\n$title $preview',
+        narrative: incomeNarrative,
         chatQuestion: 'How can I understand my finances during this event?',
       ),
     ];

@@ -308,18 +308,6 @@ class _EventContent extends StatelessWidget {
                     style: body.text2Intrinsic.copyWith(color: white),
                   ),
                 ),
-                if (preview.isNotEmpty) ...[
-                  SizedBox(height: context.h(8)),
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(end: context.w(24)),
-                    child: AppMarkdown(
-                      preview,
-                      surface: AppMarkdownSurface.dark,
-                      style: storyStyle,
-                      incremental: false,
-                    ),
-                  ),
-                ],
                 SizedBox(height: context.h(24)),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -328,6 +316,9 @@ class _EventContent extends StatelessWidget {
                     children: [
                       for (final item in topics)
                         _TopicTab(
+                          controlKey: FilmKey.eventDetailTopic(
+                            item.text('topicId'),
+                          ),
                           label: item.text('label'),
                           selected: item == topic,
                           onTap: () =>
@@ -352,6 +343,7 @@ class _EventContent extends StatelessWidget {
                   padding: EdgeInsetsDirectional.only(end: context.w(24)),
                   child: AppMarkdown(
                     condensed,
+                    key: FilmKey.eventDetailPreview,
                     surface: AppMarkdownSurface.dark,
                     style: storyStyle,
                     incremental: false,
@@ -503,11 +495,13 @@ class _EventContent extends StatelessWidget {
 
 class _TopicTab extends StatelessWidget {
   const _TopicTab({
+    required this.controlKey,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
+  final Key controlKey;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -518,6 +512,7 @@ class _TopicTab extends StatelessWidget {
     return Semantics(
       selected: selected,
       child: InkWell(
+        key: controlKey,
         onTap: onTap,
         child: Container(
           constraints: BoxConstraints(minHeight: context.h(32)),

@@ -1,4 +1,5 @@
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
+import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
 import 'package:astara/core/theme/app_spacing.dart';
@@ -89,6 +90,8 @@ void main() {
   testWidgets('event detail dispatches the selected topic to Ask and Play', (
     tester,
   ) async {
+    const lead = 'Make time for a conversation at work.';
+    const story = '$lead\n\nStart with a specific question.';
     tester.view
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
@@ -113,7 +116,7 @@ void main() {
                 'topicId': 'work',
                 'label': 'Work',
                 'title': 'Work and commitment',
-                'narrative': 'Make time for a conversation at work.',
+                'narrative': story,
                 'canAsk': true,
               },
             ],
@@ -143,6 +146,10 @@ void main() {
 
     final play = find.byKey(FilmKey.eventDetailPlay);
     final ask = find.byKey(FilmKey.eventDetailAsk);
+    final preview = find.byKey(FilmKey.eventDetailPreview);
+    final reading = find.byKey(FilmKey.eventDetailStory);
+    expect(tester.widget<AppMarkdown>(preview).data, 'Moon in Libra: $lead');
+    expect(reading, findsNothing);
     expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
     expect(tester.getRect(ask), const Rect.fromLTWH(334, 575, 32, 32));
     await tester.tap(ask);
@@ -153,7 +160,14 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.byKey(FilmKey.eventDetailStory), findsOneWidget);
+    expect(preview, findsNothing);
+    expect(tester.widget<AppMarkdown>(reading).data, story);
+    expect(
+      tester.getTopLeft(reading).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(FilmKey.eventDetailTopic('work'))).dy,
+      ),
+    );
     expect(tester.getRect(play), const Rect.fromLTWH(80, 781, 230, 44));
     expect(tester.getRect(ask), const Rect.fromLTWH(334, 303, 32, 32));
     tester.view.physicalSize = const Size(320, 568);
