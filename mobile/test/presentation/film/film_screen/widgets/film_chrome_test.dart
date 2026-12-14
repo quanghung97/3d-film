@@ -1,6 +1,7 @@
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/common/widgets/toast/app_toast.dart';
 import 'package:astara/common/widgets/toast/app_toast_type.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_chrome.dart';
@@ -14,6 +15,7 @@ import '../../../../visual/ui_evidence_capture.dart';
 
 const _replayEvidence = ValueKey('film-replay-evidence');
 const _errorEvidence = ValueKey('film-error-evidence');
+const _readingDockEvidence = ValueKey('film-reading-dock-evidence');
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
@@ -229,7 +231,9 @@ void main() {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
-    tester.view.padding = const FakeViewPadding(bottom: 34);
+    tester.view
+      ..padding = const FakeViewPadding(bottom: 34)
+      ..viewPadding = const FakeViewPadding(bottom: 34);
     final frames = <List<double>>[];
     await tester.pumpWidget(
       ScreenUtilPlusInit(
@@ -239,14 +243,18 @@ void main() {
           theme: AppTheme.western,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: FilmChrome(
-              ui: ui,
-              action: (action, [data]) {
-                if (action == FilmAction.frame) {
-                  frames.add(data! as List<double>);
-                }
-              },
+          home: RepaintBoundary(
+            key: _readingDockEvidence,
+            child: Scaffold(
+              backgroundColor: Colors.black,
+              body: FilmChrome(
+                ui: ui,
+                action: (action, [data]) {
+                  if (action == FilmAction.frame) {
+                    frames.add(data! as List<double>);
+                  }
+                },
+              ),
             ),
           ),
         ),
@@ -256,7 +264,7 @@ void main() {
     final credits = find.byKey(FilmKey.imageInformation);
     final shortHeight = tester.getSize(sheet).height;
     expect(shortHeight, lessThan(844 * .4));
-    expect(tester.getBottomLeft(sheet).dy, 844 - 34);
+    expect(tester.getBottomLeft(sheet).dy, closeTo(844 - AppSpacing.sm, .01));
     expect(tester.getTopLeft(sheet).dx, greaterThan(0));
     expect(tester.getBottomLeft(credits).dy, lessThanOrEqualTo(844 - 34));
     expect(find.byKey(FilmKey.viewOverview).hitTestable(), findsOneWidget);
@@ -266,6 +274,16 @@ void main() {
     );
     expect(creditLabel.style!.fontSize, lessThan(10));
     expect(tester.widget<TextButton>(credits).onPressed, isNotNull);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _readingDockEvidence,
+        screen: 'film',
+        state: 'reading-docked',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
 
     ui.value = reading(List.filled(30, shortCaption).join(' '));
     await tester.pump();
@@ -277,12 +295,14 @@ void main() {
     expect(credits.hitTestable(), findsOneWidget);
 
     tester.view.physicalSize = const Size(320, 600);
-    tester.view.padding = const FakeViewPadding();
+    tester.view
+      ..padding = const FakeViewPadding()
+      ..viewPadding = const FakeViewPadding();
     ui.value = reading(shortCaption);
     await tester.pumpAndSettle();
     expect(tester.getSize(sheet).height, lessThan(shortHeight));
     expect(credits.hitTestable(), findsOneWidget);
-    expect(tester.getBottomLeft(sheet).dy, lessThan(600));
+    expect(tester.getBottomLeft(sheet).dy, closeTo(600 - AppSpacing.sm, .01));
     expect(frames.last[3], tester.getTopLeft(sheet).dy);
 
     ui.value = reading(shortCaption, playing: false);

@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
@@ -131,7 +133,10 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
             AppSpacing.xl,
             overview ? AppSpacing.xxl : AppSpacing.lg,
             AppSpacing.xl,
-            overview ? AppSpacing.xl : AppSpacing.md,
+            max(
+              overview ? AppSpacing.xl : AppSpacing.md,
+              MediaQuery.paddingOf(context).bottom - AppSpacing.sm,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

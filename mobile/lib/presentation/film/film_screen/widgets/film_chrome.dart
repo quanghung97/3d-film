@@ -1,5 +1,3 @@
-import 'dart:math' show max;
-
 import 'package:astara/presentation/film/film_screen/widgets/film_event_detail.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/core/theme/app_radius.dart';
@@ -289,10 +287,7 @@ class _FilmChromeState extends State<FilmChrome> {
                                       AppSpacing.md,
                                       0,
                                       AppSpacing.md,
-                                      max(
-                                        MediaQuery.paddingOf(context).bottom,
-                                        AppSpacing.md,
-                                      ),
+                                      AppSpacing.sm,
                                     )
                                   : EdgeInsets.zero,
                               child: ConstrainedBox(

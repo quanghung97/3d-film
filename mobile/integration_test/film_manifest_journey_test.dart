@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
@@ -696,6 +697,21 @@ void main() {
         () => _has(web, '''
           [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
         '''),
+      );
+      final reading = find.byKey(FilmKey.reading);
+      final stage = tester.getRect(find.byKey(FilmKey.webView));
+      expect(
+        tester.getBottomLeft(reading).dy,
+        closeTo(stage.bottom - AppSpacing.sm, .5),
+      );
+      final controls = find.byKey(FilmKey.imageInformation);
+      final safeBottom = MediaQuery.viewPaddingOf(
+        tester.element(reading),
+      ).bottom;
+      expect(controls.hitTestable(), findsOneWidget);
+      expect(
+        tester.getBottomLeft(controls).dy,
+        lessThanOrEqualTo(stage.bottom - safeBottom),
       );
       await _captureNativeFilm('full-film-past-sun', locale: 'vi');
       await tester.pumpWidget(const SizedBox.shrink());
