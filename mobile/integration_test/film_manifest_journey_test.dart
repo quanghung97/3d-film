@@ -549,13 +549,18 @@ void main() {
         const post = channel.postMessage.bind(channel);
         window.filmTestPlayedReadings = new Set();
         window.filmTestFullStarts = 0;
+        window.filmTestStops = 0;
         window.AstaraFilmChannel = { postMessage: message => {
           if (message.startsWith('{')) {
             const state = JSON.parse(message);
             if (state.type === 'narration.playOpening' || state.type === 'narration.playFilm') window.filmTestFullStarts++;
-            if (state.type === 'film.ui' && state.reading) {
-              window.filmTestLastReading = [state.reading.id, state.playing];
-              if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
+            if (state.type === 'narration.stop') window.filmTestStops++;
+            if (state.type === 'film.ui') {
+              window.filmTestPlayback = state;
+              if (state.reading) {
+                window.filmTestLastReading = [state.reading.id, state.playing];
+                if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
+              }
             }
           }
           post(message);
@@ -590,11 +595,28 @@ void main() {
       );
       expect(find.byKey(FilmKey.replayReading), findsNothing);
       await _captureNativeFilm('reading-without-replay', locale: 'vi');
+      await web.runJavaScript('window.filmTestStops = 0;');
       await tester.tap(find.byKey(FilmKey.play));
       await _until(
         tester,
         'synthesized the selected reading',
         () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
+      );
+      await _until(
+        tester,
+        'restored the same reading after its audio ended',
+        () {
+          return _has(web, '''
+          window.filmTestStops === 1 && window.filmTestPlayback?.view === 'reading' &&
+          window.filmTestPlayback?.reading?.id === 'identity' &&
+          window.filmTestPlayback?.reading?.caption === undefined &&
+          window.filmTestPlayback?.playing === false
+        ''');
+        },
+      );
+      await _captureNativeFilm(
+        'single-reading-returned-to-start',
+        locale: 'vi',
       );
       await tester.tap(find.byKey(FilmKey.viewOverview));
       final info = find.byKey(FilmKey.imageInformation);
@@ -638,10 +660,11 @@ void main() {
       await tester.tap(overviewFilm);
       await _until(
         tester,
-        'played the Sun, the Moon, and the end of the Overview clip',
+        'played all Overview scenes and returned automatically to the chart',
         () => _has(web, '''
-          window.filmTestLastReading?.[0] === 'weaknesses' &&
-          window.filmTestLastReading?.[1] === false
+          window.filmTestPlayedReadings.has('weaknesses') &&
+          window.filmTestPlayback?.view === 'overview' &&
+          window.filmTestPlayback?.playing === false
         '''),
       );
       expect(
@@ -650,10 +673,10 @@ void main() {
         ),
         'identity,personality,strengths,weaknesses',
       );
-      await tester.tap(find.byKey(FilmKey.viewOverview));
       await _until(tester, 'returned to the chart after the clip', () async {
         return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
       });
+      await _captureNativeFilm('overview-film-returned-to-chart', locale: 'vi');
       await web.runJavaScript('''
         const api = window.AstaraFilm;
         api.setNarrationError('Voice unavailable', window.filmTestPlan.filmId);
@@ -714,6 +737,23 @@ void main() {
         lessThanOrEqualTo(stage.bottom - safeBottom),
       );
       await _captureNativeFilm('full-film-past-sun', locale: 'vi');
+      await _until(
+        tester,
+        'returned to the chart after the full Film closing',
+        () async {
+          return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
+        },
+      );
+      await _captureNativeFilm('full-film-returned-to-chart', locale: 'vi');
+      await tester.tap(find.byKey(FilmKey.play));
+      await _until(
+        tester,
+        'started a new opening without regenerating Film',
+        () {
+          return _has(web, "window.filmTestPlayback?.view === 'opening'");
+        },
+      );
+      expect(film.requests, 1);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -3475,23 +3515,17 @@ void main() {
         document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
       ''');
     });
-    await _until(tester, 'restored scene controls after Overview ended', () {
-      return _has(web, '''
-        document.querySelector('.film-reading [aria-label="Play film"]:enabled') !== null &&
-        document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null &&
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
+    await _until(
+      tester,
+      'returned to the Western chart after Overview ended',
+      () {
+        return _has(web, '''
+        document.querySelector('[data-film-all-readings]') !== null &&
+        document.querySelector('.film-reading') === null
       ''');
-    });
+      },
+    );
     expect(film.requests, 1);
-    await web.runJavaScript('''
-      document.querySelector('[data-film-reading-action="sky"]').click();
-    ''');
-    await _until(tester, 'returned to the Western chart', () {
-      return _has(
-        web,
-        "document.querySelector('[data-film-all-readings]') !== null",
-      );
-    });
     await web.runJavaScript('''
       document.querySelector('[data-film-all-readings]').click();
     ''');

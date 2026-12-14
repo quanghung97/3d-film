@@ -144,7 +144,7 @@ The opening uses elapsed WebView time and automatically continues from the last 
 
 For an individual reading, the native Play button sends `narration.playReading` to Flutter when narration is prepared. The controller synthesizes a clip for the selected reading, sends its timing plan to the WebView, and starts the native player. Without narration, Play restarts that reading's own camera sequence. It does not start the full Film. Replay within a paused Film timeline still seeks the existing track.
 
-The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause restores scene controls and resuming locks them again. Overview also restores controls at the chapter end.
+The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause keeps the current position and restores scene controls; resuming locks them again. Natural completion returns the full Film and Film Overview to Your Sky without saving an end position. An individual narrated reading returns to its own idle panel with the Play control ready.
 
 The caption chevron hides the text while the playback row stays available. The Film focus control reduces the reading display to Play or Pause and the restore control. The narration clock continues while either display is hidden, and the two-line caption preview follows the current phrase when it returns.
 

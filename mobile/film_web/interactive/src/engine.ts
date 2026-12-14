@@ -513,7 +513,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   return true;
 };
 
-export const start = (id: string, chart: FilmChartPayload, withCameraSequence = false) => {
+export const start = (id: string, chart: FilmChartPayload, withCameraSequence = false, restoring = false) => {
   if (isFilmPlaying()) return;
   const reading = readingForChart(chart, id);
   if (!reading) return;
@@ -538,9 +538,10 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
   playbackCameraTrack = null;
   chartReadingCamera = null;
   audio.stop();
-  const shots = (withCameraSequence && !C.reduced || reading.target.kind === "nakshatra") ? chartReadingShots(reading, chart) : [];
+  const shots = !restoring && (withCameraSequence && !C.reduced || reading.target.kind === "nakshatra")
+    ? chartReadingShots(reading, chart) : [];
   const first = shots[0];
-  applyReading(first?.reading.id ?? id, chart);
+  applyReading(first?.reading.id ?? id, chart, restoring ? null : 0);
   if (!first || !C.cam) return;
   if (C.reduced) {
     const close = shots[shots.length - 1];
@@ -558,37 +559,25 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
 const playScriptIndex = (index: number, chart: FilmChartPayload) => {
   const id = playbackIds[index];
   if (!id) {
-    if (playingOverview) {
-      C.playing = false;
-      C.playbackPaused = true;
-      audio.stop();
-      bump();
+    if (playingOverview || C.reduced) {
+      finishPlayback();
       return;
     }
     playbackOpening = false;
-    playbackClosing = !C.reduced;
+    playbackClosing = true;
     playbackIndex = playbackIds.length;
-    playbackRemaining = playbackClosing ? CLOSING_DURATION : 0;
+    playbackRemaining = CLOSING_DURATION;
     playbackSceneBeats = [];
     playbackSceneBeatIndex = -1;
     playbackCameraTrack = null;
-    C.sceneT = C.reduced ? CLOSING_DURATION : 0;
-    C.readingElapsed = C.reduced ? CLOSING_DURATION : 0;
-    C.closingFinished = C.reduced;
+    C.sceneT = C.readingElapsed = 0;
     C.sceneBeat = "closing";
     C.sceneAspectId = null;
     C.sceneAspectIds = [];
-    if (playbackClosing) {
-      C.playing = true;
-      C.playbackPaused = false;
-      playbackEvents = sfxEventsForScene({ kind: "overview", beat: "closing", ordinal: playbackIndex });
-      audio.schedule(playbackEvents, 0);
-    } else {
-      C.playing = false;
-      C.playbackPaused = true;
-      playbackEvents = [];
-      audio.stop();
-    }
+    C.playing = true;
+    C.playbackPaused = false;
+    playbackEvents = sfxEventsForScene({ kind: "overview", beat: "closing", ordinal: playbackIndex });
+    audio.schedule(playbackEvents, 0);
     bump();
     return;
   }
@@ -882,8 +871,9 @@ export const resetForChart = () => {
   bump();
 };
 
-const returnToSky = () => {
-  if (!playingOverview && playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
+const returnToSky = (rememberPosition = true) => {
+  if (!rememberPosition) filmReturnPoint = null;
+  else if (!playingOverview && playbackChart?.film && !C.closingFinished && (C.playing || C.playbackPaused)
     && (playbackOpening || playbackClosing || C.readingId && playbackChart.film.readings.some((item) => item.id === C.readingId))) {
     filmReturnPoint = {
       filmId: playbackChart.film.id, clock: narrationPosition, elapsed: C.readingElapsed,
@@ -924,6 +914,12 @@ const returnToSky = () => {
   if (C.cam) orbit.adopt(C.cam);
   orbit.focus(null);
   bump();
+};
+
+const finishPlayback = () => {
+  const readingId = singleNarrationPlan?.segments[0]?.id;
+  if (readingId && playbackChart) start(readingId, playbackChart, false, true);
+  else returnToSky(false);
 };
 
 export const backToSky = () => {
@@ -1115,9 +1111,12 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   if (!plan || !chart) return;
   const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
     ? plan.totalDuration : Math.max(plan.openingDuration, seconds);
+  if (time >= plan.totalDuration) {
+    finishPlayback();
+    return;
+  }
   const boundaryTime = time + NATIVE_CLOCK_RESOLUTION;
   const wasPlaying = narrationIsPlaying;
-  playing = playing && time < plan.totalDuration;
   if (wasPlaying && !playing) audio.stop();
   narrationPosition = time;
   narrationPositionAt = performance.now();
@@ -1127,7 +1126,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.playbackPaused = !C.playing;
   C.narrationMode = true;
 
-  const segmentIndex = time >= plan.totalDuration ? -1 : plan.segments.findIndex(
+  const segmentIndex = plan.segments.findIndex(
     (segment) => boundaryTime < segment.start + segment.duration,
   );
   if (segmentIndex >= 0) {
@@ -1159,18 +1158,6 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   }
 
   if (plan.closingDuration <= 0 && (playingOverview || singleNarrationPlan)) {
-    const segment = plan.segments[plan.segments.length - 1];
-    if (segment) {
-      C.mode = "read";
-      C.readingId = segment.id;
-      C.activeTarget = readingForChart(chart, segment.id)?.target ?? null;
-      C.readingElapsed = segment.duration;
-      C.sceneT = segment.duration;
-    }
-    C.playing = false;
-    C.playbackPaused = true;
-    playbackOpening = false;
-    playbackClosing = false;
     return;
   }
   const closingTime = plan.closingDuration > 0
@@ -1196,8 +1183,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.sceneBeat = "closing";
   C.sceneT = closingTime;
   C.readingElapsed = closingTime;
-  C.closingFinished = time >= plan.totalDuration;
-  C.playing = playing && !C.closingFinished;
+  C.playing = playing;
   C.playbackPaused = !C.playing;
 };
 
@@ -1336,13 +1322,7 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
     C.readingElapsed += dt;
     if (playbackClosing) {
       if (C.readingElapsed >= CLOSING_DURATION) {
-        C.sceneT = CLOSING_DURATION;
-        C.playing = false;
-        C.playbackPaused = true;
-        C.closingFinished = true;
-        playbackClosing = false;
-        audio.stop();
-        bump();
+        finishPlayback();
       }
     } else {
       if (playbackCameraTrack) C.cam = cameraAtProgress(C.readingElapsed / playbackCameraTrack.durationSeconds);
