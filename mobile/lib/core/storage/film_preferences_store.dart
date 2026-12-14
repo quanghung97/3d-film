@@ -8,12 +8,8 @@ class FilmPreferencesStore {
   final String userId;
   late final _preferences = SharedPreferencesAsync();
 
-  Future<FilmReadingVoice?> readVoice() async {
-    final value = await _preferences.getString('film.voice.$userId');
-    return FilmReadingVoice.values
-        .where((voice) => voice.name == value)
-        .firstOrNull;
-  }
+  Future<String?> readVoice(String locale) =>
+      _preferences.getString('film.narrator.$userId.$locale');
 
   Future<FilmLineStyle> readStyle() async {
     final value = await _preferences.getString('film.lineStyle.$userId');
@@ -23,8 +19,10 @@ class FilmPreferencesStore {
         FilmLineStyle.blue;
   }
 
-  Future<void> saveVoice(FilmReadingVoice voice) =>
-      _preferences.setString('film.voice.$userId', voice.name);
+  Future<void> saveVoice(FilmReadingVoice voice) => _preferences.setString(
+    'film.narrator.$userId.${voice.locale}',
+    voice.name,
+  );
 
   Future<void> saveStyle(FilmLineStyle style) =>
       _preferences.setString('film.lineStyle.$userId', style.name);

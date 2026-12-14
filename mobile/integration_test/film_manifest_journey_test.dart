@@ -820,7 +820,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     final preferences = SharedPreferencesAsync();
     const settingsKeys = [
-      'film.voice.native-film',
+      'film.narrator.native-film.en',
       'film.lineStyle.native-film',
     ];
     for (final key in settingsKeys) {
@@ -845,8 +845,8 @@ void main() {
       email: 'reader@example.test',
     );
     final auth = TestAuthBloc(user: user);
-    final film = _FilmRepository(_westernManifest, _spanishFilmManifest());
-    final choice = _SpanishVoicePack();
+    final film = _FilmRepository(_westernManifest);
+    final choice = _PendingEnglishVoicePack();
     addTearDown(() {
       if (!choice.download.isCompleted) choice.download.complete();
     });
@@ -1106,18 +1106,22 @@ void main() {
       () async => find.byKey(FilmKey.overview).evaluate().isNotEmpty,
     );
     await _captureNativeFilm('overview');
+    // Keep the original manifest and prepare its audio only after selecting a
+    // narrator, so the journey controls the download and PCM independently.
     await web.runJavaScript('''
-      (() => {
-        const channel = window.AstaraFilmChannel;
-        const send = channel.postMessage.bind(channel);
-        window.AstaraFilmChannel = {postMessage: message => {
-          if (message.startsWith('{')) {
-            const event = JSON.parse(message);
-            if (event.type === 'narration.prepare' && event.locale === 'en') return;
+      const originalChannel = window.AstaraFilmChannel;
+      const originalPost = originalChannel.postMessage.bind(originalChannel);
+      window.AstaraFilmChannel = {postMessage: message => {
+        if (message.startsWith('{')) {
+          const event = JSON.parse(message);
+          if (event.type === 'film.ui') window.testVoiceUi = event;
+          if (event.type === 'narration.prepare' && !window.testEnableNarration) {
+            window.testPrepare = message;
+            return;
           }
-          send(message);
-        }};
-      })();
+        }
+        originalPost(message);
+      }};
     ''');
     await _until(tester, 'shows that the Film is being prepared', () async {
       final status = find.byKey(FilmKey.playStatus);
@@ -1185,96 +1189,89 @@ void main() {
 
     await tester.tap(find.byKey(FilmKey.settingsVoice));
     await waitForRoute(FilmKey.preferenceChange);
+    final sheet = find.byKey(FilmKey.preferenceSheet);
+    final backdrop = find.byKey(FilmKey.preferenceBackdrop);
+    expect(backdrop, findsOneWidget);
+    expect(
+      tester.getBottomRight(sheet),
+      tester.getBottomRight(find.byKey(FilmKey.settings)),
+    );
+    expect(find.byKey(FilmKey.preferenceOption('es')), findsNothing);
+    await tester.tapAt(tester.getTopLeft(sheet) + const Offset(50, -24));
+    await _until(
+      tester,
+      'dismisses the voice picker outside the sheet',
+      () async {
+        return sheet.evaluate().isEmpty;
+      },
+    );
+    await tester.tap(find.byKey(FilmKey.settingsVoice));
+    await waitForRoute(FilmKey.preferenceChange);
     await tester.drag(
       find.byKey(FilmKey.preferenceCarousel),
-      const Offset(120, 0),
+      const Offset(-130, 0),
     );
-    await _until(tester, 'centers the Spanish voice', () async {
-      final option = find.byKey(FilmKey.preferenceOption('es'));
+    await _until(tester, 'centers another English voice', () async {
+      final option = find.byKey(FilmKey.preferenceOption('en-isabella'));
       return option.evaluate().isNotEmpty &&
           tester.widget<Semantics>(option).properties.selected == true;
     });
     await _captureNativeFilm('reading-voice');
-    // Keep the native audio player and clock in the journey. Provide controlled
-    // PCM at the voice worker boundary so this doesn't depend on a model download.
+
     final pcm = base64Encode(Uint8List(22050 * 2 * 3));
     await web.runJavaScript('''
-      (() => {
       const api = window.AstaraFilm;
-      const setChart = api.setChart;
-      api.setChart = chart => {
-        window.__testFilmLocale = chart.locale;
-        setChart(chart);
-      };
       const setNarrationPlan = api.setNarrationPlan;
       api.setNarrationPlan = plan => {
-        if (plan.filmId === 'western-film-es') window.__testSpanishPlan = plan;
+        window.testNarratorPlan = plan;
         setNarrationPlan(plan);
       };
-      api.synthesizeVoice = (id, locale, text) => {
-        window.__testSpanishVoice = {locale, text};
+      api.synthesizeVoice = (id, locale, text, speaker) => {
+        window.testNarrator = {locale, text, speaker};
         window.AstaraFilmChannel.postMessage(JSON.stringify({
           type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
         }));
       };
-      const post = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
-      window.AstaraFilmChannel = {postMessage: message => {
-        if (message.startsWith('{')) {
-          const event = JSON.parse(message);
-          if (event.type === 'narration.prepare' && event.locale === 'es') {
-            window.__testSpanishNarration = event.readings[0].text;
-          }
-        }
-        post(message);
-      }};
-      })();
     ''');
     await tester.tap(find.byKey(FilmKey.preferenceChange));
-    await _until(
-      tester,
-      'displays voice download progress',
-      () async => find.byKey(FilmKey.preferenceProgress).evaluate().isNotEmpty,
-    );
+    await _until(tester, 'displays voice download progress', () async {
+      return find.byKey(FilmKey.preferenceProgress).evaluate().isNotEmpty;
+    });
     expect(await preferences.getString(settingsKeys[0]), isNull);
+    await tester.tapAt(tester.getTopLeft(sheet) + const Offset(50, -24));
+    await tester.pump();
+    expect(sheet, findsOneWidget);
     await _captureNativeFilm('reading-voice-downloading');
     choice.download.complete();
-    await _until(
-      tester,
-      'switches the content and narration manifest to Spanish',
-      () async =>
-          film.locale == 'es' &&
-          await _has(
-            web,
-            "window.__testFilmLocale === 'es' && window.__filmJourneyRetained === true && window.__testSpanishNarration === 'El cielo está listo para ti.'",
-          ),
-    );
-    expect(await preferences.getString(settingsKeys[0]), 'es');
-    await _until(
-      tester,
-      'returns to Film settings',
-      () async =>
-          find.byKey(FilmKey.settingsBack).hitTestable().evaluate().isNotEmpty,
-    );
-    expect(
-      Localizations.localeOf(tester.element(find.byKey(FilmKey.settings))),
-      const Locale('en'),
-    );
+    await waitForRoute(FilmKey.settingsBack);
+    expect(await preferences.getString(settingsKeys[0]), 'en-isabella');
+    expect(film.requests, 1);
+    expect(film.locale, 'en');
+    expect(await _has(web, 'window.__filmJourneyRetained === true'), isTrue);
     await tester.tap(find.byKey(FilmKey.settingsBack));
-    await _until(tester, 'prepares the selected voice for playback', () {
+    await _until(tester, 'reactivates the Film after settings', () {
+      return _has(web, 'window.testVoiceUi?.active === true');
+    });
+    await web.runJavaScript('''
+      window.AstaraFilm.resetNarrationForVoice();
+      window.testEnableNarration = true;
+      if (window.testPrepare) window.AstaraFilmChannel.postMessage(window.testPrepare);
+    ''');
+    await _until(tester, 'prepares the selected English speaker', () {
       return _has(
         web,
-        "Boolean(window.__testSpanishPlan?.voiceEngine && window.__testSpanishVoice?.locale === 'es' && window.__testSpanishVoice.text === 'El cielo está listo para ti.')",
+        "Boolean(window.testNarratorPlan?.voiceEngine && window.testNarrator?.locale === 'en' && window.testNarrator.speaker === 1 && window.testVoiceUi?.view === 'overview' && window.testVoiceUi.playStatus === 'ready')",
       );
     });
     await waitForRoute(FilmKey.play);
     await tester.tap(find.byKey(FilmKey.play));
     await _until(
       tester,
-      'renders the Spanish subtitle during playback',
+      'keeps English subtitles for the new narrator',
       () async {
         final caption = find.byKey(FilmKey.readingCaption);
         return caption.evaluate().isNotEmpty &&
-            tester.widget<Text>(caption).data == 'El cielo está listo para ti.';
+            tester.widget<Text>(caption).data == 'The sky is yours to read.';
       },
     );
     await _captureNativeFilm('after-playing-short-caption');
@@ -3594,12 +3591,9 @@ Future<void> _captureNativeFilm(String state, {String locale = 'en'}) async {
 }
 
 final class _FilmRepository implements IFilmRepository {
-  _FilmRepository([FilmManifest? manifest, FilmManifest? spanish])
-    : manifest = manifest ?? _manifest,
-      _spanish = spanish;
+  _FilmRepository([FilmManifest? manifest]) : manifest = manifest ?? _manifest;
 
   final FilmManifest manifest;
-  final FilmManifest? _spanish;
   final deliver = Completer<void>();
   int requests = 0;
   bool failFirstRequest = false;
@@ -3624,39 +3618,8 @@ final class _FilmRepository implements IFilmRepository {
     if (failFirstRequest && requests == 1) {
       return Stream.error(const AppFailure(AppFailureReason.aiUnavailable));
     }
-    return Stream.fromFuture(
-      deliver.future.then(
-        (_) => locale == 'es' ? _spanish ?? manifest : manifest,
-      ),
-    );
+    return Stream.fromFuture(deliver.future.then((_) => manifest));
   }
-}
-
-FilmManifest _spanishFilmManifest() {
-  final source = _westernManifest;
-  return FilmManifest(
-    filmId: 'western-film-es',
-    locale: 'es',
-    mode: source.mode,
-    chartRevision: source.chartRevision,
-    dashaAsOf: source.dashaAsOf,
-    registryVersion: source.registryVersion,
-    policyVersion: source.policyVersion,
-    knowledgeVersion: source.knowledgeVersion,
-    readings: [
-      for (final reading in source.readings)
-        FilmManifestReading(
-          readingId: reading.readingId,
-          section: reading.section,
-          slot: reading.slot,
-          configurationId: reading.configurationId,
-          sceneType: reading.sceneType,
-          sceneParams: reading.toJson()['sceneParams']! as Map<String, Object?>,
-          markdown: 'El cielo está listo para ti.',
-          evidenceIds: const [],
-        ),
-    ],
-  );
 }
 
 final class _InstalledEnglishVoicePack extends FilmVoicePackStore {
@@ -3685,8 +3648,8 @@ final class _PendingVietnameseVoicePack extends FilmVoicePackStore {
   }
 }
 
-final class _SpanishVoicePack extends FilmVoicePackStore {
-  _SpanishVoicePack() : super(locale: 'es');
+final class _PendingEnglishVoicePack extends FilmVoicePackStore {
+  _PendingEnglishVoicePack() : super(locale: 'en');
   final download = Completer<void>();
   bool _installed = false;
 

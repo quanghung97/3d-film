@@ -28,7 +28,8 @@ async function openEnglishG2P(files: VoiceFiles) {
     .replace(/ɜːɹ|ɜː|aɪ|aʊ|eɪ|oʊ|ɔɪ|dʒ|tʃ|ː|ɾ/g, phone => englishPhones[phone]);
 }
 
-export async function openParadeeVoice(files: VoiceFiles, locale: ParadeeLocale): Promise<FilmVoice> {
+export async function openParadeeVoice(files: VoiceFiles, locale: ParadeeLocale, speaker?: number): Promise<FilmVoice> {
+  const voice = locale === "en" && (speaker === 1 || speaker === 2) ? speaker : voices[locale];
   const config: Config = await (await files.fetch("config.json")).json();
   const phonemize = locale === "en" ? await openEnglishG2P(files) : await openParadeeG2P(files, locale);
   const session = await files.model();
@@ -52,7 +53,7 @@ export async function openParadeeVoice(files: VoiceFiles, locale: ParadeeLocale)
         if (!ids.length || ids.length > 510) throw new Error("Invalid Paradee phoneme count");
         yield await waveform(session, {
           input_ids: tokenTensor([0, ...ids, 0]),
-          voice: tokenTensor([voices[locale]], [1]),
+          voice: tokenTensor([voice], [1]),
           speed: floatTensor([1]),
         }, "waveform");
       }

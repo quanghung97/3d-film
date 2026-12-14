@@ -11,14 +11,18 @@ final class FilmOnnxVoice {
   final _pending = <int, Completer<PcmAudio>>{};
   int _requestId = 0;
 
-  Future<PcmAudio> synthesize(String locale, String text) async {
+  Future<PcmAudio> synthesize(
+    String locale,
+    String text, {
+    int? speaker,
+  }) async {
     final id = ++_requestId;
     final reply = Completer<PcmAudio>();
     _pending[id] = reply;
     try {
       unawaited(
         _runJavaScript(
-          'window.AstaraFilm?.synthesizeVoice?.($id, ${jsonEncode(locale)}, ${jsonEncode(text)});',
+          'window.AstaraFilm?.synthesizeVoice?.($id, ${jsonEncode(locale)}, ${jsonEncode(text)}${speaker == null ? '' : ', $speaker'});',
         ).then<void>(
           (_) {},
           onError: (Object error, StackTrace stack) {

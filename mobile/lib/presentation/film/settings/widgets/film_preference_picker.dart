@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -10,14 +12,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 /// A single carousel shared by the two Film settings sheets.
-class FilmPreferencePicker<T extends Enum> extends StatefulWidget {
+class FilmPreferencePicker<T extends Object> extends StatefulWidget {
   const FilmPreferencePicker({
     required this.title,
     required this.options,
     required this.selected,
     required this.imageSize,
     required this.slideGap,
-    required this.bottomGap,
+    required this.optionId,
     required this.label,
     required this.artwork,
     required this.onChange,
@@ -30,32 +32,78 @@ class FilmPreferencePicker<T extends Enum> extends StatefulWidget {
   final T selected;
   final double imageSize;
   final double slideGap;
-  final double bottomGap;
+  final String Function(T) optionId;
   final Widget Function(BuildContext, T) label;
   final Widget Function(T) artwork;
   final Future<void> Function(T, ValueChanged<double>) onChange;
   final String? progressMessage;
+
+  static Future<T?> show<T extends Object>(
+    BuildContext context,
+    WidgetBuilder builder,
+  ) {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final material = MaterialLocalizations.of(context);
+    return navigator.push<T>(
+      _FilmPreferenceRoute<T>(
+        builder: builder,
+        capturedThemes: InheritedTheme.capture(
+          from: context,
+          to: navigator.context,
+        ),
+        barrierLabel: material.scrimLabel,
+        blur: context.r(12),
+        sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+            ? AnimationStyle.noAnimation
+            : null,
+      ),
+    );
+  }
 
   @override
   State<FilmPreferencePicker<T>> createState() =>
       _FilmPreferencePickerState<T>();
 }
 
-class _FilmPreferencePickerState<T extends Enum>
+class _FilmPreferenceRoute<T> extends ModalBottomSheetRoute<T> {
+  _FilmPreferenceRoute({
+    required super.builder,
+    required super.capturedThemes,
+    required super.barrierLabel,
+    required this.blur,
+    super.sheetAnimationStyle,
+  }) : super(
+         isScrollControlled: true,
+         useSafeArea: true,
+         enableDrag: false,
+         backgroundColor: Colors.transparent,
+         modalBarrierColor: Colors.black54,
+       );
+
+  final double blur;
+
+  @override
+  Widget buildModalBarrier() => ClipRect(
+    child: BackdropFilter(
+      key: FilmKey.preferenceBackdrop,
+      filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+      child: super.buildModalBarrier(),
+    ),
+  );
+}
+
+class _FilmPreferencePickerState<T extends Object>
     extends State<FilmPreferencePicker<T>> {
-  static const _centerCycle = 40;
-  late int _index =
-      widget.options.length * _centerCycle +
-      widget.options.indexOf(widget.selected);
+  late int _index = widget.options.indexOf(widget.selected);
   late final _controller = PageController(
     initialPage: _index,
     viewportFraction: (widget.imageSize + widget.slideGap) / 364,
   );
   bool _saving = false;
   bool _failed = false;
-  double _progress = 0;
+  double? _progress;
 
-  T get _choice => widget.options[_index % widget.options.length];
+  T get _choice => widget.options[_index];
 
   Future<void> _confirm() async {
     if (_saving) return;
@@ -63,7 +111,7 @@ class _FilmPreferencePickerState<T extends Enum>
     setState(() {
       _saving = true;
       _failed = false;
-      _progress = 0;
+      _progress = null;
     });
     try {
       await widget.onChange(choice, (progress) {
@@ -97,29 +145,35 @@ class _FilmPreferencePickerState<T extends Enum>
       MediaQuery.textScalerOf(context).scale(labelStyle.fontSize!) *
           labelStyle.height!,
     );
-    final footerPadding = context.h(25);
     final bottom = math.max(
-      context.h(widget.bottomGap),
-      MediaQuery.paddingOf(context).bottom - footerPadding,
+      AppSpacing.md,
+      MediaQuery.viewPaddingOf(context).bottom,
     );
     final edgeFade = context.w(83);
     final colors = context.appColors;
+    final progress = _progress;
+    final downloading =
+        _saving && widget.progressMessage != null && progress != null;
     return PopScope(
       canPop: !_saving,
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(context.w(13), 0, context.w(13), bottom),
-          child: Material(
+      child: ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        child: DecoratedBox(
+          key: FilmKey.preferenceSheet,
+          decoration: BoxDecoration(
             color: const Color(0xFF161616),
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                color: colors.border.onOverlay,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppRadius.xl),
+            ),
+            border: Border(
+              top: BorderSide(
+                color: const Color(0x80FFFFFF),
                 width: context.r(1),
               ),
-              borderRadius: BorderRadius.circular(context.r(32)),
             ),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
             clipBehavior: Clip.antiAlias,
             child: SingleChildScrollView(
               child: Column(
@@ -175,19 +229,20 @@ class _FilmPreferencePickerState<T extends Enum>
                       child: PageView.builder(
                         key: FilmKey.preferenceCarousel,
                         controller: _controller,
-                        itemCount: widget.options.length * _centerCycle * 2,
+                        itemCount: widget.options.length,
                         physics: _saving
                             ? const NeverScrollableScrollPhysics()
                             : null,
                         onPageChanged: (index) =>
                             setState(() => _index = index),
                         itemBuilder: (context, index) {
-                          final option =
-                              widget.options[index % widget.options.length];
+                          final option = widget.options[index];
                           return AnimatedBuilder(
                             animation: _controller,
                             child: Semantics(
-                              key: FilmKey.preferenceOption(option.name),
+                              key: FilmKey.preferenceOption(
+                                widget.optionId(option),
+                              ),
                               selected: index == _index,
                               button: true,
                               child: GestureDetector(
@@ -247,9 +302,9 @@ class _FilmPreferencePickerState<T extends Enum>
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       context.w(25),
-                      AppSpacing.xl,
+                      AppSpacing.lg,
                       context.w(25),
-                      footerPadding,
+                      bottom,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,8 +314,7 @@ class _FilmPreferencePickerState<T extends Enum>
                           controlKey: FilmKey.preferenceChange,
                           onTap: _saving ? null : _confirm,
                         ),
-                        if ((_saving && widget.progressMessage != null) ||
-                            _failed) ...[
+                        if (downloading || _failed) ...[
                           if (_saving)
                             SizedBox(
                               height: AppSpacing.lg,
@@ -268,9 +322,9 @@ class _FilmPreferencePickerState<T extends Enum>
                                 child: LinearProgressIndicator(
                                   key: FilmKey.preferenceProgress,
                                   minHeight: context.h(2),
-                                  value: _progress == 0
+                                  value: progress == null || progress == 0
                                       ? null
-                                      : math.min(1, _progress),
+                                      : math.min(1, progress),
                                 ),
                               ),
                             )
@@ -278,7 +332,7 @@ class _FilmPreferencePickerState<T extends Enum>
                             SizedBox(height: AppSpacing.lg),
                           Text(
                             _failed
-                                ? widget.progressMessage == null
+                                ? progress == null
                                       ? l10n.filmLoadFailed
                                       : l10n.filmVoiceDownloadFailed
                                 : widget.progressMessage!,

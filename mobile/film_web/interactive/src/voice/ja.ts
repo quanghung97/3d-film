@@ -12,7 +12,8 @@ const phones: Record<string, string[]> = {
   my: ["m", "j"], ry: ["ɽ", "j"], dy: ["d", "j"], ty: ["t", "j"], fy: ["ɸ", "j"], kw: ["k", "w"], gw: ["ɡ", "w"],
 };
 
-export async function openJapaneseVoice(files: VoiceFiles): Promise<FilmVoice> {
+export async function openJapaneseVoice(files: VoiceFiles, speaker?: number): Promise<FilmVoice> {
+  const voice = speaker === 1 ? 1 : 0;
   const [config, dictionaryData]: [Config, ArrayBuffer] = await Promise.all([
     files.fetch("config.json").then(response => response.json()),
     files.fetch("dict.jtd.gz").then(response => response.arrayBuffer()),
@@ -56,7 +57,7 @@ export async function openJapaneseVoice(files: VoiceFiles): Promise<FilmVoice> {
         yield await waveform(session, {
           tokens: tokenTensor(ids),
           stress: tokenTensor(stress),
-          voice: tokenTensor([0], [1]),
+          voice: tokenTensor([voice], [1]),
           speed: floatTensor([1]),
           pitch_shift: floatTensor([0]),
           pitch_range: floatTensor([1]),

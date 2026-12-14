@@ -48,6 +48,8 @@ abstract final class FilmKey {
   static const settingsStyle = ValueKey<String>('film.settingsStyle');
   static const settingsBack = ValueKey<String>('film.settingsBack');
   static const preferenceCarousel = ValueKey<String>('film.preferenceCarousel');
+  static const preferenceSheet = ValueKey<String>('film.preferenceSheet');
+  static const preferenceBackdrop = ValueKey<String>('film.preferenceBackdrop');
   static const preferenceChange = ValueKey<String>('film.preferenceChange');
   static const preferenceClose = ValueKey<String>('film.preferenceClose');
   static const preferenceProgress = ValueKey<String>('film.preferenceProgress');

@@ -3,6 +3,7 @@ import type { FilmVoiceReply, FilmVoiceRequest } from "./voice/film_voice_worker
 
 let worker: Worker | undefined;
 let workerLocale: FilmLocale | undefined;
+let workerSpeaker: number | undefined;
 const requests = new Set<number>();
 
 function reply({ id, pcm, sampleRate }: FilmVoiceReply) {
@@ -23,17 +24,19 @@ export function releaseVoice() {
   worker?.terminate();
   worker = undefined;
   workerLocale = undefined;
+  workerSpeaker = undefined;
   for (const id of requests) reply({ id });
 }
 
-export function synthesizeVoice(id: number, locale: FilmLocale, text: string) {
-  if (workerLocale !== locale) releaseVoice();
+export function synthesizeVoice(id: number, locale: FilmLocale, text: string, speaker?: number) {
+  if (workerLocale !== locale || workerSpeaker !== speaker) releaseVoice();
   requests.add(id);
   try {
     if (!worker) {
       const current = new Worker(new URL("./voice/film_voice_worker.ts", import.meta.url), { type: "module" });
       worker = current;
       workerLocale = locale;
+      workerSpeaker = speaker;
       current.onmessage = ({ data }: MessageEvent<FilmVoiceReply>) => {
         if (current === worker) reply(data);
       };
@@ -41,7 +44,7 @@ export function synthesizeVoice(id: number, locale: FilmLocale, text: string) {
         if (current === worker) releaseVoice();
       };
     }
-    worker.postMessage({ id, locale, text } satisfies FilmVoiceRequest);
+    worker.postMessage({ id, locale, text, speaker } satisfies FilmVoiceRequest);
   } catch {
     releaseVoice();
   }

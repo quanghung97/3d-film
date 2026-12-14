@@ -4,16 +4,16 @@ import 'package:astara/l10n/app_localizations.dart';
 
 extension FilmVoiceArtwork on FilmReadingVoice {
   AssetGenImage get artwork =>
-      AssetGenImage('assets/images/film_voice_$name.webp');
+      AssetGenImage('assets/images/film_voice_$locale.webp');
 
-  SvgGenImage get flag => switch (this) {
-    FilmReadingVoice.en => Assets.icons.flags.us,
-    FilmReadingVoice.es => Assets.icons.flags.es,
-    FilmReadingVoice.fr => Assets.icons.flags.fr,
-    FilmReadingVoice.ja => Assets.icons.flags.jp,
-    FilmReadingVoice.ko => Assets.icons.flags.kr,
-    FilmReadingVoice.vi => Assets.icons.flags.vn,
-    FilmReadingVoice.zh => Assets.icons.flags.cn,
+  SvgGenImage get flag => switch (locale) {
+    'es' => Assets.icons.flags.es,
+    'fr' => Assets.icons.flags.fr,
+    'ja' => Assets.icons.flags.jp,
+    'ko' => Assets.icons.flags.kr,
+    'vi' => Assets.icons.flags.vn,
+    'zh' => Assets.icons.flags.cn,
+    _ => Assets.icons.flags.us,
   };
 }
 

@@ -37,6 +37,7 @@ import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
+import 'package:astara/presentation/film/film_device_voices.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:astara/presentation/film/film_sky_bridge.dart';
 import 'package:astara/presentation/film/film_upcoming_bridge.dart';
@@ -122,6 +123,7 @@ class _FilmScreenState extends State<FilmScreen>
   final _filmUi = ValueNotifier<FilmUiState?>(null);
   String _filmLocale = 'en';
   FilmReadingVoice? _voiceOverride;
+  String? _loadingVoiceLocale;
   FilmLineStyle _lineStyle = FilmLineStyle.blue;
   FilmPreferencesStore? _preferences;
   bool _preferencesLoaded = false;
@@ -166,25 +168,49 @@ class _FilmScreenState extends State<FilmScreen>
   Future<void> _restorePreferences() async {
     final preferences = _preferences!;
     try {
-      final voice = await preferences.readVoice();
       final style = await preferences.readStyle();
       if (!mounted) return;
-      _voiceOverride = voice;
       _lineStyle = style;
     } catch (_) {
       // Film can use the app language and default style if storage is unavailable.
     }
     if (!mounted) return;
+    while (mounted) {
+      final locale = _filmLocale;
+      await _restoreVoice(locale);
+      if (locale == _filmLocale) break;
+    }
+    if (!mounted) return;
     setState(() => _preferencesLoaded = true);
-    _useFilmLocale();
     unawaited(_sendChartIfReady());
   }
 
+  Future<void> _restoreVoice(String locale) async {
+    _loadingVoiceLocale = locale;
+    FilmReadingVoice? voice;
+    try {
+      final name = await _preferences?.readVoice(locale);
+      if (name != null) {
+        final options = await filmVoiceOptions(locale, preferredVoice: name);
+        voice = options.where((option) => option.name == name).firstOrNull;
+      }
+    } on Exception {
+      // The language's default narrator is available if storage cannot be read.
+    }
+    if (!mounted || _filmLocale != locale) return;
+    setState(() {
+      _voiceOverride = voice;
+      _loadingVoiceLocale = null;
+    });
+  }
+
   void _useFilmLocale() {
-    final locale =
-        _voiceOverride?.name ?? Localizations.localeOf(context).languageCode;
+    final locale = normalizeFilmLocale(
+      Localizations.localeOf(context).languageCode,
+    );
     if (_filmLocale == locale) return;
     _filmLocale = locale;
+    _voiceOverride = null;
     _invalidateManifest();
     _lastChartPayload = null;
     _chartSent = false;
@@ -196,30 +222,27 @@ class _FilmScreenState extends State<FilmScreen>
     FilmReadingVoice voice,
     ValueChanged<double> progress,
   ) async {
-    final pack = _voicePackFor(voice.name)!;
-    final previous = _filmLocale;
+    if (voice.locale != _filmLocale) return;
+    final pack = voice.usesDevice ? null : _voicePackFor(voice.locale);
+    final previous = _voiceOverride ?? FilmReadingVoice.defaultFor(_filmLocale);
     final token = CancelToken();
     _preferenceDownload = token;
     try {
-      final installed = await pack.isInstalled();
-      if (!installed) {
+      final needsInstall = pack != null && !await pack.isInstalled();
+      if (needsInstall) {
+        progress(0);
         await pack.install(
           cancelToken: token,
           onProgress: (bytes) =>
               progress((bytes / pack.downloadBytes).clamp(0.0, 1.0)),
         );
       }
-      if (!mounted) return;
+      if (!mounted || _filmLocale != voice.locale) return;
       await _preferences?.saveVoice(voice);
-      if (!mounted) return;
-      setState(() {
-        _voiceOverride = voice;
-        _useFilmLocale();
-      });
-      if (previous != _filmLocale) {
-        await _sendChartIfReady();
-      } else if (!installed) {
-        await _narration?.refreshVoice(voice.name);
+      if (!mounted || _filmLocale != voice.locale) return;
+      setState(() => _voiceOverride = voice);
+      if (previous.name != voice.name || needsInstall) {
+        await _narration?.refreshVoice(voice.locale);
       }
     } finally {
       if (_preferenceDownload == token) _preferenceDownload = null;
@@ -251,7 +274,9 @@ class _FilmScreenState extends State<FilmScreen>
     }
     final previous = _filmLocale;
     _useFilmLocale();
-    if (previous != _filmLocale) unawaited(_sendChartIfReady());
+    if (previous != _filmLocale && _preferencesLoaded) {
+      unawaited(_restoreVoice(_filmLocale).then((_) => _sendChartIfReady()));
+    }
   }
 
   @override
@@ -347,6 +372,7 @@ class _FilmScreenState extends State<FilmScreen>
       _controller = controller;
       _narration = FilmNarrationController(
         voicePackFor: _voicePackFor,
+        selectedVoice: () => _voiceOverride,
         downloadMissingVoicePack: _waitForVoice,
         runJavaScript: (script) => _runFilmJavaScript(
           script,
@@ -677,7 +703,13 @@ class _FilmScreenState extends State<FilmScreen>
   }
 
   Future<void> _sendChartIfReady() async {
-    if (!mounted || !_preferencesLoaded || !_pageLoaded || !_webReady) return;
+    if (!mounted ||
+        !_preferencesLoaded ||
+        _loadingVoiceLocale != null ||
+        !_pageLoaded ||
+        !_webReady) {
+      return;
+    }
     final generation = ++_chartSendGeneration;
     final controller = _controller;
     if (controller == null) return;
@@ -728,9 +760,7 @@ class _FilmScreenState extends State<FilmScreen>
     if (mounted) setState(() {});
     _sendingChartGeneration = generation;
     try {
-      final l10n = _voiceOverride == null
-          ? AppLocalizations.of(context)!
-          : lookupAppLocalizations(Locale(_filmLocale));
+      final l10n = AppLocalizations.of(context)!;
       final skyNames = _skyBridge == null
           ? null
           : {
@@ -1132,11 +1162,12 @@ class _FilmScreenState extends State<FilmScreen>
                           : () => Navigator.of(context).pop(),
                       voice:
                           _voiceOverride ??
-                          FilmReadingVoice.values.byName(
-                            normalizeFilmLocale(_filmLocale),
-                          ),
+                          FilmReadingVoice.defaultFor(_filmLocale),
                       lineStyle: _lineStyle,
-                      onVoiceChanged: _preferencesLoaded ? _changeVoice : null,
+                      onVoiceChanged:
+                          _preferencesLoaded && _loadingVoiceLocale == null
+                          ? _changeVoice
+                          : null,
                       onStyleChanged: _preferencesLoaded ? _changeStyle : null,
                       onSettingsVisibilityChanged: (open) {
                         _nativeSettingsOpen = open;

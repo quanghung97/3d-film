@@ -6,7 +6,7 @@ import type { FilmLocale } from "../film-locales";
 import { voicePcm, type FilmVoice } from "./runtime.ts";
 import { openFilmVoice } from "./models.ts";
 
-export type FilmVoiceRequest = { id: number; locale: FilmLocale; text: string };
+export type FilmVoiceRequest = { id: number; locale: FilmLocale; text: string; speaker?: number };
 export type FilmVoiceReply = { id: number; pcm?: Int16Array; sampleRate?: number };
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -15,10 +15,10 @@ env.wasm.wasmPaths = { wasm, mjs };
 
 let voice: FilmVoice | undefined;
 let queue = Promise.resolve();
-scope.onmessage = ({ data: { id, locale, text } }: MessageEvent<FilmVoiceRequest>) => {
+scope.onmessage = ({ data: { id, locale, text, speaker } }: MessageEvent<FilmVoiceRequest>) => {
   queue = queue.then(async () => {
     try {
-      voice ??= await openFilmVoice(locale);
+      voice ??= await openFilmVoice(locale, undefined, speaker);
       const pcm = await voicePcm(voice, text);
       scope.postMessage({ id, pcm, sampleRate: voice.sampleRate } satisfies FilmVoiceReply, [pcm.buffer]);
     } catch (error) {

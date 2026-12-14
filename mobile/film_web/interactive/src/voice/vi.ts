@@ -4,7 +4,8 @@ import { floatTensor, tokenTensor, waveform, type FilmVoice, type VoiceFiles } f
 
 type Pronunciation = { phonemeIds: number[]; toneIds: number[]; sylPos: number[] };
 
-export async function openVietnameseVoice(files: VoiceFiles): Promise<FilmVoice> {
+export async function openVietnameseVoice(files: VoiceFiles, speaker?: number): Promise<FilmVoice> {
+  const voice = speaker === 0 || speaker === 2 ? speaker : 1;
   const { TinyVocaG2P: g2p } = globalThis as unknown as {
     TinyVocaG2P: {
       setEnglishLexicon(text: string): void;
@@ -25,7 +26,7 @@ export async function openVietnameseVoice(files: VoiceFiles): Promise<FilmVoice>
           phoneme_ids: tokenTensor(pronunciation.phonemeIds),
           tone_ids: tokenTensor(pronunciation.toneIds),
           syl_pos: tokenTensor(pronunciation.sylPos),
-          voice_id: tokenTensor([1], [1]),
+          voice_id: tokenTensor([voice], [1]),
           speed: floatTensor([1]),
           pitch_shift: floatTensor([0]),
           pause: floatTensor([1]),

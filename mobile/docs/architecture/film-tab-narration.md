@@ -125,16 +125,20 @@ flowchart TD
     G --> H[Close sheet and prepare next playback if pack changed]
 ```
 
-The sheet offers one voice for the active Film language, with the full download size, a sample and removal. Pack files are stored in a versioned application-support directory. Vietnamese uses the existing `film_voices/tiny-voca-vi-0.2.2` installation. English, Spanish and French can be installed independently, with each install storing its own copy of the 8.5 MB Paradee speech model. The loopback server accepts `GET` and `HEAD` for the active pack’s listed files at `/voice/<locale>/<file>`.
+**Video Voice** and **Video Style** share one bottom sheet. It fills the width, draws only a top border, and blurs the settings behind it. Tapping outside dismisses the sheet unless the user is confirming a change.
+
+Film uses the current app language (English for locales without a Film translation). The voice picker shows only narrators for that language: English, Vietnamese and Japanese offer multiple speakers from their existing model. French, Spanish, Korean and Mandarin can supplement their pack with up to two distinct offline voices reported by the device. The selection is saved per account and language in `film.narrator.<account>.<locale>`; old locale-only selections no longer override the app language. Confirming a new narrator keeps the manifest and subtitles, and prepares a new local audio timeline if a manifest is already loaded. The legacy voice management sheet still shows the active pack's size, sample and removal controls.
+
+One download covers all speakers in a Film pack. Pack files are stored in a versioned application-support directory. Vietnamese uses the existing `film_voices/tiny-voca-vi-0.2.2` installation. English, Spanish and French can be installed independently, with each install storing its own copy of the 8.5 MB Paradee speech model. The loopback server accepts `GET` and `HEAD` for the active pack’s listed files at `/voice/<locale>/<file>`.
 
 | Film locale | Voice | Complete download | PCM |
 |---|---|---:|---:|
-| vi | Quỳnh Anh, TinyVoca-Vi | 15.1 MB | 24 kHz |
-| en | Heart, Paradee-8M INT8 and CMUdict | 12.2 MB | 24 kHz |
+| vi | Quỳnh Anh, Mai Anh, Trúc Ly, TinyVoca-Vi | 15.1 MB | 24 kHz |
+| en | Heart, Isabella, Puck, Paradee-8M INT8 and CMUdict | 12.2 MB | 24 kHz |
 | es | Alex, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
 | fr | Siwis, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
 | zh | Piper Chaowen INT8 | 20.7 MB | 22.05 kHz |
-| ja | F2, TinyVoca-JA v3 and Yomi NAIST-JDIC | 28.1 MB | 24 kHz |
+| ja | F2, M2, TinyVoca-JA v3 and Yomi NAIST-JDIC | 28.1 MB | 24 kHz |
 | ko | Ppaso-TTS browser build | 42.7 MB | 22.05 kHz |
 
 Film runs synthesis and preview locally after download. The worker loads only the active model family and returns PCM to Flutter, which prepares the synchronized 44.1 kHz track. Film uses the same pack for matching individual readings. English rule-based readings in a Film of another language use the system voice for English. [Voice pack sources and attribution](../../assets/film_web/voice-notices.txt)

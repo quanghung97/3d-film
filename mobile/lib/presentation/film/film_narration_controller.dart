@@ -14,6 +14,7 @@ import 'package:video_frames/video_frames.dart';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/film/film_locale.dart';
+import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/presentation/film/film_onnx_voice.dart';
 
 /// Owns Film narration audio and synchronized TTS playback.
@@ -21,6 +22,7 @@ final class FilmNarrationController {
   FilmNarrationController({
     required this.runJavaScript,
     required this._voicePackFor,
+    this.selectedVoice,
     this.downloadMissingVoicePack = false,
   }) : _voice = FilmOnnxVoice(runJavaScript) {
     _positionSubscription = _player
@@ -49,6 +51,7 @@ final class FilmNarrationController {
 
   final Future<void> Function(String script) runJavaScript;
   final FilmVoicePackStore? Function(String locale) _voicePackFor;
+  final FilmReadingVoice? Function()? selectedVoice;
   final bool downloadMissingVoicePack;
   final FilmOnnxVoice _voice;
   final FlutterTts _tts = FlutterTts();
@@ -81,6 +84,11 @@ final class FilmNarrationController {
   int? _upcomingSynthesizing;
   Future<void>? _upcomingPreparation;
   File? _upcomingFile;
+
+  FilmReadingVoice? _selectedFor(String locale) {
+    final voice = selectedVoice?.call();
+    return voice?.locale == supportedFilmLocale(locale) ? voice : null;
+  }
 
   Future<void> handleWebMessage(Map<String, dynamic> message) async {
     if (_disposed) return;
@@ -268,6 +276,7 @@ final class FilmNarrationController {
     final speech = await _voice.synthesize(
       locale,
       _spokenAngles(sample, locale),
+      speaker: _selectedFor(locale)?.speaker,
     );
     if (_disposed || generation != _previewGeneration) return;
     final cache = await getTemporaryDirectory();
@@ -379,7 +388,10 @@ final class FilmNarrationController {
 
       final locale = message['locale'] as String? ?? 'en';
       final voiceLocale = supportedFilmLocale(locale);
-      final pack = voiceLocale == null ? null : _voicePackFor(voiceLocale);
+      final voice = _selectedFor(locale);
+      final pack = voiceLocale == null || (voice?.usesDevice ?? false)
+          ? null
+          : _voicePackFor(voiceLocale);
       if (pack != null &&
           await _ensureVoicePack(
             pack,
@@ -395,6 +407,7 @@ final class FilmNarrationController {
             workDirectory,
             readings,
             pack: pack,
+            speaker: voice?.speaker,
           );
           return;
         } catch (_) {
@@ -404,7 +417,7 @@ final class FilmNarrationController {
       }
       if (_disposed || chartKey != _chartKey) return;
       await _tts.awaitSynthCompletion(true);
-      await _setVoice(locale);
+      await _setVoice(locale, voice: voice);
       await _buildNarration(message, chartKey, workDirectory, readings);
     } catch (_) {
       if (_disposed || chartKey != _chartKey) return;
@@ -418,6 +431,7 @@ final class FilmNarrationController {
     Directory workDirectory,
     List<Map<String, dynamic>> readings, {
     FilmVoicePackStore? pack,
+    int? speaker,
   }) async {
     final segments = <Map<String, Object>>[];
     final audioParts = <Int16List>[];
@@ -445,7 +459,7 @@ final class FilmNarrationController {
       );
       final source = pack == null
           ? await _synthesizeReading(text, synthesized)
-          : await _voice.synthesize(pack.locale, text);
+          : await _voice.synthesize(pack.locale, text, speaker: speaker);
       if (source == null || source.samples.isEmpty) {
         throw StateError('The Film voice returned no audio.');
       }
@@ -515,12 +529,24 @@ final class FilmNarrationController {
     );
   }
 
-  Future<void> _setVoice(String locale) async {
+  Future<void> _setVoice(String locale, {FilmReadingVoice? voice}) async {
     if (await _tts
-            .setLanguage(filmVoiceLocale(locale))
+            .setLanguage(voice?.deviceLocale ?? filmVoiceLocale(locale))
             .timeout(_synthesisTimeout) !=
         1) {
       throw StateError('The Film narration language is unavailable.');
+    }
+    if (voice != null && voice.usesDevice) {
+      final selected = await _tts
+          .setVoice({
+            'name': voice.displayName,
+            'locale': voice.deviceLocale!,
+            'identifier': ?voice.deviceIdentifier,
+          })
+          .timeout(_synthesisTimeout);
+      if (selected != 1) {
+        throw StateError('The selected Film narrator is unavailable.');
+      }
     }
     await _tts.setSpeechRate(0.48);
   }
@@ -642,6 +668,7 @@ final class FilmNarrationController {
         closingDuration: closingDuration,
         minimumDuration: reading.minimumDuration,
         current: current,
+        voice: _selectedFor(reading.locale),
       );
       if (plan == null || !current()) return;
       await _player.setFilePath(audioFile.path);
@@ -775,6 +802,7 @@ final class FilmNarrationController {
     double openingDuration = 0,
     double closingDuration = 0,
     double minimumDuration = 0,
+    FilmReadingVoice? voice,
   }) async {
     final spokenText = _spokenAngles(text, locale);
     PcmAudio? source;
@@ -783,6 +811,7 @@ final class FilmNarrationController {
         source = await _voice.synthesize(
           normalizeFilmLocale(locale),
           spokenText,
+          speaker: voice?.speaker,
         );
       } catch (_) {
         if (!current()) return null;
@@ -792,7 +821,7 @@ final class FilmNarrationController {
     if (!current()) return null;
     if (source == null) {
       await _tts.awaitSynthCompletion(true);
-      await _setVoice(locale);
+      await _setVoice(locale, voice: voice);
       if (!current()) return null;
       final speechPath = Platform.isIOS
           ? '${audioFile.path}.caf'

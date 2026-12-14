@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/services.dart';
@@ -17,10 +18,12 @@ void main() {
   late _TestPlayer player;
   late List<String> deviceLocales;
   late List<String> deviceSpeech;
+  late List<Map<Object?, Object?>> deviceVoices;
 
   setUp(() {
     deviceLocales = [];
     deviceSpeech = [];
+    deviceVoices = [];
     directory = Directory.systemTemp.createTempSync('film-clock-test-');
     addTearDown(() => directory.deleteSync(recursive: true));
     final messenger =
@@ -34,6 +37,9 @@ void main() {
     messenger.setMockMethodCallHandler(ttsChannel, (call) async {
       if (call.method == 'setLanguage') {
         deviceLocales.add(call.arguments as String);
+      }
+      if (call.method == 'setVoice') {
+        deviceVoices.add(call.arguments as Map<Object?, Object?>);
       }
       if (call.method == 'synthesizeToFile') {
         final arguments = call.arguments as Map<Object?, Object?>;
@@ -80,6 +86,47 @@ void main() {
       'clipId': 42,
     });
   });
+
+  test(
+    'a device narrator uses its own accent without downloading a pack',
+    () async {
+      final scripts = <String>[];
+      final pack = _UnavailablePack();
+      final narration = FilmNarrationController(
+        voicePackFor: (_) => pack,
+        selectedVoice: () => const FilmReadingVoice.device(
+          name: 'device:fr-ca-amelie',
+          locale: 'fr',
+          displayName: 'Amélie',
+          deviceLocale: 'fr-CA',
+          deviceIdentifier: 'fr-ca-amelie',
+        ),
+        downloadMissingVoicePack: true,
+        runJavaScript: (script) async => scripts.add(script),
+      );
+      addTearDown(narration.dispose);
+      await narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'film-fr',
+        'filmId': 'film-fr',
+        'locale': 'fr',
+        'readings': [
+          {'id': 'intro', 'text': 'Voici votre ciel.'},
+        ],
+        'readingDetails': <Map<String, Object>>[],
+      });
+      expect(deviceLocales, ['fr-CA']);
+      expect(deviceVoices, [
+        {'name': 'Amélie', 'locale': 'fr-CA', 'identifier': 'fr-ca-amelie'},
+      ]);
+      expect(deviceSpeech, ['Voici votre ciel.']);
+      expect(pack.installAttempts, 0);
+      expect(
+        scripts.any((script) => script.contains('setNarrationPlan')),
+        isTrue,
+      );
+    },
+  );
 
   test('plays a selected reading with its own native narration clip', () async {
     final scripts = <String>[];

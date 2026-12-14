@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/film/film_device_voices.dart';
 import 'package:astara/presentation/film/shared/widgets/film_control.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/settings/widgets/film_preference_assets.dart';
@@ -37,23 +37,30 @@ class FilmSettingsScreen extends StatefulWidget {
 class _FilmSettingsScreenState extends State<FilmSettingsScreen> {
   late FilmReadingVoice _voice = widget.voice;
   late FilmLineStyle _style = widget.lineStyle;
+  bool _openingVoice = false;
 
   Future<void> _pickVoice() async {
     final change = widget.onVoiceChanged;
-    if (change == null) return;
+    if (change == null || _openingVoice) return;
+    _openingVoice = true;
+    final voices = await filmVoiceOptions(
+      _voice.locale,
+      preferredVoice: _voice.name,
+    );
+    _openingVoice = false;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     final l10n = AppLocalizations.of(context)!;
-    final next = await AppBottomSheet.show<FilmReadingVoice>(
-      context: context,
-      barrierColor: Colors.transparent,
-      isDismissible: false,
-      enableDrag: false,
-      builder: (_) => FilmPreferencePicker(
+    final next = await FilmPreferencePicker.show<FilmReadingVoice>(
+      context,
+      (_) => FilmPreferencePicker(
         title: l10n.settingsReadingVoiceTitle,
-        options: FilmReadingVoice.values,
-        selected: _voice,
+        options: voices,
+        selected:
+            voices.where((voice) => voice.name == _voice.name).firstOrNull ??
+            voices.first,
         imageSize: 152,
         slideGap: 32,
-        bottomGap: 14,
+        optionId: (voice) => voice.name,
         artwork: (voice) => voice.artwork.image(fit: BoxFit.contain),
         label: (context, voice) => Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -82,16 +89,15 @@ class _FilmSettingsScreenState extends State<FilmSettingsScreen> {
     final change = widget.onStyleChanged;
     if (change == null) return;
     final l10n = AppLocalizations.of(context)!;
-    final next = await AppBottomSheet.show<FilmLineStyle>(
-      context: context,
-      barrierColor: Colors.transparent,
-      builder: (_) => FilmPreferencePicker(
+    final next = await FilmPreferencePicker.show<FilmLineStyle>(
+      context,
+      (_) => FilmPreferencePicker(
         title: l10n.filmLineColor,
         options: FilmLineStyle.values,
         selected: _style,
         imageSize: 96,
         slideGap: 64,
-        bottomGap: 17,
+        optionId: (style) => style.name,
         artwork: (style) => style.artwork.image(fit: BoxFit.contain),
         label: (context, style) => Text(
           style.title(l10n),

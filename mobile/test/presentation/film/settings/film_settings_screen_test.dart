@@ -14,6 +14,7 @@ void main() {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
+    FilmReadingVoice? saved;
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
@@ -23,42 +24,70 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: FilmSettingsScreen(
-            voice: FilmReadingVoice.es,
+            voice: FilmReadingVoice.en,
             lineStyle: FilmLineStyle.blue,
-            onVoiceChanged: (_, _) async {},
+            onVoiceChanged: (voice, _) async => saved = voice,
             onStyleChanged: (_) async {},
           ),
         ),
       ),
     );
     final change = find.byKey(FilmKey.preferenceChange);
-    final page = find.byKey(FilmKey.preferenceCarousel);
     Finder option(String id) => find.byKey(FilmKey.preferenceOption(id));
     Future<void> open(Key key) async {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
       final route = ModalRoute.of(tester.element(change))!;
-      expect(route.barrierColor, Colors.transparent);
+      expect(route.barrierDismissible, isTrue);
+      expect(find.byKey(FilmKey.preferenceBackdrop), findsOneWidget);
+      final sheet = find.byKey(FilmKey.preferenceSheet);
+      final decoration =
+          tester.widget<DecoratedBox>(sheet).decoration as BoxDecoration;
+      final border = decoration.border! as Border;
+      expect(border.top.width, greaterThan(0));
+      expect(border.left, BorderSide.none);
+      expect(border.right, BorderSide.none);
+      expect(border.bottom, BorderSide.none);
+      expect(
+        tester.getBottomLeft(sheet),
+        Offset(0, tester.view.physicalSize.height),
+      );
+      expect(tester.getSize(sheet).width, tester.view.physicalSize.width);
     }
 
     await open(FilmKey.settingsStyle);
-    expect(tester.getTopLeft(change), const Offset(38, 758));
     expect(tester.getCenter(option('blue')).dx, 195);
-    expect(tester.getCenter(option('white')).dx, 355);
-    await tester.tap(find.byKey(FilmKey.preferenceClose));
+    await tester.tapAt(const Offset(195, 130));
     await tester.pumpAndSettle();
+    expect(change, findsNothing);
 
     await open(FilmKey.settingsVoice);
-    expect(tester.getCenter(option('es')).dx, 195);
-    expect(tester.getCenter(option('en')).dx, 379);
-    await tester.drag(page, const Offset(125, 0));
+    expect(tester.getCenter(option('en')).dx, 195);
+    expect(option('es'), findsNothing);
+    expect(option('vi'), findsNothing);
+    await tester.drag(
+      find.byKey(FilmKey.preferenceCarousel),
+      const Offset(-130, 0),
+    );
     await tester.pumpAndSettle();
-    expect(tester.widget<Semantics>(option('vi')).properties.selected, isTrue);
+    final isabella = option('en-isabella');
+    expect(tester.widget<Semantics>(isabella).properties.selected, isTrue);
     tester.view.physicalSize = const Size(320, 600);
     await tester.pumpAndSettle();
-    expect(tester.getCenter(option('vi')).dx, closeTo(160, 1));
-    expect(tester.widget<Semantics>(option('vi')).properties.selected, isTrue);
+    expect(tester.getCenter(isabella).dx, closeTo(160, 1));
+    expect(tester.widget<Semantics>(isabella).properties.selected, isTrue);
     expect(change.hitTestable(), findsOneWidget);
+    await tester.tap(change);
+    await tester.pumpAndSettle();
+    expect(saved?.speaker, 1);
+    expect(saved?.locale, 'en');
+    expect(change, findsNothing);
+
+    await open(FilmKey.settingsVoice);
+    expect(tester.widget<Semantics>(isabella).properties.selected, isTrue);
+    await tester.tapAt(const Offset(160, 100));
+    await tester.pumpAndSettle();
+    expect(change, findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
