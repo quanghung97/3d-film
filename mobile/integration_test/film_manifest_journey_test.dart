@@ -750,6 +750,37 @@ void main() {
         lessThanOrEqualTo(stage.bottom - safeBottom),
       );
       await _captureNativeFilm('full-film-past-sun', locale: 'vi');
+      final play = find.byKey(FilmKey.play);
+      final caption = find.byKey(FilmKey.readingCaption);
+      final ask = find.byKey(FilmKey.ask);
+      final playingBounds = tester.getRect(reading);
+      final playingAsk = tester.getRect(ask);
+      await tester.tap(play);
+      await _until(tester, 'pauses on the same reading', () async {
+        return await _has(web, '''
+          window.filmTestPlayback?.reading?.id === 'personality' &&
+          window.filmTestPlayback?.playing === false
+        ''') &&
+            tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap !=
+                null;
+      });
+      expect(caption.hitTestable(), findsOneWidget);
+      expect(tester.getRect(reading), playingBounds);
+      expect(tester.getRect(ask), playingAsk);
+      await _captureNativeFilm('planet-reading-paused', locale: 'vi');
+
+      await tester.tap(play);
+      await _until(tester, 'resumes on the same reading', () async {
+        return await _has(web, '''
+          window.filmTestPlayback?.reading?.id === 'personality' &&
+          window.filmTestPlayback?.playing === true
+        ''') &&
+            tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap ==
+                null;
+      });
+      expect(tester.getRect(reading), playingBounds);
+      expect(tester.getRect(ask), playingAsk);
+      await _captureNativeFilm('planet-reading-resumed', locale: 'vi');
       await _until(
         tester,
         'shows the closing shot with its transport controls',

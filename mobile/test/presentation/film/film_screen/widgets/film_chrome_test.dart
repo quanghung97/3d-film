@@ -242,23 +242,27 @@ void main() {
     tester,
   ) async {
     const shortCaption = 'El cielo está listo para ti.';
-    FilmUiState reading(String caption, {bool playing = true}) => FilmUiState({
-      'view': 'reading',
-      'active': true,
-      'playing': playing,
-      'locked': playing,
-      'playStatus': 'ready',
-      'playLabel': playing ? 'Pause' : 'Play',
-      'reading': {
-        'id': 'opening',
-        'title': 'Apertura',
-        'caption': caption,
-        'text': caption,
-        'paced': true,
-      },
-      'labels': {'replay': 'Repetir lectura'},
-    });
-    final ui = ValueNotifier<FilmUiState?>(reading(shortCaption));
+    FilmUiState reading(String caption, {bool playing = true, String? text}) =>
+        FilmUiState({
+          'view': 'reading',
+          'active': true,
+          'playing': playing,
+          'locked': playing,
+          'playStatus': 'ready',
+          'playLabel': playing ? 'Pause' : 'Play',
+          'reading': {
+            'id': 'opening',
+            'title': 'Apertura',
+            'caption': caption,
+            'text': text ?? caption,
+            'paced': true,
+          },
+          'labels': {'replay': 'Repetir lectura'},
+        });
+    final transcript = List.filled(30, shortCaption).join(' ');
+    final ui = ValueNotifier<FilmUiState?>(
+      reading(shortCaption, text: transcript),
+    );
     addTearDown(ui.dispose);
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
@@ -330,8 +334,32 @@ void main() {
       ),
     );
 
-    ui.value = reading(List.filled(30, shortCaption).join(' '));
+    final sheetBeforePause = tester.getRect(sheet);
+    final ask = find.byKey(FilmKey.ask);
+    final askBeforePause = tester.getRect(ask);
+    final overview = find.byKey(FilmKey.viewOverview);
+    final overviewBeforePause = tester.getRect(overview);
+    final frameCount = frames.length;
+    ui.value = reading(shortCaption, playing: false, text: transcript);
     await tester.pump();
+    expect(tester.getRect(sheet), sheetBeforePause);
+    expect(tester.getRect(ask), askBeforePause);
+    expect(tester.getRect(overview), overviewBeforePause);
+    expect(frames.length, frameCount);
+    expect(
+      tester.widget<Text>(find.byKey(FilmKey.readingCaption)).data,
+      shortCaption,
+    );
+
+    ui.value = reading(shortCaption, text: transcript);
+    await tester.pump();
+    expect(tester.getRect(sheet), sheetBeforePause);
+    expect(tester.getRect(overview), overviewBeforePause);
+
+    ui.value = reading(transcript);
+    await tester.pump();
+    expect(tester.getSize(sheet).height, shortHeight);
+    await tester.pumpAndSettle();
     expect(tester.getSize(sheet).height, greaterThan(shortHeight));
     expect(tester.getTopLeft(sheet).dy, greaterThan(0));
     expect(credits.hitTestable(), findsNothing);

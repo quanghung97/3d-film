@@ -155,6 +155,8 @@ The same runtime flow serves Vedic and Western charts. `readingsForChart` uses t
 
 The native `film.ui` reading uses a scene's resolved planet to display the planet heading, sign, degree and house. It uses the narration locale, including English fallback. Chapter names and narration text are unchanged. The Flutter sheet meets the phone's side and bottom edges; the top stroke and rounded upper corners stay visible.
 
+The Flutter dock keeps the current caption when narration is paused or resumed. Tapping the copy still expands the transcript. When a new phrase or the transcript changes the content height, the dock animates that change, respecting the system's Reduce Motion setting.
+
 Sky and Upcoming Events project sampled longitudes onto the same per-planet radii and heights. Birth Chart starts with those tracks and retains its existing radial adjustments for overlaps. The Upcoming camera and aspect cues use those projected positions; the aspect arc starts and ends at the height of its source and target bodies.
 
 ## Verification

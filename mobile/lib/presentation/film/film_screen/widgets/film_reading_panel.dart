@@ -126,8 +126,8 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final caption = copy.text('caption');
     final readingText = copy.text('text');
     final planetary = copy.flag('planetary');
-    final showCaption =
-        !_expanded && state.playing && caption.trim().isNotEmpty;
+    final hasCaption = caption.trim().isNotEmpty;
+    final showCaption = !_expanded && hasCaption;
     final gap = SizedBox(height: AppSpacing.md);
     final sectionGap = overview ? gap : SizedBox(height: AppSpacing.xl);
     final credits = FilmImageInformation(
@@ -188,28 +188,35 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                 Text(l10n.filmExploreHint, style: paragraph),
               ] else if (showCaption || readingText.trim().isNotEmpty) ...[
                 sectionGap,
-                GestureDetector(
-                  onTap: () {
-                    if (!_expanded && !locked) action(FilmAction.holdReading);
-                    setState(() => _expanded = !_expanded);
-                  },
-                  child: showCaption
-                      ? Text(
-                          caption,
-                          key: FilmKey.readingCaption,
-                          style: paragraph.copyWith(
-                            color: AppColors.filmReadingHighlight,
+                AnimatedSize(
+                  alignment: Alignment.topCenter,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 240),
+                  curve: Curves.easeInOutCubic,
+                  child: GestureDetector(
+                    onTap: () {
+                      if (!_expanded && !locked) action(FilmAction.holdReading);
+                      setState(() => _expanded = !_expanded);
+                    },
+                    child: showCaption
+                        ? Text(
+                            caption,
+                            key: FilmKey.readingCaption,
+                            style: paragraph.copyWith(
+                              color: AppColors.filmReadingHighlight,
+                            ),
+                          )
+                        : AppMarkdown(
+                            readingText,
+                            key: ValueKey(copy.text('id')),
+                            surface: AppMarkdownSurface.dark,
+                            style: paragraph,
+                            incremental: false,
+                            maxLines: _expanded ? null : 4,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        )
-                      : AppMarkdown(
-                          readingText,
-                          key: ValueKey(copy.text('id')),
-                          surface: AppMarkdownSurface.dark,
-                          style: paragraph,
-                          incremental: false,
-                          maxLines: _expanded ? null : 4,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                  ),
                 ),
               ],
               if (overview) ...[
@@ -288,7 +295,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                             : null,
                       ),
                     ),
-                    if (!locked || planetary) ...[
+                    if (!locked || planetary || hasCaption) ...[
                       SizedBox(width: AppSpacing.md),
                       FilmControl(
                         icon: Icons.chevron_left,
