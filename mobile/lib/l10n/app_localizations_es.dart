@@ -1651,6 +1651,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu carta aún no está disponible para Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparando la narración. La película se reproducirá cuando la voz esté lista.';
+
+  @override
+  String get filmNarrationFailed =>
+      'No se pudo preparar la narración. Toca Volver a intentar.';
+
+  @override
   String get askPriestTitle => 'Preguntar a The Priest';
 
   @override

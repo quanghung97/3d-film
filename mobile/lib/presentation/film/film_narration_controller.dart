@@ -270,6 +270,17 @@ final class FilmNarrationController {
     await _queuePreparation(message, filmId, filmId, allowVoiceDownload: false);
   }
 
+  /// Generates the current Film narration again after a failed attempt.
+  Future<void> retryPreparation() async {
+    final message = _prepareMessage;
+    final filmId = _filmId;
+    if (_disposed || message == null || filmId == null) return;
+    await _prepareFuture;
+    if (_disposed || !identical(message, _prepareMessage)) return;
+    _prepared = false;
+    await _queuePreparation(message, filmId, filmId);
+  }
+
   Future<void> playVoicePreview(String locale, String sample) async {
     if (_disposed || !_appActive) return;
     final generation = ++_previewGeneration;

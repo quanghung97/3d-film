@@ -697,8 +697,13 @@ void main() {
         0,
         reason: 'A reading without narration must not start the full Film',
       );
+      expect(
+        await _has(web, 'window.filmTestLastReading?.[1] === true'),
+        isFalse,
+        reason: 'A reading without narration must not play silently',
+      );
       expect(find.byKey(FilmKey.reading), findsOneWidget);
-      await _captureNativeFilm('single-reading-without-voice', locale: 'vi');
+      await _captureNativeFilm('single-reading-voice-retry', locale: 'vi');
       await tester.tap(find.byKey(FilmKey.viewOverview));
       await _until(tester, 'returned from the selected reading', () async {
         return find.byKey(FilmKey.overview).evaluate().isNotEmpty;

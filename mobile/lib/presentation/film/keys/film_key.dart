@@ -20,6 +20,7 @@ abstract final class FilmKey {
   static const generationErrorToast = ValueKey<String>(
     'film.generationErrorToast',
   );
+  static const playbackToast = ValueKey<String>('film.playbackToast');
   static const englishFallback = ValueKey<String>('film.englishFallback');
   static const allReadings = ValueKey<String>('film.allReadings');
   static const aspectToggle = ValueKey<String>('film.aspectToggle');

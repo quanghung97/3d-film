@@ -1649,6 +1649,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filmChartUnavailable => 'بيانات خريطتك غير متاحة لفيلم بعد.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'اسأل The Priest';
 
   @override

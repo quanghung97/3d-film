@@ -1572,6 +1572,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filmChartUnavailable => 'Film 暂无可用的星盘数据。';
 
   @override
+  String get filmNarrationPreparing => '正在准备旁白。语音准备好后将播放影片。';
+
+  @override
+  String get filmNarrationFailed => '无法准备旁白。请点按重试。';
+
+  @override
   String get askPriestTitle => '向The Priest提问';
 
   @override

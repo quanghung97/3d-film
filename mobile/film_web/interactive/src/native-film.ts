@@ -54,9 +54,9 @@ export function nativeFilmState(chart: FilmChartPayload, names: SkyNames | null,
     upcomingEnabled,
     drawer: C.drawer,
     englishFallback: chart.film?.locale === "en" && filmLocale(chart.locale) !== "en",
-    playStatus: chart.film ? C.narrationReady || C.narrationError ? "ready" : "preparing"
+    playStatus: chart.film ? C.narrationError ? "voiceFailed" : C.narrationReady ? "ready" : "preparing"
       : !chart.birthTimeVerified || C.filmRequest === "unavailable" ? "unavailable" : C.filmRequest,
-    playLabel: C.playing ? film.pause : C.narrationError ? film.withoutVoice : film.play,
+    playLabel: C.playing ? film.pause : film.play,
     reading: reading && { id: reading.id, ...readingDisplayHeading(chart, reading),
       text: reading.text, paced: !!reading.ruleScene,
       caption: C.narrationMode || chart.film?.localOverview

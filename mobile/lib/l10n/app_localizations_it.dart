@@ -1646,6 +1646,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'La tua carta astrale non è ancora disponibile per Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'Chiedi a The Priest';
 
   @override

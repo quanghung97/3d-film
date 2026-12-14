@@ -1590,6 +1590,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filmChartUnavailable => 'Film에 사용할 차트가 아직 없습니다.';
 
   @override
+  String get filmNarrationPreparing => '내레이션을 준비하고 있어요. 음성이 준비되면 영상이 재생됩니다.';
+
+  @override
+  String get filmNarrationFailed => '내레이션을 준비하지 못했어요. 다시 시도를 눌러 주세요.';
+
+  @override
   String get askPriestTitle => 'The Priest에게 질문하기';
 
   @override

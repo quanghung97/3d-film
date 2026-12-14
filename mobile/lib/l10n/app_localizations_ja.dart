@@ -1586,6 +1586,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filmChartUnavailable => 'Film 用のチャートはまだ利用できません。';
 
   @override
+  String get filmNarrationPreparing => 'ナレーションを準備しています。音声の準備ができるとフィルムが再生されます。';
+
+  @override
+  String get filmNarrationFailed => 'ナレーションを準備できませんでした。再試行をタップしてください。';
+
+  @override
   String get askPriestTitle => 'The Priestに質問する';
 
   @override

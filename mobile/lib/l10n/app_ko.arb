@@ -1841,6 +1841,8 @@
     "description": "Message shown when chart film data or the embedded Film scene fails to load"
   },
   "filmChartUnavailable": "Film에 사용할 차트가 아직 없습니다.",
+  "filmNarrationPreparing": "내레이션을 준비하고 있어요. 음성이 준비되면 영상이 재생됩니다.",
+  "filmNarrationFailed": "내레이션을 준비하지 못했어요. 다시 시도를 눌러 주세요.",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"
   },

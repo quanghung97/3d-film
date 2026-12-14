@@ -1648,6 +1648,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre thème astral n’est pas encore disponible pour Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Préparation de la narration. Le film démarrera dès que la voix sera prête.';
+
+  @override
+  String get filmNarrationFailed =>
+      'La narration n’a pas pu être préparée. Touchez Réessayer.';
+
+  @override
   String get askPriestTitle => 'Consulter The Priest';
 
   @override

@@ -1105,6 +1105,13 @@ export const setNarrationError = (message: string) => {
   bump();
 };
 
+/** Return to preparing so native narration can be generated again. */
+export const clearNarrationError = () => {
+  C.narrationReady = false;
+  C.narrationError = null;
+  bump();
+};
+
 const applyNarrationTime = (seconds: number, playing: boolean) => {
   const plan = activeNarrationPlan();
   const chart = playbackChart;

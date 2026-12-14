@@ -1651,6 +1651,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filmChartUnavailable => 'Ваша карта пока недоступна для Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'Спросить The Priest';
 
   @override

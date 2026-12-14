@@ -1841,6 +1841,8 @@
     "description": "Message shown when chart film data or the embedded Film scene fails to load"
   },
   "filmChartUnavailable": "Votre thème astral n’est pas encore disponible pour Film.",
+  "filmNarrationPreparing": "Préparation de la narration. Le film démarrera dès que la voix sera prête.",
+  "filmNarrationFailed": "La narration n’a pas pu être préparée. Touchez Réessayer.",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"
   },

@@ -5,9 +5,8 @@ enum FilmPlayStatus {
   preparing,
   ready,
   failed,
-  unavailable;
-
-  bool get canStart => this == preparing || this == ready;
+  voiceFailed,
+  unavailable,
 }
 
 enum FilmAction {
@@ -15,6 +14,7 @@ enum FilmAction {
   play,
   replayFilm,
   retryFilm,
+  retryNarration,
   overview,
   readings,
   reading,
@@ -73,6 +73,7 @@ final class FilmUiState {
     'preparing' => FilmPlayStatus.preparing,
     'ready' => FilmPlayStatus.ready,
     'failed' => FilmPlayStatus.failed,
+    'voiceFailed' => FilmPlayStatus.voiceFailed,
     _ => FilmPlayStatus.unavailable,
   };
   FilmUiData get labels => data.object('labels');

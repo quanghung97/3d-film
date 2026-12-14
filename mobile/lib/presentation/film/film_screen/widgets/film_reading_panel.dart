@@ -51,15 +51,11 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final opening = state.view == FilmView.opening;
     final closing = state.view == FilmView.closing;
     final locked = data.flag('locked');
-    final filmStatus = state.playStatus;
-    final readingWithoutFilm =
-        state.view == FilmView.reading &&
-        (filmStatus == FilmPlayStatus.failed ||
-            filmStatus == FilmPlayStatus.unavailable);
-    final status = readingWithoutFilm ? FilmPlayStatus.ready : filmStatus;
+    final status = state.playStatus;
     final statusLabel = switch (status) {
       FilmPlayStatus.ready => '',
-      FilmPlayStatus.failed => labels.text('retry'),
+      FilmPlayStatus.failed ||
+      FilmPlayStatus.voiceFailed => labels.text('retry'),
       _ => labels.text(status.name),
     };
     final finished = data.flag('finished');
@@ -67,24 +63,23 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
       controlKey: FilmKey.play,
       tooltip: !state.playing && statusLabel.isNotEmpty
           ? statusLabel
-          : readingWithoutFilm
-          ? labels.text('withoutVoice')
           : data.text('playLabel'),
       icon: switch (status) {
-        FilmPlayStatus.failed => Icons.refresh_rounded,
+        FilmPlayStatus.failed ||
+        FilmPlayStatus.voiceFailed => Icons.refresh_rounded,
         FilmPlayStatus.unavailable => Icons.lock_outline_rounded,
         _ => state.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
       },
       gold: true,
-      onTap: !state.active || opening || status == FilmPlayStatus.unavailable
+      // Unavailable stays tappable so Film can explain why it cannot play.
+      onTap: !state.active || opening
           ? null
-          : () => action(
-              status == FilmPlayStatus.failed
-                  ? FilmAction.retryFilm
-                  : finished
-                  ? FilmAction.replayFilm
-                  : FilmAction.play,
-            ),
+          : () => action(switch (status) {
+              FilmPlayStatus.failed => FilmAction.retryFilm,
+              FilmPlayStatus.voiceFailed => FilmAction.retryNarration,
+              _ when finished => FilmAction.replayFilm,
+              _ => FilmAction.play,
+            }),
     );
     if (state.focused || opening || closing) {
       if (opening || (state.focused && overview)) {

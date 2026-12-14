@@ -1630,6 +1630,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get filmChartUnavailable => 'ยังไม่มีข้อมูลดวงชะตาสำหรับ Film';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'ถามThe Priest';
 
   @override

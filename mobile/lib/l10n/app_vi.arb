@@ -98,6 +98,8 @@
     "description": "Message shown when chart film data or the embedded Film scene fails to load"
   },
   "filmChartUnavailable": "Lá số của bạn chưa có dữ liệu cho Film.",
+  "filmNarrationPreparing": "Đang chuẩn bị giọng đọc. Film sẽ phát khi giọng đọc sẵn sàng.",
+  "filmNarrationFailed": "Không thể chuẩn bị giọng đọc. Nhấn Thử lại để thử lại.",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"
   },

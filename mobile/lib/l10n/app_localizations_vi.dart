@@ -1607,6 +1607,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filmChartUnavailable => 'Lá số của bạn chưa có dữ liệu cho Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Đang chuẩn bị giọng đọc. Film sẽ phát khi giọng đọc sẵn sàng.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Không thể chuẩn bị giọng đọc. Nhấn Thử lại để thử lại.';
+
+  @override
   String get askPriestTitle => 'Hỏi The Priest';
 
   @override

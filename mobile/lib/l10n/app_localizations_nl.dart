@@ -1641,6 +1641,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je horoscoop is nog niet beschikbaar voor Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'Vraag het aan The Priest';
 
   @override

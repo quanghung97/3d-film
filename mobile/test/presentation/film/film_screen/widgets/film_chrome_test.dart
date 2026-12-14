@@ -446,12 +446,17 @@ void main() {
       await tester.tap(find.byKey(FilmKey.play));
       expect(commands, contains(FilmAction.play));
       final reading = ui.value!;
-      for (final status in ['failed', 'unavailable']) {
+      // A reading never plays silently: failures retry instead of playing.
+      for (final (status, command) in [
+        ('failed', FilmAction.retryFilm),
+        ('voiceFailed', FilmAction.retryNarration),
+        ('unavailable', FilmAction.play),
+      ]) {
         ui.value = FilmUiState({...reading.data, 'playStatus': status});
         await tester.pump();
         commands.clear();
         await tester.tap(find.byKey(FilmKey.play));
-        expect(commands, [FilmAction.play], reason: status);
+        expect(commands, [command], reason: status);
       }
     },
   );
@@ -579,7 +584,9 @@ void main() {
     ui.value = const FilmUiState({...overview, 'playStatus': 'unavailable'});
     tester.view.physicalSize = const Size(320, 568);
     await tester.pump();
-    expect(tester.widget<InkWell>(play).onTap, isNull);
+    // Play stays tappable so the screen can explain why Film is unavailable.
+    await tester.tap(play);
+    expect(commands.last, FilmAction.play);
     expect(tester.widget<Text>(status).data, 'Film requires a verified chart.');
     expect(tester.takeException(), isNull);
   });

@@ -1841,6 +1841,8 @@
     "description": "Message shown when chart film data or the embedded Film scene fails to load"
   },
   "filmChartUnavailable": "Film 用のチャートはまだ利用できません。",
+  "filmNarrationPreparing": "ナレーションを準備しています。音声の準備ができるとフィルムが再生されます。",
+  "filmNarrationFailed": "ナレーションを準備できませんでした。再試行をタップしてください。",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"
   },

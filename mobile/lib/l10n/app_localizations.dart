@@ -2198,6 +2198,18 @@ abstract class AppLocalizations {
   /// **'Your chart isn\'t available for Film yet.'**
   String get filmChartUnavailable;
 
+  /// Toast shown when Play waits for Film narration to finish preparing
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing narration. Film will play when the voice is ready.'**
+  String get filmNarrationPreparing;
+
+  /// Toast shown when Film narration could not be generated and playback is blocked
+  ///
+  /// In en, this message translates to:
+  /// **'Narration could not be prepared. Tap Retry to try again.'**
+  String get filmNarrationFailed;
+
   /// Ask The Priest screen title
   ///
   /// In en, this message translates to:

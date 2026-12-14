@@ -14,7 +14,7 @@ import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
 import type { SkySample } from "./sky-timeline";
 import { upcoming } from "./film-upcoming";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
-import { installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
+import { clearNarrationError, installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
 const lineStyles = { blue: "#49ccff", green: "#89e178", white: "#f3f0dc", pink: "#ff8bcc" } as const;
 
@@ -40,6 +40,7 @@ declare global {
       synthesizeVoice: typeof synthesizeVoice;
       releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;
+      retryNarration: () => void;
       nativeAction?: (action: string, value?: unknown) => void;
       setLineStyle: (style: string) => void;
     };
@@ -184,6 +185,7 @@ const App: React.FC = () => {
       synthesizeVoice,
       releaseVoice,
       resetNarrationForVoice: resetForChart,
+      retryNarration: clearNarrationError,
     };
     return () => { resetSky(); releaseVoice(); delete window.AstaraFilm; };
   }, []);

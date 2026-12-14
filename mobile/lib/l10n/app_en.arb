@@ -1453,6 +1453,14 @@
     "description": "Message shown when chart film data or the embedded Film scene fails to load"
   },
   "filmChartUnavailable": "Your chart isn't available for Film yet.",
+  "filmNarrationPreparing": "Preparing narration. Film will play when the voice is ready.",
+  "@filmNarrationPreparing": {
+    "description": "Toast shown when Play waits for Film narration to finish preparing"
+  },
+  "filmNarrationFailed": "Narration could not be prepared. Tap Retry to try again.",
+  "@filmNarrationFailed": {
+    "description": "Toast shown when Film narration could not be generated and playback is blocked"
+  },
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"
   },

@@ -1641,6 +1641,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'Film के लिए आपकी कुंडली अभी उपलब्ध नहीं है।';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'The Priest से पूछें';
 
   @override

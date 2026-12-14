@@ -446,10 +446,10 @@ class _FilmScreenState extends State<FilmScreen>
                     ui.playStatus == FilmPlayStatus.failed ||
                     ui.playStatus == FilmPlayStatus.unavailable) {
                   _playWhenReady = null;
-                } else if (ui.active &&
-                    (_waitForVoice
-                        ? ui.playStatus == FilmPlayStatus.ready
-                        : ui.playStatus.canStart)) {
+                } else if (ui.playStatus == FilmPlayStatus.voiceFailed) {
+                  _playWhenReady = null;
+                  _showPlaybackToast(ui.playStatus);
+                } else if (ui.active && ui.playStatus == FilmPlayStatus.ready) {
                   _playWhenReady = null;
                   _nativeAction(queuedPlay);
                 }
@@ -532,12 +532,24 @@ class _FilmScreenState extends State<FilmScreen>
         !widget.isActive) {
       return;
     }
-    final status = _filmUi.value?.playStatus;
-    if (action == FilmAction.play &&
-        (status == FilmPlayStatus.pending ||
-            (_waitForVoice && status == FilmPlayStatus.preparing))) {
-      _playWhenReady = action;
-      if (!widget.localOverview) unawaited(_requestManifest());
+    if (action == FilmAction.retryNarration) {
+      unawaited(_retryNarration(controller));
+      return;
+    }
+    final ui = _filmUi.value;
+    final status = ui?.playStatus;
+    // Film playback always starts with its narration, never as a silent scene.
+    if ((action == FilmAction.play || action == FilmAction.replayFilm) &&
+        ui?.playing != true &&
+        status != FilmPlayStatus.ready) {
+      if (status == FilmPlayStatus.pending ||
+          status == FilmPlayStatus.preparing) {
+        if (_playWhenReady == null) _showPlaybackToast(status);
+        _playWhenReady = action;
+        if (!widget.localOverview) unawaited(_requestManifest());
+      } else {
+        _showPlaybackToast(status);
+      }
       return;
     }
     if (action == FilmAction.reading ||
@@ -552,6 +564,47 @@ class _FilmScreenState extends State<FilmScreen>
         controller: controller,
         generation: _loadGeneration,
       ).onError<PlatformException>((_, _) {}),
+    );
+  }
+
+  Future<void> _retryNarration(WebViewController controller) async {
+    final generation = _loadGeneration;
+    try {
+      await _runFilmJavaScript(
+        'window.AstaraFilm?.retryNarration?.();',
+        controller: controller,
+        generation: generation,
+      );
+    } on PlatformException {
+      return;
+    }
+    if (!mounted || generation != _loadGeneration) return;
+    _playWhenReady = FilmAction.play;
+    _showPlaybackToast(FilmPlayStatus.preparing);
+    await _narration?.retryPreparation();
+  }
+
+  void _showPlaybackToast(FilmPlayStatus? status) {
+    if (!mounted || !widget.isActive || !_appForeground) return;
+    final l10n = AppLocalizations.of(context)!;
+    final unavailable = _filmUi.value?.labels.text('unavailable') ?? '';
+    final (message, type) = switch (status) {
+      FilmPlayStatus.voiceFailed => (
+        l10n.filmNarrationFailed,
+        AppToastType.error,
+      ),
+      FilmPlayStatus.failed => (l10n.filmGenerationFailed, AppToastType.error),
+      FilmPlayStatus.unavailable => (
+        unavailable.isEmpty ? l10n.filmChartUnavailable : unavailable,
+        AppToastType.warning,
+      ),
+      _ => (l10n.filmNarrationPreparing, AppToastType.info),
+    };
+    AppToast.show(
+      message: message,
+      type: type,
+      duration: const Duration(seconds: 4),
+      messageKey: FilmKey.playbackToast,
     );
   }
 

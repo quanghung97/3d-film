@@ -1636,6 +1636,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get filmChartUnavailable => 'Bagan Anda belum tersedia untuk Film.';
 
   @override
+  String get filmNarrationPreparing =>
+      'Preparing narration. Film will play when the voice is ready.';
+
+  @override
+  String get filmNarrationFailed =>
+      'Narration could not be prepared. Tap Retry to try again.';
+
+  @override
   String get askPriestTitle => 'Tanya The Priest';
 
   @override
