@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart' show ChangeNotifierProvider;
 import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/notifications/push_notification_coordinator.dart';
 import 'package:astara/app/router/app_router.dart';
@@ -396,7 +397,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       child: MultiBlocProvider(
         providers: [
           if (widget.adsConsent case final consent?)
-            RepositoryProvider<AdsConsentService>.value(value: consent),
+            ChangeNotifierProvider<AdsConsentService>.value(value: consent),
           BlocProvider<AuthBloc>.value(value: _authBloc),
           BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
         ],

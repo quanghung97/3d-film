@@ -5,7 +5,7 @@ Astara measures campaigns through Google Ads linked to its existing Firebase pro
 | Entry point | Responsibility |
 | --- | --- |
 | `lib/core/analytics/ads_consent_service.dart` — `AdsConsentService` | Reads the device preference, resolves the store country, and applies Firebase Consent Mode and Meta collection gates. |
-| `lib/app/app.dart` — `_updateMeasurementPermission` | Displays the regional choice once per process and requests iOS ATT when the user or storefront default permits measurement. |
+| `lib/app/app.dart` — `AstaraApp` | Exposes the existing consent notifier to Login and Profile through `ChangeNotifierProvider.value`, keeping it alive across route changes. Displays the regional choice once per process and requests iOS ATT when measurement is permitted. |
 | `lib/presentation/nav_profile/widgets/legals_section.dart` — `LegalsSection` | Opens the same choice from Profile so the user can grant or withdraw permission. |
 | `lib/core/analytics/firebase_analytics_service.dart` — `logEvent`, `logAppStoreTransaction` | Gates existing events before enqueuing. The verified trial start uses the existing persistent claim; StoreKit 2 uses Firebase's transaction API. |
 | `lib/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart` — `_onPurchaseUpdated` | Reports new, verified, non-restore conversions. Ads purchases additionally require an explicit paid/trial flag from the API and a valid Store transaction ID, price and currency. |

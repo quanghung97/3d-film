@@ -9,6 +9,7 @@ import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/storage/secure_store.dart';
@@ -61,6 +62,52 @@ import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dar
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('App startup reaches its first route with measurement consent', (
+    tester,
+  ) async {
+    final store = _MemoryStore();
+    final consent = AdsConsentService(store);
+    final languageBloc = AppLanguageBloc(store);
+    final authBloc = _JourneyAuthBloc();
+    final manager = AppLanguageManager();
+    final router = GoRouter(
+      initialLocation: Routes.home,
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (_, _) => const Scaffold(key: HomeKey.screen),
+        ),
+      ],
+    );
+    addTearDown(consent.dispose);
+    addTearDown(languageBloc.close);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+    final ready = languageBloc.stream.firstWhere(
+      (state) => state is AppLanguageReady,
+    );
+    languageBloc.add(const AppLanguageEvent.initialRequested());
+    await ready;
+
+    var startupReady = 0;
+    await tester.pumpWidget(
+      AstaraApp(
+        adsConsent: consent,
+        onStartupReady: () => startupReady++,
+        authBloc: authBloc,
+        appLanguageBloc: languageBloc,
+        appLanguageManager: manager,
+        routerConfig: router,
+      ),
+    );
+    await _pumpJourney(tester);
+    final home = find.byKey(HomeKey.screen);
+    expect(home, findsOneWidget);
+    expect(tester.element(home).read<AdsConsentService?>(), same(consent));
+    expect(startupReady, 1);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   registerLanguageRestartJourney();
 }
 

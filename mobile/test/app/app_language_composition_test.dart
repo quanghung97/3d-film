@@ -17,6 +17,7 @@ import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/app.dart';
+import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
@@ -490,6 +491,35 @@ void main() {
     await tester.pump();
     expect(startupReady, 1);
   });
+
+  testWidgets(
+    'releases the launch screen with measurement consent enabled in the app',
+    (tester) async {
+      final harness = await _RestartHarness.create();
+      final consent = AdsConsentService(harness.store);
+      addTearDown(consent.dispose);
+      var startupReady = 0;
+
+      await tester.pumpWidget(
+        AstaraApp(
+          adsConsent: consent,
+          onStartupReady: () => startupReady++,
+          authBloc: harness.authBloc,
+          appLanguageBloc: harness.languageBloc,
+          appLanguageManager: harness.manager,
+          routerConfig: harness.router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final home = find.byKey(HomeKey.screen);
+      expect(home, findsOneWidget);
+      expect(tester.element(home).read<AdsConsentService?>(), same(consent));
+      expect(startupReady, 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final destination in [Routes.home, Routes.login]) {
     testWidgets(

@@ -57,6 +57,7 @@ dependencies:
   # 4. STATE MANAGEMENT
   # ==========================================
   flutter_bloc: ^9.1.1
+  provider: ^6.1.5+1
 
   # ==========================================
   # 5. NAVIGATION / ROUTING
