@@ -86,6 +86,28 @@ function readingContext(locale: FilmLocale) {
 }
 type ReadingContext = ReturnType<typeof readingContext>;
 
+function placementHeading(facts: PlacementCopy, locale: FilmLocale) {
+  const { copy } = translations[locale];
+  return {
+    kicker: facts.planet.toLocaleUpperCase(locale),
+    title: copy.title.planet(facts.planet, facts.sign),
+    data: [facts.sign, facts.degree, facts.house && copy.house(facts.house)].filter(Boolean).join(" · "),
+  };
+}
+
+/** Use the scene's resolved planet for the native dock, leaving chapter labels intact. */
+export function readingDisplayHeading(chart: FilmChartPayload, reading: FilmReading) {
+  const body = reading.ruleScene && reading.target.bodyId
+    ? chart.bodies.find(({ id }) => id === reading.target.bodyId) : undefined;
+  if (!body) return { title: reading.label, kicker: reading.kicker, data: reading.data };
+  const locale = filmLocale(reading.locale ?? chart.locale);
+  const heading = placementHeading({
+    planet: filmPlanetName(body.planet, locale), sign: filmSignName(body.sign, locale),
+    degree: body.degree, house: body.houseNumber,
+  }, locale);
+  return { ...heading, planetary: true };
+}
+
 const overviewReading = (chart: FilmChartPayload, { copy, signName, formatDate, locale }: ReadingContext): FilmReading => {
   const ascendant = chart.ascendant;
   const sign = ascendant ? signName(ascendant.sign) : undefined;
@@ -103,8 +125,10 @@ const overviewReading = (chart: FilmChartPayload, { copy, signName, formatDate, 
   };
 };
 
-const bodyReading = (body: FilmChartPayload["bodies"][number], { copy, placement, planetTheme, signStyle, houseTheme, locale }: ReadingContext): FilmReading => {
+const bodyReading = (body: FilmChartPayload["bodies"][number], context: ReadingContext): FilmReading => {
+  const { copy, placement, planetTheme, signStyle, houseTheme, locale } = context;
   const facts = placement(body);
+  const { kicker, title, data } = placementHeading(facts, locale);
   const subject = planetTheme(body.planet);
   const style = signStyle(body.sign);
   const theme = facts.house ? houseTheme(facts.house) : undefined;
@@ -113,9 +137,7 @@ const bodyReading = (body: FilmChartPayload["bodies"][number], { copy, placement
     subject && style ? copy.planetMeaning(subject, style, theme) : "",
   ].filter(Boolean).join(" ");
   return {
-    id: bodyReadingId(body.id), kind: "fact", kicker: facts.planet.toLocaleUpperCase(locale),
-    label: copy.title.planet(facts.planet, facts.sign),
-    data: [facts.sign, facts.degree, facts.house && copy.house(facts.house)].filter(Boolean).join(" · "),
+    id: bodyReadingId(body.id), kind: "fact", kicker, label: title, data,
     text, group: "body", locale, target: { kind: "body", id: body.id, bodyId: body.id },
   };
 };

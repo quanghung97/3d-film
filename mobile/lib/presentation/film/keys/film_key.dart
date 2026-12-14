@@ -5,6 +5,10 @@ abstract final class FilmKey {
   static const header = ValueKey<String>('film.header');
   static const overview = ValueKey<String>('film.overview');
   static const reading = ValueKey<String>('film.reading');
+  static const readingSurface = ValueKey<String>('film.readingSurface');
+  static const readingTitle = ValueKey<String>('film.readingTitle');
+  static const readingPlacement = ValueKey<String>('film.readingPlacement');
+  static const nextReading = ValueKey<String>('film.nextReading');
   static const replayReading = ValueKey<String>('film.replayReading');
   static const readingCaption = ValueKey<String>('film.readingCaption');
   static const imageInformation = ValueKey<String>('film.imageInformation');

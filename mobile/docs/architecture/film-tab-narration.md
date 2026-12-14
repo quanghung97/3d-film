@@ -153,6 +153,8 @@ The caption chevron hides the text while the playback row stays available. The F
 
 The same runtime flow serves Vedic and Western charts. `readingsForChart` uses the supplied chart data, including English major-period meanings, and Streamdown renders the Markdown while the current TTS word group is highlighted. ASC is a separate reading target with planet-like camera and playback beats. Selecting a zodiac glyph or Roman house number resolves to the same house reading. Planet focus uses bundled GLBs and highlights the associated Nakshatra relic connection points.
 
+The native `film.ui` reading uses a scene's resolved planet to display the planet heading, sign, degree and house. It uses the narration locale, including English fallback. Chapter names and narration text are unchanged. The Flutter sheet meets the phone's side and bottom edges; the top stroke and rounded upper corners stay visible.
+
 Sky and Upcoming Events project sampled longitudes onto the same per-planet radii and heights. Birth Chart starts with those tracks and retains its existing radial adjustments for overlaps. The Upcoming camera and aspect cues use those projected positions; the aspect arc starts and ends at the height of its source and target bodies.
 
 ## Verification

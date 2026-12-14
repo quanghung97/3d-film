@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { filmLabels } from '../interactive/src/film-locales.ts';
-import { groupsForChart, readingsForChart } from '../interactive/src/content.ts';
+import { groupsForChart, readingDisplayHeading, readingsForChart } from '../interactive/src/content.ts';
 import * as filmManifest from '../interactive/src/film-manifest.ts';
 const { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } = filmManifest;
 import { filmReadingQuestion } from '../interactive/src/film-questions.ts';
@@ -84,6 +84,17 @@ test('uses the resolved film scene for questions that share a chapter heading', 
   assert.match(questionAt(6), /Jupiter.*House 2/);
   assert.match(questionAt(7), /Moon.*Ashlesha.*3/);
   assert.notEqual(questionAt(4), questionAt(5));
+});
+
+test('planetary films show the target placement with the active narration locale', () => {
+  const localized = { ...chart, locale: 'vi', bodies: [{ ...jupiter, degree: '10°15′' }, moon] };
+  const vietnamese = resolveFilmManifest({ ...manifest(), locale: 'vi' }, localized);
+  assert.deepEqual(readingDisplayHeading(localized, vietnamese.readings[4]), {
+    kicker: 'SAO MỘC', title: 'Sao Mộc ở Cự Giải', data: 'Cự Giải · 10°15′ · Nhà 5', planetary: true,
+  });
+  const fallback = resolveFilmManifest(manifest(), localized, true);
+  assert.equal(readingDisplayHeading(localized, fallback.readings[4]).title, 'Jupiter in Cancer');
+  assert.equal(readingDisplayHeading(localized, vietnamese.readings[0]).title, 'Mở đầu');
 });
 
 test('asks about a Western placement when birth time and house are unavailable', () => {

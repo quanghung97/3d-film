@@ -232,7 +232,9 @@ void main() {
       await tester.tap(toggle);
       expect(commands, [FilmAction.aspects, FilmAction.aspects]);
       expect(find.byKey(FilmKey.exploreSheet), findsNothing);
-      expect(find.byKey(FilmKey.overview), findsOneWidget);
+      final panel = find.byKey(FilmKey.overview);
+      expect(tester.getRect(panel).bottomRight, const Offset(390, 844));
+      expect(tester.getRect(panel).left, 0);
     },
   );
 
@@ -293,9 +295,22 @@ void main() {
     final sheet = find.byKey(FilmKey.reading);
     final credits = find.byKey(FilmKey.imageInformation);
     final shortHeight = tester.getSize(sheet).height;
-    expect(shortHeight, lessThan(844 * .4));
-    expect(tester.getBottomLeft(sheet).dy, closeTo(844 - AppSpacing.sm, .01));
-    expect(tester.getTopLeft(sheet).dx, greaterThan(0));
+    expect(shortHeight, lessThan(844 * .56));
+    expect(tester.getBottomLeft(sheet), const Offset(0, 844));
+    expect(tester.getBottomRight(sheet), const Offset(390, 844));
+    final decoration =
+        tester
+                .widget<DecoratedBox>(find.byKey(FilmKey.readingSurface))
+                .decoration
+            as BoxDecoration;
+    expect(
+      decoration.border,
+      const Border(top: BorderSide(color: Color(0x80FFFFFF))),
+    );
+    expect(
+      decoration.borderRadius,
+      const BorderRadius.vertical(top: Radius.circular(24)),
+    );
     expect(tester.getBottomLeft(credits).dy, lessThanOrEqualTo(844 - 34));
     expect(find.byKey(FilmKey.viewOverview).hitTestable(), findsOneWidget);
     expect(frames.last[3], tester.getTopLeft(sheet).dy);
@@ -332,7 +347,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(sheet).height, lessThan(shortHeight));
     expect(credits.hitTestable(), findsOneWidget);
-    expect(tester.getBottomLeft(sheet).dy, closeTo(600 - AppSpacing.sm, .01));
+    expect(tester.getBottomLeft(sheet), const Offset(0, 600));
     expect(frames.last[3], tester.getTopLeft(sheet).dy);
 
     ui.value = reading(shortCaption, playing: false);

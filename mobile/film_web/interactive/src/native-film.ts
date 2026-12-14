@@ -1,5 +1,5 @@
 import type { FilmChartPayload } from "./chart";
-import { groupsForChart, readingForChart } from "./content";
+import { groupsForChart, readingDisplayHeading, readingForChart } from "./content";
 import { filmLabels, filmLocale, supportedFilmLocale } from "./film-locales";
 import { spokenFilmText, spokenWordsIn } from "./film-manifest";
 import { sky, type SkyNames } from "./film-sky";
@@ -57,7 +57,7 @@ export function nativeFilmState(chart: FilmChartPayload, names: SkyNames | null,
     playStatus: chart.film ? C.narrationReady || C.narrationError ? "ready" : "preparing"
       : !chart.birthTimeVerified || C.filmRequest === "unavailable" ? "unavailable" : C.filmRequest,
     playLabel: C.playing ? film.pause : C.narrationError ? film.withoutVoice : film.play,
-    reading: reading && { id: reading.id, title: reading.label, kicker: reading.kicker, data: reading.data,
+    reading: reading && { id: reading.id, ...readingDisplayHeading(chart, reading),
       text: reading.text, paced: !!reading.ruleScene,
       caption: C.narrationMode || chart.film?.localOverview
         ? captionFor(reading, reading.text, reading.locale ?? chart.locale, C.readingElapsed, C.speechDuration) : undefined },

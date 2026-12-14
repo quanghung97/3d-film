@@ -10,25 +10,19 @@ class FilmSurface extends StatelessWidget {
     required this.child,
     this.decorationKey,
     this.safeBottom = true,
-    this.roundedBottom = false,
     this.topBorderOnly = false,
     super.key,
   });
 
   final Key? decorationKey;
   final bool safeBottom;
-  final bool roundedBottom;
   final bool topBorderOnly;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     ScreenUtilPlus.of(context);
-    final corner = Radius.circular(AppRadius.xl);
-    final radius = BorderRadius.vertical(
-      top: corner,
-      bottom: roundedBottom ? corner : Radius.zero,
-    );
+    final radius = BorderRadius.vertical(top: Radius.circular(AppRadius.xl));
     const borderColor = Color(0x80FFFFFF);
     return ClipRRect(
       borderRadius: radius,

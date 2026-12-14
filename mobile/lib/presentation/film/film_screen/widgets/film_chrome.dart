@@ -1,5 +1,4 @@
 import 'package:astara/presentation/film/film_screen/widgets/film_event_detail.dart';
-import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_header.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_reading_panel.dart';
@@ -125,10 +124,6 @@ class _FilmChromeState extends State<FilmChrome> {
           builder: (context, bounds) {
             _measureFrame(ui);
             final opening = ui?.view == FilmView.opening;
-            final insetReading =
-                ui != null &&
-                !ui.focused &&
-                (ui.view == FilmView.overview || ui.view == FilmView.reading);
             final panel = switch (ui?.view) {
               FilmView.sky => FilmSkyPanel(state: ui!, action: widget.action),
               FilmView.upcoming => FilmUpcomingPanel(
@@ -177,23 +172,13 @@ class _FilmChromeState extends State<FilmChrome> {
                               _measureFrame(ui);
                               return false;
                             },
-                            child: Padding(
-                              padding: insetReading
-                                  ? EdgeInsets.fromLTRB(
-                                      AppSpacing.md,
-                                      0,
-                                      AppSpacing.md,
-                                      AppSpacing.sm,
-                                    )
-                                  : EdgeInsets.zero,
-                              child: ConstrainedBox(
-                                key: _panel,
-                                constraints: BoxConstraints(
-                                  maxWidth: context.w(560),
-                                  maxHeight: bounds.maxHeight * 0.56,
-                                ),
-                                child: SizeChangedLayoutNotifier(child: panel),
+                            child: ConstrainedBox(
+                              key: _panel,
+                              constraints: BoxConstraints(
+                                maxWidth: context.w(560),
+                                maxHeight: bounds.maxHeight * 0.56,
                               ),
+                              child: SizeChangedLayoutNotifier(child: panel),
                             ),
                           ),
                     ),

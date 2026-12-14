@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -114,35 +115,36 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
     final titleStyle = context.textTheme.title.filmPanel.copyWith(
       color: const Color(0xFFE5E0D4),
     );
+    final color = context.appColors;
     final mono = context.textTheme.body.text5Mono.copyWith(
-      color: const Color(0xCCFFFFFF),
+      color: color.text.base.whiteSecondary,
     );
     final paragraph = context.textTheme.body.text4Intrinsic.copyWith(
-      color: overview ? Colors.white : const Color(0xFFD9D6CF),
+      color: overview ? color.text.base.white : const Color(0xFFD9D6CF),
     );
     final kicker = overview ? l10n.filmYourSky : copy.text('kicker');
     final caption = copy.text('caption');
     final readingText = copy.text('text');
+    final planetary = copy.flag('planetary');
     final showCaption =
         !_expanded && state.playing && caption.trim().isNotEmpty;
     final gap = SizedBox(height: AppSpacing.md);
+    final sectionGap = overview ? gap : SizedBox(height: AppSpacing.xl);
     final credits = FilmImageInformation(
       onPressed: () => action(FilmAction.credits),
     );
     return FilmSurface(
       key: overview ? FilmKey.overview : FilmKey.reading,
-      roundedBottom: true,
+      decorationKey: FilmKey.readingSurface,
+      topBorderOnly: true,
       safeBottom: false,
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            overview ? AppSpacing.xxl : AppSpacing.lg,
+            AppSpacing.xxl,
             AppSpacing.xl,
-            max(
-              overview ? AppSpacing.xl : AppSpacing.md,
-              MediaQuery.paddingOf(context).bottom - AppSpacing.sm,
-            ),
+            max(AppSpacing.xxl, MediaQuery.viewPaddingOf(context).bottom),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,22 +159,26 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
+                          key: FilmKey.readingTitle,
                           overview
                               ? l10n.filmOverviewTitle
                               : copy.text('title'),
                           style: titleStyle,
                         ),
-                        if (!overview && copy.text('data').isNotEmpty)
+                        if (!overview && copy.text('data').isNotEmpty) ...[
+                          SizedBox(height: context.h(2)),
                           Text(
                             copy.text('data'),
+                            key: FilmKey.readingPlacement,
                             style: context.textTheme.body.text4Mono.copyWith(
                               color: mono.color,
                             ),
                           ),
+                        ],
                       ],
                     ),
                   ),
-                  SizedBox(width: AppSpacing.lg),
+                  SizedBox(width: AppSpacing.md),
                   play,
                 ],
               ),
@@ -181,7 +187,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                 gap,
                 Text(l10n.filmExploreHint, style: paragraph),
               ] else if (showCaption || readingText.trim().isNotEmpty) ...[
-                gap,
+                sectionGap,
                 GestureDetector(
                   onTap: () {
                     if (!_expanded && !locked) action(FilmAction.holdReading);
@@ -192,7 +198,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                           caption,
                           key: FilmKey.readingCaption,
                           style: paragraph.copyWith(
-                            color: const Color(0xFFFFE0AA),
+                            color: AppColors.filmReadingHighlight,
                           ),
                         )
                       : AppMarkdown(
@@ -231,7 +237,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                   style: paragraph,
                 ),
               ],
-              gap,
+              sectionGap,
               //* Film Actions Section: Ask and navigate between readings.
               if (overview)
                 Row(
@@ -282,20 +288,21 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                             : null,
                       ),
                     ),
-                    if (!locked) ...[
+                    if (!locked || planetary) ...[
                       SizedBox(width: AppSpacing.md),
                       FilmControl(
                         icon: Icons.chevron_left,
                         tooltip: labels.text('previous'),
-                        onTap: state.active
+                        onTap: state.active && !locked
                             ? () => action(FilmAction.previous)
                             : null,
                       ),
                       SizedBox(width: AppSpacing.md),
                       FilmControl(
                         icon: Icons.chevron_right,
+                        controlKey: FilmKey.nextReading,
                         tooltip: labels.text('next'),
-                        onTap: state.active
+                        onTap: state.active && !locked
                             ? () => action(FilmAction.next)
                             : null,
                       ),
@@ -303,7 +310,7 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                   ],
                 ),
               ],
-              gap,
+              sectionGap,
               Center(child: credits),
             ],
           ),

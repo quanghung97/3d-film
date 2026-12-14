@@ -88,6 +88,9 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// [calendarSupportive].
   static const calendarCaution = Color(0xFFC23526);
 
+  /// Resolved active narration color, Figma 3225:15316 (`1383:11127`).
+  static const filmReadingHighlight = Color(0xFFF4DFBA);
+
   const AppColors({
     required this.bg,
     required this.text,

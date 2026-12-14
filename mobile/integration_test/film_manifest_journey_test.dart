@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
-import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
@@ -713,19 +712,33 @@ void main() {
         () => _has(web, '!document.hidden'),
       );
       await web.runJavaScript('window.filmTestPlayedReadings.clear();');
+      await _captureNativeFilm('edge-your-sky', locale: 'vi');
       await tester.tap(find.byKey(FilmKey.play));
+      final planetaryTitle = find.byKey(FilmKey.readingTitle);
       await _until(
         tester,
         'played past the Sun when started from the main chart',
-        () => _has(web, '''
-          [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
-        '''),
+        () async =>
+            planetaryTitle.evaluate().isNotEmpty &&
+            tester.widget<Text>(planetaryTitle).data == 'Mặt Trăng ở Cự Giải' &&
+            find.byKey(FilmKey.readingPlacement).evaluate().isNotEmpty &&
+            await _has(web, '''
+              window.filmTestPlayback?.reading?.id === 'personality' &&
+              [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
+            '''),
       );
       final reading = find.byKey(FilmKey.reading);
       final stage = tester.getRect(find.byKey(FilmKey.webView));
+      expect(tester.getBottomLeft(reading), stage.bottomLeft);
+      expect(tester.getBottomRight(reading), stage.bottomRight);
+      final placement = tester.widget<Text>(
+        find.byKey(FilmKey.readingPlacement),
+      );
+      expect(placement.data, contains('Nhà 5'));
+      expect(placement.style?.fontFamily, 'IBM Plex Mono');
       expect(
-        tester.getBottomLeft(reading).dy,
-        closeTo(stage.bottom - AppSpacing.sm, .5),
+        tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap,
+        isNull,
       );
       final controls = find.byKey(FilmKey.imageInformation);
       final safeBottom = MediaQuery.viewPaddingOf(
