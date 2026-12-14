@@ -5,9 +5,9 @@ import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
-import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
+import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar_header.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
@@ -31,10 +31,6 @@ class HomeSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = context.select((AuthBloc bloc) => bloc.state.user);
-    final avatarUrl = user?.avatarUrl?.trim();
-    final avatar = avatarUrl != null && avatarUrl.isNotEmpty
-        ? NetworkImage(avatarUrl)
-        : null;
     final white = context.appColors.text.base.white;
     final label = context.textTheme.body.text4Intrinsic.copyWith(color: white);
     final destructiveColor = context.appColors.status.error;
@@ -50,6 +46,7 @@ class HomeSidebar extends StatelessWidget {
       backgroundColor: const Color(0xFF161616),
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
+        minimum: EdgeInsets.only(top: context.h(32)),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: LayoutBuilder(
@@ -64,65 +61,8 @@ class HomeSidebar extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         //* Sidebar Header Section: Brand and current account.
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const AssetGenImage(
-                                'assets/images/film_sidebar_brand.webp',
-                              ).image(
-                                width: context.r(64),
-                                height: context.r(64),
-                              ),
-                              Text('stara.', style: label),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.lg),
-                        //* Sidebar Avatar Section: Photo fills the circular frame.
-                        Center(
-                          child: Container(
-                            foregroundDecoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0x332D3A2D),
-                                width: context.r(0.25),
-                              ),
-                            ),
-                            child: CircleAvatar(
-                              key: HomeKey.sidebarAvatar,
-                              radius: context.r(16),
-                              backgroundColor: const Color(0xFFF0EDEB),
-                              backgroundImage: const AssetImage(
-                                'assets/images/home_sidebar_avatar.png',
-                              ),
-                              foregroundImage: avatar,
-                              onForegroundImageError: avatar == null
-                                  ? null
-                                  : (_, _) {},
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.sm),
-                        if (user?.email ?? user?.name case final String name)
-                          Text(
-                            name,
-                            style: label,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                          ),
-                        if (user != null)
-                          Text(
-                            user.isPro
-                                ? l10n.settingsCurrentSubscriptionProActive
-                                : l10n.settingsCurrentSubscriptionFreeActive,
-                            textAlign: TextAlign.center,
-                            style: context.textTheme.body.text5Mono.copyWith(
-                              color: white,
-                            ),
-                          ),
-                        SizedBox(height: AppSpacing.xl),
+                        HomeSidebarHeader(user: user),
+                        SizedBox(height: context.h(16)),
                         //* Sidebar Navigation Section: Select a destination in the current shell.
                         for (final destination in destinations)
                           Padding(

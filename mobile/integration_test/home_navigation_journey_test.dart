@@ -118,16 +118,24 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(HomeKey.openSidebar));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(HomeKey.sidebarDestination('profile')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(NavProfileKey.username).hitTestable(), findsOneWidget);
-      final back = find.byKey(NavProfileKey.back);
-      expect(back.hitTestable(), findsOneWidget);
+      final email = find.byKey(HomeKey.sidebarAccountEmail);
+      expect(email.hitTestable(), findsOneWidget);
+      expect(tester.widget<Text>(email).data, 'arjuna@lifelight.ast');
+      final plan = find.byKey(HomeKey.sidebarAccountPlan);
+      expect(tester.widget<Text>(plan).data, 'Free (Active)');
       final stamp = DateTime.now()
           .toIso8601String()
           .substring(0, 19)
           .replaceAll(RegExp('[-:]'), '')
           .replaceFirst('T', '-');
+      await binding.takeScreenshot(
+        'sidebar-profile-header--after-home-entry--iphone-17e--en--western--$stamp',
+      );
+      await tester.tap(find.byKey(HomeKey.sidebarDestination('profile')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(NavProfileKey.username).hitTestable(), findsOneWidget);
+      final back = find.byKey(NavProfileKey.back);
+      expect(back.hitTestable(), findsOneWidget);
       await binding.takeScreenshot(
         'profile--sidebar-entry--iphone-17e--en--western--$stamp',
       );

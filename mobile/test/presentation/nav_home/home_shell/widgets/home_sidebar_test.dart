@@ -4,6 +4,7 @@ import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -91,12 +92,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Sidebar avatar stays square on resize and fills the circle', (
+  testWidgets('Sidebar account header follows Figma and adapts on resize', (
     tester,
   ) async {
     tester.view
-      ..devicePixelRatio = 3
-      ..physicalSize = const Size(1170, 2532);
+      ..devicePixelRatio = 2
+      ..physicalSize = const Size(780, 1688);
     addTearDown(tester.view.reset);
 
     const photo = NetworkImage(_photoUrl);
@@ -119,7 +120,8 @@ void main() {
         isNewUser: false,
         hasCompletedOnboarding: true,
         language: 'en',
-        email: 'user@celestial.example',
+        email: 'user@celestial.com',
+        plan: PaymentPlan.pro,
       ),
     );
     addTearDown(auth.close);
@@ -141,7 +143,7 @@ void main() {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: HomeSidebar(
-                    selected: AppBottomNavDestination.film,
+                    selected: AppBottomNavDestination.profile,
                     onSelected: _ignoreSelection,
                   ),
                 ),
@@ -155,7 +157,8 @@ void main() {
 
     final avatar = find.byKey(HomeKey.sidebarAvatar);
     final bounds = tester.getRect(avatar);
-    expect(bounds.size, const Size.square(32));
+    expect(bounds.width, closeTo(32, 0.001));
+    expect(bounds.height, closeTo(32, 0.001));
     final drawer = tester.getRect(find.byKey(HomeKey.sidebar));
     expect(bounds.center.dx, closeTo(drawer.center.dx, 0.001));
     final fallback = tester.widget<CircleAvatar>(avatar);
@@ -173,11 +176,28 @@ void main() {
       () => captureUiEvidence(
         tester,
         HomeKey.upcomingEvidenceBoundary,
-        screen: 'sidebar-avatar',
+        screen: 'sidebar-profile-header',
         state: 'after-fallback',
         locale: 'en',
         theme: 'western',
       ),
+    );
+
+    expect(bounds.top - drawer.top, closeTo(113.33, 0.5));
+    final email = find.byKey(HomeKey.sidebarAccountEmail);
+    final plan = find.byKey(HomeKey.sidebarAccountPlan);
+    expect(tester.widget<Text>(email).data, 'user@celestial.com');
+    expect(tester.widget<Text>(email).style?.fontSize, 16);
+    expect(tester.widget<Text>(plan).data, 'PRO (Active)');
+    expect(tester.getTopLeft(email).dy - bounds.bottom, closeTo(8, 0.1));
+    expect(
+      tester.getTopLeft(plan).dy - tester.getBottomLeft(email).dy,
+      closeTo(4, 0.1),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(HomeKey.sidebarDestination('home'))).dy -
+          tester.getBottomLeft(plan).dy,
+      closeTo(32, 0.1),
     );
 
     auth.emit(
@@ -189,19 +209,36 @@ void main() {
       () => captureUiEvidence(
         tester,
         HomeKey.upcomingEvidenceBoundary,
-        screen: 'sidebar-avatar',
+        screen: 'sidebar-profile-header',
         state: 'after-account-photo',
         locale: 'en',
         theme: 'western',
       ),
     );
 
-    tester.view.physicalSize = const Size(960, 1704);
+    tester.view
+      ..physicalSize = const Size(640, 1120)
+      ..padding = const FakeViewPadding(top: 92);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
     final resized = tester.getSize(avatar);
     expect(resized.width, lessThan(32));
     expect(resized.width, closeTo(resized.height, 0.001));
+    expect(tester.getTopLeft(avatar).dy, greaterThan(46));
+    expect(email.hitTestable(), findsOneWidget);
+    expect(plan.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'sidebar-profile-header',
+        state: 'after-large-text',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
   });
 }
 

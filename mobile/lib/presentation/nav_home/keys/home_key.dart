@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 abstract final class HomeKey {
   static const sidebar = ValueKey<String>('home.sidebar');
   static const sidebarAvatar = ValueKey<String>('home.sidebarAvatar');
+  static const sidebarAccountEmail = ValueKey<String>(
+    'home.sidebarAccountEmail',
+  );
+  static const sidebarAccountPlan = ValueKey<String>('home.sidebarAccountPlan');
   static const openSidebar = ValueKey<String>('home.openSidebar');
   static const sidebarDeleteAccount = ValueKey<String>(
     'home.sidebarDeleteAccount',
