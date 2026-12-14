@@ -148,6 +148,21 @@ void main() {
     final ask = find.byKey(FilmKey.eventDetailAsk);
     final preview = find.byKey(FilmKey.eventDetailPreview);
     final reading = find.byKey(FilmKey.eventDetailStory);
+    final surface = find.byKey(FilmKey.eventDetailSurface);
+    void expectTopBorderOnly() {
+      final decoration =
+          tester.widget<DecoratedBox>(surface).decoration as BoxDecoration;
+      expect(
+        decoration.border,
+        const Border(top: BorderSide(color: Color(0x80FFFFFF))),
+      );
+      expect(
+        decoration.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(24)),
+      );
+    }
+
+    expectTopBorderOnly();
     expect(tester.widget<AppMarkdown>(preview).data, 'Moon in Libra: $lead');
     expect(reading, findsNothing);
     expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
@@ -160,6 +175,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
+    expectTopBorderOnly();
     expect(preview, findsNothing);
     expect(tester.widget<AppMarkdown>(reading).data, story);
     expect(

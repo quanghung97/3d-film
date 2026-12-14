@@ -8,13 +8,17 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 class FilmSurface extends StatelessWidget {
   const FilmSurface({
     required this.child,
+    this.decorationKey,
     this.safeBottom = true,
     this.roundedBottom = false,
+    this.topBorderOnly = false,
     super.key,
   });
 
+  final Key? decorationKey;
   final bool safeBottom;
   final bool roundedBottom;
+  final bool topBorderOnly;
   final Widget child;
 
   @override
@@ -25,18 +29,21 @@ class FilmSurface extends StatelessWidget {
       top: corner,
       bottom: roundedBottom ? corner : Radius.zero,
     );
+    const borderColor = Color(0x80FFFFFF);
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: context.r(12), sigmaY: context.r(12)),
         child: DecoratedBox(
+          key: decorationKey,
           decoration: BoxDecoration(
             color: const Color(0x99080B11),
             borderRadius: radius,
-            border: Border.all(
-              color: const Color(0x80FFFFFF),
-              width: context.r(0.75),
-            ),
+            border: topBorderOnly
+                ? Border(
+                    top: BorderSide(color: borderColor, width: context.r(1)),
+                  )
+                : Border.all(color: borderColor, width: context.r(0.75)),
           ),
           child: Material(
             type: MaterialType.transparency,

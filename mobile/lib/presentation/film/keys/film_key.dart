@@ -49,6 +49,7 @@ abstract final class FilmKey {
       ValueKey('film.preferenceOption.$id');
   static const exitFocus = ValueKey<String>('film.exitFocus');
   static const eventDetail = ValueKey<String>('film.eventDetail');
+  static const eventDetailSurface = ValueKey<String>('film.eventDetailSurface');
   static const eventDetailBack = ValueKey<String>('film.eventDetailBack');
   static const eventDetailToggle = ValueKey<String>('film.eventDetailToggle');
   static const eventDetailPreview = ValueKey<String>('film.eventDetailPreview');

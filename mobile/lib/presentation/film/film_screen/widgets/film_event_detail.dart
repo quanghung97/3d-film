@@ -127,6 +127,8 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
               ),
               child: topicIndex < 0
                   ? FilmSurface(
+                      decorationKey: FilmKey.eventDetailSurface,
+                      topBorderOnly: true,
                       child: Center(
                         child: data.flag('failed')
                             ? TextButton(
@@ -146,7 +148,9 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                         Positioned.fill(
                           top: context.h(12),
                           child: FilmSurface(
+                            decorationKey: FilmKey.eventDetailSurface,
                             safeBottom: false,
+                            topBorderOnly: true,
                             child: _EventContent(
                               card: card,
                               data: data,

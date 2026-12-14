@@ -273,12 +273,24 @@ void main() {
       final play = find.byKey(FilmKey.eventDetailPlay);
       final preview = find.byKey(FilmKey.eventDetailPreview);
       final story = find.byKey(FilmKey.eventDetailStory);
+      final surface = find.byKey(FilmKey.eventDetailSurface);
+      void expectPanelEdges() {
+        final decoration =
+            tester.widget<DecoratedBox>(surface).decoration as BoxDecoration;
+        final stroke = decoration.border! as Border;
+        expect(stroke.top.width, greaterThan(0));
+        expect(stroke.left, BorderSide.none);
+        expect(stroke.right, BorderSide.none);
+        expect(stroke.bottom, BorderSide.none);
+      }
+
       if (screen.size == const Size(390, 844)) {
         expect(tester.getRect(play), const Rect.fromLTWH(24, 775, 342, 44));
       }
       expect(preview, findsOneWidget);
       expect(story, findsNothing);
       await _captureUpcomingScreen(binding, 'event-collapsed');
+      expectPanelEdges();
       await tester.tap(toggle);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
@@ -291,6 +303,7 @@ void main() {
       expect(toggle.hitTestable(), findsOneWidget);
       expect(story, findsOneWidget);
       await _captureUpcomingScreen(binding, 'event-expanded');
+      expectPanelEdges();
       expect(preview, findsNothing);
       expect(
         tester.widget<AppMarkdown>(story).data,
