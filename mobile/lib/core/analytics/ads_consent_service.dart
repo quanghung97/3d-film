@@ -155,13 +155,23 @@ final class AdsConsentService extends ChangeNotifier {
       if (_advertisingAllowed) await _initializeMeta();
       if (_metaInitialized) {
         await meta.setAdvertiserIdCollectionEnabled(_advertisingAllowed);
-        // Keep automatic SDK flushing off; only the consent-checked path
-        // explicitly flushes after activation or a verified conversion.
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          // Meta Android drops session events when auto-logging is disabled.
+          // Disable automatic IAP reporting in Meta Events Manager.
+          if (!_advertisingAllowed) {
+            await meta.setFlushBehavior(FlushBehavior.explicitOnly);
+          }
+          await meta.setAutoLogAppEventsEnabled(_advertisingAllowed);
+          if (_advertisingAllowed) {
+            await meta.setFlushBehavior(FlushBehavior.auto);
+          }
+        }
         if (_advertisingAllowed && !_metaActivated) {
           await meta.activateApp();
           if (_advertisingAllowed) await meta.flush();
           _metaActivated = true;
         }
+        if (!_advertisingAllowed) _metaActivated = false;
       }
     } catch (error, stack) {
       appTalker.error('Meta measurement consent update failed', error, stack);

@@ -8,7 +8,8 @@ import 'package:crypto/crypto.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
 import 'package:injectable/injectable.dart';
 
-/// Sends only verified conversions. It never forwards an account ID or receipt.
+/// Sends completed registrations and verified billing conversions.
+/// It never forwards an account ID or receipt.
 @lazySingleton
 final class AdsConversionReporter {
   AdsConversionReporter(this._consent, this._tiktok, this._store);
@@ -17,6 +18,12 @@ final class AdsConversionReporter {
   final TikTokAdsEvents _tiktok;
   final SecureStore _store;
   final _claimed = <String>{};
+
+  Future<void> registration(String method) => _report('Meta', () async {
+    final meta = _consent.meta;
+    await meta.logCompletedRegistration(registrationMethod: method);
+    if (_consent.advertisingAllowed) await meta.flush();
+  });
 
   Future<void> trial({required String eventId, required String productId}) =>
       _send(eventId: eventId, productId: productId, isTrial: true);

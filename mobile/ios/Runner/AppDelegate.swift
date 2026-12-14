@@ -1,3 +1,4 @@
+import AdServices
 import Flutter
 import FirebaseAnalytics
 import FirebaseCore
@@ -31,5 +32,22 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AstaraAppleAds") else {
+      return
+    }
+    let channel = FlutterMethodChannel(
+      name: "com.geniport.astara/apple_ads",
+      binaryMessenger: registrar.messenger()
+    )
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "attributionToken" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .utility).async {
+        let token = try? AAAttribution.attributionToken()
+        DispatchQueue.main.async { result(token) }
+      }
+    }
   }
 }

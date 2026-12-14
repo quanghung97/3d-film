@@ -9,7 +9,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:astara/app/app.dart';
 import 'package:astara/app/di/injection.dart';
 import 'package:astara/core/analytics/ads_consent_service.dart';
+import 'package:astara/core/analytics/apple_ads_attribution.dart';
 import 'package:astara/core/analytics/tiktok_ads_events.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/logging/app_bloc_observer.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/firebase_options.dart';
@@ -37,6 +39,7 @@ Future<void> main() async {
   await configureDependencies();
   final adsConsent = sl<AdsConsentService>();
   sl<TikTokAdsEvents>().attach();
+  sl<AppleAdsAttribution>().attach(sl<AuthBloc>());
   unawaited(adsConsent.initialize());
   // Push notifications are best-effort: the service swallows its own errors,
   // so this never blocks startup.

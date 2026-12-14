@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:facebook_app_events/facebook_app_events.dart';
 // Firebase's bundled platform test APIs; no added runtime dependency.
 // ignore: depend_on_referenced_packages
 import 'package:firebase_core_platform_interface/test.dart';
@@ -10,10 +11,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/ads_consent_service.dart';
+import 'package:astara/core/analytics/ads_conversion_reporter.dart';
 import 'package:astara/core/analytics/firebase_analytics_service.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
 import 'package:astara/core/analytics/analytics_value.dart';
+import 'package:astara/core/analytics/tiktok_ads_events.dart';
 import 'package:astara/core/storage/secure_store.dart';
 
 void main() {
@@ -57,6 +60,76 @@ void main() {
         .setMockDecodedMessageHandler<Object?>(channel, null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockDecodedMessageHandler<Object?>(transactionChannel, null);
+  });
+
+  test('only consented new registrations are mirrored to Meta', () async {
+    const meta = MethodChannel(channelName);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final metaCalls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(meta, (call) async {
+      metaCalls.add(call);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(meta, null));
+    for (final name in ['setConsent', 'setAnalyticsCollectionEnabled']) {
+      final consentChannel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.firebase_analytics_platform_interface.FirebaseAnalyticsHostApi.$name',
+        FirebaseAnalyticsHostApi.pigeonChannelCodec,
+      );
+      messenger.setMockDecodedMessageHandler(
+        consentChannel,
+        (_) async => [null],
+      );
+      addTearDown(
+        () => messenger.setMockDecodedMessageHandler(consentChannel, null),
+      );
+    }
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final consent = AdsConsentService(store);
+    addTearDown(consent.dispose);
+    await consent.setDecision(false);
+    await consent.initialize();
+    final service = FirebaseAnalyticsService(
+      store,
+      consent: consent,
+      conversions: AdsConversionReporter(
+        consent,
+        TikTokAdsEvents(consent),
+        store,
+      ),
+    );
+    const params = {AnalyticsParam.method: AnalyticsValue.text('apple')};
+    metaCalls.clear();
+    await service.logEvent(AnalyticsEvent.signUp, parameters: params);
+    expect(metaCalls, isEmpty);
+    await consent.setDecision(true);
+    expect(
+      metaCalls
+          .where((call) => call.method == 'setAutoLogAppEventsEnabled')
+          .map((call) => call.arguments),
+      [true],
+    );
+    metaCalls.clear();
+    await service.logEvent(AnalyticsEvent.login, parameters: params);
+    expect(metaCalls, isEmpty);
+    await service.logEvent(AnalyticsEvent.signUp, parameters: params);
+
+    expect(metaCalls.map((call) => call.method), ['logEvent', 'flush']);
+    final eventArgs = metaCalls.first.arguments as Map<Object?, Object?>;
+    expect(eventArgs['name'], FacebookAppEvents.eventNameCompletedRegistration);
+    expect(eventArgs['parameters'], {
+      FacebookAppEvents.paramNameRegistrationMethod: 'apple',
+    });
+    expect(calls, hasLength(2));
+    metaCalls.clear();
+    await consent.setDecision(false);
+    expect(
+      metaCalls
+          .where((call) => call.method == 'setAutoLogAppEventsEnabled')
+          .map((call) => call.arguments),
+      [false],
+    );
   });
 
   group('start_trial conversion dedupe at the Firebase SDK boundary', () {

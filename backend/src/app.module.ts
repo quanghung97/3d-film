@@ -39,6 +39,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { I18nModule } from './i18n/i18n.module';
 import { FirebaseModule } from './common/firebase/firebase.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AdsModule } from './modules/ads/ads.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 
 // tenant.middleware.ts is intentionally un-wired — Astara is B2C single-tenant (schema: public)
@@ -86,6 +87,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     NotificationsModule,
     FirebaseModule,
     AdminModule,
+    AdsModule,
   ],
   controllers: [],
   providers: [

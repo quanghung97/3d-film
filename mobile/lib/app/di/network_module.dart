@@ -83,6 +83,7 @@ abstract class NetworkModule {
 
   bool _canLog(RequestOptions request) =>
       !request.uri.path.contains('/journal/') &&
+      !request.uri.path.endsWith('/ads/apple-attribution') &&
       !request.uri.path.endsWith('/vedic/chart-film');
 
   TalkerDioLogger _logger() => TalkerDioLogger(

@@ -78,6 +78,10 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     } finally {
       if (trialEventId != null) _pendingTrials.remove(trialEventId);
     }
+    if (event == AnalyticsEvent.signUp) {
+      final method = parameters?[AnalyticsParam.method]?.wireValue;
+      if (method is String) await conversions?.registration(method);
+    }
   }
 
   @override

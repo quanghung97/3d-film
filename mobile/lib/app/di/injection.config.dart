@@ -19,6 +19,7 @@ import 'package:isar_community/isar.dart' as _i214;
 
 import '../../core/analytics/ads_consent_service.dart' as _i80;
 import '../../core/analytics/ads_conversion_reporter.dart' as _i15;
+import '../../core/analytics/apple_ads_attribution.dart' as _i628;
 import '../../core/analytics/event_tracking_manager.dart' as _i419;
 import '../../core/analytics/firebase_analytics_service.dart' as _i630;
 import '../../core/analytics/i_analytics_service.dart' as _i644;
@@ -37,6 +38,7 @@ import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/services/device_timezone_service.dart' as _i287;
 import '../../core/storage/installation_id.dart' as _i191;
 import '../../core/storage/secure_store.dart' as _i571;
+import '../../data/ads/apis/apple_attribution_api.dart' as _i317;
 import '../../data/astrology/apis/life_map_basic_info_api.dart' as _i97;
 import '../../data/astrology/apis/life_map_chart_api.dart' as _i1053;
 import '../../data/astrology/datasources/life_map_chart_isar_data_source.dart'
@@ -345,6 +347,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i317.AppleAttributionApi>(
+      () => _i317.AppleAttributionApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i97.LifeMapBasicInfoApi>(
       () => _i97.LifeMapBasicInfoApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -535,6 +540,13 @@ extension GetItInjectableX on _i174.GetIt {
         cache: gh<_i194.LifeMapChartIsarDataSource>(),
         sessionStore: gh<_i541.LocalAuthSessionStore>(),
         languageManager: gh<_i741.AppLanguageManager>(),
+      ),
+    );
+    gh.lazySingleton<_i628.AppleAdsAttribution>(
+      () => _i628.AppleAdsAttribution(
+        gh<_i80.AdsConsentService>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i317.AppleAttributionApi>(),
       ),
     );
     gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
