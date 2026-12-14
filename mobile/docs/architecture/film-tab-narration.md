@@ -148,6 +148,8 @@ The caption chevron hides the text while the playback row stays available. The F
 
 The same runtime flow serves Vedic and Western charts. `readingsForChart` uses the supplied chart data, including English major-period meanings, and Streamdown renders the Markdown while the current TTS word group is highlighted. ASC is a separate reading target with planet-like camera and playback beats. Selecting a zodiac glyph or Roman house number resolves to the same house reading. Planet focus uses bundled GLBs and highlights the associated Nakshatra relic connection points.
 
+Sky and Upcoming Events project sampled longitudes onto the same per-planet radii and heights. Birth Chart starts with those tracks and retains its existing radial adjustments for overlaps. The Upcoming camera and aspect cues use those projected positions; the aspect arc starts and ends at the height of its source and target bodies.
+
 ## Verification
 
 The iPhone 18 Pro Max simulator Film journeys download each real pack, verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. They also exercise removing the six new packs and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)

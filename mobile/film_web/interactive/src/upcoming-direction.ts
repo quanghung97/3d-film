@@ -28,7 +28,8 @@ export function upcomingAspectPoints(chart: FilmChartPayload, aspect: EventAspec
   return arc.map((longitude, i) => {
     const t = i / (arc.length - 1);
     const rise = Math.sin(Math.PI * t);
-    return lonToVec(longitude, start + (end - start) * t - 14 * rise, LIFT + 9 * rise);
+    const height = from.point.y + (to.point.y - from.point.y) * t;
+    return lonToVec(longitude, start + (end - start) * t - 14 * rise, height + 9 * rise);
   });
 }
 

@@ -4,6 +4,7 @@ import { PerspectiveCamera } from "three";
 import { filmParagraphStarts } from "../interactive/src/film-manifest.ts";
 import { cameraForUpcoming, upcomingCombustOrb, upcomingIngressEdge, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline } from "../interactive/src/upcoming-direction.ts";
 import { upcomingFamily } from "../interactive/src/upcoming-events.ts";
+import { bodyPos, skyBodyPositions } from "../src/lib/astro.ts";
 
 const chart = { bodies: Object.entries({ Sun: 15, Moon: 195, Mercury: 0, Rahu: 15, Mars: 135 })
   .map(([id, longitudeDeg]) => ({ id, planet: id, longitudeDeg })) };
@@ -19,6 +20,20 @@ const portraitCamera = (shot) => {
   camera.updateMatrixWorld();
   return camera;
 };
+
+test("Upcoming places bodies on the same radial and vertical tracks as Sky and birth charts", () => {
+  const sky = skyBodyPositions(chart);
+  for (const body of chart.bodies) {
+    const birthBody = { id: body.id, planet: body.planet, sign: "Aries", degree: "15" };
+    const event = stage("Station Retrograde", [body.id]);
+    for (const mode of ["vedic", "western"]) {
+      const birth = bodyPos(birthBody, { ...chart, mode, bodies: [birthBody] });
+      assert.ok(Math.abs(Math.hypot(event.primary.point.x, event.primary.point.z) - Math.hypot(birth.x, birth.z)) < 1e-9, body.id + " radius in " + mode);
+      assert.equal(event.primary.point.y, birth.y, body.id + " height in " + mode);
+    }
+    assert.deepEqual(event.primary.point.toArray(), sky.get(body.id).toArray(), body.id + " position in Sky");
+  }
+});
 
 test("uses the written Story paragraphs and gives each event a distinct main progression", () => {
   const paragraphs = filmParagraphStarts("**One** two.\n\nThree four five.\n\nSix seven eight nine ten.", "en");
@@ -42,6 +57,8 @@ test("aspect framing follows the ordered actors and fits the measured long arc i
   const aspect = stage("aspect", ["Rahu", "Mars"], { aspect: {
     actorBodyId: "Rahu", targetBodyId: "Mars", targetAngleDeg: -240, aspectHouse: 9,
   } }, "exact");
+  assert.ok(aspect.arc[0].distanceTo(aspect.source.point) < 1e-9);
+  assert.ok(aspect.arc.at(-1).distanceTo(aspect.receiver.point) < 1e-9);
   assert.ok(aspect.arc[1].z > aspect.arc[0].z);
   assert.deepEqual(cameraForUpcoming(aspect, "aspect-receiver", .3, true).focus, ["Mars"]);
   assert.deepEqual(cameraForUpcoming(aspect, "aspect-source", .3, true).focus, ["Rahu"]);
