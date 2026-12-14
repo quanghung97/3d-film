@@ -43,6 +43,9 @@ final class FilmNarrationController {
   static const _closingSeconds = 209 / 24;
   static const _readingGapSeconds = 1.25;
   static const _synthesisTimeout = Duration(seconds: 12);
+  static final _degreeNotation = RegExp(
+    r"(\d+(?:[.,]\d+)?)\s*°(?:\s*(\d{1,2})\s*['’′])?(?![A-Za-z0-9])",
+  );
 
   final Future<void> Function(String script) runJavaScript;
   final FilmVoicePackStore? Function(String locale) _voicePackFor;
@@ -262,7 +265,10 @@ final class FilmNarrationController {
   Future<void> playVoicePreview(String locale, String sample) async {
     if (_disposed || !_appActive) return;
     final generation = ++_previewGeneration;
-    final speech = await _voice.synthesize(locale, sample);
+    final speech = await _voice.synthesize(
+      locale,
+      _spokenAngles(sample, locale),
+    );
     if (_disposed || generation != _previewGeneration) return;
     final cache = await getTemporaryDirectory();
     final file = File(
@@ -424,12 +430,13 @@ final class FilmNarrationController {
     final openingFrames = (openingSeconds * sampleRate).round();
     var audioFrames = openingFrames;
     audioParts.add(Int16List(openingFrames));
+    final locale = pack?.locale ?? (message['locale'] as String? ?? 'en');
 
     for (var index = 0; index < readings.length; index++) {
       if (_disposed || chartKey != _chartKey) return;
       final reading = readings[index];
       final id = reading['id'] as String;
-      final text = reading['text'] as String? ?? '';
+      final text = _spokenAngles(reading['text'] as String? ?? '', locale);
       if (text.isEmpty) continue;
 
       final extension = Platform.isIOS ? 'caf' : 'wav';
@@ -769,10 +776,14 @@ final class FilmNarrationController {
     double closingDuration = 0,
     double minimumDuration = 0,
   }) async {
+    final spokenText = _spokenAngles(text, locale);
     PcmAudio? source;
     if (useOnnx) {
       try {
-        source = await _voice.synthesize(normalizeFilmLocale(locale), text);
+        source = await _voice.synthesize(
+          normalizeFilmLocale(locale),
+          spokenText,
+        );
       } catch (_) {
         if (!current()) return null;
         await _voice.release().catchError((_) {});
@@ -786,7 +797,7 @@ final class FilmNarrationController {
       final speechPath = Platform.isIOS
           ? '${audioFile.path}.caf'
           : '${audioFile.path}.speech.wav';
-      source = await _synthesizeReading(text, File(speechPath));
+      source = await _synthesizeReading(spokenText, File(speechPath));
     }
     if (!current()) return null;
     if (source == null || source.samples.isEmpty) {
@@ -978,6 +989,14 @@ final class FilmNarrationController {
       .replaceAll(RegExp(r'(^|\n)\s*(?:[-+*]|\d+[.)])\s+'), r'$1')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
+
+  String _spokenAngles(String text, String locale) {
+    if (supportedFilmLocale(locale) != 'vi') return text;
+    return text.replaceAllMapped(_degreeNotation, (match) {
+      final minutes = match[2];
+      return '${match[1]} độ${minutes == null ? '' : ' ${int.parse(minutes)} phút'}';
+    });
+  }
 
   Future<void> dispose() async {
     if (_disposed) return;

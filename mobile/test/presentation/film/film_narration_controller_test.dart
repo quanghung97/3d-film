@@ -16,9 +16,11 @@ void main() {
   late Directory directory;
   late _TestPlayer player;
   late List<String> deviceLocales;
+  late List<String> deviceSpeech;
 
   setUp(() {
     deviceLocales = [];
+    deviceSpeech = [];
     directory = Directory.systemTemp.createTempSync('film-clock-test-');
     addTearDown(() => directory.deleteSync(recursive: true));
     final messenger =
@@ -34,8 +36,9 @@ void main() {
         deviceLocales.add(call.arguments as String);
       }
       if (call.method == 'synthesizeToFile') {
-        final path = (call.arguments as Map<Object?, Object?>)['fileName'];
-        File(path as String).writeAsBytesSync([1]);
+        final arguments = call.arguments as Map<Object?, Object?>;
+        deviceSpeech.add(arguments['text'] as String);
+        File(arguments['fileName'] as String).writeAsBytesSync([1]);
       }
       return 1;
     });
@@ -91,10 +94,10 @@ void main() {
       'filmId': 'film',
       'locale': 'vi',
       'readings': [
-        {'id': 'intro', 'text': 'Bầu trời của bạn.', 'locale': 'vi'},
+        {'id': 'intro', 'text': 'Vị trí ở 29°49′.', 'locale': 'vi'},
       ],
       'readingDetails': [
-        {'id': 'detail', 'text': 'Đây là đoạn đọc lại.', 'locale': 'vi'},
+        {'id': 'detail', 'text': "Thủy tinh ở 6°04'.", 'locale': 'vi'},
       ],
     });
     unawaited(
@@ -114,7 +117,49 @@ void main() {
       isTrue,
     );
     expect(deviceLocales, contains('vi-VN'));
+    expect(deviceSpeech, [
+      'Vị trí ở 29 độ 49 phút.',
+      'Thủy tinh ở 6 độ 4 phút.',
+    ]);
     expect(player.loads, 2);
+  });
+
+  test('sends spoken angle units to the Vietnamese voice pack', () async {
+    final voice = _InstalledPack('vi');
+    final speech = <String>[];
+    late final FilmNarrationController narration;
+    narration = FilmNarrationController(
+      voicePackFor: (_) => voice,
+      runJavaScript: (script) async {
+        final call = RegExp(
+          r'synthesizeVoice\?\.\((.*)\);$',
+        ).firstMatch(script);
+        if (call == null) return;
+        final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+        speech.add(args[2] as String);
+        await narration.handleWebMessage({
+          'type': 'narration.voiceResult',
+          'id': args[0],
+          'pcm': base64Encode([1, 0, 2, 0]),
+          'sampleRate': 24000,
+        });
+      },
+    );
+    addTearDown(narration.dispose);
+
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'vietnamese-film',
+      'filmId': 'vietnamese-film',
+      'locale': 'vi',
+      'readings': [
+        {'id': 'intro', 'text': 'Từ 29° đến 30° 05′, cách nhau 1°05′.'},
+      ],
+      'readingDetails': <Map<String, Object>>[],
+    });
+
+    expect(speech, ['Từ 29 độ đến 30 độ 5 phút, cách nhau 1 độ 5 phút.']);
+    expect(deviceSpeech, isEmpty);
   });
 
   test('publishes a ready clock after resuming through buffering', () async {
@@ -131,7 +176,7 @@ void main() {
       'filmId': 'film',
       'locale': 'en',
       'readings': [
-        {'id': 'intro', 'text': 'The sky at birth.'},
+        {'id': 'intro', 'text': 'The sky at 29°49′.'},
       ],
       'readingDetails': <Map<String, Object>>[],
     });
@@ -139,6 +184,7 @@ void main() {
       scripts.any((script) => script.contains('setNarrationPlan')),
       isTrue,
     );
+    expect(deviceSpeech, ['The sky at 29°49′.']);
     const openingDuration = 596 / 24;
     unawaited(
       narration.handleWebMessage({
