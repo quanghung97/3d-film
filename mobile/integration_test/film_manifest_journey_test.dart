@@ -901,6 +901,8 @@ void main() {
       () async => find.byKey(FilmKey.exploreSheet).evaluate().isNotEmpty,
     );
     await _captureNativeFilm('explore');
+    expect(find.byKey(FilmKey.exploreTools), findsNothing);
+    expect(find.byKey(FilmKey.exploreClose).hitTestable(), findsOneWidget);
     await _until(
       tester,
       'lists the Mars reading',
@@ -1004,34 +1006,7 @@ void main() {
     expect(find.byKey(FilmKey.creditsClose).hitTestable(), findsOneWidget);
     await closeCredits();
 
-    Future<void> openTool(Key key, {bool captureMenu = false}) async {
-      await tester.tap(find.byKey(FilmKey.allReadings));
-      await _until(
-        tester,
-        'shows Explore tools',
-        () async => find.byKey(FilmKey.exploreTools).evaluate().isNotEmpty,
-      );
-      await tester.tap(find.byKey(FilmKey.exploreTools));
-      await tester.pump();
-      await _until(tester, 'opens native Film tools', () async {
-        final tool = find.byKey(key).hitTestable();
-        return tool.evaluate().isNotEmpty &&
-            ModalRoute.of(tester.element(tool))?.animation?.status ==
-                AnimationStatus.completed;
-      });
-      expect(find.byKey(FilmKey.voiceTool), findsNothing);
-      if (captureMenu) await _captureNativeFilm('tools-without-voice');
-      await tester.ensureVisible(find.byKey(key));
-      await tester.tap(find.byKey(key));
-      await tester.pump();
-      await _until(
-        tester,
-        'closes native Film tools',
-        () async => find.byKey(key).evaluate().isEmpty,
-      );
-    }
-
-    await openTool(FilmKey.sky, captureMenu: true);
+    await web.runJavaScript('window.AstaraFilm.nativeAction("sky");');
     await _until(
       tester,
       'shows Flutter sky',
@@ -1040,7 +1015,7 @@ void main() {
           await _has(web, "document.querySelector('[data-sky-body]') !== null"),
     );
     await _captureNativeFilm('sky');
-    await openTool(FilmKey.upcoming);
+    await web.runJavaScript('window.AstaraFilm.nativeAction("upcoming");');
     await _until(
       tester,
       'shows Flutter upcoming',
@@ -1061,7 +1036,7 @@ void main() {
       'returns from sky to overview',
       () async => find.byKey(FilmKey.overview).evaluate().isNotEmpty,
     );
-    await openTool(FilmKey.focus);
+    await web.runJavaScript('window.AstaraFilm.nativeAction("focus", true);');
     await _until(
       tester,
       'shows focus controls',

@@ -1,14 +1,10 @@
 import 'package:astara/presentation/film/film_screen/widgets/film_event_detail.dart';
-import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
-import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/domain/film/film_preferences.dart';
-import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_header.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_reading_panel.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_sky_panel.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_upcoming_panel.dart';
-import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_ui_state.dart';
 import 'package:astara/presentation/film/settings/film_settings_screen.dart';
 import 'package:astara/presentation/film/film_screen/widgets/film_explore_sheet.dart';
@@ -22,7 +18,6 @@ class FilmChrome extends StatefulWidget {
     required this.ui,
     required this.action,
     this.onOpenSidebar,
-    this.onOpenProfile,
     this.onCloseUpcoming,
     this.voice = FilmReadingVoice.en,
     this.lineStyle = FilmLineStyle.blue,
@@ -34,7 +29,6 @@ class FilmChrome extends StatefulWidget {
   final ValueListenable<FilmUiState?> ui;
   final FilmCommand action;
   final VoidCallback? onOpenSidebar;
-  final VoidCallback? onOpenProfile;
   final VoidCallback? onCloseUpcoming;
   final FilmReadingVoice voice;
   final FilmLineStyle lineStyle;
@@ -111,104 +105,6 @@ class _FilmChromeState extends State<FilmChrome> {
       _lastFrame = frame;
       widget.action(FilmAction.frame, frame);
     });
-  }
-
-  void _showMenu(FilmUiState? ui) {
-    final l10n = AppLocalizations.of(context)!;
-    final data = ui?.data ?? const <String, dynamic>{};
-    final locked = data.flag('locked');
-    final labels = ui?.labels ?? const <String, dynamic>{};
-    AppBottomSheet.show<void>(
-      context: context,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-      ),
-      builder: (sheetContext) {
-        Widget item(
-          String label,
-          IconData icon,
-          VoidCallback action, {
-          Key? key,
-        }) => ListTile(
-          key: key,
-          leading: Icon(icon),
-          title: Text(label),
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            action();
-          },
-        );
-        return Material(
-          color: Theme.of(sheetContext).colorScheme.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.xl),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: SafeArea(
-            top: false,
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                if (ui != null) ...[
-                  item(
-                    labels.text('focusView'),
-                    Icons.fullscreen,
-                    () => widget.action(FilmAction.focus, true),
-                    key: FilmKey.focus,
-                  ),
-                  if (!locked && data.flag('skyEnabled'))
-                    item(
-                      labels.text('sky'),
-                      Icons.auto_awesome_outlined,
-                      () => widget.action(FilmAction.sky),
-                      key: FilmKey.sky,
-                    ),
-                  if (data.flag('skyEnabled') &&
-                      ui.view != FilmView.overview &&
-                      ui.view != FilmView.reading)
-                    item(
-                      labels.text('chart'),
-                      Icons.public,
-                      () => widget.action(FilmAction.chart),
-                    ),
-                  if (!locked && data.flag('upcomingEnabled'))
-                    item(
-                      labels.text('upcoming'),
-                      Icons.event_outlined,
-                      () => widget.action(FilmAction.upcoming),
-                      key: FilmKey.upcoming,
-                    ),
-                  if (data.flag('hasAspects'))
-                    item(
-                      labels.text('aspects'),
-                      data.flag('showAspects') ? Icons.check : Icons.gesture,
-                      () => widget.action(FilmAction.aspects),
-                    ),
-                  item(
-                    labels.text('sound'),
-                    data.flag('muted')
-                        ? Icons.volume_off_outlined
-                        : Icons.volume_up_outlined,
-                    () => widget.action(FilmAction.mute),
-                  ),
-                  item(
-                    l10n.filmImageInformation,
-                    Icons.info_outline,
-                    () => widget.action(FilmAction.credits),
-                  ),
-                ],
-                if (widget.onOpenProfile case final VoidCallback openProfile)
-                  item(
-                    l10n.bottomNavProfile,
-                    Icons.person_outline,
-                    openProfile,
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -303,14 +199,7 @@ class _FilmChromeState extends State<FilmChrome> {
                     ),
                   ),
                 if (ui != null && ui.data.flag('drawer'))
-                  FilmExploreSheet(
-                    state: ui,
-                    action: widget.action,
-                    onTools: () {
-                      widget.action(FilmAction.readings, false);
-                      _showMenu(ui);
-                    },
-                  ),
+                  FilmExploreSheet(state: ui, action: widget.action),
               ],
             );
           },

@@ -61,7 +61,6 @@ class FilmScreen extends StatefulWidget {
     this.localOverview = false,
     this.downloadMissingVoicePack = false,
     this.onOpenSidebar,
-    this.onOpenProfile,
     this.repository,
     this.skyRepository,
     this.upcomingRepository,
@@ -80,7 +79,6 @@ class FilmScreen extends StatefulWidget {
   /// Downloads the Film language pack when narration first needs it.
   final bool downloadMissingVoicePack;
   final VoidCallback? onOpenSidebar;
-  final VoidCallback? onOpenProfile;
 
   /// Authenticated user and birth inputs that own the provided chart bloc.
   final FilmChartIdentity chartIdentity;
@@ -1130,7 +1128,6 @@ class _FilmScreenState extends State<FilmScreen>
                       ui: _filmUi,
                       action: _nativeAction,
                       onOpenSidebar: widget.onOpenSidebar,
-                      onOpenProfile: widget.onOpenProfile,
                       onCloseUpcoming: widget.upcomingEvent == null
                           ? null
                           : () => Navigator.of(context).pop(),

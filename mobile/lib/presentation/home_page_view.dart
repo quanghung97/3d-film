@@ -785,11 +785,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                             onOpenSidebar: widget.sidebarNavigation
                                 ? () => Scaffold.of(context).openDrawer()
                                 : null,
-                            onOpenProfile: widget.sidebarNavigation
-                                ? () => _onNavigationTap(
-                                    AppBottomNavDestination.profile.index,
-                                  )
-                                : null,
                             chartIdentity: chartIdentity,
                             repository: widget.dependencies.filmRepository,
                             skyRepository:

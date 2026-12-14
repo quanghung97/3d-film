@@ -20,12 +20,12 @@ abstract final class FilmKey {
   static const allReadings = ValueKey<String>('film.allReadings');
   static const aspectToggle = ValueKey<String>('film.aspectToggle');
   static const ask = ValueKey<String>('film.ask');
-  static const sky = ValueKey<String>('film.sky');
-  static const upcoming = ValueKey<String>('film.upcoming');
-  static const focus = ValueKey<String>('film.focus');
   static const tools = ValueKey<String>('film.tools');
   static const settings = ValueKey<String>('film.settings');
   static const exploreSheet = ValueKey<String>('film.exploreSheet');
+  static const exploreClose = ValueKey<String>('film.exploreClose');
+
+  /// Reserved for regression checks that keep the retired filter out of Explore.
   static const exploreTools = ValueKey<String>('film.exploreTools');
   static const exploreList = ValueKey<String>('film.exploreList');
   static const exploreOverviewFilm = ValueKey<String>(

@@ -13,13 +13,11 @@ class FilmExploreSheet extends StatelessWidget {
   const FilmExploreSheet({
     required this.state,
     required this.action,
-    required this.onTools,
     super.key,
   });
 
   final FilmUiState state;
   final FilmCommand action;
-  final VoidCallback onTools;
 
   @override
   Widget build(BuildContext context) {
@@ -85,15 +83,8 @@ class FilmExploreSheet extends StatelessWidget {
                             FilmControl(
                               header: true,
                               bare: true,
-                              icon: Icons.tune,
-                              controlKey: FilmKey.exploreTools,
-                              tooltip: labels.text('controls'),
-                              onTap: onTools,
-                            ),
-                            FilmControl(
-                              header: true,
-                              bare: true,
                               icon: Icons.close,
+                              controlKey: FilmKey.exploreClose,
                               tooltip: labels.text('close'),
                               onTap: () => action(FilmAction.readings, false),
                             ),

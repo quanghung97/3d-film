@@ -431,12 +431,11 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byKey(FilmKey.exploreTools));
+    expect(find.byKey(FilmKey.exploreSheet).hitTestable(), findsOneWidget);
+    expect(find.byKey(FilmKey.exploreTools), findsNothing);
+    await tester.tap(find.byKey(FilmKey.exploreClose));
     await tester.pumpAndSettle();
-    expect(find.byKey(FilmKey.sky).hitTestable(), findsOneWidget);
-    expect(find.byKey(FilmKey.voiceTool), findsNothing);
-    await tester.tap(find.byKey(FilmKey.sky));
-    await tester.pumpAndSettle();
+    expect(find.byKey(FilmKey.exploreSheet), findsNothing);
     await tester.tap(find.byKey(FilmKey.tools));
     await tester.pumpAndSettle();
     expect(find.byKey(FilmKey.settings), findsOneWidget);
