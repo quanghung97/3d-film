@@ -1187,8 +1187,13 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.playbackPaused = !C.playing;
 };
 
-export const setNarrationClock = (seconds: number, playing: boolean, rate = 1) => {
+export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, completed = false) => {
   if (!narrationTimelineEnabled || !playbackChart || (!narrationPlan && !singleNarrationPlan)) return;
+  // The native player's completion can precede the planned end timestamp.
+  if (completed) {
+    finishPlayback();
+    return;
+  }
   C.readingRate = rate;
   narrationTimelineEnabled = true;
   applyNarrationTime(seconds, playing);

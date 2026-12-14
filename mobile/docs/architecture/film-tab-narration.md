@@ -49,7 +49,7 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [film_voice_pack_store.dart:10](../../lib/data/film/film_voice_pack_store.dart#L10) | `FilmVoicePackStore` | Installs the files listed in [film_voice_catalog.dart](../../lib/data/film/film_voice_catalog.dart) after verifying size and SHA-256. |
 | [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets and the allowlisted files for the current installed pack on loopback. |
 | [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
-| [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions during playback. |
+| [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions and completion during playback. |
 | [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
 | [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
 | [ReadingPanel.tsx:11](../../film_web/interactive/src/ReadingPanel.tsx#L11), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
@@ -101,11 +101,14 @@ sequenceDiagram
             Web->>Engine: Continue from the saved opening position
         end
     end
-    Engine->>Controller: Send narration.playFilm at the first reading or Overview clip start
+    Engine->>Controller: Send narration.playFilm at the first reading
     Controller->>Player: Play the narration
     Player-->>Controller: Audio position updates
     Controller->>Web: Update scene clock
     Web->>Engine: Advance text reveal and animation
+    Player-->>Controller: Audio playback completed
+    Controller->>Web: Update scene clock with completion flag
+    Web->>Engine: Restore Your Sky or the active reading
 ```
 
 ## Downloadable voice packs
@@ -144,7 +147,7 @@ The opening uses elapsed WebView time and automatically continues from the last 
 
 For an individual reading, the native Play button sends `narration.playReading` to Flutter when narration is prepared. The controller synthesizes a clip for the selected reading, sends its timing plan to the WebView, and starts the native player. Without narration, Play restarts that reading's own camera sequence. It does not start the full Film. Replay within a paused Film timeline still seeks the existing track.
 
-The full Film and **Film Overview** advance scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause keeps the current position and restores scene controls; resuming locks them again. Natural completion returns the full Film and Film Overview to Your Sky without saving an end position. An individual narrated reading returns to its own idle panel with the Play control ready.
+The full Film advances scenes on the playback clock. Previous, Next, Replay, Sky, scene navigation shortcuts, and chart gestures are disabled while playing. Pause keeps the current position and restores scene controls; resuming locks them again. The native player sends completion separately from the final timestamp, so a short terminal position still returns Film to Your Sky without saving an end position. An individual narrated reading returns to its own idle panel with the Play control ready. The controls displayed during the closing shot size to their content.
 
 The caption chevron hides the text while the playback row stays available. The Film focus control reduces the reading display to Play or Pause and the restore control. The narration clock continues while either display is hidden, and the two-line caption preview follows the current phrase when it returns.
 

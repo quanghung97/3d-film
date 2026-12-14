@@ -89,20 +89,26 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
       if (opening || (state.focused && overview)) {
         return const SizedBox.shrink();
       }
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          play,
-          if (closing && !state.focused) ...[
-            SizedBox(width: AppSpacing.sm),
-            FilmControl(
-              label: l10n.filmViewOverview,
-              onTap: () => action(
-                finished ? FilmAction.overview : FilmAction.skipClosing,
+      return IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            play,
+            if (closing && !state.focused) ...[
+              SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: IntrinsicWidth(
+                  child: FilmControl(
+                    label: l10n.filmViewOverview,
+                    onTap: () => action(
+                      finished ? FilmAction.overview : FilmAction.skipClosing,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       );
     }
     final titleStyle = context.textTheme.title.filmPanel.copyWith(

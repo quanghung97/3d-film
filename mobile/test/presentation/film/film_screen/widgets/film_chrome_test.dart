@@ -580,6 +580,20 @@ void main() {
 
       await tester.tap(find.byKey(FilmKey.play));
       expect(commands.last.$1, FilmAction.play);
+
+      final overview = ui.value!;
+      ui.value = FilmUiState({
+        ...overview.data,
+        'view': 'closing',
+        'playing': true,
+      });
+      await tester.pump();
+      final play = find.byKey(FilmKey.play);
+      expect(tester.getSize(play).height, 44);
+      expect(tester.getTopLeft(play).dx, greaterThan(AppSpacing.xl));
+      expect(play.hitTestable(), findsOneWidget);
+      ui.value = overview;
+      await tester.pump();
       tester.view.physicalSize = const Size(320, 600);
       await tester.pump();
       final (action, size) = commands.last;

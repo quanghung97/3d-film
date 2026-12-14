@@ -856,17 +856,15 @@ final class FilmNarrationController {
         _pendingClock = null;
         try {
           final state = _player.processingState;
-          final playing =
-              _appActive &&
-              _player.playing &&
-              state != ProcessingState.completed;
+          final completed = state == ProcessingState.completed;
+          final playing = _appActive && _player.playing && !completed;
           if (playing && state != ProcessingState.ready) continue;
           final seconds =
               position.inMicroseconds / Duration.microsecondsPerSecond;
           final upcoming = _upcomingClock;
           await runJavaScript(
             upcoming == null
-                ? 'window.AstaraFilm?.setNarrationClock?.($seconds, $playing, ${_player.speed});'
+                ? 'window.AstaraFilm?.setNarrationClock?.($seconds, $playing, ${_player.speed}, $completed);'
                 : 'window.AstaraFilm?.setUpcomingClock?.($upcoming, $seconds, $playing);',
           );
         } catch (_) {

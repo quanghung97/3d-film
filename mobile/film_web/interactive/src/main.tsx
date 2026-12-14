@@ -36,7 +36,7 @@ declare global {
       setNarrationPlan: (plan: Parameters<typeof installNarrationPlan>[0]) => void;
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
       setNarrationError: (message: string, filmId: string) => void;
-      setNarrationClock: (seconds: number, playing: boolean, rate?: number) => void;
+      setNarrationClock: (seconds: number, playing: boolean, rate?: number, completed?: boolean) => void;
       synthesizeVoice: typeof synthesizeVoice;
       releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;

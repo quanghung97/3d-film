@@ -218,6 +218,46 @@ void main() {
     await narration.handleWebMessage({'type': 'narration.pause'});
   });
 
+  test('forwards player completion even when its position is short', () async {
+    final terminalClock = Completer<String>();
+    final narration = FilmNarrationController(
+      voicePackFor: (_) => null,
+      runJavaScript: (script) async {
+        if (script.contains('setNarrationClock') &&
+            script.contains(', false,') &&
+            !terminalClock.isCompleted) {
+          terminalClock.complete(script);
+        }
+      },
+    );
+    addTearDown(narration.dispose);
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'film',
+      'filmId': 'film',
+      'locale': 'en',
+      'readings': [
+        {'id': 'intro', 'text': 'The sky.'},
+      ],
+      'readingDetails': <Map<String, Object>>[],
+    });
+    const openingDuration = 596 / 24;
+    unawaited(
+      narration.handleWebMessage({
+        'type': 'narration.playFilm',
+        'filmId': 'film',
+        'seconds': openingDuration,
+      }),
+    );
+    await player.firstPlay.future.timeout(const Duration(seconds: 2));
+    // The mocked player ends at 30 s, before the assembled timeline ends.
+    await player.emitPosition(30, completed: true);
+    expect(
+      await terminalClock.future.timeout(const Duration(seconds: 2)),
+      contains('setNarrationClock?.(30.0, false, 1.0, true)'),
+    );
+  });
+
   test(
     'tries the missing default pack before using speech on the device',
     () async {
@@ -420,19 +460,22 @@ final class _TestPlayer {
     return {};
   }
 
-  Future<void> emitPosition(double seconds, {bool buffering = false}) =>
-      messenger.handlePlatformMessage(
-        '$_events.$_id',
-        _codec.encodeSuccessEnvelope({
-          'updateTime': DateTime.now().millisecondsSinceEpoch,
-          'updatePosition': (seconds * 1000000).round(),
-          'bufferedPosition': 30000000,
-          'duration': 30000000,
-          'processingState': buffering ? 2 : 3,
-          'currentIndex': 0,
-        }),
-        (_) {},
-      );
+  Future<void> emitPosition(
+    double seconds, {
+    bool buffering = false,
+    bool completed = false,
+  }) => messenger.handlePlatformMessage(
+    '$_events.$_id',
+    _codec.encodeSuccessEnvelope({
+      'updateTime': DateTime.now().millisecondsSinceEpoch,
+      'updatePosition': (seconds * 1000000).round(),
+      'bufferedPosition': 30000000,
+      'duration': 30000000,
+      'processingState': completed ? 4 : (buffering ? 2 : 3),
+      'currentIndex': 0,
+    }),
+    (_) {},
+  );
 
   void uninstall() {
     _playing?.complete({});

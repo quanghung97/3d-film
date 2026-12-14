@@ -566,6 +566,18 @@ void main() {
           post(message);
         }};
         const api = window.AstaraFilm;
+        const setClock = api.setNarrationClock;
+        api.setNarrationClock = (seconds, playing, rate, completed) => {
+          const end = window.filmTestPlan?.totalDuration;
+          if (end && window.filmTestPlayback?.view === 'closing' &&
+              (completed || seconds >= end - 0.5)) {
+            if (completed) window.filmTestClosingCompleted = true;
+            // Simulate a platform clock that stops just before the planned end.
+            setClock(end - 0.25, false, rate, completed);
+          } else {
+            setClock(seconds, playing, rate, completed);
+          }
+        };
         const setPlan = api.setNarrationPlan;
         api.setNarrationPlan = plan => { window.filmTestPlan = plan; setPlan(plan); };
         const setSingle = api.setSingleNarrationPlan;
@@ -727,9 +739,21 @@ void main() {
       await _captureNativeFilm('full-film-past-sun', locale: 'vi');
       await _until(
         tester,
+        'shows the closing shot with its transport controls',
+        () async =>
+            find.byKey(FilmKey.reading).evaluate().isEmpty &&
+            find.byKey(FilmKey.overview).evaluate().isEmpty &&
+            find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty &&
+            await _has(web, "window.filmTestPlayback?.view === 'closing'"),
+      );
+      expect(tester.getSize(find.byKey(FilmKey.play)).height, lessThan(60));
+      await _captureNativeFilm('closing-compact', locale: 'vi');
+      await _until(
+        tester,
         'returned to the chart after the full Film closing',
         () async {
-          return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
+          return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+              await _has(web, 'window.filmTestClosingCompleted === true');
         },
       );
       await _captureNativeFilm('full-film-returned-to-chart', locale: 'vi');
@@ -2566,9 +2590,9 @@ void main() {
         const clock = bridge.setNarrationClock;
         const synthesize = bridge.synthesizeVoice;
         const release = bridge.releaseVoice;
-        bridge.setNarrationClock = (seconds, playing, rate) => {
+        bridge.setNarrationClock = (seconds, playing, rate, completed) => {
           window.filmVoiceTestClock = { seconds, playing };
-          clock(seconds, playing, rate);
+          clock(seconds, playing, rate, completed);
         };
         bridge.synthesizeVoice = (...args) => {
           window.filmVoiceTestWorkerReleased = false;
@@ -2828,9 +2852,9 @@ void main() {
           const install = bridge.setNarrationPlan;
           const fail = bridge.setNarrationError;
           const clock = bridge.setNarrationClock;
-          bridge.setNarrationClock = (seconds, playing, rate) => {
+          bridge.setNarrationClock = (seconds, playing, rate, completed) => {
             window.filmTestNativeClock = { seconds, playing };
-            clock(seconds, playing, rate);
+            clock(seconds, playing, rate, completed);
           };
           const channel = window.AstaraFilmChannel;
           const send = channel.postMessage.bind(channel);
