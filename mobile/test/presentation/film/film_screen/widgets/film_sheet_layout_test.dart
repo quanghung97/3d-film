@@ -112,7 +112,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.padding = const FakeViewPadding(top: 44, bottom: 34);
     final count = ValueNotifier(1);
-    final commands = <FilmAction>[];
+    final commands = <(FilmAction, Object?)>[];
     addTearDown(count.dispose);
     await tester.pumpWidget(
       ScreenUtilPlusInit(
@@ -134,13 +134,10 @@ void main() {
                   state: FilmUiState({
                     'overviewFilm': true,
                     'playStatus': 'ready',
-                    'labels': {
-                      'overviewFilm': 'Film Tổng quan',
-                      'close': 'Đóng',
-                    },
+                    'labels': {'close': 'Đóng'},
                     'groups': [
                       {
-                        'title': 'Tổng quan lá số',
+                        'title': 'Hành tinh',
                         'entries': [
                           for (var index = 0; index < length; index++)
                             {
@@ -153,7 +150,7 @@ void main() {
                       },
                     ],
                   }),
-                  action: (action, [_]) => commands.add(action),
+                  action: (action, [value]) => commands.add((action, value)),
                 ),
               ),
             ),
@@ -163,20 +160,31 @@ void main() {
     );
     final sheet = find.byKey(FilmKey.exploreSheet);
     final list = find.byKey(FilmKey.exploreList);
-    final cta = find.byKey(FilmKey.exploreOverviewFilm);
     final heading = find.byKey(FilmKey.exploreFirstGroupTitle);
+    final firstReading = find.byKey(FilmKey.readingEntry('aspect-0'));
+    final close = find.byKey(FilmKey.exploreClose);
+    final corners = tester.widget<Material>(sheet).borderRadius!;
     expect(
-      tester.getTopLeft(heading).dy - tester.getBottomLeft(cta).dy,
-      greaterThanOrEqualTo(20),
+      corners.resolve(TextDirection.ltr).bottomLeft.x,
+      closeTo(21.48, 0.1),
     );
-    await tester.tap(cta);
-    expect(commands, [FilmAction.playOverview]);
+    expect(
+      tester.getTopLeft(firstReading).dy - tester.getBottomLeft(heading).dy,
+      16,
+    );
+    expect(find.byKey(FilmKey.exploreOverviewFilm), findsNothing);
+    await tester.tap(firstReading);
+    await tester.tap(close);
+    expect(commands, [
+      (FilmAction.reading, 'aspect-0'),
+      (FilmAction.readings, false),
+    ]);
     await tester.runAsync(
       () => captureUiEvidence(
         tester,
         _exploreEvidence,
         screen: 'film-explore',
-        state: 'after-filter-removal',
+        state: 'after-compact',
         locale: 'vi',
         theme: 'western',
       ),
@@ -194,8 +202,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(sheet).height, greaterThan(short));
     expect(tester.getTopLeft(sheet).dy, greaterThanOrEqualTo(44));
+    final fixedClose = tester.getTopLeft(close);
     await tester.fling(list, const Offset(0, -2400), 4200);
     await tester.pumpAndSettle();
+    expect(tester.getTopLeft(close), fixedClose);
     expect(
       find.byKey(FilmKey.readingEntry('aspect-0')).hitTestable(),
       findsNothing,

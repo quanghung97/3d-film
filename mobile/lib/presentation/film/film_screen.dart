@@ -507,10 +507,9 @@ class _FilmScreenState extends State<FilmScreen>
       return;
     }
     final status = _filmUi.value?.playStatus;
-    if ((action == FilmAction.play && status == FilmPlayStatus.pending) ||
-        (_waitForVoice &&
-            status == FilmPlayStatus.preparing &&
-            (action == FilmAction.play || action == FilmAction.playOverview))) {
+    if (action == FilmAction.play &&
+        (status == FilmPlayStatus.pending ||
+            (_waitForVoice && status == FilmPlayStatus.preparing))) {
       _playWhenReady = action;
       if (!widget.localOverview) unawaited(_requestManifest());
       return;

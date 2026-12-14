@@ -66,7 +66,7 @@ export function buildLocalOverviewFilm(chart: FilmChartPayload, revision = 0): R
         : reading.text;
       return {
         ...reading, id: `local-film-${reading.id}`, section: "overview",
-        label: reading === overview ? filmLabels(locale).overviewFilm : reading.label,
+        label: reading === overview ? filmLabels(locale).overview : reading.label,
         text, plainText: spokenFilmText(text),
       };
     }),

@@ -14,7 +14,6 @@ enum FilmAction {
   frame,
   play,
   replayFilm,
-  playOverview,
   retryFilm,
   overview,
   readings,

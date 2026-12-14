@@ -1,8 +1,9 @@
-import 'package:astara/core/theme/app_radius.dart';
+import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/presentation/film/shared/widgets/film_control.dart';
+import 'package:astara/presentation/film/film_screen/widgets/film_explore_reading_row.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_ui_state.dart';
 import 'package:flutter/material.dart';
@@ -21,21 +22,21 @@ class FilmExploreSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = state.labels;
     final l10n = AppLocalizations.of(context)!;
     final typography = context.textTheme.body;
     final groups = state.data.objects('groups').toList();
     final selected = state.data.object('reading').text('id');
-    final showOverviewFilm = state.data.flag('overviewFilm');
     final count = groups.fold(
       0,
       (total, group) => total + group.objects('entries').length,
     );
+    void close() => action(FilmAction.readings, false);
+
     return Stack(
       fit: StackFit.expand,
       children: [
         GestureDetector(
-          onTap: () => action(FilmAction.readings, false),
+          onTap: close,
           excludeFromSemantics: true,
           child: const ColoredBox(color: Color(0xA6000000)),
         ),
@@ -54,9 +55,7 @@ class FilmExploreSheet extends StatelessWidget {
               child: Material(
                 key: FilmKey.exploreSheet,
                 color: const Color(0xFF161616),
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(context.r(21.5)),
-                ),
+                borderRadius: BorderRadius.circular(context.r(21.48)),
                 clipBehavior: Clip.antiAlias,
                 child: SafeArea(
                   top: false,
@@ -69,9 +68,11 @@ class FilmExploreSheet extends StatelessWidget {
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        //* Explore Header Section: Live category count and dismiss.
+                        //* Explore Header Section: Live reading count and fixed close button.
                         Row(
+                          spacing: AppSpacing.sm,
                           children: [
                             Expanded(
                               child: Text(
@@ -80,23 +81,31 @@ class FilmExploreSheet extends StatelessWidget {
                                     .copyWith(color: const Color(0xFFEEEEEE)),
                               ),
                             ),
-                            FilmControl(
-                              header: true,
-                              bare: true,
-                              icon: Icons.close,
-                              controlKey: FilmKey.exploreClose,
-                              tooltip: labels.text('close'),
-                              onTap: () => action(FilmAction.readings, false),
+                            IconButton(
+                              key: FilmKey.exploreClose,
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).closeButtonTooltip,
+                              onPressed: close,
+                              style: IconButton.styleFrom(
+                                minimumSize: Size.square(context.r(24)),
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              icon:
+                                  const SvgGenImage(
+                                    'assets/icons/account_dialog_close.svg',
+                                  ).svg(
+                                    width: context.r(24),
+                                    height: context.r(24),
+                                    excludeFromSemantics: true,
+                                  ),
                             ),
                           ],
                         ),
-                        SizedBox(
-                          height: groups.isEmpty && !showOverviewFilm
-                              ? AppSpacing.xl
-                              : AppSpacing.lg,
-                        ),
-                        //* Explore Categories Section: Chart readings grouped by the Film engine.
-                        if (groups.isNotEmpty || showOverviewFilm)
+                        SizedBox(height: AppSpacing.xl),
+                        //* Explore Categories Section: Individual chart readings by topic.
+                        if (groups.isNotEmpty)
                           Flexible(
                             child: ListView(
                               key: FilmKey.exploreList,
@@ -104,102 +113,34 @@ class FilmExploreSheet extends StatelessWidget {
                               shrinkWrap: true,
                               padding: EdgeInsets.only(bottom: AppSpacing.xl),
                               children: [
-                                if (showOverviewFilm)
-                                  FilmControl(
-                                    controlKey: FilmKey.exploreOverviewFilm,
-                                    label: labels.text('overviewFilm'),
-                                    onTap: state.playStatus.canStart
-                                        ? () => action(FilmAction.playOverview)
-                                        : null,
-                                  ),
-                                if (showOverviewFilm && groups.isNotEmpty)
-                                  SizedBox(height: AppSpacing.xl),
                                 for (final (index, group)
                                     in groups.indexed) ...[
+                                  if (index > 0)
+                                    SizedBox(height: AppSpacing.xl),
                                   Text(
                                     group.text('title').toUpperCase(),
                                     key: index == 0
                                         ? FilmKey.exploreFirstGroupTitle
                                         : null,
                                     style: typography.text4Intrinsic.copyWith(
-                                      color: Colors.white,
+                                      color: context.appColors.text.base.white,
                                     ),
                                   ),
-                                  SizedBox(height: AppSpacing.sm),
-                                  for (final entry in group.objects('entries'))
-                                    InkWell(
-                                      key: FilmKey.readingEntry(
-                                        entry.text('id'),
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.sm,
-                                      ),
+                                  for (final entry in group.objects(
+                                    'entries',
+                                  )) ...[
+                                    SizedBox(height: AppSpacing.lg),
+                                    FilmExploreReadingRow(
+                                      id: entry.text('id'),
+                                      title: entry.text('title'),
+                                      description: entry.text('description'),
+                                      selected: selected == entry.text('id'),
                                       onTap: () => action(
                                         FilmAction.reading,
                                         entry.text('id'),
                                       ),
-                                      child: Ink(
-                                        padding: EdgeInsets.all(AppSpacing.sm),
-                                        decoration: BoxDecoration(
-                                          color: selected == entry.text('id')
-                                              ? const Color(0xFF303030)
-                                              : null,
-                                          borderRadius: BorderRadius.circular(
-                                            AppRadius.sm,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    entry.text('title'),
-                                                    style: typography
-                                                        .text4Intrinsic
-                                                        .copyWith(
-                                                          color: const Color(
-                                                            0xFFE1E1E1,
-                                                          ),
-                                                        ),
-                                                  ),
-                                                  if (entry
-                                                      .text('description')
-                                                      .isNotEmpty) ...[
-                                                    SizedBox(
-                                                      height: context.h(3),
-                                                    ),
-                                                    Text(
-                                                      entry.text('description'),
-                                                      maxLines: 3,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: typography
-                                                          .text5Mono
-                                                          .copyWith(
-                                                            color: const Color(
-                                                              0xCCFFFFFF,
-                                                            ),
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ],
-                                              ),
-                                            ),
-                                            if (selected == entry.text('id'))
-                                              Icon(
-                                                Icons.check,
-                                                size: context.r(16),
-                                                color: Colors.white,
-                                              ),
-                                          ],
-                                        ),
-                                      ),
                                     ),
-                                  if (index < groups.length - 1)
-                                    SizedBox(height: AppSpacing.xl),
+                                  ],
                                 ],
                               ],
                             ),

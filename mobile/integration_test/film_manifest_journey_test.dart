@@ -479,7 +479,7 @@ void main() {
   });
 
   testWidgets(
-    'Native Vietnamese Film plays past the Sun from the chart and Explore',
+    'Native Vietnamese Explore keeps full Film playback on Your Sky',
     (tester) async {
       const realVoice = bool.fromEnvironment('FILM_VOICE_DEVICE_TEST');
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -643,40 +643,28 @@ void main() {
         () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
       );
       await tester.tap(find.byKey(FilmKey.allReadings));
-      final overviewFilm = find.byKey(FilmKey.exploreOverviewFilm);
-      final firstGroup = find.byKey(FilmKey.exploreFirstGroupTitle);
+      final explore = find.byKey(FilmKey.exploreSheet);
+      final exploreClose = find.byKey(FilmKey.exploreClose);
       await _until(
         tester,
-        'shows the separated Film overview and readings',
+        'opens Explore with the personal chart readings',
         () async =>
-            overviewFilm.hitTestable().evaluate().isNotEmpty &&
-            firstGroup.evaluate().isNotEmpty,
+            explore.hitTestable().evaluate().isNotEmpty &&
+            find.byKey(FilmKey.exploreFirstGroupTitle).evaluate().isNotEmpty,
       );
-      expect(
-        tester.getTopLeft(firstGroup).dy -
-            tester.getBottomLeft(overviewFilm).dy,
-        greaterThan(12),
-      );
-      await tester.tap(overviewFilm);
+      expect(find.byKey(FilmKey.exploreOverviewFilm), findsNothing);
+      expect(find.byKey(FilmKey.readingEntry('overview')), findsNothing);
+      expect(find.byKey(FilmKey.play).hitTestable(), findsNothing);
+      await _captureNativeFilm('explore-categories', locale: 'vi');
+      await tester.tap(exploreClose);
       await _until(
         tester,
-        'played all Overview scenes and returned automatically to the chart',
-        () => _has(web, '''
-          window.filmTestPlayedReadings.has('weaknesses') &&
-          window.filmTestPlayback?.view === 'overview' &&
-          window.filmTestPlayback?.playing === false
-        '''),
+        'returns to Your Sky with its Play button',
+        () async {
+          return explore.evaluate().isEmpty &&
+              find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty;
+        },
       );
-      expect(
-        await web.runJavaScriptReturningResult(
-          "[...window.filmTestPlayedReadings].join(',')",
-        ),
-        'identity,personality,strengths,weaknesses',
-      );
-      await _until(tester, 'returned to the chart after the clip', () async {
-        return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
-      });
-      await _captureNativeFilm('overview-film-returned-to-chart', locale: 'vi');
       await web.runJavaScript('''
         const api = window.AstaraFilm;
         api.setNarrationError('Voice unavailable', window.filmTestPlan.filmId);
@@ -3203,7 +3191,7 @@ void main() {
     },
   );
 
-  testWidgets('Western Film waits for AI and plays only the overview chapter', (
+  testWidgets('Western Film waits for AI and plays from Your Sky', (
     tester,
   ) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -3294,205 +3282,50 @@ void main() {
         install(plan);
       };
       const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
-      window.filmTestOverviewCommands = [];
       window.AstaraFilmChannel.postMessage = message => {
         if (message.startsWith('{')) {
           const cue = JSON.parse(message);
+          if (cue.type === 'narration.playOpening') window.filmTestOpening = true;
           if (cue.type === 'narration.playFilm') window.filmTestClip = cue;
-          window.filmTestOverviewCommands.push(cue.type);
         }
         send(message);
       };
     ''');
     film.deliver.complete();
-    await _until(tester, 'offered the committed AI Overview', () {
+    await _until(tester, 'prepares the committed film', () {
       return _has(web, '''
-        Array.from(document.querySelectorAll('.drawer button:enabled'))
-          .some(button => button.textContent === 'Film Overview') &&
-        document.querySelector('.film-editorial-reading, .film-opening-controls') === null
+        document.querySelector('.drawer')?.textContent.includes('Jupiter in Cancer') === true &&
+        Boolean(window.filmTestPlan)
       ''');
     });
+    expect(
+      await _has(web, '''
+      ![...document.querySelectorAll('.drawer button, .drawer h3')].some(element =>
+        ['Film Overview', 'Chart Overview', 'Birth Chart Overview'].includes(element.textContent.trim()))
+    '''),
+      isTrue,
+    );
     await _capture(tester, 'all-readings-ready', 'western');
     await web.runJavaScript('''
-      Array.from(document.querySelectorAll('.drawer button'))
-        .find(button => button.textContent === 'Film Overview').click();
+      document.querySelector('.drawer > div button').click();
+      document.querySelector('[aria-label="Play film"]').click();
     ''');
-    await _until(tester, 'started on the exact AI Overview text', () {
+    await _until(tester, 'starts at the full Film opening', () {
+      return _has(web, 'window.filmTestOpening === true');
+    });
+    await _until(tester, 'starts the full narration timeline', () {
       return _has(web, '''
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.' &&
-        document.querySelector('[aria-label="Pause film"]') !== null
+        Boolean(window.filmTestClip) && window.filmTestClip.clipStart === undefined &&
+        window.filmTestClip.clipEnd === undefined
       ''');
     });
-    if (Platform.isIOS) {
-      expect(
-        await _has(web, '''
-          (() => {
-            const first = window.filmTestPlan.segments.find(segment => segment.id === 'identity');
-            const last = window.filmTestPlan.segments.find(segment => segment.id === 'weaknesses');
-            const clip = window.filmTestClip;
-            return clip?.seconds === 0 && clip.clipStart === first.start &&
-              clip.clipEnd === last.start + last.duration;
-          })()
-        '''),
-        isTrue,
-        reason: 'Overview must use the prepared Film audio with chapter bounds',
-      );
-    }
     await _expectLockedSceneControls(web);
     await web.runJavaScript('''
-      window.filmTestOverviewCommands.length = 0;
-      for (const key of ['ArrowRight', 'ArrowLeft', 'Escape']) {
-        document.querySelector('.stage').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-      }
-    ''');
-    expect(
-      await _has(web, '''
-        !window.filmTestOverviewCommands.some(type =>
-          ['narration.play', 'narration.seek', 'narration.stop'].includes(type)) &&
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview starts here.' &&
-        document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null
-      '''),
-      isTrue,
-      reason: 'Keyboard shortcuts cannot cut or exit a playing Overview',
-    );
-    await _until(
-      tester,
-      'advanced through Overview with scene controls locked',
-      () {
-        return _has(web, '''
-        (() => {
-          const panel = document.querySelector('.film-reading');
-          const title = panel?.querySelector('.film-caption-title');
-          return !!title && getComputedStyle(title).opacity === '1' &&
-            panel.querySelector('.film-caption-markdown')?.innerText === ${jsonEncode(_westernPersonality)} &&
-            panel.querySelector('[aria-label="Pause film"]:enabled') !== null &&
-            panel.querySelector('[aria-label="Next reading"]:disabled') !== null;
-        })()
-      ''');
-      },
-    );
-    await _capture(tester, 'overview-playing', 'western');
-    await web.runJavaScript('''
-      document.querySelector('[aria-label="Pause film"]').click();
-    ''');
-    await _until(tester, 'paused after the user pressed Pause', () {
-      return _has(web, '''
-        document.querySelector('.film-reading [aria-label="Play film"]:enabled') !== null &&
-        document.querySelector('.film-reading [aria-label="Next reading"]:enabled') !== null
-      ''');
-    });
-    await _capture(tester, 'overview-paused', 'western', web: web);
-    await web.runJavaScript("document.querySelector('$_filmFocus').click()");
-    await _until(
-      tester,
-      'showed the paused scene with only the main control',
-      () {
-        return _has(web, '''
-        $_clearFilmSpace &&
-        document.querySelector('.film-reading-copy').getClientRects().length === 0 &&
-        document.querySelector('.film-reading [aria-label="Play film"]:enabled').getClientRects().length > 0
-      ''');
-      },
-    );
-    await _capture(tester, 'after-overview-focused', 'western', web: web);
-    await web.runJavaScript("document.querySelector('$_filmFocus').click()");
-    const captions = '[data-film-caption-toggle]';
-    const expand = '[data-film-caption-expand]';
-    final compactHeight = await web.runJavaScriptReturningResult(
-      "document.querySelector('.film-reading-copy').clientHeight",
-    );
-    await _until(tester, 'previewed a long caption in two lines', () {
-      return _has(web, '''
-        (() => {
-          const copy = document.querySelector('.film-reading-copy');
-          const lines = copy.clientHeight / parseFloat(getComputedStyle(copy).lineHeight);
-          return document.querySelector('$captions')?.getAttribute('aria-expanded') === 'true' &&
-            document.querySelector('$expand')?.getAttribute('aria-expanded') === 'false' &&
-            lines >= 1.95 && lines <= 2.05 && copy.scrollHeight > copy.clientHeight;
-        })()
-      ''');
-    });
-    await web.runJavaScript("document.querySelector('$expand').click()");
-    await _until(tester, 'expanded the full reading', () {
-      return _has(web, '''
-        (() => {
-          const copy = document.querySelector('.film-reading-copy');
-          return document.querySelector('$expand').getAttribute('aria-expanded') === 'true' &&
-            copy.clientHeight > $compactHeight && getComputedStyle(copy).overflowY === 'auto';
-        })()
-      ''');
-    });
-    await _capture(tester, 'after-caption-expanded', 'western', web: web);
-    await web.runJavaScript("document.querySelector('$captions').click()");
-    await _until(
-      tester,
-      'hid the caption while leaving the transport active',
-      () {
-        return _has(web, '''
-        document.querySelector('$captions').getAttribute('aria-expanded') === 'false' &&
-        document.querySelector('.film-reading-copy').getClientRects().length === 0 &&
-        document.querySelector('.film-reading [aria-label="Play film"]:enabled').getClientRects().length > 0
-      ''');
-      },
-    );
-    await _capture(tester, 'after-caption-hidden', 'western', web: web);
-    await web.runJavaScript('''
-      document.querySelector('[aria-label="Previous reading"]').click();
+      window.AstaraFilm.setNarrationClock(window.filmTestPlan.totalDuration, false);
     ''');
     await _until(
       tester,
-      'went to the preceding Overview reading while paused',
-      () {
-        return _has(web, '''
-        document.querySelector('.film-caption-markdown')?.textContent === 'The overview starts here.' &&
-        document.querySelector('$captions').getAttribute('aria-expanded') === 'false'
-      ''');
-      },
-    );
-    await web.runJavaScript("document.querySelector('$captions').click()");
-    await _until(tester, 'restored the caption in the chosen reading', () {
-      return _has(web, '''
-        document.querySelector('$captions').getAttribute('aria-expanded') === 'true' &&
-        document.querySelector('$expand').getAttribute('aria-expanded') === 'true' &&
-        document.querySelector('.film-caption-markdown').innerText === 'The overview starts here.'
-      ''');
-    });
-    for (final text in [
-      _westernPersonality,
-      'Strengths have their own scene.',
-      'The overview finishes here.',
-    ]) {
-      await web.runJavaScript('''
-        document.querySelector('[aria-label="Next reading"]').click();
-      ''');
-      await _until(tester, 'reached the next Overview reading', () {
-        return _has(web, '''
-          document.querySelector('.film-caption-markdown')?.innerText === ${jsonEncode(text)}
-        ''');
-      });
-    }
-    await web.runJavaScript('''
-      document.querySelector('[aria-label="Next reading"]').click();
-    ''');
-    expect(
-      await _has(web, '''
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
-      '''),
-      isTrue,
-    );
-    await web.runJavaScript('''
-      document.querySelector('.film-reading [aria-label="Play film"]').click();
-    ''');
-    await _until(tester, 'resumed on user input inside the Overview', () {
-      return _has(web, '''
-        document.querySelector('.film-reading [aria-label="Pause film"]') !== null &&
-        document.querySelector('.film-reading [aria-label="Next reading"]:disabled') !== null &&
-        document.querySelector('.film-caption-markdown')?.innerText === 'The overview finishes here.'
-      ''');
-    });
-    await _until(
-      tester,
-      'returned to the Western chart after Overview ended',
+      'returns to the Western chart after the full Film',
       () {
         return _has(web, '''
         document.querySelector('[data-film-all-readings]') !== null &&

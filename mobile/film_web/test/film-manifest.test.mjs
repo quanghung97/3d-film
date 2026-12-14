@@ -12,6 +12,15 @@ test('Film Ask labels keep The Priest in every supported language', () => {
   }
 });
 
+test('Explore lists individual topics, leaving the chart overview to Your Sky', () => {
+  const vietnamese = { ...chart, locale: 'vi' };
+  const groups = groupsForChart(vietnamese);
+  assert.ok(groups.some(({ ids }) => ids.includes('ascendant')));
+  assert.ok(groups.some(({ ids }) => ids.includes('body-jupiter')));
+  assert.ok(!groups.some(({ ids }) => ids.includes('overview')));
+  assert.ok(readingsForChart(vietnamese).some(({ id }) => id === 'overview'));
+});
+
 const ascendant = { sign: 'Pisces', degree: '14°00′', nakshatra: 'Revati', pada: 1 };
 const jupiter = { id: 'jupiter', planet: 'Jupiter', houseNumber: 5, sign: 'Cancer', nakshatra: 'Pushya', pada: 2 };
 const moon = { id: 'moon', planet: 'Moon', houseNumber: 5, sign: 'Cancer', nakshatra: 'Ashlesha', pada: 3 };

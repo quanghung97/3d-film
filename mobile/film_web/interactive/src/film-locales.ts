@@ -14,7 +14,6 @@ type FilmLabels = {
   overview: string;
   periods: string;
   outro: string;
-  overviewFilm: string;
   pending: string;
   retry: string;
   unavailable: string;
@@ -48,7 +47,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   en: {
     voice: "Voice",
     opening: "Opening", overview: "Your nature", periods: "Your current periods", outro: "Explore further",
-    overviewFilm: "Film Overview", pending: "Preparing film…", retry: "Retry film", unavailable: "Film requires a verified chart.",
+    pending: "Preparing film…", retry: "Retry film", unavailable: "Film requires a verified chart.",
     preparing: "Preparing narration…", play: "Play film", withoutVoice: "Play without narration", pause: "Pause film",
     controls: "Film controls", ask: "Ask The Priest", chartMode: { vedic: "Vedic chart", western: "Western chart" },
     allReadings: "All readings", aspects: "Aspects", sound: "Sound effects", credits: "Model credits", close: "Close",
@@ -60,7 +59,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   es: {
     voice: "Voz",
     opening: "Apertura", overview: "Tu forma de ser", periods: "Tus periodos actuales", outro: "Sigue explorando",
-    overviewFilm: "Resumen de la película", pending: "Preparando la película…", retry: "Volver a intentar", unavailable: "La película requiere una carta natal verificada.",
+    pending: "Preparando la película…", retry: "Volver a intentar", unavailable: "La película requiere una carta natal verificada.",
     preparing: "Preparando la narración…", play: "Ver película", withoutVoice: "Ver sin narración", pause: "Pausar película",
     controls: "Controles de la película", ask: "Preguntar a The Priest", chartMode: { vedic: "Carta védica", western: "Carta occidental" },
     allReadings: "Todas las lecturas", aspects: "Aspectos", sound: "Efectos de sonido", credits: "Créditos de los modelos", close: "Cerrar",
@@ -72,7 +71,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   fr: {
     voice: "Voix",
     opening: "Ouverture", overview: "Votre personnalité", periods: "Vos périodes actuelles", outro: "Pour aller plus loin",
-    overviewFilm: "Aperçu du film", pending: "Préparation du film…", retry: "Réessayer", unavailable: "Le film nécessite un thème natal vérifié.",
+    pending: "Préparation du film…", retry: "Réessayer", unavailable: "Le film nécessite un thème natal vérifié.",
     preparing: "Préparation de la narration…", play: "Voir le film", withoutVoice: "Voir sans narration", pause: "Mettre en pause",
     controls: "Commandes du film", ask: "Consulter The Priest", chartMode: { vedic: "Thème védique", western: "Thème occidental" },
     allReadings: "Toutes les lectures", aspects: "Aspects", sound: "Effets sonores", credits: "Crédits des modèles", close: "Fermer",
@@ -84,7 +83,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   ja: {
     voice: "音声",
     opening: "オープニング", overview: "あなたの本質", periods: "今の運気の流れ", outro: "さらに深く知る",
-    overviewFilm: "フィルムの概要", pending: "フィルムを準備中…", retry: "もう一度試す", unavailable: "フィルムには出生時刻の確認が必要です。",
+    pending: "フィルムを準備中…", retry: "もう一度試す", unavailable: "フィルムには出生時刻の確認が必要です。",
     preparing: "ナレーションを準備中…", play: "フィルムを再生", withoutVoice: "ナレーションなしで再生", pause: "一時停止",
     controls: "フィルムの操作", ask: "The Priest に質問する", chartMode: { vedic: "インド占星術の出生図", western: "西洋占星術の出生図" },
     allReadings: "すべての解説", aspects: "アスペクト", sound: "効果音", credits: "モデルのクレジット", close: "閉じる",
@@ -96,7 +95,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   ko: {
     voice: "음성",
     opening: "오프닝", overview: "당신의 고유한 성향", periods: "현재의 흐름", outro: "더 깊이 알아보기",
-    overviewFilm: "필름 개요", pending: "필름을 준비하는 중…", retry: "다시 시도", unavailable: "필름을 보려면 출생 시간이 확인되어야 합니다.",
+    pending: "필름을 준비하는 중…", retry: "다시 시도", unavailable: "필름을 보려면 출생 시간이 확인되어야 합니다.",
     preparing: "내레이션을 준비하는 중…", play: "필름 재생", withoutVoice: "내레이션 없이 재생", pause: "일시 정지",
     controls: "필름 조작", ask: "The Priest에게 질문하기", chartMode: { vedic: "베다 출생 차트", western: "서양 출생 차트" },
     allReadings: "모든 해설", aspects: "각 관계", sound: "효과음", credits: "모델 출처", close: "닫기",
@@ -108,7 +107,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   vi: {
     voice: "Giọng đọc",
     opening: "Mở đầu", overview: "Chân dung của bạn", periods: "Các giai đoạn hiện tại", outro: "Khám phá thêm",
-    overviewFilm: "Film Tổng quan", pending: "Đang tạo phim…", retry: "Thử tạo phim lại", unavailable: "Cần lá số đã xác minh để tạo phim.",
+    pending: "Đang tạo phim…", retry: "Thử tạo phim lại", unavailable: "Cần lá số đã xác minh để tạo phim.",
     preparing: "Đang chuẩn bị lời dẫn…", play: "Phát phim", withoutVoice: "Phát không lời dẫn", pause: "Tạm dừng",
     controls: "Điều khiển Film", ask: "Hỏi The Priest", chartMode: { vedic: "Lá số Vệ Đà", western: "Lá số Tây phương" },
     allReadings: "Tất cả bài đọc", aspects: "Góc chiếu", sound: "Hiệu ứng âm thanh", credits: "Ghi công mô hình", close: "Đóng",
@@ -120,7 +119,7 @@ const labels: Record<FilmLocale, FilmLabels> = {
   zh: {
     voice: "旁白",
     opening: "开场", overview: "你的性格底色", periods: "你当前的行运阶段", outro: "继续探索",
-    overviewFilm: "影片概览", pending: "正在准备影片…", retry: "重新尝试", unavailable: "观看影片需要已验证的出生星盘。",
+    pending: "正在准备影片…", retry: "重新尝试", unavailable: "观看影片需要已验证的出生星盘。",
     preparing: "正在准备旁白…", play: "播放影片", withoutVoice: "无旁白播放", pause: "暂停影片",
     controls: "影片控制", ask: "向 The Priest 提问", chartMode: { vedic: "吠陀出生星盘", western: "西洋出生星盘" },
     allReadings: "全部解读", aspects: "相位", sound: "音效", credits: "模型来源", close: "关闭",

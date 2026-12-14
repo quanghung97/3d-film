@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { filmOverviewReadings, filmReadingSeconds, spokenFilmText } from "./film-manifest";
+import { filmReadingSeconds, spokenFilmText } from "./film-manifest";
 import { filmLabels, filmLocale } from "./film-locales";
 import type { FilmChartPayload } from "./chart";
 import { CinematicOverlay } from "./CinematicOverlay";
 import { FilmOpeningOverlay } from "./FilmOpening";
-import { groupsForChart, readingForChart, readingsForChart } from "./content";
+import { groupsForChart, readingForChart } from "./content";
 import { audio } from "./audio";
 import { backToSky, cycleReadingRate, goNext, goPrev, holdChartReading, isFilmPlaying, leaveFilmPlayback, narrationConfigForChart, orbit, replayReading, selectTarget, skipClosing, start, startAutoplay, takeManualCameraControl, togglePlayback } from "./engine";
 import { fitFilmCameraFrame, PORTRAIT, type FilmCameraFrame, type FilmViewport } from "./layout";
@@ -15,7 +15,7 @@ import { normal, serif } from "../../src/lib/fonts";
 import { CREDITS, PlanetCredits } from "./PlanetCredits";
 import { sky, skyChart, toggleSky, transitView, type SkyNames } from "./film-sky";
 import { SkyTimelinePanel } from "./SkyTimelinePanel";
-import { FilmIcon, FilmPlayButton, narrationPreparing } from "./FilmControls";
+import { FilmIcon, FilmPlayButton } from "./FilmControls";
 import { FilmHeader } from "./FilmHeader";
 import { nativeFilmState } from "./native-film";
 import { filmReadingQuestion } from "./film-questions";
@@ -261,16 +261,9 @@ const Drawer: React.FC<{ chart: FilmChartPayload; onUpcoming?: () => void }> = (
   const labels = filmLabels(chart.locale);
   return <div className="drawer hit" lang={filmLocale(chart.locale)}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div className="film-drawer-title">{labels.allReadings} · {readingsForChart(chart).length}</div>
+      <div className="film-drawer-title">{labels.allReadings} · {groups.reduce((count, group) => count + group.ids.length, 0)}</div>
       <button className="btn hit" onClick={() => { C.drawer = false; bump(); }}>{labels.close}</button>
     </div>
-    {filmOverviewReadings(chart.film).length > 0 && <section>
-      <div className="grid">
-        <button className="chip hit" disabled={narrationPreparing(chart)} onClick={() => startAutoplay(chart, 0, true)}>
-          <span>{labels.overviewFilm}</span>
-        </button>
-      </div>
-    </section>}
     {onUpcoming && <button className="chip hit" data-film-upcoming-entry onClick={onUpcoming}>{upcomingLabels(chart.locale).upcoming}</button>}
     {groups.map((group) => <section key={group.title}>
       <h3>{group.title}</h3>
@@ -401,7 +394,6 @@ export const UI: React.FC<{
     switch (action) {
       case "play": togglePlayback(chart); break;
       case "replayFilm": startAutoplay(chart); break;
-      case "playOverview": startAutoplay(chart, 0, true); break;
       case "retryFilm": window.AstaraFilmChannel?.postMessage("retryManifest"); break;
       case "overview": leaveFilmPlayback(); break;
       case "readings":

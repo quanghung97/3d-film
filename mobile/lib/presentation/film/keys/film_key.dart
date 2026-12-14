@@ -28,6 +28,8 @@ abstract final class FilmKey {
   /// Reserved for regression checks that keep the retired filter out of Explore.
   static const exploreTools = ValueKey<String>('film.exploreTools');
   static const exploreList = ValueKey<String>('film.exploreList');
+
+  /// Reserved to verify the retired overview button stays out of Explore.
   static const exploreOverviewFilm = ValueKey<String>(
     'film.exploreOverviewFilm',
   );

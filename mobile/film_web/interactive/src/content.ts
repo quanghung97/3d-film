@@ -247,7 +247,6 @@ export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
   const ids = (group: string) => readings.filter((reading) => reading.group === group).map((reading) => reading.id);
   const houseIds = ids("house");
   const groups: ReadingGroup[] = [
-    { title: labels.overview, ids: ids("overview") },
     { title: labels.ascendant, ids: ids("ascendant") },
     { title: labels.planets, ids: ids("body") },
     { title: labels.periods, ids: ids("period") },
