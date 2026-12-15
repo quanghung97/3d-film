@@ -9,6 +9,7 @@ import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/notifications/push_message.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 import 'package:astara/presentation/notification/notification_route_mapper.dart';
 
@@ -54,6 +55,7 @@ class PushNotificationCoordinator {
   /// delivery of the same push for the current signed-in session.
   final Set<String> _activeMessageKeys = <String>{};
   final Set<String> _handledMessageKeys = <String>{};
+  final Set<String> _filmToastKeys = <String>{};
 
   StreamSubscription<PushMessage>? _foregroundSub;
   StreamSubscription<PushMessage>? _openedSub;
@@ -83,6 +85,7 @@ class PushNotificationCoordinator {
     _openedSub = null;
     _activeMessageKeys.clear();
     _handledMessageKeys.clear();
+    _filmToastKeys.clear();
     unawaited(_authSub?.cancel());
     _authSub = null;
     _pendingMessage = null;
@@ -106,6 +109,11 @@ class PushNotificationCoordinator {
     }
     final text = [message.title, message.body].nonNulls.join(' — ');
     if (text.isEmpty) return;
+    if (message.data[NotificationRouteMapper.typeKey] ==
+            NotificationType.filmReady.wireValue &&
+        !_filmToastKeys.add(_messageKey(message))) {
+      return;
+    }
     AppToast.show(message: text);
   }
 
@@ -142,6 +150,7 @@ class PushNotificationCoordinator {
       _pendingMessage = null;
       _activeMessageKeys.clear();
       _handledMessageKeys.clear();
+      _filmToastKeys.clear();
       navigationService?.resetSession();
     }
     _sessionUserId = userId;

@@ -9,6 +9,7 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
+import 'package:astara/shared/utils/app_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -32,6 +33,9 @@ void main() {
     addTearDown(tester.view.reset);
     final auth = TestAuthBloc();
     addTearDown(auth.close);
+    final previousVersion = AppUtils.appVersion;
+    AppUtils.appVersion = '2.3.4.56';
+    addTearDown(() => AppUtils.appVersion = previousVersion);
     await tester.pumpWidget(
       BlocProvider<AuthBloc>.value(
         value: auth,
@@ -44,11 +48,14 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(
-              body: Align(
-                alignment: Alignment.topLeft,
-                child: HomeSidebar(
-                  selected: AppBottomNavDestination.home,
-                  onSelected: _ignoreSelection,
+              body: RepaintBoundary(
+                key: HomeKey.upcomingEvidenceBoundary,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: HomeSidebar(
+                    selected: AppBottomNavDestination.home,
+                    onSelected: _ignoreSelection,
+                  ),
                 ),
               ),
             ),
@@ -68,6 +75,23 @@ void main() {
     );
     expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
     expect(tester.getBottomLeft(divider).dy, tester.getTopLeft(logout).dy);
+    final version = find.byKey(HomeKey.sidebarVersion);
+    expect(version, findsOneWidget);
+    final versionText = tester.widget<Text>(version);
+    expect(versionText.data, 'v2.3.4.56');
+    expect(versionText.style!.fontSize, 10);
+    expect(versionText.style!.color!.a, lessThan(1));
+    expect(tester.getTopLeft(version).dy, tester.getBottomLeft(logout).dy);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'sidebar-version',
+        state: 'after-footer',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
 
     await tester.tap(delete);
     await tester.pumpAndSettle();
@@ -89,6 +113,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(delete.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
+    await tester.ensureVisible(version);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(version).style!.fontSize, lessThan(10));
     expect(tester.takeException(), isNull);
   });
 

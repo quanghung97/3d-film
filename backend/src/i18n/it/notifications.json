@@ -1,4 +1,8 @@
 {
+  "film-ready": {
+    "title": "Il tuo film è pronto",
+    "body": "Apri la carta natale per guardarlo."
+  },
   "ask-answered": {
     "title": "Un messaggio da The Priest",
     "body": "La tua risposta è pronta nella cronologia delle domande. Tocca per vedere le conversazioni."

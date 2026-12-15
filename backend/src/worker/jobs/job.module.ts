@@ -15,6 +15,7 @@ import { streamEventSchema } from '@/modules/conversation/entities/stream-event.
 
 import { SendNotificationJob } from './handlers/send-notification.job';
 import { PlanUserNotificationsJob } from './handlers/plan-user-notifications.job';
+import { PrepareChartFilmJob } from './handlers/prepare-chart-film.job';
 import { ConversationGenerateReplyJob } from './handlers/conversation-generate-reply.job';
 import { AccountPurgeJob } from './handlers/account-purge.job';
 import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
@@ -67,6 +68,7 @@ import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.
   providers: [
     SendNotificationJob,
     PlanUserNotificationsJob,
+    PrepareChartFilmJob,
     ConversationGenerationService,
     ConversationGenerateReplyJob,
     SynastryReplyJob,

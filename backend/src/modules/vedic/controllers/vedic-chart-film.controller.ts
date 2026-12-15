@@ -7,6 +7,7 @@ import {
   Post,
   UseGuards,
   HttpException,
+  Logger,
   NotFoundException,
   PreconditionFailedException,
   ServiceUnavailableException,
@@ -15,18 +16,28 @@ import { status } from '@grpc/grpc-js';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUserId } from '@common/decorators';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
+import { JobDispatcher } from '@common/sqs/services';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { ChartFilmDto } from '../dto/chart-film.dto';
 import { VedicChartFilmClient } from '../services/vedic-chart-film-client.service';
+import {
+  FILM_PREPARATION_WINDOW_MS,
+  PREPARE_CHART_FILM,
+  filmPollDelay,
+  type ChartFilmPreparationCommand,
+} from '../interfaces/chart-film-preparation.interface';
 
 @ApiTags('Vedic')
 @ApiBearerAuth()
 @Controller('vedic/chart-film')
 @UseGuards(JwtAuthGuard)
 export class VedicChartFilmController {
+  private readonly logger = new Logger(VedicChartFilmController.name);
+
   constructor(
     private readonly film: VedicChartFilmClient,
     private readonly identity: CustomerChartResolverService,
+    private readonly jobs: JobDispatcher,
   ) {}
 
   @Post()
@@ -40,8 +51,10 @@ export class VedicChartFilmController {
     @Body() dto: ChartFilmDto,
   ) {
     const chart = await this.identity.getVerifiedChartRef(userId);
+    const { notifyWhenReady, ...request } = dto;
+    let response: Awaited<ReturnType<VedicChartFilmClient['requestFilm']>>;
     try {
-      return await this.film.requestFilm({ ...dto, ...chart });
+      response = await this.film.requestFilm({ ...request, ...chart });
     } catch (error) {
       const code = (error as { code?: number })?.code;
       if (code === status.NOT_FOUND)
@@ -50,7 +63,35 @@ export class VedicChartFilmController {
         throw new PreconditionFailedException('Chart film unavailable');
       if (code === status.RESOURCE_EXHAUSTED)
         throw new HttpException('Chart film request limit reached', 429);
+      this.logger.error(
+        `Chart film request failed (gRPC code ${code ?? 'none'}): ${
+          (error as Error)?.message ?? String(error)
+        }`,
+      );
       throw new ServiceUnavailableException('Chart film service unavailable');
     }
+    if (notifyWhenReady && response.status === 'pending') {
+      const command: ChartFilmPreparationCommand = {
+        userId,
+        chartId: chart.chartId,
+        locale: dto.locale,
+        mode: dto.mode,
+        expiresAt: Date.now() + FILM_PREPARATION_WINDOW_MS,
+      };
+      // The ready push is best-effort: a queue failure must not hide a Film
+      // that Core is already preparing for the client polling this endpoint.
+      await this.jobs
+        .dispatch(PREPARE_CHART_FILM, command, {
+          delaySeconds: filmPollDelay(response.retryAfterMs),
+        })
+        .catch((error: unknown) =>
+          this.logger.warn(
+            `Chart film ready notification not queued: ${
+              (error as Error)?.message ?? String(error)
+            }`,
+          ),
+        );
+    }
+    return response;
   }
 }

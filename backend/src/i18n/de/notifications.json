@@ -1,4 +1,8 @@
 {
+  "film-ready": {
+    "title": "Dein Film ist fertig",
+    "body": "Öffne dein Geburtshoroskop, um ihn anzusehen."
+  },
   "ask-answered": {
     "title": "Eine Nachricht von The Priest",
     "body": "Deine Antwort ist im Fragenverlauf bereit. Tippe, um deine Gespräche anzusehen."

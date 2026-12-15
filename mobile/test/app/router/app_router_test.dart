@@ -110,6 +110,7 @@ import 'package:astara/presentation/nav_conversation/conversation_compose/keys/c
 import 'package:astara/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
+import 'package:astara/shared/utils/app_utils.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
@@ -2579,11 +2580,18 @@ void registerSidebarDeleteAccountJourney({
         ),
       );
       await tester.pumpAndSettle();
+      final previousVersion = AppUtils.appVersion;
+      AppUtils.appVersion = '2.3.4.56';
+      addTearDown(() => AppUtils.appVersion = previousVersion);
       await tester.tap(find.byKey(HomeKey.openSidebar));
       await tester.pumpAndSettle();
       final item = find.byKey(HomeKey.sidebarDeleteAccount);
       await tester.ensureVisible(item);
       await tester.pumpAndSettle();
+      final version = find.byKey(HomeKey.sidebarVersion);
+      await tester.ensureVisible(version);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(version).data, startsWith('v'));
       await capture?.call('after-sidebar-open');
 
       Future<void> openConfirmation() async {

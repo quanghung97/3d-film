@@ -181,6 +181,10 @@ void main() {
       initialLocation: Routes.notifications,
       routes: [
         GoRoute(
+          path: Routes.birthChart,
+          builder: (_, _) => const Scaffold(key: _filmKey),
+        ),
+        GoRoute(
           path: Routes.notifications,
           builder: (context, state) => BlocProvider<NotificationListBloc>(
             create: (_) =>
@@ -287,6 +291,28 @@ void main() {
 
     expect(find.byKey(_askListKey), findsOneWidget);
     await binding.takeScreenshot('notification_push_tap_deep_link');
+
+    const filmReady = PushMessage(
+      data: {
+        'type': 'film-ready',
+        'recipientUserId': 'current-user',
+        'notificationId': 'film-1',
+      },
+      title: 'Your Film is ready',
+      body: 'Open Birth Chart to watch it.',
+    );
+    push.emitForeground(filmReady);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      'Your Film is ready — Open Birth Chart to watch it.',
+    );
+    expect(find.byKey(_filmKey), findsNothing);
+    await binding.takeScreenshot('film_ready_foreground_toast');
+    await tester.pump(const Duration(seconds: 4));
+    push.emitOpened(filmReady);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_filmKey), findsOneWidget);
   });
 }
 
@@ -311,6 +337,7 @@ final class _PushTransport implements PushNotificationService {
 }
 
 const _askListKey = ValueKey<String>('journey.askList');
+const _filmKey = ValueKey<String>('journey.film');
 const _conversationKey = ValueKey<String>('journey.conversation');
 const _synastryTurnKey = ValueKey<String>('journey.synastryTurn');
 

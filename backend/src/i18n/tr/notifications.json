@@ -1,4 +1,8 @@
 {
+  "film-ready": {
+    "title": "Filminiz hazır",
+    "body": "İzlemek için doğum haritanızı açın."
+  },
   "ask-answered": {
     "title": "The Priest’den bir not",
     "body": "Yanıtınız Soru Geçmişinde hazır. Konuşmalarınızı görmek için dokunun."

@@ -16,6 +16,7 @@ abstract final class HomeKey {
     'home.sidebarAccountDivider',
   );
   static const sidebarLogout = ValueKey<String>('home.sidebarLogout');
+  static const sidebarVersion = ValueKey<String>('home.sidebarVersion');
   static const upcomingList = ValueKey<String>('home.upcomingList');
   static const upcomingToday = ValueKey<String>('home.upcomingToday');
   static const upcomingHeading = ValueKey<String>('home.upcomingHeading');

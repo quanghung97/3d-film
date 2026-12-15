@@ -11,6 +11,7 @@ export enum NotificationType {
   ASK_ANSWERED = 'ask-answered',
   ASK_FAILED = 'ask-failed',
   AHA_MOMENT_READY = 'aha-moment-ready',
+  FILM_READY = 'film-ready',
   SYNASTRY_ANSWERED = 'synastry-answered',
   SYNASTRY_FAILED = 'synastry-failed',
   /** N-PAY-05 — weekly Pro upsell, Free tier only. */

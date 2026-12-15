@@ -22,6 +22,47 @@ import '../../visual/ui_evidence_capture.dart';
 /// received in the foreground and a route for one the user tapped.
 void main() {
   setUpAll(loadUiEvidenceFonts);
+  testWidgets('Film readiness toasts once and a tapped push opens Film', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final harness = await _pump(tester);
+    const message = PushMessage(
+      data: {
+        'type': 'film-ready',
+        'recipientUserId': 'a',
+        'notificationId': 'film-1',
+      },
+      title: 'Your Film is ready',
+      body: 'Open Birth Chart to watch it.',
+    );
+    harness.foreground(message);
+    harness.foreground(message);
+    await _settleToast(tester);
+    expect(find.byKey(AppToastKey.message), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      'Your Film is ready — Open Birth Chart to watch it.',
+    );
+    expect(find.byKey(_filmKey), findsNothing);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _captureKey,
+        screen: 'film-ready-toast',
+        state: 'foreground',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+    await _dismissToast(tester);
+    harness.tap(message);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_filmKey), findsOneWidget);
+  });
   for (final recipient in <String?>['a', null, '']) {
     testWidgets(
       'foreign or legacy foreground and tapped pushes are ignored: $recipient',
@@ -579,6 +620,7 @@ void main() {
 const _captureKey = ValueKey<String>('test.pushCapture');
 const _homeKey = ValueKey<String>('test.home');
 const _ahaKey = ValueKey<String>('test.aha');
+const _filmKey = ValueKey<String>('test.film');
 
 final class _Harness {
   _Harness(this.service, this.coordinator, this.router);
@@ -614,6 +656,10 @@ Future<_Harness> _pump(
         path: Routes.ahaMoment,
         builder: (context, state) =>
             const Scaffold(key: _ahaKey, body: SizedBox.shrink()),
+      ),
+      GoRoute(
+        path: Routes.birthChart,
+        builder: (_, _) => const Scaffold(key: _filmKey),
       ),
     ],
   );

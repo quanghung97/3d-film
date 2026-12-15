@@ -28,4 +28,12 @@ export class ChartFilmDto {
   @IsOptional()
   @IsBoolean()
   retry?: boolean;
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Send a Film ready notification if this request is pending.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  notifyWhenReady?: boolean;
 }

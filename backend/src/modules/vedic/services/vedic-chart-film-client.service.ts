@@ -12,7 +12,10 @@ import { loadSync } from '@grpc/proto-loader';
 import type { AppConfig } from '@/config/app.config';
 import type { ChartFilmDto } from '../dto/chart-film.dto';
 
-type FilmRequest = ChartFilmDto & { customerId: string; chartId: string };
+type FilmRequest = Omit<ChartFilmDto, 'notifyWhenReady'> & {
+  customerId: string;
+  chartId: string;
+};
 type FilmResponse =
   | { status: 'pending'; retryAfterMs: number }
   | { status: 'ready'; manifest: Record<string, unknown> }

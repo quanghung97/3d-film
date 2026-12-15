@@ -14,6 +14,8 @@ enum NotificationType {
   askFailed,
   @JsonValue('aha-moment-ready')
   ahaMomentReady,
+  @JsonValue('film-ready')
+  filmReady,
   @JsonValue('synastry-answered')
   synastryAnswered,
   @JsonValue('synastry-failed')
@@ -49,6 +51,7 @@ enum NotificationType {
     NotificationType.askAnswered => 'ask-answered',
     NotificationType.askFailed => 'ask-failed',
     NotificationType.ahaMomentReady => 'aha-moment-ready',
+    NotificationType.filmReady => 'film-ready',
     NotificationType.synastryAnswered => 'synastry-answered',
     NotificationType.synastryFailed => 'synastry-failed',
     NotificationType.proUpsell => 'pro-upsell',

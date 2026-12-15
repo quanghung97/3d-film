@@ -1,4 +1,8 @@
 {
+  "film-ready": {
+    "title": "Your Film is ready",
+    "body": "Open Birth Chart to watch it."
+  },
   "ask-answered": {
     "title": "A note from The Priest",
     "body": "Your answer is ready in Ask History. Tap to see your conversations."

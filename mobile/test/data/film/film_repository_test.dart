@@ -28,7 +28,12 @@ void main() {
         '/api/v1/vedic/chart-film',
       ]);
       expect(adapter.requests.map((request) => request.data), [
-        {'locale': 'vi', 'mode': 'western', 'retry': true},
+        {
+          'locale': 'vi',
+          'mode': 'western',
+          'retry': true,
+          'notifyWhenReady': true,
+        },
         {'locale': 'vi', 'mode': 'western'},
       ]);
     },
@@ -50,9 +55,9 @@ void main() {
       expect(film.locale, 'en');
       expect(film.mode, AstrologyMode.western);
       expect(adapter.requests.map((request) => request.data), [
+        {'locale': 'vi', 'mode': 'western', 'notifyWhenReady': true},
         {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
         {'locale': 'en', 'mode': 'western'},
       ]);
     },
@@ -150,10 +155,20 @@ void main() {
 
       expect(film.locale, 'en');
       expect(adapter.requests.map((request) => request.data), [
-        {'locale': 'vi', 'mode': 'western', 'retry': true},
+        {
+          'locale': 'vi',
+          'mode': 'western',
+          'retry': true,
+          'notifyWhenReady': true,
+        },
         {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western', 'retry': true},
+        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
+        {
+          'locale': 'en',
+          'mode': 'western',
+          'retry': true,
+          'notifyWhenReady': true,
+        },
         {'locale': 'en', 'mode': 'western'},
       ]);
     },
@@ -173,9 +188,14 @@ void main() {
 
       expect(film.locale, 'en');
       expect(adapter.requests.map((request) => request.data), [
-        {'locale': 'vi', 'mode': 'western', 'retry': true},
+        {
+          'locale': 'vi',
+          'mode': 'western',
+          'retry': true,
+          'notifyWhenReady': true,
+        },
         {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western'},
+        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
         {'locale': 'en', 'mode': 'western'},
       ]);
     },

@@ -44,6 +44,7 @@ const _$NotificationTypeEnumMap = {
   NotificationType.askAnswered: 'ask-answered',
   NotificationType.askFailed: 'ask-failed',
   NotificationType.ahaMomentReady: 'aha-moment-ready',
+  NotificationType.filmReady: 'film-ready',
   NotificationType.synastryAnswered: 'synastry-answered',
   NotificationType.synastryFailed: 'synastry-failed',
   NotificationType.proUpsell: 'pro-upsell',

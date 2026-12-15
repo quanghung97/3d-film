@@ -262,6 +262,10 @@ class _HomeScreenViewState extends State<_HomeScreenView>
         if (coveringRoute?.isActive ?? true) return true;
       }
       if (!mounted || !isSessionCurrent() || !isActive()) return true;
+      if (location == Routes.birthChart) {
+        _onNavigationTap(AppBottomNavDestination.film.index);
+        return true;
+      }
       if (location == Routes.conversationList) {
         _onNavigationTap(AppBottomNavDestination.ask.index);
         context.read<ConversationListBloc>().add(

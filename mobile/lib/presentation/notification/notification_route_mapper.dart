@@ -89,6 +89,8 @@ class NotificationRouteMapper {
           return Routes.conversationList;
         case NotificationType.ahaMomentReady:
           return Routes.ahaMoment;
+        case NotificationType.filmReady:
+          return Routes.birthChart;
         case NotificationType.proUpsell:
           return Routes.paywall;
         case NotificationType.dailyCalendar:

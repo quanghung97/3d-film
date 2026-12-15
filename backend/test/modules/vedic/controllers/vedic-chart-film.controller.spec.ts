@@ -5,6 +5,45 @@ import { validateSync } from 'class-validator';
 import { VedicChartFilmController } from '@/modules/vedic/controllers/vedic-chart-film.controller';
 import { ChartFilmDto } from '@/modules/vedic/dto/chart-film.dto';
 
+it('queues a pending preparation once requested by the client, without forwarding the flag to Core', async () => {
+  const pending = { status: 'pending', retryAfterMs: 5000 };
+  const film = { requestFilm: jest.fn().mockResolvedValue(pending) };
+  const identity = {
+    getVerifiedChartRef: jest
+      .fn()
+      .mockResolvedValue({ customerId: 'customer', chartId: 'chart' }),
+  };
+  const jobs = { dispatch: jest.fn().mockResolvedValue(undefined) };
+  const controller = new VedicChartFilmController(film, identity, jobs);
+  const dto = Object.assign(new ChartFilmDto(), {
+    locale: 'vi',
+    mode: 'western',
+    notifyWhenReady: true,
+  });
+  expect(validateSync(dto)).toEqual([]);
+  await expect(controller.requestFilm('user', dto)).resolves.toEqual(pending);
+  expect(film.requestFilm).toHaveBeenCalledWith({
+    customerId: 'customer',
+    chartId: 'chart',
+    locale: 'vi',
+    mode: 'western',
+  });
+  expect(jobs.dispatch).toHaveBeenCalledWith(
+    'prepare-chart-film',
+    expect.objectContaining({
+      userId: 'user',
+      chartId: 'chart',
+      locale: 'vi',
+      mode: 'western',
+    }),
+    expect.objectContaining({ delaySeconds: 5 }),
+  );
+  await controller.requestFilm('user', { locale: 'vi' });
+  film.requestFilm.mockResolvedValue({ status: 'ready', manifest: {} });
+  await controller.requestFilm('user', dto);
+  expect(jobs.dispatch).toHaveBeenCalledTimes(1);
+});
+
 it('forwards only the caller’s verified saved chart and the requested locale', async () => {
   const film = {
     requestFilm: jest
@@ -78,4 +117,20 @@ it('accepts all Film languages and preserves a Western mode for Core', async () 
       Object.assign(new ChartFilmDto(), { locale: 'en', mode: 'other' }),
     ),
   ).toHaveLength(1);
+});
+
+it('still returns the pending Film when queueing the ready notification fails', async () => {
+  const pending = { status: 'pending', retryAfterMs: 5000 };
+  const controller = new VedicChartFilmController(
+    { requestFilm: jest.fn().mockResolvedValue(pending) },
+    {
+      getVerifiedChartRef: jest
+        .fn()
+        .mockResolvedValue({ customerId: 'customer', chartId: 'chart' }),
+    },
+    { dispatch: jest.fn().mockRejectedValue(new Error('SQS unavailable')) },
+  );
+  await expect(
+    controller.requestFilm('user', { locale: 'vi', notifyWhenReady: true }),
+  ).resolves.toEqual(pending);
 });

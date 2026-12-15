@@ -5,7 +5,14 @@ import 'package:astara/shared/utils/app_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AppCurrentVersion extends StatelessWidget {
-  const AppCurrentVersion({super.key});
+  const AppCurrentVersion({
+    this.compact = false,
+    this.versionTextKey,
+    super.key,
+  });
+
+  final bool compact;
+  final Key? versionTextKey;
 
   Future<String> _getAppVersion() async {
     if (AppUtils.appVersion.isNotEmpty) {
@@ -21,9 +28,11 @@ class AppCurrentVersion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.textTheme.body.text4Medium.fontNormal.copyWith(
-      color: context.appColors.text.base.white,
-    );
+    final white = context.appColors.text.base.white;
+    final body = context.textTheme.body;
+    final textStyle = compact
+        ? body.text6.fontNormal.copyWith(color: white.withValues(alpha: 0.5))
+        : body.text4Medium.fontNormal.copyWith(color: white);
 
     return Center(
       child: FutureBuilder(
@@ -31,11 +40,13 @@ class AppCurrentVersion extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const SizedBox.shrink();
-          } else if (snapshot.hasError) {
-            return Text('Geniport - v1.0.0', style: style);
-          } else {
-            return Text('Geniport - v${snapshot.data}', style: style);
           }
+          final version = snapshot.hasError ? '1.0.0' : snapshot.data;
+          return Text(
+            '${compact ? '' : 'Geniport - '}v$version',
+            key: versionTextKey,
+            style: textStyle,
+          );
         },
       ),
     );

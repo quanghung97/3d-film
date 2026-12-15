@@ -193,6 +193,7 @@ class NotificationNavigationService {
     final sessionVersion = _sessionVersion;
     final homeNavigation = _homeNavigation;
     if ((location == Routes.conversationList ||
+            location == Routes.birthChart ||
             location == Routes.calendarTab ||
             location == Routes.journalTab) &&
         homeNavigation != null &&
@@ -222,6 +223,7 @@ class NotificationNavigationService {
     }
     if (router.state.uri.path == Routes.notifications &&
         (location == Routes.journalTab ||
+            location == Routes.birthChart ||
             location == Routes.calendarTab ||
             Routes.isConversationDetailPath(location))) {
       // Notifications is outside the shell; push would add a second ShellRoute

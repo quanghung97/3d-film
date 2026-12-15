@@ -33,6 +33,7 @@ final class FilmRepository implements IFilmRepository {
       Future<FilmManifest?> poll(String language, {bool retry = false}) async {
         final elapsed = Stopwatch()..start();
         var restart = retry;
+        var notifyWhenReady = true;
         while (!cancellation.isCancelled &&
             elapsed.elapsed < const Duration(minutes: 3)) {
           final response = await _dio.post<Map<String, dynamic>>(
@@ -41,10 +42,12 @@ final class FilmRepository implements IFilmRepository {
               'locale': language,
               'mode': mode.wireValue,
               if (restart) 'retry': true,
+              if (notifyWhenReady) 'notifyWhenReady': true,
             },
             cancelToken: cancellation,
           );
           restart = false;
+          notifyWhenReady = false;
           final envelope = response.data;
           final body = envelope?['data'];
           if (envelope?['success'] != true || body is! Map<String, dynamic>) {

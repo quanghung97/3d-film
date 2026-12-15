@@ -176,8 +176,10 @@ class HomeSidebar extends StatelessWidget {
                               );
                             },
                           ),
-                          Text('astara.', style: label),
-                          const AppCurrentVersion(),
+                          const AppCurrentVersion(
+                            compact: true,
+                            versionTextKey: HomeKey.sidebarVersion,
+                          ),
                         ],
                       ),
                     ),

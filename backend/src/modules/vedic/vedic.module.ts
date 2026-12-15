@@ -64,6 +64,7 @@ import { VedicSkyEphemerisController } from './controllers/vedic-sky-ephemeris.c
     CalendarMonthCacheService,
   ],
   exports: [
+    VedicChartFilmClient,
     VedicGrpcClient,
     VedicRestClient,
     VedicPeriodCacheService,
