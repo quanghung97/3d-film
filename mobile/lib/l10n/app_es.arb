@@ -1842,6 +1842,7 @@
   },
   "filmChartUnavailable": "Tu carta aún no está disponible para Film.",
   "filmNarrationPreparing": "Preparando la narración. La película se reproducirá cuando la voz esté lista.",
+  "filmGenerating": "Se está creando la película. Se reproducirá automáticamente cuando esté lista.",
   "filmNarrationFailed": "No se pudo preparar la narración. Toca Volver a intentar.",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"

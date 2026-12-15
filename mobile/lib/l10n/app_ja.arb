@@ -1842,6 +1842,7 @@
   },
   "filmChartUnavailable": "Film 用のチャートはまだ利用できません。",
   "filmNarrationPreparing": "ナレーションを準備しています。音声の準備ができるとフィルムが再生されます。",
+  "filmGenerating": "フィルムを作成しています。準備ができると自動で再生されます。",
   "filmNarrationFailed": "ナレーションを準備できませんでした。再試行をタップしてください。",
   "@filmChartUnavailable": {
     "description": "Message shown when the signed-in user has no persisted chart for Film"

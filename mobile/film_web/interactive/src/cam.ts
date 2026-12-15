@@ -53,6 +53,8 @@ export class Orbit {
   static DIST = (PORTRAIT ? 150 : 118) * ZODIAC_GYRO_RADIUS / 65;
   static MIN = 46;
   static MAX = PORTRAIT ? 230 : 175;
+  /** Lowest overview pitch: keeps the projected wheel at least about half as tall as it is wide. */
+  static OVERVIEW_MIN_PITCH = PORTRAIT ? 0.6 : 0.5;
 
   yaw = 0.55;
   pitch = PORTRAIT ? 0.82 : 0.95;
@@ -97,12 +99,21 @@ export class Orbit {
     this.move = null;
   }
 
+  /**
+   * Lowest pitch for a camera distance. Close shots may skim the wheel; a wide view stays high enough that the
+   * whole wheel reads as a ring instead of a flat sliver tipping toward the viewer.
+   */
+  private minPitch(distance: number) {
+    const wide = clampN((distance - Orbit.MIN) / (Orbit.DIST - Orbit.MIN), 0, 1);
+    return 0.12 + (Orbit.OVERVIEW_MIN_PITCH - 0.12) * wide * wide * (3 - 2 * wide);
+  }
+
   drag(dx: number, dy: number) {
     this.move = null;
     this.auto = false;
     this.goalRoll = 0;
     this.goal.yaw -= dx * 0.005;
-    this.goal.pitch = clampN(this.goal.pitch + dy * 0.004, 0.12, 1.5);
+    this.goal.pitch = clampN(this.goal.pitch + dy * 0.004, this.minPitch(this.goal.dist), 1.5);
   }
 
   zoom(delta: number) {
@@ -110,6 +121,7 @@ export class Orbit {
     this.auto = false;
     this.goalRoll = 0;
     this.goal.dist = clampN(this.goal.dist * Math.exp(delta * 0.0011), this.minDistance, Orbit.MAX);
+    this.goal.pitch = Math.max(this.goal.pitch, this.minPitch(this.goal.dist));
   }
 
   focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0) {

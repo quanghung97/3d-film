@@ -2204,6 +2204,12 @@ abstract class AppLocalizations {
   /// **'Preparing narration. Film will play when the voice is ready.'**
   String get filmNarrationPreparing;
 
+  /// Toast shown when Play waits for the Film to finish generating on the server
+  ///
+  /// In en, this message translates to:
+  /// **'Film is being created. It will play automatically when ready.'**
+  String get filmGenerating;
+
   /// Toast shown when Film narration could not be generated and playback is blocked
   ///
   /// In en, this message translates to:

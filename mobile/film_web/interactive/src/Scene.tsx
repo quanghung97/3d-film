@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type Texture, Vector3 } from "three";
+import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type PointLight, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
@@ -91,7 +91,7 @@ const SunFlares: React.FC<{ radius: number; active: boolean; behindBodies: boole
   </group>;
 };
 
-const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean; inSky: boolean }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot, inSky }) => {
+const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean; inSky: boolean; keyLight: React.RefObject<PointLight | null> }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot, inSky, keyLight }) => {
   const planet = planetKey(body.planet);
   const radius = BODY_RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
@@ -117,14 +117,17 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const modelFile = PLANET_MODELS[planet];
   const modelExtent = 2 * radius * (saturn ? SATURN_RING_SCALE : 1);
   const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
-  const keyLightPos = model ? camPos.clone().sub(pos).normalize().multiplyScalar(radius * 3) : null;
+  useLayoutEffect(() => {
+    const light = keyLight.current;
+    if (!light || !model || sun) return;
+    light.position.copy(pos).addScaledVector(viewDirection, radius * 3);
+    light.distance = radius * 12;
+    light.intensity = 3.5;
+    return () => { light.intensity = 0; };
+  });
   return <group>
-    {storyShot && active && !node && !sun && <pointLight
-      position={pos.clone().addScaledVector(viewDirection, radius * 2.8).add(new Vector3(0, radius * 1.4, 0))}
-      color="#dde5ff" intensity={9 * radius * radius} distance={radius * 11} decay={2} />}
     {model
       ? <group position={pos}>
-        {!sun && keyLightPos && <pointLight position={keyLightPos} color="#fff1de" intensity={3.5} distance={radius * 12} decay={2} />}
         <group rotation={[0, ringYaw, 0]}>
           <group rotation={[saturn ? SATURN_RING_TILT : 0.2, time * 0.06, 0]}>
             <PlanetModelInstance asset={model} time={time} reduced={C.reduced} />
@@ -149,7 +152,6 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
       <spriteMaterial map={planetHaloTexture()} color={glowColor} transparent={!inSky} opacity={glowOpacity} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>
     {sun && <group position={pos}><SunFlares radius={radius} active={active} behindBodies={inSky} /></group>}
-    {sun && !inSky && <pointLight position={pos} color="#ffe2be" intensity={4} distance={150} decay={2} />}
   </group>;
 };
 
@@ -255,6 +257,7 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
 };
 
 const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
+  const keyLight = useRef<PointLight>(null);
   const t = C.sceneT;
   const hover = C.hover;
   const transits = transitView();
@@ -298,6 +301,15 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   const effectPos = target && !focusedNakshatra ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
+  const storyShot = Boolean(eventScene) || focusedNakshatra;
+  const positionOf = (body: FilmChartPayload["bodies"][number]) => skyPositions ? skyPositions.get(body.id) : bodyPos(body, chart);
+  const storyLit = storyShot ? bodies.flatMap((body) => {
+    const planet = planetKey(body.planet);
+    const pos = planet !== "Sun" && planet !== "North Node" && planet !== "South Node" && bodyOn(body) ? positionOf(body) : null;
+    return pos ? [{ body, pos }] : [];
+  }).slice(0, 2) : [];
+  const sunBody = bodies.find((body) => planetKey(body.planet) === "Sun");
+  const sunPos = sunBody ? positionOf(sunBody) ?? undefined : undefined;
 
   if (eventScene && direction?.eclipseMaximum) return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.1} />
@@ -307,6 +319,15 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.19} tint={SKY_TINT} />
     <ambientLight intensity={0.28} />
+    {/* A fixed light set: adding or removing a light recompiles every lit shader and stalls the frame mid-shot. */}
+    {[0, 1].map((slot) => {
+      const lit = storyLit[slot];
+      const radius = lit ? BODY_RADII[planetKey(lit.body.planet)] ?? 0.72 : 1;
+      const position = lit ? lit.pos.clone().addScaledVector(cam.pos.clone().sub(lit.pos).normalize(), radius * 2.8).add(new Vector3(0, radius * 1.4, 0)) : undefined;
+      return <pointLight key={slot} position={position} color="#dde5ff" intensity={lit ? 9 * radius * radius : 0} distance={radius * 11} decay={2} />;
+    })}
+    <pointLight ref={keyLight} color="#fff1de" intensity={0} decay={2} />
+    <pointLight position={sunPos} color="#ffe2be" intensity={sunPos && !inSky ? 4 : 0} distance={150} decay={2} />
     <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} lineColor={C.lineColor}
       strength={focusedNakshatra ? 0.36 : eventScene || C.sceneBeat === "aspect" && !C.playing && !C.narrationMode ? 0.62 : 0.9} />
     <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined}
@@ -319,7 +340,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
         return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
       }
       const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={Boolean(eventScene) || focusedNakshatra} inSky={inSky} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={storyShot} inSky={inSky} keyLight={keyLight} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}

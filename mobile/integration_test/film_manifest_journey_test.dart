@@ -316,6 +316,95 @@ void main() {
     },
   );
 
+  testWidgets('Pending Film shows generation progress and explains Play', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'film-generation-progress',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      mode: AstrologyMode.western,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    // The manifest is never delivered, so Core generation stays pending.
+    final film = _FilmRepository(_westernManifest);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmScreen(
+                nativeChrome: true,
+                isActive: true,
+                chartIdentity: filmChartIdentity(user),
+                repository: film,
+                voicePack: _InstalledEnglishVoicePack(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final play = find.byKey(FilmKey.play);
+    final status = find.byKey(FilmKey.playStatus);
+    final progress = find.byKey(FilmKey.playProgress);
+    await _until(
+      tester,
+      'shows Film generation progress under its status',
+      () async =>
+          film.requests == 1 &&
+          play.hitTestable().evaluate().isNotEmpty &&
+          status.evaluate().isNotEmpty &&
+          tester.widget<Text>(status).data == 'Đang tạo phim…' &&
+          find.byKey(FilmKey.playLoading).evaluate().isNotEmpty &&
+          progress.evaluate().isNotEmpty,
+    );
+    expect(tester.widget<LinearProgressIndicator>(progress).value, isNull);
+    expect(
+      tester.getTopLeft(progress).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(status).dy),
+    );
+
+    await tester.tap(play);
+    final toast = find.byKey(FilmKey.playbackToast);
+    await _until(
+      tester,
+      'explains that Film is still generating',
+      () async =>
+          toast.evaluate().isNotEmpty &&
+          tester.widget<Text>(toast).data ==
+              'Film đang được tạo. Film sẽ tự phát khi sẵn sàng.',
+    );
+    await _captureNativeFilm('generation-pending-progress', locale: 'vi');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('Retry Film waits for the English fallback and starts playing', (
     tester,
   ) async {

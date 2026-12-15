@@ -17,6 +17,8 @@ abstract final class FilmKey {
   );
   static const play = ValueKey<String>('film.play');
   static const playStatus = ValueKey<String>('film.playStatus');
+  static const playLoading = ValueKey<String>('film.playLoading');
+  static const playProgress = ValueKey<String>('film.playProgress');
   static const generationErrorToast = ValueKey<String>(
     'film.generationErrorToast',
   );

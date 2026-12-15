@@ -17,6 +17,7 @@ import '../../../../visual/ui_evidence_capture.dart';
 const _replayEvidence = ValueKey('film-replay-evidence');
 const _errorEvidence = ValueKey('film-error-evidence');
 const _readingDockEvidence = ValueKey('film-reading-dock-evidence');
+const _waitingEvidence = ValueKey('film-waiting-evidence');
 
 void main() {
   setUpAll(loadUiEvidenceFonts);
@@ -530,20 +531,31 @@ void main() {
       const FilmUiState({...overview, 'playStatus': 'pending'}),
     );
     addTearDown(ui.dispose);
+    final narrationProgress = ValueNotifier<double?>(null);
+    addTearDown(narrationProgress.dispose);
     final commands = <FilmAction>[];
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
           theme: AppTheme.western,
+          locale: const Locale('vi'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: FilmChrome(
-              ui: ui,
-              action: (action, [_]) {
-                if (action != FilmAction.frame) commands.add(action);
-              },
+            backgroundColor: Colors.black,
+            body: RepaintBoundary(
+              key: _waitingEvidence,
+              child: ColoredBox(
+                color: Colors.black,
+                child: FilmChrome(
+                  ui: ui,
+                  narrationProgress: narrationProgress,
+                  action: (action, [_]) {
+                    if (action != FilmAction.frame) commands.add(action);
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -552,15 +564,51 @@ void main() {
 
     final play = find.byKey(FilmKey.play);
     final status = find.byKey(FilmKey.playStatus);
+    final loading = find.byKey(FilmKey.playLoading);
+    final progress = find.byKey(FilmKey.playProgress);
+    double? progressValue() =>
+        tester.widget<LinearProgressIndicator>(progress).value;
     await tester.tap(play);
     expect(commands, [FilmAction.play]);
     expect(tester.widget<Text>(status).data, 'Preparing film…');
+    // Core reports no completion fraction, so generation stays indeterminate.
+    expect(loading, findsOneWidget);
+    expect(progressValue(), isNull);
+    expect(
+      tester.getTopLeft(progress).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(status).dy),
+    );
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _waitingEvidence,
+        screen: 'film-overview',
+        state: 'generation-pending-progress',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
 
     ui.value = const FilmUiState({...overview, 'playStatus': 'preparing'});
     await tester.pump();
     await tester.tap(play);
     expect(commands, [FilmAction.play, FilmAction.play]);
     expect(tester.widget<Text>(status).data, 'Preparing narration…');
+    expect(loading, findsOneWidget);
+    expect(progressValue(), isNull);
+    narrationProgress.value = 0.5;
+    await tester.pump();
+    expect(progressValue(), 0.5);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        _waitingEvidence,
+        screen: 'film-overview',
+        state: 'narration-preparing-half',
+        locale: 'vi',
+        theme: 'western',
+      ),
+    );
 
     final fallback = find.byKey(FilmKey.englishFallback);
     expect(fallback, findsNothing);
@@ -574,12 +622,16 @@ void main() {
       tester.widget<Text>(fallback).data,
       'Story and narration in English',
     );
+    expect(loading, findsNothing);
+    expect(progress, findsNothing);
 
     ui.value = const FilmUiState({...overview, 'playStatus': 'failed'});
     await tester.pump();
     await tester.tap(play);
     expect(commands.last, FilmAction.retryFilm);
     expect(tester.widget<Text>(status).data, 'Retry film');
+    expect(loading, findsNothing);
+    expect(progress, findsNothing);
 
     ui.value = const FilmUiState({...overview, 'playStatus': 'unavailable'});
     tester.view.physicalSize = const Size(320, 568);

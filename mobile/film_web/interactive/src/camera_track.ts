@@ -59,6 +59,8 @@ export type CameraTrackOptions = {
   portrait?: boolean;
   /** Camera pose from the preceding shot; the source fly-in follows this real pose. */
   start?: FilmCam;
+  /** Camera velocity at the cut (world units per second), carried into the fly-in. */
+  startVelocity?: Vector3;
   /** Macro entrance and exit window, relative to the shot. */
   macroWindow?: readonly [number, number];
   /** Optional stable yaw origin in degrees for the macro move. */
@@ -88,9 +90,24 @@ const mixCam = (a: FilmCam, b: FilmCam, amount: number): FilmCam => ({
   roll: lerp(a.roll ?? 0, b.roll ?? 0, amount),
 });
 
-/** The same lifted cylindrical flight used between shots in the v8 camera path. */
-export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number): FilmCam => {
-  const t = filmFlyEase(clamp(progress));
+/** Seconds for a flight between two poses: wide swings around the wheel get more time, so they stay gentle. */
+export const cameraFlightSeconds = (from: FilmCam, to: FilmCam, base = CAMERA_ENTRY_SECONDS, max = base * 2.2) => {
+  const swing = Math.abs(wrapAngle(cylindrical(to.pos).theta - cylindrical(from.pos).theta)) / Math.PI;
+  const travel = Math.max(0, from.pos.distanceTo(to.pos) - 20) / 90;
+  return Math.max(base, Math.min(max, base * (1 + swing * 0.9 + travel)));
+};
+
+/** Largest outgoing camera speed (world units per second) a flight inherits. */
+const MAX_CARRIED_SPEED = 30;
+
+/**
+ * Lifted cylindrical flight between shots. With `velocity` (world units per second, the camera's motion just
+ * before the cut) the flight keeps that momentum and lets it decay, so a cut never stops the camera dead. The
+ * view direction turns with a spherical blend, so the shot never whips sideways on the way to the next subject.
+ */
+export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS): FilmCam => {
+  const raw = clamp(progress);
+  const t = filmFlyEase(raw);
   const a = cylindrical(from.pos), b = cylindrical(to.pos);
   const angle = wrapAngle(b.theta - a.theta);
   const arc = Math.sin(Math.PI * t);
@@ -101,14 +118,27 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number): Film
     lerp(a.radius, b.radius, t) + push * arc,
     lerp(a.y, b.y, t) + lift * arc * Math.min(1, from.pos.distanceTo(to.pos) / 30),
   );
-  const aLook = cylindrical(from.look), bLook = cylindrical(to.look);
-  const lookAngle = wrapAngle(bLook.theta - aLook.theta);
-  const look = fromCylindrical(
-    aLook.theta + lookAngle * t,
-    lerp(aLook.radius, bLook.radius, t),
-    lerp(aLook.y, bLook.y, t) + lift * 0.25 * arc,
-  );
-  return { ...mixCam(from, to, t), pos: position, look };
+  if (velocity && velocity.lengthSq() > 1e-8) {
+    // Hermite-carry the outgoing velocity; its offset fades out over the first part of the flight.
+    const carried = velocity.clone().clampLength(0, MAX_CARRIED_SPEED).multiplyScalar(flightSeconds);
+    position.addScaledVector(carried, raw * (1 - raw) * (1 - raw) * (1 - smooth(raw / 0.6)));
+  }
+  const distance = lerp(from.pos.distanceTo(from.look), to.pos.distanceTo(to.look), t);
+  const fromDirection = from.look.clone().sub(from.pos).normalize();
+  const toDirection = to.look.clone().sub(to.pos).normalize();
+  const direction = slerpDirection(fromDirection, toDirection, smooth(raw));
+  return { ...mixCam(from, to, t), pos: position, look: position.clone().addScaledVector(direction, distance) };
+};
+
+const slerpDirection = (from: Vector3, to: Vector3, t: number) => {
+  const dot = clamp(from.dot(to), -1, 1);
+  const theta = Math.acos(dot);
+  if (theta < 1e-4) return from.clone().lerp(to, t).normalize();
+  // Opposite views: rotate through the horizon rather than an arbitrary axis.
+  const axis = new Vector3().crossVectors(from, to);
+  if (axis.lengthSq() < 1e-8) axis.copy(UP);
+  axis.normalize();
+  return from.clone().applyAxisAngle(axis, theta * t).normalize();
 };
 
 /** Maps dynamic reading targets to the eight camera moves from the Remotion film. */
@@ -293,6 +323,7 @@ export const cameraTrackForTarget = ({
   durationSeconds = 8,
   portrait = true,
   start,
+  startVelocity,
   macroWindow,
   aspectPoints,
   aspectWindow,
@@ -319,9 +350,10 @@ export const cameraTrackForTarget = ({
     target = mixCam(target, aspect, blend);
   }
   if (!start) return target;
-  const flightDuration = Math.min(1, CAMERA_ENTRY_SECONDS / windowDuration);
+  const flightSeconds = Math.min(cameraFlightSeconds(start, target), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * 0.35));
+  const flightDuration = Math.min(1, flightSeconds / windowDuration);
   if (k >= flightDuration) return target;
-  return cameraFlyArc(start, target, k / flightDuration);
+  return cameraFlyArc(start, target, k / flightDuration, startVelocity, flightSeconds);
 };
 
 /** Two-body slide used by the original twin-planet and node-axis shots. */

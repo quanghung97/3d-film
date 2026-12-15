@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+globalThis.location = new URL('https://example.test/?layout=portrait');
+const { cameraFlightSeconds, cameraFlyArc, cameraRestForTarget } = await import('../interactive/src/camera_track.ts');
+const { lonToVec } = await import('../src/lib/astro.ts');
+
+const FRAME = 1 / 60;
+const view = (cam) => cam.look.clone().sub(cam.pos).normalize();
+const turn = (a, b) => Math.acos(Math.min(1, view(a).dot(view(b)))) * 180 / Math.PI;
+
+// A Sun reading hands over to a Moon reading at several wheel separations.
+const flights = [20, 90, 150, 180].map((gap) => {
+  const sun = lonToVec(250, 40, 0), moon = lonToVec(250 - gap, 40, 0);
+  const before = (seconds) => cameraRestForTarget(sun, 1.2, 'orbitR', seconds / 8);
+  const after = (seconds) => cameraRestForTarget(moon, 0.9, 'rise', seconds / 8);
+  const start = before(8);
+  const velocity = start.pos.clone().sub(before(8 - FRAME).pos).divideScalar(FRAME);
+  const seconds = cameraFlightSeconds(start, after(0));
+  const frames = [];
+  const total = Math.ceil(seconds / FRAME) + 30;
+  for (let i = -20; i <= total; i++) {
+    const at = i * FRAME;
+    frames.push(at < 0 ? before(8 + at)
+      : at < seconds ? cameraFlyArc(start, after(at), at / seconds, velocity, seconds) : after(at));
+  }
+  return { gap, frames, landing: 20 + Math.ceil(seconds / FRAME) };
+});
+
+test('a shot cut keeps the outgoing camera moving and accelerates without a jolt', () => {
+  for (const { gap, frames } of flights) {
+    const velocity = (i) => frames[i + 1].pos.clone().sub(frames[i].pos).divideScalar(FRAME);
+    const outgoing = velocity(18);
+    // The first flight frame continues roughly the same way at roughly the same speed.
+    const first = velocity(20);
+    assert.ok(first.length() >= outgoing.length() * 0.7, `gap ${gap}: stalled at ${first.length().toFixed(2)}`);
+    assert.ok(first.angleTo(outgoing) < Math.PI / 3, `gap ${gap}: direction snapped ${(first.angleTo(outgoing) * 180 / Math.PI).toFixed(0)}°`);
+    // Acceleration ramps instead of jumping at the cut (world units per second squared).
+    for (const i of [19, 20, 21]) {
+      const jolt = velocity(i + 1).distanceTo(velocity(i)) / FRAME;
+      assert.ok(jolt < 60, `gap ${gap}: frame ${i} acceleration ${jolt.toFixed(0)}`);
+    }
+  }
+});
+
+test('the flight between bodies never whips the view direction', () => {
+  for (const { gap, frames } of flights) {
+    let total = 0;
+    for (let i = 1; i < frames.length; i++) {
+      const step = turn(frames[i - 1], frames[i]);
+      total += step;
+      assert.ok(step < 2.6, `gap ${gap}: frame ${i} turns ${step.toFixed(2)}°`);
+    }
+    assert.ok(total < 150 + gap * 0.5, `gap ${gap}: view turns ${total.toFixed(0)}° in total`);
+  }
+});
+
+test('the flight lands exactly on the next shot', () => {
+  for (const { gap, frames, landing } of flights) {
+    assert.ok(frames[landing - 1].pos.distanceTo(frames[landing].pos) < 0.5, `gap ${gap}`);
+  }
+});
+
+test('wide swings around the wheel get a longer flight than neighbours', () => {
+  const a = cameraRestForTarget(lonToVec(250, 40, 0), 1.2, 'orbitR', 1);
+  const near = cameraFlightSeconds(a, cameraRestForTarget(lonToVec(235, 40, 0), 0.9, 'rise', 0));
+  const far = cameraFlightSeconds(a, cameraRestForTarget(lonToVec(70, 40, 0), 0.9, 'rise', 0));
+  assert.ok(near >= 1.5 && near < 2);
+  assert.ok(far > near + 0.8 && far <= 3.31);
+});

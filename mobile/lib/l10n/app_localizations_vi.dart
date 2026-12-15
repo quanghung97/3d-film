@@ -1611,6 +1611,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đang chuẩn bị giọng đọc. Film sẽ phát khi giọng đọc sẵn sàng.';
 
   @override
+  String get filmGenerating =>
+      'Film đang được tạo. Film sẽ tự phát khi sẵn sàng.';
+
+  @override
   String get filmNarrationFailed =>
       'Không thể chuẩn bị giọng đọc. Nhấn Thử lại để thử lại.';
 

@@ -1589,6 +1589,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filmNarrationPreparing => 'ナレーションを準備しています。音声の準備ができるとフィルムが再生されます。';
 
   @override
+  String get filmGenerating => 'フィルムを作成しています。準備ができると自動で再生されます。';
+
+  @override
   String get filmNarrationFailed => 'ナレーションを準備できませんでした。再試行をタップしてください。';
 
   @override

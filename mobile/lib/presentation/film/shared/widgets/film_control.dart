@@ -1,3 +1,4 @@
+import 'package:astara/common/widgets/loading/app_circular_progress.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_typography.dart';
@@ -16,6 +17,8 @@ class FilmControl extends StatelessWidget {
     this.header = false,
     this.bare = false,
     this.controlKey,
+    this.loading = false,
+    this.loadingKey,
     super.key,
   });
   final VoidCallback? onTap;
@@ -27,6 +30,12 @@ class FilmControl extends StatelessWidget {
   final bool header;
   final bool bare;
   final Key? controlKey;
+
+  /// Replaces the icon with a spinner while the control's action is pending.
+  final bool loading;
+
+  /// Stable key attached to the spinner shown while [loading].
+  final Key? loadingKey;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +110,11 @@ class FilmControl extends StatelessWidget {
                   style: context.textTheme.body.text4Medium.copyWith(
                     color: white,
                   ),
+                )
+              : loading
+              ? AppCircularProgress(
+                  key: loadingKey,
+                  size: context.r(header ? 16 : 24),
                 )
               : Icon(icon, size: context.r(header ? 16 : 24), color: white),
         ),

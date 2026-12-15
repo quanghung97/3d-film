@@ -16,6 +16,7 @@ class FilmChrome extends StatefulWidget {
   const FilmChrome({
     required this.ui,
     required this.action,
+    this.narrationProgress,
     this.onOpenSidebar,
     this.onCloseUpcoming,
     this.voice = FilmReadingVoice.en,
@@ -27,6 +28,10 @@ class FilmChrome extends StatefulWidget {
   });
   final ValueListenable<FilmUiState?> ui;
   final FilmCommand action;
+
+  /// Fraction of Film narration readings synthesized on this device, or null
+  /// while that fraction is unknown.
+  final ValueListenable<double?>? narrationProgress;
   final VoidCallback? onOpenSidebar;
   final VoidCallback? onCloseUpcoming;
   final FilmReadingVoice voice;
@@ -131,7 +136,11 @@ class _FilmChromeState extends State<FilmChrome> {
                 action: widget.action,
               ),
               null => const SizedBox.shrink(),
-              _ => FilmReadingPanel(state: ui!, action: widget.action),
+              _ => FilmReadingPanel(
+                state: ui!,
+                action: widget.action,
+                narrationProgress: widget.narrationProgress,
+              ),
             };
             return Stack(
               key: _stage,

@@ -88,6 +88,35 @@ void main() {
   });
 
   test(
+    'reports narration preparation progress per synthesized reading',
+    () async {
+      final narration = FilmNarrationController(
+        voicePackFor: (_) => null,
+        runJavaScript: (_) async {},
+      );
+      addTearDown(narration.dispose);
+      final seen = <double?>[];
+      narration.preparationProgress.addListener(
+        () => seen.add(narration.preparationProgress.value),
+      );
+      await narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'film-progress',
+        'filmId': 'film-progress',
+        'locale': 'en',
+        'readings': [
+          {'id': 'one', 'text': 'One.'},
+          {'id': 'two', 'text': 'Two.'},
+          {'id': 'three', 'text': 'Three.'},
+          {'id': 'four', 'text': 'Four.'},
+        ],
+        'readingDetails': <Map<String, Object>>[],
+      });
+      expect(seen, [0, 0.25, 0.5, 0.75, 1, null]);
+    },
+  );
+
+  test(
     'a device narrator uses its own accent without downloading a pack',
     () async {
       final scripts = <String>[];

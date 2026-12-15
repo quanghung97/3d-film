@@ -1655,6 +1655,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Preparando la narración. La película se reproducirá cuando la voz esté lista.';
 
   @override
+  String get filmGenerating =>
+      'Se está creando la película. Se reproducirá automáticamente cuando esté lista.';
+
+  @override
   String get filmNarrationFailed =>
       'No se pudo preparar la narración. Toca Volver a intentar.';
 

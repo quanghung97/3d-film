@@ -1457,6 +1457,10 @@
   "@filmNarrationPreparing": {
     "description": "Toast shown when Play waits for Film narration to finish preparing"
   },
+  "filmGenerating": "Film is being created. It will play automatically when ready.",
+  "@filmGenerating": {
+    "description": "Toast shown when Play waits for the Film to finish generating on the server"
+  },
   "filmNarrationFailed": "Narration could not be prepared. Tap Retry to try again.",
   "@filmNarrationFailed": {
     "description": "Toast shown when Film narration could not be generated and playback is blocked"

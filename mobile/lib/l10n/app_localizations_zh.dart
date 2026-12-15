@@ -1575,6 +1575,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filmNarrationPreparing => '正在准备旁白。语音准备好后将播放影片。';
 
   @override
+  String get filmGenerating => '正在生成影片。准备好后将自动播放。';
+
+  @override
   String get filmNarrationFailed => '无法准备旁白。请点按重试。';
 
   @override

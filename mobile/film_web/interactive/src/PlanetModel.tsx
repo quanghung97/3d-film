@@ -100,9 +100,8 @@ const addSpecularGlossinessSupport = (loader: GLTFLoader) => loader.register((pa
   },
 }));
 
-const shrinkTextures = (object: Object3D, maxEdge: number) => {
+const collectTextures = (object: Object3D) => {
   const textures = new Set<Texture>();
-  const resizedImages = new WeakMap<object, HTMLCanvasElement>();
   object.traverse((node) => {
     const mesh = node as typeof node & { material?: Texture | Texture[] | Record<string, unknown> };
     const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
@@ -112,6 +111,12 @@ const shrinkTextures = (object: Object3D, maxEdge: number) => {
       });
     });
   });
+  return textures;
+};
+
+const shrinkTextures = (object: Object3D, maxEdge: number) => {
+  const textures = collectTextures(object);
+  const resizedImages = new WeakMap<object, HTMLCanvasElement>();
 
   textures.forEach((texture) => {
     const image = texture.image as (CanvasImageSource & { width?: number; height?: number; close?: () => void }) | undefined;
@@ -183,7 +188,10 @@ const fitToExtent = (scene: Object3D, extent: number) => {
 
 /** Loads only the currently read planet and releases its decoded GPU resources when the beat changes. */
 export const usePlanetModel = (url: string | null, extent: number): PlanetModelAsset | null => {
-  const maxTextureSize = useThree((state) => state.gl.capabilities.maxTextureSize);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const maxTextureSize = gl.capabilities.maxTextureSize;
   const [state, setState] = useState<PlanetModelState | null>(null);
 
   useEffect(() => {
@@ -208,14 +216,25 @@ export const usePlanetModel = (url: string | null, extent: number): PlanetModelA
       if (loadedMixer) gltf.animations.forEach((clip) => loadedMixer.clipAction(clip).play());
       const asset = { object, mixer: loadedMixer };
       loaded = object;
-      if (cancelled) {
+      const release = () => {
         mixer?.stopAllAction();
         mixer?.uncacheRoot(object);
         disposeObject(object);
         loaded = null;
+      };
+      if (cancelled) {
+        release();
         return;
       }
-      setState({ url, asset });
+      // Upload textures and compile shaders before the model appears, so its first frame does not stall a camera move.
+      collectTextures(object).forEach((texture) => gl.initTexture(texture));
+      gl.compileAsync(object, camera, scene).catch(() => undefined).then(() => {
+        if (cancelled) {
+          if (loaded === object) release();
+          return;
+        }
+        setState({ url, asset });
+      });
     }, undefined, () => {
       if (!cancelled) setState(null);
     });
@@ -230,7 +249,7 @@ export const usePlanetModel = (url: string | null, extent: number): PlanetModelA
       }
       loaded = null;
     };
-  }, [url, extent, maxTextureSize]);
+  }, [url, extent, maxTextureSize, gl, scene, camera]);
 
   return state?.url === url ? state.asset : null;
 };

@@ -230,9 +230,8 @@ test('a compact dock gives the wheel more space below the header', () => {
 
   const expanded = projectWheel(expandedDock);
   const compact = projectWheel(compactDock);
-  const overlap = (expanded.bottom - expandedDock) / (expanded.bottom - expanded.top);
   assert.ok(expanded.top > header);
-  assert.ok(overlap > 0.06 && overlap < 0.13);
+  assert.ok(expanded.bottom < expandedDock);
   assert.ok(compact.top > expanded.top + height * 0.1);
   assert.ok(compact.width > width * 0.8 && compact.width > expanded.width);
   assert.ok(compact.bottom < compactDock);
@@ -276,4 +275,47 @@ test('reduced motion focuses immediately and manual zoom still follows the lates
   const venus = new Vector3(10, 0, 20);
   orbit.follow('Venus', venus, 31);
   assert.ok(orbit.step(0, true).look.distanceTo(venus) < 1e-9);
+});
+
+test('dragging the wide overview never flattens the wheel edge-on', () => {
+  const width = 369, height = 800, header = 140, dock = 485;
+  const ring = Array.from({ length: 72 }, (_, i) => lonToVec(i * 5, ZODIAC_GYRO_RADIUS));
+  const ratio = (view) => {
+    const camera = new PerspectiveCamera(48, width / height);
+    setCamera(camera, view, fitFilmCameraFrame(width, height, header, dock));
+    camera.updateMatrixWorld();
+    const points = ring.map((point) => point.clone().project(camera));
+    const ys = points.map((point) => (1 - point.y) * height / 2);
+    const xs = points.map((point) => (1 + point.x) * width / 2);
+    return (Math.max(...ys) - Math.min(...ys)) / (Math.max(...xs) - Math.min(...xs));
+  };
+  const orbit = new Orbit();
+  orbit.drag(0, -2000);
+  let view;
+  for (let i = 0; i < 240; i++) view = orbit.step(1 / 60, false);
+  assert.ok(ratio(view) > 0.45, `overview ratio ${ratio(view).toFixed(2)}`);
+
+  // Zooming back out from a low close angle lifts the camera to the same readable overview.
+  const close = new Orbit();
+  close.zoom(-3000);
+  close.drag(0, -2000);
+  for (let i = 0; i < 240; i++) close.step(1 / 60, false);
+  assert.ok(close.pitch < 0.3, `close shots keep low angles (${close.pitch.toFixed(2)})`);
+  close.zoom(3000);
+  for (let i = 0; i < 240; i++) view = close.step(1 / 60, false);
+  assert.ok(ratio(view) > 0.45, `zoomed-out ratio ${ratio(view).toFixed(2)}`);
+});
+
+test('the overview wheel sits centred between the header and the dock on every phone', () => {
+  const ring = Array.from({ length: 72 }, (_, i) => lonToVec(i * 5, ZODIAC_GYRO_RADIUS));
+  for (const [width, height, header, dock] of [[369, 800, 140, 485], [390, 844, 150, 520], [440, 956, 150, 600], [320, 568, 110, 330]]) {
+    const camera = new PerspectiveCamera(48, width / height);
+    setCamera(camera, new Orbit().step(0, true), fitFilmCameraFrame(width, height, header, dock));
+    camera.updateMatrixWorld();
+    const ys = ring.map((point) => (1 - point.clone().project(camera).y) * height / 2);
+    const above = Math.min(...ys) - header, below = dock - Math.max(...ys);
+    const label = `${width}x${height}: above ${above.toFixed(0)}, below ${below.toFixed(0)}`;
+    assert.ok(above > 0 && below > 0, `${label} — wheel must clear the header and the dock`);
+    assert.ok(Math.abs(above - below) < (dock - header) * 0.12, `${label} — wheel is not centred`);
+  }
 });

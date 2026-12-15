@@ -2,6 +2,7 @@ import 'dart:math' show max;
 
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_colors.dart';
+import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -9,6 +10,7 @@ import 'package:astara/presentation/film/film_screen/widgets/film_surface.dart';
 import 'package:astara/presentation/film/shared/widgets/film_control.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_ui_state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -17,10 +19,14 @@ class FilmReadingPanel extends StatefulWidget {
   const FilmReadingPanel({
     required this.state,
     required this.action,
+    this.narrationProgress,
     super.key,
   });
   final FilmUiState state;
   final FilmCommand action;
+
+  /// Fraction of narration synthesized on this device while preparing.
+  final ValueListenable<double?>? narrationProgress;
 
   @override
   State<FilmReadingPanel> createState() => _FilmReadingPanelState();
@@ -59,7 +65,14 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
       _ => labels.text(status.name),
     };
     final finished = data.flag('finished');
+    // Pending generation and narration share one waiting presentation.
+    final waiting =
+        !state.playing &&
+        (status == FilmPlayStatus.pending ||
+            status == FilmPlayStatus.preparing);
     final play = FilmControl(
+      loading: waiting,
+      loadingKey: FilmKey.playLoading,
       controlKey: FilmKey.play,
       tooltip: !state.playing && statusLabel.isNotEmpty
           ? statusLabel
@@ -225,6 +238,14 @@ class _FilmReadingPanelState extends State<FilmReadingPanel> {
                       style: paragraph,
                     ),
                   ),
+                  if (waiting) ...[
+                    SizedBox(height: AppSpacing.sm),
+                    _FilmWaitingProgress(
+                      narrationProgress: status == FilmPlayStatus.preparing
+                          ? widget.narrationProgress
+                          : null,
+                    ),
+                  ],
                 ] else if (labels.text('gestures').trim().isNotEmpty) ...[
                   gap,
                   Text(labels.text('gestures').toUpperCase(), style: mono),
@@ -345,4 +366,33 @@ class FilmImageInformation extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Indeterminate while Core generates the Film; determinate once on-device
+/// narration reports how many readings are synthesized.
+class _FilmWaitingProgress extends StatelessWidget {
+  const _FilmWaitingProgress({required this.narrationProgress});
+
+  final ValueListenable<double?>? narrationProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    Widget bar(double? value) => ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      child: LinearProgressIndicator(
+        key: FilmKey.playProgress,
+        minHeight: context.h(2),
+        value: value == null || value <= 0 ? null : value.clamp(0.0, 1.0),
+        color: colors.text.accent,
+        backgroundColor: colors.text.base.white.withValues(alpha: 0.16),
+      ),
+    );
+    final progress = narrationProgress;
+    if (progress == null) return bar(null);
+    return ValueListenableBuilder<double?>(
+      valueListenable: progress,
+      builder: (_, value, _) => bar(value),
+    );
+  }
 }

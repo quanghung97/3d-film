@@ -10,15 +10,18 @@ export type FilmViewport = { width: number; height: number; scale: number; camer
 
 export const CENTERED_CAMERA_FRAME: FilmCameraFrame = { lift: 0, zoom: 1 };
 
+// Measured from the default overview orbit at zoom 1, in multiples of the stage width: the projected wheel's
+// height, and how far its visual centre sits below the optical centre (the tilted near half projects larger).
+const OVERVIEW_WHEEL_HEIGHT = 0.644;
+const OVERVIEW_WHEEL_DROP = 0.095;
+
+/** Centre the overview wheel in the clear space between the header and the dock, shrinking it only to fit. */
 export function fitFilmCameraFrame(width: number, height: number, headerBottom: number, dockTop: number): FilmCameraFrame {
   const clearHeight = Math.max(dockTop - headerBottom, height * 0.18);
-  // A wide wheel is about four fifths as tall as the portrait stage is wide.
-  const wheelHeight = width * 0.8;
-  const overlap = Math.min(wheelHeight * 0.1, clearHeight / 9);
-  const frameHeight = clearHeight + overlap;
-  // The nearer half of the tilted wheel projects larger, so aim slightly above the midpoint.
-  const center = headerBottom + frameHeight * 0.46;
-  return { lift: 1 - 2 * center / height, zoom: Math.min(1, frameHeight / wheelHeight) };
+  const available = clearHeight * 0.88;
+  const zoom = Math.min(1, available / (width * OVERVIEW_WHEEL_HEIGHT));
+  const optical = (headerBottom + headerBottom + clearHeight) / 2 - width * OVERVIEW_WHEEL_DROP * zoom;
+  return { lift: 1 - 2 * optical / height, zoom };
 }
 
 export const FRAMING = {

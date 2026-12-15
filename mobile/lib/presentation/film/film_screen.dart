@@ -598,6 +598,7 @@ class _FilmScreenState extends State<FilmScreen>
         unavailable.isEmpty ? l10n.filmChartUnavailable : unavailable,
         AppToastType.warning,
       ),
+      FilmPlayStatus.pending => (l10n.filmGenerating, AppToastType.info),
       _ => (l10n.filmNarrationPreparing, AppToastType.info),
     };
     AppToast.show(
@@ -1208,6 +1209,7 @@ class _FilmScreenState extends State<FilmScreen>
                   if (widget.nativeChrome)
                     FilmChrome(
                       ui: _filmUi,
+                      narrationProgress: _narration?.preparationProgress,
                       action: _nativeAction,
                       onOpenSidebar: widget.onOpenSidebar,
                       onCloseUpcoming: widget.upcomingEvent == null

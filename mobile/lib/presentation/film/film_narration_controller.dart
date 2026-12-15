@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:dio/dio.dart' show CancelToken;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
@@ -54,6 +55,10 @@ final class FilmNarrationController {
   final FilmReadingVoice? Function()? selectedVoice;
   final bool downloadMissingVoicePack;
   final FilmOnnxVoice _voice;
+
+  /// Fraction of Film readings synthesized during the current preparation,
+  /// or null when no preparation is running.
+  final preparationProgress = ValueNotifier<double?>(null);
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer(handleAudioSessionActivation: false);
 
@@ -210,6 +215,7 @@ final class FilmNarrationController {
   /// Invalidates queued speech when Film receives a different chart.
   Future<void> clear() async {
     _voicePackDownload?.cancel();
+    preparationProgress.value = null;
     final stop = _stopUpcoming();
     _prepareMessage = null;
     _chartKey = null;
@@ -375,6 +381,24 @@ final class FilmNarrationController {
     required bool allowVoiceDownload,
   }) async {
     try {
+      await _prepareNarration(
+        message,
+        chartKey,
+        allowVoiceDownload: allowVoiceDownload,
+      );
+    } finally {
+      if (!_disposed && chartKey == _chartKey) {
+        preparationProgress.value = null;
+      }
+    }
+  }
+
+  Future<void> _prepareNarration(
+    Map<String, dynamic> message,
+    String chartKey, {
+    required bool allowVoiceDownload,
+  }) async {
+    try {
       final readings = (message['readings'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
       if (readings.isEmpty) throw StateError('Film has no narration.');
@@ -459,6 +483,7 @@ final class FilmNarrationController {
 
     for (var index = 0; index < readings.length; index++) {
       if (_disposed || chartKey != _chartKey) return;
+      preparationProgress.value = index / readings.length;
       final reading = readings[index];
       final id = reading['id'] as String;
       final text = _spokenAngles(reading['text'] as String? ?? '', locale);
@@ -496,6 +521,7 @@ final class FilmNarrationController {
 
     if (segments.isEmpty) throw StateError('The Film narration has no audio.');
     if (_disposed || chartKey != _chartKey) return;
+    preparationProgress.value = 1;
     if (pack != null) {
       await _voice.releaseIfIdle().catchError((_) {});
       if (_disposed || chartKey != _chartKey) return;
@@ -1055,5 +1081,6 @@ final class FilmNarrationController {
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);
+    preparationProgress.dispose();
   }
 }
