@@ -163,6 +163,9 @@
         "statements": 80
       }
     },
+    "setupFiles": [
+      "<rootDir>/../test/support/unit-config.setup.mjs"
+    ],
     "testEnvironment": "node"
   },
   "mikro-orm": {

@@ -64,7 +64,10 @@ export class UpcomingTransitsService {
       horizonDays: UPCOMING_TRANSITS_HORIZON_DAYS,
       mode: user?.conversationMode ?? ConversationMode.WESTERN,
       currentTimezone: user?.timezone ?? 'UTC',
-      language: language ?? user?.language ?? Language.EN,
+      language:
+        language ??
+        Object.values(Language).find((code) => code === user?.language) ??
+        Language.EN,
     };
 
     return this.cache.getOrFetch(

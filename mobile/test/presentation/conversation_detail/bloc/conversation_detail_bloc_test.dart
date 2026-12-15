@@ -41,6 +41,7 @@ import '../../../support/conversation_location_test_doubles.dart';
 import '../../../support/test_auth_bloc.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('analytics', () {
     test('records an accepted question without its content', () async {
       final analytics = FakeAnalyticsService();

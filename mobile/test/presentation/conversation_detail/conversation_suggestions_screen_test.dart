@@ -208,57 +208,60 @@ void main() {
 
   final sourceCopy = loadConversationSuggestionCopy();
   for (final locale in ['en', 'vi']) {
-    testWidgets('all 100 suggestions match the source document in $locale', (
-      tester,
-    ) async {
-      final fixture = await _pumpDraft(tester, locale: locale);
-      for (final topic in conversationSuggestionIds.entries) {
-        final topicFinder = find.byKey(ConversationComposeKey.topic(topic.key));
-        await tester.ensureVisible(topicFinder);
-        await tester.tap(topicFinder);
-        await tester.pump();
-        expect(
-          tester
-              .getSemantics(topicFinder)
-              .getSemanticsData()
-              .flagsCollection
-              .isSelected,
-          Tristate.isTrue,
-        );
-        final copy = sourceCopy[topic.key]![locale]!;
-        expect(copy, hasLength(20));
-        for (var i = 0; i < topic.value.length; i++) {
-          final id = '${topic.key}.${topic.value[i]}';
-          final text = find.byKey(ConversationComposeKey.suggestionText(id));
-          await tester.ensureVisible(text);
+    testWidgets(
+      'all 100 suggestions match the localization bundle in $locale',
+      (tester) async {
+        final fixture = await _pumpDraft(tester, locale: locale);
+        for (final topic in conversationSuggestionIds.entries) {
+          final topicFinder = find.byKey(
+            ConversationComposeKey.topic(topic.key),
+          );
+          await tester.ensureVisible(topicFinder);
+          await tester.tap(topicFinder);
           await tester.pump();
-          expect(tester.widget<Text>(text).data, copy[i]);
+          expect(
+            tester
+                .getSemantics(topicFinder)
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected,
+            Tristate.isTrue,
+          );
+          final copy = sourceCopy[topic.key]![locale]!;
+          expect(copy, hasLength(20));
+          for (var i = 0; i < topic.value.length; i++) {
+            final id = '${topic.key}.${topic.value[i]}';
+            final text = find.byKey(ConversationComposeKey.suggestionText(id));
+            await tester.ensureVisible(text);
+            await tester.pump();
+            expect(tester.widget<Text>(text).data, copy[i]);
+          }
+          expect(fixture.repository.inputs, isEmpty);
+          await tester.ensureVisible(topicFinder);
+          await tester.pump();
+          await tester.runAsync(
+            () => captureUiEvidence(
+              tester,
+              ConversationComposeKey.evidence,
+              screen: 'priest-new-conversation',
+              state: 'after-${topic.key}-questions',
+              locale: locale,
+              theme: 'western',
+            ),
+          );
         }
-        expect(fixture.repository.inputs, isEmpty);
-        await tester.ensureVisible(topicFinder);
-        await tester.pump();
-        await tester.runAsync(
-          () => captureUiEvidence(
-            tester,
-            ConversationComposeKey.evidence,
-            screen: 'priest-new-conversation',
-            state: 'after-${topic.key}-questions',
-            locale: locale,
-            theme: 'western',
-          ),
+        final last = find.byKey(
+          ConversationComposeKey.suggestion('work.growSavings'),
         );
-      }
-      final last = find.byKey(
-        ConversationComposeKey.suggestion('work.growSavings'),
-      );
-      await tester.ensureVisible(last);
-      await tester.tap(last);
-      await _pumpFrames(tester);
-      expect(
-        fixture.repository.inputs.single.message,
-        sourceCopy['work']![locale]!.last,
-      );
-    });
+        await tester.ensureVisible(last);
+        await tester.tap(last);
+        await _pumpFrames(tester);
+        expect(
+          fixture.repository.inputs.single.message,
+          sourceCopy['work']![locale]!.last,
+        );
+      },
+    );
   }
 
   for (final scenario in const [

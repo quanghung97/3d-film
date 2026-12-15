@@ -306,6 +306,7 @@ describe('Rectification (e2e)', () => {
     expect(identityMock.updateBirthTime).toHaveBeenCalledWith(
       userId,
       expect.objectContaining({ birthTime: '21:15:00' }),
+      expect.any(Function),
     );
 
     const em2 = orm.em.fork();

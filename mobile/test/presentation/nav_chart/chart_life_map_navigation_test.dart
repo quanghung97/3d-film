@@ -68,6 +68,8 @@ void main() {
           hasCompletedOnboarding: true,
           language: 'vi',
           accessMode: AccessMode.lifeMap,
+          birthHour: 10,
+          birthMinute: 30,
         ),
       );
       addTearDown(auth.close);
@@ -172,7 +174,7 @@ void main() {
         isNull,
         reason: 'life cycles must not pretend to be a transit',
       );
-      expect(draft!.quote, contains('Đại vận'));
+      expect(draft!.quote, contains('Giai đoạn'));
       expect(draft!.quote, contains('2010'));
       expect(draft!.submitImmediately, isTrue);
       expect(draft!.question, isNotEmpty);
@@ -295,6 +297,8 @@ void main() {
           hasCompletedOnboarding: true,
           language: 'vi',
           accessMode: AccessMode.lifeMap,
+          birthHour: 10,
+          birthMinute: 30,
         ),
       );
       addTearDown(auth.close);

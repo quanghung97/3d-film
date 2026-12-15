@@ -94,8 +94,7 @@ abstract class NetworkModule {
       requestFilter: _canLog,
       responseFilter: (response) => _canLog(response.requestOptions),
       errorFilter: (error) =>
-          error.type != DioExceptionType.cancel &&
-          _canLog(error.requestOptions),
+          !CancelToken.isCancel(error) && _canLog(error.requestOptions),
     ),
   );
 }

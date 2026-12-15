@@ -1,3 +1,4 @@
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -49,6 +50,12 @@ import '../../../../support/markdown_table_expectations.dart';
 import '../../../../support/test_auth_bloc.dart';
 import '../../../../visual/ui_evidence_capture.dart';
 
+final _verifiedReader = UserEntity.empty().copyWith(
+  accessMode: AccessMode.lifeMap,
+  birthHour: 10,
+  birthMinute: 30,
+);
+
 void main() {
   lifeMapTabSwitchTests();
   lifeAspectWaitingCopyJourneyTests();
@@ -68,7 +75,7 @@ void main() {
       ),
       InterpretationDomain.summary,
       const NoopAnalyticsService(),
-    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+    )..add(InterpretationDeepDiveEvent.started(user: _verifiedReader));
     addTearDown(bloc.close);
 
     await tester.pumpWidget(
@@ -79,7 +86,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           builder: (context, child) => BlocProvider<AuthBloc>(
-            create: (_) => TestAuthBloc(),
+            create: (_) => TestAuthBloc(user: _verifiedReader),
             child: child,
           ),
           home: Scaffold(
@@ -146,7 +153,7 @@ void main() {
       _FakeInterpretationRepository(longContent: true),
       InterpretationDomain.summary,
       const NoopAnalyticsService(),
-    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+    )..add(InterpretationDeepDiveEvent.started(user: _verifiedReader));
     addTearDown(bloc.close);
     await tester.pumpWidget(
       ScreenUtilPlusInit(
@@ -156,7 +163,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           builder: (context, child) => BlocProvider<AuthBloc>(
-            create: (_) => TestAuthBloc(),
+            create: (_) => TestAuthBloc(user: _verifiedReader),
             child: child,
           ),
           home: Scaffold(
@@ -203,7 +210,7 @@ void main() {
       repository,
       InterpretationDomain.summary,
       const NoopAnalyticsService(),
-    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+    )..add(InterpretationDeepDiveEvent.started(user: _verifiedReader));
     addTearDown(
       () => tester.runAsync(() async {
         dio.close(force: true);
@@ -220,7 +227,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           builder: (context, child) => BlocProvider<AuthBloc>(
-            create: (_) => TestAuthBloc(),
+            create: (_) => TestAuthBloc(user: _verifiedReader),
             child: child,
           ),
           home: Scaffold(
@@ -848,9 +855,7 @@ void lifeAspectFreePreviewJourneyTests({
       expect(find.byKey(ChartKey.lifeAspectUnlockButton), findsNothing);
       expect(
         tester
-            .widget<AstaraMarkdown>(
-              find.byKey(AppStreamingMarkdownV2Key.body),
-            )
+            .widget<AstaraMarkdown>(find.byKey(AppStreamingMarkdownV2Key.body))
             .data,
         content,
       );
@@ -934,6 +939,9 @@ _pumpPreview(
     id: 'life-aspect-preview-reader',
     language: locale.languageCode,
     plan: plan,
+    accessMode: AccessMode.lifeMap,
+    birthHour: 10,
+    birthMinute: 30,
     interests: [withTabs ? InterpretationDomain.health : selectedInterest],
   );
   final auth = TestAuthBloc(user: user);
@@ -1169,7 +1177,7 @@ void lifeMapAnnualCacheJourneyTests() {
       repository,
       InterpretationDomain.health,
       const NoopAnalyticsService(),
-    )..add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+    )..add(InterpretationDeepDiveEvent.started(user: _verifiedReader));
     addTearDown(
       () => tester.runAsync(() async {
         dio.close(force: true);
@@ -1184,7 +1192,7 @@ void lifeMapAnnualCacheJourneyTests() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           builder: (context, child) => BlocProvider<AuthBloc>(
-            create: (_) => TestAuthBloc(),
+            create: (_) => TestAuthBloc(user: _verifiedReader),
             child: child,
           ),
           home: Scaffold(
@@ -1345,7 +1353,11 @@ void lifeMapStreamingIndicatorJourneyTests() {
       final events = StreamController<InterpretationStreamEvent>();
       final repository = _FakeInterpretationRepository()
         ..streamFactory = (_) => events.stream;
-      final user = UserEntity.empty();
+      final user = UserEntity.empty().copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthHour: 10,
+        birthMinute: 30,
+      );
       final bloc = InterpretationDeepDiveBloc(
         repository,
         InterpretationDomain.summary,
@@ -1364,7 +1376,7 @@ void lifeMapStreamingIndicatorJourneyTests() {
             supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.western,
             builder: (context, child) => BlocProvider<AuthBloc>(
-              create: (_) => TestAuthBloc(),
+              create: (_) => TestAuthBloc(user: _verifiedReader),
               child: child,
             ),
             home: Scaffold(
@@ -1447,6 +1459,9 @@ void lifeMapTabSwitchTests() {
     'switching Life Map tabs keeps background readings and cached content',
     (tester) async {
       final user = UserEntity.empty().copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthHour: 10,
+        birthMinute: 30,
         interests: [InterpretationDomain.health],
       );
       final auth = TestAuthBloc(user: user);

@@ -489,7 +489,7 @@ describe('Astara Pratyantardasha HTTP contract', () => {
     { antarStartDate: '2026-02-30' },
     { antarEndDate: null },
     { mode: 'unknown' },
-    { language: 'fr' },
+    { language: 'sv' },
     { language: 'VI' },
     { chartId: 'unexpected' },
   ])('rejects invalid input %j before calling core', async (overrides) => {

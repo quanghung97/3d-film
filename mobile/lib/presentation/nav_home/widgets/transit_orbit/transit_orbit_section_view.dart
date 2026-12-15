@@ -604,6 +604,9 @@ class _FocusedLayout extends StatelessWidget {
     );
     final onViewDetail = this.onViewDetail;
     final onAsk = this.onAsk;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1;
+    // Keep the complete reading in Details while leaving room for both links.
+    final previewLines = largeText ? 1 : 3;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,7 +643,7 @@ class _FocusedLayout extends StatelessWidget {
                             context,
                             descriptionStyle,
                           ),
-                          maxLines: 3,
+                          maxLines: previewLines,
                           overflow: TextOverflow.ellipsis,
                         ),
                       )
@@ -661,6 +664,7 @@ class _FocusedLayout extends StatelessWidget {
                               descriptionStyle,
                             ),
                             reduceMotion: reduceMotion,
+                            maxLines: previewLines,
                           ),
                         ),
                       ),
@@ -677,11 +681,7 @@ class _FocusedLayout extends StatelessWidget {
             width: double.infinity,
             // Let accessible text use the full existing column before
             // wrapping; the next orbit slot must remain unobscured.
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
-                  ? 0
-                  : 24.r,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: largeText ? 0 : 24.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -747,23 +747,37 @@ class _NeighbourLayout extends StatelessWidget {
 
     if (isPrevious) {
       return LayoutBuilder(
-        builder: (context, constraints) => SizedBox(
-          width: section.timing == UpcomingTransitTiming.unknown
+        builder: (context, constraints) {
+          final width = section.timing == UpcomingTransitTiming.unknown
               ? constraints.maxWidth
-              : constraints.maxWidth / 2,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(minWidth: _previousDateWidth.r),
-                child: _DateSpace(section: section),
-              ),
-              SizedBox(width: _previousGap.r),
-              Flexible(child: morph.apply(Opacity(opacity: 0.5, child: title))),
-            ],
-          ),
-        ),
+              : constraints.maxWidth / 2;
+          return SizedBox(
+            width: width,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: width / 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.topStart,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: context.w(_previousDateWidth),
+                      ),
+                      child: _DateSpace(section: section),
+                    ),
+                  ),
+                ),
+                SizedBox(width: context.w(_previousGap)),
+                Flexible(
+                  child: morph.apply(Opacity(opacity: 0.5, child: title)),
+                ),
+              ],
+            ),
+          );
+        },
       );
     }
 
@@ -937,6 +951,7 @@ class _TopicStoryPreview extends StatelessWidget {
     required this.style,
     required this.styleSheet,
     this.reduceMotion = false,
+    this.maxLines = 3,
   });
 
   final String sectionId;
@@ -947,6 +962,7 @@ class _TopicStoryPreview extends StatelessWidget {
   final TextStyle style;
   final AstaraMarkdownStyleSheet styleSheet;
   final bool reduceMotion;
+  final int maxLines;
 
   Widget _markdown(String text, {Key? rendererKey}) => AppMarkdown(
     text,
@@ -954,7 +970,7 @@ class _TopicStoryPreview extends StatelessWidget {
     surface: surface,
     style: style,
     styleSheet: styleSheet,
-    maxLines: 3,
+    maxLines: maxLines,
     overflow: TextOverflow.ellipsis,
   );
 
@@ -980,7 +996,7 @@ class _TopicStoryPreview extends StatelessWidget {
           key: ValueKey<String>('$sectionId.topicTitle'),
           text: fullText,
           style: style,
-          maxLines: 3,
+          maxLines: maxLines,
           progress: progress,
           mode: TransitOrbitWordWindowMode.stream,
           reduceMotion: reduceMotion,

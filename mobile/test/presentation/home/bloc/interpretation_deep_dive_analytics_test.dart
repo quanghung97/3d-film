@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
-import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/interpretation/entities/interpretation.dart';
 import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
@@ -15,6 +17,16 @@ import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 
 import '../../../core/analytics/fake_analytics_service.dart';
+
+const _verifiedUser = UserEntity(
+  id: 'reading-owner',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  accessMode: AccessMode.lifeMap,
+  birthHour: 10,
+  birthMinute: 30,
+);
 
 void main() {
   group('interpretation_view (Sheet 1 #19)', () {
@@ -27,7 +39,7 @@ void main() {
       );
       addTearDown(bloc.close);
 
-      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await bloc.stream.firstWhere(
         (state) => state.status == AppBlocStatus.success,
       );
@@ -48,7 +60,7 @@ void main() {
       );
       addTearDown(bloc.close);
 
-      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await bloc.stream.firstWhere(
         (state) => state.status == AppBlocStatus.success,
       );
@@ -59,13 +71,13 @@ void main() {
     test('a failed stream reports no view', () async {
       final analytics = FakeAnalyticsService();
       final bloc = InterpretationDeepDiveBloc(
-        _StubRepository(failure: ApiException.customError()),
+        _StubRepository(failure: const AppFailure(AppFailureReason.unknown)),
         InterpretationDomain.health,
         analytics,
       );
       addTearDown(bloc.close);
 
-      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await bloc.stream.firstWhere(
         (state) => state.status == AppBlocStatus.failure,
       );
@@ -84,7 +96,7 @@ void main() {
       );
       addTearDown(bloc.close);
 
-      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await Future<void>.delayed(Duration.zero);
       controller.add(
         const InterpretationTextDeltaStreamEvent(sequence: 1, content: 'Hôm'),
@@ -105,11 +117,13 @@ void main() {
       );
       addTearDown(bloc.close);
 
-      bloc.add(InterpretationDeepDiveEvent.started(user: UserEntity.empty()));
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
       await bloc.stream.firstWhere(
         (state) => state.status == AppBlocStatus.success,
       );
-      bloc.add(InterpretationDeepDiveEvent.refreshed(user: UserEntity.empty()));
+      bloc.add(
+        const InterpretationDeepDiveEvent.refreshed(user: _verifiedUser),
+      );
       await bloc.stream.firstWhere(
         (state) => state.status == AppBlocStatus.success,
       );
@@ -139,7 +153,7 @@ Interpretation _interpretation(InterpretationDomain domain) => Interpretation(
 final class _StubRepository implements IInterpretationRepository {
   _StubRepository({this.failure, this.stream});
 
-  final ApiException? failure;
+  final AppFailure? failure;
   final Stream<InterpretationStreamEvent>? stream;
 
   @override

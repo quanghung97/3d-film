@@ -40,7 +40,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('bhakoot')))
             .data,
-        'Hòa hợp cảm xúc: 5/7',
+        'Hòa hợp cung Mặt Trăng: 5/7',
       );
       expect(
         tester

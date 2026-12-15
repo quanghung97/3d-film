@@ -158,8 +158,7 @@ void main() {
 
     expect(
       _textOf(tester, CurrentSubscriptionKey.thanksNote),
-      'Your celestial guide is fully unlocked. Thank you for '
-      'supporting your astronomical journey.',
+      'Your Pro access is fully active. Thanks for being part of Astara.',
     );
   });
 

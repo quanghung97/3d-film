@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -224,8 +223,7 @@ class InterpretationDeepDiveBloc
       error is AppFailure ? error : const AppFailure(AppFailureReason.unknown);
 
   static bool _isCancelled(Object error) =>
-      (error is AppFailure && error.isCancelled) ||
-      error is DioException && error.type == DioExceptionType.cancel;
+      error is AppFailure && error.isCancelled;
 
   Future<void> _cancelStream() async {
     final subscription = _streamSubscription;

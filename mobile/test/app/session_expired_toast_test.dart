@@ -17,14 +17,14 @@ import '../support/test_auth_bloc.dart';
 /// backend rejected must say so; only a sign-out the user asked for may
 /// confirm success.
 void main() {
-  testWidgets('explains an unavailable account for AUTH-001', (tester) async {
+  testWidgets('explains an unavailable session for AUTH-001', (tester) async {
     final bloc = await _pumpApp(tester);
 
     await _signOut(tester, bloc, AppErrorCodeConstants.invalidSession);
 
     _expectToast(
       tester,
-      'This account is no longer available. Please sign in again.',
+      'Your session is no longer available. Please sign in again.',
       AppToastType.error,
     );
     await _dismissToast(tester);

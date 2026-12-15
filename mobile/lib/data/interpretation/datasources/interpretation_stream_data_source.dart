@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:astara/core/network/dio_scope.dart';
+import 'package:astara/core/network/api_exception.dart';
+import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
 import 'package:astara/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
 import 'package:astara/data/interpretation/models/responses/interpretation_response.dart';
 import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
@@ -42,6 +44,7 @@ final class InterpretationStreamDataSource {
         cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.stream,
+          receiveTimeout: const Duration(seconds: 60),
           headers: {Headers.acceptHeader: 'text/event-stream'},
         ),
       );
@@ -52,13 +55,30 @@ final class InterpretationStreamDataSource {
         throw const InterpretationStreamException('Missing stream body');
       }
 
-      yield* _parse(body.stream);
+      yield* _parse(body.stream)
+          .map((event) {
+            if (_isTerminal(event)) cancelToken.cancel();
+            return event;
+          })
+          .handleError(
+            (Object error, StackTrace stackTrace) =>
+                _throwTransportFailure(error as DioException, stackTrace),
+            test: (error) => error is DioException,
+          );
+    } on DioException catch (error, stackTrace) {
+      _throwTransportFailure(error, stackTrace);
     } finally {
       if (!cancelToken.isCancelled) {
         cancelToken.cancel();
       }
     }
   }
+
+  Never _throwTransportFailure(DioException error, StackTrace stackTrace) =>
+      Error.throwWithStackTrace(
+        ApiException.error(error, stackTrace).toAppFailure(),
+        stackTrace,
+      );
 
   Stream<InterpretationStreamEvent> _parse(Stream<Uint8List> bytes) async* {
     final buffer = StringBuffer();

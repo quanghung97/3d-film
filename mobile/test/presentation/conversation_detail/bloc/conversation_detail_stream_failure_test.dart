@@ -28,6 +28,7 @@ import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/co
 import '../../../support/conversation_location_test_doubles.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('treats stream EOF without a terminal event as reconnecting', () async {
     final repository = _Repository();
     final bloc = _createBloc(repository);

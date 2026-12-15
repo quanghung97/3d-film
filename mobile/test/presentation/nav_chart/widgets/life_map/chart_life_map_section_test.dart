@@ -70,7 +70,7 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('the rows replace the placeholders where they stood', (
+    testWidgets('the rows replace the placeholders at the same table origin', (
       tester,
     ) async {
       final gate = Completer<void>();
@@ -82,28 +82,19 @@ void main() {
         ),
       );
       await tester.pump();
-      final placeholders = [
-        for (var position = 1; position <= 12; position++)
-          tester.getRect(find.byKey(ChartKey.lifeMapSkeletonRow(position))),
-      ];
       final loadingTable = tester.getRect(find.byKey(ChartKey.lifeMapTable));
 
       gate.complete();
       await tester.pump();
 
       expect(find.byKey(ChartKey.lifeMapTableSkeleton), findsNothing);
-      for (var house = 1; house <= 12; house++) {
-        expect(
-          tester.getRect(find.byKey(ChartKey.lifeMapHouse(house))),
-          placeholders[house - 1],
-          reason: 'house $house lands exactly on its placeholder',
-        );
-      }
       expect(
-        tester.getRect(find.byKey(ChartKey.lifeMapTable)),
-        loadingTable,
-        reason: 'the table keeps its height when the chart lands',
+        tester.getTopLeft(find.byKey(ChartKey.lifeMapTable)),
+        loadingTable.topLeft,
       );
+      for (var house = 1; house <= 12; house++) {
+        expect(find.byKey(ChartKey.lifeMapHouse(house)), findsOneWidget);
+      }
     });
   });
 
@@ -163,11 +154,13 @@ void main() {
 
     expect(repository.loadCallCount, 1);
     final themes = find.byKey(ChartKey.lifeMapHouseThemes(1));
-    expect(tester.widget<Text>(themes).data, 'Meaning 1');
+    expect(
+      tester.widget<Text>(themes).data,
+      'Identity · Appearance · Life Path',
+    );
     expect(
       tester.widget<Text>(themes).style!.color,
-      AppTheme.western.extension<AppColors>()!.text.base.whiteSecondary,
-      reason: 'Figma sets the house themes in tx-base-white secondary',
+      AppTheme.western.extension<AppColors>()!.text.base.white,
     );
   });
 

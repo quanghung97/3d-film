@@ -1033,7 +1033,9 @@ void main() {
     );
     expect(title.maxLines, 3);
     expect(title.overflow, TextOverflow.ellipsis);
-    expect(tester.takeException(), isNull);
+    final layoutError = tester.takeException();
+    await _captureTimingTags(tester, 'upper-ongoing-large-text', locale: 'vi');
+    expect(layoutError, isNull);
   });
 
   testWidgets('uses one neutral timing tag style across planet skies', (
@@ -1138,45 +1140,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'large Vietnamese normal links do not overlap next timing badge',
-    (tester) async {
-      await _pump(
-        tester,
-        sections: [
-          sun.copyWith(timing: UpcomingTransitTiming.justHappened),
-          moon.copyWith(timing: UpcomingTransitTiming.ongoing),
-          mars.copyWith(timing: UpcomingTransitTiming.future),
-        ],
-        initialIndex: 1,
-        locale: const Locale('vi'),
-        size: const Size(320, 568),
-        textScaler: const TextScaler.linear(1.5),
-      );
-      final ask = tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id)));
-      final timing = tester.getRect(
-        find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)),
-      );
-      expect(ask.bottom, lessThan(timing.top));
-      final detail = tester.getRect(
-        find.byKey(HomeKey.transitOrbitViewDetail(moon.id)),
-      );
-      expect(detail.bottom, lessThan(ask.top));
-      // Keep the orbit mounted while its available viewport changes.
-      tester.view.physicalSize =
-          const Size(390, 844) * tester.view.devicePixelRatio;
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(
-        tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id))).bottom,
-        lessThan(
-          tester
-              .getRect(find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)))
-              .top,
-        ),
-      );
-    },
-  );
+  testWidgets('large Vietnamese normal links do not overlap next timing badge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      sections: [
+        sun.copyWith(timing: UpcomingTransitTiming.justHappened),
+        moon.copyWith(timing: UpcomingTransitTiming.ongoing),
+        mars.copyWith(timing: UpcomingTransitTiming.future),
+      ],
+      initialIndex: 1,
+      locale: const Locale('vi'),
+      size: const Size(320, 568),
+      textScaler: const TextScaler.linear(1.5),
+    );
+    final ask = tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id)));
+    final timing = tester.getRect(
+      find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)),
+    );
+    await _captureTimingTags(tester, 'narrow-links-large-text', locale: 'vi');
+    expect(
+      ask.bottom,
+      lessThan(timing.top),
+      reason:
+          'ask: $ask; timing: $timing; '
+          'title: ${tester.getRect(find.byKey(HomeKey.transitOrbitSectionTitle(moon.id)))}; '
+          'story: ${tester.getRect(find.byKey(HomeKey.transitOrbitSectionDescription(moon.id)))}; '
+          'detail: ${tester.getRect(find.byKey(HomeKey.transitOrbitViewDetail(moon.id)))}',
+    );
+    final detail = tester.getRect(
+      find.byKey(HomeKey.transitOrbitViewDetail(moon.id)),
+    );
+    expect(detail.bottom, lessThan(ask.top));
+    // Keep the orbit mounted while its available viewport changes.
+    tester.view.physicalSize =
+        const Size(390, 844) * tester.view.devicePixelRatio;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.byKey(HomeKey.transitOrbitAsk(moon.id))).bottom,
+      lessThan(
+        tester
+            .getRect(find.byKey(HomeKey.transitOrbitSectionTiming(mars.id)))
+            .top,
+      ),
+    );
+  });
 
   for (final size in [
     const Size(320, 568),

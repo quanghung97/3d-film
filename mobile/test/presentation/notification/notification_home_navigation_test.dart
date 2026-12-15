@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import '../../support/film_test_doubles.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -9,7 +13,6 @@ import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
@@ -163,7 +166,7 @@ void notificationHomeNavigationJourneyTests() {
       tester,
     ) async {
       final harness = await _pump(tester);
-      await tester.tap(find.byKey(AppBottomNavKey.tab('calendar')));
+      harness.pages.selectPage(AppBottomNavDestination.calendar.index);
       await _frames(tester);
       harness.router.push<void>(Routes.notifications);
       await _frames(tester);
@@ -857,6 +860,10 @@ Future<_Harness> _pump(
       mode: AstrologyMode.western,
     ),
   );
+  mockFilmPreferences();
+  sl.registerSingleton<IFilmRepository>(InertFilmRepository());
+  sl.registerSingleton<IFilmSkyRepository>(InertFilmSkyRepository());
+  sl.registerSingleton<IFilmUpcomingRepository>(InertFilmUpcomingRepository());
   final dependencies = homeDependenciesFixture(
     journalRepository: journal,
     notificationRepository: notifications,
@@ -923,7 +930,7 @@ Future<_Harness> _pump(
   );
   await _frames(tester);
   if (beforeInitialDataCompletes != null) {
-    expect(find.byKey(HomeKey.content), findsNothing);
+    expect(find.byKey(HomeKey.upcomingLoading), findsOneWidget);
     await beforeInitialDataCompletes(navigation);
     await _frames(tester);
   }

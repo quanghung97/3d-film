@@ -368,6 +368,8 @@ Future<void> verifyLocalizedTabs(
     find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.chart.name)),
   );
   await _pumpJourney(tester);
+  await tester.tap(find.byKey(ChartKey.cycleTab('maha')));
+  await _pumpJourney(tester);
   final meaning = find.byKey(ChartKey.cycleMeaningText);
   await tester.ensureVisible(meaning);
   await _pumpJourney(tester);
@@ -530,6 +532,8 @@ final class _JourneyAuthBloc extends AuthBloc {
           hasCompletedOnboarding: true,
           language: 'en',
           accessMode: AccessMode.lifeMap,
+          birthHour: 10,
+          birthMinute: 30,
           timezone: 'Asia/Ho_Chi_Minh',
           birthTimezone: 'Asia/Ho_Chi_Minh',
           birthLatitude: 21.0285,

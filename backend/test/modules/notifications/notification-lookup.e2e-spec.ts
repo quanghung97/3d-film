@@ -4,7 +4,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { I18nService } from 'nestjs-i18n';
+import { I18nContext, I18nService } from 'nestjs-i18n';
 import { getLoggerToken } from 'nestjs-pino';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
@@ -64,7 +64,7 @@ describe('Authenticated notification lookup (HTTP)', () => {
     ];
     em = {
       getConnection: () => ({
-        execute: async () => [{ deletion_state: 'active' }],
+        execute: async () => [{ deletion_state: 'active', language: 'vi' }],
       }),
       findOne: jest.fn(async (entity, where) =>
         entity === Notification
@@ -111,6 +111,10 @@ describe('Authenticated notification lookup (HTTP)', () => {
       ],
     }).compile();
     app = moduleRef.createNestApplication();
+    const i18n = moduleRef.get(I18nService);
+    app.use((_request, _response, next) =>
+      I18nContext.create(new I18nContext('en', i18n), next),
+    );
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common/constants';
 import { DECORATORS, DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import request from 'supertest';
+import { Language } from '@common/enums';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { HomeController } from '@/modules/home/controllers/home.controller';
@@ -110,7 +111,7 @@ describe('HomeController', () => {
       }
       expect(
         document.components.schemas.LifeMapChartRequestDto.properties.language.enum.toSorted(),
-      ).toEqual(['en', 'vi']);
+      ).toEqual(Object.values(Language).toSorted());
       expect(
         document.components.schemas.LifeMapChartRequestDto.properties.mode.enum,
       ).toEqual(['vedic', 'western']);
@@ -198,7 +199,9 @@ describe('HomeController', () => {
         );
         const schema = document.components.schemas.FilmUpcomingCardDto;
         expect(schema.properties.timing.enum).toEqual([
-          'just_happened', 'ongoing', 'future',
+          'just_happened',
+          'ongoing',
+          'future',
         ]);
         expect(schema.properties.milestones.$ref).toBe(
           '#/components/schemas/UpcomingTransitMilestonesDto',

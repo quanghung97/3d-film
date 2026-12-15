@@ -108,6 +108,7 @@ describe('Language feature — REAL core-vedic smoke', () => {
           ownerUserId: userId,
           birthDate: '1990-05-15',
           birthTime: '10:30:00',
+          timeVerified: true,
           birthCity: 'Hanoi',
           timezone: 'Asia/Ho_Chi_Minh',
           latitude: 21.0285,

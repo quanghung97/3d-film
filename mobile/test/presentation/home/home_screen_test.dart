@@ -90,6 +90,7 @@ import '../../core/analytics/fake_analytics_service.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/screen_view_tracker.dart';
 import '../../visual/ui_evidence_capture.dart';
+import '../../support/film_test_doubles.dart';
 
 const _homeHeaderCaptureBoundary = ValueKey<String>('homeHeader.evidence');
 
@@ -103,6 +104,7 @@ void main() {
   late _FakeNotificationPermissionManager notificationPermissionManager;
 
   setUp(() {
+    mockFilmPreferences();
     transitRepository = FakeTransitRepository();
     notificationPermissionManager = _FakeNotificationPermissionManager();
   });

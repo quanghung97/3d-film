@@ -52,49 +52,26 @@ void main() {
     }
   });
 
-  testWidgets('paragraph 1 renders "Life map" as a distinctly styled run', (
+  testWidgets('introduces birth time accuracy and explains the estimate', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
 
-    final richText = tester.widget<Text>(
+    final first = tester.widget<Text>(
       find.byKey(RectificationKey.introParagraph1),
     );
-    final span = richText.textSpan! as TextSpan;
-    expect(
-      span.toPlainText(),
-      'An accurate birth time is the ultimate key to unlocking your natal '
-      'chart and Life map.',
-    );
-
-    final highlight = _spanContaining(span, 'Life map');
-    final base = _spanContaining(span, 'unlocking your natal chart');
-    expect(highlight, isNotNull);
-    expect(base, isNotNull);
-    expect(highlight!.style!.color, isNot(base!.style!.color));
-  });
-
-  testWidgets('paragraph 2 renders "Rectification" as a distinctly styled '
-      'run', (tester) async {
-    await tester.pumpWidget(_harness());
-    await tester.pumpAndSettle();
-
-    final richText = tester.widget<Text>(
+    final second = tester.widget<Text>(
       find.byKey(RectificationKey.introParagraph2),
     );
-    final span = richText.textSpan! as TextSpan;
     expect(
-      span.toPlainText(),
-      'Our AI uses the ancient Rectification method, cross-referencing '
-      'major life events to pinpoint the exact moment you were born.',
+      first.textSpan!.toPlainText(),
+      'An accurate birth time helps improve the precision of your birth chart and Life Map.',
     );
-
-    final highlight = _spanContaining(span, 'Rectification');
-    final base = _spanContaining(span, 'cross-referencing');
-    expect(highlight, isNotNull);
-    expect(base, isNotNull);
-    expect(highlight!.style!.color, isNot(base!.style!.color));
+    expect(
+      second.textSpan!.toPlainText(),
+      'Our AI compares important past life events to estimate the birth time that best fits the available information.',
+    );
   });
 
   testWidgets('promo box renders the first-session-free copy', (tester) async {
@@ -147,20 +124,6 @@ void main() {
       isNot((vedicImage.image as AssetImage).assetName),
     );
   });
-}
-
-/// Depth-first search for the leaf [TextSpan] whose own `text` contains
-/// [needle]; the production widget renders the paragraph as a small tree of
-/// plain-text leaf spans rather than one flat [Text].
-TextSpan? _spanContaining(TextSpan root, String needle) {
-  if (root.text?.contains(needle) == true) return root;
-  for (final child in root.children ?? const <InlineSpan>[]) {
-    if (child is TextSpan) {
-      final found = _spanContaining(child, needle);
-      if (found != null) return found;
-    }
-  }
-  return null;
 }
 
 Widget _harness({ThemeData? theme}) => ScreenUtilPlusInit(

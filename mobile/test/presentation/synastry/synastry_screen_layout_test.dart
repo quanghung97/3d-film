@@ -1,3 +1,5 @@
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,7 +40,7 @@ void main() {
       expect(find.byKey(SynastryKey.title), findsOneWidget);
       expect(find.byKey(SynastryKey.subtitle), findsOneWidget);
       expect(find.byKey(SynastryKey.ownChart), findsOneWidget);
-      expect(find.byKey(SynastryKey.partnerChart), findsOneWidget);
+      expect(find.byKey(SynastryKey.addProfile), findsOneWidget);
       expect(find.byKey(SynastryKey.featurePanel), findsOneWidget);
       expect(find.byKey(SynastryKey.profileList), findsNothing);
     });
@@ -134,7 +136,9 @@ void main() {
       expect(banner.data, contains('4'));
       expect(banner.data, contains('Pro'));
       expect(banner.data!.toLowerCase(), isNot(contains('upgrade')));
-      expect(find.byKey(SynastryKey.addProfile), findsNothing);
+      await tester.tap(find.byKey(SynastryKey.addProfile));
+      await tester.pumpAndSettle();
+      expect(find.byKey(SynastryKey.profileSheet), findsNothing);
     });
 
     testWidgets('a reached Free cap identifies the plan and limit', (
@@ -195,7 +199,7 @@ void main() {
         );
         expect(
           label.data,
-          'Đã đạt giới hạn $cap profile (${tier == SynastryTier.pro ? 'Pro' : 'Free'})',
+          'Bạn đã đạt giới hạn $cap hồ sơ (${tier == SynastryTier.pro ? 'Pro' : 'Miễn phí'}).',
         );
         expect(label.textAlign, TextAlign.center);
         expect(label.style!.fontFamily, 'Lora');
@@ -320,7 +324,13 @@ Future<SynastryWorkflowBloc> _mount(
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
-            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
+            BlocProvider<AuthBloc>(
+              create: (_) => repository.tier == SynastryTier.pro
+                  ? SynastryAuthBloc(
+                      user: UserEntity.empty().copyWith(plan: PaymentPlan.pro),
+                    )
+                  : SynastryAuthBloc(),
+            ),
             BlocProvider.value(value: bloc),
             BlocProvider.value(value: search),
           ],

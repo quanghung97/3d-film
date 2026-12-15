@@ -14,6 +14,7 @@ import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/shared/enums/astrology_tag.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'loadMonth sends the inclusive month range and explicit language',
     () async {

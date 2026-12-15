@@ -47,7 +47,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
   };
 
   const createNormalizedState = (overrides: Record<string, unknown> = {}) => ({
-    currentProductId: 'com.geniport.astara.monthly',
+    currentProductId: 'com.geniport.lifelight.monthly',
     billingPeriod: 'monthly',
     status: 'active',
     currentPeriodStart: '2026-09-13T00:00:00.000Z',
@@ -109,7 +109,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     lineage,
     provider = lineage?.provider ?? 'apple',
     status = 'active',
-    currentProductId = 'com.geniport.astara.monthly',
+    currentProductId = 'com.geniport.lifelight.monthly',
     billingPeriod = 'monthly',
     pendingProductId = null,
     pendingEffectiveAt = null,
@@ -193,7 +193,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
         "store_snapshot_hash", "revoked_at", "revocation_reason"
       ) values (
         $1, now(), now(), $2, $3, $4, $5, 'active', now(), now() + interval '30 days',
-        true, $6, 'com.geniport.astara.monthly', 'monthly', null, null, $7, now(), $8,
+        true, $6, 'com.geniport.lifelight.monthly', 'monthly', null, null, $7, now(), $8,
         $9, null, null
       )`,
       [
@@ -306,11 +306,15 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
       database: disposableDatabaseName,
     });
     await client.connect();
-    const { rows } = await client.query(
-      "select to_regclass('public.subscription_lineages') as table_name",
-    );
-    hasCanonicalTables = rows[0].table_name !== null;
-  });
+    // This suite rolls back specific Store migrations. Initialize an empty
+    // disposable database only through that boundary, even as newer migrations ship.
+    await runMigration('db:migration:up', [
+      '--to',
+      providerAwareOrderingMigrationName,
+    ]);
+    await assertLatestMigration(providerAwareOrderingMigrationName);
+    hasCanonicalTables = true;
+  }, 120_000);
 
   const deleteTrackedRows = async () => {
     if (!hasCanonicalTables) return;
@@ -371,7 +375,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage: invalidSkuLineage,
-        currentProductId: 'com.geniport.astara.annual',
+        currentProductId: 'com.geniport.lifelight.annual',
         billingPeriod: 'monthly',
       }),
     ).rejects.toThrow();
@@ -391,7 +395,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.astara.annual',
+        currentProductId: 'com.geniport.lifelight.annual',
         billingPeriod: 'yearly',
       }),
     ).resolves.toBeDefined();
@@ -411,7 +415,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.astara.annual',
+        pendingProductId: 'com.geniport.lifelight.annual',
         pendingEffectiveAt: new Date(Date.now() + 86_400_000),
       }),
     ).resolves.toBeDefined();
@@ -436,7 +440,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.astara.monthly',
+        currentProductId: 'com.geniport.lifelight.monthly',
         billingPeriod: 'yearly',
       }),
     ).rejects.toThrow();
@@ -448,7 +452,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.astara.monthly',
+        pendingProductId: 'com.geniport.lifelight.monthly',
       }),
     ).rejects.toThrow();
   });
@@ -459,7 +463,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        pendingProductId: 'com.geniport.astara.weekly',
+        pendingProductId: 'com.geniport.lifelight.weekly',
         pendingEffectiveAt: new Date(Date.now() + 86_400_000),
       }),
     ).rejects.toThrow();
@@ -483,7 +487,7 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
     await expect(
       insertProjection({
         lineage,
-        currentProductId: 'com.geniport.astara.monthly',
+        currentProductId: 'com.geniport.lifelight.monthly',
         billingPeriod: null,
       }),
     ).rejects.toThrow();
@@ -781,7 +785,10 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
 
       await runMigration('db:migration:up', ['--to', taskThreeMigrationName]);
       await assertLatestMigration(taskThreeMigrationName);
-      await runMigration('db:migration:up');
+      await runMigration('db:migration:up', [
+        '--to',
+        providerAwareOrderingMigrationName,
+      ]);
       providerAwareOrderingWasReverted = false;
       taskThreeWasReverted = false;
       await assertLatestMigration(providerAwareOrderingMigrationName);
@@ -790,9 +797,12 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
         await runMigration('db:migration:up', ['--to', taskThreeMigrationName]);
       }
       if (providerAwareOrderingWasReverted)
-        await runMigration('db:migration:up');
+        await runMigration('db:migration:up', [
+          '--to',
+          providerAwareOrderingMigrationName,
+        ]);
     }
-  }, 30_000);
+  }, 120_000);
 
   it('preserves pre-Task-2 ledger rows on up and removes isEntitling before down restores the old shape', async () => {
     let taskTwoWasReverted = false;
@@ -892,7 +902,10 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
             taskThreeMigrationName,
           ]);
           taskThreeWasReverted = false;
-          await runMigration('db:migration:up');
+          await runMigration('db:migration:up', [
+            '--to',
+            providerAwareOrderingMigrationName,
+          ]);
           providerAwareOrderingWasReverted = false;
           await assertLatestMigration(providerAwareOrderingMigrationName);
         }
@@ -905,7 +918,10 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
           taskThreeWasReverted = false;
         }
         if (providerAwareOrderingWasReverted) {
-          await runMigration('db:migration:up');
+          await runMigration('db:migration:up', [
+            '--to',
+            providerAwareOrderingMigrationName,
+          ]);
           providerAwareOrderingWasReverted = false;
         }
         await assertLatestMigration(providerAwareOrderingMigrationName);

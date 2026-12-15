@@ -6,11 +6,11 @@ void main() {
     expect(AppConstants.onboardingTotalSteps, 8);
   });
 
-  test('keeps the implemented onboarding steps one-based', () {
-    expect(AppConstants.onboardingProfileStep, 1);
-    expect(AppConstants.onboardingBirthDateStep, 2);
-    expect(AppConstants.onboardingAddressStep, 3);
-    expect(AppConstants.onboardingBirthTimeStep, 4);
+  test('accounts for the welcome screen before profile progress', () {
+    expect(AppConstants.onboardingProfileStep, 2);
+    expect(AppConstants.onboardingBirthDateStep, 3);
+    expect(AppConstants.onboardingAddressStep, 4);
+    expect(AppConstants.onboardingBirthTimeStep, 5);
     expect(AppConstants.onboardingBirthTimePickerStep, 5);
     expect(AppConstants.onboardingInterestsStep, 6);
   });

@@ -10,6 +10,8 @@ import 'package:astara/data/interpretation/models/requests/interpretation_deep_d
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/conversation/entities/conversation_language.dart';
 import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:astara/domain/core/failures/app_failure.dart';
+import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
@@ -91,10 +93,10 @@ void main() {
       await expectLater(
         source.streamInterpretation(_request()).toList(),
         throwsA(
-          isA<InterpretationStreamException>().having(
+          isA<AppFailure>().having(
             (error) => error.reason,
             'reason',
-            'SSE transport failure',
+            AppFailureReason.timeout,
           ),
         ),
       );

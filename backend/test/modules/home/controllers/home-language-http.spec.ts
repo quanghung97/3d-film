@@ -317,7 +317,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
     'rejects invalid body language, mode, and client ownership fields on %s',
     async (route) => {
       for (const body of [
-        { language: 'fr' },
+        { language: 'sv' },
         { language: ['vi', 'en'] },
         { mode: 'unknown' },
         { userId: 'another-user' },
@@ -355,7 +355,9 @@ describe('Home upcoming-transits language HTTP contract', () => {
     [{ language: 'vi' }, 'en', 'vi'],
     [{ language: 'en' }, 'vi', 'en'],
     [{}, 'vi', 'vi'],
-    [{}, 'fr', 'en'],
+    [{ language: 'fr' }, 'en', 'fr'],
+    [{}, 'fr', 'fr'],
+    [{}, 'sv', 'en'],
     [{}, undefined, 'en'],
   ])(
     'resolves query %j over profile %s to %s',
@@ -379,7 +381,7 @@ describe('Home upcoming-transits language HTTP contract', () => {
   );
 
   it.each([
-    { language: 'fr' },
+    { language: 'sv' },
     { language: '' },
     { language: 'VI' },
     { language: ['en', 'vi'] },

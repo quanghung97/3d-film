@@ -18,6 +18,7 @@ import 'package:astara/domain/astrology/entities/chart_life_period.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'sends the parent window and explicit mode through the existing client',
     () async {

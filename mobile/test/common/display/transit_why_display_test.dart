@@ -136,7 +136,7 @@ void main() {
   test('formats headings and supporting copy in Vietnamese', () {
     expect(
       vi.homeTransitChartHeader(AstrologyMode.western.wireValue),
-      'Liên kết lá số · Lá số phương Tây',
+      'Liên kết lá số · Lá số Sidereal Astrology',
     );
     expect(period.description(vi, AstrologyMode.western), contains('nhà 12'));
   });

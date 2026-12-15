@@ -7,6 +7,7 @@ import 'package:astara/app/app.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:astara/common/widgets/keys/app_toast_key.dart';
+import 'package:astara/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:astara/common/widgets/loading/app_loading_dialog.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/login/keys/login_keys.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import '../../support/film_test_doubles.dart';
 import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
@@ -41,9 +43,6 @@ import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 import 'package:astara/domain/location/entities/location_permission_state.dart';
 import 'package:astara/domain/location/i_location_manager.dart';
-import 'package:astara/domain/film/film_manifest.dart';
-import 'package:astara/domain/film/film_sky_ephemeris.dart';
-import 'package:astara/domain/film/film_upcoming.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
@@ -161,6 +160,7 @@ void main() {
   registerLogoutJourney();
   registerProfileAccountSettingsJourney();
   testWidgets('Birth Chart uses the Core Vedic Film source', (tester) async {
+    mockFilmPreferences();
     await sl.reset();
     _registerNotificationBadgeCubit();
     _registerConversationListBloc();
@@ -938,7 +938,7 @@ void main() {
     await tester.tap(find.byKey(ConversationListKey.backButton));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
-    expect(find.byKey(HomeKey.openSidebar), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.askHistory), findsOneWidget);
     expect(router.canPop(), isFalse);
     for (var cycle = 0; cycle < 2; cycle++) {
       await tester.tap(find.byKey(ConversationComposeKey.askHistory));
@@ -1028,7 +1028,10 @@ void main() {
       'What should I focus on today?',
     );
     await tester.pump();
-    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    expect(
+      find.byKey(ConversationComposeKey.askSend).hitTestable(),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
     await tester.pumpAndSettle();
@@ -1039,14 +1042,31 @@ void main() {
       repository.createdInputs.single.message,
       'What should I focus on today?',
     );
-    router.pop();
+    await tester.tap(find.byKey(AppBarWrapperKey.backButton));
     await tester.pumpAndSettle();
+    expect(router.state.uri.path, Routes.conversationList);
+    expect(auth.state.paymentState, isNotNull);
+    final pages = find.byKey(HomeKey.content);
+    expect(pages, findsOneWidget);
+    expect(
+      tester.widget<PageView>(pages).controller!.page,
+      AppBottomNavDestination.ask.index,
+    );
+    expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);
+    expect(
+      find.byKey(ConversationDetailKey.locationPermissionGate),
+      findsNothing,
+    );
+    expect(find.byKey(ConversationComposeKey.askQuestionField), findsOneWidget);
     await tester.enterText(
       find.byKey(ConversationComposeKey.askQuestionField),
       'What should I focus on tomorrow?',
     );
     await tester.pump();
-    await tester.ensureVisible(find.byKey(ConversationComposeKey.askSend));
+    expect(
+      find.byKey(ConversationComposeKey.askSend).hitTestable(),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
     await tester.tap(find.byKey(ConversationComposeKey.askSend));
     await tester.pumpAndSettle();
@@ -1056,7 +1076,7 @@ void main() {
       'What should I focus on tomorrow?',
     );
     expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
-    router.pop();
+    await tester.tap(find.byKey(AppBarWrapperKey.backButton));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ConversationComposeKey.askHistory));
     await tester.pumpAndSettle();
@@ -1564,7 +1584,7 @@ void lifeMapPriestQuestionRoutingTests() {
           tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
           2,
         );
-        expect(find.byKey(HomeKey.openSidebar), findsOneWidget);
+        expect(find.byKey(ConversationComposeKey.askHistory), findsOneWidget);
         expect(router.canPop(), isFalse);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -2059,9 +2079,9 @@ Future<String?> _redirectFor(
 }
 
 void _registerNotificationBadgeCubit() {
-  sl.registerSingleton<IFilmRepository>(_InertFilmRepository());
-  sl.registerSingleton<IFilmSkyRepository>(_InertFilmSkyRepository());
-  sl.registerSingleton<IFilmUpcomingRepository>(_InertFilmUpcomingRepository());
+  sl.registerSingleton<IFilmRepository>(InertFilmRepository());
+  sl.registerSingleton<IFilmSkyRepository>(InertFilmSkyRepository());
+  sl.registerSingleton<IFilmUpcomingRepository>(InertFilmUpcomingRepository());
   sl.registerSingleton<AppLanguageManager>(testLanguageManager('en'));
   sl.registerSingleton<IConversationRepository>(_EmptyConversationRepository());
   sl.registerSingleton<ILocationManager>(FakeLocationManager(testCoordinate()));
@@ -2131,29 +2151,6 @@ Future<void> _selectSidebar(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(HomeKey.sidebarDestination(destination.name)));
   await tester.pumpAndSettle();
-}
-
-final class _InertFilmRepository implements IFilmRepository {
-  @override
-  Stream<FilmManifest> watch({
-    required AstrologyMode mode,
-    required String locale,
-    bool retry = false,
-  }) => const Stream.empty();
-}
-
-final class _InertFilmSkyRepository implements IFilmSkyRepository {
-  @override
-  Stream<List<FilmSkySample>> read({
-    required int atUtcMs,
-    required bool includeTimeline,
-  }) => const Stream.empty();
-}
-
-final class _InertFilmUpcomingRepository implements IFilmUpcomingRepository {
-  @override
-  Stream<FilmUpcoming> read({required int atUtcMs, required String language}) =>
-      const Stream.empty();
 }
 
 final class _RouterInterpretationRepository

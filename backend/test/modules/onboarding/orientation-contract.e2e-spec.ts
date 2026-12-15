@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { CalendarMonthCacheService } from '@/modules/vedic/services/calendar-month-cache.service';
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -51,6 +52,7 @@ describe('Orientation-free HTTP contracts (no database)', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [OnboardingController, SynastryController, VedicController],
       providers: [
+        { provide: CalendarMonthCacheService, useValue: {} },
         {
           provide: ConfigService,
           useValue: {

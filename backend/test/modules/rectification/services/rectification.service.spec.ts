@@ -353,7 +353,7 @@ describe('RectificationService', () => {
       const { stream } = await service.startOrContinueTurn(
         'u1',
         { knownTime: '21:30' },
-        'fr',
+        'sv',
       );
       await drain(stream);
 

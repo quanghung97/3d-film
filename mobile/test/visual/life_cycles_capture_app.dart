@@ -128,6 +128,8 @@ class _LifeCyclesCaptureAppState extends State<LifeCyclesCaptureApp> {
         hasCompletedOnboarding: true,
         language: 'vi',
         accessMode: AccessMode.lifeMap,
+        birthHour: 10,
+        birthMinute: 30,
       ),
     );
     _readings = {

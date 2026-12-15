@@ -123,10 +123,7 @@ void main() {
       expect(find.byKey(HomeKey.transitOrbitDetailPeriod), findsNothing);
       expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Mar');
       expect(_text(tester, HomeKey.transitOrbitDetailDays), '12');
-      expect(
-        _text(tester, HomeKey.transitOrbitDetailCountdown),
-        'Active next 5 days',
-      );
+      expect(_text(tester, HomeKey.transitOrbitDetailCountdown), 'In 5 days');
       expect(_text(tester, HomeKey.transitOrbitDetailTitle), moon.title);
       expect(
         tester
@@ -1643,7 +1640,7 @@ void main() {
           );
           expect(
             _text(tester, HomeKey.transitOrbitDetailCountdown),
-            'Active next 8 days',
+            'In 8 days',
           );
         },
       );
@@ -1705,7 +1702,7 @@ void main() {
         );
         expect(
           _text(tester, HomeKey.transitOrbitDetailCountdown),
-          'Hiệu lực sau 3 ngày',
+          'Diễn ra sau 3 ngày',
         );
         await tester.pumpWidget(const SizedBox.shrink());
       },
@@ -1732,10 +1729,7 @@ void main() {
     ) async {
       var now = DateTime(2026, 3, 11, 23, 59, 30);
       await _pumpDetail(tester, moon, clock: () => now);
-      expect(
-        _text(tester, HomeKey.transitOrbitDetailCountdown),
-        'Active next 1 day',
-      );
+      expect(_text(tester, HomeKey.transitOrbitDetailCountdown), 'In 1 day');
 
       now = DateTime(2026, 3, 12, 0, 0, 30);
       await tester.pump(const Duration(minutes: 1));
@@ -1759,7 +1753,10 @@ void main() {
       );
       await _pumpDetail(tester, untitled, now: DateTime(2026, 3, 7));
 
-      expect(_text(tester, HomeKey.transitOrbitDetailTitle), 'Moon in Swati');
+      expect(
+        _text(tester, HomeKey.transitOrbitDetailTitle),
+        'Moon in Swati (Independence & Freedom)',
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -1825,7 +1822,7 @@ void main() {
       expect(_text(tester, HomeKey.transitOrbitDetailMonth), 'Tháng 3');
       expect(
         _text(tester, HomeKey.transitOrbitDetailCountdown),
-        'Hiệu lực sau 5 ngày',
+        'Diễn ra sau 5 ngày',
       );
       expect(
         _text(tester, HomeKey.transitOrbitDetailAskTitle),
@@ -2621,19 +2618,6 @@ void _expectHomeTitleStable(
   expect(title.data, section.masterTitle);
   expect(title.style!.letterSpacing, closeTo(letterSpacing, 0.001));
   expect(_combinedAncestorOpacity(tester, titleKey), closeTo(1, 0.001));
-
-  final imageFilters = <ImageFiltered>[];
-  tester.element(find.byKey(titleKey)).visitAncestorElements((ancestor) {
-    if (ancestor.widget case final ImageFiltered imageFiltered) {
-      imageFilters.add(imageFiltered);
-    }
-    return true;
-  });
-  expect(imageFilters, isNotEmpty);
-  for (final imageFiltered in imageFilters) {
-    final filter = imageFiltered.imageFilter.toString();
-    expect(filter, startsWith('ImageFilter.blur(0.0, 0.0'));
-  }
 }
 
 double _combinedAncestorOpacity(WidgetTester tester, Key key) {

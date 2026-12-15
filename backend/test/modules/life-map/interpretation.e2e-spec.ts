@@ -10,6 +10,7 @@ import { AppModule } from '../../../src/app.module';
 import { configureApp } from '../../../src/app.setup';
 import { TokenService } from '../../../src/common/security/services/token.service';
 import { User } from '../../../src/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
 import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
@@ -62,6 +63,22 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     );
     em.persist(user);
     await em.flush();
+    if (accessMode === 'life_map') {
+      em.persist(
+        em.create(
+          BirthData,
+          {
+            ownerUserId: user.id,
+            birthTime: '10:30:00',
+            timeVerified: true,
+            chartId: 'chart-e2e-1',
+            customerId: 'cust-e2e-1',
+          },
+          { partial: true },
+        ),
+      );
+      await em.flush();
+    }
     seededUserIds.push(user.id);
     return user.id;
   }
@@ -156,6 +173,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     const em = orm.em.fork();
     await em.nativeDelete(Interpretation, { userId: { $in: seededUserIds } });
     await em.nativeDelete(AhaMoment, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(BirthData, { ownerUserId: { $in: seededUserIds } });
     await em.nativeDelete(UserOnboarding, { userId: { $in: seededUserIds } });
     await em.nativeDelete(User, { id: { $in: seededUserIds } });
     await app.close();

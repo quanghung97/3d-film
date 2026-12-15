@@ -144,7 +144,7 @@ describe('upcoming performance client', () => {
           );
           expect(report).toMatchObject({
             status: 'complete',
-            sdkVersion: '0.2.5',
+            sdkVersion: '0.3.2',
             smoke: { successCount: 1 },
             telemetry: {
               grpcCalls: 11,

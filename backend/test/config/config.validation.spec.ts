@@ -1,6 +1,7 @@
 // @ts-nocheck
 import 'reflect-metadata';
 import { validate } from '@/config/config.validation';
+import { Language } from '@common/enums';
 
 const fullValidFixture = {
   ENCRYPTION_KEY: 'a'.repeat(64), // 64 hex chars = 32 bytes
@@ -34,7 +35,7 @@ describe('config.validation - public bootstrap configuration', () => {
     expect(result.MIN_APP_VERSION).toBe('1.0.0');
   });
 
-  it.each(['en', 'vi'])(
+  it.each(Object.values(Language))(
     'accepts the supported bootstrap language %s',
     (language) => {
       const result = validate({
@@ -48,7 +49,7 @@ describe('config.validation - public bootstrap configuration', () => {
     },
   );
 
-  it.each(['', 'fr'])(
+  it.each(['', 'sv'])(
     'rejects the unsupported bootstrap language %j',
     (language) => {
       expect(() =>

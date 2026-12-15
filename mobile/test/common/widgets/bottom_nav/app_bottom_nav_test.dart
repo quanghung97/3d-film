@@ -29,11 +29,11 @@ void main() {
       expect(bar.bottom - tab.bottom, greaterThanOrEqualTo(inset + 12));
     }
   });
-  testWidgets('renders all five destinations', (tester) async {
+  testWidgets('renders all six destinations', (tester) async {
     await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
     await tester.pumpAndSettle();
 
-    expect(AppBottomNavDestination.values, hasLength(5));
+    expect(AppBottomNavDestination.values, hasLength(6));
     for (final destination in AppBottomNavDestination.values) {
       expect(
         find.byKey(AppBottomNavKey.tab(destination.name)),
@@ -44,9 +44,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('orders and labels the destinations as Figma does', (
-    tester,
-  ) async {
+  testWidgets('orders and labels the destinations', (tester) async {
     await tester.pumpWidget(_harness(const AppBottomNav(selectedIndex: 0)));
     await tester.pumpAndSettle();
 
@@ -57,7 +55,7 @@ void main() {
             .widget<Text>(find.byKey(AppBottomNavKey.label(destination.name)))
             .data,
     ];
-    expect(labels, ['Home', 'Calendar', 'Ask', 'Cycles', 'Profile']);
+    expect(labels, ['Home', 'Calendar', 'Ask', 'Cycles', 'Profile', 'Film']);
     final lefts = [
       for (final destination in destinations)
         tester.getTopLeft(find.byKey(AppBottomNavKey.tab(destination.name))).dx,

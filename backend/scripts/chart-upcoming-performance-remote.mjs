@@ -242,7 +242,7 @@ async function main() {
   let harness;
   try {
     report.sdkVersion = require('public-vedic-sdk/package.json').version;
-    if (report.sdkVersion !== '0.2.5') throw safeFailure('INVALID_RESPONSE');
+    if (report.sdkVersion !== '0.3.2') throw safeFailure('INVALID_RESPONSE');
     const sources = {
       runner: 'scripts/chart-upcoming-performance-client.mjs',
       remote: 'scripts/chart-upcoming-performance-remote.mjs',

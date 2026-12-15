@@ -469,6 +469,34 @@ void main() {
     },
   );
 
+  testWidgets('large Vietnamese text keeps the Home orbit actions clear', (
+    tester,
+  ) async {
+    final sections = UpcomingTransitFixtures.transits;
+    final repository = FakeTransitRepository()
+      ..upcoming = [
+        sections[0].copyWith(timing: UpcomingTransitTiming.justHappened),
+        sections[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+        sections[2].copyWith(timing: UpcomingTransitTiming.future),
+      ];
+    await tester.pumpWidget(
+      _harness(
+        transitRepository: repository,
+        locale: const Locale('vi'),
+        textScaler: const TextScaler.linear(1.5),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final ask = find.byKey(HomeKey.transitOrbitAsk(sections[1].id));
+    final badge = find.byKey(HomeKey.transitOrbitSectionTiming(sections[2].id));
+    expect(
+      tester.getBottomRight(ask).dy,
+      lessThan(tester.getTopLeft(badge).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('keeps the previewed topic selected when detail opens', (
     tester,
   ) async {
@@ -1556,6 +1584,7 @@ bool _hasTitleBlur(WidgetTester tester, Key titleKey) {
 Widget _harness({
   FakeTransitRepository? transitRepository,
   Locale locale = const Locale('en'),
+  TextScaler? textScaler,
   ScreenViewTracker? screenTracking,
   bool sidebarNavigation = false,
   int? initialIndex,
@@ -1587,6 +1616,12 @@ Widget _harness({
         debugShowCheckedModeBanner: false,
         theme: AppTheme.western,
         locale: locale,
+        builder: textScaler == null
+            ? null
+            : (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                child: child!,
+              ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(

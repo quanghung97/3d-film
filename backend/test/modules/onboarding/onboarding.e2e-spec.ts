@@ -274,7 +274,7 @@ describe('Onboarding (e2e)', () => {
       .expect(403);
   });
 
-  it('PATCH /api/v1/onboarding completes the unknown-time branch without chart bootstrap', async () => {
+  it('PATCH /api/v1/onboarding completes the unknown-time branch with a provisional chart', async () => {
     identityMock.bootstrap.mockClear();
 
     const res = await completeOnboarding(noBirthTimeToken, false);
@@ -289,7 +289,10 @@ describe('Onboarding (e2e)', () => {
         birth_minute: null,
       },
     });
-    expect(identityMock.bootstrap).not.toHaveBeenCalled();
+    expect(identityMock.bootstrap).toHaveBeenCalledWith(
+      noBirthTimeUserId,
+      expect.objectContaining({ birthTime: '00:00:00' }),
+    );
 
     const em = orm.em.fork();
     const birthData = await em.findOne(BirthData, {

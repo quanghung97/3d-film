@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 const conversationSuggestionIds = {
@@ -114,17 +115,23 @@ const conversationSuggestionIds = {
 };
 
 Map<String, Map<String, List<String>>> loadConversationSuggestionCopy() {
-  final result = <String, Map<String, List<String>>>{};
-  var topic = '';
-  for (final line in File('../docs/cau-hoi-goi-y-100.md').readAsLinesSync()) {
-    if (line.startsWith('## ')) {
-      topic = line.split('. ').last.toLowerCase();
-      result[topic] = {'en': [], 'vi': []};
-    } else if (RegExp(r'^\| \d+ \|').hasMatch(line)) {
-      final cells = line.split('|');
-      result[topic]!['en']!.add(cells[2].trim());
-      result[topic]!['vi']!.add(cells[3].trim());
-    }
-  }
-  return result;
+  final bundles = {
+    for (final locale in ['en', 'vi'])
+      locale:
+          jsonDecode(File('lib/l10n/app_$locale.arb').readAsStringSync())
+              as Map<String, dynamic>,
+  };
+  String capitalize(String value) =>
+      value[0].toUpperCase() + value.substring(1);
+  return {
+    for (final topic in conversationSuggestionIds.entries)
+      topic.key: {
+        for (final bundle in bundles.entries)
+          bundle.key: [
+            for (final id in topic.value)
+              bundle.value['conversationSuggestion${capitalize(topic.key)}${capitalize(id)}']
+                  as String,
+          ],
+      },
+  };
 }

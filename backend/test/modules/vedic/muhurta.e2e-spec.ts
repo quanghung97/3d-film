@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { CalendarMonthCacheService } from '@/modules/vedic/services/calendar-month-cache.service';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -35,6 +36,7 @@ describe('POST /api/v1/vedic/muhurta — unfiltered SDK response', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [VedicController],
       providers: [
+        { provide: CalendarMonthCacheService, useValue: {} },
         VedicGrpcClient,
         { provide: JYOTISH_CLIENT, useValue: sdk },
         { provide: CustomerChartResolverService, useValue: identity },

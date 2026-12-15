@@ -181,8 +181,8 @@ async function main() {
   const config = configuration(options.envFile);
   const { pool, inputCount } = fixturesFrom(options.fixtures);
   const sdkPackage = require('public-vedic-sdk/package.json');
-  if (sdkPackage.version !== '0.2.5')
-    throw new Error('This harness requires public-vedic-sdk 0.2.5');
+  if (sdkPackage.version !== '0.3.2')
+    throw new Error('This harness requires public-vedic-sdk 0.3.2');
   const { JyotishClient } = require('public-vedic-sdk');
   const sources = {
     remote: fileURLToPath(import.meta.url),

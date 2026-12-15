@@ -495,8 +495,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       draft!.question,
-      'Mặt Trăng ở cung — nằm trong Nhà — và đang ở Nakshatra —, '
-      'Pada — đang tác động gì ở bản đồ sao của tôi?',
+      'Vị trí của Mặt Trăng ở —, Nhà —, Nakshatra —, Pada — tác động thế nào đến lá số sinh của tôi?',
     );
     expect(draft!.question, isNot(contains('null')));
   });

@@ -17,6 +17,7 @@ import 'package:astara/data/interpretation/repositories/interpretation_repositor
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'builds an unscoped request and maps the response to the domain entity',
     () async {

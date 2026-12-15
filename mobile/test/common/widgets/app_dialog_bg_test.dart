@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:astara/gen/assets.gen.dart';
 import 'package:astara/common/widgets/app_dialog_bg.dart';
 import 'package:astara/common/widgets/keys/app_card_bg_key.dart';
 import 'package:astara/common/widgets/keys/app_dialog_bg_key.dart';
@@ -49,8 +51,8 @@ void main() {
     await tester.pumpAndSettle();
     final normalAsset = _assetName(tester, AppDialogBgKey.frame);
 
-    expect(lighterAsset, contains('image_dialog_bg_lighter.svg'));
-    expect(normalAsset, contains('image_dialog_bg_default.svg'));
+    expect(lighterAsset, Assets.images.imageDialogBgLighter.path);
+    expect(normalAsset, Assets.images.dialogBgDefault.path);
     expect(lighterAsset, isNot(normalAsset));
     expect(tester.takeException(), isNull);
   });
@@ -153,13 +155,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _harness(
-        const SizedBox(
-          width: 358,
-          height: 80,
-          child: AppCardBg(),
-        ),
-      ),
+      _harness(const SizedBox(width: 358, height: 80, child: AppCardBg())),
     );
     await tester.pumpAndSettle();
     final activeAsset = _assetName(tester, AppCardBgKey.frame);
@@ -176,15 +172,16 @@ void main() {
     await tester.pumpAndSettle();
     final deactiveAsset = _assetName(tester, AppCardBgKey.frame);
 
-    expect(activeAsset, contains('image_card_active.svg'));
-    expect(deactiveAsset, contains('image_card_deactive.svg'));
+    expect(activeAsset, Assets.images.cardBgActive.path);
+    expect(deactiveAsset, Assets.images.imageCardDeactive.path);
     expect(activeAsset, isNot(deactiveAsset));
     expect(tester.takeException(), isNull);
   });
 }
 
 String _assetName(WidgetTester tester, Key key) =>
-    tester.widget<Widget>(find.byKey(key)).toString();
+    (tester.widget<SvgPicture>(find.byKey(key)).bytesLoader as SvgAssetLoader)
+        .assetName;
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),

@@ -69,9 +69,9 @@ void main() {
       find.byKey(ChartKey.cyclesTabs),
     );
     expect(tabs.items.map((item) => item.label), [
-      'Tiểu tiểu vận',
-      'Tiểu vận',
-      'Đại vận',
+      'Giai đoạn nhỏ',
+      'Giai đoạn phụ',
+      'Giai đoạn',
     ]);
     expect(tabs.selectedIndex, 0);
     expect(find.byKey(ChartKey.cyclesTitle), findsNothing);

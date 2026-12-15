@@ -8,6 +8,7 @@ import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('NetworkModule HTTP diagnostics', () {
     test('debug mode attaches the Talker Dio logger', () {
       final dio = _mainDio(debugDiagnosticsEnabled: true);

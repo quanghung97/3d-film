@@ -115,6 +115,8 @@ describe('UsersService language with MikroORM identity map (no database)', () =>
         userId,
         status: 'sent',
         type: 'vedic-tip',
+        title: 'notifications.vedic-tip.title',
+        body: 'notifications.vedic-tip.body',
         data: {},
       };
       const deliveryEm = {
@@ -140,8 +142,9 @@ describe('UsersService language with MikroORM identity map (no database)', () =>
         { getTier: async () => 'free' },
       );
       await push.handle({ notificationId: row.id });
-      expect(translate).toHaveBeenCalledWith('push.updateAvailable.body', {
+      expect(translate).toHaveBeenCalledWith(row.body, {
         lang: language,
+        args: {},
       });
       expect(sendEach).toHaveBeenCalledTimes(1);
 

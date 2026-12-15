@@ -323,8 +323,10 @@ void main() {
         ..windows = [hours('new-account')]
         ..monthDays = [];
       final previousUser = harness.auth.state.user!;
-      harness.auth.add(
-        AuthEvent.userUpdated(user: previousUser.copyWith(id: 'other-account')),
+      // An account switch replaces the session; a profile refresh cannot change owners.
+      // ignore: invalid_use_of_protected_member
+      harness.auth.emit(
+        AuthState.authenticated(previousUser.copyWith(id: 'other-account')),
       );
       await tester.pump();
       await tester.pump();

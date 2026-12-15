@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
-import 'package:astara/common/widgets/toast/app_toast.dart';
+import 'package:astara/common/widgets/keys/app_toast_key.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/theme/app_theme.dart';
@@ -17,7 +17,9 @@ import 'package:astara/domain/rectification/entities/rectification_turn_event.da
 import 'package:astara/domain/rectification/entities/time_window.dart';
 import 'package:astara/domain/rectification/i_rectification_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/l10n/app_localizations_en.dart';
+import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/shared/utils/app_utils.dart';
+import '../../../support/test_auth_bloc.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 import 'package:astara/presentation/rectification/keys/rectification_key.dart';
 import 'package:astara/presentation/rectification/swap/rectification_swap_screen.dart';
@@ -64,7 +66,7 @@ void main() {
   }
 
   testWidgets('renders one row per proposal, the applied one selected, and the '
-      'day-only countdown (G-05 Option B)', (tester) async {
+      'localized time remaining', (tester) async {
     final repository = FakeRectificationRepository();
     // Anchor the fake repository's `apply()` to a captured real-time
     // snapshot (rather than `DateTime.now()` re-evaluated per call), so
@@ -89,7 +91,12 @@ void main() {
     )!;
     expect(
       tester.widget<Text>(find.byKey(RectificationKey.swapCountdown)).data,
-      l10nEn.rectificationSwapCountdownValue(expectedDays.inDays),
+      AppUtils.formatFreeSwapRemaining(
+        expectedDays,
+        AppLocalizations.of(
+          tester.element(find.byKey(RectificationKey.swapCountdown)),
+        )!,
+      ),
     );
 
     bloc.close();
@@ -167,7 +174,9 @@ void main() {
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
       expect(bloc.state.selectedTimeId, 'proposal-2');
-      expect(find.byType(AppToast), findsNothing);
+      await tester.pump();
+      expect(find.byKey(AppToastKey.message), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
 
       bloc.close();
     },
@@ -193,7 +202,7 @@ void main() {
       find.byKey(RectificationKey.swapTimeOption('proposal-2')),
       findsNothing,
     );
-    expect(find.byType(AppToast), findsNothing);
+    expect(find.byKey(AppToastKey.card), findsNothing);
 
     bloc.close();
   });
@@ -224,6 +233,7 @@ void main() {
 
     expect(bloc.state.applyStatus, AppBlocStatus.success);
     expect(gatedRepository.swapCallCount, 1);
+    await tester.pump(const Duration(seconds: 4));
 
     bloc.close();
   });
@@ -248,8 +258,6 @@ void main() {
   });
 }
 
-final l10nEn = AppLocalizationsEn();
-
 Widget _harness({required RectificationSwapBloc bloc}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -258,8 +266,11 @@ Widget _harness({required RectificationSwapBloc bloc}) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<RectificationSwapBloc>.value(
-      value: bloc,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+        BlocProvider.value(value: bloc),
+      ],
       child: const RectificationSwapScreen(),
     ),
   ),
