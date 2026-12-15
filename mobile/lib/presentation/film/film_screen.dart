@@ -23,7 +23,9 @@ import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/film_preferences.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/core/storage/film_preferences_store.dart';
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
@@ -131,6 +133,10 @@ class _FilmScreenState extends State<FilmScreen>
   double _storyTextScale = 1;
   StreamSubscription<FilmManifest>? _filmSubscription;
   bool _filmRequested = false;
+  ({String owner, String slot, String chart, bool Function() sessionCurrent})?
+  _filmCacheScope;
+  FilmManifest? _manifestToCache;
+  bool _restoringCachedManifest = false;
   FilmAction? _playWhenReady;
   int _filmGeneration = 0;
   String? _lastChartPayload;
@@ -305,6 +311,7 @@ class _FilmScreenState extends State<FilmScreen>
     }
     final generation = ++_loadGeneration;
     _webViewClosing = false;
+    final playbackCache = context.read<IFilmPlaybackCache?>();
     final assetServer = FilmAssetServer(
       voicePackFor: _voicePackFor,
       nativeChrome: widget.nativeChrome,
@@ -374,6 +381,13 @@ class _FilmScreenState extends State<FilmScreen>
         voicePackFor: _voicePackFor,
         selectedVoice: () => _voiceOverride,
         downloadMissingVoicePack: _waitForVoice,
+        playbackCache: playbackCache,
+        cacheScope: () {
+          final scope = _filmCacheScope;
+          return scope != null && scope.sessionCurrent()
+              ? (owner: scope.owner, slot: scope.slot, chart: scope.chart)
+              : null;
+        },
         runJavaScript: (script) => _runFilmJavaScript(
           script,
           controller: controller,
@@ -429,9 +443,16 @@ class _FilmScreenState extends State<FilmScreen>
             'generation': final int generation,
           }) {
             if (generation == _filmGeneration) {
-              _showManifestFailure(
-                const AppFailure(AppFailureReason.filmInvalidManifest),
-              );
+              _manifestToCache = null;
+              if (_restoringCachedManifest) {
+                _restoringCachedManifest = false;
+                _filmRequested = false;
+                unawaited(_requestManifest(skipCache: true));
+              } else {
+                _showManifestFailure(
+                  const AppFailure(AppFailureReason.filmInvalidManifest),
+                );
+              }
             }
             return;
           }
@@ -483,6 +504,10 @@ class _FilmScreenState extends State<FilmScreen>
           if (_skyBridge?.handleMessage(payload) ?? false) return;
           if (_upcomingBridge?.handleMessage(payload) ?? false) return;
           if (_handleQuestion(payload)) return;
+          if (payload['type'] == 'narration.prepare') {
+            _restoringCachedManifest = false;
+            _cacheValidatedManifest(payload['filmId']);
+          }
           unawaited(_narration?.handleWebMessage(payload));
           return;
         }
@@ -705,7 +730,7 @@ class _FilmScreenState extends State<FilmScreen>
       final override = widget.voicePack;
       return override != null && override.locale == locale
           ? override
-          : FilmVoicePackStore(locale: locale);
+          : FilmVoicePackStore.shared(locale);
     });
   }
 
@@ -861,6 +886,9 @@ class _FilmScreenState extends State<FilmScreen>
   void _invalidateManifest() {
     _filmGeneration++;
     _filmRequested = false;
+    _filmCacheScope = null;
+    _manifestToCache = null;
+    _restoringCachedManifest = false;
     _playWhenReady = null;
     unawaited(_filmSubscription?.cancel());
     _filmSubscription = null;
@@ -891,7 +919,30 @@ class _FilmScreenState extends State<FilmScreen>
     );
   }
 
-  Future<void> _requestManifest({bool retry = false}) async {
+  void _cacheValidatedManifest(Object? filmId) {
+    final scope = _filmCacheScope;
+    final manifest = _manifestToCache;
+    if (scope == null ||
+        manifest == null ||
+        manifest.filmId != filmId ||
+        !scope.sessionCurrent()) {
+      return;
+    }
+    _manifestToCache = null;
+    unawaited(
+      context.read<IFilmPlaybackCache?>()?.writeManifest(
+        scope.owner,
+        scope.slot,
+        scope.chart,
+        manifest,
+      ),
+    );
+  }
+
+  Future<void> _requestManifest({
+    bool retry = false,
+    bool skipCache = false,
+  }) async {
     if (widget.localOverview ||
         widget.upcomingEvent != null ||
         !mounted ||
@@ -904,27 +955,44 @@ class _FilmScreenState extends State<FilmScreen>
       return;
     }
     final controller = _controller;
-    final repository = widget.repository;
     final chart = context.read<LifeMapChartBloc>().state.chart;
+    final auth = context.read<AuthBloc>();
     if (controller == null ||
         chart == null ||
-        filmChartIdentity(context.read<AuthBloc>().state.user) !=
-            widget.chartIdentity) {
+        auth.isEndingSession ||
+        filmChartIdentity(auth.state.user) != widget.chartIdentity) {
       return;
     }
 
     _filmRequested = true;
     final generation = ++_filmGeneration;
     final load = _loadGeneration;
-    bool isCurrent() => mounted && generation == _filmGeneration;
-    Future<void> send(
-      String method,
-      Object data, {
-      bool englishFallback = false,
-    }) async {
+    final requestedLocale = _filmLocale;
+    final cache = context.read<IFilmPlaybackCache?>();
+    final owner = widget.chartIdentity.userId;
+    final chartJson = _lastChartPayload;
+    if (cache != null && owner != null && chartJson != null) {
+      final session = auth.cacheSessionRevision;
+      final identity = jsonDecode(chartJson) as Map<String, dynamic>
+        ..remove('referenceDate');
+      _filmCacheScope = (
+        owner: owner,
+        slot: '${chart.mode.wireValue}.$requestedLocale',
+        chart: sha256.convert(utf8.encode(jsonEncode(identity))).toString(),
+        sessionCurrent: () =>
+            !auth.isEndingSession &&
+            auth.state.user?.id == owner &&
+            auth.cacheSessionRevision == session,
+      );
+    }
+    bool isCurrent() =>
+        mounted &&
+        generation == _filmGeneration &&
+        (_filmCacheScope?.sessionCurrent() ?? true);
+    Future<void> send(String method, Object data) async {
       if (!isCurrent()) return;
       final manifestArguments = method == 'setManifest'
-          ? ', $englishFallback, $generation'
+          ? ', false, $generation'
           : '';
       try {
         await _runFilmJavaScript(
@@ -937,6 +1005,27 @@ class _FilmScreenState extends State<FilmScreen>
       }
     }
 
+    Future<void> deliver(FilmManifest manifest) =>
+        send('setManifest', manifest.toJson());
+    bool matchesRequest(FilmManifest manifest) =>
+        manifest.locale == requestedLocale && manifest.mode == chart.mode;
+
+    final scope = _filmCacheScope;
+    if (!retry && !skipCache && cache != null && scope != null) {
+      final cached = await cache.readManifest(
+        scope.owner,
+        scope.slot,
+        scope.chart,
+      );
+      if (!isCurrent() || !scope.sessionCurrent()) return;
+      if (cached != null && matchesRequest(cached)) {
+        _restoringCachedManifest = true;
+        await deliver(cached);
+        return;
+      }
+    }
+
+    final repository = widget.repository;
     if (repository == null) {
       await send('setFilmRequest', 'unavailable');
       return;
@@ -944,18 +1033,21 @@ class _FilmScreenState extends State<FilmScreen>
     if (retry && widget.nativeChrome) _playWhenReady = FilmAction.play;
     await send('setFilmRequest', 'pending');
     if (!isCurrent()) return;
-    final requestedLocale = normalizeFilmLocale(_filmLocale);
     _filmSubscription = repository
         .watch(mode: chart.mode, locale: requestedLocale, retry: retry)
         .listen(
-          (manifest) => unawaited(
-            send(
-              'setManifest',
-              manifest.toJson(),
-              englishFallback:
-                  requestedLocale != 'en' && manifest.locale == 'en',
-            ),
-          ),
+          (manifest) {
+            if (!isCurrent()) return;
+            if (!matchesRequest(manifest)) {
+              _showManifestFailure(
+                const AppFailure(AppFailureReason.filmInvalidManifest),
+              );
+              unawaited(send('setFilmRequest', 'failed'));
+              return;
+            }
+            _manifestToCache = manifest;
+            unawaited(deliver(manifest));
+          },
           onError: (Object error, StackTrace _) {
             if (!isCurrent()) return;
             final failure = error is AppFailure

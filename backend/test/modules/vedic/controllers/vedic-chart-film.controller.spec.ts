@@ -39,9 +39,33 @@ it('queues a pending preparation once requested by the client, without forwardin
     expect.objectContaining({ delaySeconds: 5 }),
   );
   await controller.requestFilm('user', { locale: 'vi' });
-  film.requestFilm.mockResolvedValue({ status: 'ready', manifest: {} });
+  film.requestFilm.mockResolvedValue({
+    status: 'ready',
+    manifest: { locale: 'vi' },
+  });
   await controller.requestFilm('user', dto);
   expect(jobs.dispatch).toHaveBeenCalledTimes(1);
+});
+
+it('normalizes a regional locale and never returns a Film in a different language', async () => {
+  const requestFilm = jest.fn().mockResolvedValue({
+    status: 'ready',
+    manifest: { locale: 'en' },
+  });
+  const controller = new VedicChartFilmController(
+    { requestFilm },
+    {
+      getVerifiedChartRef: jest
+        .fn()
+        .mockResolvedValue({ customerId: 'owner', chartId: 'saved' }),
+    },
+  );
+  await expect(
+    controller.requestFilm('user', { locale: 'vi-VN' }),
+  ).rejects.toMatchObject({ status: 503 });
+  expect(requestFilm).toHaveBeenCalledWith(
+    expect.objectContaining({ locale: 'vi' }),
+  );
 });
 
 it('forwards only the caller’s verified saved chart and the requested locale', async () => {

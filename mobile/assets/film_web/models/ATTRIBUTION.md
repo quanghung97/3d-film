@@ -1,8 +1,9 @@
 # Planet model credits
 
-These GLB models are copied unchanged from the `feature/3d` branch's
+These GLB models come from the `feature/3d` branch's
 `mobile/assets/astara_3d/` directory. They are served from the Film WebView at
-`/models/<filename>`.
+`/models/<filename>`. Film resizes the Venus and Mars surface maps to
+2048 × 1024 for mobile playback; geometry and materials are preserved.
 
 | File | Source and credit | License |
 | --- | --- | --- |

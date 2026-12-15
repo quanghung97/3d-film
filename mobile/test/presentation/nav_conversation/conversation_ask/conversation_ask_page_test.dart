@@ -20,17 +20,41 @@ import 'package:astara/presentation/nav_conversation/shared/widgets/conversation
 void main() {
   setUpAll(loadUiEvidenceFonts);
 
-  testWidgets('Ask uses the guide colors and a docked composer', (
+  testWidgets('Ask shows the new default questions and a docked composer', (
     tester,
   ) async {
     _viewport(tester);
     await tester.pumpWidget(_harness(_page()));
 
-    final question = find.byKey(
-      ConversationComposeKey.suggestionText('guide.textOrMeet'),
-    );
-    expect(question, findsOneWidget);
-    final style = tester.widget<Text>(question).style!;
+    final questions = [
+      for (final id in [
+        'guide.growthChapter',
+        'guide.repeatingPattern',
+        'guide.roughPatch',
+      ])
+        find.byKey(ConversationComposeKey.suggestionText(id)),
+    ];
+    for (final question in questions) {
+      expect(question, findsOneWidget);
+    }
+    expect(questions.map((finder) => tester.widget<Text>(finder).data).toList(), [
+      'Which chapter of my life holds the most growth and reward?',
+      'I keep running into the same situation. What pattern am I meant to break?',
+      "I've been in a rough patch. What will help me turn the corner?",
+    ]);
+    final positions = questions.map((finder) => tester.getTopLeft(finder).dy);
+    expect(positions, orderedEquals(positions.toList()..sort()));
+    for (final id in [
+      'guide.textOrMeet',
+      'guide.travelOrSave',
+      'guide.exReturn',
+    ]) {
+      expect(
+        find.byKey(ConversationComposeKey.suggestionText(id)),
+        findsNothing,
+      );
+    }
+    final style = tester.widget<Text>(questions.first).style!;
     expect(style.color, const Color(0xFFFFFFFF));
     expect(style.fontFamily, 'IBM Plex Mono');
     expect(style.height, closeTo(1.4, 0.001));

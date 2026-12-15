@@ -40,7 +40,15 @@ class FilmVoicePackStore {
   late final List<FilmVoiceAsset> _assets;
 
   String get engine => _pack.engine;
-  Future<void>? _installation;
+  static final _shared = <String, FilmVoicePackStore>{};
+
+  /// Uses the same install for app startup, playback and voice settings.
+  static FilmVoicePackStore shared(String locale) =>
+      _shared.putIfAbsent(locale, () => FilmVoicePackStore(locale: locale));
+
+  ({CancelToken token, Future<void> done})? _installation;
+  final _progress = <void Function(int)>{};
+  int _received = 0;
 
   int get downloadBytes =>
       _assets.fold(0, (bytes, asset) => bytes + asset.bytes);
@@ -70,9 +78,46 @@ class FilmVoicePackStore {
   Future<void> install({
     required CancelToken cancelToken,
     required void Function(int bytes) onProgress,
-  }) => _installation ??= _install(cancelToken, onProgress).whenComplete(() {
-    _installation = null;
-  });
+  }) async {
+    void report(int received) {
+      if (!cancelToken.isCancelled) onProgress(received);
+    }
+
+    while (!cancelToken.isCancelled) {
+      if (_installation == null) {
+        _received = 0;
+        final done = _install(cancelToken, (received) {
+          _received = received;
+          for (final listener in _progress.toList()) {
+            listener(received);
+          }
+        }).whenComplete(() => _installation = null);
+        _installation = (token: cancelToken, done: done);
+      }
+      final active = _installation!;
+      _progress.add(report);
+      try {
+        if (_received > 0) report(_received);
+        if (identical(active.token, cancelToken)) {
+          await active.done;
+        } else {
+          await Future.any<void>([
+            active.done,
+            cancelToken.whenCancel.then<void>((error) => throw error),
+          ]);
+        }
+        return;
+      } on DioException catch (error) {
+        if (cancelToken.isCancelled || !CancelToken.isCancel(error)) rethrow;
+        // The startup language changed. Wait for its temporary files to be
+        // removed before continuing this user's explicit installation.
+        if (!active.token.isCancelled) rethrow;
+      } finally {
+        _progress.remove(report);
+      }
+    }
+    throw cancelToken.cancelError!;
+  }
 
   Future<void> _install(CancelToken token, void Function(int) progress) async {
     if (await isInstalled()) return;
@@ -115,7 +160,7 @@ class FilmVoicePackStore {
 
   Future<void> remove() async {
     // The voice sheet only offers removal for a completed install.
-    await _installation;
+    await _installation?.done;
     final folder = await _location();
     if (folder.existsSync()) await folder.delete(recursive: true);
   }

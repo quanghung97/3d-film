@@ -77,6 +77,62 @@ void main() {
   });
 
   test(
+    'playback joins the startup transfer without requesting files again',
+    () async {
+      final transfer = Completer<void>();
+      final requested = Completer<void>();
+      adapter.beforeResponse = (name) async {
+        if (name != 'model.onnx') return;
+        requested.complete();
+        await transfer.future;
+      };
+      final startup = store.install(
+        cancelToken: CancelToken(),
+        onProgress: (_) {},
+      );
+      await requested.future;
+      final progress = <int>[];
+      final playback = store.install(
+        cancelToken: CancelToken(),
+        onProgress: progress.add,
+      );
+      transfer.complete();
+      await Future.wait([startup, playback]);
+      expect(adapter.requests, ['model.onnx', 'words.txt']);
+      expect(progress.last, store.downloadBytes);
+    },
+  );
+
+  test(
+    'playback can continue after the original startup download is canceled',
+    () async {
+      final transfer = Completer<void>();
+      final requested = Completer<void>();
+      adapter.beforeResponse = (name) async {
+        if (name != 'model.onnx' || requested.isCompleted) return;
+        requested.complete();
+        await transfer.future;
+      };
+      final startupToken = CancelToken();
+      final startup = expectLater(
+        store.install(cancelToken: startupToken, onProgress: (_) {}),
+        throwsA(isA<DioException>()),
+      );
+      await requested.future;
+      final playback = store.install(
+        cancelToken: CancelToken(),
+        onProgress: (_) {},
+      );
+      startupToken.cancel();
+      transfer.complete();
+      await startup;
+      await playback;
+      expect(adapter.requests, ['model.onnx', 'model.onnx', 'words.txt']);
+      expect(await store.isInstalled(), isTrue);
+    },
+  );
+
+  test(
     'installs and removes each language independently of legacy Vietnamese',
     () async {
       final dio = Dio()..httpClientAdapter = adapter;
@@ -112,6 +168,7 @@ FilmVoiceAsset _asset(String name, String content) => (
 final class _PackAdapter implements HttpClientAdapter {
   final files = {'model.onnx': 'test model', 'words.txt': 'words'};
   final requests = <String>[];
+  Future<void> Function(String name)? beforeResponse;
 
   @override
   Future<ResponseBody> fetch(
@@ -121,6 +178,7 @@ final class _PackAdapter implements HttpClientAdapter {
   ) async {
     final name = options.uri.pathSegments.last;
     requests.add(name);
+    await beforeResponse?.call(name);
     return ResponseBody.fromString(
       files[name]!,
       HttpStatus.ok,

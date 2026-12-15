@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   Box3,
+  AmbientLight,
   Color,
   Group,
   AnimationMixer,
@@ -10,6 +11,8 @@ import {
   LoadingManager,
   MeshPhysicalMaterial,
   NoColorSpace,
+  PointLight,
+  Scene,
   SRGBColorSpace,
   Vector3,
   type Object3D,
@@ -186,20 +189,19 @@ const fitToExtent = (scene: Object3D, extent: number) => {
   scene.scale.setScalar(scale);
 };
 
-/** Loads only the currently read planet and releases its decoded GPU resources when the beat changes. */
-export const usePlanetModel = (url: string | null, extent: number): PlanetModelAsset | null => {
+const modelLighting = new Scene();
+modelLighting.add(new AmbientLight());
+// Match LiveChart even when the opening or closing owns the visible Canvas.
+for (let index = 0; index < 4; index++) modelLighting.add(new PointLight());
+
+/** Loads a lookahead model and releases its decoded GPU resources when it leaves that window. */
+const usePlanetModel = (url: string, extent: number): PlanetModelAsset | null => {
   const gl = useThree((state) => state.gl);
-  const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
   const maxTextureSize = gl.capabilities.maxTextureSize;
   const [state, setState] = useState<PlanetModelState | null>(null);
 
   useEffect(() => {
-    if (!url) {
-      setState(null);
-      return;
-    }
-
     let cancelled = false;
     let loaded: Group | null = null;
     let mixer: AnimationMixer | null = null;
@@ -209,6 +211,10 @@ export const usePlanetModel = (url: string | null, extent: number): PlanetModelA
     loader.load(url, (gltf) => {
       const object = new Group();
       object.add(gltf.scene);
+      if (cancelled) {
+        disposeObject(object);
+        return;
+      }
       shrinkTextures(object, maxTextureSize);
       fitToExtent(object, extent);
       const loadedMixer = gltf.animations.length ? new AnimationMixer(object) : null;
@@ -222,13 +228,9 @@ export const usePlanetModel = (url: string | null, extent: number): PlanetModelA
         disposeObject(object);
         loaded = null;
       };
-      if (cancelled) {
-        release();
-        return;
-      }
       // Upload textures and compile shaders before the model appears, so its first frame does not stall a camera move.
       collectTextures(object).forEach((texture) => gl.initTexture(texture));
-      gl.compileAsync(object, camera, scene).catch(() => undefined).then(() => {
+      gl.compileAsync(object, camera, modelLighting).catch(() => undefined).then(() => {
         if (cancelled) {
           if (loaded === object) release();
           return;
@@ -249,9 +251,22 @@ export const usePlanetModel = (url: string | null, extent: number): PlanetModelA
       }
       loaded = null;
     };
-  }, [url, extent, maxTextureSize, gl, scene, camera]);
+  }, [url, extent, maxTextureSize, gl, camera]);
 
   return state?.url === url ? state.asset : null;
+};
+
+export const PlanetModelPreload: React.FC<{
+  planet: string; url: string; extent: number;
+  publish: (planet: string, asset: PlanetModelAsset | null) => void;
+}> = ({ planet, url, extent, publish }) => {
+  const asset = usePlanetModel(url, extent);
+  useEffect(() => {
+    if (!asset) return;
+    publish(planet, asset);
+    return () => publish(planet, null);
+  }, [planet, asset, publish]);
+  return null;
 };
 
 export const PlanetModelInstance: React.FC<{ asset: PlanetModelAsset; time: number; reduced: boolean }> = ({ asset, time, reduced }) => {

@@ -27,6 +27,7 @@ import 'package:astara/domain/conversation/entities/conversation_summary.dart';
 import 'package:astara/domain/conversation/i_conversation_cache.dart';
 import 'package:astara/domain/astrology/i_life_map_chart_cache.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
@@ -767,11 +768,13 @@ void main() {
   );
 
   for (final ending in ['logout', 'expiration', 'deletion', 'account-switch']) {
-    test('$ending clears the life cycles owner cache', () async {
+    test('$ending clears the owner’s Life Cycles and Film caches', () async {
       final cache = _TrackingLifeMapChartCache();
+      final film = _TrackingFilmPlaybackCache();
       final bloc = _bloc(
         userRepository: _DeleteAccountUserRepository(),
         lifeMapChartCache: cache,
+        filmPlaybackCache: film,
       );
       addTearDown(bloc.close);
       const user = UserEntity(
@@ -807,6 +810,7 @@ void main() {
             : state is AuthUnauthenticated,
       );
       expect(cache.clearedOwners, ['cycles-owner']);
+      expect(film.clearedOwners, ['cycles-owner']);
     });
   }
 
@@ -1529,6 +1533,7 @@ AuthBloc _bloc({
   IConversationCache? conversationCache,
   IUpcomingTransitCache? upcomingTransitCache,
   ILifeMapChartCache? lifeMapChartCache,
+  IFilmPlaybackCache? filmPlaybackCache,
   PushNotificationService? pushNotificationService,
 }) => AuthBloc(
   _UnusedAuthRepository(),
@@ -1538,6 +1543,7 @@ AuthBloc _bloc({
   conversationCache: conversationCache,
   upcomingTransitCache: upcomingTransitCache,
   lifeMapChartCache: lifeMapChartCache,
+  filmPlaybackCache: filmPlaybackCache,
   pushNotificationService: pushNotificationService,
 );
 
@@ -1587,6 +1593,18 @@ final class _FailingPushNotificationService implements PushNotificationService {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _TrackingFilmPlaybackCache implements IFilmPlaybackCache {
+  final clearedOwners = <String>[];
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    clearedOwners.add(ownerUserId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 final class _TrackingLifeMapChartCache implements ILifeMapChartCache {

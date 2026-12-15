@@ -2721,17 +2721,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet =>
-      'Untuk mencapai tujuanku hari ini, sebaiknya aku berkirim pesan atau bertemu langsung?';
-
-  @override
-  String get conversationGuideTravelOrSave =>
-      'Dalam waktu dekat, sebaiknya aku bepergian atau menabung?';
-
-  @override
-  String get conversationGuideExReturn => 'Mungkinkah mantanku kembali?';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override

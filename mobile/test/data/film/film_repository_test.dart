@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:astara/data/film/film_repository.dart';
+import 'package:astara/core/i18n/app_language_manager.dart';
+import 'package:astara/core/network/accept_language_interceptor.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -9,15 +11,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'polls the authenticated API and sends retry only on the first call',
     () async {
       final adapter = _FixtureAdapter();
       final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
         ..httpClientAdapter = adapter;
+      dio.interceptors.add(
+        AcceptLanguageInterceptor(AppLanguageManager()..updateLanguage('en')),
+      );
       final repository = FilmRepository(dio);
       final manifest = await repository
-          .watch(locale: 'vi', retry: true, mode: AstrologyMode.western)
+          .watch(locale: 'vi-VN', retry: true, mode: AstrologyMode.western)
           .single;
 
       expect(manifest.filmId, 'verified-film');
@@ -36,42 +42,40 @@ void main() {
         },
         {'locale': 'vi', 'mode': 'western'},
       ]);
-    },
-  );
-
-  test(
-    'falls back once to English after the requested language fails',
-    () async {
-      final adapter = _FixtureAdapter(failedLocales: {'vi'});
-      final repository = FilmRepository(
-        Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
-          ..httpClientAdapter = adapter,
-      );
-
-      final film = await repository
-          .watch(locale: 'vi', mode: AstrologyMode.western)
-          .single;
-
-      expect(film.locale, 'en');
-      expect(film.mode, AstrologyMode.western);
-      expect(adapter.requests.map((request) => request.data), [
-        {'locale': 'vi', 'mode': 'western', 'notifyWhenReady': true},
-        {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
-        {'locale': 'en', 'mode': 'western'},
+      expect(adapter.requests.map((r) => r.headers['Accept-Language']), [
+        'vi',
+        'vi',
       ]);
     },
   );
 
+  test('reports a failed Vietnamese Film without requesting English', () async {
+    final adapter = _FixtureAdapter(failedLocales: {'vi'});
+    final repository = FilmRepository(
+      Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await expectLater(
+      repository.watch(locale: 'vi', mode: AstrologyMode.western).single,
+      throwsA(
+        isA<AppFailure>().having(
+          (failure) => failure.reason,
+          'reason',
+          AppFailureReason.filmGenerationFailed,
+        ),
+      ),
+    );
+    expect(adapter.requests.map((request) => request.data), [
+      {'locale': 'vi', 'mode': 'western', 'notifyWhenReady': true},
+      {'locale': 'vi', 'mode': 'western'},
+    ]);
+  });
+
   test('does not loop or switch languages for an unavailable chart', () async {
     for (final (httpStatus, failedLocales, expected, locales) in [
       (412, <String>{}, AppFailureReason.invalidResourceState, ['vi']),
-      (
-        200,
-        {'vi', 'en'},
-        AppFailureReason.filmGenerationFailed,
-        ['vi', 'vi', 'en', 'en'],
-      ),
+      (200, {'vi', 'en'}, AppFailureReason.filmGenerationFailed, ['vi', 'vi']),
     ]) {
       final adapter = _FixtureAdapter(
         failedLocales: failedLocales,
@@ -108,6 +112,10 @@ void main() {
           _FixtureAdapter(malformedManifest: true),
           AppFailureReason.filmInvalidManifest,
         ),
+        (
+          _FixtureAdapter(responseLocale: 'en'),
+          AppFailureReason.filmInvalidManifest,
+        ),
         (_FixtureAdapter(httpStatus: 503), AppFailureReason.aiUnavailable),
         (_FixtureAdapter(httpStatus: 429), AppFailureReason.rateLimited),
       ]) {
@@ -137,86 +145,44 @@ void main() {
     },
   );
 
-  test(
-    'explicit retry clears a cached English failure after Vietnamese fails again',
-    () async {
-      final adapter = _FixtureAdapter(
-        failedLocales: {'vi'},
-        cachedEnglishFailure: true,
-      );
-      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
-        ..httpClientAdapter = adapter;
-      addTearDown(dio.close);
-      final repository = FilmRepository(dio);
+  test('explicit retry sends only the selected language again', () async {
+    final adapter = _FixtureAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+      ..httpClientAdapter = adapter;
+    addTearDown(dio.close);
+    final repository = FilmRepository(dio);
 
-      final film = await repository
-          .watch(locale: 'vi', mode: AstrologyMode.western, retry: true)
-          .single;
+    final film = await repository
+        .watch(locale: 'vi', mode: AstrologyMode.western, retry: true)
+        .single;
 
-      expect(film.locale, 'en');
-      expect(adapter.requests.map((request) => request.data), [
-        {
-          'locale': 'vi',
-          'mode': 'western',
-          'retry': true,
-          'notifyWhenReady': true,
-        },
-        {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
-        {
-          'locale': 'en',
-          'mode': 'western',
-          'retry': true,
-          'notifyWhenReady': true,
-        },
-        {'locale': 'en', 'mode': 'western'},
-      ]);
-    },
-  );
-
-  test(
-    'explicit retry reuses an available English fallback without restarting it',
-    () async {
-      final adapter = _FixtureAdapter(failedLocales: {'vi'});
-      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
-        ..httpClientAdapter = adapter;
-      addTearDown(dio.close);
-
-      final film = await FilmRepository(
-        dio,
-      ).watch(locale: 'vi', mode: AstrologyMode.western, retry: true).single;
-
-      expect(film.locale, 'en');
-      expect(adapter.requests.map((request) => request.data), [
-        {
-          'locale': 'vi',
-          'mode': 'western',
-          'retry': true,
-          'notifyWhenReady': true,
-        },
-        {'locale': 'vi', 'mode': 'western'},
-        {'locale': 'en', 'mode': 'western', 'notifyWhenReady': true},
-        {'locale': 'en', 'mode': 'western'},
-      ]);
-    },
-  );
+    expect(film.locale, 'vi');
+    expect(adapter.requests.map((request) => request.data), [
+      {
+        'locale': 'vi',
+        'mode': 'western',
+        'retry': true,
+        'notifyWhenReady': true,
+      },
+      {'locale': 'vi', 'mode': 'western'},
+    ]);
+  });
 }
 
 final class _FixtureAdapter implements HttpClientAdapter {
   _FixtureAdapter({
     this.failedLocales = const {},
     this.httpStatus = 200,
-    this.cachedEnglishFailure = false,
     this.malformedManifest = false,
+    this.responseLocale,
   });
 
   final Set<String> failedLocales;
   final int httpStatus;
-  final bool cachedEnglishFailure;
   final bool malformedManifest;
+  final String? responseLocale;
   final requests = <RequestOptions>[];
   final _attempts = <String, int>{};
-  bool _englishRestarted = false;
 
   @override
   Future<ResponseBody> fetch(
@@ -227,18 +193,12 @@ final class _FixtureAdapter implements HttpClientAdapter {
     requests.add(options);
     final request = options.data as Map<String, dynamic>;
     final locale = request['locale'] as String;
-    if (cachedEnglishFailure && locale == 'en' && request['retry'] == true) {
-      _englishRestarted = true;
-      _attempts.remove('en');
-    }
     final attempt = _attempts.update(
       locale,
       (count) => count + 1,
       ifAbsent: () => 1,
     );
-    final data = cachedEnglishFailure && locale == 'en' && !_englishRestarted
-        ? {'status': 'failed', 'errorCode': 'FILM_GENERATION_FAILED'}
-        : attempt == 1
+    final data = attempt == 1
         ? {'status': 'pending', 'retryAfterMs': 1}
         : failedLocales.contains(locale)
         ? {'status': 'failed', 'errorCode': 'FILM_GENERATION_FAILED'}
@@ -254,7 +214,7 @@ final class _FixtureAdapter implements HttpClientAdapter {
               'knowledgeVersion': 'core-vedic-d1-v1',
               'openingScene': 'OPENING',
               'endingScene': 'ENDING',
-              'locale': locale,
+              'locale': responseLocale ?? locale,
               'mode': 'western',
               'readings': <Object>[],
             },

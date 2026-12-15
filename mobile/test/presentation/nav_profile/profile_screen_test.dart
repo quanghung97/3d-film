@@ -4,17 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:astara/app/router/app_router.dart';
-import 'package:astara/app/router/routes.dart';
-import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/notification/entities/device_platform.dart';
@@ -22,12 +18,10 @@ import 'package:astara/domain/notification/entities/notification_page_entity.dar
 import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 import 'package:astara/domain/notification/i_notification_permission_manager.dart';
 import 'package:astara/domain/notification/i_notification_repository.dart';
-import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/profile_screen.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 import '../../support/test_auth_bloc.dart';
@@ -99,16 +93,19 @@ void main() {
     },
   );
 
-  testWidgets('Create PIN opens setup instead of the change-PIN route', (
+  testWidgets('Profile hides PIN setup for an account without a PIN', (
     tester,
   ) async {
-    final router = GoRouter(
-      navigatorKey: rootNavigatorKey,
-      initialLocation: '/',
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => const Scaffold(
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
             body: _ProfileHarness(
               user: UserEntity(
                 id: 'user-1',
@@ -120,39 +117,11 @@ void main() {
             ),
           ),
         ),
-        GoRoute(
-          path: Routes.journalPin,
-          builder: (_, _) => const Scaffold(key: _pinSetupRouteKey),
-        ),
-        GoRoute(
-          path: Routes.journalChangePin,
-          builder: (_, _) => const Scaffold(key: _changePinRouteKey),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp.router(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router,
-        ),
       ),
     );
     await tester.pumpAndSettle();
-
-    final createPin = find.byKey(NavProfileKey.journalPinTile);
-    await tester.ensureVisible(createPin);
-    await tester.tap(createPin);
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_pinSetupRouteKey), findsOneWidget);
-    expect(find.byKey(_changePinRouteKey), findsNothing);
+    expect(find.byKey(NavProfileKey.deleteAccountTitle), findsOneWidget);
+    expect(find.byKey(NavProfileKey.journalPinTile), findsNothing);
   });
 
   testWidgets('language selection leaves auth startup to the app boundary', (
@@ -198,7 +167,7 @@ void main() {
   });
 
   testWidgets(
-    'matches the Profile frame and keeps secondary settings reachable',
+    'keeps account actions in Profile without the PIN and astrology rows',
     (tester) async {
       tester.view
         ..physicalSize = const Size(390, 869)
@@ -272,23 +241,28 @@ void main() {
       expect(deleteAccount.hitTestable(), findsOneWidget);
       expect(find.byKey(NavProfileKey.subscriptionSectionTitle), findsNothing);
       expect(find.byKey(NavProfileKey.legalsSectionTitle), findsNothing);
-      final pin = find.byKey(NavProfileKey.journalPinTile);
-      expect(pin.hitTestable(), findsNothing);
+      await tester.drag(
+        find.byKey(NavProfileKey.scrollView),
+        const Offset(0, -650),
+      );
+      await tester.pumpAndSettle();
       await tester.runAsync(
         () => captureUiEvidence(
           tester,
           NavProfileKey.evidence,
           screen: 'profile',
-          state: 'figma-default',
+          state: const String.fromEnvironment(
+            'UI_EVIDENCE_STATE',
+            defaultValue: 'after-footer',
+          ),
           locale: 'en',
           theme: 'western',
         ),
       );
 
-      await tester.ensureVisible(pin);
-      await tester.pumpAndSettle();
-      expect(pin.hitTestable(), findsOneWidget);
-      expect(find.byKey(NavProfileKey.astrologySystemTile), findsOneWidget);
+      expect(find.byKey(NavProfileKey.journalPinTile), findsNothing);
+      expect(find.byKey(NavProfileKey.astrologySystemTile), findsNothing);
+      expect(deleteAccount.hitTestable(), findsOneWidget);
       tester.view.physicalSize = const Size(320, 680);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -312,9 +286,6 @@ void _expectTextStyle(
   expect(style.letterSpacing, 0);
   expect(style.color, color);
 }
-
-const _pinSetupRouteKey = ValueKey<String>('test.pinSetupRoute');
-const _changePinRouteKey = ValueKey<String>('test.changePinRoute');
 
 class _ProfileHarness extends StatelessWidget {
   const _ProfileHarness({required this.user});
@@ -342,12 +313,7 @@ class _ProfileHarness extends StatelessWidget {
         )..load(),
       ),
     ],
-    child: ProfileScreen(
-      createPreferences: () => InterpretationPreferencesBloc(
-        _PreferencesRepository(user),
-        const NoopAnalyticsService(),
-      ),
-    ),
+    child: const ProfileScreen(),
   );
 }
 
@@ -373,23 +339,6 @@ class _UserRepository implements IUserRepository {
     String timezone, {
     bool Function()? isSessionCurrent,
   }) => throw UnimplementedError();
-}
-
-class _PreferencesRepository implements IInterpretationPreferencesRepository {
-  const _PreferencesRepository(this.user);
-
-  final UserEntity user;
-
-  @override
-  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async => user;
-
-  @override
-  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) async =>
-      user;
-
-  @override
-  Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) async =>
-      user;
 }
 
 class _GrantedNotificationPermissionManager

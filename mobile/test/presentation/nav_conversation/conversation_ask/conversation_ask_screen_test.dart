@@ -503,18 +503,24 @@ void main() {
     final location = FakeLocationManager()
       ..checkedPermission = LocationPermissionState.whileInUse;
     final cubit = ConversationAskCubit(_Repository(), location);
-    final router = _router(cubit);
+    ConversationDraftArgs? args;
+    final router = _router(cubit, onDraft: (value) => args = value);
     addTearDown(router.dispose);
     await tester.pumpWidget(_routerHarness(router));
     await tester.pumpAndSettle();
 
     final action = find.byKey(
-      ConversationComposeKey.suggestion('guide.textOrMeet'),
+      ConversationComposeKey.suggestion('guide.growthChapter'),
     );
     await tester.tap(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(router.state.uri.path, Routes.conversationDraft);
+    expect(
+      args?.question,
+      'Which chapter of my life holds the most growth and reward?',
+    );
+    expect(args?.submitImmediately, isTrue);
     router.pop();
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationComposeKey.askScreen), findsOneWidget);

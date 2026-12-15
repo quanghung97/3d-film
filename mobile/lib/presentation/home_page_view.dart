@@ -768,8 +768,6 @@ class _HomeScreenViewState extends State<_HomeScreenView>
                           ),
                       child: ProfileScreen(
                         onBack: () => _onNavigationTap(_profileReturnIndex),
-                        createPreferences:
-                            widget.dependencies.createInterpretationPreferences,
                       ),
                     ),
                   ),

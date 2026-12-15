@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 globalThis.location = new URL('https://example.test/?layout=portrait');
-const { cameraFlightSeconds, cameraFlyArc, cameraRestForTarget } = await import('../interactive/src/camera_track.ts');
+const { cameraFlightSeconds, cameraFlyArc, cameraRestForTarget, cameraTrackForTarget } = await import('../interactive/src/camera_track.ts');
 const { lonToVec } = await import('../src/lib/astro.ts');
 
 const FRAME = 1 / 60;
@@ -67,4 +67,20 @@ test('wide swings around the wheel get a longer flight than neighbours', () => {
   const far = cameraFlightSeconds(a, cameraRestForTarget(lonToVec(70, 40, 0), 0.9, 'rise', 0));
   assert.ok(near >= 1.5 && near < 2);
   assert.ok(far > near + 0.8 && far <= 3.31);
+});
+
+test('the flight does not reverse sides as a moving destination crosses the opposite meridian', () => {
+  const start = cameraRestForTarget(lonToVec(250, 40, 1.2), 1.2, 'orbitR', 1);
+  const point = lonToVec(57, 40, 1.2);
+  let previous = start;
+  for (let frame = 1; frame <= 180; frame++) {
+    const camera = cameraTrackForTarget({
+      point, radius: 0.9, move: 'orbitR', start, durationSeconds: 6,
+      progress: frame / 360, macroWindow: [0.24, 0.57],
+    });
+    const distance = camera.pos.distanceTo(previous.pos);
+    assert.ok(distance < 6, `frame ${frame} jumps ${distance.toFixed(1)} world units`);
+    assert.ok(turn(previous, camera) < 4, `frame ${frame} snaps to another view`);
+    previous = camera;
+  }
 });

@@ -47,7 +47,6 @@ import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -81,7 +80,6 @@ HomeDependencies homeDependenciesFixture({
   IUserRepository? userRepository,
   ISynastryRepository? synastryRepository,
   IBirthPlaceRepository? birthPlaceRepository,
-  IInterpretationPreferencesRepository? preferencesRepository,
   ILifeMapChartRepository? lifeMapChartRepository,
   IUpcomingTransitCache? upcomingTransitCache,
   ICalendarRepository? calendarRepository,
@@ -129,10 +127,6 @@ HomeDependencies homeDependenciesFixture({
         AddressSearchBloc(birthPlaceRepository ?? InertBirthPlaceRepository()),
     createUserProfile: () =>
         UserProfileBloc(userRepository ?? InertUserRepository()),
-    createInterpretationPreferences: () => InterpretationPreferencesBloc(
-      preferencesRepository ?? InertPreferencesRepository(),
-      const NoopAnalyticsService(),
-    ),
     createLifeMapChart: () => LifeMapChartBloc(
       lifeMapChartRepository ?? FakeLifeMapChartRepository(),
     ),

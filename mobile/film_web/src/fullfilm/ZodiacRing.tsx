@@ -4,7 +4,7 @@
 //   dải ký hiệu: 12 nét chữ ký cung từ feature/3d, glow theo màu hành cung và dịu ở góc nhìn toàn cảnh
 //   vành hành tinh gồm vòng trong, vòng gạch đứt và vòng chính có vạch chia 5°
 //   dải vừa chỗ của constellation art cũ: 27 Nakshatra GLB phát sáng xanh và vàng
-//   ngoài cùng: một vòng cyan + một vòng "con quay" hơi nghiêng xoay chậm
+//   ngoài cùng: hai vòng cyan đồng phẳng với mặt đĩa
 //   nan hoa: 12 đường thẳng dài cắt qua cả đĩa
 // Mọi nét là ống sáng có quầng (neon.tsx), dày cố định theo pixel nên cận hay xa đều giữ chất "nét sáng".
 // Góp ý 23/11 (lần 3b): "giảm số đường nét, giảm opacity để tránh rối" → bỏ vòng đôi, vạch 1°, 2 vòng con quay; nét mờ hơn.
@@ -142,7 +142,7 @@ export const ZodiacRing: React.FC<{
     return {
       hubA: ringGeo(HUB_A), hubC: ringGeo(HUB_C),
       inner: ringGeo(ZODIAC_INNER_RADIUS), dash: dashGeo(ZODIAC_DASH_RADIUS, 200, 0.45), main: ringGeo(ZODIAC_MAIN_RADIUS),
-      outA: ringGeo(ZODIAC_OUTER_RADIUS), gyro: [ringGeo(ZODIAC_GYRO_RADIUS)],
+      outA: ringGeo(ZODIAC_OUTER_RADIUS), outerRim: ringGeo(ZODIAC_GYRO_RADIUS),
       ticks: segsGeo(ticks), spokes: segsGeo(spokes),
     };
   }, []);
@@ -183,10 +183,7 @@ export const ZodiacRing: React.FC<{
         <meshBasicMaterial color="#0d1a3a" transparent opacity={0.22 * s * discIn} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
       </mesh>
 
-      {/* Ngoài cùng: vòng con quay nghiêng, xoay lệch nhịp — tạo các cung cyan quét ngang khung. */}
-      <group rotation={[0.06 + 0.01 * Math.sin(t * 0.3), t * 0.02, -0.05]}>
-        <GlowMesh geo={g.gyro[0]} color={lineColor} px={1.8} o={0.48 * s * sweep(0)} halo={1.8} />
-      </group>
+      <GlowMesh geo={g.outerRim} color={lineColor} px={1.8} o={0.48 * s * sweep(0)} halo={1.8} />
       {ring(g.outA, 1.6, 0.5, 1)}
 
       {/* Vòng chính có vạch chia 5°, vòng trong và vòng gạch đứt. */}

@@ -66,7 +66,7 @@ export function nativeFilmState(chart: FilmChartPayload, names: SkyNames | null,
       title,
       entries: ids.map((id) => {
         const reading = readingForChart(chart, id);
-        return { id, title: reading?.label, description: reading && (reading.data || reading.text) };
+        return { id, title: reading?.label, description: reading && (reading.target.kind === "nakshatra" ? "" : reading.data || reading.text) };
       }),
     })) : [],
     sky: sky.active && !upcoming.active ? {

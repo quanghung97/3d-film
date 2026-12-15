@@ -17,6 +17,7 @@ import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
 import 'package:astara/domain/conversation/i_conversation_cache.dart';
 import 'package:astara/domain/astrology/i_life_map_chart_cache.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/domain/transit/i_upcoming_transit_cache.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
@@ -47,6 +48,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     IConversationCache? conversationCache,
     IUpcomingTransitCache? upcomingTransitCache,
     ILifeMapChartCache? lifeMapChartCache,
+    IFilmPlaybackCache? filmPlaybackCache,
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
     DeviceTimezoneService? deviceTimezoneService,
@@ -59,6 +61,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _upcomingTransitCache = upcomingTransitCache,
        // ignore: prefer_initializing_formals
        _lifeMapChartCache = lifeMapChartCache,
+       // ignore: prefer_initializing_formals
+       _filmPlaybackCache = filmPlaybackCache,
        // ignore: prefer_initializing_formals
        _socialAuthService = socialAuthService,
        // ignore: prefer_initializing_formals
@@ -89,6 +93,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IConversationCache? _conversationCache;
   final IUpcomingTransitCache? _upcomingTransitCache;
   final ILifeMapChartCache? _lifeMapChartCache;
+  final IFilmPlaybackCache? _filmPlaybackCache;
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
   final DeviceTimezoneService? _deviceTimezoneService;
@@ -945,7 +950,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// Removes the owner's cached conversations, transits and chart periods.
+  /// Removes the owner's cached conversations, transits, charts and Film.
   Future<void> _clearOwnerCaches(String? ownerId) async {
     if (ownerId == null || ownerId.isEmpty) return;
     try {
@@ -962,6 +967,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _lifeMapChartCache?.clearOwner(ownerUserId: ownerId);
     } catch (_) {
       // A different cache's failure must not prevent period-cache cleanup.
+    }
+    try {
+      await _filmPlaybackCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // Independent of the other owner caches.
     }
   }
 

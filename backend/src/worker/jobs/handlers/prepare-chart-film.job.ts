@@ -14,6 +14,7 @@ import { NotificationService } from '@/modules/notifications/services/notificati
 import {
   PREPARE_CHART_FILM,
   filmPollDelay,
+  filmRequestLocale,
   type ChartFilmPreparationCommand,
 } from '@/modules/vedic/interfaces/chart-film-preparation.interface';
 import { VedicChartFilmClient } from '@/modules/vedic/services/vedic-chart-film-client.service';
@@ -78,30 +79,16 @@ export class PrepareChartFilmJob implements SqsJobHandler {
       });
     if (chart?.chartId !== chartId || expired()) return;
 
-    const request = (language?: string) =>
-      this.film
-        .requestFilm({ ...chart, locale: language, mode })
-        .catch((error: unknown) => {
-          const code = (error as { code?: number })?.code;
-          if (
-            code === status.NOT_FOUND ||
-            code === status.FAILED_PRECONDITION
-          ) {
-            return null;
-          }
-          throw error;
-        });
-    let language = locale;
-    let response = await request(language);
-    if (
-      response?.status === 'failed' &&
-      language &&
-      language !== 'en' &&
-      !expired()
-    ) {
-      language = 'en';
-      response = await request(language);
-    }
+    const language = filmRequestLocale(locale);
+    const response = await this.film
+      .requestFilm({ ...chart, locale: language, mode })
+      .catch((error: unknown) => {
+        const code = (error as { code?: number })?.code;
+        if (code === status.NOT_FOUND || code === status.FAILED_PRECONDITION) {
+          return null;
+        }
+        throw error;
+      });
     if (!response || expired()) return;
     if (response.status === 'pending') {
       await this.jobs.dispatch(
@@ -114,8 +101,17 @@ export class PrepareChartFilmJob implements SqsJobHandler {
       return;
     }
     if (response.status !== 'ready') return;
-    const { filmId, status: manifestStatus } = response.manifest ?? {};
-    if (manifestStatus !== 'committed' || typeof filmId !== 'string' || !filmId)
+    const {
+      filmId,
+      status: manifestStatus,
+      locale: filmLocale,
+    } = response.manifest ?? {};
+    if (
+      manifestStatus !== 'committed' ||
+      typeof filmId !== 'string' ||
+      !filmId ||
+      (language && filmLocale !== language)
+    )
       return;
 
     const type = NotificationType.FILM_READY;

@@ -1,8 +1,8 @@
 import { filmChapterTitles } from "./film-manifest";
 // Shared, chart-driven port of the Remotion S01–S03 opening sequence.
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Quaternion, Texture, Vector3 } from "three";
+import { type Group, PerspectiveCamera, Quaternion, Texture, Vector3 } from "three";
 import { Easing, interpolate, staticFile } from "remotion";
 import { ascendantLongitude, bodyLongitude, signIndex } from "../../src/lib/astro";
 import { Earth, localDir } from "../../src/opening/Earth";
@@ -11,7 +11,7 @@ import { NightSky, skyMarks } from "../../src/opening/NightSky";
 import { Planet3D, SolarSystem, toScene } from "../../src/opening/SolarSystem";
 import { ayanamsa, helio, jdFromIso } from "../../src/opening/astro";
 import { glowTexture } from "../../src/lib/textures";
-import { groupsForChart, type ReadingGroup } from "./content";
+import { groupsForChart } from "./content";
 import type { FilmChartPayload } from "./chart";
 import { setCamera, type FilmCam } from "./cam";
 import { H, W } from "./layout";
@@ -51,6 +51,9 @@ const OT = {
   earthVideo: [sec(3.85), 132 + sec(3.7)] as const,
   fadeOut: TOTAL_FRAMES - sec(0.8),
 };
+const EARTH_VIDEO_FADE = 12;
+// Shared by the HTML video and the Canvas. The 3D shot remains the fallback until the video is actually playing.
+let earthDiveHasFrame = false;
 
 export type FilmOpeningAssets = { tex: Record<string, unknown>; sky: Texture };
 type OpeningContext = NonNullable<FilmChartPayload["opening"]>;
@@ -205,7 +208,7 @@ const MoonPass: React.FC<{ data: OpeningData; frame: number; tex: Record<string,
   return <Planet3D name="moon" pos={position} spin={(frame / FPS) * 0.2} scale={2.4} tex={tex} />;
 };
 
-const SpaceScene: React.FC<{ data: OpeningData; frame: number; assets: FilmOpeningAssets }> = ({ data, frame, assets }) => {
+const SpaceScene = memo(function SpaceScene({ data, frame, assets }: { data: OpeningData; frame: number; assets: FilmOpeningAssets }) {
   const time = frame / FPS;
   const jd = jdAt(data, frame);
   const djd = jdAt(data, frame + 1) - jd;
@@ -220,11 +223,11 @@ const SpaceScene: React.FC<{ data: OpeningData; frame: number; assets: FilmOpeni
   const atmosphere = interpolate(frame, OT.flash, [1, 4], clamp);
   return <>
     <SkySphere tex={assets.sky} matrix={data.spaceSky} exposure={skyExposure} />
-    <SolarSystem jd={jd} djd={djd} orbitOpacity={orbitOpacity} spinT={time} tex={assets.tex} appear={appear} skipEarth others={otherPlanets} />
+    <SolarSystem jd={jd} djd={djd} orbitEpoch={data.jdBirth} orbitOpacity={orbitOpacity} spinT={time} tex={assets.tex} appear={appear} skipEarth others={otherPlanets} />
     <Earth pos={earthPosition} r={earthRadius} spinY={-data.earthSpin + (frame - OT.earthFill) * 0.0004} tex={assets.tex.earth} t={time} atmoBoost={atmosphere} sun={new Vector3()} />
     {frame >= OT.moonPass[0] - 2 && frame <= OT.moonPass[1] + 2 && <MoonPass data={data} frame={frame} tex={assets.tex} />}
   </>;
-};
+});
 
 const SkyScene: React.FC<{ data: OpeningData; frame: number; assets: FilmOpeningAssets }> = ({ data, frame, assets }) => {
   const time = frame / FPS;
@@ -240,12 +243,23 @@ const SkyScene: React.FC<{ data: OpeningData; frame: number; assets: FilmOpening
 };
 
 /** Three.js layer; mounted last in the Canvas for the opening beat so this shot path owns the camera. */
-export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: number; assets: FilmOpeningAssets }> = ({ chart, elapsed, assets }) => {
+export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: number; assets: FilmOpeningAssets; active: boolean }> = ({ chart, elapsed, assets, active }) => {
   const data = useMemo(() => openingDataFor(chart), [chart]);
   const frame = Math.max(0, Math.min(TOTAL_FRAMES, elapsed * FPS));
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
-  useLayoutEffect(() => () => camera.clearViewOffset(), [camera]);
+  const gl = useThree((state) => state.gl);
+  const group = useRef<Group>(null);
+  useEffect(() => {
+    if (!group.current || active) return;
+    gl.initTexture(assets.tex.earth as Texture);
+    // Upload the opening's surface and start linking shaders while Your Sky is still displayed.
+    void gl.compileAsync(group.current, camera).catch(() => {});
+  }, [camera, gl, assets, active]);
+  useLayoutEffect(() => {
+    if (active) return () => camera.clearViewOffset();
+  }, [camera, active]);
   useFrame(({ size }) => {
+    if (!active) return;
     setCamera(camera, cameraAt(data, elapsed));
     const view = meteorViewport(frame);
     if (view.scale > 1) {
@@ -253,9 +267,12 @@ export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: numb
       camera.setViewOffset(size.width, size.height, view.x * size.width - width / 2, view.y * size.height - height / 2, width, height);
     } else if (camera.view?.enabled) camera.clearViewOffset();
   });
-  return frame < OT.ground
-    ? <SpaceScene data={data} frame={frame} assets={assets} />
-    : <SkyScene data={data} frame={frame} assets={assets} />;
+  const covered = earthDiveHasFrame && frame >= OT.earthVideo[0] + EARTH_VIDEO_FADE && frame < OT.earthVideo[1];
+  return <group ref={group} visible={active && !covered}>
+    {frame < OT.ground
+      ? <SpaceScene data={data} frame={covered ? OT.earthVideo[0] + EARTH_VIDEO_FADE : frame} assets={assets} />
+      : <SkyScene data={data} frame={frame} assets={assets} />}
+  </group>;
 };
 
 /** Shot 32 ClosingSky camera drift and verified local Gaia sky, with a shared all-sky fallback. */
@@ -273,17 +290,21 @@ export const FilmClosingScene: React.FC<{ chart: FilmChartPayload; elapsed: numb
   return <SkySphere tex={assets.sky} matrix={data.hasCoordinates ? data.localSky : data.spaceSky} exposure={0.65} horizon={data.hasCoordinates} />;
 };
 
-const birthClock = (data: OpeningData, frame: number, timezone: string) => {
+const openingClock = (timezone: string) => {
   try {
-    const date = new Date((jdAt(data, frame) - 2440587.5) * 86400000);
-    const parts = new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat("en-GB", {
       timeZone: timezone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short",
-    }).formatToParts(date);
-    const part = (name: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === name)?.value ?? "";
-    return { date: `${part("day")}.${part("month")}.${part("year")}`, time: `${part("hour")}:${part("minute")}`, zone: part("timeZoneName") };
+    });
   } catch {
     return null;
   }
+};
+
+const birthClock = (data: OpeningData, frame: number, format: Intl.DateTimeFormat | null) => {
+  if (!format) return null;
+  const parts = format.formatToParts(new Date((jdAt(data, frame) - 2440587.5) * 86400000));
+  const part = (name: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === name)?.value ?? "";
+  return { date: `${part("day")}.${part("month")}.${part("year")}`, time: `${part("hour")}:${part("minute")}`, zone: part("timeZoneName") };
 };
 
 const coordinate = (value: number, positive: string, negative: string) => `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
@@ -305,39 +326,58 @@ const Flash: React.FC<{ frame: number }> = ({ frame }) => {
   if (strength <= 0) return null;
   const rings = [0.18, 0.32, 0.5, 0.74];
   return <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 3 }}>
-    <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 58% 62%, rgba(190,225,255,${0.95 * strength}) 0%, rgba(90,150,255,${0.55 * strength}) 28%, rgba(20,40,110,${0.25 * strength}) 60%, rgba(0,0,0,0) 85%)` }} />
-    {rings.map((radius, index) => <div key={radius} style={{ position: "absolute", left: `${58 - radius * 50}%`, top: `${62 - radius * 50 * 1.78}%`, width: `${radius * 100}%`, height: `${radius * 100 * 1.78}%`, borderRadius: "50%", border: `${2 + index}px solid rgba(160,205,255,${0.35 * strength * (1 - index * 0.18)})`, filter: "blur(1px)" }} />)}
-    <div style={{ position: "absolute", left: 0, right: 0, top: "61%", height: 6, background: `linear-gradient(90deg, rgba(120,180,255,0) 0%, rgba(200,230,255,${0.8 * strength}) 50%, rgba(120,180,255,0) 100%)`, filter: "blur(2px)" }} />
-    <div style={{ position: "absolute", inset: 0, background: `rgba(235,245,255,${Math.pow(strength, 3) * 0.9})` }} />
+    <div className="film-opening-flash-glow" style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 58% 62%, rgba(190,225,255,.95) 0%, rgba(90,150,255,.55) 28%, rgba(20,40,110,.25) 60%, rgba(0,0,0,0) 85%)`, opacity: strength, willChange: "opacity" }} />
+    {rings.map((radius, index) => <div key={radius} style={{ position: "absolute", left: `${58 - radius * 50}%`, top: `${62 - radius * 50 * 1.78}%`, width: `${radius * 100}%`, height: `${radius * 100 * 1.78}%`, borderRadius: "50%", border: `${2 + index}px solid rgba(160,205,255,${0.35 * (1 - index * 0.18)})`, filter: "blur(1px)", opacity: strength, willChange: "opacity" }} />)}
+    <div style={{ position: "absolute", left: 0, right: 0, top: "61%", height: 6, background: `linear-gradient(90deg, rgba(120,180,255,0) 0%, rgba(200,230,255,.8) 50%, rgba(120,180,255,0) 100%)`, filter: "blur(2px)", opacity: strength, willChange: "opacity" }} />
+    <div style={{ position: "absolute", inset: 0, background: "rgb(235,245,255)", opacity: Math.pow(strength, 3) * 0.9, willChange: "opacity" }} />
   </div>;
 };
 
-const EarthDive: React.FC<{ elapsed: number }> = ({ elapsed }) => {
+const EarthDive: React.FC<{ elapsed: number; active: boolean }> = ({ elapsed, active }) => {
   const video = useRef<HTMLVideoElement>(null);
-  const active = elapsed >= OT.earthVideo[0] / FPS && elapsed < OT.earthVideo[1] / FPS && C.appActive && !C.playbackPaused;
+  const [hasFrame, setHasFrame] = useState(false);
+  const frame = elapsed * FPS;
+  const inShot = active && frame >= OT.earthVideo[0] && frame < OT.earthVideo[1];
+  const playing = inShot && C.appActive && !C.playbackPaused;
+  const beforeCut = frame < OT.earthVideo[1];
   useEffect(() => {
     const element = video.current;
     if (!element) return;
     element.src = staticFile("video/earth-dive.mp4");
-    element.currentTime = Math.max(0, elapsed - OT.earthVideo[0] / FPS);
     element.playbackRate = 0.98;
-    void element.play().catch(() => {});
     return () => {
+      earthDiveHasFrame = false;
       element.pause();
       element.removeAttribute("src");
       element.load();
     };
-  }, [active]);
-  if (!active) return null;
-  const progress = (elapsed * FPS - OT.earthVideo[0]) / (OT.earthVideo[1] - OT.earthVideo[0]);
-  const opacity = interpolate(elapsed * FPS, [OT.earthVideo[0], OT.earthVideo[0] + 12], [0, 1], clamp);
-  return <video ref={video} muted playsInline preload="auto" style={{ position: "absolute", inset: 0, zIndex: 1, width: "100%", height: "100%", objectFit: "cover", opacity, transform: `scale(${1 + 0.12 * progress * progress})` }} />;
+  }, [beforeCut]);
+  useEffect(() => {
+    const element = video.current;
+    if (!element || !inShot) return;
+    const offset = elapsed - OT.earthVideo[0] / FPS;
+    // The ordinary cut starts at the decoded first frame, without a seek.
+    if (offset > 0.15) element.currentTime = offset * element.playbackRate;
+  }, [inShot]);
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    if (playing) void element.play().catch(() => {});
+    else element.pause();
+  }, [playing]);
+  if (!beforeCut) return null;
+  const progress = Math.max(0, (frame - OT.earthVideo[0]) / (OT.earthVideo[1] - OT.earthVideo[0]));
+  const opacity = hasFrame ? interpolate(frame, [OT.earthVideo[0], OT.earthVideo[0] + EARTH_VIDEO_FADE], [0, 1], clamp) : 0;
+  return <video ref={video} muted playsInline preload="auto" aria-hidden="true"
+    onPlaying={() => { earthDiveHasFrame = true; setHasFrame(true); }}
+    onError={() => { earthDiveHasFrame = false; setHasFrame(false); }}
+    style={{ position: "absolute", inset: 0, zIndex: 1, width: "100%", height: "100%", objectFit: "cover", opacity, transform: `scale(${1 + 0.12 * progress * progress})` }} />;
 };
 
-const Hud: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number }> = ({ chart, data, frame }) => {
+type OpeningClock = ReturnType<typeof birthClock>;
+const Hud: React.FC<{ chart: FilmChartPayload; clock: OpeningClock; frame: number }> = ({ chart, clock, frame }) => {
   const opacity = interpolate(frame, [OT.hudIn, OT.hudIn + 10], [0, 1], clamp);
   const shake = frame > OT.brake && frame < OT.brake + 8 ? Math.sin((frame - OT.brake) * 2.4) * (8 - (frame - OT.brake)) * 0.6 : 0;
-  const clock = chart.opening ? birthClock(data, frame, chart.opening.timezone) : null;
   const [, , , , coordinates, verified, unverified, birthMoment] = openingCopy[filmLocale(chart.locale)];
   const place = chart.opening?.latitude !== undefined && chart.opening.longitude !== undefined
     ? `${coordinates} · ${coordinate(chart.opening.latitude, "N", "S")} ${coordinate(chart.opening.longitude, "E", "W")}`
@@ -349,9 +389,7 @@ const Hud: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number 
   </div>;
 };
 
-const BigClock: React.FC<{ chart: FilmChartPayload; data: OpeningData; frame: number }> = ({ chart, data, frame }) => {
-  if (!chart.opening) return null;
-  const clock = birthClock(data, frame, chart.opening.timezone);
+const BigClock: React.FC<{ clock: OpeningClock; frame: number }> = ({ clock, frame }) => {
   if (!clock) return null;
   const opacity = interpolate(frame, [OT.rewind[0], OT.rewind[0] + 8, OT.diveStart, OT.diveStart + 14], [0, 1, 1, 0], clamp);
   if (opacity <= 0) return null;
@@ -380,15 +418,14 @@ const Caption: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, 
 };
 
 const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({ chart, frame }) => {
+  const items = useMemo(() => chart.film ? filmChapterTitles(chart.film) : groupsForChart(chart).map((group) => group.title), [chart]);
   if (frame < OPENING_CHAPTER_FRAME || frame >= METEOR_SWEEP_FRAME + 8) return null;
-  const groups: ReadingGroup[] = groupsForChart(chart);
-  const items = chart.film ? filmChapterTitles(chart.film) : groups.map((group) => group.title);
   if (!items.length) return null;
   const opacity = interpolate(frame, [METEOR_SWEEP_FRAME - 8, METEOR_SWEEP_FRAME + 8], [1, 0], clamp);
   const head = interpolate(frame, [OPENING_CHAPTER_FRAME, OPENING_CHAPTER_FRAME + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const font = serif.fontFamily;
   return <div style={{ position: "absolute", inset: 0, zIndex: 5, opacity, pointerEvents: "none" }}>
-    <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,3,10,${0.72 * head}) 0%, rgba(2,3,10,${0.45 * head}) 55%, rgba(2,3,10,0) 100%)` }} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,3,10,.72) 0%, rgba(2,3,10,.45) 55%, rgba(2,3,10,0) 100%)", opacity: head, willChange: "opacity" }} />
     <div style={{ position: "absolute", left: "7%", right: "7%", top: "20%", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: normal.fontFamily, fontSize: "clamp(14px, 3vw, 30px)", letterSpacing: "0.25em", color: "rgba(255,226,190,0.96)", opacity: head, marginBottom: "4%", transform: `translateY(${(1 - head) * 12}px)` }}>{openingCopy[filmLocale(chart.locale)][3].toLocaleUpperCase(chart.locale)}</div>
       <div style={{ width: "100%" }}>
@@ -399,7 +436,9 @@ const TableOfContents: React.FC<{ chart: FilmChartPayload; frame: number }> = ({
           return <div key={`${item}-${index}`} style={{ position: "relative", display: "flex", alignItems: "center", gap: "4%", height: "clamp(58px, 8.2vh, 116px)", opacity: reveal, transform: `translateX(${(1 - reveal) * -60}px)` }}>
             <span style={{ flex: "0 0 18%", fontFamily: font, fontWeight: 700, fontSize: "clamp(34px, 7.8vw, 84px)", color: "#ffd9a8", textShadow: "0 0 34px rgba(255,180,110,0.75)" }}>{String(index + 1).padStart(2, "0")}</span>
             <span style={{ fontFamily: font, fontWeight: 700, fontSize: "clamp(22px, 6vw, 64px)", color: "#ffffff", textShadow: "0 2px 26px rgba(3,5,14,1), 0 0 2px rgba(3,5,14,1)" }}>{item}</span>
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, height: 2, background: `linear-gradient(90deg, rgba(255,210,160,0.18) ${sweep * 100 - 2}%, rgba(255,236,210,1) ${sweep * 100}%, rgba(255,210,160,0) ${sweep * 100 + 3}%)` }} />
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, height: 2, overflow: "hidden", background: "rgba(255,210,160,.18)" }}>
+              <div style={{ height: "100%", background: "linear-gradient(90deg, transparent 48%, rgb(255,236,210) 50%, transparent 53%)", transform: `translateX(${sweep * 100 - 50}%)` }} />
+            </div>
           </div>;
         })}
       </div>
@@ -421,18 +460,23 @@ const OpeningMeteors: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 /** DOM layer for the shared opening: reused birth metadata and reading sections for every chart. */
-export const FilmOpeningOverlay: React.FC<{ chart: FilmChartPayload; elapsed: number }> = ({ chart, elapsed }) => {
+export const FilmOpeningOverlay: React.FC<{ chart: FilmChartPayload; elapsed: number; active: boolean }> = ({ chart, elapsed, active }) => {
   const data = useMemo(() => openingDataFor(chart), [chart]);
+  const format = useMemo(() => chart.opening ? openingClock(chart.opening.timezone) : null, [chart.opening]);
   const frame = Math.max(0, Math.min(TOTAL_FRAMES, elapsed * FPS));
+  const clockFrame = Math.min(frame, OT.brake);
+  const clock = useMemo(() => birthClock(data, clockFrame, format), [data, clockFrame, format]);
   const vignette = interpolate(frame, [OT.ground, OT.ground + 20], [0.55, 0.35], clamp);
   return <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
-    <EarthDive elapsed={elapsed} />
-    <div style={{ position: "absolute", inset: 0, zIndex: 2, background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(2,3,10,${vignette}) 100%)` }} />
-    <Flash frame={frame} />
-    <Hud chart={chart} data={data} frame={frame} />
-    <BigClock chart={chart} data={data} frame={frame} />
-    <Caption chart={chart} frame={frame} />
-    <TableOfContents chart={chart} frame={frame} />
-    {!C.reduced && <OpeningMeteors frame={frame} />}
+    <EarthDive elapsed={elapsed} active={active} />
+    {active && <>
+      <div style={{ position: "absolute", inset: 0, zIndex: 2, background: "radial-gradient(ellipse at center, rgba(2,3,10,0) 52%, rgb(2,3,10) 100%)", opacity: vignette, willChange: "opacity" }} />
+      <Flash frame={frame} />
+      <Hud chart={chart} clock={clock} frame={frame} />
+      <BigClock clock={clock} frame={frame} />
+      <Caption chart={chart} frame={frame} />
+      <TableOfContents chart={chart} frame={frame} />
+      {!C.reduced && <OpeningMeteors frame={frame} />}
+    </>}
   </div>;
 };

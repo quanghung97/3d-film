@@ -8,7 +8,6 @@ import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dar
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
-import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/shared/utils/app_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +23,7 @@ const _fallbackAsset = 'assets/images/home_sidebar_avatar.png';
 void main() {
   setUpAll(loadUiEvidenceFonts);
 
-  testWidgets('Delete Account is the last item before the logout divider', (
+  testWidgets('Sidebar keeps Profile and Log Out without Delete Account', (
     tester,
   ) async {
     tester.view
@@ -68,12 +67,8 @@ void main() {
     final delete = find.byKey(HomeKey.sidebarDeleteAccount);
     final divider = find.byKey(HomeKey.sidebarAccountDivider);
     final logout = find.byKey(HomeKey.sidebarLogout);
-    expect(delete.hitTestable(), findsOneWidget);
-    expect(
-      tester.getBottomLeft(profile).dy,
-      lessThan(tester.getTopLeft(delete).dy),
-    );
-    expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
+    expect(profile.hitTestable(), findsOneWidget);
+    expect(logout.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(divider).dy, tester.getTopLeft(logout).dy);
     final version = find.byKey(HomeKey.sidebarVersion);
     expect(version, findsOneWidget);
@@ -86,33 +81,24 @@ void main() {
       () => captureUiEvidence(
         tester,
         HomeKey.upcomingEvidenceBoundary,
-        screen: 'sidebar-version',
-        state: 'after-footer',
+        screen: 'sidebar',
+        state: const String.fromEnvironment(
+          'UI_EVIDENCE_STATE',
+          defaultValue: 'after-footer',
+        ),
         locale: 'vi',
         theme: 'western',
       ),
     );
 
-    await tester.tap(delete);
-    await tester.pumpAndSettle();
-    expect(find.byKey(NavProfileKey.deleteAccountDialog), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(NavProfileKey.deleteAccountDescription))
-          .data,
-      contains('30 ngày'),
-    );
-    await tester.tap(find.byKey(NavProfileKey.deleteAccountCancel));
-    await tester.pumpAndSettle();
-    expect(find.byKey(NavProfileKey.deleteAccountDialog), findsNothing);
-    expect(auth.dispatchedEvents.whereType<AuthDeleteAccount>(), isEmpty);
+    expect(delete, findsNothing);
 
     tester.view.physicalSize = const Size(320, 450);
     await tester.pumpAndSettle();
     await tester.ensureVisible(logout);
     await tester.pumpAndSettle();
-    expect(delete.hitTestable(), findsOneWidget);
-    expect(tester.getBottomLeft(delete).dy, tester.getTopLeft(divider).dy);
+    expect(delete, findsNothing);
+    expect(logout.hitTestable(), findsOneWidget);
     await tester.ensureVisible(version);
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(version).style!.fontSize, lessThan(10));

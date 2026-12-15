@@ -271,7 +271,7 @@ const Drawer: React.FC<{ chart: FilmChartPayload; onUpcoming?: () => void }> = (
         const reading = readingForChart(chart, id);
         if (!reading) return null;
         return <button key={id} className="chip hit" onClick={() => start(id, chart)}>
-          <small>{reading.kicker}</small><span>{reading.label}</span>
+          {reading.kicker && <small>{reading.kicker}</small>}<span>{reading.label}</span>
         </button>;
       })}</div>
     </section>)}
@@ -372,6 +372,10 @@ export const UI: React.FC<{
   const reading = C.readingId ? readingForChart(chart, C.readingId) : null;
   const opening = Boolean(!showingTransits && chart.film && C.sceneBeat === "opening");
   const closing = Boolean(!showingTransits && chart.film && C.sceneBeat === "closing");
+  const prepareOpening = chart.film && !chart.film.localOverview && !C.reduced &&
+    !showingTransits && !closing && C.mode === "explore";
+  const openingOverlay = (opening || prepareOpening) &&
+    <FilmOpeningOverlay chart={chart} elapsed={opening ? C.sceneT : 0} active={opening} />;
   const detailPreview = useRef<string | null>(null);
   const upcomingCard = upcoming.card;
   useEffect(() => {
@@ -524,7 +528,7 @@ export const UI: React.FC<{
   if (nativeChrome) return <div className={`layer${PORTRAIT ? " portrait" : ""}${paused ? " film-paused" : ""}`}
     style={{ width: viewport.width, height: viewport.height, transform: `scale(${scale})` }}>
     {!showingTransits && <CinematicOverlay reading={reading} chart={chart} />}
-    {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
+    {openingOverlay}
     {!opening && !closing && <BodyLabels chart={showingTransits ? skyChart(chart) : chart}
       skyNames={showingTransits ? skyNames : null} viewport={viewport} />}
   </div>;
@@ -534,7 +538,7 @@ export const UI: React.FC<{
     <div className="film-controls">
       {!opening && <div className="film-vignette" aria-hidden="true" />}
       {!showingTransits && <CinematicOverlay reading={reading} chart={chart} />}
-      {opening && <FilmOpeningOverlay chart={chart} elapsed={C.sceneT} />}
+      {openingOverlay}
       {(focused || !opening && !closing) &&
         <FilmHeader chart={chart} focused={focused} skyEnabled={skyNames !== null} onReturnToSky={goToSky}
           onToggleFocus={() => setFocused(!focused)}

@@ -2723,17 +2723,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet =>
-      'Hedefime ulaşmak için bugün mesaj atmalı mıyım yoksa yüz yüze mi görüşmeliyim?';
-
-  @override
-  String get conversationGuideTravelOrSave =>
-      'Yakın zamanda seyahat etmeli miyim yoksa para mı biriktirmeliyim?';
-
-  @override
-  String get conversationGuideExReturn => 'Eski sevgilim geri dönebilir mi?';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override

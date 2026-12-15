@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FilmChartPayload } from "./chart";
 import type { FilmReading } from "./content";
+import { PORTRAIT } from "./layout";
 import { C } from "./store";
 
 type SceneBeat = "overview" | "opening" | "entry" | "wide" | "macro" | "aspect" | "macro-sun" | "closing" | "manual";
@@ -72,27 +73,19 @@ const isSunReading = (reading: FilmReading | null, chart: FilmChartPayload) => {
   return chart.bodies.find((body) => body.id === bodyId)?.planet === "Sun";
 };
 
-const SunCloseup: React.FC<{ active: boolean; playing: boolean; shotKey: string }> = ({ active, playing, shotKey }) => {
+const SunCloseup: React.FC<{ active: boolean; playing: boolean }> = ({ active, playing }) => {
   const video = useRef<HTMLVideoElement>(null);
-  const currentShot = useRef<string | null>(null);
+  const [hasFrame, setHasFrame] = useState(false);
   useEffect(() => {
     const element = video.current;
     if (!element) return;
-    if (!active) {
-      currentShot.current = null;
-      element.pause();
-      return;
-    }
-    if (currentShot.current !== shotKey) {
-      element.currentTime = 0;
-      currentShot.current = shotKey;
-    }
-    if (playing) void element.play().catch(() => {});
+    if (active && playing) void element.play().catch(() => {});
     else element.pause();
-  }, [active, playing, shotKey]);
+  }, [active, playing]);
 
-  return <div className={`film-sun-closeup${active ? " active" : ""}`} aria-hidden="true">
-    <video ref={video} src="video/sun.mp4" muted playsInline loop preload={active ? "auto" : "none"} />
+  return <div className={`film-sun-closeup${active && hasFrame ? " active" : ""}`} aria-hidden="true">
+    <video ref={video} src="video/sun.mp4" muted playsInline loop preload="auto"
+      onPlaying={() => setHasFrame(true)} onError={() => setHasFrame(false)} />
   </div>;
 };
 
@@ -100,10 +93,11 @@ const SunCloseup: React.FC<{ active: boolean; playing: boolean; shotKey: string 
 export const CinematicOverlay: React.FC<{ reading: FilmReading | null; chart: FilmChartPayload }> = ({ reading, chart }) => {
   const beat = sceneBeatOf();
   const elapsed = C.sceneT;
-  const sun = isSunReading(reading, chart) && beat === "macro-sun" && !C.reduced;
+  const sun = !PORTRAIT && !C.reduced && isSunReading(reading, chart);
   return <>
     <TransitionOverlay reading={reading} beat={beat} />
     <BeatFlash reading={reading} chart={chart} beat={beat} elapsed={elapsed} />
-    <SunCloseup active={sun} playing={C.appActive && !C.playbackPaused} shotKey={reading?.id ?? "sun"} />
+    {/* In portrait the 3D camera provides the close-up; the landscape insert crops and magnifies its footage. */}
+    {sun && <SunCloseup key={reading?.id} active={beat === "macro-sun"} playing={C.appActive && !C.playbackPaused} />}
   </>;
 };

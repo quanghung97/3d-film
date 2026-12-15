@@ -15,38 +15,23 @@ import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/core/constants/app_constants.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
-import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'dart:async';
 
 import 'package:astara/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:astara/presentation/nav_profile/widgets/app_current_version.dart';
-import 'package:astara/presentation/nav_profile/widgets/bottom_sheet/astrology_system_sheet.dart';
 import 'package:astara/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:astara/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:astara/presentation/nav_profile/widgets/legals_section.dart';
 import 'package:astara/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:astara/presentation/nav_profile/widgets/preferences_section.dart';
-import 'package:astara/presentation/nav_profile/widgets/profile_extra_settings.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/nav_profile/widgets/subscription_wallet_section.dart';
 import 'package:astara/presentation/nav_profile/widgets/user_profile_section/user_profile_section.dart';
 import 'package:astara/shared/utils/app_utils.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({
-    required this.createPreferences,
-    this.onBack,
-    super.key,
-  });
+  const ProfileScreen({this.onBack, super.key});
 
   final VoidCallback? onBack;
-
-  /// Builds the bloc the astrology-system sheet owns, supplied by the Home
-  /// composition boundary. A factory rather than an instance: the sheet is
-  /// created and closed per opening, so a dismissed sheet leaves no
-  /// half-changed selection for the next one to inherit.
-  final InterpretationPreferencesBloc Function() createPreferences;
 
   void _authLogoutStatusListener(BuildContext context, AuthState state) {
     if (state.logoutStatus.isLoading) {
@@ -181,16 +166,7 @@ class ProfileScreen extends StatelessWidget {
                             onDeleteAccountPressed: () =>
                                 _onDeleteAccountPressed(context),
                           ),
-                          SizedBox(height: context.r(38)),
-
-                          //* Extra Settings Section: Existing account controls below the reference.
-                          ProfileExtraSettings(
-                            onJournalPinPressed: () =>
-                                _onJournalPinPressed(context),
-                            onAstrologySystemPressed: () =>
-                                _onAstrologySystemPressed(context),
-                          ),
-                          SizedBox(height: context.h(16)),
+                          SizedBox(height: context.h(38)),
                           const AppCurrentVersion(),
                         ],
                       ),
@@ -211,36 +187,6 @@ class ProfileScreen extends StatelessWidget {
 
   void _onReadingDepthPressed(BuildContext context) {
     context.push(Routes.settingReadingDepth);
-  }
-
-  void _onAstrologySystemPressed(BuildContext context) {
-    final user = context.read<AuthBloc>().state.user;
-
-    AppBottomSheet.show(
-      context: context,
-      builder: (context) => BlocProvider(
-        create: (context) => createPreferences()
-          ..add(
-            InterpretationPreferencesEvent.initial(
-              astrologyMode: user?.astrologyMode ?? AstrologyMode.western,
-            ),
-          ),
-        child: const AstrologySystemBottomSheet(),
-      ),
-    );
-  }
-
-  /// S-07-01 §4a — change the journal PIN.
-  ///
-  /// A pushed full-screen route rather than a sheet: Figma `601:9553`/
-  /// `601:9480`/`860:9221` draw the three steps as the same chrome-free PIN
-  /// screen the gate uses, and the keypad needs the whole height.
-  void _onJournalPinPressed(BuildContext context) {
-    if (context.read<AuthBloc>().state.user?.hasJournalPin == false) {
-      context.push(Routes.journalPin);
-      return;
-    }
-    context.push(Routes.journalChangePin);
   }
 
   void _onLanguagePressed(BuildContext context) {
@@ -300,6 +246,7 @@ class ProfileScreen extends StatelessWidget {
       context,
       (dialogCtx) => DeleteAccountContent(
         onDeleteConfirmed: () {
+          Navigator.of(dialogCtx).pop();
           context.read<AuthBloc>().add(const AuthEvent.deleteAccount());
         },
       ),

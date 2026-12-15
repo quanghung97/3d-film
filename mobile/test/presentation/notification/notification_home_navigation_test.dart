@@ -873,7 +873,6 @@ Future<_Harness> _pump(
   sl.registerFactory(dependencies.createSynastryWorkflow);
   sl.registerFactory(dependencies.createAddressSearch);
   sl.registerFactory(dependencies.createUserProfile);
-  sl.registerFactory(dependencies.createInterpretationPreferences);
   sl.registerFactory(dependencies.createLifeMapChart);
   sl.registerFactoryParam<
     InterpretationDeepDiveBloc,

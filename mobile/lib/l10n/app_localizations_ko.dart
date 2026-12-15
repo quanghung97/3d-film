@@ -2606,15 +2606,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet => '목표를 이루려면 오늘 메시지를 보낼까요, 직접 만날까요?';
-
-  @override
-  String get conversationGuideTravelOrSave => '가까운 시일에 여행을 갈까요, 돈을 모을까요?';
-
-  @override
-  String get conversationGuideExReturn => '헤어진 연인이 돌아올 수 있을까요?';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override

@@ -24,6 +24,7 @@ import {
   FILM_PREPARATION_WINDOW_MS,
   PREPARE_CHART_FILM,
   filmPollDelay,
+  filmRequestLocale,
   type ChartFilmPreparationCommand,
 } from '../interfaces/chart-film-preparation.interface';
 
@@ -52,9 +53,10 @@ export class VedicChartFilmController {
   ) {
     const chart = await this.identity.getVerifiedChartRef(userId);
     const { notifyWhenReady, ...request } = dto;
+    const locale = filmRequestLocale(request.locale);
     let response: Awaited<ReturnType<VedicChartFilmClient['requestFilm']>>;
     try {
-      response = await this.film.requestFilm({ ...request, ...chart });
+      response = await this.film.requestFilm({ ...request, locale, ...chart });
     } catch (error) {
       const code = (error as { code?: number })?.code;
       if (code === status.NOT_FOUND)
@@ -70,11 +72,21 @@ export class VedicChartFilmController {
       );
       throw new ServiceUnavailableException('Chart film service unavailable');
     }
+    if (
+      response.status === 'ready' &&
+      locale &&
+      response.manifest?.locale !== locale
+    ) {
+      this.logger.warn(
+        `Chart film response did not match requested locale ${locale}`,
+      );
+      throw new ServiceUnavailableException('Chart film language unavailable');
+    }
     if (notifyWhenReady && response.status === 'pending') {
       const command: ChartFilmPreparationCommand = {
         userId,
         chartId: chart.chartId,
-        locale: dto.locale,
+        locale,
         mode: dto.mode,
         expiresAt: Date.now() + FILM_PREPARATION_WINDOW_MS,
       };

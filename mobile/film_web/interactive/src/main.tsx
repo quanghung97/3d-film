@@ -96,8 +96,9 @@ const App: React.FC = () => {
   const nativeChrome = new URLSearchParams(location.search).get("chrome") === "native";
   const chart = useFilmChart();
   const tex = useSolarTextures(), sky = useSkyTexture();
+  const assets = useMemo(() => tex && sky ? { tex, sky } : null, [tex, sky]);
   const fonts = useFontsReady();
-  const ready = !!(tex && sky && fonts);
+  const ready = !!(assets && fonts);
   const stageSize = useStageSize();
   const [focused, setFocused] = useState(false);
   const [dockFrame, setDockFrame] = useState<FilmCameraFrame | null>(null);
@@ -197,9 +198,9 @@ const App: React.FC = () => {
     if (chart && ready) window.AstaraFilmChannel?.postMessage("chartRendered");
   }, [chart, ready]);
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
-    {chart && ready ? <>
+    {chart && assets && ready ? <>
       <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-        <Scene3D a={{ tex: tex!, sky: sky! }} chart={chart} viewport={viewport} />
+        <Scene3D a={assets} chart={chart} viewport={viewport} />
       </Canvas>
       <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
         upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />

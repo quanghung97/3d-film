@@ -2694,17 +2694,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet =>
-      'วันนี้ควรส่งข้อความหรือไปพบกันเพื่อให้บรรลุเป้าหมายดี?';
-
-  @override
-  String get conversationGuideTravelOrSave =>
-      'เร็ว ๆ นี้ควรเดินทางท่องเที่ยวหรือเก็บเงินดี?';
-
-  @override
-  String get conversationGuideExReturn => 'แฟนเก่าจะกลับมาไหม?';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override

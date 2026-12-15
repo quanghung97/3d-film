@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type PointLight, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
@@ -7,7 +7,7 @@ import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
 import { W, type FilmCameraFrame, type FilmViewport } from "./layout";
-import { step } from "./engine";
+import { step, upcomingFilmReadings } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
 import { BODY_RADII, PLANET_HALO_LIFT, PLANET_HALO_RADIUS_SCALE, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, skyBodyPositions } from "../../src/lib/astro";
@@ -16,16 +16,17 @@ import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
 import { curveFor } from "../../src/fullfilm/aspect-curve";
 import { DignityLayer } from "../../src/fullfilm/Dignity";
-import { Pillars } from "../../src/fullfilm/Pillars";
+import { chartPillars, pillarLabelTexture, Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
 import { SaturnRing } from "../../src/opening/SolarSystem";
-import { glowTexture, planetHaloTexture } from "../../src/lib/textures";
+import { glowTexture, glyphStrokeTexture, planetHaloTexture } from "../../src/lib/textures";
+import { ZODIAC_SIGNATURES } from "../../src/fullfilm/zodiacSignatures";
 import { normal } from "../../src/lib/fonts";
 import { romanTex } from "../../src/fullfilm/neon";
 import { focusPointForTarget } from "./project";
 import { nakshatraCenterLongitude } from "./nakshatra-relic-geometry";
-import { PlanetModelInstance, usePlanetModel } from "./PlanetModel";
+import { PlanetModelInstance, PlanetModelPreload, type PlanetModelAsset } from "./PlanetModel";
 import { NakshatraRelicRing, useNakshatraRelics } from "./NakshatraRelicRing";
 import { StellarParticles, createLineGlitter } from "../../src/fullfilm/StellarParticles";
 
@@ -91,7 +92,7 @@ const SunFlares: React.FC<{ radius: number; active: boolean; behindBodies: boole
   </group>;
 };
 
-const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; readingTarget: boolean; storyShot: boolean; inSky: boolean; keyLight: React.RefObject<PointLight | null> }> = ({ body, pos, camPos, tex, time, active, readingTarget, storyShot, inSky, keyLight }) => {
+const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vector3; camPos: Vector3; tex: Record<string, unknown>; time: number; active: boolean; model: PlanetModelAsset | null; storyShot: boolean; inSky: boolean; keyLight: React.RefObject<PointLight | null> }> = ({ body, pos, camPos, tex, time, active, model, storyShot, inSky, keyLight }) => {
   const planet = planetKey(body.planet);
   const radius = BODY_RADII[planet] ?? 0.72;
   const texture = tex[TEXTURES[planet] ?? ""] as Texture | undefined;
@@ -112,11 +113,6 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const viewDirection = camPos.clone().sub(pos).normalize();
   const haloPosition = pos.clone().addScaledVector(viewDirection, radius * PLANET_HALO_LIFT);
   const haloDiameter = 2 * radius * PLANET_HALO_RADIUS_SCALE;
-  const targetKind = C.activeTarget?.kind;
-  const readingModel = readingTarget && (targetKind === "body" || targetKind === "period" || targetKind === "aspect") && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat);
-  const modelFile = PLANET_MODELS[planet];
-  const modelExtent = 2 * radius * (saturn ? SATURN_RING_SCALE : 1);
-  const model = usePlanetModel(readingModel && modelFile ? `/models/${modelFile}` : null, modelExtent);
   useLayoutEffect(() => {
     const light = keyLight.current;
     if (!light || !model || sun) return;
@@ -143,8 +139,8 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
             : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.16 + (active ? 0.18 : 0)} />}
         </mesh>}
     {saturn && !model && <group position={pos} rotation={[0, ringYaw, 0]}><SaturnRing r={radius} tex={tex.saturn_ring} /></group>}
-    <mesh position={[pos.x, pos.y / 2, pos.z]}>
-      <cylinderGeometry args={[0.008, 0.008, pos.y, 6]} />
+    <mesh position={[pos.x, pos.y / 2, pos.z]} scale-y={pos.y}>
+      <cylinderGeometry args={[0.008, 0.008, 1, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
     {/* In Sky, blend halos into the background before drawing solid bodies. */}
@@ -256,7 +252,7 @@ const targetBody = (target: FilmSceneTarget | null, chart: FilmChartPayload) => 
   return null;
 };
 
-const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D> }> = ({ a, chart, cam, relics }) => {
+const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D>; model: PlanetModelAsset | null }> = ({ a, chart, cam, relics, model }) => {
   const keyLight = useRef<PointLight>(null);
   const t = C.sceneT;
   const hover = C.hover;
@@ -339,8 +335,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       if (phaseMoon && body.id === "Moon" && pos && moonLight && a.tex.moon) {
         return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
       }
-      const isReadingTarget = (target?.kind === "body" || target?.kind === "period" || target?.kind === "aspect") && body.id === focusedBody?.id;
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} readingTarget={isReadingTarget} storyShot={storyShot} inSky={inSky} keyLight={keyLight} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} model={body.id === focusedBody?.id ? model : null} storyShot={storyShot} inSky={inSky} keyLight={keyLight} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
@@ -367,6 +362,12 @@ const CameraRig: React.FC<{ cam: FilmCam; frame: FilmCameraFrame }> = ({ cam, fr
   return null;
 };
 
+const RetainedChart = memo(function RetainedChart({ visible, a, chart, cam, relics, model }: {
+  visible: boolean; a: Assets; chart: FilmChartPayload; cam: FilmCam; relics: ReadonlyMap<number, Object3D>; model: PlanetModelAsset | null;
+}) {
+  return <group visible={visible}><LiveChart a={a} chart={chart} cam={cam} relics={relics} model={model} /></group>;
+}, (previous, next) => !next.visible && !previous.visible && next.chart === previous.chart && next.a === previous.a);
+
 /** Frame updates are shared with the UI/audio timeline; all visible chart data comes from its payload. */
 const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   const gl = useThree((state) => state.gl);
@@ -388,17 +389,75 @@ const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
 
 export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; viewport: FilmViewport }> = ({ a, chart, viewport }) => {
   useTick();
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    if (!chart?.film) return;
+    // First wide shot uses twelve glyphs and up to three placement labels.
+    // Rasterize and upload one per frame, ahead of the cut.
+    const glyphs = ZODIAC_SIGNATURES.map(({ strokes }, index) => () => glyphStrokeTexture(index, strokes));
+    const labels = chartPillars(chart).map((pillar) => () => pillarLabelTexture(pillar, normal.fontFamily));
+    const textures = [...glyphs, ...labels];
+    let next = 0;
+    let request = requestAnimationFrame(prepare);
+    function prepare() {
+      if (C.appActive) gl.initTexture(textures[next++]());
+      if (next < textures.length) request = requestAnimationFrame(prepare);
+    }
+    return () => cancelAnimationFrame(request);
+  }, [chart, gl]);
   const relics = useNakshatraRelics();
+  const [models, setModels] = useState<ReadonlyMap<string, PlanetModelAsset>>(() => new Map());
+  const publishModel = useCallback((planet: string, asset: PlanetModelAsset | null) => {
+    setModels((previous) => {
+      const next = new Map(previous);
+      if (asset) next.set(planet, asset);
+      else next.delete(planet);
+      return next;
+    });
+  }, []);
   const fallbackCam = useMemo(() => new Orbit().step(0, true), []);
   const cam = C.cam ?? fallbackCam;
-  const opening = !transitView() && C.sceneBeat === "opening";
-  const closing = !transitView() && C.sceneBeat === "closing";
+  const transits = transitView();
+  const opening = !transits && C.sceneBeat === "opening";
+  const closing = !transits && C.sceneBeat === "closing";
+  const showChart = !opening && !closing;
+  const prepareOpening = chart?.film && !chart.film.localOverview && !C.reduced &&
+    showChart && !transits && C.mode === "explore" && C.appActive;
+  const planetFor = (target: FilmSceneTarget | null) => {
+    const body = chart && targetBody(target, chart);
+    const planet = body ? planetKey(body.planet) : null;
+    return planet && Object.hasOwn(PLANET_MODELS, planet) ? planet : null;
+  };
+  const activePlanet = transits ? null : planetFor(C.activeTarget);
+  const wanted = new Set<string>();
+  if (activePlanet) wanted.add(activePlanet);
+  if (chart && !transits && !closing) {
+    for (const reading of upcomingFilmReadings(chart)) {
+      const planet = planetFor(reading.target);
+      if (planet) wanted.add(planet);
+      if (wanted.size === 3) break;
+    }
+    if (!chart.film) for (const planet of ["Sun", "Moon"]) {
+      if (chart.bodies.some((body) => planetKey(body.planet) === planet)) wanted.add(planet);
+    }
+  }
+  // Keep one representation through a reading. A late model must not pop into a
+  // camera move; use the already decoded surface map until the next reading.
+  const selected = useRef<{ key: string; asset: PlanetModelAsset | null } | null>(null);
+  const key = `${chart?.film?.id}:${C.readingId}:${activePlanet}`;
+  if (!activePlanet) selected.current = null;
+  else if (selected.current?.key !== key) selected.current = { key, asset: models.get(activePlanet) ?? null };
+  const model = activePlanet && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat)
+    ? ((C.playing || C.playbackPaused) ? selected.current?.asset : models.get(activePlanet)) ?? null
+    : null;
   return <>
     <Driver chart={chart} />
-    {chart && opening
-      ? <FilmOpeningScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-      : chart && closing
-        ? <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={{ tex: a.tex, sky: a.sky }} />
-        : <><CameraRig cam={cam} frame={viewport.cameraFrame} />{chart && <LiveChart a={a} chart={chart} cam={cam} relics={relics} />}</>}
+    {[...wanted].map((planet) => <PlanetModelPreload key={planet} planet={planet} publish={publishModel}
+      url={`/models/${PLANET_MODELS[planet]}`} extent={2 * (BODY_RADII[planet] ?? 0.72) * (planet === "Saturn" ? SATURN_RING_SCALE : 1)} />)}
+    {chart && <RetainedChart visible={showChart} a={a} chart={chart} cam={cam} relics={relics} model={model} />}
+    {chart && (opening || prepareOpening) &&
+      <FilmOpeningScene chart={chart} elapsed={opening ? C.sceneT : 0} assets={a} active={opening} />}
+    {chart && closing && <FilmClosingScene chart={chart} elapsed={C.sceneT} assets={a} />}
+    {showChart && <CameraRig cam={cam} frame={viewport.cameraFrame} />}
   </>;
 };

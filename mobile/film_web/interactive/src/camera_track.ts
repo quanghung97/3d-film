@@ -1,5 +1,5 @@
 import { Easing } from "remotion";
-import { Box3, Vector3 } from "three";
+import { Box3, Quaternion, Vector3 } from "three";
 import type { FilmSceneTarget } from "./chart";
 import type { FilmCam } from "./cam";
 
@@ -105,11 +105,14 @@ const MAX_CARRIED_SPEED = 30;
  * before the cut) the flight keeps that momentum and lets it decay, so a cut never stops the camera dead. The
  * view direction turns with a spherical blend, so the shot never whips sideways on the way to the next subject.
  */
-export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS): FilmCam => {
+export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS, destination = to): FilmCam => {
   const raw = clamp(progress);
   const t = filmFlyEase(raw);
   const a = cylindrical(from.pos), b = cylindrical(to.pos);
-  const angle = wrapAngle(b.theta - a.theta);
+  // Hold the side of the wheel fixed for the flight, even if the moving pose
+  // momentarily crosses the opposite meridian.
+  const destinationTheta = cylindrical(destination.pos).theta;
+  const angle = wrapAngle(destinationTheta - a.theta) + wrapAngle(b.theta - destinationTheta);
   const arc = Math.sin(Math.PI * t);
   const lift = Math.min(22, 5 + Math.abs(angle) * 26);
   const push = Math.min(18, Math.abs(angle) * 20);
@@ -126,7 +129,13 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, veloc
   const distance = lerp(from.pos.distanceTo(from.look), to.pos.distanceTo(to.look), t);
   const fromDirection = from.look.clone().sub(from.pos).normalize();
   const toDirection = to.look.clone().sub(to.pos).normalize();
-  const direction = slerpDirection(fromDirection, toDirection, smooth(raw));
+  const aimProgress = smooth(raw);
+  const destinationDirection = destination.look.clone().sub(destination.pos).normalize();
+  const direction = slerpDirection(fromDirection, destinationDirection, aimProgress);
+  if (destination !== to) {
+    const correction = new Quaternion().setFromUnitVectors(destinationDirection, toDirection);
+    direction.applyQuaternion(new Quaternion().slerp(correction, aimProgress));
+  }
   return { ...mixCam(from, to, t), pos: position, look: position.clone().addScaledVector(direction, distance) };
 };
 
@@ -350,10 +359,11 @@ export const cameraTrackForTarget = ({
     target = mixCam(target, aspect, blend);
   }
   if (!start) return target;
-  const flightSeconds = Math.min(cameraFlightSeconds(start, target), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * 0.35));
+  const destination = cameraRestForTarget(point, radius, move, 0, portrait);
+  const flightSeconds = Math.min(cameraFlightSeconds(start, destination), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * 0.35));
   const flightDuration = Math.min(1, flightSeconds / windowDuration);
   if (k >= flightDuration) return target;
-  return cameraFlyArc(start, target, k / flightDuration, startVelocity, flightSeconds);
+  return cameraFlyArc(start, target, k / flightDuration, startVelocity, flightSeconds, destination);
 };
 
 /** Two-body slide used by the original twin-planet and node-axis shots. */

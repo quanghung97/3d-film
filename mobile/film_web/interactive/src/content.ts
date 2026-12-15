@@ -235,10 +235,9 @@ const periodReadings = (chart: FilmChartPayload, context: ReadingContext): FilmR
 
 const nakshatraReadings = (locale: FilmLocale): FilmReading[] => PATTERNS.map(({ index, name }) => {
   const key = name as keyof typeof NAKSHATRA_ARTICLES;
-  const article = NAKSHATRA_ARTICLES[key];
   return {
-    id: `nakshatra-${index + 1}`, kind: "fact", kicker: article.sanskrit, label: name,
-    data: article.sanskrit, text: locale === "en" ? article.text : mansionTranslations[locale][key],
+    id: `nakshatra-${index + 1}`, kind: "fact", kicker: "", label: name,
+    data: "", text: locale === "en" ? NAKSHATRA_ARTICLES[key] : mansionTranslations[locale][key],
     group: "nakshatra", locale, target: { kind: "nakshatra", id: String(index + 1) },
   };
 });

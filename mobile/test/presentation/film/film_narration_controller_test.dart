@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/film/film_preferences.dart';
+import 'package:astara/domain/film/film_manifest.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/services.dart';
@@ -57,6 +59,52 @@ void main() {
     });
     player = _TestPlayer(messenger)..install();
     addTearDown(player.uninstall);
+  });
+
+  test('reopening Film reuses completed audio for the same narrator', () async {
+    final cache = _PlaybackCache();
+    const message = {
+      'type': 'narration.prepare',
+      'chartKey': 'cached-film',
+      'filmId': 'cached-film',
+      'locale': 'en',
+      'readings': [
+        {'id': 'intro', 'text': 'Here is your sky.'},
+      ],
+      'readingDetails': <Map<String, Object>>[],
+    };
+    final plans = <String>[];
+    FilmNarrationController open([FilmReadingVoice? voice]) =>
+        FilmNarrationController(
+          voicePackFor: (_) => null,
+          selectedVoice: () => voice,
+          runJavaScript: (script) async {
+            if (script.contains('setNarrationPlan')) plans.add(script);
+          },
+          playbackCache: cache,
+          cacheScope: () =>
+              (owner: 'account', slot: 'western.en', chart: 'natal'),
+        );
+    final first = open();
+    await first.handleWebMessage(message);
+    await first.dispose();
+    final reopened = open();
+    await reopened.handleWebMessage(message);
+    await reopened.dispose();
+    expect(deviceSpeech, ['Here is your sky.']);
+    expect(plans, [plans.first, plans.first]);
+
+    final differentVoice = open(
+      const FilmReadingVoice.device(
+        name: 'device:en-alt',
+        locale: 'en',
+        displayName: 'Alternate',
+        deviceLocale: 'en-US',
+      ),
+    );
+    addTearDown(differentVoice.dispose);
+    await differentVoice.handleWebMessage(message);
+    expect(deviceSpeech, ['Here is your sky.', 'Here is your sky.']);
   });
 
   test('synthesizes an Upcoming Story without a natal Film manifest', () async {
@@ -450,6 +498,43 @@ void main() {
       expect(deviceLocales, ['en-US', 'zh-CN']);
     },
   );
+}
+
+final class _PlaybackCache implements IFilmPlaybackCache {
+  final entries = <(String, String), Uint8List>{};
+
+  @override
+  Future<Uint8List?> readNarration(String owner, String slot) async =>
+      entries[(owner, slot)];
+
+  @override
+  Future<void> writeNarration(
+    String owner,
+    String slot,
+    Uint8List bytes,
+  ) async {
+    entries[(owner, slot)] = bytes;
+  }
+
+  @override
+  Future<FilmManifest?> readManifest(
+    String owner,
+    String slot,
+    String chart,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<void> writeManifest(
+    String owner,
+    String slot,
+    String chart,
+    FilmManifest manifest,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    entries.removeWhere((key, _) => key.$1 == ownerUserId);
+  }
 }
 
 Future<void> _waitForPlayingClock(List<String> scripts, double minimum) async {

@@ -10,7 +10,6 @@ import 'package:astara/presentation/nav_calendar/cubit/calendar_muhurta_cubit.da
 import 'package:astara/presentation/nav_calendar/cubit/calendar_month_cubit.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -20,7 +19,7 @@ import 'package:astara/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 /// resolved once at the route composition boundary in `app_router.dart`.
 ///
 /// The tabs own controllers with different lifetimes — the shell's own, one
-/// per persistent tab body, one per opened sheet — so what travels down is the
+/// per persistent tab body — so what travels down is the
 /// *factory*, not the instance: each provider still decides when to create and
 /// close what it owns. Passing this bundle rather than reaching for `sl`
 /// inside the widgets is what lets a single tab be mounted in a test against
@@ -37,7 +36,6 @@ class HomeDependencies {
     required this.createSynastryWorkflow,
     required this.createAddressSearch,
     required this.createUserProfile,
-    required this.createInterpretationPreferences,
     required this.createLifeMapChart,
     required this.journalRepository,
     this.forceLocalizedRefresh = false,
@@ -90,11 +88,6 @@ class HomeDependencies {
 
   /// Profile tab.
   final UserProfileBloc Function() createUserProfile;
-
-  /// Profile tab: created per opened astrology-system sheet and closed with
-  /// it, so a dismissed sheet leaves no half-changed selection behind.
-  final InterpretationPreferencesBloc Function()
-  createInterpretationPreferences;
 
   /// Chart and Film tabs, plus Life Map detail sheets: each view owns one.
   final LifeMapChartBloc Function() createLifeMapChart;

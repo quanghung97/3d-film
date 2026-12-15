@@ -1,12 +1,15 @@
 // Hệ mặt trời (S01): texture từ Solar_System_animation (CC BY 4.0, Samer_Arab_S5), vị trí theo phần tử quỹ đạo thật.
 // Khoảng cách nén căn bậc hai (√a) để 8 quỹ đạo vừa khung; kích thước hành tinh phóng đại để nhìn thấy.
 import { useMemo } from "react";
-import { AdditiveBlending, Color, DoubleSide, RingGeometry, SRGBColorSpace, ShaderMaterial, TextureLoader, Vector3 } from "three";
+import { extend } from "@react-three/fiber";
+import { AdditiveBlending, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Line, RingGeometry, SRGBColorSpace, ShaderMaterial, TextureLoader, Vector3 } from "three";
 import { staticFile, useDelayRender } from "remotion";
 import { useEffect, useState } from "react";
 import { PLANETS, PlanetName, helio, semiMajor } from "./astro";
 import { glowTexture } from "../lib/textures";
 import { SATURN_RING_SCALE, SATURN_RING_TILT } from "../lib/astro";
+
+extend({ ThreeLine: Line });
 
 export const ORBIT_K = 9;
 export const SIZE: Record<PlanetName | "moon", number> = { moon: 0.3, mercury: 0.32, venus: 0.55, earth: 0.6, mars: 0.42, jupiter: 1.35, saturn: 1.15, uranus: 0.8, neptune: 0.78 };
@@ -42,9 +45,9 @@ export const Planet3D: React.FC<{ name: PlanetName | "moon"; pos: Vector3; spin:
     vertexShader: VERT, fragmentShader: FRAG,
     uniforms: { uMap: { value: tex[name] }, uRim: { value: new Color(RIM[name]) }, uRimK: { value: 0.9 }, uNight: { value: 0.035 } },
   }), [name, tex]);
-  const r = SIZE[name] * scale;
+  const r = SIZE[name];
   return (
-    <group position={pos}>
+    <group position={pos} scale={scale}>
       <mesh material={mat} rotation={[0.25, spin, 0]}>
         <sphereGeometry args={[r, 64, 48]} />
       </mesh>
@@ -97,14 +100,13 @@ export const Orbit: React.FC<{ name: PlanetName; jd: number; opacity: number; co
     }
     return new Float32Array(arr);
   }, [name, jd]);
-  if (opacity <= 0.001) return null;
   return (
-    <line>
+    <threeLine visible={opacity > 0.001}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[pts, 3]} />
       </bufferGeometry>
       <lineBasicMaterial color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
-    </line>
+    </threeLine>
   );
 };
 
@@ -135,34 +137,38 @@ export const useSolarTextures = () => {
 };
 
 /** Vệt chuyển động khi tua thời gian: cung quỹ đạo từ vị trí hiện tại tới vị trí `span` ngày sau, mờ dần. */
+const TRAIL_POINTS = 48;
 const Trail: React.FC<{ name: PlanetName; jd: number; span: number; color: string; opacity: number }> = ({ name, jd, span, color, opacity }) => {
-  const N = 48;
-  const { pos, col } = useMemo(() => {
-    const pos = new Float32Array(N * 3);
-    const col = new Float32Array(N * 3);
+  const position = useMemo(() => new BufferAttribute(new Float32Array(TRAIL_POINTS * 3), 3).setUsage(DynamicDrawUsage), []);
+  const colors = useMemo(() => {
+    const col = new Float32Array(TRAIL_POINTS * 3);
     const c = new Color(color);
-    for (let i = 0; i < N; i++) {
-      const k = i / (N - 1);
-      const v = toScene(helio(name, jd + span * k));
-      pos.set([v.x, v.y, v.z], i * 3);
-      const a = (1 - k) * opacity;
+    for (let i = 0; i < TRAIL_POINTS; i++) {
+      const a = 1 - i / (TRAIL_POINTS - 1);
       col.set([c.r * a, c.g * a, c.b * a], i * 3);
     }
-    return { pos, col };
-  }, [name, jd, span, color, opacity]);
-  if (opacity <= 0.01 || Math.abs(span) < 1e-6) return null;
+    return col;
+  }, [color]);
+  const visible = opacity > 0.01 && Math.abs(span) >= 1e-6;
+  if (visible) {
+    for (let i = 0; i < TRAIL_POINTS; i++) {
+      const v = toScene(helio(name, jd + span * i / (TRAIL_POINTS - 1)));
+      position.setXYZ(i, v.x, v.y, v.z);
+    }
+    position.needsUpdate = true;
+  }
   return (
-    <line key={`${jd}`}>
+    <threeLine visible={visible} frustumCulled={false}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[pos, 3]} />
-        <bufferAttribute attach="attributes-color" args={[col, 3]} />
+        <primitive object={position} attach="attributes-position" />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
-      <lineBasicMaterial vertexColors transparent blending={AdditiveBlending} depthWrite={false} />
-    </line>
+      <lineBasicMaterial vertexColors opacity={opacity} transparent blending={AdditiveBlending} depthWrite={false} />
+    </threeLine>
   );
 };
 
-export const SolarSystem: React.FC<{ jd: number; djd: number; orbitOpacity: number; spinT: number; tex: Record<string, unknown>; appear: number; skipEarth?: boolean; others?: number }> = ({ jd, djd, orbitOpacity, spinT, tex, appear, skipEarth, others = 1 }) => (
+export const SolarSystem: React.FC<{ jd: number; djd: number; orbitEpoch: number; orbitOpacity: number; spinT: number; tex: Record<string, unknown>; appear: number; skipEarth?: boolean; others?: number }> = ({ jd, djd, orbitEpoch, orbitOpacity, spinT, tex, appear, skipEarth, others = 1 }) => (
   <group>
     {others > 0.01 && <group scale={Math.max(0.001, appear * others)}><Sun3D spin={spinT * 0.05} tex={tex.sun} intensity={appear} /></group>}
     {PLANETS.map((p) => {
@@ -173,7 +179,7 @@ export const SolarSystem: React.FC<{ jd: number; djd: number; orbitOpacity: numb
       const pos = toScene(helio(p, jd));
       return (
         <group key={p}>
-          <Orbit name={p} jd={jd} opacity={orbitOpacity * (p === "earth" ? 1.7 : 1)} color={p === "earth" ? "#9cc8ff" : "#8fa3e6"} />
+          <Orbit name={p} jd={orbitEpoch} opacity={orbitOpacity * (p === "earth" ? 1.7 : 1)} color={p === "earth" ? "#9cc8ff" : "#8fa3e6"} />
           <Trail name={p} jd={jd} span={trailSpan} color={RIM[p]} opacity={Math.min(1, dpf / 25) * 0.9} />
           {!(skipEarth && p === "earth") && others > 0.01 && <Planet3D name={p} pos={pos} spin={spinT * 0.6} tex={tex} scale={appear * others} />}
         </group>

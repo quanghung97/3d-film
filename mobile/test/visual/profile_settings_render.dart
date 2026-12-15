@@ -22,22 +22,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:astara/core/analytics/noop_analytics_service.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/notification/entities/notification_permission_state.dart';
 import 'package:astara/domain/notification/i_notification_permission_manager.dart';
 import 'package:astara/domain/notification/i_notification_repository.dart';
-import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_profile/profile_screen.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 
 import '../support/test_auth_bloc.dart';
@@ -128,12 +124,7 @@ void main() {
                     )..load(),
                   ),
                 ],
-                child: ProfileScreen(
-                  createPreferences: () => InterpretationPreferencesBloc(
-                    const _PreferencesRepository(),
-                    const NoopAnalyticsService(),
-                  ),
-                ),
+                child: const ProfileScreen(),
               ),
             ),
           ),
@@ -187,18 +178,6 @@ final class _UserRepository implements IUserRepository {
 
   @override
   Future<UserEntity> fetchMe() async => _user;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName} not used by capture');
-}
-
-final class _PreferencesRepository
-    implements IInterpretationPreferencesRepository {
-  const _PreferencesRepository();
-
-  @override
-  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async => _user;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

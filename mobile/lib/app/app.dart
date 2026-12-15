@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:astara/domain/user/entities/app_language_choice.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
+import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:astara/domain/film/film_locale.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:astara/gen/assets.gen.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -56,6 +60,7 @@ class AstaraApp extends StatefulWidget {
     this.adsConsent,
     this.pushNotificationService,
     this.notificationNavigationService,
+    this.filmVoicePackFor,
   });
 
   /// Releases the native launch screen once the initial destination is painted.
@@ -76,6 +81,9 @@ class AstaraApp extends StatefulWidget {
   /// Only used alongside [pushNotificationService].
   final NotificationNavigationService? notificationNavigationService;
 
+  /// Supplies the device's shared Film voices.
+  final FilmVoicePackStore? Function(String locale)? filmVoicePackFor;
+
   @override
   State<AstaraApp> createState() => _AstaraAppState();
 }
@@ -94,6 +102,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
       widget.routerConfig ??
       buildAppRouter(_authBloc, analytics: sl<IAnalyticsService>());
   String? _activeLanguage;
+  CancelToken? _filmVoiceDownload;
   bool _restartingUi = false;
   bool _restartScheduled = false;
   VoidCallback? _onUiRestarted;
@@ -176,6 +185,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     if (_appLanguageBloc.state case AppLanguageReady(:final languageCode)) {
       _activeLanguage = languageCode;
+      _preloadFilmVoice(languageCode);
       _appLanguageManager.updateLanguage(languageCode);
       _notifyEffectiveLanguage(languageCode);
     }
@@ -199,6 +209,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (_activeLanguage case final language?) _preloadFilmVoice(language);
       unawaited(widget.adsConsent?.refresh());
       _scheduleMeasurementPrompt();
       _authBloc.add(const AuthEvent.timezoneRefreshRequested());
@@ -208,6 +219,7 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _filmVoiceDownload?.cancel();
     widget.adsConsent?.removeListener(_scheduleMeasurementPrompt);
     WidgetsBinding.instance.removeObserver(this);
     _pushCoordinator?.dispose();
@@ -273,6 +285,11 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
     if (state case AppLanguageReady(:final languageCode)) {
       final previousLanguage = _activeLanguage;
       _activeLanguage = languageCode;
+      if (previousLanguage != languageCode) {
+        _filmVoiceDownload?.cancel();
+        _filmVoiceDownload = null;
+        _preloadFilmVoice(languageCode);
+      }
       _appLanguageManager.updateLanguage(languageCode);
       _notifyEffectiveLanguage(languageCode);
       if (previousLanguage == null || previousLanguage == languageCode) return;
@@ -281,6 +298,24 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
         _restartUi();
       }
     }
+  }
+
+  void _preloadFilmVoice(String languageCode) {
+    final locale = supportedFilmLocale(languageCode);
+    if (locale == null || _filmVoiceDownload != null) return;
+    final pack = widget.filmVoicePackFor?.call(locale);
+    if (pack == null) return;
+    final token = CancelToken();
+    _filmVoiceDownload = token;
+    unawaited(() async {
+      try {
+        await pack.install(cancelToken: token, onProgress: (_) {});
+      } on Exception {
+        // Playback can retry preparation; startup does not depend on the pack.
+      } finally {
+        if (identical(_filmVoiceDownload, token)) _filmVoiceDownload = null;
+      }
+    }());
   }
 
   void _notifyEffectiveLanguage(String languageCode) {
@@ -400,6 +435,10 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
             ChangeNotifierProvider<AdsConsentService>.value(value: consent),
           BlocProvider<AuthBloc>.value(value: _authBloc),
           BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
+          if (sl.isRegistered<IFilmPlaybackCache>())
+            RepositoryProvider<IFilmPlaybackCache>.value(
+              value: sl<IFilmPlaybackCache>(),
+            ),
         ],
         child: MultiBlocListener(
           listeners: [

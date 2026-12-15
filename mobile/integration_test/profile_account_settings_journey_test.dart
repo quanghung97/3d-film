@@ -7,7 +7,7 @@ import '../test/app/router/app_router_test.dart' as router_journey;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  router_journey.registerSidebarDeleteAccountJourney(
+  router_journey.registerProfileAccountSettingsJourney(
     capture: (state) async {
       if (!Platform.isIOS) return;
       final stamp = DateTime.now()
@@ -15,8 +15,15 @@ void main() {
           .substring(0, 19)
           .replaceAll(RegExp('[-:]'), '')
           .replaceFirst('T', '-');
+      const revision = String.fromEnvironment(
+        'UI_EVIDENCE_REVISION',
+        defaultValue: 'after',
+      );
+      final separator = state.indexOf('-');
+      final screen = state.substring(0, separator);
+      final detail = state.substring(separator + 1);
       final name =
-          'sidebar-delete-account--$state--iphone-17e--vi--western--$stamp';
+          '$screen--$revision-$detail--iphone-17e--en--western--$stamp';
       final bytes = await binding.takeScreenshot(name);
       final directory = await getApplicationDocumentsDirectory();
       await File('${directory.path}/$name.png').writeAsBytes(bytes);

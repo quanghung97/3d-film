@@ -867,7 +867,6 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   createRectificationEntry: sl.call<RectificationEntryCubit>,
   createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
   createAddressSearch: sl.call<AddressSearchBloc>,
-  createInterpretationPreferences: sl.call<InterpretationPreferencesBloc>,
   createLifeMapChart: sl.call<LifeMapChartBloc>,
   filmRepository: sl<IFilmRepository>(),
   filmSkyRepository: sl<IFilmSkyRepository>(),

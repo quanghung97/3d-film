@@ -1,7 +1,7 @@
 // Đường liên kết cho góc chiếu / góc hợp / trục / chủ tinh: dày, phát sáng, có đầu sáng chạy và nhãn.
 // Ống (TubeGeometry) thay cho line 1px để nhìn rõ ở 1080p; hạt sáng chạy dọc đường cho thấy hướng chiếu.
-import { useMemo } from "react";
-import { AdditiveBlending, CatmullRomCurve3, Color, DoubleSide, Vector3 } from "three";
+import { useEffect, useMemo } from "react";
+import { AdditiveBlending, type BufferAttribute, type CatmullRomCurve3, Color, DoubleSide, DynamicDrawUsage, TubeGeometry, Vector3 } from "three";
 import type { FilmChartPayload } from "../../interactive/src/chart";
 import { glowTexture, labelTexture, ringTexture, streakTexture } from "../lib/textures";
 import { bodyPos, englishSignName, houseMid } from "../lib/astro";
@@ -39,32 +39,59 @@ const ImpactFx: React.FC<{ at: Vector3; hitLocal: number; color: string; scale: 
   );
 };
 
-const DanceFx: React.FC<{ curve: CatmullRomCurve3; time: number; progress: number; color: string; fade: number }> = ({ curve, time, progress, color, fade }) => {
-  const buildHelix = (phase: number) => {
-    const points: Vector3[] = [];
+function useAspectTube(curve: CatmullRomCurve3 | null, steps: number, sides: number) {
+  const tube = useMemo(() => {
+    if (!curve) return null;
+    const geometry = new TubeGeometry(curve, steps, 1, sides, false);
+    const centers = curve.getSpacedPoints(steps);
+    (geometry.attributes.position as BufferAttribute).setUsage(DynamicDrawUsage);
+    return { geometry, centers };
+  }, [curve, steps, sides]);
+  useEffect(() => () => tube?.geometry.dispose(), [tube]);
+  return tube;
+}
+
+const DanceStrand: React.FC<{ curve: CatmullRomCurve3; phase: number; color: string; opacity: number }> = ({ curve, phase, color, opacity }) => {
+  const steps = 96, sides = 6;
+  const tube = useAspectTube(curve, steps, sides)!;
+  const { geometry, centers } = tube;
+  const frames = useMemo(() => {
     const up = new Vector3(0, 1, 0);
-    for (let index = 0; index <= 96; index++) {
-      const k = index / 96;
-      const center = curve.getPointAt(k);
+    const maximum = Math.min(0.7, curve.getLength() * 0.045);
+    return centers.map((_, index) => {
+      const k = index / steps;
       const tangent = curve.getTangentAt(k).normalize();
-      let side = new Vector3().crossVectors(tangent, up).normalize();
-      if (side.lengthSq() < 0.001) side = new Vector3(1, 0, 0);
+      const side = new Vector3().crossVectors(tangent, up).normalize();
+      if (side.lengthSq() < 0.001) side.set(1, 0, 0);
       const normal = new Vector3().crossVectors(tangent, side).normalize();
-      const radius = Math.sin(k * Math.PI) * Math.min(0.7, curve.getLength() * 0.045);
-      const angle = k * Math.PI * 4 + phase;
-      points.push(center.addScaledVector(side, Math.cos(angle) * radius).addScaledVector(normal, Math.sin(angle) * radius));
+      return { side, normal, radius: Math.sin(k * Math.PI) * maximum, angle: k * Math.PI * 4 };
+    });
+  }, [curve, centers]);
+  const advance = useMemo(() => new Vector3(), []);
+  const { position, normal } = geometry.attributes;
+  for (let index = 0; index <= steps; index++) {
+    const frame = frames[index];
+    advance.copy(centers[index])
+      .addScaledVector(frame.side, Math.cos(frame.angle + phase) * frame.radius)
+      .addScaledVector(frame.normal, Math.sin(frame.angle + phase) * frame.radius);
+    for (let side = 0; side <= sides; side++) {
+      const vertex = index * (sides + 1) + side;
+      position.setXYZ(vertex, advance.x + normal.getX(vertex) * 0.024, advance.y + normal.getY(vertex) * 0.024, advance.z + normal.getZ(vertex) * 0.024);
     }
-    return new CatmullRomCurve3(points);
-  };
-  const curves = useMemo(() => [buildHelix(time * 2.2), buildHelix(-time * 2.2 + Math.PI)], [Math.floor(time * 12), curve]);
+  }
+  position.needsUpdate = true;
+  return <mesh geometry={geometry}>
+    <meshBasicMaterial color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} />
+  </mesh>;
+};
+
+const DanceFx: React.FC<{ curve: CatmullRomCurve3; time: number; progress: number; color: string; fade: number }> = ({ curve, time, progress, color, fade }) => {
   const middle = curve.getPointAt(0.5);
   const length = curve.getLength();
   const opacity = Math.min(1, progress * 1.5) * fade;
   return <group>
-    {curves.map((strand, index) => <mesh key={index}>
-      <tubeGeometry args={[strand, 128, 0.024, 6, false]} />
-      <meshBasicMaterial color={index ? "#ffffff" : color} transparent opacity={0.58 * opacity} blending={AdditiveBlending} depthWrite={false} />
-    </mesh>)}
+    <DanceStrand curve={curve} phase={time * 2.2} color={color} opacity={0.58 * opacity} />
+    <DanceStrand curve={curve} phase={-time * 2.2 + Math.PI} color="#ffffff" opacity={0.58 * opacity} />
     <sprite position={middle} scale={[length * 1.8 + 8, length * 0.8 + 6, 1]}>
       <spriteMaterial map={glowTexture()} color={color} transparent opacity={0.2 * opacity} blending={AdditiveBlending} depthWrite={false} />
     </sprite>
@@ -89,6 +116,26 @@ export const AspectDanceLayer: React.FC<{
   return local > 0.12 ? <DanceFx curve={curve} time={time} progress={progress} color={ASPECT_GOLD} fade={fade} /> : null;
 };
 
+const AspectTube: React.FC<{ curve: CatmullRomCurve3; steps: number; shown: number; radius: number; color: Color | string; opacity: number; halo?: boolean }> = ({ curve, steps, shown, radius, color, opacity, halo }) => {
+  const sides = 8;
+  const { geometry, centers } = useAspectTube(curve, steps, sides)!;
+  useMemo(() => {
+    const { position, normal } = geometry.attributes;
+    for (let index = 0; index <= steps; index++) {
+      const center = centers[index];
+      for (let side = 0; side <= sides; side++) {
+        const vertex = index * (sides + 1) + side;
+        position.setXYZ(vertex, center.x + normal.getX(vertex) * radius, center.y + normal.getY(vertex) * radius, center.z + normal.getZ(vertex) * radius);
+      }
+    }
+    position.needsUpdate = true;
+  }, [geometry, centers, steps, radius]);
+  geometry.setDrawRange(0, shown * sides * 6);
+  return <mesh geometry={geometry}>
+    <meshBasicMaterial color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} side={halo ? DoubleSide : undefined} />
+  </mesh>;
+};
+
 const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: number; t: number; family: string; i: number; cam: Vector3; showDest: boolean; hitLocal: number }> = ({ l, chart, p, fade, t, family, i, cam, showDest, hitLocal }) => {
   const curve = useMemo(() => curveFor(l, chart), [l, chart]);
   const color = l.kind === "aspect" ? ASPECT_GOLD : colorOf(l.from);
@@ -97,7 +144,6 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
   const glitter = useMemo(() => createLineGlitter(pts, 42, i + 1), [pts, i]);
   const end = houseMid(chart, l.to, 44, 0.1);
   const shown = Math.max(2, Math.floor(n * p));
-  const partial = useMemo(() => pts.length > 1 ? new CatmullRomCurve3(pts.slice(0, shown + 1)) : null, [pts, shown]);
   const tip = pts[Math.min(n, shown)] ?? null;
   const source = chart.bodies.find((body) => body.planet === l.from);
   const sourcePos = source ? bodyPos(source, chart) : null;
@@ -114,18 +160,12 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
   const pulses = [0, 0.33, 0.66].map((o) => pts[Math.floor((((t * 0.45 + o + i * 0.17) % 1) + 1) % 1 * n)]);
   const labelAt = end?.clone().add(V(0, 4.2, 0));
   const midLabel = pts[Math.floor(n * 0.5)]?.clone().add(V(0, 1.4, 0)) ?? null;
-  if (!curve || !partial || !end || !sourcePos || pts.length < 2 || !tip || !labelAt || !midLabel) return null;
+  if (!curve || !end || !sourcePos || pts.length < 2 || !tip || !labelAt || !midLabel) return null;
   return (
     <group>
       {/* Lõi sáng + quầng ngoài: hai ống đồng tâm. */}
-      <mesh>
-        <tubeGeometry args={[partial, 96, thick, 8, false]} />
-        <meshBasicMaterial color={new Color(color).lerp(new Color("#ffffff"), 0.45)} transparent opacity={0.95 * fade} blending={AdditiveBlending} depthWrite={false} />
-      </mesh>
-      <mesh>
-        <tubeGeometry args={[partial, 96, thick * halo, 8, false]} />
-        <meshBasicMaterial color={color} transparent opacity={0.22 * fade} blending={AdditiveBlending} depthWrite={false} side={DoubleSide} />
-      </mesh>
+      <AspectTube curve={curve} steps={n} shown={shown} radius={thick} color={new Color(color).lerp(new Color("#ffffff"), 0.45)} opacity={0.95 * fade} />
+      <AspectTube curve={curve} steps={n} shown={shown} radius={thick * halo} color={color} opacity={0.22 * fade} halo />
       {l.kind === "aspect" && <StellarParticles particles={glitter} opacity={0.9 * fade} progress={p} />}
       {p < 1 && <sprite position={tip} scale={[2.6 * ls, 2.6 * ls, 1]}><spriteMaterial map={glowTexture()} color="#ffffff" transparent opacity={fade} blending={AdditiveBlending} depthWrite={false} /></sprite>}
       {arrived && pulses.map((q, j) => <sprite key={j} position={q} scale={[1.3 * ls, 1.3 * ls, 1]}><spriteMaterial map={glowTexture()} color={color} transparent opacity={0.9 * fade} blending={AdditiveBlending} depthWrite={false} /></sprite>)}

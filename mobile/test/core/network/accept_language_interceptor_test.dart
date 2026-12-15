@@ -4,8 +4,10 @@ import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/network/accept_language_interceptor.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('uses the latest runtime language on each request', () async {
-    final manager = AppLanguageManager();
+    final manager = AppLanguageManager()..updateLanguage('vi');
     final interceptor = AcceptLanguageInterceptor(manager);
     final first = _RecordingHandler();
     final second = _RecordingHandler();

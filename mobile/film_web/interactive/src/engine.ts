@@ -70,7 +70,7 @@ let playbackSceneBeats: SceneCue[] = [];
 let playbackSceneBeatIndex = -1;
 let playbackCameraTrack: PlaybackCameraTrack | null = null;
 let chartReadingCamera: {
-  shots: ChartReadingShot[]; index: number; elapsed: number; from: FilmCam; velocity?: Vector3; flight?: number;
+  shots: ChartReadingShot[]; index: number; elapsed: number; from: FilmCam; velocity?: Vector3; flight?: number; destination?: FilmCam;
 } | null = null;
 let playbackEvents: AudioEvent[] = [];
 let filmReturnPoint: { filmId: string; clock: number; elapsed: number; index: number; opening: boolean; narration: boolean } | null = null;
@@ -89,6 +89,14 @@ const postNative = (message: Record<string, unknown>) => {
 const activeNarrationPlan = () => singleNarrationPlan ?? overviewNarrationPlan ?? narrationPlan;
 
 export const isFilmPlaying = () => C.playing && playbackChart !== null && !singleNarrationPlan;
+
+/** Read ahead in the sequence actually being played, including the shorter Chart Overview. */
+export const upcomingFilmReadings = (chart: FilmChartPayload): readonly FilmReading[] => {
+  if (playbackChart !== chart) return chart.film?.readings ?? [];
+  if (singleNarrationPlan) return [];
+  if (!playingOverview) return chart.film?.readings.slice(playbackIndex + 1) ?? [];
+  return playbackIds.slice(playbackIndex + 1).map((id) => readingForChart(chart, id)).filter((reading) => reading !== null);
+};
 
 const notifyRenderState = () => window.dispatchEvent(new Event("astara-film-render-state"));
 
@@ -315,16 +323,17 @@ const cameraTrackForReading = (
 
 const directedCamera = (track: PlaybackCameraTrack, direction: ReadingDirection, progress: number) => {
   const elapsed = progress * track.durationSeconds;
-  const { variant, detailAt, pullBackAt, aspectAt, leadSeconds } = direction;
+  const { leadSeconds } = direction;
   const lead = track.lead;
   let start = track.start;
   if (lead) {
     const leadCam = cameraRestForTarget(lead.point, 1.1, lead.move, elapsed / leadSeconds, track.portrait);
     if (elapsed < leadSeconds) {
+      const destination = cameraRestForTarget(lead.point, 1.1, lead.move, 0, track.portrait);
       const entryTime = start
-        ? Math.min(cameraFlightSeconds(start, leadCam, LORDSHIP_HOUSE_ENTRY_SECONDS), leadSeconds * 0.6) : 0;
+        ? Math.min(cameraFlightSeconds(start, destination, LORDSHIP_HOUSE_ENTRY_SECONDS), leadSeconds * 0.6) : 0;
       return start && elapsed < entryTime
-        ? cameraFlyArc(start, leadCam, elapsed / entryTime, track.startVelocity, entryTime) : leadCam;
+        ? cameraFlyArc(start, leadCam, elapsed / entryTime, track.startVelocity, entryTime, destination) : leadCam;
     }
     start = leadCam;
   }
@@ -332,6 +341,16 @@ const directedCamera = (track: PlaybackCameraTrack, direction: ReadingDirection,
   const startVelocity = lead ? undefined : track.startVelocity;
   const seconds = elapsed - leadSeconds;
   const durationSeconds = track.durationSeconds - leadSeconds;
+  const camera = directedPose(track, direction, seconds, durationSeconds);
+  const maxFlight = Math.max(CAMERA_ENTRY_SECONDS, durationSeconds * 0.35);
+  if (!start || seconds >= maxFlight) return camera;
+  const destination = directedPose(track, direction, 0, durationSeconds);
+  const flight = Math.min(cameraFlightSeconds(start, destination), maxFlight);
+  return seconds < flight ? cameraFlyArc(start, camera, seconds / flight, startVelocity, flight, destination) : camera;
+};
+
+const directedPose = (track: PlaybackCameraTrack, direction: ReadingDirection, seconds: number, durationSeconds: number) => {
+  const { variant, detailAt, pullBackAt, aspectAt } = direction;
   const k = seconds / durationSeconds;
   const detail = detailAt === undefined ? 0 : smooth((seconds - detailAt) / 1.25)
     * (pullBackAt === undefined ? 1 : 1 - smooth((seconds - pullBackAt) / 2.2));
@@ -361,9 +380,7 @@ const directedCamera = (track: PlaybackCameraTrack, direction: ReadingDirection,
       camera = mixCam(rest, macro, detail);
     }
   }
-  if (!start) return camera;
-  const flight = Math.min(cameraFlightSeconds(start, camera), Math.max(CAMERA_ENTRY_SECONDS, durationSeconds * 0.35));
-  return seconds < flight ? cameraFlyArc(start, camera, seconds / flight, startVelocity, flight) : camera;
+  return camera;
 };
 
 const cameraAtProgress = (progress: number) => {
@@ -473,10 +490,11 @@ const stepChartReadingCamera = (dt: number) => {
   const shot = track.shots[track.index];
   track.elapsed = Math.min(shot.duration, track.elapsed + dt);
   const pose = shot.camera(track.elapsed / shot.duration);
+  const destination = track.destination ??= shot.camera(0);
   const flight = track.flight ??= Math.min(
-    cameraFlightSeconds(track.from, shot.camera(0), track.index === 0 ? 1.25 : 1.05), shot.duration * 0.6);
+    cameraFlightSeconds(track.from, destination, track.index === 0 ? 1.25 : 1.05), shot.duration * 0.6);
   const transition = track.elapsed / flight;
-  C.cam = transition < 1 ? cameraFlyArc(track.from, pose, transition, track.velocity, flight) : pose;
+  C.cam = transition < 1 ? cameraFlyArc(track.from, pose, transition, track.velocity, flight, destination) : pose;
   if (track.elapsed < shot.duration) return;
 
   const next = track.shots[track.index + 1];
@@ -485,6 +503,7 @@ const stepChartReadingCamera = (dt: number) => {
     track.index++;
     track.elapsed = 0;
     track.flight = undefined;
+    track.destination = undefined;
     track.from = C.cam;
     applyChartReadingShot(next);
   } else {

@@ -5,11 +5,14 @@ import 'dart:typed_data';
 
 import 'package:astara/app/router/app_router.dart' show rootNavigatorKey;
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/storage/conversation_cache_cipher.dart';
+import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/common/scaffold/home_scaffold.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
 import 'package:astara/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:astara/data/film/film_playback_file_cache.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
@@ -25,6 +28,7 @@ import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:astara/domain/transit/entities/transit_event_topic.dart';
 import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen.dart';
@@ -108,6 +112,144 @@ const _voiceCases = [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets(
+    'a finished Film reopens and plays without its API or voice pack',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final directory = await Directory.systemTemp.createTemp(
+        'film-replay-test',
+      );
+      final secure = _FilmCacheKeyStore();
+      FilmPlaybackFileCache cache() => FilmPlaybackFileCache(
+        () async => directory,
+        ConversationCacheCipher(
+          secure,
+          keyPrefix: FilmPlaybackFileCache.keyPrefix,
+        ),
+      );
+      final user = UserEntity(
+        id: 'film-offline-replay',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        mode: AstrologyMode.western,
+        accessMode: AccessMode.lifeMap,
+        birthDate: DateTime(1990, 12, 2),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'America/Los_Angeles',
+      );
+      final auth = TestAuthBloc(user: user);
+      addTearDown(auth.close);
+      addTearDown(() => directory.delete(recursive: true));
+
+      Future<WebViewController> open(
+        _FilmRepository film,
+        FilmVoicePackStore voice,
+      ) async {
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: auth),
+              BlocProvider<LifeMapChartBloc>(
+                create: (_) => LifeMapChartBloc(
+                  FakeLifeMapChartRepository(chart: _westernSunChart),
+                )..add(const LifeMapChartEvent.started()),
+              ),
+              RepositoryProvider<IFilmPlaybackCache>.value(value: cache()),
+            ],
+            child: ScreenUtilPlusInit(
+              designSize: const Size(390, 844),
+              builder: (_, _) => MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.western,
+                locale: const Locale('vi'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: FilmScreen(
+                    nativeChrome: true,
+                    isActive: true,
+                    chartIdentity: filmChartIdentity(user),
+                    repository: film,
+                    voicePack: voice,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final key = find.byKey(FilmKey.webView);
+        await _until(
+          tester,
+          'mounted the Film scene',
+          () async => key.evaluate().isNotEmpty,
+        );
+        return WebViewController.fromPlatform(
+          tester.widget<WebViewWidget>(key).platform.params.controller,
+        );
+      }
+
+      final film = _FilmRepository(_westernSunManifest);
+      final web = await open(
+        film,
+        _PendingVietnameseVoicePack()..download.complete(),
+      );
+      await _until(
+        tester,
+        'requested the initial Film',
+        () async => film.requests == 1,
+      );
+      final pcm = base64Encode(Uint8List(24000 * 2));
+      await web.runJavaScript('''
+      window.AstaraFilm.synthesizeVoice = (id, locale, text) => {
+        window.AstaraFilmChannel.postMessage(JSON.stringify({
+          type: 'narration.voiceResult', id, sampleRate: 24000, pcm: '$pcm'
+        }));
+      };
+      const setPlan = window.AstaraFilm.setNarrationPlan;
+      window.AstaraFilm.setNarrationPlan = plan => {
+        window.initialFilmId = plan.filmId;
+        setPlan(plan);
+      };
+    ''');
+      film.deliver.complete();
+      await _until(
+        tester,
+        'prepared the initial Film',
+        () => _has(web, "window.initialFilmId === 'western-sun-film'"),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      final offline = _FilmRepository()..failFirstRequest = true;
+      final unavailableVoice = _PendingVietnameseVoicePack();
+      final replay = await open(offline, unavailableVoice);
+      await _until(tester, 'restored Film without preparation', () async {
+        final play = find.byKey(FilmKey.play);
+        return play.hitTestable().evaluate().isNotEmpty &&
+            find.byKey(FilmKey.playLoading).evaluate().isEmpty &&
+            find.byKey(FilmKey.playStatus).evaluate().isEmpty &&
+            await _has(replay, 'Boolean(window.AstaraFilm?.nativeAction)');
+      });
+      await replay.runJavaScript('''
+        const setClock = window.AstaraFilm.setNarrationClock;
+        window.AstaraFilm.setNarrationClock = (seconds, playing, ...rest) => {
+          if (playing && seconds > 24.9) window.offlineFilmAudioStarted = true;
+          setClock(seconds, playing, ...rest);
+        };
+      ''');
+      await tester.tap(find.byKey(FilmKey.play));
+      await _until(tester, 'plays the cached Film with audio', () async {
+        return find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+            await _has(replay, 'window.offlineFilmAudioStarted === true');
+      });
+      expect(offline.requests, 0);
+      expect(unavailableVoice.downloadRequests, 0);
+      await _captureNativeFilm('offline-replay', locale: 'vi');
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('Birth chart downloads the default voice and plays locally', (
     tester,
   ) async {
@@ -130,7 +272,7 @@ void main() {
     );
     final auth = TestAuthBloc(user: user);
     final chart = LifeMapChartBloc(
-      FakeLifeMapChartRepository(chart: _westernChart),
+      FakeLifeMapChartRepository(chart: _westernSunChart),
     )..add(const LifeMapChartEvent.started());
     addTearDown(auth.close);
     addTearDown(chart.close);
@@ -180,6 +322,16 @@ void main() {
     expect(voice.downloadRequests, 1);
     final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
     final web = WebViewController.fromPlatform(view.platform.params.controller);
+    await _until(tester, 'loads the first two planet models before Play', () {
+      return _has(web, '''
+        (() => {
+          const assets = performance.getEntriesByType('resource')
+            .map(({name}) => new URL(name).pathname);
+          return assets.includes('/models/sun-hero.glb') &&
+            assets.includes('/models/moon.glb');
+        })()
+      ''');
+    });
     final pcm = base64Encode(Uint8List(24000 * 2 * 3));
     await web.runJavaScript('''
       window.__overviewVoices = [];
@@ -202,14 +354,48 @@ void main() {
     });
     expect(
       await _has(web, '''
-        window.__overviewVoices.length === 3 &&
+        window.__overviewVoices.length === 4 &&
         window.__overviewVoices.every(({locale}) => locale === 'vi') &&
-        window.__overviewVoices[2].text.includes('Mặt Trăng')
+        window.__overviewVoices[2].text.includes('Mặt Trời') &&
+        window.__overviewVoices[3].text.includes('Mặt Trăng')
       '''),
       isTrue,
     );
     expect(find.byKey(FilmKey.englishFallback), findsNothing);
     await _captureNativeFilm('local-overview-playing', locale: 'vi');
+    await _until(tester, 'reaches the solar close-up', () async {
+      final title = find.byKey(FilmKey.readingTitle);
+      return title.evaluate().isNotEmpty &&
+          tester.widget<Text>(title).data == 'Mặt Trời ở Sư Tử' &&
+          await _has(
+            web,
+            "document.querySelector('.film-transition-solar') !== null",
+          );
+    });
+    expect(
+      await _has(
+        web,
+        "document.querySelector('.film-sun-closeup video') === null",
+      ),
+      isTrue,
+      reason:
+          'The portrait solar close-up uses the 3D scene without cropping a landscape video',
+    );
+    if (const bool.fromEnvironment('CAPTURE_FILM_HOME')) {
+      await _until(tester, 'presents the solar close-up after its flare', () {
+        return _has(web, '''
+          document.querySelector('.film-transition-solar')?.getAnimations()
+            .some(animation => animation.playState === 'finished') === true
+        ''');
+      });
+      await _captureNativeFilm('sun-zoom', locale: 'vi');
+    }
+    await _until(tester, 'continues from the Sun to the Moon', () async {
+      final title = find.byKey(FilmKey.readingTitle);
+      return title.evaluate().isNotEmpty &&
+          tester.widget<Text>(title).data == 'Mặt Trăng ở Cự Giải';
+    });
+    await _captureNativeFilm('after-moon', locale: 'vi');
     await tester.tap(find.byKey(FilmKey.viewOverview));
     await _until(tester, 'returns to Your Sky', () async {
       return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
@@ -405,16 +591,16 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Retry Film waits for the English fallback and starts playing', (
+  testWidgets('Vietnamese Film retry rejects an English response', (
     tester,
   ) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    const voiceKey = 'film.voice.film-english-fallback';
+    const voiceKey = 'film.voice.film-locale-mismatch';
     final preferences = SharedPreferencesAsync();
     await preferences.setString(voiceKey, 'vi');
     addTearDown(() => preferences.remove(voiceKey));
     final user = UserEntity(
-      id: 'film-english-fallback',
+      id: 'film-locale-mismatch',
       isNewUser: false,
       hasCompletedOnboarding: true,
       language: 'vi',
@@ -431,8 +617,7 @@ void main() {
     )..add(const LifeMapChartEvent.started());
     addTearDown(auth.close);
     addTearDown(chart.close);
-    // Repository tests cover the HTTP retry. Here the initial request fails
-    // and the explicit retry delivers the fallback manifest.
+    // Simulate a backend returning the wrong language on Retry.
     final film = _FilmRepository(_westernManifest)..failFirstRequest = true;
 
     await tester.pumpWidget(
@@ -449,6 +634,7 @@ void main() {
             locale: const Locale('vi'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            navigatorKey: rootNavigatorKey,
             home: Scaffold(
               body: FilmScreen(
                 nativeChrome: true,
@@ -468,7 +654,7 @@ void main() {
     final fallback = find.byKey(FilmKey.englishFallback);
     await _until(
       tester,
-      'shows the retry control after both languages fail',
+      'shows the retry control after the Vietnamese request fails',
       () async {
         final status = find.byKey(FilmKey.playStatus);
         return film.requests == 1 &&
@@ -479,371 +665,329 @@ void main() {
     );
     expect(film.locale, 'vi');
     expect(fallback, findsNothing);
+    final error = find.byKey(FilmKey.generationErrorToast);
+    await _until(
+      tester,
+      'dismisses the initial service error before retrying',
+      () async => error.evaluate().isEmpty,
+    );
     final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
     final web = WebViewController.fromPlatform(view.platform.params.controller);
-    final pcm = base64Encode(Uint8List(22050 * 2 * 3));
     await web.runJavaScript('''
-      (() => {
-        const api = window.AstaraFilm;
-        const setPlan = api.setNarrationPlan;
-        const nativeAction = api.nativeAction;
-        api.nativeAction = (action, value) => {
-          (window.__fallbackActions ??= []).push(action);
-          nativeAction(action, value);
-        };
-        api.setNarrationPlan = plan => {
-          window.__fallbackPlanReady = true;
-          setPlan(plan);
-        };
-        api.synthesizeVoice = (id, locale, text) => {
-          (window.__fallbackVoices ??= []).push(locale);
-          window.AstaraFilmChannel.postMessage(JSON.stringify({
-            type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
-          }));
-        };
-        const channel = window.AstaraFilmChannel;
-        const send = channel.postMessage.bind(channel);
-        window.AstaraFilmChannel = {postMessage: message => {
-          if (message.startsWith('{')) {
-            const event = JSON.parse(message);
-            if (event.type === 'narration.prepare') window.__fallbackRequest = event;
-            if (event.type === 'film.ui') {
-              const {view, playing, active, playStatus, reading} = event;
-              window.__fallbackUi = {view, playing, active, playStatus, caption: reading?.caption};
-            }
-            if (event.type === 'narration.playOpening' || event.type === 'narration.playFilm')
-              (window.__fallbackPlayback ??= []).push(event.type);
-          }
-          send(message);
-        }};
-      })();
+      window.localeMismatchSynthesisCalls = 0;
+      window.AstaraFilm.synthesizeVoice = () => window.localeMismatchSynthesisCalls++;
     ''');
     await tester.tap(play);
-    await _until(tester, 'starts a single retry', () async {
-      return film.requests == 2 && film.retried;
+    await _until(tester, 'starts a single Vietnamese retry', () async {
+      return film.requests == 2 && film.retried && film.locale == 'vi';
     });
     film.deliver.complete();
-    await _until(tester, 'prepares English narration', () {
-      return _has(web, '''
-        window.__fallbackPlanReady === true &&
-        window.__fallbackRequest.locale === 'en' &&
-        window.__fallbackRequest.readings.every(reading => reading.locale === 'en') &&
-        window.__fallbackVoices.length > 0 &&
-        window.__fallbackVoices.every(locale => locale === 'en')
-      ''');
-    });
-    final caption = find.byKey(FilmKey.readingCaption);
-    try {
-      await _until(
-        tester,
-        'starts English playback without another tap',
-        () async {
-          return caption.evaluate().isNotEmpty &&
-              tester.widget<Text>(caption).data == 'The sky is yours to read.';
-        },
-      );
-    } on TestFailure {
-      final trace = await web.runJavaScriptReturningResult('''
-        JSON.stringify({ actions: window.__fallbackActions, ui: window.__fallbackUi,
-          playback: window.__fallbackPlayback, visibility: document.visibilityState })
-      ''');
-      fail('Retry did not start English playback. Film trace: $trace');
-    }
-    expect(
-      tester.widget<Text>(fallback).data,
-      'Bài đọc và lời dẫn bằng tiếng Anh',
+    await _until(
+      tester,
+      'reports the language mismatch without playback',
+      () async {
+        return error.evaluate().isNotEmpty &&
+            tester.widget<Text>(error).data ==
+                AppLocalizations.of(tester.element(error))!.filmInvalidManifest;
+      },
     );
-    await _captureNativeFilm('english-fallback-playing', locale: 'vi');
-    await tester.tap(find.byKey(FilmKey.viewOverview));
-    await _until(tester, 'returns to the Vietnamese chart overview', () async {
-      return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
-          fallback.evaluate().isNotEmpty;
-    });
-    await _captureNativeFilm('english-fallback-overview', locale: 'vi');
-    expect(await preferences.getString(voiceKey), 'vi');
-    expect(Localizations.localeOf(tester.element(fallback)).languageCode, 'vi');
+    expect(find.byKey(FilmKey.englishFallback), findsNothing);
+    expect(find.byKey(FilmKey.reading), findsNothing);
     expect(film.requests, 2);
+    expect(
+      await _has(web, 'window.localeMismatchSynthesisCalls === 0'),
+      isTrue,
+    );
+    await _captureNativeFilm('mismatched-language-rejected', locale: 'vi');
+    await _until(
+      tester,
+      'dismisses the language mismatch toast',
+      () async => error.evaluate().isEmpty,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets(
-    'Native Vietnamese Explore keeps full Film playback on Your Sky',
-    (tester) async {
-      const realVoice = bool.fromEnvironment('FILM_VOICE_DEVICE_TEST');
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      final user = UserEntity(
-        id: 'film-replay-journey',
-        isNewUser: false,
-        hasCompletedOnboarding: true,
-        language: 'vi',
-        mode: AstrologyMode.western,
-        accessMode: AccessMode.lifeMap,
-        birthDate: DateTime(1990, 12, 2),
-        birthHour: 6,
-        birthMinute: 30,
-        birthTimezone: 'America/Los_Angeles',
-      );
-      final auth = TestAuthBloc(user: user);
-      final chart = LifeMapChartBloc(
-        FakeLifeMapChartRepository(chart: _westernSunChart),
-      )..add(const LifeMapChartEvent.started());
-      final film = _FilmRepository(_westernSunManifest);
-      final fakeVoice = _PendingVietnameseVoicePack()..download.complete();
-      addTearDown(auth.close);
-      addTearDown(chart.close);
-      await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<AuthBloc>.value(value: auth),
-            BlocProvider<LifeMapChartBloc>.value(value: chart),
-          ],
-          child: ScreenUtilPlusInit(
-            designSize: const Size(390, 844),
-            builder: (_, _) => MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.western,
-              locale: const Locale('vi'),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: Scaffold(
-                body: FilmScreen(
-                  nativeChrome: true,
-                  isActive: true,
-                  chartIdentity: filmChartIdentity(user),
-                  repository: film,
-                  voicePack: realVoice ? FilmVoicePackStore() : fakeVoice,
-                  downloadMissingVoicePack: true,
-                ),
+  testWidgets('Native Vietnamese Explore keeps full Film playback on Your Sky', (
+    tester,
+  ) async {
+    const realVoice = bool.fromEnvironment('FILM_VOICE_DEVICE_TEST');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'film-replay-journey',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      mode: AstrologyMode.western,
+      accessMode: AccessMode.lifeMap,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernSunChart),
+    )..add(const LifeMapChartEvent.started());
+    final film = _FilmRepository(_westernSunManifest);
+    final fakeVoice = _PendingVietnameseVoicePack()..download.complete();
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.western,
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: FilmScreen(
+                nativeChrome: true,
+                isActive: true,
+                chartIdentity: filmChartIdentity(user),
+                repository: film,
+                voicePack: realVoice ? FilmVoicePackStore() : fakeVoice,
+                downloadMissingVoicePack: true,
               ),
             ),
           ),
         ),
-      );
-      await _until(
-        tester,
-        'mounted Film',
-        () async =>
-            find.byKey(FilmKey.webView).evaluate().isNotEmpty &&
-            film.requests == 1,
-      );
-      final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
-      final web = WebViewController.fromPlatform(
-        view.platform.params.controller,
-      );
-      final pcm = base64Encode(Uint8List(22050 * 2));
-      await web.runJavaScript('''
-      (() => {
-        const channel = window.AstaraFilmChannel;
-        const post = channel.postMessage.bind(channel);
-        window.filmTestPlayedReadings = new Set();
-        window.filmTestFullStarts = 0;
-        window.filmTestStops = 0;
-        window.AstaraFilmChannel = { postMessage: message => {
-          if (message.startsWith('{')) {
-            const state = JSON.parse(message);
-            if (state.type === 'narration.playOpening' || state.type === 'narration.playFilm') window.filmTestFullStarts++;
-            if (state.type === 'narration.stop') window.filmTestStops++;
-            if (state.type === 'film.ui') {
-              window.filmTestPlayback = state;
-              if (state.reading) {
-                window.filmTestLastReading = [state.reading.id, state.playing];
-                if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
+      ),
+    );
+    await _until(
+      tester,
+      'mounted Film',
+      () async =>
+          find.byKey(FilmKey.webView).evaluate().isNotEmpty &&
+          film.requests == 1,
+    );
+    final view = tester.widget<WebViewWidget>(find.byKey(FilmKey.webView));
+    final web = WebViewController.fromPlatform(view.platform.params.controller);
+    final pcm = base64Encode(Uint8List(22050 * 2));
+    await web.runJavaScript('''
+        (() => {
+          const channel = window.AstaraFilmChannel;
+          const post = channel.postMessage.bind(channel);
+          window.filmTestPlayedReadings = new Set();
+          window.filmTestFullStarts = 0;
+          window.filmTestStops = 0;
+          window.AstaraFilmChannel = { postMessage: message => {
+            if (message.startsWith('{')) {
+              const state = JSON.parse(message);
+              if (state.type === 'narration.playOpening' || state.type === 'narration.playFilm') window.filmTestFullStarts++;
+              if (state.type === 'narration.stop') window.filmTestStops++;
+              if (state.type === 'film.ui') {
+                window.filmTestPlayback = state;
+                if (state.reading) {
+                  window.filmTestLastReading = [state.reading.id, state.playing];
+                  if (state.playing && state.locked) window.filmTestPlayedReadings.add(state.reading.id);
+                }
               }
             }
-          }
-          post(message);
-        }};
-        const api = window.AstaraFilm;
-        const setClock = api.setNarrationClock;
-        api.setNarrationClock = (seconds, playing, rate, completed) => {
-          const end = window.filmTestPlan?.totalDuration;
-          if (end && window.filmTestPlayback?.view === 'closing' &&
-              (completed || seconds >= end - 0.5)) {
-            if (completed) window.filmTestClosingCompleted = true;
-            // Simulate a platform clock that stops just before the planned end.
-            setClock(end - 0.25, false, rate, completed);
-          } else {
-            setClock(seconds, playing, rate, completed);
-          }
-        };
-        const setPlan = api.setNarrationPlan;
-        api.setNarrationPlan = plan => { window.filmTestPlan = plan; setPlan(plan); };
-        const setSingle = api.setSingleNarrationPlan;
-        api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
-        if (!$realVoice) api.synthesizeVoice = (id, locale, text) => {
-          window.AstaraFilmChannel.postMessage(JSON.stringify({
-            type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
-          }));
-        };
-      })();
-    ''');
-      film.deliver.complete();
-      await _until(
-        tester,
-        'prepared Vietnamese Film narration',
-        () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
-      );
-      await web.runJavaScript(
-        "window.AstaraFilm.nativeAction('reading', 'identity');",
-      );
-      await _until(
-        tester,
-        'showed the reading and its main Play control',
-        () async =>
-            find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
-            find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
-      );
-      expect(find.byKey(FilmKey.replayReading), findsNothing);
-      await _captureNativeFilm('reading-without-replay', locale: 'vi');
-      await web.runJavaScript('window.filmTestStops = 0;');
-      await tester.tap(find.byKey(FilmKey.play));
-      await _until(
-        tester,
-        'synthesized the selected reading',
-        () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
-      );
-      await _until(
-        tester,
-        'restored the same reading after its audio ended',
-        () {
-          return _has(web, '''
-          window.filmTestStops === 1 && window.filmTestPlayback?.view === 'reading' &&
-          window.filmTestPlayback?.reading?.id === 'identity' &&
-          window.filmTestPlayback?.reading?.caption === undefined &&
-          window.filmTestPlayback?.playing === false
-        ''');
-        },
-      );
-      await _captureNativeFilm(
-        'single-reading-returned-to-start',
-        locale: 'vi',
-      );
-      await tester.tap(find.byKey(FilmKey.viewOverview));
-      final info = find.byKey(FilmKey.imageInformation);
-      await _until(
-        tester,
-        'returns to the chart with image information',
-        () async =>
-            find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
-            info.hitTestable().evaluate().isNotEmpty,
-      );
-      await tester.tap(info);
-      final close = find.byKey(FilmKey.creditsClose);
-      await _until(
-        tester,
-        'shows the native image information header',
-        () async =>
-            find.byKey(FilmKey.creditsTitle).evaluate().isNotEmpty &&
-            close.hitTestable().evaluate().isNotEmpty,
-      );
-      await tester.tap(close);
-      await _until(
-        tester,
-        'dismisses the credits',
-        () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
-      );
-      await tester.tap(find.byKey(FilmKey.allReadings));
-      final explore = find.byKey(FilmKey.exploreSheet);
-      final exploreClose = find.byKey(FilmKey.exploreClose);
-      await _until(
-        tester,
-        'opens Explore with the personal chart readings',
-        () async =>
-            explore.hitTestable().evaluate().isNotEmpty &&
-            find.byKey(FilmKey.exploreFirstGroupTitle).evaluate().isNotEmpty,
-      );
-      expect(find.byKey(FilmKey.exploreOverviewFilm), findsNothing);
-      expect(find.byKey(FilmKey.readingEntry('overview')), findsNothing);
-      expect(find.byKey(FilmKey.play).hitTestable(), findsNothing);
-      await _captureNativeFilm('explore-categories', locale: 'vi');
-      await tester.tap(exploreClose);
-      await _until(
-        tester,
-        'returns to Your Sky with its Play button',
-        () async {
-          return explore.evaluate().isEmpty &&
-              find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty;
-        },
-      );
-      await web.runJavaScript('''
-        const api = window.AstaraFilm;
-        api.setNarrationError('Voice unavailable', window.filmTestPlan.filmId);
-        api.nativeAction('reading', 'body-sun');
-        window.filmTestFullStarts = 0;
+            post(message);
+          }};
+          const api = window.AstaraFilm;
+          const setClock = api.setNarrationClock;
+          api.setNarrationClock = (seconds, playing, rate, completed) => {
+            const end = window.filmTestPlan?.totalDuration;
+            if (end && window.filmTestPlayback?.view === 'closing' &&
+                (completed || seconds >= end - 0.5)) {
+              if (completed) window.filmTestClosingCompleted = true;
+              // Simulate a platform clock that stops just before the planned end.
+              setClock(end - 0.25, false, rate, completed);
+            } else {
+              setClock(seconds, playing, rate, completed);
+            }
+          };
+          const setPlan = api.setNarrationPlan;
+          api.setNarrationPlan = plan => { window.filmTestPlan = plan; setPlan(plan); };
+          const retryNarration = api.retryNarration;
+          api.retryNarration = () => {
+            window.filmTestRetriedVoice = true;
+            retryNarration();
+          };
+          const setSingle = api.setSingleNarrationPlan;
+          api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
+          if (!$realVoice) api.synthesizeVoice = (id, locale, text) => {
+            const reply = () => window.AstaraFilmChannel.postMessage(JSON.stringify({
+              type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
+            }));
+            if (window.filmTestVoiceBlocked) window.filmTestPendingVoice = reply;
+            else reply();
+          };
+        })();
       ''');
-      await _until(
-        tester,
-        'showed the selected reading without voice',
-        () async {
-          return find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
-              await _has(web, "window.filmTestLastReading?.[0] === 'body-sun'");
-        },
-      );
-      await tester.tap(find.byKey(FilmKey.play));
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(
-        await web.runJavaScriptReturningResult('window.filmTestFullStarts'),
-        0,
-        reason: 'A reading without narration must not start the full Film',
-      );
-      expect(
-        await _has(web, 'window.filmTestLastReading?.[1] === true'),
-        isFalse,
-        reason: 'A reading without narration must not play silently',
-      );
-      expect(find.byKey(FilmKey.reading), findsOneWidget);
-      await _captureNativeFilm('single-reading-voice-retry', locale: 'vi');
-      await tester.tap(find.byKey(FilmKey.viewOverview));
-      await _until(tester, 'returned from the selected reading', () async {
-        return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
-      });
-      await web.runJavaScript(
-        'window.AstaraFilm.setNarrationPlan(window.filmTestPlan);',
-      );
-      await _until(
-        tester,
-        'became visible for the animated opening',
-        () => _has(web, '!document.hidden'),
-      );
-      await web.runJavaScript('window.filmTestPlayedReadings.clear();');
-      await _captureNativeFilm('edge-your-sky', locale: 'vi');
-      await tester.tap(find.byKey(FilmKey.play));
-      final planetaryTitle = find.byKey(FilmKey.readingTitle);
-      await _until(
-        tester,
-        'played past the Sun when started from the main chart',
-        () async =>
-            planetaryTitle.evaluate().isNotEmpty &&
-            tester.widget<Text>(planetaryTitle).data == 'Mặt Trăng ở Cự Giải' &&
-            find.byKey(FilmKey.readingPlacement).evaluate().isNotEmpty &&
-            await _has(web, '''
-              window.filmTestPlayback?.reading?.id === 'personality' &&
-              [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
-            '''),
-      );
-      final reading = find.byKey(FilmKey.reading);
-      final stage = tester.getRect(find.byKey(FilmKey.webView));
-      expect(tester.getBottomLeft(reading), stage.bottomLeft);
-      expect(tester.getBottomRight(reading), stage.bottomRight);
-      final placement = tester.widget<Text>(
-        find.byKey(FilmKey.readingPlacement),
-      );
-      expect(placement.data, contains('Nhà 5'));
-      expect(placement.style?.fontFamily, 'IBM Plex Mono');
-      expect(
-        tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap,
-        isNull,
-      );
-      final controls = find.byKey(FilmKey.imageInformation);
-      final safeBottom = MediaQuery.viewPaddingOf(
-        tester.element(reading),
-      ).bottom;
-      expect(controls.hitTestable(), findsOneWidget);
-      expect(
-        tester.getBottomLeft(controls).dy,
-        lessThanOrEqualTo(stage.bottom - safeBottom),
-      );
-      await _captureNativeFilm('full-film-past-sun', locale: 'vi');
+    film.deliver.complete();
+    await _until(
+      tester,
+      'prepared Vietnamese Film narration',
+      () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
+    );
+    await web.runJavaScript(
+      "window.AstaraFilm.nativeAction('reading', 'identity');",
+    );
+    await _until(
+      tester,
+      'showed the reading and its main Play control',
+      () async =>
+          find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+          find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
+    );
+    expect(find.byKey(FilmKey.replayReading), findsNothing);
+    await _captureNativeFilm('reading-without-replay', locale: 'vi');
+    await web.runJavaScript('window.filmTestStops = 0;');
+    await tester.tap(find.byKey(FilmKey.play));
+    await _until(
+      tester,
+      'synthesized the selected reading',
+      () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
+    );
+    await _until(tester, 'restored the same reading after its audio ended', () {
+      return _has(web, '''
+            window.filmTestStops === 1 && window.filmTestPlayback?.view === 'reading' &&
+            window.filmTestPlayback?.reading?.id === 'identity' &&
+            window.filmTestPlayback?.reading?.caption === undefined &&
+            window.filmTestPlayback?.playing === false
+          ''');
+    });
+    await _captureNativeFilm('single-reading-returned-to-start', locale: 'vi');
+    await tester.tap(find.byKey(FilmKey.viewOverview));
+    final info = find.byKey(FilmKey.imageInformation);
+    await _until(
+      tester,
+      'returns to the chart with image information',
+      () async =>
+          find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+          info.hitTestable().evaluate().isNotEmpty,
+    );
+    await tester.tap(info);
+    final close = find.byKey(FilmKey.creditsClose);
+    await _until(
+      tester,
+      'shows the native image information header',
+      () async =>
+          find.byKey(FilmKey.creditsTitle).evaluate().isNotEmpty &&
+          close.hitTestable().evaluate().isNotEmpty,
+    );
+    await tester.tap(close);
+    await _until(
+      tester,
+      'dismisses the credits',
+      () async => find.byKey(FilmKey.creditsSheet).evaluate().isEmpty,
+    );
+    await tester.tap(find.byKey(FilmKey.allReadings));
+    final explore = find.byKey(FilmKey.exploreSheet);
+    final exploreClose = find.byKey(FilmKey.exploreClose);
+    await _until(
+      tester,
+      'opens Explore with the personal chart readings',
+      () async =>
+          explore.hitTestable().evaluate().isNotEmpty &&
+          find.byKey(FilmKey.exploreFirstGroupTitle).evaluate().isNotEmpty,
+    );
+    expect(find.byKey(FilmKey.exploreOverviewFilm), findsNothing);
+    expect(find.byKey(FilmKey.readingEntry('overview')), findsNothing);
+    expect(find.byKey(FilmKey.play).hitTestable(), findsNothing);
+    await _captureNativeFilm('explore-categories', locale: 'vi');
+    await tester.tap(exploreClose);
+    await _until(tester, 'returns to Your Sky with its Play button', () async {
+      return explore.evaluate().isEmpty &&
+          find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty;
+    });
+    await web.runJavaScript('''
+          const api = window.AstaraFilm;
+          window.filmTestVoiceBlocked = true;
+          api.setNarrationError('Voice unavailable', window.filmTestPlan.filmId);
+          api.nativeAction('reading', 'body-sun');
+          window.filmTestFullStarts = 0;
+        ''');
+    await _until(tester, 'showed the selected reading without voice', () async {
+      return find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+          await _has(web, '''
+                  window.filmTestLastReading?.[0] === 'body-sun' &&
+                  window.filmTestPlayback?.playStatus === 'voiceFailed'
+                ''');
+    });
+    await tester.tap(find.byKey(FilmKey.play));
+    await _until(tester, 'requests a voice retry without playing silently', () {
+      return _has(web, '''
+            window.filmTestRetriedVoice === true &&
+            ($realVoice || typeof window.filmTestPendingVoice === 'function')
+          ''');
+    });
+    expect(
+      await web.runJavaScriptReturningResult('window.filmTestFullStarts'),
+      0,
+      reason: 'A reading without narration must not start the full Film',
+    );
+    expect(
+      await _has(web, 'window.filmTestLastReading?.[1] === true'),
+      isFalse,
+      reason: 'A reading without narration must not play silently',
+    );
+    expect(find.byKey(FilmKey.reading), findsOneWidget);
+    await _captureNativeFilm('single-reading-voice-retry', locale: 'vi');
+    await tester.tap(find.byKey(FilmKey.viewOverview));
+    await _until(tester, 'returned from the selected reading', () async {
+      return find.byKey(FilmKey.overview).evaluate().isNotEmpty;
+    });
+    await web.runJavaScript(
+      'window.filmTestVoiceBlocked = false; window.filmTestPendingVoice?.();',
+    );
+    await _until(
+      tester,
+      'prepared narration again before starting the Film',
+      () => _has(web, "window.filmTestPlayback?.playStatus === 'ready'"),
+    );
+    await _until(
+      tester,
+      'became visible for the animated opening',
+      () => _has(web, '!document.hidden'),
+    );
+    await web.runJavaScript('window.filmTestPlayedReadings.clear();');
+    await _captureNativeFilm('edge-your-sky', locale: 'vi');
+    await _startFilmFrameAudit(web);
+    await tester.tap(find.byKey(FilmKey.play));
+    final planetaryTitle = find.byKey(FilmKey.readingTitle);
+    await _until(
+      tester,
+      'played past the Sun when started from the main chart',
+      () async =>
+          planetaryTitle.evaluate().isNotEmpty &&
+          tester.widget<Text>(planetaryTitle).data == 'Mặt Trăng ở Cự Giải' &&
+          find.byKey(FilmKey.readingPlacement).evaluate().isNotEmpty &&
+          await _has(web, '''
+                window.filmTestPlayback?.reading?.id === 'personality' &&
+                [...window.filmTestPlayedReadings].join(',').includes('identity,personality')
+              '''),
+    );
+    final reading = find.byKey(FilmKey.reading);
+    final stage = tester.getRect(find.byKey(FilmKey.webView));
+    expect(tester.getBottomLeft(reading), stage.bottomLeft);
+    expect(tester.getBottomRight(reading), stage.bottomRight);
+    final placement = tester.widget<Text>(find.byKey(FilmKey.readingPlacement));
+    expect(placement.data, contains('Nhà 5'));
+    expect(placement.style?.fontFamily, 'IBM Plex Mono');
+    expect(
+      tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap,
+      isNull,
+    );
+    final controls = find.byKey(FilmKey.imageInformation);
+    final safeBottom = MediaQuery.viewPaddingOf(tester.element(reading)).bottom;
+    expect(controls.hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(controls).dy,
+      lessThanOrEqualTo(stage.bottom - safeBottom),
+    );
+    await _captureNativeFilm('full-film-past-sun', locale: 'vi');
+    // Measure uninterrupted playback. The ordinary journey checks pause/resume.
+    if (!_auditFilmFrames) {
       final play = find.byKey(FilmKey.play);
       final caption = find.byKey(FilmKey.readingCaption);
       final ask = find.byKey(FilmKey.ask);
@@ -852,9 +996,9 @@ void main() {
       await tester.tap(play);
       await _until(tester, 'pauses on the same reading', () async {
         return await _has(web, '''
-          window.filmTestPlayback?.reading?.id === 'personality' &&
-          window.filmTestPlayback?.playing === false
-        ''') &&
+              window.filmTestPlayback?.reading?.id === 'personality' &&
+              window.filmTestPlayback?.playing === false
+            ''') &&
             tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap !=
                 null;
       });
@@ -866,47 +1010,44 @@ void main() {
       await tester.tap(play);
       await _until(tester, 'resumes on the same reading', () async {
         return await _has(web, '''
-          window.filmTestPlayback?.reading?.id === 'personality' &&
-          window.filmTestPlayback?.playing === true
-        ''') &&
+              window.filmTestPlayback?.reading?.id === 'personality' &&
+              window.filmTestPlayback?.playing === true
+            ''') &&
             tester.widget<InkWell>(find.byKey(FilmKey.nextReading)).onTap ==
                 null;
       });
       expect(tester.getRect(reading), playingBounds);
       expect(tester.getRect(ask), playingAsk);
       await _captureNativeFilm('planet-reading-resumed', locale: 'vi');
-      await _until(
-        tester,
-        'shows the closing shot with its transport controls',
-        () async =>
-            find.byKey(FilmKey.reading).evaluate().isEmpty &&
-            find.byKey(FilmKey.overview).evaluate().isEmpty &&
-            find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty &&
-            await _has(web, "window.filmTestPlayback?.view === 'closing'"),
-      );
-      expect(tester.getSize(find.byKey(FilmKey.play)).height, lessThan(60));
-      await _captureNativeFilm('closing-compact', locale: 'vi');
-      await _until(
-        tester,
-        'returned to the chart after the full Film closing',
-        () async {
-          return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
-              await _has(web, 'window.filmTestClosingCompleted === true');
-        },
-      );
-      await _captureNativeFilm('full-film-returned-to-chart', locale: 'vi');
-      await tester.tap(find.byKey(FilmKey.play));
-      await _until(
-        tester,
-        'started a new opening without regenerating Film',
-        () {
-          return _has(web, "window.filmTestPlayback?.view === 'opening'");
-        },
-      );
-      expect(film.requests, 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+    }
+    await _until(
+      tester,
+      'shows the closing shot with its transport controls',
+      () async =>
+          find.byKey(FilmKey.reading).evaluate().isEmpty &&
+          find.byKey(FilmKey.overview).evaluate().isEmpty &&
+          find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty &&
+          await _has(web, "window.filmTestPlayback?.view === 'closing'"),
+    );
+    expect(tester.getSize(find.byKey(FilmKey.play)).height, lessThan(60));
+    await _captureNativeFilm('closing-compact', locale: 'vi');
+    await _until(
+      tester,
+      'returned to the chart after the full Film closing',
+      () async {
+        return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+            await _has(web, 'window.filmTestClosingCompleted === true');
+      },
+    );
+    await _saveFilmFrameAudit(web);
+    await _captureNativeFilm('full-film-returned-to-chart', locale: 'vi');
+    await tester.tap(find.byKey(FilmKey.play));
+    await _until(tester, 'started a new opening without regenerating Film', () {
+      return _has(web, "window.filmTestPlayback?.view === 'opening'");
+    });
+    expect(film.requests, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('native Film controls open readings in the same scene WebView', (
     tester,
@@ -1556,10 +1697,11 @@ void main() {
       return _has(web, "document.querySelector('.drawer') !== null");
     });
     expect(
-      await _has(web, '''
+      await _has(web, r'''
         [...document.querySelectorAll('.drawer h3')]
           .some(heading => heading.textContent === 'Nakshatra' &&
-            heading.parentElement.querySelectorAll('button').length === 27) &&
+            heading.parentElement.querySelectorAll('button').length === 27 &&
+            !/[\u0900-\u097f]/.test(heading.parentElement.textContent)) &&
         !document.querySelector('.drawer').textContent.includes('GOING DEEPER')
       '''),
       isTrue,
@@ -1915,7 +2057,7 @@ void main() {
     '''),
       );
       expect(sky.requests, hasLength(3));
-      if (const bool.fromEnvironment('FILM_CAPTURE_SKY')) {
+      if (_auditFilmFrames || const bool.fromEnvironment('FILM_CAPTURE_SKY')) {
         await _measureSkyPlayback(tester, web);
       }
       await click(play);
@@ -3012,8 +3154,20 @@ void main() {
               if (!(event.target instanceof HTMLVideoElement) ||
                   !event.target.src.endsWith('/video/earth-dive.mp4')) return;
               (window.filmTestEarthEvents ??= []).push(name);
+              if (name === 'loadedmetadata') {
+                window.filmTestEarthMetadataMs =
+                  performance.now();
+              }
             }, true);
           }
+          const context = WebGL2RenderingContext.prototype;
+          const bufferData = context.bufferData;
+          window.filmTestOpeningBuffers = 0;
+          context.bufferData = function (...args) {
+            const elapsed = performance.now() - window.filmTestOpeningAt;
+            if (elapsed >= 2000 && elapsed < 3500) window.filmTestOpeningBuffers++;
+            return bufferData.apply(this, args);
+          };
           bridge.setNarrationPlan = (plan) => {
             if (plan.filmId === '${_manifest.filmId}') {
               window.filmTestPlan = plan;
@@ -3111,6 +3265,11 @@ void main() {
         reason: 'Preparing narration must leave the Film at the Play button',
       );
       if (Platform.isIOS) {
+        await _until(tester, 'buffers Earth dive on Your Sky before Play', () {
+          return _has(web, r'''
+            document.querySelector('video[src$="earth-dive.mp4"]')?.readyState >= 1
+          ''');
+        });
         // Simulate a previous player leaving the shared session on ambient.
         await (await AudioSession.instance).configure(
           const AudioSessionConfiguration(
@@ -3119,6 +3278,7 @@ void main() {
         );
       }
       await web.runJavaScript(
+        'window.filmTestOpeningAt = performance.now(); '
         "document.querySelector('[aria-label=\"$playLabel\"]').click()",
       );
       if (voiceReady) {
@@ -3148,6 +3308,26 @@ void main() {
             })()
           ''');
         });
+        final openingBuffers = await web.runJavaScriptReturningResult(
+          'window.filmTestOpeningBuffers',
+        );
+        expect(
+          await _has(
+            web,
+            'window.filmTestEarthMetadataMs < window.filmTestOpeningAt',
+          ),
+          isTrue,
+          reason: 'Load the video on Your Sky before starting the animation',
+        );
+        debugPrint(
+          'Film opening: $openingBuffers new GPU buffers during the rewind',
+        );
+        await _captureNativeFilm('after-earth-dive', mode: 'vedic');
+        expect(
+          num.parse(openingBuffers.toString()),
+          lessThan(80),
+          reason: 'Reuse geometry while the planets move along their orbits',
+        );
         expect(
           await _has(web, 'window.filmTestFullFilmStarts.length === 0'),
           isTrue,
@@ -3165,14 +3345,15 @@ void main() {
             })()
           ''');
         });
+        await web.runJavaScript(r'''
+          window.filmTestEarthVideo = document.querySelector('video[src$="earth-dive.mp4"]');
+          window.filmTestEarthTimeBeforePause = window.filmTestEarthVideo.currentTime;
+        ''');
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.inactive,
         );
         await _until(tester, 'suspended the video while Film was inactive', () {
-          return _has(
-            web,
-            r'''document.querySelector('video[src$="earth-dive.mp4"]') === null''',
-          );
+          return _has(web, 'window.filmTestEarthVideo.paused === true');
         });
         await web.runJavaScript('window.filmTestEarthEvents = []');
         tester.binding.handleAppLifecycleStateChanged(
@@ -3182,16 +3363,14 @@ void main() {
           return _has(web, r'''
             (() => {
               const video = document.querySelector('video[src$="earth-dive.mp4"]');
-              return video !== null && !video.paused && video.currentTime > 0.75 &&
+              return video === window.filmTestEarthVideo && !video.paused &&
+                video.currentTime > window.filmTestEarthTimeBeforePause + 0.15 &&
                 window.filmTestEarthEvents.includes('playing') &&
                 document.querySelector('.film-opening-controls') === null;
             })()
           ''');
         });
         await _capture(tester, 'earth-dive-automatic-resume', 'vedic');
-        await web.runJavaScript(r'''
-          window.filmTestEarthVideo = document.querySelector('video[src$="earth-dive.mp4"]');
-        ''');
         await _until(tester, 'passed the Earth dive cut without pausing', () {
           return _has(web, r'''
             !window.filmTestEarthEvents?.includes('error') &&
@@ -3219,7 +3398,7 @@ void main() {
         return _has(web, '''
           (() => {
             const caption = document.querySelector('.film-caption-markdown');
-            if (caption?.innerText !== $first ||
+            if (caption?.textContent.trim() !== $first ||
                 ($voiceReady && (!caption.querySelector('.film-caption-phrase-current') ||
                   window.filmTestNativeClock?.playing !== true ||
                   window.filmTestNativeClock.seconds <= window.filmTestPlan.openingDuration + 0.15))) return false;
@@ -3237,7 +3416,7 @@ void main() {
       ''');
       expect(
         await _has(web, '''
-          document.querySelector('.film-caption-markdown')?.innerText === $first &&
+          document.querySelector('.film-caption-markdown')?.textContent.trim() === $first &&
           document.querySelector('.film-reading [aria-label="Pause film"]:enabled') !== null
         '''),
         isTrue,
@@ -3284,7 +3463,7 @@ void main() {
       ''');
       await _until(tester, 'went back to the first reading while paused', () {
         return _has(web, '''
-          document.querySelector('.film-caption-markdown')?.innerText === $first
+          document.querySelector('.film-caption-markdown')?.textContent.trim() === $first
         ''');
       });
       await web.runJavaScript(
@@ -3572,10 +3751,17 @@ Future<void> _expectAshleshaArticle(
     isTrue,
     reason: 'Ashlesha includes the same tagline, symbol and power in $mode',
   );
-  if (Platform.isIOS && const bool.fromEnvironment('FILM_CAPTURE_EVIDENCE')) {
-    await web.runJavaScript('''
+  await web.runJavaScript('''
       document.querySelector('[data-film-caption-expand][aria-expanded="false"]')?.click();
-    ''');
+  ''');
+  expect(
+    await _has(web, r'''
+      !/[\u0900-\u097f]/.test(document.querySelector('#film-reading-content').textContent)
+    '''),
+    isTrue,
+    reason: 'The expanded mansion article has no Sanskrit subtitle in $mode',
+  );
+  if (Platform.isIOS && const bool.fromEnvironment('FILM_CAPTURE_EVIDENCE')) {
     await _capture(tester, 'after-ashlesha-content', mode, web: web);
   }
 }
@@ -3651,6 +3837,72 @@ Future<void> _captureFilmVoice(String locale, String state) async {
 Future<bool> _has(WebViewController web, String script) async =>
     (await web.runJavaScriptReturningResult(script)).toString() == 'true';
 
+const _auditFilmFrames = bool.fromEnvironment('FILM_AUDIT_FRAMES');
+
+Future<void> _startFilmFrameAudit(WebViewController web) async {
+  if (!_auditFilmFrames) return;
+  await web.runJavaScript('''
+    (() => {
+      let previous = 0, openingAt = 0;
+      const frames = {}, media = {};
+      const cuts = [0.6, 1.2, 3.8333, 4.3333, 8.7083, 9.2083, 12.5, 14.5,
+        19.4167, 22.6667, 23.9583, 24.2917, Infinity];
+      const opening = ['sky-drift', 'sky-sweep', 'rewind', 'earth-fade',
+        'earth-video', 'earth-flash', 'ground', 'sky-tilt', 'title', 'chapters',
+        'meteor-sweep', 'meteor-hold', 'meteor-zoom'];
+      function sample(now) {
+        const state = window.filmTestPlayback;
+        if (state?.view === 'opening' && !openingAt) openingAt = now;
+        if (state?.playing && openingAt && previous) {
+          const phase = state.view === 'opening'
+            ? 'opening/' + opening[cuts.findIndex(cut => now - openingAt < cut * 1000)]
+            : state.reading?.id ?? state.view;
+          (frames[phase] ??= []).push(now - previous);
+          const video = phase.startsWith('opening/earth') ? document.querySelector('video[src]') : null;
+          if (video && !video.paused) {
+            const quality = video.getVideoPlaybackQuality();
+            media.earth = [quality.totalVideoFrames, quality.droppedVideoFrames];
+          }
+        }
+        previous = now;
+        request = requestAnimationFrame(sample);
+      }
+      let request = requestAnimationFrame(sample);
+      window.stopFilmAudit = () => {
+        cancelAnimationFrame(request);
+        const results = {};
+        for (const [phase, intervals] of Object.entries(frames)) {
+          intervals.sort((a,b) => a-b);
+          results[phase] = {
+            samples: intervals.length,
+            p95: intervals[Math.ceil(intervals.length * 0.95) - 1],
+            max: intervals.at(-1),
+            over33ms: intervals.filter(interval => interval >= 33).length,
+            over45ms: intervals.filter(interval => interval >= 45).length
+          };
+        }
+        return JSON.stringify({frames: results, media});
+      };
+    })();
+  ''');
+}
+
+Future<void> _saveFilmFrameAudit(WebViewController web) async {
+  if (!_auditFilmFrames) return;
+  final raw = (await web.runJavaScriptReturningResult(
+    'window.stopFilmAudit()',
+  )).toString();
+  final decoded = jsonDecode(raw);
+  final audit = (decoded is String ? jsonDecode(decoded) : decoded) as Map;
+  final frames = audit['frames'] as Map;
+  expect(
+    frames.keys,
+    containsAll(['opening/earth-video', 'identity', 'personality', 'closing']),
+  );
+  // The device runner can uninstall the test app after completion.
+  debugPrint('Film frame audit: ${jsonEncode(audit)}');
+}
+
 Future<void> _until(
   WidgetTester tester,
   String expected,
@@ -3665,7 +3917,11 @@ Future<void> _until(
   fail('Timed out before the Film WebView $expected');
 }
 
-Future<void> _captureNativeFilm(String state, {String locale = 'en'}) async {
+Future<void> _captureNativeFilm(
+  String state, {
+  String locale = 'en',
+  String mode = 'western',
+}) async {
   if (!const bool.fromEnvironment('CAPTURE_FILM_HOME') || !Platform.isIOS) {
     return;
   }
@@ -3676,12 +3932,29 @@ Future<void> _captureNativeFilm(String state, {String locale = 'en'}) async {
       .replaceAll(':', '')
       .replaceAll('-', '')
       .replaceFirst('T', '-');
-  final name = 'film-home--$state--iphone-17e--$locale--western--$timestamp';
+  final name = 'film-home--$state--iphone-17e--$locale--$mode--$timestamp';
   final bytes = await IntegrationTestWidgetsFlutterBinding.instance
       .takeScreenshot(name);
   final file = File('${target.path}/$name.png');
   await file.writeAsBytes(bytes, flush: true);
   debugPrint('Film evidence: ${file.path}');
+}
+
+final class _FilmCacheKeyStore implements SecureStore {
+  final keys = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => keys[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    keys[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    keys.remove(key);
+  }
 }
 
 final class _FilmRepository implements IFilmRepository {

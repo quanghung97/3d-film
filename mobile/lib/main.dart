@@ -14,6 +14,7 @@ import 'package:astara/core/analytics/tiktok_ads_events.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/logging/app_bloc_observer.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
+import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/firebase_options.dart';
 import 'package:astara/presentation/notification/notification_navigation_service.dart';
 
@@ -58,6 +59,7 @@ Future<void> main() async {
   runApp(
     AstaraApp(
       adsConsent: adsConsent,
+      filmVoicePackFor: FilmVoicePackStore.shared,
       onStartupReady: binding.allowFirstFrame,
       // The transport publishes events; the app decides the toast and route.
       pushNotificationService: pushService,

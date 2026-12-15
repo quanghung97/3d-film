@@ -109,6 +109,7 @@ import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/calendar/i_calendar_repository.dart' as _i422;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
+import '../../domain/film/i_film_playback_cache.dart' as _i474;
 import '../../domain/film/i_film_repository.dart' as _i926;
 import '../../domain/film/i_film_sky_repository.dart' as _i107;
 import '../../domain/film/i_film_upcoming_repository.dart' as _i504;
@@ -182,6 +183,7 @@ import '../../presentation/synastry/bloc/synastry_reading_flow_bloc.dart'
     as _i919;
 import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
+import 'film_playback_cache_module.dart' as _i548;
 import 'network_module.dart' as _i567;
 import 'notification_permission_module.dart' as _i736;
 import 'upcoming_transit_cache_module.dart' as _i798;
@@ -198,6 +200,7 @@ extension GetItInjectableX on _i174.GetIt {
     final conversationCacheModule = _$ConversationCacheModule();
     final vendorModule = _$VendorModule();
     final iapModule = _$IapModule();
+    final filmPlaybackCacheModule = _$FilmPlaybackCacheModule();
     final upcomingTransitCacheModule = _$UpcomingTransitCacheModule();
     final socialAuthModule = _$SocialAuthModule();
     final notificationPermissionModule = _$NotificationPermissionModule();
@@ -252,6 +255,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i844.LocationPlatformAdapter>(),
         gh<_i571.SecureStore>(),
       ),
+    );
+    gh.lazySingleton<_i474.IFilmPlaybackCache>(
+      () => filmPlaybackCacheModule.filmPlaybackCache(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i682.IUpcomingTransitCache>(
       () => upcomingTransitCacheModule.upcomingTransitCache(
@@ -597,6 +603,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i6.CalendarMonthCubit>(
       () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
     );
+    gh.lazySingleton<_i162.NotificationNavigationService>(
+      () => _i162.NotificationNavigationService(
+        gh<_i886.INotificationRepository>(),
+      ),
+    );
+    gh.factory<_i201.NotificationBadgeCubit>(
+      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
@@ -606,26 +620,11 @@ extension GetItInjectableX on _i174.GetIt {
         conversationCache: gh<_i355.IConversationCache>(),
         upcomingTransitCache: gh<_i682.IUpcomingTransitCache>(),
         lifeMapChartCache: gh<_i1056.ILifeMapChartCache>(),
+        filmPlaybackCache: gh<_i474.IFilmPlaybackCache>(),
         socialAuthService: gh<_i791.ISocialAuthService>(),
         pushNotificationService: gh<_i393.PushNotificationService>(),
         deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
       ),
-    );
-    gh.factory<_i237.JournalGateBloc>(
-      () => _i237.JournalGateBloc(
-        gh<_i794.IJournalRepository>(),
-        gh<_i791.ISocialAuthService>(),
-        gh<_i138.AuthBloc>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
-    gh.lazySingleton<_i162.NotificationNavigationService>(
-      () => _i162.NotificationNavigationService(
-        gh<_i886.INotificationRepository>(),
-      ),
-    );
-    gh.factory<_i201.NotificationBadgeCubit>(
-      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
     gh.lazySingleton<_i163.INotificationPermissionManager>(
       () => notificationPermissionModule.notificationPermissionManager(
@@ -665,6 +664,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i886.INotificationRepository>(),
       ),
     );
+    gh.factory<_i237.JournalGateBloc>(
+      () => _i237.JournalGateBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i791.ISocialAuthService>(),
+        gh<_i138.AuthBloc>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
     return this;
   }
 }
@@ -676,6 +683,8 @@ class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
 class _$VendorModule extends _i320.VendorModule {}
 
 class _$IapModule extends _i41.IapModule {}
+
+class _$FilmPlaybackCacheModule extends _i548.FilmPlaybackCacheModule {}
 
 class _$UpcomingTransitCacheModule extends _i798.UpcomingTransitCacheModule {}
 

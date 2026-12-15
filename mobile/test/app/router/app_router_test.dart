@@ -159,7 +159,7 @@ final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
 
 void main() {
   registerLogoutJourney();
-  registerSidebarDeleteAccountJourney();
+  registerProfileAccountSettingsJourney();
   testWidgets('Birth Chart uses the Core Vedic Film source', (tester) async {
     await sl.reset();
     _registerNotificationBadgeCubit();
@@ -2516,11 +2516,11 @@ void registerLogoutJourney({
   }
 }
 
-void registerSidebarDeleteAccountJourney({
+void registerProfileAccountSettingsJourney({
   Future<void> Function(String state)? capture,
 }) {
   testWidgets(
-    'Sidebar deletion requires consent and retains a failed session',
+    'Profile is the account deletion entry point and retains a failed session',
     (tester) async {
       await sl.reset();
       _registerNotificationBadgeCubit();
@@ -2585,23 +2585,40 @@ void registerSidebarDeleteAccountJourney({
       addTearDown(() => AppUtils.appVersion = previousVersion);
       await tester.tap(find.byKey(HomeKey.openSidebar));
       await tester.pumpAndSettle();
-      final item = find.byKey(HomeKey.sidebarDeleteAccount);
-      await tester.ensureVisible(item);
-      await tester.pumpAndSettle();
       final version = find.byKey(HomeKey.sidebarVersion);
       await tester.ensureVisible(version);
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(version).data, startsWith('v'));
-      await capture?.call('after-sidebar-open');
+      await capture?.call('sidebar-open');
+      final sidebarDelete = find.byKey(HomeKey.sidebarDeleteAccount);
+      final hasSidebarDelete = sidebarDelete.evaluate().isNotEmpty;
+      await tester.tap(
+        find.byKey(
+          HomeKey.sidebarDestination(AppBottomNavDestination.profile.name),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(NavProfileKey.scrollView),
+        const Offset(0, -650),
+      );
+      await tester.pumpAndSettle();
+      await capture?.call('profile-footer');
+
+      expect(hasSidebarDelete, isFalse);
+      expect(find.byKey(NavProfileKey.journalPinTile), findsNothing);
+      expect(find.byKey(NavProfileKey.astrologySystemTile), findsNothing);
+      final item = find.byKey(NavProfileKey.deleteAccountTitle);
 
       Future<void> openConfirmation() async {
+        await tester.ensureVisible(item);
         await tester.tap(item);
         await tester.pumpAndSettle();
         expect(find.byKey(NavProfileKey.deleteAccountDialog), findsOneWidget);
       }
 
       await openConfirmation();
-      await capture?.call('after-confirmation-open');
+      await capture?.call('profile-delete-confirmation');
       await tester.tap(find.byKey(NavProfileKey.deleteAccountClose));
       await tester.pumpAndSettle();
       expect(requests, isEmpty);

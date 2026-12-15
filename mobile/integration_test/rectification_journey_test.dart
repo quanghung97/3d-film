@@ -12,7 +12,6 @@ import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.
 import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
-import 'package:astara/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:astara/presentation/notification/cubit/notification_status_cubit.dart';
 import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -112,9 +111,6 @@ void main() {
     sl.registerFactory<RectificationEntryCubit>(home.createRectificationEntry);
     sl.registerFactory<SynastryWorkflowBloc>(home.createSynastryWorkflow);
     sl.registerFactory<AddressSearchBloc>(home.createAddressSearch);
-    sl.registerFactory<InterpretationPreferencesBloc>(
-      home.createInterpretationPreferences,
-    );
     sl.registerFactory<LifeMapChartBloc>(home.createLifeMapChart);
     sl.registerFactory<UserProfileBloc>(home.createUserProfile);
     sl.registerFactory<NotificationBadgeCubit>(

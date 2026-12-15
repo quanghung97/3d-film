@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/core/network/dio_scope.dart';
 import 'package:astara/data/core/failures/repository_failure_guard.dart';
+import 'package:astara/data/film/film_manifest_codec.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -30,7 +31,7 @@ final class FilmRepository implements IFilmRepository {
       final cancellation = CancelToken();
       controller.onCancel = cancellation.cancel;
 
-      Future<FilmManifest?> poll(String language, {bool retry = false}) async {
+      Future<FilmManifest?> poll() async {
         final elapsed = Stopwatch()..start();
         var restart = retry;
         var notifyWhenReady = true;
@@ -44,6 +45,7 @@ final class FilmRepository implements IFilmRepository {
               if (restart) 'retry': true,
               if (notifyWhenReady) 'notifyWhenReady': true,
             },
+            options: Options(headers: {'Accept-Language': language}),
             cancelToken: cancellation,
           );
           restart = false;
@@ -57,7 +59,7 @@ final class FilmRepository implements IFilmRepository {
             case 'ready':
               final FilmManifest manifest;
               try {
-                manifest = _decode(body['manifest']);
+                manifest = decodeFilmManifest(body['manifest']);
                 // The decoder casts untrusted JSON fields at this boundary.
                 // ignore: avoid_catching_errors
               } on TypeError {
@@ -99,30 +101,7 @@ final class FilmRepository implements IFilmRepository {
         try {
           await guardFailure(() async {
             try {
-              FilmManifest? manifest;
-              try {
-                manifest = await poll(language, retry: retry);
-              } on AppFailure catch (failure) {
-                if (language == 'en' ||
-                    cancellation.isCancelled ||
-                    (failure.reason != AppFailureReason.filmGenerationFailed &&
-                        failure.reason != AppFailureReason.timeout)) {
-                  rethrow;
-                }
-                // Reuse an existing English Film. Only an explicit Retry can
-                // restart an English job that the server reports as failed.
-                try {
-                  manifest = await poll('en');
-                } on AppFailure catch (fallbackFailure) {
-                  if (!retry ||
-                      cancellation.isCancelled ||
-                      fallbackFailure.reason !=
-                          AppFailureReason.filmGenerationFailed) {
-                    rethrow;
-                  }
-                  manifest = await poll('en', retry: true);
-                }
-              }
+              final manifest = await poll();
               if (manifest != null && !cancellation.isCancelled) {
                 controller.add(manifest);
               }
@@ -151,42 +130,4 @@ final class FilmRepository implements IFilmRepository {
       }());
     });
   }
-}
-
-FilmManifest _decode(Object? json) {
-  if (json is! Map<String, dynamic> ||
-      json['status'] != 'committed' ||
-      json['openingScene'] != 'OPENING' ||
-      json['endingScene'] != 'ENDING') {
-    throw const FormatException('Film is not committed');
-  }
-  final mode = switch (json['mode']) {
-    'western' => AstrologyMode.western,
-    'vedic' || null => AstrologyMode.vedic,
-    _ => throw const FormatException('Invalid Film mode'),
-  };
-  return FilmManifest(
-    filmId: json['filmId'] as String,
-    locale: json['locale'] as String,
-    mode: mode,
-    chartRevision: json['chartRevision'] as String,
-    dashaAsOf: json['dashaAsOf'] as String,
-    registryVersion: json['registryVersion'] as String,
-    policyVersion: json['policyVersion'] as String,
-    knowledgeVersion: json['knowledgeVersion'] as String,
-    readings: [
-      for (final reading
-          in (json['readings'] as List).cast<Map<String, dynamic>>())
-        FilmManifestReading(
-          readingId: reading['readingId'] as String,
-          section: reading['section'] as String,
-          slot: reading['slot'] as String,
-          configurationId: reading['configurationId'] as String,
-          sceneType: reading['sceneType'] as String,
-          sceneParams: reading['sceneParams'] as Map<String, dynamic>,
-          markdown: reading['markdown'] as String,
-          evidenceIds: (reading['evidenceIds'] as List).cast<String>(),
-        ),
-    ],
-  );
 }

@@ -38,16 +38,19 @@ export const chartPillars = (chart: FilmChartPayload): Pillar[] => {
   return anchors;
 };
 
+export const pillarLabelTexture = (pillar: Pillar, family: string) =>
+  labelTexture(`${pillar.name} · ${pillar.sign.toUpperCase()}${pillar.degree ? ` · ${pillar.degree}` : ""}`, family);
+
 const PillarLight: React.FC<{ pillar: Pillar; index: number; active: boolean; time: number; family: string; progress: number }> = ({ pillar, index, active, time, family, progress }) => {
   const height = 9 + index * 2.4;
   const rise = smooth((progress - index * 0.22) / 0.42);
   const opacity = rise * (active ? 1 : 0.62);
-  const label = useMemo(() => labelTexture(`${pillar.name} · ${pillar.sign.toUpperCase()}${pillar.degree ? ` · ${pillar.degree}` : ""}`, family), [pillar.name, pillar.sign, pillar.degree, family]);
+  const label = useMemo(() => pillarLabelTexture(pillar, family), [pillar, family]);
   const column = useMemo(() => new Vector3(pillar.pos.x, pillar.pos.y + (height * rise) / 2, pillar.pos.z), [pillar.pos.x, pillar.pos.y, pillar.pos.z, height, rise]);
   const crown = useMemo(() => pillar.pos.clone().add(new Vector3(0, height * rise, 0)), [pillar.pos.x, pillar.pos.y, pillar.pos.z, height, rise]);
   return <group>
-    <mesh position={column}>
-      <cylinderGeometry args={[0.025, 0.018, height * rise, 6]} />
+    <mesh position={column} scale-y={height * rise}>
+      <cylinderGeometry args={[0.025, 0.018, 1, 6]} />
       <meshBasicMaterial color={pillar.color} transparent opacity={0.48 * opacity} blending={AdditiveBlending} depthWrite={false} />
     </mesh>
     <sprite position={pillar.pos} scale={[active ? 5.6 : 4.2, active ? 5.6 : 4.2, 1]}>

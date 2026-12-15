@@ -2605,15 +2605,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet => '今日の目標を達成するには、メッセージを送るべき？直接会うべき？';
-
-  @override
-  String get conversationGuideTravelOrSave => '近いうちに旅行するべき？それとも貯金するべき？';
-
-  @override
-  String get conversationGuideExReturn => '元恋人とやり直せる？';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override

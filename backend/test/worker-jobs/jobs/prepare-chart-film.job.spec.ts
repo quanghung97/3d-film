@@ -14,7 +14,7 @@ const command = {
 };
 const ready = {
   status: 'ready',
-  manifest: { filmId: 'film-1', status: 'committed' },
+  manifest: { filmId: 'film-1', status: 'committed', locale: 'vi' },
 };
 
 function harness() {
@@ -92,22 +92,15 @@ it('drops expired, changed and deleted chart work before using Core', async () =
   expect(h.recordIntent).not.toHaveBeenCalled();
 });
 
-it('checks English after the requested Film fails and retries transport failures through SQS', async () => {
+it('keeps the selected locale on generation failures and retries transport failures through SQS', async () => {
   const h = harness();
   h.requestFilm.mockResolvedValueOnce({ status: 'failed' });
-  h.requestFilm.mockResolvedValueOnce({
-    status: 'pending',
-    retryAfterMs: 5000,
-  });
   await h.job.handle(command);
+  expect(h.requestFilm).toHaveBeenCalledTimes(1);
   expect(h.requestFilm).toHaveBeenLastCalledWith(
-    expect.objectContaining({ locale: 'en' }),
+    expect.objectContaining({ locale: 'vi' }),
   );
-  expect(h.dispatch).toHaveBeenCalledWith(
-    'prepare-chart-film',
-    { ...command, locale: 'en' },
-    { delaySeconds: 5 },
-  );
+  expect(h.dispatch).not.toHaveBeenCalled();
   expect(h.recordIntent).not.toHaveBeenCalled();
   h.requestFilm.mockRejectedValueOnce({ code: status.UNAVAILABLE });
   await expect(h.job.handle(command)).rejects.toMatchObject({
@@ -125,6 +118,11 @@ it('rejects malformed routing fields and does not notify for failed or uncommitt
   h.requestFilm.mockResolvedValueOnce({
     status: 'ready',
     manifest: { filmId: 'film-1' },
+  });
+  await h.job.handle(command);
+  h.requestFilm.mockResolvedValueOnce({
+    ...ready,
+    manifest: { ...ready.manifest, locale: 'en' },
   });
   await h.job.handle(command);
   expect(h.recordIntent).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Vector3 } from "three";
+import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, RingGeometry, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "../../interactive/src/chart";
 import { R, SIGN_GLYPHS, bodyLongitude, bodyPos, lonToVec, signIndex } from "../lib/astro";
 import { glowTexture, glyphStrokeTexture } from "../lib/textures";
@@ -50,20 +50,27 @@ const Connection: React.FC<{ from: Vector3; to: Vector3; color: string; opacity:
   return <LineSegments points={points} color={color} opacity={opacity} />;
 };
 
-const Mandala: React.FC<{ time: number; progress: number }> = ({ time, progress }) => <group rotation={[0, time * 0.012, 0]}>
-  {SIGN_GLYPHS.map((glyph, index) => {
-    const open = smooth((progress - index * 0.025) / 0.28);
+const MandalaWedge: React.FC<{ index: number; time: number; open: number }> = ({ index, time, open }) => {
+  const geometry = useMemo(() => {
     const start = index * Math.PI / 6 + 0.018;
-    return <group key={glyph}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04 + index * 0.002, 0]}>
-        <ringGeometry args={[9, 9 + (R - 9) * open, 42, 1, start, Math.PI / 6 - 0.036]} />
+    const angle = Math.PI / 6 - 0.036;
+    const closed = new RingGeometry(9, 9, 42, 1, start, angle);
+    closed.morphAttributes.position = [new RingGeometry(9, R, 42, 1, start, angle).attributes.position];
+    return closed;
+  }, [index]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <>
+      <mesh args={[geometry]} morphTargetInfluences-0={open} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04 + index * 0.002, 0]}>
         <meshBasicMaterial color={signColor(index)} transparent opacity={0.2 + 0.06 * Math.sin(time + index)} side={DoubleSide} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <sprite position={lonToVec(index * 30 + 15, 50, 1.4)} scale={[5 * open, 5 * open, 1]}>
         <spriteMaterial map={glyphStrokeTexture(index, ZODIAC_SIGNATURES[index].strokes)} color={signColor(index)} transparent opacity={0.88 * open} depthWrite={false} />
       </sprite>
-    </group>;
-  })}
+  </>;
+};
+
+const Mandala: React.FC<{ time: number; progress: number }> = ({ time, progress }) => <group rotation={[0, time * 0.012, 0]}>
+  {SIGN_GLYPHS.map((glyph, index) => <MandalaWedge key={glyph} index={index} time={time} open={smooth((progress - index * 0.025) / 0.28)} />)}
 </group>;
 
 const Orrery: React.FC<{ chart: FilmChartPayload; time: number; progress: number }> = ({ chart, time, progress }) => {
@@ -89,8 +96,8 @@ const Horizon: React.FC<{ time: number; progress: number }> = ({ time, progress 
     const point = lonToVec(index * 30 + 15, R, 0);
     const height = 4 * smooth((progress - index * 0.025) / 0.3);
     return <group key={glyph}>
-      <mesh position={[point.x, height / 2, point.z]}>
-        <cylinderGeometry args={[0.025, 0.025, height, 6]} />
+      <mesh position={[point.x, height / 2, point.z]} scale-y={height}>
+        <cylinderGeometry args={[0.025, 0.025, 1, 6]} />
         <meshBasicMaterial color={signColor(index)} transparent opacity={0.56} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <sprite position={[point.x, height + 1.8, point.z]} scale={[3, 3, 1]}>

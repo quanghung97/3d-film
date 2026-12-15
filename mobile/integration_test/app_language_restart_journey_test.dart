@@ -34,6 +34,8 @@ import '../test/support/fake_transit_repository.dart';
 import '../test/support/upcoming_transit_fixtures.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/fake_upcoming_transit_cache.dart';
+import '../test/app/film_voice_startup_test.dart'
+    show registerFilmVoiceStartupTest;
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/astrology/entities/chart_life_period.dart';
@@ -62,6 +64,7 @@ import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dar
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  registerFilmVoiceStartupTest();
   testWidgets('App startup reaches its first route with measurement consent', (
     tester,
   ) async {

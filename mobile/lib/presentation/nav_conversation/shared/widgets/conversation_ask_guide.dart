@@ -29,9 +29,12 @@ class ConversationAskGuide extends StatelessWidget {
     final typography = context.textTheme;
     final questionStyle = typography.body.text4Mono.copyWith(color: white);
     final questions = [
-      ('guide.textOrMeet', l10n.conversationGuideTextOrMeet),
-      ('guide.travelOrSave', l10n.conversationGuideTravelOrSave),
-      ('guide.exReturn', l10n.conversationGuideExReturn),
+      ('guide.growthChapter', l10n.conversationSuggestionGeneralGrowthChapter),
+      (
+        'guide.repeatingPattern',
+        l10n.conversationSuggestionGeneralRepeatingPattern,
+      ),
+      ('guide.roughPatch', l10n.conversationSuggestionGeneralRoughPatch),
     ];
     final buttonStyle = TextButton.styleFrom(
       padding: EdgeInsets.zero,
@@ -82,7 +85,10 @@ class ConversationAskGuide extends StatelessWidget {
                           : () => onQuestionSelected!(question),
                       style: buttonStyle.copyWith(
                         minimumSize: WidgetStatePropertyAll(
-                          Size(0, context.h(id == 'guide.exReturn' ? 25 : 52)),
+                          Size(
+                            0,
+                            context.h(id == 'guide.roughPatch' ? 25 : 52),
+                          ),
                         ),
                       ),
                       child: Text(

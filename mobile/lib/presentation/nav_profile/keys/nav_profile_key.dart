@@ -65,9 +65,6 @@ abstract final class NavProfileKey {
   static const astrologySystemTile = ValueKey<String>(
     'profile.astrologySystemTile',
   );
-  static const astrologySystemSubtitle = ValueKey<String>(
-    'profile.astrologySystemSubtitle',
-  );
   static const astrologySystemSheet = ValueKey<String>(
     'profile.astrologySystemSheet',
   );
@@ -111,9 +108,6 @@ abstract final class NavProfileKey {
   );
   static const notificationSettingsOpen = ValueKey<String>(
     'profile.notificationSettingsOpen',
-  );
-  static const journalPinDescription = ValueKey<String>(
-    'profile.journalPinDescription',
   );
   static const journalPinTile = ValueKey<String>('profile.journalPinTile');
 
@@ -175,7 +169,6 @@ abstract final class NavProfileKey {
   // -- settings list layout (Figma `2174:30437`) ----------------------------
   static const username = ValueKey<String>('profile.username');
   static const userEmail = ValueKey<String>('profile.userEmail');
-  static const journalPinTitle = ValueKey<String>('profile.journalPinTitle');
   static const deleteAccountDialog = ValueKey<String>(
     'profile.deleteAccountDialog',
   );

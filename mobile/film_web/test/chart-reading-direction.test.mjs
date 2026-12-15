@@ -82,6 +82,21 @@ test('each wheel Nakshatra has a standalone article in both chart modes', () => 
   assert.deepEqual(textByMode[0], textByMode[1]);
 });
 
+test('all 27 lunar mansion readings omit the Sanskrit subtitle in every Film locale', () => {
+  for (const mode of ['vedic', 'western']) {
+    for (const locale of ['en', 'es', 'fr', 'ja', 'ko', 'vi', 'zh']) {
+      const articles = readingsForChart({ ...chart, mode, locale }).filter(({ target }) => target.kind === 'nakshatra');
+      assert.equal(articles.length, 27);
+      for (const { label, kicker, data, text } of articles) {
+        assert.equal(kicker, '', `${mode}/${locale}: ${label} has an eyebrow`);
+        assert.equal(data, '', `${mode}/${locale}: ${label} has a subtitle`);
+        assert.doesNotMatch(label + text, /\p{Script=Devanagari}/u);
+        if (locale === 'vi') assert.doesNotMatch(text, /\bnakshatra\b/i);
+      }
+    }
+  }
+});
+
 test('a tap near the planet wins where an aspect line is within reach', () => {
   const viewport = { width: 1080, height: 1920, scale: 390 / 1080, cameraFrame: { lift: 0, zoom: 1 } };
   const cam = new Orbit().step(0, true);

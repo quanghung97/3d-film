@@ -222,11 +222,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .portrait .film-closing-card h1 { font-size: 68px; }
 .portrait .film-closing-date { font-size: 28px; }
 .portrait .film-closing-card p { font-size: 30px; }
-.portrait .film-sun-closeup video {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.3) 61%, transparent 67%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.82) 54%, rgba(0,0,0,.3) 61%, transparent 67%);
-}
-
 .film-vignette {
   position: absolute;
   inset: 0;

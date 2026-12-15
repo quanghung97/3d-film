@@ -117,6 +117,7 @@ const EclipticBeads: React.FC<{ pts: Vector3[]; n: number; op: number }> = ({ pt
 
 export const NightSky: React.FC<{ jd: number; lat: number; lon: number; t: number; marks: SkyMarks; draw: number; marsGlow: number; ketuGlow: number; op: number; marksOnly?: boolean }> = ({ jd, lat, lon, t, marks, draw, marsGlow, ketuGlow, op, marksOnly }) => {
   const stars = useMemo(() => {
+    if (marksOnly) return null;
     const r = rng(404);
     const n = 5200;
     const pos = new Float32Array(n * 3), size = new Float32Array(n), col = new Float32Array(n * 3), phase = new Float32Array(n);
@@ -133,8 +134,9 @@ export const NightSky: React.FC<{ jd: number; lat: number; lon: number; t: numbe
       phase[i] = r();
     }
     return { pos, size, col, phase };
-  }, [jd, lat, lon]);
+  }, [jd, lat, lon, marksOnly]);
   const milky = useMemo(() => {
+    if (marksOnly) return null;
     const r = rng(77);
     const n = 30000;
     const pos = new Float32Array(n * 3), size = new Float32Array(n), col = new Float32Array(n * 3), phase = new Float32Array(n);
@@ -155,7 +157,7 @@ export const NightSky: React.FC<{ jd: number; lat: number; lon: number; t: numbe
       phase[i] = r();
     }
     return { pos, size, col, phase };
-  }, [jd, lat, lon]);
+  }, [jd, lat, lon, marksOnly]);
   const dome = useMemo(() => new ShaderMaterial({ vertexShader: DOME_VERT, fragmentShader: DOME_FRAG, side: BackSide, depthWrite: false }), []);
   const ecl = useMemo(() => new Float32Array(marks.ecliptic.flatMap((p) => p.toArray())), [marks]);
   const n = Math.max(0, Math.floor(marks.ecliptic.length * draw));
@@ -163,8 +165,8 @@ export const NightSky: React.FC<{ jd: number; lat: number; lon: number; t: numbe
   return (
     <group>
       {!marksOnly && <mesh material={dome} renderOrder={-10}><sphereGeometry args={[DOME * 1.2, 48, 24]} /></mesh>}
-      {!marksOnly && <Points {...milky} t={t} tw={0} op={op} />}
-      {!marksOnly && <Points {...stars} t={t} tw={0.35} op={op} />}
+      {milky && <Points {...milky} t={t} tw={0} op={op} />}
+      {stars && <Points {...stars} t={t} tw={0.35} op={op} />}
       {n > 1 && <EclipticBeads pts={marks.ecliptic} n={n} op={op} />}
       {n > 1 && (
         <line>

@@ -313,6 +313,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
       await tester.pumpAndSettle();
+      expect(
+        find
+            .byKey(ConversationComposeKey.suggestion('guide.growthChapter'))
+            .hitTestable(),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(ConversationComposeKey.askSuggestions));
       await tester.pumpAndSettle();
       expect(

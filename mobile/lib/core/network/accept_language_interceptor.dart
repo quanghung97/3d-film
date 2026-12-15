@@ -9,7 +9,10 @@ class AcceptLanguageInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.headers['Accept-Language'] = _appLanguageManager.languageCode;
+    options.headers.putIfAbsent(
+      'Accept-Language',
+      () => _appLanguageManager.languageCode,
+    );
     handler.next(options);
   }
 }

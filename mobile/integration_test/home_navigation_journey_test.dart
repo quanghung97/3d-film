@@ -1393,12 +1393,8 @@ void main() {
   });
 
   testWidgets(
-    'opens the astrology-system sheet from Profile on the bloc the Home '
-    'composition supplied',
+    'Profile keeps account deletion and hides PIN and astrology settings',
     (tester) async {
-      // The sheet's bloc used to be resolved inside this screen callback.
-      // Reaching it through the tab proves the instance now travelling down
-      // from the Home composition boundary arrives seeded and usable.
       await tester.pumpWidget(_harness());
       await tester.pumpAndSettle();
 
@@ -1407,14 +1403,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final astrologyTile = find.byKey(NavProfileKey.astrologySystemTile);
-      await tester.ensureVisible(astrologyTile);
-      await tester.tap(astrologyTile);
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(NavProfileKey.astrologySystemSheet), findsOneWidget);
-      expect(find.byKey(NavProfileKey.astrologyWesternOption), findsOneWidget);
-      expect(find.byKey(NavProfileKey.astrologyVedicOption), findsOneWidget);
+      expect(find.byKey(NavProfileKey.deleteAccountTitle), findsOneWidget);
+      expect(find.byKey(NavProfileKey.journalPinTile), findsNothing);
+      expect(find.byKey(NavProfileKey.astrologySystemTile), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

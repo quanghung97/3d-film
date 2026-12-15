@@ -2753,18 +2753,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conversationFilmGuide => 'Your cosmic guide';
 
   @override
-  String get conversationGuideTextOrMeet =>
-      'Soll ich heute schreiben oder mich persönlich treffen, um mein Ziel zu erreichen?';
-
-  @override
-  String get conversationGuideTravelOrSave =>
-      'Soll ich in nächster Zeit verreisen oder Geld sparen?';
-
-  @override
-  String get conversationGuideExReturn =>
-      'Könnte meine frühere Liebe zurückkommen?';
-
-  @override
   String get conversationFilmMoreQuestions => 'More question';
 
   @override
