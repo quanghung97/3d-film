@@ -153,6 +153,14 @@ describe('PurgeExecutorService.purge', () => {
     expect(deletedTables).toEqual([]);
   });
 
+  it('skips the purge gate for a dev host but still certifies residue', async () => {
+    const { em, usersDeleted } = buildEm();
+    const service = await buildService(em, false);
+    await service.purgeInTransaction(REQUEST_ID, em, true);
+    expect(residue.verify).toHaveBeenCalledWith(USER_ID, em);
+    expect(usersDeleted()).toBe(true);
+  });
+
   it('uses the supplied transaction for erasure and residue certification', async () => {
     const ambient = buildEm();
     const tx = buildEm();

@@ -84,12 +84,16 @@ export class PurgeExecutorService {
     );
   }
 
-  /** All SQL and certification use the caller's transaction; errors roll it back. */
+  /**
+   * All SQL and certification use the caller's transaction; errors roll it back.
+   * `skipPurgeGate` is only for dev API hosts; the residue check still runs.
+   */
   async purgeInTransaction(
     deletionRequestId: string,
     em: EntityManager,
+    skipPurgeGate = false,
   ): Promise<void> {
-    if (!this.config.accountDeletion?.purgeEnabled) {
+    if (!skipPurgeGate && !this.config.accountDeletion?.purgeEnabled) {
       throw new ServiceUnavailableException();
     }
     const request = await em.findOne(

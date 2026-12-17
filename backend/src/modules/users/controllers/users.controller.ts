@@ -9,8 +9,10 @@ import {
   HttpCode,
   HttpStatus,
   Patch,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   ApiBearerAuth,
   ApiHeader,
@@ -35,6 +37,14 @@ import type { CanonicalUserSnapshot } from '../interfaces';
  * else resolve another user's request.
  */
 const MIN_IDEMPOTENCY_KEY_LENGTH = 22;
+
+/**
+ * Dev API hosts (e.g. api-astara-dev.example.com) skip the recovery window.
+ * Reads the raw Host header: `request.hostname` honours X-Forwarded-Host
+ * (trust proxy is on), which a client could set to opt into erasure.
+ */
+const isDevApiHost = (request?: Request): boolean =>
+  /-dev(\.|:|$)/i.test(request?.headers?.host ?? '');
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -97,8 +107,10 @@ export class UsersController {
   deleteAccount(
     @CurrentUserId() userId: string,
     @Headers('idempotency-key') idempotencyKey?: string,
+    @Req() request?: Request,
   ): Promise<DeletionAcceptedResponse> {
     const key = idempotencyKey?.trim();
+    const eraseNow = isDevApiHost(request);
 
     // No header: an already-shipped client. Mint a key rather than reject —
     // rejecting would remove the ability to delete an account from every user
@@ -110,6 +122,8 @@ export class UsersController {
       return this.accountDeletion.requestDeletion(
         userId,
         randomBytes(32).toString('base64url'),
+        new Date(),
+        eraseNow,
       );
     }
 
@@ -122,7 +136,12 @@ export class UsersController {
         `Idempotency-Key must be at least ${MIN_IDEMPOTENCY_KEY_LENGTH} characters`,
       );
     }
-    return this.accountDeletion.requestDeletion(userId, key);
+    return this.accountDeletion.requestDeletion(
+      userId,
+      key,
+      new Date(),
+      eraseNow,
+    );
   }
 
   @Patch('me/interpretation-preferences')

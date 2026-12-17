@@ -51,7 +51,12 @@ describe('UsersController — DELETE /users/me', () => {
   it('delegates to the permanent deletion lifecycle, not the legacy soft delete', async () => {
     await controller.deleteAccount(USER_ID, KEY);
 
-    expect(deletion.requestDeletion).toHaveBeenCalledWith(USER_ID, KEY);
+    expect(deletion.requestDeletion).toHaveBeenCalledWith(
+      USER_ID,
+      KEY,
+      expect.any(Date),
+      false,
+    );
     expect(users.deleteAccount).not.toHaveBeenCalled();
   });
 
@@ -100,5 +105,47 @@ describe('UsersController — DELETE /users/me', () => {
     // another user's request.
     expect(() => controller.deleteAccount(USER_ID, 'short')).toThrow();
     expect(deletion.requestDeletion).not.toHaveBeenCalled();
+  });
+
+  describe('dev API host', () => {
+    const request = (host?: string) => ({ headers: { host } });
+
+    it.each([
+      'api-astara-dev.geniport.com',
+      'API-ASTARA-DEV.geniport.com:443',
+      'api-dev',
+    ])('asks for immediate erasure on %s', async (host) => {
+      await controller.deleteAccount(USER_ID, KEY, request(host));
+
+      expect(deletion.requestDeletion).toHaveBeenCalledWith(
+        USER_ID,
+        KEY,
+        expect.any(Date),
+        true,
+      );
+    });
+
+    it.each([
+      'api-astara.geniport.com',
+      'api-astara-development.geniport.com',
+      'device.geniport.com',
+      undefined,
+    ])('keeps the recovery window on %s', async (host) => {
+      await controller.deleteAccount(USER_ID, KEY, request(host));
+
+      const [, , , eraseNow] = deletion.requestDeletion.mock.calls[0];
+      expect(eraseNow).toBe(false);
+    });
+
+    it('applies to clients that send no Idempotency-Key', async () => {
+      await controller.deleteAccount(
+        USER_ID,
+        undefined,
+        request('api-astara-dev.geniport.com'),
+      );
+
+      const [, , , eraseNow] = deletion.requestDeletion.mock.calls[0];
+      expect(eraseNow).toBe(true);
+    });
   });
 });

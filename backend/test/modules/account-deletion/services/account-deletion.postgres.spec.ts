@@ -155,6 +155,54 @@ describeDatabase('Immediate account deletion PostgreSQL', () => {
     );
   });
 
+  it('erases at once for a dev host even with purge disabled and a 30-day window', async () => {
+    const { userId, key } = await fixture();
+    const deferred = {
+      accountDeletion: { gracePeriodInSeconds: 2592000, purgeEnabled: false },
+    };
+
+    const result = await service(undefined, deferred).requestDeletion(
+      userId,
+      key,
+      new Date(),
+      true,
+    );
+
+    expect(result.scheduledDeletionAt).toBeUndefined();
+    const read = orm.em.fork();
+    expect(
+      await read.count(
+        User,
+        { id: userId },
+        { filters: { softDelete: false } },
+      ),
+    ).toBe(0);
+    expect(await read.count(UserOAuthIdentity, { userId })).toBe(0);
+    expect(await read.count(AuthSession, { userId })).toBe(0);
+    expect(await read.count(Interest, { userId })).toBe(0);
+    const request = await read.findOneOrFail(AccountDeletionRequest, {
+      id: result.deletionRequestId,
+    });
+    expect(request.state).toBe(DeletionRequestState.PURGED);
+    expect(request.userId).toBeNull();
+  });
+
+  it('keeps the recovery window off a dev host when purge is disabled', async () => {
+    const { userId, key } = await fixture();
+    const deferred = {
+      accountDeletion: { gracePeriodInSeconds: 2592000, purgeEnabled: false },
+    };
+
+    const result = await service(undefined, deferred).requestDeletion(
+      userId,
+      key,
+    );
+
+    expect(result.scheduledDeletionAt).toBeDefined();
+    const read = orm.em.fork();
+    expect(await read.count(UserOAuthIdentity, { userId })).toBe(1);
+  });
+
   it('purges a previously deferred request on retry and permits a fresh social account', async () => {
     const { userId, key } = await fixture();
     const accepted = await service(undefined, {

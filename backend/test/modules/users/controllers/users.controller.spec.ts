@@ -45,6 +45,8 @@ describe('UsersController', () => {
       expect(accountDeletion.requestDeletion).toHaveBeenCalledWith(
         'user-1',
         key,
+        expect.any(Date),
+        false,
       );
       expect(usersService.deleteAccount).not.toHaveBeenCalled();
       expect(result).toBe(expected);

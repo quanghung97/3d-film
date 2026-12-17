@@ -169,6 +169,34 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(purge.purgeInTransaction).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    'erases immediately for a dev host regardless of the purge gate (purgeEnabled=%s)',
+    async (purgeEnabled) => {
+      const { em, created } = buildEm();
+      const service = await buildService(em, undefined, purgeEnabled);
+      const now = new Date('2026-10-20T10:00:00Z');
+
+      const result = await service.requestDeletion(USER_ID, KEY, now, true);
+
+      expect(created[0].data.restoreUntil).toEqual(now);
+      expect(result.scheduledDeletionAt).toBeUndefined();
+      expect(purge.purgeInTransaction).toHaveBeenCalledWith(
+        'request-uuid-1',
+        expect.anything(),
+        true,
+      );
+    },
+  );
+
+  it('still requires the purge gate for the 15-second mode off a dev host', async () => {
+    const { em } = buildEm();
+    const service = await buildService(em, '15', false);
+
+    await expect(service.requestDeletion(USER_ID, KEY)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
   it('erases immediately in the acceptance transaction only when configured as 15', async () => {
     const { em, txEm, created, row } = buildEm();
     const service = await buildService(em, '15');
@@ -198,6 +226,7 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(purge.purgeInTransaction).toHaveBeenCalledWith(
       'request-uuid-1',
       txEm,
+      false,
     );
     expect(created[0].data.restoreUntil).toEqual(now);
     expect(responded).toBe(false);
@@ -272,6 +301,7 @@ describe('AccountDeletionService.requestDeletion', () => {
     expect(purge.purgeInTransaction).toHaveBeenCalledWith(
       pending.id,
       retry.txEm,
+      false,
     );
     expect(responded).toBe(false);
 
@@ -305,7 +335,11 @@ describe('AccountDeletionService.requestDeletion', () => {
       status: UserActionStatus.ACCOUNT_DELETED,
       deletionRequestId: pending.id,
     });
-    expect(purge.purgeInTransaction).toHaveBeenCalledWith(pending.id, txEm);
+    expect(purge.purgeInTransaction).toHaveBeenCalledWith(
+      pending.id,
+      txEm,
+      false,
+    );
     expect(txEm.findOne).not.toHaveBeenCalledWith(
       User,
       expect.anything(),

@@ -48,7 +48,11 @@ export class AccountDeletionService {
     userId: string,
     idempotencyKey: string,
     now: Date = new Date(),
+    devHost = false,
   ): Promise<DeletionAcceptedResponse> {
+    // A dev API host always erases at once and does not need the purge gate.
+    const eraseNow =
+      devHost || this.config.accountDeletion.gracePeriodInSeconds === 15;
     const keyHash = createHash('sha256').update(idempotencyKey).digest();
 
     return this.em.transactional(async (tx) => {
@@ -58,7 +62,7 @@ export class AccountDeletionService {
         (await tx.findOne(AccountDeletionRequest, {
           idempotencyKeyHash: keyHash,
         })) ?? (await tx.findOne(AccountDeletionRequest, { userId }));
-      if (existing) return this.replay(existing, tx, now);
+      if (existing) return this.replay(existing, tx, now, eraseNow, devHost);
 
       // The soft-delete filter would hide an already-deleting user, and we must
       // see that row to decide whether this is a duplicate.
@@ -78,7 +82,7 @@ export class AccountDeletionService {
       //    critically must not enqueue a second purge.
       if (user.deletionState !== AccountDeletionState.ACTIVE) {
         const inFlight = await tx.findOne(AccountDeletionRequest, { userId });
-        if (inFlight) return this.replay(inFlight, tx, now);
+        if (inFlight) return this.replay(inFlight, tx, now, eraseNow, devHost);
         this.logger.warn(
           `account ${userId} is ${user.deletionState} with no deletion request; not re-enqueuing`,
         );
@@ -87,9 +91,12 @@ export class AccountDeletionService {
 
       // Exactly 15 is the explicit immediate-delete mode; all other values
       // retain their configured recovery window and scheduler dispatch.
-      const deleteImmediately =
-        this.config.accountDeletion.gracePeriodInSeconds === 15;
-      if (deleteImmediately && !this.config.accountDeletion.purgeEnabled) {
+      const deleteImmediately = eraseNow;
+      if (
+        deleteImmediately &&
+        !devHost &&
+        !this.config.accountDeletion.purgeEnabled
+      ) {
         throw new ServiceUnavailableException();
       }
       const restoreUntil = deleteImmediately
@@ -125,7 +132,7 @@ export class AccountDeletionService {
       await tx.flush();
 
       if (deleteImmediately) {
-        await this.purgeExecutor.purgeInTransaction(request.id, tx);
+        await this.purgeExecutor.purgeInTransaction(request.id, tx, devHost);
         return {
           status: UserActionStatus.ACCOUNT_DELETED,
           deletionRequestId: request.id,
@@ -153,12 +160,14 @@ export class AccountDeletionService {
     request: AccountDeletionRequest,
     tx: EntityManager,
     now: Date,
+    eraseNow: boolean,
+    devHost: boolean,
   ): Promise<DeletionAcceptedResponse> {
-    if (this.config.accountDeletion.gracePeriodInSeconds === 15) {
+    if (eraseNow) {
       await tx.refresh(request, { lockMode: LockMode.PESSIMISTIC_WRITE });
       if (request.state !== DeletionRequestState.PURGED) {
         if (
-          !this.config.accountDeletion.purgeEnabled ||
+          (!devHost && !this.config.accountDeletion.purgeEnabled) ||
           request.state !== DeletionRequestState.PENDING
         ) {
           throw new ServiceUnavailableException();
@@ -166,7 +175,7 @@ export class AccountDeletionService {
         request.restoreUntil = now;
         request.responseBody = null;
         await tx.flush();
-        await this.purgeExecutor.purgeInTransaction(request.id, tx);
+        await this.purgeExecutor.purgeInTransaction(request.id, tx, devHost);
         return {
           status: UserActionStatus.ACCOUNT_DELETED,
           deletionRequestId: request.id,
