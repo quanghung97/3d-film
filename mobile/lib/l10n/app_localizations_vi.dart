@@ -35,6 +35,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeUpcomingTitle => 'Sự kiện sắp tới';
 
   @override
+  String get homeUpcomingEventBadge => 'Sắp tới';
+
+  @override
   String get homeChatWithPriest => 'Trò chuyện với The Priest';
 
   @override

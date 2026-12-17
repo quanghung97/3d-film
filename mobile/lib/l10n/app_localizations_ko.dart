@@ -35,6 +35,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeUpcomingTitle => '다가오는 이벤트';
 
   @override
+  String get homeUpcomingEventBadge => '예정';
+
+  @override
   String get homeChatWithPriest => 'The Priest와 대화하기';
 
   @override

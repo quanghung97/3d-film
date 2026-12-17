@@ -35,6 +35,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeUpcomingTitle => 'Предстоящее событие';
 
   @override
+  String get homeUpcomingEventBadge => 'Предстоящее';
+
+  @override
   String get homeChatWithPriest => 'Поговорить с The Priest';
 
   @override

@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "เล่น",
   "homeUpcomingTitle": "เหตุการณ์ที่กำลังจะมาถึง",
+  "homeUpcomingEventBadge": "เร็ว ๆ นี้",
   "homeChatWithPriest": "คุยกับThe Priest",
   "homeUpcomingTransitsEmpty": "ไม่มีดาวจรสำคัญในช่วง 3 เดือนข้างหน้า",
   "@homeUpcomingTransitsEmpty": {

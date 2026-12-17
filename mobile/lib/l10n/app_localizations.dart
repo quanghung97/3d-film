@@ -178,6 +178,12 @@ abstract class AppLocalizations {
   /// **'Upcoming Event'**
   String get homeUpcomingTitle;
 
+  /// Badge beside the date of a future event in the Home feed
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get homeUpcomingEventBadge;
+
   /// No description provided for @homeChatWithPriest.
   ///
   /// In en, this message translates to:

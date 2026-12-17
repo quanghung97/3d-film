@@ -36,6 +36,7 @@ import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/rectification/i_rectification_repository.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/domain/transit/i_transit_repository.dart';
 import 'package:astara/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:astara/domain/conversation/entities/conversation_cache_entry.dart';
@@ -185,6 +186,62 @@ void main() {
     expect(list.hitTestable(), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('Upcoming Events show a badge only for future cards', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    tester.view
+      ..padding = const FakeViewPadding(top: 44, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 44, bottom: 34);
+    final events = UpcomingTransitFixtures.transits;
+    transitRepository.upcoming = [
+      events[0].copyWith(timing: UpcomingTransitTiming.future),
+      events[1].copyWith(timing: UpcomingTransitTiming.ongoing),
+      events[2].copyWith(timing: UpcomingTransitTiming.justHappened),
+      events[3].copyWith(timing: UpcomingTransitTiming.unknown),
+    ];
+    await tester.pumpWidget(
+      _harness(sidebarNavigation: true, transitRepository: transitRepository),
+    );
+    await tester.pumpAndSettle();
+
+    final badge = find.byKey(HomeKey.upcomingEventBadge(events[0].id));
+    expect(badge, findsOneWidget);
+    expect(tester.widget<Text>(badge).data, 'Upcoming');
+    for (final event in transitRepository.upcoming.skip(1)) {
+      expect(find.byKey(HomeKey.upcomingEvent(event.id)), findsOneWidget);
+      expect(find.byKey(HomeKey.upcomingEventBadge(event.id)), findsNothing);
+    }
+
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'after-mixed-timing',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(badge.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(
+      () => captureUiEvidence(
+        tester,
+        HomeKey.upcomingEvidenceBoundary,
+        screen: 'home-upcoming',
+        state: 'after-mixed-timing-large-text',
+        locale: 'en',
+        theme: 'western',
+      ),
+    );
+  });
+
   testWidgets('Vietnamese Upcoming Events and sidebar keep The Priest', (
     tester,
   ) async {
@@ -197,6 +254,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final badge = find.byKey(HomeKey.upcomingEventBadge('upcoming-sun'));
+    expect(tester.widget<Text>(badge).data, 'Sắp tới');
     final ask = find.byKey(HomeKey.upcomingAsk);
     final label = AppLocalizations.of(tester.element(ask))!.homeChatWithPriest;
     expect(label, 'Trò chuyện với The Priest');

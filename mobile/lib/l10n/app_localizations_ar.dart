@@ -35,6 +35,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeUpcomingTitle => 'حدث قادم';
 
   @override
+  String get homeUpcomingEventBadge => 'قادم';
+
+  @override
   String get homeChatWithPriest => 'تحدث مع The Priest';
 
   @override

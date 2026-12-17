@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "播放",
   "homeUpcomingTitle": "即将发生的事件",
+  "homeUpcomingEventBadge": "即将到来",
   "homeChatWithPriest": "与The Priest聊天",
   "homeUpcomingTransitsEmpty": "未来 3 个月没有重要行运。",
   "@homeUpcomingTransitsEmpty": {

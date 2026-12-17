@@ -35,6 +35,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeUpcomingTitle => 'आगामी घटना';
 
   @override
+  String get homeUpcomingEventBadge => 'आगामी';
+
+  @override
   String get homeChatWithPriest => 'The Priest से बात करें';
 
   @override

@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "चलाएँ",
   "homeUpcomingTitle": "आगामी घटना",
+  "homeUpcomingEventBadge": "आगामी",
   "homeChatWithPriest": "The Priest से बात करें",
   "homeUpcomingTransitsEmpty": "अगले 3 महीनों में कोई बड़ा गोचर नहीं है।",
   "@homeUpcomingTransitsEmpty": {

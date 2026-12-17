@@ -28,6 +28,9 @@ abstract final class HomeKey {
   static ValueKey<String> upcomingEvent(String id) =>
       ValueKey<String>('home.upcomingEvent.$id');
 
+  static ValueKey<String> upcomingEventBadge(String id) =>
+      ValueKey<String>('home.upcomingEventBadge.$id');
+
   static ValueKey<String> sidebarDestination(String name) =>
       ValueKey<String>('home.sidebarDestination.$name');
 

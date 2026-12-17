@@ -6,6 +6,7 @@ import 'package:astara/core/theme/app_spacing.dart';
 import 'package:astara/core/theme/app_theme_assets.dart';
 import 'package:astara/core/theme/app_typography.dart';
 import 'package:astara/domain/transit/entities/transit_event.dart';
+import 'package:astara/domain/transit/entities/upcoming_transit_timing.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
@@ -132,6 +133,16 @@ class _EventRow extends StatelessWidget {
     final title = event.masterTitle?.trim();
     final body = context.textTheme.body;
     final text = context.appColors.text.base;
+    final badgeGap = context.w(10);
+    final badgeHeight = context.h(28);
+    final badgePadding = EdgeInsets.symmetric(
+      horizontal: context.w(8),
+      vertical: context.h(4),
+    );
+    final date = Text(
+      event.occursAt.toLocalizedEventDateTime(locale: locale),
+      style: body.text5Mono.copyWith(color: text.whiteSecondary),
+    );
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -146,10 +157,44 @@ class _EventRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                event.occursAt.toLocalizedEventDateTime(locale: locale),
-                style: body.text5Mono.copyWith(color: text.whiteSecondary),
-              ),
+              if (event.timing == UpcomingTransitTiming.future)
+                LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    children: [
+                      Expanded(child: date),
+                      SizedBox(width: badgeGap),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: badgeHeight,
+                          maxWidth: constraints.maxWidth / 2,
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: text.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppRadius.xl),
+                          ),
+                          child: Align(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Padding(
+                              padding: badgePadding,
+                              child: Text(
+                                l10n.homeUpcomingEventBadge,
+                                key: HomeKey.upcomingEventBadge(event.id),
+                                textAlign: TextAlign.center,
+                                style: body.text5Intrinsic128.copyWith(
+                                  color: text.whiteSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                date,
               SizedBox(height: context.h(10)),
               Text(
                 title != null && title.isNotEmpty

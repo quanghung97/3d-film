@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "재생",
   "homeUpcomingTitle": "다가오는 이벤트",
+  "homeUpcomingEventBadge": "예정",
   "homeChatWithPriest": "The Priest와 대화하기",
   "homeUpcomingTransitsEmpty": "앞으로 3개월간 주요 트랜짓이 없어요.",
   "@homeUpcomingTransitsEmpty": {

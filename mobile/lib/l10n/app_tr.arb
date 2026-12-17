@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Oynat",
   "homeUpcomingTitle": "Yaklaşan etkinlik",
+  "homeUpcomingEventBadge": "Yaklaşan",
   "homeChatWithPriest": "The Priest’le sohbet et",
   "homeUpcomingTransitsEmpty": "Önümüzdeki 3 ayda önemli bir transit yok.",
   "@homeUpcomingTransitsEmpty": {

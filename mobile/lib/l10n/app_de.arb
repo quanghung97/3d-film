@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Abspielen",
   "homeUpcomingTitle": "Bevorstehendes Ereignis",
+  "homeUpcomingEventBadge": "Bevorstehend",
   "homeChatWithPriest": "Mit The Priest chatten",
   "homeUpcomingTransitsEmpty": "In den nächsten 3 Monaten gibt es keine größeren Transite.",
   "@homeUpcomingTransitsEmpty": {

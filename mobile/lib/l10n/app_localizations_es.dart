@@ -35,6 +35,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeUpcomingTitle => 'Próximo evento';
 
   @override
+  String get homeUpcomingEventBadge => 'Próximamente';
+
+  @override
   String get homeChatWithPriest => 'Chatea con The Priest';
 
   @override

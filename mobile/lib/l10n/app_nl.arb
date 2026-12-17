@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Afspelen",
   "homeUpcomingTitle": "Aankomende gebeurtenis",
+  "homeUpcomingEventBadge": "Binnenkort",
   "homeChatWithPriest": "Chat met The Priest",
   "homeUpcomingTransitsEmpty": "Geen belangrijke transits in de komende 3 maanden.",
   "@homeUpcomingTransitsEmpty": {

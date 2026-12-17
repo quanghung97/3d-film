@@ -226,6 +226,9 @@ void main() {
         );
       }
       await _captureUpcomingScreen(binding, 'upcoming-list');
+      final badge = find.byKey(HomeKey.upcomingEventBadge('upcoming-moon'));
+      expect(badge.hitTestable(), findsOneWidget);
+      expect(tester.widget<Text>(badge).data, 'Upcoming');
       final event = find.byKey(HomeKey.upcomingEvent('upcoming-moon'));
       await tester.tap(event);
 
@@ -1711,6 +1714,9 @@ final class _HomeFilmEvents implements IFilmSkyRepository {
       transit.copyWith(
         occursAt: DateTime.fromMillisecondsSinceEpoch(exact, isUtc: true),
         title: index == 2 ? '$title $preview' : listing,
+        timing: index < 3
+            ? UpcomingTransitTiming.future
+            : UpcomingTransitTiming.justHappened,
       ),
   ];
   final ephemerisRequests = <int>[];

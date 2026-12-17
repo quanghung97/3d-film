@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "再生",
   "homeUpcomingTitle": "今後のイベント",
+  "homeUpcomingEventBadge": "今後",
   "homeChatWithPriest": "The Priestとチャット",
   "homeUpcomingTransitsEmpty": "今後3か月間に主なトランジットはありません。",
   "@homeUpcomingTransitsEmpty": {

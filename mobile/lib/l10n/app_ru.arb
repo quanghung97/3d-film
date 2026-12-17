@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Воспроизвести",
   "homeUpcomingTitle": "Предстоящее событие",
+  "homeUpcomingEventBadge": "Предстоящее",
   "homeChatWithPriest": "Поговорить с The Priest",
   "homeUpcomingTransitsEmpty": "В ближайшие 3 месяца значимых транзитов нет.",
   "@homeUpcomingTransitsEmpty": {

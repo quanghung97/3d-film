@@ -28,6 +28,10 @@
   },
   "homeUpcomingPlay": "Play",
   "homeUpcomingTitle": "Upcoming Event",
+  "homeUpcomingEventBadge": "Upcoming",
+  "@homeUpcomingEventBadge": {
+    "description": "Badge beside the date of a future event in the Home feed"
+  },
   "homeChatWithPriest": "Chat with The Priest",
   "homeUpcomingTransitsEmpty": "No major transits in the next 3 months.",
   "@homeUpcomingTransitsEmpty": {

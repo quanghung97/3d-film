@@ -35,6 +35,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeUpcomingTitle => '即将发生的事件';
 
   @override
+  String get homeUpcomingEventBadge => '即将到来';
+
+  @override
   String get homeChatWithPriest => '与The Priest聊天';
 
   @override

@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "تشغيل",
   "homeUpcomingTitle": "حدث قادم",
+  "homeUpcomingEventBadge": "قادم",
   "homeChatWithPriest": "تحدث مع The Priest",
   "homeUpcomingTransitsEmpty": "لا توجد عبورات رئيسية خلال الأشهر الثلاثة المقبلة.",
   "@homeUpcomingTransitsEmpty": {

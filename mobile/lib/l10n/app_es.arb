@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Reproducir",
   "homeUpcomingTitle": "Próximo evento",
+  "homeUpcomingEventBadge": "Próximamente",
   "homeChatWithPriest": "Chatea con The Priest",
   "homeUpcomingTransitsEmpty": "No hay tránsitos importantes en los próximos 3 meses.",
   "@homeUpcomingTransitsEmpty": {

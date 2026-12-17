@@ -258,6 +258,7 @@
   },
   "homeUpcomingPlay": "Phát",
   "homeUpcomingTitle": "Sự kiện sắp tới",
+  "homeUpcomingEventBadge": "Sắp tới",
   "homeChatWithPriest": "Trò chuyện với The Priest",
   "homeUpcomingTransitsEmpty": "Không có vận trình lớn nào trong 3 tháng tới.",
   "@homeUpcomingTransitsEmpty": {

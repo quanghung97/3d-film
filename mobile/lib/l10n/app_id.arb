@@ -28,6 +28,7 @@
   },
   "homeUpcomingPlay": "Putar",
   "homeUpcomingTitle": "Peristiwa mendatang",
+  "homeUpcomingEventBadge": "Mendatang",
   "homeChatWithPriest": "Mengobrol dengan The Priest",
   "homeUpcomingTransitsEmpty": "Tidak ada transit besar dalam 3 bulan ke depan.",
   "@homeUpcomingTransitsEmpty": {

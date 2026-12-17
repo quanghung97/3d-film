@@ -35,6 +35,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get homeUpcomingTitle => 'Aankomende gebeurtenis';
 
   @override
+  String get homeUpcomingEventBadge => 'Binnenkort';
+
+  @override
   String get homeChatWithPriest => 'Chat met The Priest';
 
   @override
