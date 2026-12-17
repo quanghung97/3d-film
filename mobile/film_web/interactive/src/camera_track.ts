@@ -57,6 +57,8 @@ export type CameraTrackOptions = {
   portrait?: boolean;
   /** Camera pose from the preceding shot; the source fly-in follows this real pose. */
   start?: FilmCam;
+  /** Continue the live Explore approach when Play is tapped before landing. */
+  approach?: FilmCam;
   /** Camera velocity at the cut (world units per second), carried into the fly-in. */
   startVelocity?: Vector3;
   /** Macro entrance and exit window, relative to the shot. */
@@ -331,6 +333,7 @@ export const cameraTrackForTarget = ({
   durationSeconds = 8,
   portrait = true,
   start,
+  approach,
   startVelocity,
   macroWindow,
   aspectPoints,
@@ -359,6 +362,27 @@ export const cameraTrackForTarget = ({
   }
   if (!start) return target;
   const destination = cameraRestForTarget(point, radius, move, 0, portrait);
+  // A focused reading should orbit its subject, not the centre of the zodiac.
+  // Interpolate the camera offset in polar coordinates so opposite views never
+  // cut through the planet or lose it halfway through the zoom.
+  if (approach || start.look.distanceToSquared(point) < 1e-6) {
+    const from = approach ?? start;
+    const a = from.pos.clone().sub(from.look);
+    const b = target.pos.clone().sub(target.look);
+    const initial = start.pos.clone().sub(start.look);
+    const bearing = (v: Vector3) => Math.atan2(v.x, v.z);
+    const initialTurn = wrapAngle(bearing(destination.pos.clone().sub(destination.look)) - bearing(initial));
+    const seconds = Math.min(windowDuration, CAMERA_ENTRY_SECONDS + Math.abs(initialTurn) * 0.4);
+    const raw = k * windowDuration / seconds;
+    if (raw >= 1) return target;
+    const t = smooth(raw);
+    const turn = initialTurn + wrapAngle(bearing(b) - bearing(a) - initialTurn);
+    const pitch = lerp(Math.asin(clamp(a.y / a.length(), -1, 1)), Math.asin(clamp(b.y / b.length(), -1, 1)), t);
+    const distance = lerp(a.length(), b.length(), t);
+    const pose = mixCam(from, target, t);
+    pose.pos = fromCylindrical(bearing(a) + turn * t, distance * Math.cos(pitch), distance * Math.sin(pitch)).add(pose.look);
+    return pose;
+  }
   const flightSeconds = Math.min(cameraFlightSeconds(start, destination), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * 0.35));
   const flightDuration = Math.min(1, flightSeconds / windowDuration);
   if (k >= flightDuration) return target;

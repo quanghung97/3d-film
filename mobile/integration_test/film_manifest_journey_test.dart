@@ -892,8 +892,8 @@ void main() {
       'window.filmTestSynthesisCalls = 0; window.testSentences = true;',
     );
     await tester.tap(find.byKey(FilmKey.allReadings));
-    final selectedReading = find.byKey(FilmKey.readingEntry('body-sun'));
-    await _until(tester, 'lists the Sun reading in Explore', () async {
+    final selectedReading = find.byKey(FilmKey.readingEntry('body-moon'));
+    await _until(tester, 'lists the Moon reading in Explore', () async {
       return selectedReading.evaluate().isNotEmpty;
     });
     await tester.ensureVisible(selectedReading);
@@ -905,6 +905,19 @@ void main() {
           find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
           find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
     );
+    await _until(tester, 'has selected the Moon before going to the Sun', () {
+      return _has(web, "window.filmTestPlayback?.reading?.id === 'body-moon'");
+    });
+    if (!realVoice) {
+      await _until(tester, 'prepares the Moon', () {
+        return _has(web, 'window.filmTestSynthesisCalls === 1');
+      });
+      await web.runJavaScript('window.filmTestSynthesisCalls = 0;');
+    }
+    await tester.tap(find.byKey(FilmKey.nextReading));
+    await _until(tester, 'moves to the Sun with Next', () {
+      return _has(web, "window.filmTestPlayback?.reading?.id === 'body-sun'");
+    });
     expect(find.byKey(FilmKey.replayReading), findsNothing);
     if (!realVoice) {
       await _until(tester, 'started voice synthesis before tapping Play', () {

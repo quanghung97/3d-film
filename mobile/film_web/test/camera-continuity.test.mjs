@@ -112,3 +112,24 @@ test('a narrated flight spreads its travel across the shot', () => {
     assert.ok(Math.max(...distances) < 2.25 * mean, 'gap ' + gap + ': peak/mean ' + Math.max(...distances) / mean);
   }
 });
+
+test('Play approaches a focused planet without losing it or crossing its surface', async () => {
+  const { Orbit } = await import('../interactive/src/cam.ts');
+  const point = lonToVec(315, 48, 3);
+  const orbit = new Orbit();
+  orbit.focus(point, 31, 0, 0.39);
+  const start = orbit.step(0, true);
+  for (const move of ['rise', 'orbitR', 'slide', 'dutch']) {
+    let previous = start;
+    for (let frame = 0; frame <= 120; frame++) {
+      const cam = cameraTrackForTarget({
+        start, point, move, radius: 0.9, durationSeconds: 9, progress: frame / 540,
+      });
+      const subject = point.clone().sub(cam.pos);
+      assert.ok(subject.length() > 2.2, move + ' passes through the subject');
+      assert.ok(view(cam).angleTo(subject) < 0.01, move + ' loses the subject at frame ' + frame);
+      assert.ok(turn(previous, cam) < 2.3, move + ' changes direction too quickly');
+      previous = cam;
+    }
+  }
+});

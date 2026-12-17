@@ -181,6 +181,9 @@ final class FilmNarrationController {
           clipStart: (message['clipStart'] as num?)?.toDouble(),
           clipEnd: (message['clipEnd'] as num?)?.toDouble(),
         );
+      case 'narration.prepareReading':
+        if (message['filmId'] != _filmId) return;
+        await prepareReading(message['readingId'] as String);
       case 'narration.playReading':
         if (message['filmId'] != _filmId) return;
         await _startSingleReadingPlayback(

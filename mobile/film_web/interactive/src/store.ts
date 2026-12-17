@@ -26,6 +26,7 @@ export const C = {
   drawer: false,
   showAspects: true,
   wall: 0,
+  visualTime: 0,
   sceneT: 0,
   readingElapsed: 0,
   readingSentence: undefined as number | undefined,

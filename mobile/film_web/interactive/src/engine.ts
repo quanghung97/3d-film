@@ -121,6 +121,7 @@ type PlaybackCameraTrack = {
   durationSeconds: number;
   portrait: boolean;
   start?: FilmCam;
+  approach?: FilmCam;
   /** Camera velocity at the cut, in world units per second, carried into the entry flight. */
   startVelocity?: Vector3;
   macroWindow?: readonly [number, number];
@@ -136,6 +137,8 @@ type PlaybackCameraTrack = {
 };
 
 const shotFor = (target: FilmSceneTarget) => {
+  // Start on the same side of the planet as the narrated close-up.
+  if (target.kind === "body") return { distance: BODY_FOCUS_DISTANCE, yaw: Math.PI, pitch: 0.32, roll: 0 };
   const seed = [...`${target.kind}:${target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, shotNumber++ * 97);
   const distances = { overview: Orbit.DIST, ascendant: 31, body: BODY_FOCUS_DISTANCE, house: 39, aspect: 58, period: 34, nakshatra: 24 };
   const pitches = [0.22, 0.39, 0.61, 0.83];
@@ -311,6 +314,8 @@ const cameraTrackForReading = (
     durationSeconds: duration,
     portrait: PORTRAIT,
     start: direction ? direction.start : start,
+    approach: singleNarrationPlan && !direction && reading.target.kind === "body" && orbit.move && orbit.targetGoal.equals(point)
+      ? start : undefined,
     startVelocity: direction ? direction.startVelocity : startVelocity,
     macroWindow,
     ...(aspectPoints.length ? { aspectPoints, aspectWindow: [aspectStart, 0.94] as const } : {}),
@@ -597,6 +602,9 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
     ? chartReadingShots(reading, chart) : [];
   const first = shots[0];
   applyReading(first?.reading.id ?? id, chart, restoring ? null : 0);
+  if (!restoring && chart.film && narrationPlan && !withCameraSequence) {
+    postNative({ type: "narration.prepareReading", filmId: chart.film.id, readingId: id });
+  }
   if (!first || !C.cam) return;
   if (C.reduced) {
     const close = shots[shots.length - 1];
@@ -737,11 +745,10 @@ export const startNarrationReading = (readingId: string, chart: FilmChartPayload
   playbackCameraTrack = null;
   C.drawer = false;
   C.playing = false;
-  C.playbackPaused = true;
+  C.playbackPaused = false;
   C.closingFinished = false;
-  C.narrationMode = true;
-  C.sceneT = 0;
-  C.readingElapsed = 0;
+  // Keep the current flight and scene clock running while native audio loads.
+  C.narrationMode = false;
   C.mode = "read";
   C.readingId = reading.id;
   C.activeTarget = reading.target;
@@ -935,7 +942,8 @@ const returnToSky = (rememberPosition = true) => {
       index: playbackIndex, opening: playbackOpening, narration: narrationTimelineEnabled,
     };
   }
-  if (narrationTimelineEnabled) postNative({ type: "narration.stop" });
+  if (narrationTimelineEnabled || singleNarrationPending) postNative({ type: "narration.stop" });
+  singleNarrationPending = false;
   overviewNarrationPlan = null;
   playingOverview = false;
   narrationTimelineEnabled = false;
@@ -1347,6 +1355,7 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
     cameraMotion = null;
     return;
   }
+  if (!C.reduced) C.visualTime += Math.min(dt, 0.1);
   stepFrame(dt, chart);
   trackCameraMotion();
 };
@@ -1381,6 +1390,9 @@ const stepFrame = (dt: number, chart: FilmChartPayload | null) => {
     return;
   }
   if (narrationTimelineEnabled && narrationPlan) {
+    if (playbackCameraTrack?.approach && orbit.move) {
+      playbackCameraTrack.approach = orbit.step(Math.min(dt, 0.1), C.reduced);
+    }
     applyNarrationTime(narrationClock.read(performance.now()), narrationIsPlaying);
     if (manualCameraControlActive && !playbackCameraTrack) C.cam = orbit.step(dt, C.reduced);
     if (!C.freeze) bump();

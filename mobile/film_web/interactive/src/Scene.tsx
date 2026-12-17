@@ -224,7 +224,7 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
     const on = hover === id || activeAspectSet.has(id);
     const beatProgress = C.reduced ? 1 : Math.min(1, local / (22 / 24));
     const reveal = readingAspect && on ? beatProgress : 1;
-    const k = readingAspect && on ? reveal : C.reduced ? 1 : (C.wall * 0.18 + i * 0.137) % 1;
+    const k = readingAspect && on ? reveal : C.reduced ? 1 : (C.visualTime * 0.18 + i * 0.137) % 1;
       const glitterOpacity = on ? 0.95 : readingAspect || hover ? 0.16 : 0.5;
     if (detailedBeat && activeAspectSet.has(id)) return null;
     return <group key={id}>
@@ -336,7 +336,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     })}
     <pointLight ref={keyLight} color="#fff1de" intensity={0} decay={2} />
     <pointLight position={sunPos} color="#ffe2be" intensity={sunPos && !inSky ? 4 : 0} distance={150} decay={2} />
-    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={t} lineColor={C.lineColor}
+    <ZodiacRing chart={chart} houseGlow={houseGlow} focusLon={focusLongitude ?? undefined} selectedTarget={target} reduced={C.reduced} camPos={cam.pos} t={transits ? t : C.visualTime} lineColor={C.lineColor}
       strength={focusedNakshatra ? 0.36 : eventScene || C.sceneBeat === "aspect" && !C.playing && !C.narrationMode ? 0.62 : 0.9} />
     <NakshatraRelicRing chart={chart} models={relics} focusLongitude={eventScene ? undefined : relicLongitude ?? undefined}
       isolateFocus={focusedNakshatra} time={t} reduced={C.reduced} />
@@ -347,7 +347,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
       if (phaseMoon && body.id === "Moon" && pos && moonLight && a.tex.moon) {
         return <PhaseMoon key={body.id} at={pos} radius={BODY_RADII.Moon} texture={a.tex.moon as Texture} sunDirection={moonLight} />;
       }
-      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={t} active={bodyOn(body)} model={body.id === focusedBody?.id ? model : null} storyShot={storyShot} inSky={inSky} keyLight={keyLight} /> : null;
+      return pos ? <ChartPlanet key={body.id} body={body} pos={pos} camPos={cam.pos} tex={a.tex} time={transits ? t : C.visualTime} active={bodyOn(body)} model={body.id === focusedBody?.id ? model : null} storyShot={storyShot} inSky={inSky} keyLight={keyLight} /> : null;
     })}
     {target && effectPos && <FocusVfx id={target.id} pos={effectPos} color={effectColor} time={t} rings={!(target.kind === "body" || target.kind === "period" || target.kind === "aspect")} />}
     {ascPos && <Glow pos={ascPos} color="#ffd45b" size={5.6 + Math.sin(t * 3.1) * (focusedAscendant ? 0.7 : 0.32)} opacity={focusedAscendant ? 0.78 : ascendantHovered ? 0.48 : 0.2} />}
@@ -458,9 +458,11 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; view
   const selected = useRef<{ key: string; asset: PlanetModelAsset | null } | null>(null);
   const key = `${chart?.film?.id}:${C.readingId}:${activePlanet}`;
   if (!activePlanet) selected.current = null;
-  else if (selected.current?.key !== key) selected.current = { key, asset: models.get(activePlanet) ?? null };
+  else if (selected.current?.key !== key || (!C.playing && !C.playbackPaused && !selected.current.asset)) {
+    selected.current = { key, asset: models.get(activePlanet) ?? null };
+  }
   const model = activePlanet && ["entry", "macro", "macro-sun", "aspect", "manual"].includes(C.sceneBeat)
-    ? ((C.playing || C.playbackPaused) ? selected.current?.asset : models.get(activePlanet)) ?? null
+    ? selected.current?.asset ?? null
     : null;
   return <>
     <Driver chart={chart} />
