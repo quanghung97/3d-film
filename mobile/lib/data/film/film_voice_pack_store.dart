@@ -40,6 +40,7 @@ class FilmVoicePackStore {
   late final List<FilmVoiceAsset> _assets;
 
   String get engine => _pack.engine;
+  String get version => _pack.version;
   static final _shared = <String, FilmVoicePackStore>{};
 
   /// Uses the same install for app startup, playback and voice settings.

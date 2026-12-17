@@ -583,6 +583,9 @@ class _FilmScreenState extends State<FilmScreen>
         action == FilmAction.overview) {
       _playWhenReady = null;
     }
+    if (action == FilmAction.reading && value is String) {
+      unawaited(_narration?.prepareReading(value));
+    }
     unawaited(
       _runFilmJavaScript(
         'window.AstaraFilm?.nativeAction?.(${jsonEncode(action.name)},${jsonEncode(value)});',

@@ -21,11 +21,13 @@ void main() {
   late List<String> deviceLocales;
   late List<String> deviceSpeech;
   late List<Map<Object?, Object?>> deviceVoices;
+  late Future<void> Function(String)? beforeDeviceSpeech;
 
   setUp(() {
     deviceLocales = [];
     deviceSpeech = [];
     deviceVoices = [];
+    beforeDeviceSpeech = null;
     directory = Directory.systemTemp.createTempSync('film-clock-test-');
     addTearDown(() => directory.deleteSync(recursive: true));
     final messenger =
@@ -45,7 +47,9 @@ void main() {
       }
       if (call.method == 'synthesizeToFile') {
         final arguments = call.arguments as Map<Object?, Object?>;
-        deviceSpeech.add(arguments['text'] as String);
+        final text = arguments['text'] as String;
+        deviceSpeech.add(text);
+        await beforeDeviceSpeech?.call(text);
         File(arguments['fileName'] as String).writeAsBytesSync([1]);
       }
       return 1;
@@ -106,6 +110,68 @@ void main() {
     await differentVoice.handleWebMessage(message);
     expect(deviceSpeech, ['Here is your sky.', 'Here is your sky.']);
   });
+
+  test(
+    'reopens an Explore clip and replaces it after a narrator change',
+    () async {
+      final cache = _PlaybackCache();
+      const message = {
+        'type': 'narration.prepare',
+        'chartKey': 'film',
+        'filmId': 'film',
+        'locale': 'en',
+        'readings': [
+          {'id': 'intro', 'text': 'Intro.'},
+        ],
+        'readingDetails': [
+          {'id': 'sun', 'text': 'Sun reading.'},
+          {'id': 'moon', 'text': 'Moon reading.'},
+        ],
+      };
+      FilmReadingVoice? voice;
+      Future<FilmNarrationController> open() async {
+        final controller = FilmNarrationController(
+          voicePackFor: (_) => null,
+          selectedVoice: () => voice,
+          runJavaScript: (_) async {},
+          playbackCache: cache,
+          cacheScope: () =>
+              (owner: 'account', slot: 'western.en', chart: 'natal'),
+        );
+        addTearDown(controller.dispose);
+        await controller.handleWebMessage(message);
+        return controller;
+      }
+
+      final first = await open();
+      await first.prepareReading('sun');
+      await first.prepareReading('moon');
+      await first.prepareReading('sun');
+      expect(deviceSpeech, ['Intro.', 'Sun reading.', 'Moon reading.']);
+      await first.dispose();
+
+      deviceSpeech.clear();
+      final reopened = await open();
+      await reopened.prepareReading('sun');
+      expect(deviceSpeech, isEmpty);
+
+      voice = const FilmReadingVoice.device(
+        name: 'device:alternate',
+        locale: 'en',
+        displayName: 'Alternate',
+        deviceLocale: 'en-US',
+      );
+      await reopened.refreshVoice('en');
+      await reopened.prepareReading('sun');
+      expect(deviceSpeech, ['Intro.', 'Sun reading.']);
+      await reopened.dispose();
+
+      deviceSpeech.clear();
+      final replacement = await open();
+      await replacement.prepareReading('sun');
+      expect(deviceSpeech, isEmpty);
+    },
+  );
 
   test('synthesizes an Upcoming Story without a natal Film manifest', () async {
     final scripts = <String>[];
@@ -205,7 +271,7 @@ void main() {
     },
   );
 
-  test('plays a selected reading with its own native narration clip', () async {
+  test('prepares a reading before Play and reuses its audio', () async {
     final scripts = <String>[];
     final narration = FilmNarrationController(
       voicePackFor: (_) => null,
@@ -224,6 +290,12 @@ void main() {
         {'id': 'detail', 'text': "Thủy tinh ở 6°04'.", 'locale': 'vi'},
       ],
     });
+    await narration.prepareReading('detail');
+    expect(deviceSpeech, [
+      'Vị trí ở 29 độ 49 phút.',
+      'Thủy tinh ở 6 độ 4 phút.',
+    ]);
+    expect(player.firstPlay.isCompleted, isFalse);
     unawaited(
       narration.handleWebMessage({
         'type': 'narration.playReading',
@@ -246,6 +318,61 @@ void main() {
       'Thủy tinh ở 6 độ 4 phút.',
     ]);
     expect(player.loads, 2);
+  });
+
+  test('Play joins the latest selection while speech is queued', () async {
+    final started = Completer<void>();
+    final release = Completer<void>();
+    final scripts = <String>[];
+    final narration = FilmNarrationController(
+      voicePackFor: (_) => null,
+      runJavaScript: (script) async => scripts.add(script),
+    );
+    addTearDown(narration.dispose);
+    addTearDown(() {
+      if (!release.isCompleted) release.complete();
+    });
+    beforeDeviceSpeech = (text) async {
+      if (text != 'First reading.') return;
+      started.complete();
+      await release.future;
+    };
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'film',
+      'filmId': 'film',
+      'locale': 'en',
+      'readings': [
+        {'id': 'intro', 'text': 'Intro.'},
+      ],
+      'readingDetails': [
+        {'id': 'first', 'text': 'First reading.'},
+        {'id': 'skipped', 'text': 'Skipped reading.'},
+        {'id': 'latest', 'text': 'Latest reading.'},
+      ],
+    });
+    final first = narration.prepareReading('first');
+    await started.future.timeout(const Duration(seconds: 4));
+    final skipped = narration.prepareReading('skipped');
+    final latest = narration.prepareReading('latest');
+    unawaited(
+      narration.handleWebMessage({
+        'type': 'narration.playReading',
+        'filmId': 'film',
+        'readingId': 'latest',
+      }),
+    );
+    expect(deviceSpeech, ['Intro.', 'First reading.']);
+    expect(player.firstPlay.isCompleted, isFalse);
+    release.complete();
+
+    await Future.wait([first, skipped, latest]);
+    await player.firstPlay.future.timeout(const Duration(seconds: 4));
+    expect(deviceSpeech, ['Intro.', 'First reading.', 'Latest reading.']);
+    final plans = scripts.where(
+      (script) => script.contains('setSingleNarrationPlan'),
+    );
+    expect(plans.single, contains('"readingId":"latest"'));
   });
 
   test('sends spoken angle units to the Vietnamese voice pack', () async {

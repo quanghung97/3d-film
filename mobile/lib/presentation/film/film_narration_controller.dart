@@ -20,6 +20,10 @@ import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/presentation/film/film_onnx_voice.dart';
 
+typedef _FilmCacheScope = ({String owner, String slot, String chart});
+typedef _ReadingClipKey = ({String id, double opening, double closing});
+typedef _ReadingClip = ({File file, Map<String, double> plan});
+
 /// Owns Film narration audio and synchronized TTS playback.
 final class FilmNarrationController {
   FilmNarrationController({
@@ -91,6 +95,9 @@ final class FilmNarrationController {
   _readingDetails = {};
   String? _chartKey;
   String? _filmId;
+  _ReadingClipKey? _readingClipKey;
+  Future<_ReadingClip?>? _readingPreparation;
+  int _readingSequence = 0;
   int? _upcomingClip;
   int? _upcomingClock;
   int? _upcomingSynthesizing;
@@ -207,6 +214,7 @@ final class FilmNarrationController {
       case 'narration.active':
         _appActive = message['active'] == true;
         if (!_appActive) {
+          _invalidateReadingClip();
           if (_upcomingSynthesizing != null) await _stopUpcoming();
           _playbackGeneration++;
           await stopVoicePreview();
@@ -224,6 +232,7 @@ final class FilmNarrationController {
     _voicePackDownload?.cancel();
     preparationProgress.value = null;
     final stop = _stopUpcoming();
+    _invalidateReadingClip();
     _prepareMessage = null;
     _chartKey = null;
     _filmId = null;
@@ -246,6 +255,8 @@ final class FilmNarrationController {
     bool allowVoiceDownload = true,
     bool useCache = true,
   }) {
+    _invalidateReadingClip();
+    _prepared = false;
     _prepareMessage = message;
     _chartKey = chartKey;
     _filmId = filmId;
@@ -254,6 +265,7 @@ final class FilmNarrationController {
       chartKey,
       _prepareFuture,
       _upcomingPreparation,
+      _readingPreparation,
       allowVoiceDownload: downloadMissingVoicePack && allowVoiceDownload,
       useCache: useCache,
     );
@@ -348,12 +360,14 @@ final class FilmNarrationController {
     Map<String, dynamic> message,
     String chartKey,
     Future<void>? previousPreparation,
-    Future<void>? upcomingPreparation, {
+    Future<void>? upcomingPreparation,
+    Future<_ReadingClip?>? readingPreparation, {
     required bool allowVoiceDownload,
     required bool useCache,
   }) async {
     await previousPreparation;
     await upcomingPreparation;
+    await readingPreparation;
     if (_disposed || chartKey != _chartKey) return;
     await _player.stop();
     _prepared = false;
@@ -502,28 +516,15 @@ final class FilmNarrationController {
         if (plan == null || _disposed || chartKey != _chartKey) return;
         await _loadNarration(audioFile, plan, chartKey, model?.locale);
         if (scope != null && cache != null && fingerprint != null) {
-          final header = utf8.encode(
-            jsonEncode({'key': fingerprint, 'plan': plan}),
+          await _writeCachedNarration(
+            cache,
+            scope,
+            scope.slot,
+            fingerprint,
+            audioFile,
+            plan,
+            current: () => !_disposed && chartKey == _chartKey,
           );
-          final length = ByteData(4)..setUint32(0, header.length);
-          try {
-            final audio = await audioFile.readAsBytes();
-            if (!_disposed &&
-                chartKey == _chartKey &&
-                cacheScope?.call() == scope) {
-              await cache.writeNarration(
-                scope.owner,
-                scope.slot,
-                (BytesBuilder(copy: false)
-                      ..add(length.buffer.asUint8List())
-                      ..add(header)
-                      ..add(audio))
-                    .takeBytes(),
-              );
-            }
-          } on FileSystemException {
-            // Playback is already prepared; the next visit can generate again.
-          }
         }
         await _publishNarration(plan, chartKey);
       }
@@ -556,26 +557,22 @@ final class FilmNarrationController {
 
   Future<bool> _restoreCachedNarration(
     IFilmPlaybackCache cache,
-    ({String owner, String slot, String chart}) scope,
+    _FilmCacheScope scope,
     String fingerprint,
     String chartKey,
     File audioFile,
     FilmVoicePackStore? pack,
   ) async {
     try {
-      final bytes = await cache.readNarration(scope.owner, scope.slot);
-      if (_disposed || chartKey != _chartKey) return false;
-      if (bytes == null || bytes.length < 4) return false;
-      final offset = 4 + ByteData.sublistView(bytes).getUint32(0);
-      if (offset + 44 >= bytes.length) return false;
-      final data =
-          jsonDecode(utf8.decode(Uint8List.sublistView(bytes, 4, offset)))
-              as Map<String, dynamic>;
-      if (data['key'] != fingerprint) return false;
-      final plan = (data['plan'] as Map<String, dynamic>)
-          .cast<String, Object>();
-      await audioFile.writeAsBytes(Uint8List.sublistView(bytes, offset));
-      if (_disposed || chartKey != _chartKey) return false;
+      final plan = await _readCachedNarration(
+        cache,
+        scope,
+        scope.slot,
+        fingerprint,
+        audioFile,
+        current: () => !_disposed && chartKey == _chartKey,
+      );
+      if (plan == null || _disposed || chartKey != _chartKey) return false;
       await _loadNarration(
         audioFile,
         plan,
@@ -586,6 +583,67 @@ final class FilmNarrationController {
       return true;
     } on Object {
       return false;
+    }
+  }
+
+  Future<Map<String, Object>?> _readCachedNarration(
+    IFilmPlaybackCache cache,
+    _FilmCacheScope scope,
+    String slot,
+    String fingerprint,
+    File audioFile, {
+    required bool Function() current,
+  }) async {
+    try {
+      final bytes = await cache.readNarration(scope.owner, slot);
+      if (bytes == null ||
+          bytes.length < 4 ||
+          !current() ||
+          cacheScope?.call() != scope) {
+        return null;
+      }
+      final offset = 4 + ByteData.sublistView(bytes).getUint32(0);
+      if (offset + 44 >= bytes.length) return null;
+      final data =
+          jsonDecode(utf8.decode(Uint8List.sublistView(bytes, 4, offset)))
+              as Map<String, dynamic>;
+      if (data['key'] != fingerprint) return null;
+      final plan = (data['plan'] as Map<String, dynamic>)
+          .cast<String, Object>();
+      await audioFile.writeAsBytes(Uint8List.sublistView(bytes, offset));
+      return plan;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _writeCachedNarration(
+    IFilmPlaybackCache cache,
+    _FilmCacheScope scope,
+    String slot,
+    String fingerprint,
+    File audioFile,
+    Map<String, Object> plan, {
+    required bool Function() current,
+  }) async {
+    try {
+      final header = utf8.encode(
+        jsonEncode({'key': fingerprint, 'plan': plan}),
+      );
+      final length = ByteData(4)..setUint32(0, header.length);
+      final audio = await audioFile.readAsBytes();
+      if (!current() || cacheScope?.call() != scope) return;
+      await cache.writeNarration(
+        scope.owner,
+        slot,
+        (BytesBuilder(copy: false)
+              ..add(length.buffer.asUint8List())
+              ..add(header)
+              ..add(audio))
+            .takeBytes(),
+      );
+    } on Object {
+      // A cache failure must not prevent playback of the generated WAV.
     }
   }
 
@@ -816,43 +874,171 @@ final class FilmNarrationController {
     }
   }
 
+  /// Synthesizes the selected Explore item without starting the player.
+  Future<void> prepareReading(String readingId) async {
+    await _requestReadingClip((id: readingId, opening: 0, closing: 0));
+  }
+
+  void _invalidateReadingClip() {
+    _readingClipKey = null;
+    _readingSequence++;
+  }
+
+  Future<_ReadingClip?>? _requestReadingClip(_ReadingClipKey key) {
+    final reading = _readingDetails[key.id];
+    final directory = _workDirectory;
+    if (!_prepared ||
+        _disposed ||
+        !_appActive ||
+        reading == null ||
+        directory == null) {
+      return null;
+    }
+    if (_readingClipKey == key) return _readingPreparation;
+
+    final previous = _readingPreparation;
+    final upcoming = _upcomingPreparation;
+    final sequence = ++_readingSequence;
+    _readingClipKey = key;
+    bool current() => !_disposed && _appActive && sequence == _readingSequence;
+    final audioFile = File('${directory.path}/reading_$sequence.wav');
+
+    // Do not overlap synthesis on the shared native voice engine. A newer
+    // selection can skip earlier queued items before they reach that engine.
+    return _readingPreparation = () async {
+      final oldClip = await previous;
+      final source = _player.audioSource;
+      if (oldClip != null &&
+          !(source is UriAudioSource && source.uri == oldClip.file.uri)) {
+        await oldClip.file.delete().catchError((_) => oldClip.file);
+      }
+      await upcoming;
+      if (!current()) return null;
+      try {
+        final locale = reading.locale;
+        final text = _plainText(reading.text);
+        final voice = _selectedFor(locale);
+        final useOnnx =
+            _onnxLocale != null &&
+            _onnxLocale == supportedFilmLocale(locale) &&
+            !(voice?.usesDevice ?? false);
+        final pack = useOnnx ? _voicePackFor(_onnxLocale!) : null;
+        final cache = playbackCache;
+        final scope = cacheScope?.call();
+        String? fingerprint;
+        final slot = '${scope?.slot}.explore.v1.${key.id}';
+        if (cache != null && scope != null) {
+          fingerprint = sha256
+              .convert(
+                utf8.encode(
+                  jsonEncode([
+                    scope.chart,
+                    _filmId,
+                    locale,
+                    text,
+                    reading.minimumDuration,
+                    key.opening,
+                    key.closing,
+                    voice?.name,
+                    voice?.speaker,
+                    voice?.deviceLocale,
+                    voice?.deviceIdentifier,
+                    useOnnx,
+                    pack?.engine,
+                    pack?.version,
+                  ]),
+                ),
+              )
+              .toString();
+          final cached = await _readCachedNarration(
+            cache,
+            scope,
+            slot,
+            fingerprint,
+            audioFile,
+            current: current,
+          );
+          if (cached != null &&
+              current() &&
+              cached.values.every(
+                (value) => value is double && value.isFinite,
+              )) {
+            return (file: audioFile, plan: Map<String, double>.from(cached));
+          }
+        }
+        if (current()) {
+          final clip = await _prepareReadingClip(
+            text: text,
+            locale: locale,
+            useOnnx: useOnnx,
+            audioFile: audioFile,
+            sampleRate: _filmSampleRate,
+            channels: _filmChannels,
+            openingDuration: key.opening,
+            closingDuration: key.closing,
+            minimumDuration: reading.minimumDuration,
+            current: current,
+            voice: voice,
+          );
+          if (clip != null && current()) {
+            // Do not label a temporary system fallback as the chosen ONNX voice.
+            if (cache != null &&
+                scope != null &&
+                fingerprint != null &&
+                clip.usedOnnx == useOnnx) {
+              await _writeCachedNarration(
+                cache,
+                scope,
+                slot,
+                fingerprint,
+                audioFile,
+                clip.plan,
+                current: current,
+              );
+            }
+            if (current()) return (file: audioFile, plan: clip.plan);
+          }
+        }
+      } catch (_) {
+        // Preparation is speculative until Play; let the user retry on tap.
+      }
+      if (current()) _readingClipKey = null;
+      await audioFile.delete().catchError((_) => audioFile);
+      return null;
+    }();
+  }
+
   Future<void> _startSingleReadingPlayback({
     required String readingId,
     required double openingDuration,
     required double closingDuration,
   }) async {
-    if (!_prepared || _disposed || !_appActive) return;
-    final reading = _readingDetails[readingId];
-    final workDirectory = _workDirectory;
-    if (reading == null || workDirectory == null) return;
+    final preparation = _requestReadingClip((
+      id: readingId,
+      opening: openingDuration,
+      closing: closingDuration,
+    ));
+    if (preparation == null) return;
     final generation = ++_playbackGeneration;
-    bool current() => !_disposed && generation == _playbackGeneration;
+    final sequence = _readingSequence;
+    bool current() =>
+        !_disposed &&
+        _appActive &&
+        generation == _playbackGeneration &&
+        sequence == _readingSequence;
     _playbackClockActive = false;
     _pendingClock = null;
     try {
       await _player.stop();
-      await _tts.stop();
+      final clip = await preparation;
       if (!current()) return;
-      final audioFile = File('${workDirectory.path}/reading_$generation.wav');
-      final plan = await _prepareReadingClip(
-        text: _plainText(reading.text),
-        locale: reading.locale,
-        useOnnx:
-            _onnxLocale == supportedFilmLocale(reading.locale) &&
-            _onnxLocale != null,
-        audioFile: audioFile,
-        sampleRate: _filmSampleRate,
-        channels: _filmChannels,
-        openingDuration: openingDuration,
-        closingDuration: closingDuration,
-        minimumDuration: reading.minimumDuration,
-        current: current,
-        voice: _selectedFor(reading.locale),
-      );
-      if (plan == null || !current()) return;
-      await _player.setFilePath(audioFile.path);
+      if (clip == null) {
+        await _reportNarrationError();
+        return;
+      }
+      await _player.setFilePath(clip.file.path);
       if (!current()) return;
-      final reply = {'filmId': _filmId, 'readingId': readingId, ...plan};
+      final reply = {'filmId': _filmId, 'readingId': readingId, ...clip.plan};
       await runJavaScript(
         'window.AstaraFilm?.setSingleNarrationPlan?.(${jsonEncode(reply)});',
       );
@@ -876,6 +1062,7 @@ final class FilmNarrationController {
       natal,
       previous,
       stopping,
+      _readingPreparation,
     );
     _upcomingPreparation = preparation;
     try {
@@ -894,11 +1081,13 @@ final class FilmNarrationController {
     Future<void>? natal,
     Future<void>? previous,
     Future<void> stopping,
+    Future<_ReadingClip?>? readingPreparation,
   ) async {
     bool selected() => !_disposed && _appActive && _upcomingClip == id;
     await stopping;
     await previous;
     await natal;
+    await readingPreparation;
     if (!selected()) return;
     final generation = ++_playbackGeneration;
     bool current() => selected() && generation == _playbackGeneration;
@@ -917,7 +1106,7 @@ final class FilmNarrationController {
       final useOnnx =
           pack != null && await pack.isInstalled().catchError((_) => false);
       if (!current()) return;
-      final plan = await _prepareReadingClip(
+      final clip = await _prepareReadingClip(
         text: text,
         locale: locale,
         useOnnx: useOnnx,
@@ -926,12 +1115,12 @@ final class FilmNarrationController {
         channels: 1,
         current: current,
       );
-      if (plan == null || !current()) return;
+      if (clip == null || !current()) return;
       await _player.setFilePath(file.path);
       if (!current()) return;
       _upcomingFile = file;
       _upcomingClock = id;
-      await _sendUpcomingVoice(id, plan);
+      await _sendUpcomingVoice(id, clip.plan);
       if (current()) unawaited(_playNarration(generation));
     } catch (_) {
       if (current()) await _sendUpcomingVoice(id, null);
@@ -970,7 +1159,7 @@ final class FilmNarrationController {
     }
   }
 
-  Future<Map<String, double>?> _prepareReadingClip({
+  Future<({Map<String, double> plan, bool usedOnnx})?> _prepareReadingClip({
     required String text,
     required String locale,
     required bool useOnnx,
@@ -998,6 +1187,7 @@ final class FilmNarrationController {
       }
     }
     if (!current()) return null;
+    final usedOnnx = source != null;
     if (source == null) {
       await _tts.awaitSynthCompletion(true);
       await _setVoice(locale, voice: voice);
@@ -1032,12 +1222,15 @@ final class FilmNarrationController {
       audioFile,
       PcmAudio(samples, sampleRate: sampleRate, channels: channels),
     );
-    return {
-      'openingDuration': openingFrames / sampleRate,
-      'closingDuration': closingFrames / sampleRate,
-      'speechDuration': speechFrames / sampleRate,
-      'duration': (speechFrames + gapFrames) / sampleRate,
-    };
+    return (
+      usedOnnx: usedOnnx,
+      plan: {
+        'openingDuration': openingFrames / sampleRate,
+        'closingDuration': closingFrames / sampleRate,
+        'speechDuration': speechFrames / sampleRate,
+        'duration': (speechFrames + gapFrames) / sampleRate,
+      },
+    );
   }
 
   // Pad the audio clock when a short reading needs more time on screen.
@@ -1220,6 +1413,7 @@ final class FilmNarrationController {
     await _player.dispose();
     await _previewPlayer?.dispose();
     await _tts.stop();
+    await _readingPreparation;
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);

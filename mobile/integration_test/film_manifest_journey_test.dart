@@ -190,6 +190,32 @@ void main() {
         );
       }
 
+      Future<void> playExploreReading(WebViewController web) async {
+        await web.runJavaScript('''
+          const setSingle = window.AstaraFilm.setSingleNarrationPlan;
+          window.AstaraFilm.setSingleNarrationPlan = plan => {
+            window.offlineExploreReading = plan.readingId;
+            setSingle(plan);
+          };
+        ''');
+        await tester.tap(find.byKey(FilmKey.allReadings));
+        final sun = find.byKey(FilmKey.readingEntry('body-sun'));
+        await _until(tester, 'lists the Sun in Explore', () async {
+          return sun.evaluate().isNotEmpty;
+        });
+        await tester.ensureVisible(sun);
+        await tester.tap(sun);
+        final play = find.byKey(FilmKey.play);
+        await _until(tester, 'opens the Sun reading with Play', () async {
+          return find.byKey(FilmKey.reading).evaluate().isNotEmpty &&
+              play.hitTestable().evaluate().isNotEmpty;
+        });
+        await tester.tap(play);
+        await _until(tester, 'starts the Sun reading', () {
+          return _has(web, "window.offlineExploreReading === 'body-sun'");
+        });
+      }
+
       final film = _FilmRepository(_westernSunManifest);
       final web = await open(
         film,
@@ -219,6 +245,7 @@ void main() {
         'prepared the initial Film',
         () => _has(web, "window.initialFilmId === 'western-sun-film'"),
       );
+      await playExploreReading(web);
       await tester.pumpWidget(const SizedBox.shrink());
 
       final offline = _FilmRepository()..failFirstRequest = true;
@@ -230,6 +257,22 @@ void main() {
             find.byKey(FilmKey.playLoading).evaluate().isEmpty &&
             find.byKey(FilmKey.playStatus).evaluate().isEmpty &&
             await _has(replay, 'Boolean(window.AstaraFilm?.nativeAction)');
+      });
+      await replay.runJavaScript('''
+        window.exploreOfflineSynthesis = 0;
+        window.AstaraFilm.synthesizeVoice = () => {
+          window.exploreOfflineSynthesis++;
+        };
+      ''');
+      await playExploreReading(replay);
+      expect(
+        await _has(replay, 'window.exploreOfflineSynthesis === 0'),
+        isTrue,
+      );
+      await tester.tap(find.byKey(FilmKey.viewOverview));
+      await _until(tester, 'returns to Your Sky', () async {
+        return find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+            find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty;
       });
       await replay.runJavaScript('''
         const setClock = window.AstaraFilm.setNarrationClock;
@@ -777,6 +820,7 @@ void main() {
           window.filmTestPlayedReadings = new Set();
           window.filmTestFullStarts = 0;
           window.filmTestStops = 0;
+          window.filmTestSynthesisCalls = 0;
           window.AstaraFilmChannel = { postMessage: message => {
             if (message.startsWith('{')) {
               const state = JSON.parse(message);
@@ -815,6 +859,7 @@ void main() {
           const setSingle = api.setSingleNarrationPlan;
           api.setSingleNarrationPlan = plan => { window.__replayPlan = plan; setSingle(plan); };
           if (!$realVoice) api.synthesizeVoice = (id, locale, text) => {
+            window.filmTestSynthesisCalls++;
             const reply = () => window.AstaraFilmChannel.postMessage(JSON.stringify({
               type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
             }));
@@ -829,9 +874,14 @@ void main() {
       'prepared Vietnamese Film narration',
       () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
     );
-    await web.runJavaScript(
-      "window.AstaraFilm.nativeAction('reading', 'identity');",
-    );
+    await web.runJavaScript('window.filmTestSynthesisCalls = 0;');
+    await tester.tap(find.byKey(FilmKey.allReadings));
+    final selectedReading = find.byKey(FilmKey.readingEntry('body-sun'));
+    await _until(tester, 'lists the Sun reading in Explore', () async {
+      return selectedReading.evaluate().isNotEmpty;
+    });
+    await tester.ensureVisible(selectedReading);
+    await tester.tap(selectedReading);
     await _until(
       tester,
       'showed the reading and its main Play control',
@@ -840,18 +890,27 @@ void main() {
           find.byKey(FilmKey.play).hitTestable().evaluate().isNotEmpty,
     );
     expect(find.byKey(FilmKey.replayReading), findsNothing);
+    if (!realVoice) {
+      await _until(tester, 'started voice synthesis before tapping Play', () {
+        return _has(web, 'window.filmTestSynthesisCalls === 1');
+      });
+      expect(await _has(web, '!window.filmTestPlayback?.playing'), isTrue);
+    }
     await _captureNativeFilm('reading-without-replay', locale: 'vi');
     await web.runJavaScript('window.filmTestStops = 0;');
     await tester.tap(find.byKey(FilmKey.play));
     await _until(
       tester,
-      'synthesized the selected reading',
-      () => _has(web, "window.__replayPlan?.readingId === 'identity'"),
+      'played the selected reading using its prepared audio',
+      () => _has(web, "window.__replayPlan?.readingId === 'body-sun'"),
     );
+    if (!realVoice) {
+      expect(await _has(web, 'window.filmTestSynthesisCalls === 1'), isTrue);
+    }
     await _until(tester, 'restored the same reading after its audio ended', () {
       return _has(web, '''
             window.filmTestStops === 1 && window.filmTestPlayback?.view === 'reading' &&
-            window.filmTestPlayback?.reading?.id === 'identity' &&
+            window.filmTestPlayback?.reading?.id === 'body-sun' &&
             window.filmTestPlayback?.reading?.caption === undefined &&
             window.filmTestPlayback?.playing === false
           ''');
