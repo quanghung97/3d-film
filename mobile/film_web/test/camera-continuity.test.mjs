@@ -84,3 +84,31 @@ test('the flight does not reverse sides as a moving destination crosses the oppo
     previous = camera;
   }
 });
+
+test('Explore turns smoothly between opposite planets without overshooting neighbours', async () => {
+  const { Orbit } = await import('../interactive/src/cam.ts');
+  for (const gap of [5, 179]) {
+    const orbit = new Orbit();
+    orbit.focus(lonToVec(0, 45), 24, 0, 0.4);
+    let previous = orbit.step(0, true);
+    orbit.focus(lonToVec(gap, 45), 24, 0, 0.4);
+    let total = 0, peak = 0;
+    for (let i = 0; i < 156; i++) {
+      const next = orbit.step(FRAME, false);
+      total += turn(previous, next);
+      peak = Math.max(peak, turn(previous, next));
+      previous = next;
+    }
+    assert.equal(orbit.move, null);
+    assert.ok(total <= gap + 2, 'extra turn: ' + (total - gap));
+    assert.ok(peak < 2.25, 'peak turn: ' + peak);
+  }
+});
+
+test('a narrated flight spreads its travel across the shot', () => {
+  for (const { gap, frames, landing } of flights) {
+    const distances = frames.slice(21, landing + 1).map((frame, i) => frame.pos.distanceTo(frames[i + 20].pos));
+    const mean = distances.reduce((a, b) => a + b, 0) / distances.length;
+    assert.ok(Math.max(...distances) < 2.25 * mean, 'gap ' + gap + ': peak/mean ' + Math.max(...distances) / mean);
+  }
+});

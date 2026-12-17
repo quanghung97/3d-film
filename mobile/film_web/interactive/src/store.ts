@@ -28,6 +28,7 @@ export const C = {
   wall: 0,
   sceneT: 0,
   readingElapsed: 0,
+  readingSentence: undefined as number | undefined,
   speechDuration: 0,
   narrationMode: false,
   narrationReady: false,

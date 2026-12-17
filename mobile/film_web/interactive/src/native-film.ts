@@ -1,7 +1,7 @@
 import type { FilmChartPayload } from "./chart";
 import { groupsForChart, readingDisplayHeading, readingForChart } from "./content";
 import { filmLabels, filmLocale, supportedFilmLocale } from "./film-locales";
-import { spokenFilmText, spokenWordsIn } from "./film-manifest";
+import { filmSentences, spokenFilmText, spokenWordsIn } from "./film-manifest";
 import { sky, type SkyNames } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { sceneMilestones } from "./upcoming-events";
@@ -10,16 +10,16 @@ import { skyLabels } from "./sky-locales";
 import { C } from "./store";
 
 const captions = new WeakMap<object, { text: string; end: number }[]>();
-function captionFor(key: object, markdown: string, locale: string, elapsed: number, duration: number) {
+function captionFor(key: object, markdown: string, locale: string, elapsed: number, duration: number, sentence?: number) {
   if (!duration) return undefined;
   let phrases = captions.get(key);
   if (!phrases) {
     let end = 0;
-    phrases = [...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(spokenFilmText(markdown))]
-      .map(({ segment }) => ({ text: segment.trim(), end: end += spokenWordsIn(segment, locale) }))
-      .filter(({ text }) => text.length > 0);
+    phrases = filmSentences(spokenFilmText(markdown), locale)
+      .map((text) => ({ text, end: end += spokenWordsIn(text, locale) }));
     captions.set(key, phrases);
   }
+  if (sentence !== undefined) return phrases[sentence]?.text;
   const spoken = Math.min(1, elapsed / duration) * (phrases.at(-1)?.end ?? 0);
   return (phrases.find(({ end }) => end > spoken) ?? phrases.at(-1))?.text;
 }
@@ -60,7 +60,7 @@ export function nativeFilmState(chart: FilmChartPayload, names: SkyNames | null,
     reading: reading && { id: reading.id, ...readingDisplayHeading(chart, reading),
       text: reading.text, paced: !!reading.ruleScene,
       caption: C.narrationMode || chart.film?.localOverview
-        ? captionFor(reading, reading.text, reading.locale ?? chart.locale, C.readingElapsed, C.speechDuration) : undefined },
+        ? captionFor(reading, reading.text, reading.locale ?? chart.locale, C.readingElapsed, C.speechDuration, C.readingSentence) : undefined },
     voiceEnabled: !!supportedFilmLocale(chart.locale),
     groups: C.drawer ? groupsForChart(chart).map(({ title, ids }) => ({
       title,

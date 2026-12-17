@@ -74,6 +74,9 @@ export class Orbit {
     from: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
     to: { yaw: number; pitch: number; dist: number; roll: number; target: Vector3 };
     elapsed: number;
+    duration: number;
+    yawDelta: number;
+    bend: number;
   } | null = null;
 
   adopt(cam: FilmCam, preserveDistance = false) {
@@ -142,7 +145,13 @@ export class Orbit {
     this.goalRoll = point ? clampN(roll, -0.14, 0.14) : 0;
     const from = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, roll: this.roll, target: this.target.clone() };
     const to = { ...this.goal, roll: this.goalRoll, target: destination.clone() };
-    this.move = { from, to, elapsed: 0 };
+    const angle = to.yaw - from.yaw;
+    const yawDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
+    // Scale the arc down on neighbouring bodies and allow more time for a wide turn.
+    const betweenBodies = point && from.dist < Orbit.MIN && to.dist < Orbit.MIN;
+    const bend = betweenBodies ? Math.min(1, Math.abs(yawDelta) / 1.6) : 1;
+    const duration = betweenBodies ? 1.55 + 0.85 * (yawDelta / Math.PI) ** 2 : 1.55;
+    this.move = { from, to, elapsed: 0, duration, yawDelta, bend };
   }
 
   follow(body: string, point: Vector3, distance: number) {
@@ -165,14 +174,11 @@ export class Orbit {
     if (this.auto && !reduced) this.goal.yaw += dt * 0.012;
     if (this.move && !reduced) {
       const move = this.move;
-      move.elapsed = Math.min(1.55, move.elapsed + dt);
-      const raw = move.elapsed / 1.55;
+      move.elapsed = Math.min(move.duration, move.elapsed + dt);
+      const raw = move.elapsed / move.duration;
       const t = raw * raw * (3 - 2 * raw);
-      let yawDelta = move.to.yaw - move.from.yaw;
-      yawDelta = ((yawDelta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const arc = Math.sin(t * Math.PI);
-      const yawSign = Math.sign(yawDelta) || 1;
-      this.yaw = move.from.yaw + yawDelta * t + yawSign * 0.16 * arc;
+      const arc = Math.sin(t * Math.PI) * move.bend;
+      this.yaw = move.from.yaw + move.yawDelta * t + (Math.sign(move.yawDelta) || 1) * 0.16 * arc;
       this.pitch = move.from.pitch + (move.to.pitch - move.from.pitch) * t + 0.11 * arc;
       this.dist = move.from.dist + (move.to.dist - move.from.dist) * t - Math.min(12, Math.abs(move.to.dist - move.from.dist) * 0.14) * arc;
       this.roll = move.from.roll + (move.to.roll - move.from.roll) * t + 0.045 * arc;

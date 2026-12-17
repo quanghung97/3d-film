@@ -18,7 +18,7 @@ import {
 import { cloneCam, mixCam, Orbit, type FilmCam } from "./cam";
 import { PORTRAIT } from "./layout";
 import { aspectCurve, focusPointForTarget, type ChartHit } from "./project";
-import { filmChapterTitles, filmOverviewReadings, filmParagraphStarts, filmReadingSeconds } from "./film-manifest";
+import { filmChapterTitles, filmOverviewReadings, filmParagraphStarts, filmReadingSeconds, filmSentences, spokenFilmText } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
 import { NarrationClock } from "./narration-clock";
 import { nakshatraRelicPosition } from "./nakshatra-relic-geometry";
@@ -45,7 +45,7 @@ export const holdChartReading = () => {
 
 let shotNumber = 0;
 type NarrationSegment = { id: string; start: number; speechDuration: number; duration: number };
-type NarrationPlan = { filmId?: string; openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
+type NarrationPlan = { streaming?: boolean; filmId?: string; openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
 const NATIVE_CLOCK_RESOLUTION = 0.001; // Player positions can be rounded to milliseconds.
 const LORDSHIP_HOUSE_ENTRY_SECONDS = 1.25;
 const LORDSHIP_HOUSE_PHASE_SECONDS = LORDSHIP_HOUSE_ENTRY_SECONDS + 2;
@@ -524,6 +524,7 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   C.hover = null;
   C.mode = "read";
   C.readingId = reading.id;
+  C.readingSentence = undefined;
   C.ruleScene = Boolean(reading.ruleScene);
   C.narrationMode = narrationTimelineEnabled;
   const activePlan = activeNarrationPlan();
@@ -753,12 +754,13 @@ export const startNarrationReading = (readingId: string, chart: FilmChartPayload
 };
 
 export const installSingleNarrationPlan = (
-  plan: { filmId: string; readingId: string; openingDuration: number; closingDuration: number; speechDuration: number; duration: number },
+  plan: { streaming?: boolean; filmId: string; readingId: string; openingDuration: number; closingDuration: number; speechDuration: number; duration: number },
   chart: FilmChartPayload,
 ) => {
   if (!singleNarrationPending || chart.film?.id !== plan.filmId || playbackIds[0] !== plan.readingId) return;
   singleNarrationPending = false;
   singleNarrationPlan = {
+    streaming: plan.streaming,
     openingDuration: plan.openingDuration,
     closingDuration: plan.closingDuration,
     totalDuration: plan.openingDuration + plan.duration + plan.closingDuration,
@@ -1095,7 +1097,11 @@ export const narrationConfigForChart = (chart: FilmChartPayload) => ({
   openingDuration: C.reduced || chart.film?.localOverview ? 0 : OPENING_DURATION,
   closingDuration: C.reduced || chart.film?.localOverview ? 0 : CLOSING_DURATION,
   readings: chart.film?.readings.map(narrationReading) ?? [],
-  readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map(narrationReading),
+  readingDetails: [...readingsForChart(chart), ...chart.film?.readings ?? []].map((reading) => {
+    const detail = narrationReading(reading);
+    const text = reading.plainText ?? spokenFilmText(reading.text);
+    return { ...detail, sentences: filmSentences(text, detail.locale) };
+  }),
 });
 
 export const installNarrationPlan = (plan: NarrationPlan, chart: FilmChartPayload) => {
@@ -1169,6 +1175,8 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   const plan = activeNarrationPlan();
   const chart = playbackChart;
   if (!plan || !chart) return;
+  // A sentence playlist has an estimated duration until native playback finishes.
+  if (plan.streaming) seconds = Math.min(seconds, plan.totalDuration - 2 * NATIVE_CLOCK_RESOLUTION);
   const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
     ? plan.totalDuration : Math.max(plan.openingDuration, seconds);
   if (time >= plan.totalDuration) {
@@ -1246,7 +1254,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.playbackPaused = !C.playing;
 };
 
-export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, completed = false) => {
+export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, completed = false, sentence?: number) => {
   if (!narrationTimelineEnabled || !playbackChart || (!narrationPlan && !singleNarrationPlan)) return;
   // The native player's completion can precede the planned end timestamp.
   if (completed) {
@@ -1258,6 +1266,7 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, c
   const now = performance.now();
   narrationClock.sync(seconds, playing, rate, now);
   applyNarrationTime(narrationClock.read(now), playing);
+  C.readingSentence = singleNarrationPlan ? sentence : undefined;
   bump();
 };
 

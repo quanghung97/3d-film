@@ -14,7 +14,7 @@ import { BODY_RADII, PLANET_HALO_LIFT, PLANET_HALO_RADIUS_SCALE, R, SATURN_RING_
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
-import { curveFor } from "../../src/fullfilm/aspect-curve";
+import { aspectPoint, curveFor } from "../../src/fullfilm/aspect-curve";
 import { DignityLayer } from "../../src/fullfilm/Dignity";
 import { chartPillars, pillarLabelTexture, Pillars } from "../../src/fullfilm/Pillars";
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
@@ -160,9 +160,23 @@ const aspectLinks = (chart: FilmChartPayload): Link[] => (chart.aspects ?? []).m
 const sceneAspectIdsFromState = () => C.sceneAspectIds;
 const ASPECT_GOLD = "#edc68e";
 
-const AspectPath: React.FC<{ positions: Float32Array; pointCount: number; color: string; opacity: number }> = ({ positions, pointCount, color, opacity }) => {
+const AspectPath: React.FC<{ positions: Float32Array; points: Vector3[]; progress: number; color: string; opacity: number }> = ({ positions, points, progress, color, opacity }) => {
   const geometry = useRef<BufferGeometry>(null);
-  useLayoutEffect(() => { geometry.current?.setDrawRange(0, pointCount); }, [pointCount]);
+  useLayoutEffect(() => {
+    const path = geometry.current!;
+    const last = Math.ceil(progress * (points.length - 1));
+    path.setDrawRange(0, last + 1);
+    if (progress === 1) return;
+    const position = path.attributes.position;
+    const tip = aspectPoint(points, progress);
+    position.setXYZ(last, tip.x, tip.y, tip.z);
+    position.needsUpdate = true;
+    return () => {
+      const original = points[last];
+      position.setXYZ(last, original.x, original.y, original.z);
+      position.needsUpdate = true;
+    };
+  }, [points, progress]);
   return <line>
     <bufferGeometry ref={geometry}>
       <bufferAttribute attach="attributes-position" args={[positions, 3]} />
@@ -210,17 +224,15 @@ const AllAspects: React.FC<{ chart: FilmChartPayload; t: number; hover: string |
     const on = hover === id || activeAspectSet.has(id);
     const beatProgress = C.reduced ? 1 : Math.min(1, local / (22 / 24));
     const reveal = readingAspect && on ? beatProgress : 1;
-    const pointCount = readingAspect && on && !C.reduced ? Math.max(2, Math.ceil(reveal * pts.length)) : pts.length;
-    const k = readingAspect && on ? reveal : ((t * 0.18 + i * 0.137) % 1 + 1) % 1;
-    const tip = pts[Math.min(pointCount - 1, Math.floor((pointCount - 1) * reveal))];
+    const k = readingAspect && on ? reveal : C.reduced ? 1 : (C.wall * 0.18 + i * 0.137) % 1;
       const glitterOpacity = on ? 0.95 : readingAspect || hover ? 0.16 : 0.5;
     if (detailedBeat && activeAspectSet.has(id)) return null;
     return <group key={id}>
-      <AspectPath positions={positions} pointCount={pointCount} color={color} opacity={on ? 0.95 : readingAspect || hover ? 0.12 : 0.34} />
+      <AspectPath positions={positions} points={pts} progress={reveal} color={color} opacity={on ? 0.95 : readingAspect || hover ? 0.12 : 0.34} />
       <StellarParticles particles={glitter} opacity={glitterOpacity} progress={on && readingAspect ? reveal : 1} reduced={C.reduced} />
       {[0, 0.13, 0.26].map((trail, index) => {
-        const progress = readingAspect && on ? Math.max(0, k - trail) * (pts.length - 1) : ((k - trail + 1) % 1) * (pts.length - 1);
-        return <Glow key={index} pos={on && index === 0 ? tip : pts[Math.floor(progress)]} color={color} size={on ? 2.8 - index * 0.45 : 1.4} opacity={on ? 1 - index * 0.22 : 0.55 - index * 0.12} />;
+        const progress = readingAspect && on ? Math.max(0, k - trail) : (k - trail + 1) % 1;
+        return <Glow key={index} pos={aspectPoint(pts, progress)} color={color} size={on ? 2.8 - index * 0.45 : 1.4} opacity={on ? 1 - index * 0.22 : 0.55 - index * 0.12} />;
       })}
       {on && <AspectShockwave ends={[pts[0], pts[pts.length - 1]]} color={color} time={C.sceneT} revealComplete={C.reduced || C.sceneT >= 22 / 24} />}
     </group>;

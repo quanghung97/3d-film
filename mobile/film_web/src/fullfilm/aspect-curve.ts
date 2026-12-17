@@ -13,3 +13,10 @@ export const curveFor = (link: Link, chart: FilmChartPayload) => {
   const shoulder = new Vector3(0, lift * 0.25, 0);
   return new CatmullRomCurve3([from, from.clone().lerp(middle, 0.5).add(shoulder), middle, to.clone().lerp(middle, 0.5).add(shoulder), to]);
 };
+
+/** Sample the same polyline as the renderer, including its partial last segment. */
+export const aspectPoint = (points: readonly Vector3[], progress: number) => {
+  const offset = progress * (points.length - 1);
+  const index = Math.min(Math.floor(offset), points.length - 2);
+  return points[index].clone().lerp(points[index + 1], offset - index);
+};

@@ -6,7 +6,7 @@ import type { FilmChartPayload } from "../../interactive/src/chart";
 import { glowTexture, labelTexture, ringTexture, streakTexture } from "../lib/textures";
 import { bodyPos, englishSignName, houseMid } from "../lib/astro";
 import { colorOf, type Link } from "./config";
-import { curveFor } from "./aspect-curve";
+import { aspectPoint, curveFor } from "./aspect-curve";
 import { StellarParticles, createLineGlitter } from "./StellarParticles";
 
 const KIND_LABEL = "ASPECT";
@@ -116,20 +116,22 @@ export const AspectDanceLayer: React.FC<{
   return local > 0.12 ? <DanceFx curve={curve} time={time} progress={progress} color={ASPECT_GOLD} fade={fade} /> : null;
 };
 
-const AspectTube: React.FC<{ curve: CatmullRomCurve3; steps: number; shown: number; radius: number; color: Color | string; opacity: number; halo?: boolean }> = ({ curve, steps, shown, radius, color, opacity, halo }) => {
+const AspectTube: React.FC<{ curve: CatmullRomCurve3; steps: number; progress: number; radius: number; color: Color | string; opacity: number; halo?: boolean }> = ({ curve, steps, progress, radius, color, opacity, halo }) => {
   const sides = 8;
   const { geometry, centers } = useAspectTube(curve, steps, sides)!;
+  const shown = Math.ceil(progress * steps);
   useMemo(() => {
     const { position, normal } = geometry.attributes;
+    const tip = aspectPoint(centers, progress);
     for (let index = 0; index <= steps; index++) {
-      const center = centers[index];
+      const center = index === shown ? tip : centers[index];
       for (let side = 0; side <= sides; side++) {
         const vertex = index * (sides + 1) + side;
         position.setXYZ(vertex, center.x + normal.getX(vertex) * radius, center.y + normal.getY(vertex) * radius, center.z + normal.getZ(vertex) * radius);
       }
     }
     position.needsUpdate = true;
-  }, [geometry, centers, steps, radius]);
+  }, [geometry, centers, steps, radius, progress, shown]);
   geometry.setDrawRange(0, shown * sides * 6);
   return <mesh geometry={geometry}>
     <meshBasicMaterial color={color} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} side={halo ? DoubleSide : undefined} />
@@ -143,8 +145,7 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
   const pts = useMemo(() => curve?.getSpacedPoints(n) ?? [], [curve]);
   const glitter = useMemo(() => createLineGlitter(pts, 42, i + 1), [pts, i]);
   const end = houseMid(chart, l.to, 44, 0.1);
-  const shown = Math.max(2, Math.floor(n * p));
-  const tip = pts[Math.min(n, shown)] ?? null;
+  const tip = pts.length ? aspectPoint(pts, p) : null;
   const source = chart.bodies.find((body) => body.planet === l.from);
   const sourcePos = source ? bodyPos(source, chart) : null;
   const span = sourcePos && end ? sourcePos.distanceTo(end) : 0;
@@ -157,15 +158,15 @@ const OneLink: React.FC<{ l: Link; chart: FilmChartPayload; p: number; fade: num
   const ls = 0.35 + 0.65 * k; // nhãn và điểm sáng thu nhỏ theo
   const arrived = p >= 0.98;
   // Hạt sáng chạy theo hướng chiếu sau khi đường đã vẽ xong.
-  const pulses = [0, 0.33, 0.66].map((o) => pts[Math.floor((((t * 0.45 + o + i * 0.17) % 1) + 1) % 1 * n)]);
   const labelAt = end?.clone().add(V(0, 4.2, 0));
   const midLabel = pts[Math.floor(n * 0.5)]?.clone().add(V(0, 1.4, 0)) ?? null;
   if (!curve || !end || !sourcePos || pts.length < 2 || !tip || !labelAt || !midLabel) return null;
+  const pulses = arrived ? [0, 0.33, 0.66].map((o) => aspectPoint(pts, (t * 0.45 + o + i * 0.17) % 1)) : [];
   return (
     <group>
       {/* Lõi sáng + quầng ngoài: hai ống đồng tâm. */}
-      <AspectTube curve={curve} steps={n} shown={shown} radius={thick} color={new Color(color).lerp(new Color("#ffffff"), 0.45)} opacity={0.95 * fade} />
-      <AspectTube curve={curve} steps={n} shown={shown} radius={thick * halo} color={color} opacity={0.22 * fade} halo />
+      <AspectTube curve={curve} steps={n} progress={p} radius={thick} color={new Color(color).lerp(new Color("#ffffff"), 0.45)} opacity={0.95 * fade} />
+      <AspectTube curve={curve} steps={n} progress={p} radius={thick * halo} color={color} opacity={0.22 * fade} halo />
       {l.kind === "aspect" && <StellarParticles particles={glitter} opacity={0.9 * fade} progress={p} />}
       {p < 1 && <sprite position={tip} scale={[2.6 * ls, 2.6 * ls, 1]}><spriteMaterial map={glowTexture()} color="#ffffff" transparent opacity={fade} blending={AdditiveBlending} depthWrite={false} /></sprite>}
       {arrived && pulses.map((q, j) => <sprite key={j} position={q} scale={[1.3 * ls, 1.3 * ls, 1]}><spriteMaterial map={glowTexture()} color={color} transparent opacity={0.9 * fade} blending={AdditiveBlending} depthWrite={false} /></sprite>)}

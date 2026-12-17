@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show Endian;
 
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/film/film_preferences.dart';
@@ -320,6 +321,90 @@ void main() {
     expect(player.loads, 2);
   });
 
+  test(
+    'Explore plays sentence one before the rest and caches only the complete script',
+    () async {
+      final cache = _PlaybackCache();
+      final release = Completer<void>();
+      final second = Completer<void>();
+      final scripts = <String>[];
+      const lines = ['First.', 'Second.', 'Third.', 'Fourth.', 'Fifth.'];
+      final message = {
+        'type': 'narration.prepare',
+        'chartKey': 'film',
+        'filmId': 'film',
+        'locale': 'en',
+        'readings': [
+          {'id': 'intro', 'text': 'Intro.'},
+        ],
+        'readingDetails': [
+          {'id': 'sun', 'text': lines.join(' '), 'sentences': lines},
+        ],
+      };
+      Future<FilmNarrationController> open() async {
+        final controller = FilmNarrationController(
+          voicePackFor: (_) => null,
+          runJavaScript: (script) async => scripts.add(script),
+          playbackCache: cache,
+          cacheScope: () =>
+              (owner: 'account', slot: 'western.en', chart: 'natal'),
+        );
+        addTearDown(controller.dispose);
+        await controller.handleWebMessage(message);
+        return controller;
+      }
+
+      beforeDeviceSpeech = (text) async {
+        if (text == lines[1]) {
+          second.complete();
+          await release.future;
+        }
+      };
+      final controller = await open();
+      addTearDown(() {
+        if (!release.isCompleted) release.complete();
+      });
+      await controller.prepareReading('sun');
+      expect(deviceSpeech, ['Intro.', lines.first]);
+      unawaited(
+        controller.handleWebMessage({
+          'type': 'narration.playReading',
+          'filmId': 'film',
+          'readingId': 'sun',
+        }),
+      );
+      await player.firstPlay.future.timeout(const Duration(seconds: 3));
+      await second.future.timeout(const Duration(seconds: 3));
+      expect(cache.entries, hasLength(1));
+      await player.emitPosition(1, completed: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        scripts.where(
+          (s) => s.contains('setNarrationClock') && s.endsWith(', true);'),
+        ),
+        isEmpty,
+      );
+      release.complete();
+      await player.bufferedThree.future.timeout(const Duration(seconds: 3));
+      expect(deviceSpeech, ['Intro.', ...lines.take(4)]);
+      await player.emitPosition(0, index: 1);
+      await cache.readingWritten.future.timeout(const Duration(seconds: 3));
+      expect(deviceSpeech, ['Intro.', ...lines]);
+      final bytes = cache.entries.values.last;
+      final offset = 4 + ByteData.sublistView(bytes).getUint32(0);
+      final wav = ByteData.sublistView(bytes, offset);
+      expect(
+        wav.getUint32(40, Endian.little),
+        lines.length * 4 + 44100 * 2 * 1.25,
+      );
+      await controller.dispose();
+      deviceSpeech.clear();
+      final reopened = await open();
+      await reopened.prepareReading('sun');
+      expect(deviceSpeech, isEmpty);
+    },
+  );
+
   test('Play joins the latest selection while speech is queued', () async {
     final started = Completer<void>();
     final release = Completer<void>();
@@ -629,6 +714,7 @@ void main() {
 
 final class _PlaybackCache implements IFilmPlaybackCache {
   final entries = <(String, String), Uint8List>{};
+  final readingWritten = Completer<void>();
 
   @override
   Future<Uint8List?> readNarration(String owner, String slot) async =>
@@ -641,6 +727,9 @@ final class _PlaybackCache implements IFilmPlaybackCache {
     Uint8List bytes,
   ) async {
     entries[(owner, slot)] = bytes;
+    if (entries.length > 1 && !readingWritten.isCompleted) {
+      readingWritten.complete();
+    }
   }
 
   @override
@@ -697,6 +786,8 @@ final class _TestPlayer {
   final TestDefaultBinaryMessenger messenger;
   final firstPlay = Completer<void>();
   final resumed = Completer<void>();
+  final bufferedThree = Completer<void>();
+  int appended = 0;
   int loads = 0;
   int seeks = 0;
   Completer<Map<String, Object>>? _playing;
@@ -728,6 +819,8 @@ final class _TestPlayer {
 
   Future<Map<String, Object>> _handle(MethodCall call) async {
     switch (call.method) {
+      case 'concatenatingInsertAll':
+        if (++appended == 3) bufferedThree.complete();
       case 'load':
         loads++;
         final arguments = call.arguments as Map<Object?, Object?>;
@@ -750,6 +843,7 @@ final class _TestPlayer {
 
   Future<void> emitPosition(
     double seconds, {
+    int index = 0,
     bool buffering = false,
     bool completed = false,
   }) => messenger.handlePlatformMessage(
@@ -760,7 +854,7 @@ final class _TestPlayer {
       'bufferedPosition': 30000000,
       'duration': 30000000,
       'processingState': completed ? 4 : (buffering ? 2 : 3),
-      'currentIndex': 0,
+      'currentIndex': index,
     }),
     (_) {},
   );

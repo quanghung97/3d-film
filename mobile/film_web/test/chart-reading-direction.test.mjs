@@ -151,3 +151,18 @@ test('a standalone Nakshatra uses three different views of the same relic and zo
   assert.ok(poses[0].pos.distanceTo(poses[1].pos) > 4);
   assert.ok(poses[1].pos.distanceTo(poses[2].pos) > 4);
 });
+
+test('aspect lights follow the drawn endpoint between samples at 120 Hz', async () => {
+  const { aspectPoint } = await import('../src/fullfilm/aspect-curve.ts');
+  const curve = curveFor({ id: 'jupiter-9', from: 'Jupiter', to: 9, kind: 'aspect' }, chart);
+  for (const steps of [48, 160]) {
+    const points = curve.getSpacedPoints(steps);
+    for (let frame = 0; frame <= 110; frame++) {
+      const progress = frame / 110;
+      const tip = aspectPoint(points, progress);
+      assert.ok(tip.distanceTo(curve.getPointAt(progress)) < 0.05);
+    }
+    assert.ok(points[0].equals(curve.getPointAt(0)));
+    assert.ok(points.at(-1).equals(curve.getPointAt(1)));
+  }
+});

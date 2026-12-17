@@ -243,3 +243,8 @@ test('bundles localized rule text and all 27 lunar mansion articles in every Fil
   }
   assert.deepEqual(readingsForChart({ ...chart, locale: 'de-DE' }), reference);
 });
+
+test('Explore narration and captions use the same locale-aware sentence boundaries', () => {
+  assert.deepEqual(filmManifest.filmSentences('Sao ở 12.5°. Tiếp theo?', 'vi'), ['Sao ở 12.5°.', 'Tiếp theo?']);
+  assert.deepEqual(filmManifest.filmSentences('月です。次は太陽です！', 'ja'), ['月です。', '次は太陽です！']);
+});

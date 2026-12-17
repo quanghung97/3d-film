@@ -228,6 +228,11 @@ void main() {
       );
       final pcm = base64Encode(Uint8List(24000 * 2));
       await web.runJavaScript('''
+      const originalClock = window.AstaraFilm.setNarrationClock;
+      window.AstaraFilm.setNarrationClock = (...args) => {
+        if (args[3]) window.exploreFinished = true;
+        originalClock(...args);
+      };
       window.AstaraFilm.synthesizeVoice = (id, locale, text) => {
         window.AstaraFilmChannel.postMessage(JSON.stringify({
           type: 'narration.voiceResult', id, sampleRate: 24000, pcm: '$pcm'
@@ -246,6 +251,14 @@ void main() {
         () => _has(web, "window.initialFilmId === 'western-sun-film'"),
       );
       await playExploreReading(web);
+      await _until(
+        tester,
+        'finishes the first reading before closing Film',
+        () async {
+          return find.byKey(FilmKey.readingCaption).evaluate().isEmpty &&
+              await _has(web, 'window.exploreFinished === true');
+        },
+      );
       await tester.pumpWidget(const SizedBox.shrink());
 
       final offline = _FilmRepository()..failFirstRequest = true;
@@ -838,7 +851,7 @@ void main() {
           }};
           const api = window.AstaraFilm;
           const setClock = api.setNarrationClock;
-          api.setNarrationClock = (seconds, playing, rate, completed) => {
+          api.setNarrationClock = (seconds, playing, rate, completed, ...args) => {
             const end = window.filmTestPlan?.totalDuration;
             if (end && window.filmTestPlayback?.view === 'closing' &&
                 (completed || seconds >= end - 0.5)) {
@@ -846,7 +859,7 @@ void main() {
               // Simulate a platform clock that stops just before the planned end.
               setClock(end - 0.25, false, rate, completed);
             } else {
-              setClock(seconds, playing, rate, completed);
+              setClock(seconds, playing, rate, completed, ...args);
             }
           };
           const setPlan = api.setNarrationPlan;
@@ -863,7 +876,8 @@ void main() {
             const reply = () => window.AstaraFilmChannel.postMessage(JSON.stringify({
               type: 'narration.voiceResult', id, sampleRate: 22050, pcm: '$pcm'
             }));
-            if (window.filmTestVoiceBlocked) window.filmTestPendingVoice = reply;
+            if (window.testSentences && window.filmTestSynthesisCalls === 2) window.releaseSentence = reply;
+            else if (window.filmTestVoiceBlocked) window.filmTestPendingVoice = reply;
             else reply();
           };
         })();
@@ -874,7 +888,9 @@ void main() {
       'prepared Vietnamese Film narration',
       () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
     );
-    await web.runJavaScript('window.filmTestSynthesisCalls = 0;');
+    await web.runJavaScript(
+      'window.filmTestSynthesisCalls = 0; window.testSentences = true;',
+    );
     await tester.tap(find.byKey(FilmKey.allReadings));
     final selectedReading = find.byKey(FilmKey.readingEntry('body-sun'));
     await _until(tester, 'lists the Sun reading in Explore', () async {
@@ -905,7 +921,29 @@ void main() {
       () => _has(web, "window.__replayPlan?.readingId === 'body-sun'"),
     );
     if (!realVoice) {
-      expect(await _has(web, 'window.filmTestSynthesisCalls === 1'), isTrue);
+      await _until(
+        tester,
+        'starts sentence one while sentence two is blocked',
+        () {
+          return _has(
+            web,
+            '''
+          window.filmTestPlayback?.playing &&
+          window.filmTestPlayback?.reading?.caption && !!window.releaseSentence''',
+          );
+        },
+      );
+      await web.runJavaScript('''
+        window.firstCaption = window.filmTestPlayback.reading.caption;
+        window.testSentences = false;
+        window.releaseSentence();
+      ''');
+      await _until(tester, 'continues to the next spoken sentence', () {
+        return _has(web, '''
+          window.filmTestPlayback?.playing &&
+          window.filmTestPlayback?.reading?.caption &&
+          window.filmTestPlayback.reading.caption !== window.firstCaption''');
+      });
     }
     await _until(tester, 'restored the same reading after its audio ended', () {
       return _has(web, '''

@@ -41,6 +41,10 @@ const spokenNode = (node: MarkdownNode): string => {
 };
 export const spokenFilmText = (markdown: string) => spokenNode(fromMarkdown(markdown)).replace(/\s+/g, " ").trim();
 
+export const filmSentences = (plainText: string, locale: string) =>
+  Array.from(new Intl.Segmenter(locale, { granularity: "sentence" }).segment(plainText),
+    ({ segment }) => segment.trim()).filter(Boolean);
+
 /** Assemble a short overview from chart facts, independent of the server manifest. */
 export function buildLocalOverviewFilm(chart: FilmChartPayload, revision = 0): ResolvedFilm {
   const locale = filmLocale(chart.locale);

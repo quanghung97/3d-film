@@ -20,9 +20,10 @@ import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/presentation/film/film_onnx_voice.dart';
 
+part 'film_reading_clip.dart';
+
 typedef _FilmCacheScope = ({String owner, String slot, String chart});
 typedef _ReadingClipKey = ({String id, double opening, double closing});
-typedef _ReadingClip = ({File file, Map<String, double> plan});
 
 /// Owns Film narration audio and synchronized TTS playback.
 final class FilmNarrationController {
@@ -34,6 +35,12 @@ final class FilmNarrationController {
     this.playbackCache,
     this.cacheScope,
   }) : _voice = FilmOnnxVoice(runJavaScript) {
+    _indexSubscription = _player.currentIndexStream.listen((_) {
+      if (_playlist != null) {
+        _fillPlaylist();
+        unawaited(_sendClock(_player.position));
+      }
+    });
     _positionSubscription = _player
         .createPositionStream(
           steps: 3000,
@@ -74,6 +81,10 @@ final class FilmNarrationController {
   final FlutterTts _tts = FlutterTts();
   final AudioPlayer _player = AudioPlayer(handleAudioSessionActivation: false);
 
+  late final StreamSubscription<int?> _indexSubscription;
+  _ReadingClip? _activeReading;
+  _ReadingClip? _playlist;
+  Future<void>? _filling;
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
@@ -91,7 +102,15 @@ final class FilmNarrationController {
   bool _playbackClockActive = false;
   Duration? _pendingClock;
   Future<void>? _clockSend;
-  Map<String, ({String text, String locale, double minimumDuration})>
+  Map<
+    String,
+    ({
+      String text,
+      String locale,
+      double minimumDuration,
+      List<String> sentences,
+    })
+  >
   _readingDetails = {};
   String? _chartKey;
   String? _filmId;
@@ -146,7 +165,13 @@ final class FilmNarrationController {
         _playbackClockActive = false;
         _pendingClock = null;
         final seconds = (message['seconds'] as num?)?.toDouble() ?? 0;
-        await _player.seek(Duration(microseconds: (seconds * 1000000).round()));
+        if (_playlist == null) {
+          await _player.seek(
+            Duration(microseconds: (seconds * 1000000).round()),
+          );
+        } else {
+          _fillPlaylist();
+        }
         await _playNarration(generation);
       case 'narration.playFilm':
         if (message['filmId'] != _filmId) return;
@@ -208,19 +233,20 @@ final class FilmNarrationController {
         await _player.pause();
         await _sendClock(_player.position);
       case 'narration.stop':
+        _stopReading();
         _playbackClockActive = false;
         _playbackGeneration++;
         await _player.pause();
       case 'narration.active':
         _appActive = message['active'] == true;
         if (!_appActive) {
-          _invalidateReadingClip();
+          if (_playlist == null) _invalidateReadingClip();
           if (_upcomingSynthesizing != null) await _stopUpcoming();
           _playbackGeneration++;
           await stopVoicePreview();
           await _player.pause();
           await _sendClock(_player.position);
-          if (_prepared || _prepareMessage == null) {
+          if (_playlist == null && (_prepared || _prepareMessage == null)) {
             await _voice.release().catchError((_) {});
           }
         }
@@ -368,6 +394,7 @@ final class FilmNarrationController {
     await previousPreparation;
     await upcomingPreparation;
     await readingPreparation;
+    await _filling;
     if (_disposed || chartKey != _chartKey) return;
     await _player.stop();
     _prepared = false;
@@ -445,6 +472,8 @@ final class FilmNarrationController {
         for (final reading in readingDetails)
           reading['id'] as String: (
             text: reading['text'] as String? ?? '',
+            sentences:
+                (reading['sentences'] as List?)?.cast<String>() ?? const [],
             locale: reading['locale'] as String? ?? 'en',
             minimumDuration:
                 (reading['minimumDuration'] as num?)?.toDouble() ?? 0,
@@ -811,6 +840,7 @@ final class FilmNarrationController {
       if (_disposed || !_appActive || generation != _playbackGeneration) return;
       final playback = _player.play();
       _playbackClockActive = true;
+      _fillPlaylist();
       await playback;
       if (generation == _playbackGeneration) await _sendClock(_player.position);
     } catch (_) {
@@ -829,6 +859,7 @@ final class FilmNarrationController {
     double? clipStart,
     double? clipEnd,
   }) async {
+    _stopReading();
     final audioPath = _narrationAudioPath;
     if (!_prepared || audioPath == null || _disposed || !_appActive) return;
     final generation = ++_playbackGeneration;
@@ -880,8 +911,16 @@ final class FilmNarrationController {
   }
 
   void _invalidateReadingClip() {
+    _activeReading = null;
+    _playlist = null;
     _readingClipKey = null;
     _readingSequence++;
+  }
+
+  void _stopReading() {
+    if (_playlist?.streaming ?? false) _invalidateReadingClip();
+    _activeReading = null;
+    _playlist = null;
   }
 
   Future<_ReadingClip?>? _requestReadingClip(_ReadingClipKey key) {
@@ -896,22 +935,22 @@ final class FilmNarrationController {
     }
     if (_readingClipKey == key) return _readingPreparation;
 
+    _stopReading();
+    final filling = _filling;
     final previous = _readingPreparation;
     final upcoming = _upcomingPreparation;
     final sequence = ++_readingSequence;
     _readingClipKey = key;
-    bool current() => !_disposed && _appActive && sequence == _readingSequence;
+    bool current() => !_disposed && sequence == _readingSequence;
     final audioFile = File('${directory.path}/reading_$sequence.wav');
 
     // Do not overlap synthesis on the shared native voice engine. A newer
     // selection can skip earlier queued items before they reach that engine.
     return _readingPreparation = () async {
+      await filling;
       final oldClip = await previous;
       final source = _player.audioSource;
-      if (oldClip != null &&
-          !(source is UriAudioSource && source.uri == oldClip.file.uri)) {
-        await oldClip.file.delete().catchError((_) => oldClip.file);
-      }
+      await oldClip?.removeExcept(source is UriAudioSource ? source.uri : null);
       await upcoming;
       if (!current()) return null;
       try {
@@ -960,15 +999,103 @@ final class FilmNarrationController {
           );
           if (cached != null &&
               current() &&
-              cached.values.every(
-                (value) => value is double && value.isFinite,
-              )) {
-            return (file: audioFile, plan: Map<String, double>.from(cached));
+              cached['duration'] is num &&
+              cached['speechDuration'] is num) {
+            return _ReadingClip(audioFile, cached);
           }
         }
-        if (current()) {
-          final clip = await _prepareReadingClip(
-            text: text,
+        if (!current()) return null;
+        Future<void> save(_ReadingClip clip) async {
+          if (cache != null &&
+              scope != null &&
+              fingerprint != null &&
+              clip.cacheable) {
+            await _writeCachedNarration(
+              cache,
+              scope,
+              slot,
+              fingerprint,
+              audioFile,
+              clip.plan,
+              current: current,
+            );
+          }
+        }
+
+        final sentences = reading.sentences;
+        if (sentences.length > 1 && key.opening == 0 && key.closing == 0) {
+          final clip = _ReadingClip(audioFile, {}, sentences: sentences);
+          clip.generateNext = () async {
+            final index = clip.parts.length;
+            final part = File('${audioFile.path}.$index.wav');
+            final last = index == sentences.length - 1;
+            final result = await _prepareReadingClip(
+              text: sentences[index],
+              locale: locale,
+              useOnnx: useOnnx,
+              audioFile: part,
+              sampleRate: _filmSampleRate,
+              channels: _filmChannels,
+              minimumDuration: reading.minimumDuration - clip.speech,
+              current: current,
+              voice: voice,
+              padEnd: last,
+            );
+            if (result == null || !current()) {
+              await part.delete().catchError((_) => part);
+              return;
+            }
+            clip.cacheable &= result.usedOnnx == useOnnx;
+            clip.add(part, result.plan['speechDuration']!);
+            final duration = clip.starts.last + result.plan['duration']!;
+            if (index == 0) {
+              final estimate = max(
+                clip.speech,
+                clip.speech * text.length / sentences.first.length,
+              );
+              clip.plan.addAll({
+                'openingDuration': 0.0,
+                'closingDuration': 0.0,
+                'speechDuration': estimate,
+                'duration': max(
+                  reading.minimumDuration,
+                  estimate + _readingGapSeconds,
+                ),
+              });
+            }
+            if (last) {
+              clip.plan.addAll({
+                'speechDuration': clip.speech,
+                'duration': duration,
+                'sentenceStarts': clip.starts,
+              });
+            }
+          };
+          clip.finish = () async {
+            final pcm = BytesBuilder(copy: false);
+            for (final part in clip.parts) {
+              if (!current()) return;
+              final wav = await part.readAsBytes();
+              pcm.add(Uint8List.sublistView(wav, 44));
+            }
+            final bytes = pcm.takeBytes();
+            await _writeWav(
+              audioFile,
+              PcmAudio(
+                Int16List.sublistView(bytes),
+                sampleRate: _filmSampleRate,
+                channels: _filmChannels,
+              ),
+            );
+            if (!current()) return;
+            clip.joined = true;
+            await save(clip);
+          };
+          await clip.generateNext();
+          if (current()) return clip;
+        } else {
+          final result = await _prepareReadingClip(
+            text: sentences.singleOrNull ?? text,
             locale: locale,
             useOnnx: useOnnx,
             audioFile: audioFile,
@@ -980,23 +1107,11 @@ final class FilmNarrationController {
             current: current,
             voice: voice,
           );
-          if (clip != null && current()) {
-            // Do not label a temporary system fallback as the chosen ONNX voice.
-            if (cache != null &&
-                scope != null &&
-                fingerprint != null &&
-                clip.usedOnnx == useOnnx) {
-              await _writeCachedNarration(
-                cache,
-                scope,
-                slot,
-                fingerprint,
-                audioFile,
-                clip.plan,
-                current: current,
-              );
-            }
-            if (current()) return (file: audioFile, plan: clip.plan);
+          if (result != null && current()) {
+            final clip = _ReadingClip(audioFile, result.plan)
+              ..cacheable = result.usedOnnx == useOnnx;
+            await save(clip);
+            if (current()) return clip;
           }
         }
       } catch (_) {
@@ -1036,9 +1151,16 @@ final class FilmNarrationController {
         await _reportNarrationError();
         return;
       }
-      await _player.setFilePath(clip.file.path);
+      await _player.setFilePath(clip.first.path);
       if (!current()) return;
-      final reply = {'filmId': _filmId, 'readingId': readingId, ...clip.plan};
+      _activeReading = clip;
+      _playlist = clip.streaming ? clip : null;
+      final reply = {
+        'filmId': _filmId,
+        'readingId': readingId,
+        ...clip.plan,
+        if (clip.streaming) 'streaming': true,
+      };
       await runJavaScript(
         'window.AstaraFilm?.setSingleNarrationPlan?.(${jsonEncode(reply)});',
       );
@@ -1048,8 +1170,47 @@ final class FilmNarrationController {
     }
   }
 
+  void _fillPlaylist() {
+    final clip = _playlist;
+    if (clip == null || _filling != null || !_appActive || !clip.needsMore) {
+      return;
+    }
+    _filling = _appendSentences(clip).whenComplete(() {
+      _filling = null;
+      if (_playlist != clip) _fillPlaylist();
+    });
+  }
+
+  Future<void> _appendSentences(_ReadingClip clip) async {
+    try {
+      while (_playlist == clip &&
+          _appActive &&
+          clip.needsMore &&
+          clip.parts.length <= (_player.currentIndex ?? 0) + 3) {
+        await clip.generateNext();
+        if (_playlist != clip || _disposed) return;
+        final index = clip.parts.length - 1;
+        final stalled = _player.processingState == ProcessingState.completed;
+        await _player.addAudioSource(AudioSource.file(clip.parts.last.path));
+        if (_playlist != clip || _disposed) return;
+        if ((stalled || _player.processingState == ProcessingState.completed) &&
+            (_player.currentIndex ?? 0) < index) {
+          await _player.seek(Duration.zero, index: index);
+        }
+        if (!clip.needsMore) await clip.finish();
+      }
+    } catch (_) {
+      if (_playlist != clip || _disposed) return;
+      _invalidateReadingClip();
+      _playbackClockActive = false;
+      await _player.pause();
+      await _reportNarrationError();
+    }
+  }
+
   Future<void> _startUpcoming(int id, String locale, String text) async {
     if (_disposed || !_appActive) return;
+    _stopReading();
     final stopping = _stopUpcoming();
     _upcomingClip = id;
     // One native synthesizer and one audio player also serve the natal Film.
@@ -1088,6 +1249,7 @@ final class FilmNarrationController {
     await previous;
     await natal;
     await readingPreparation;
+    await _filling;
     if (!selected()) return;
     final generation = ++_playbackGeneration;
     bool current() => selected() && generation == _playbackGeneration;
@@ -1170,6 +1332,7 @@ final class FilmNarrationController {
     double openingDuration = 0,
     double closingDuration = 0,
     double minimumDuration = 0,
+    bool padEnd = true,
     FilmReadingVoice? voice,
   }) async {
     final spokenText = _spokenAngles(text, locale);
@@ -1204,11 +1367,9 @@ final class FilmNarrationController {
     final speech = _resample(source, sampleRate, channels);
     final speechFrames = speech.length ~/ channels;
     final openingFrames = (openingDuration * sampleRate).round();
-    final gapFrames = _readingGapFrames(
-      sampleRate,
-      speechFrames,
-      minimumDuration,
-    );
+    final gapFrames = padEnd
+        ? _readingGapFrames(sampleRate, speechFrames, minimumDuration)
+        : 0;
     final closingFrames = (closingDuration * sampleRate).round();
     final samples =
         Int16List(
@@ -1257,15 +1418,27 @@ final class FilmNarrationController {
         _pendingClock = null;
         try {
           final state = _player.processingState;
+          final playlist = _playlist;
+          final index = _player.currentIndex ?? 0;
           final completed = state == ProcessingState.completed;
+          if (completed &&
+              playlist != null &&
+              index < playlist.sentences.length - 1) {
+            continue;
+          }
           final playing = _appActive && _player.playing && !completed;
           if (playing && state != ProcessingState.ready) continue;
           final seconds =
-              position.inMicroseconds / Duration.microsecondsPerSecond;
+              position.inMicroseconds / Duration.microsecondsPerSecond +
+              (playlist?.starts[index] ?? 0);
+          final sentence = playlist != null
+              ? index
+              : _activeReading?.sentenceAt(seconds);
+          final extra = sentence == null ? '' : ', $sentence';
           final upcoming = _upcomingClock;
           await runJavaScript(
             upcoming == null
-                ? 'window.AstaraFilm?.setNarrationClock?.($seconds, $playing, ${_player.speed}, $completed);'
+                ? 'window.AstaraFilm?.setNarrationClock?.($seconds, $playing, ${_player.speed}, $completed$extra);'
                 : 'window.AstaraFilm?.setUpcomingClock?.($upcoming, $seconds, $playing);',
           );
         } catch (_) {
@@ -1406,6 +1579,7 @@ final class FilmNarrationController {
     _playbackClockActive = false;
     _playbackGeneration++;
     _pendingClock = null;
+    await _indexSubscription.cancel();
     await _positionSubscription?.cancel();
     await _playerStateSubscription?.cancel();
     await _clockSend;
@@ -1414,6 +1588,7 @@ final class FilmNarrationController {
     await _previewPlayer?.dispose();
     await _tts.stop();
     await _readingPreparation;
+    await _filling;
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);

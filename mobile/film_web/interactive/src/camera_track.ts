@@ -1,11 +1,9 @@
-import { Easing } from "remotion";
 import { Box3, Quaternion, Vector3 } from "three";
 import type { FilmSceneTarget } from "./chart";
 import type { FilmCam } from "./cam";
 
 const UP = new Vector3(0, 1, 0);
 const TAU = Math.PI * 2;
-const filmFlyEase = Easing.bezier(0.45, 0, 0.25, 1);
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => {
@@ -107,7 +105,8 @@ const MAX_CARRIED_SPEED = 30;
  */
 export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS, destination = to): FilmCam => {
   const raw = clamp(progress);
-  const t = filmFlyEase(raw);
+  // Zero acceleration at both ends keeps the handoff gentle without a mid-flight speed spike.
+  const t = raw ** 3 * (10 + raw * (6 * raw - 15));
   const a = cylindrical(from.pos), b = cylindrical(to.pos);
   // Hold the side of the wheel fixed for the flight, even if the moving pose
   // momentarily crosses the opposite meridian.
@@ -129,8 +128,8 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, veloc
   const distance = lerp(from.pos.distanceTo(from.look), to.pos.distanceTo(to.look), t);
   const fromDirection = from.look.clone().sub(from.pos).normalize();
   const toDirection = to.look.clone().sub(to.pos).normalize();
-  const aimProgress = smooth(raw);
   const destinationDirection = destination.look.clone().sub(destination.pos).normalize();
+  const aimProgress = smooth(raw);
   const direction = slerpDirection(fromDirection, destinationDirection, aimProgress);
   if (destination !== to) {
     const correction = new Quaternion().setFromUnitVectors(destinationDirection, toDirection);
