@@ -31,6 +31,8 @@ import 'package:astara/data/journal/models/responses/journal_unlock_response.dar
 import 'package:astara/data/journal/repositories/journal_repository_impl.dart';
 import 'package:astara/domain/journal/entities/journal_pin_status.dart';
 
+import 'package:astara/core/analytics/event_tracking_manager.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 import '../../../support/journal_wire_golden.dart';
 import '../../../support/journal_wire_golden_fixtures.dart';
 
@@ -425,6 +427,40 @@ void main() {
 
         expect(result, isTrue);
         expect(api.setAiOptinCalls, [true]);
+      },
+    );
+
+    test(
+      'reports the stored AI consent only after a successful response',
+      () async {
+        final analytics = FakeAnalyticsService();
+        final api = _FakeJournalApi()
+          ..aiOptinResponse = const JournalAiOptinResponse(
+            journalAiOptin: true,
+          );
+        final repository = JournalRepositoryImpl(
+          api,
+          JournalLeaseStore(),
+          eventTracking: EventTrackingManager(analytics),
+        );
+        await repository.setAiOptin(enabled: true);
+        api.aiOptinResponse = const JournalAiOptinResponse(
+          journalAiOptin: false,
+        );
+        await repository.setAiOptin(enabled: false);
+        api.aiOptinResponse = null;
+        await expectLater(
+          repository.setAiOptin(enabled: true),
+          throwsA(isA<AppFailure>()),
+        );
+        expect(analytics.names, [
+          'ai_journal_opt_in_change',
+          'ai_journal_opt_in_change',
+        ]);
+        expect(analytics.events.map((e) => e.parameters), [
+          {'opt_in': 'true'},
+          {'opt_in': 'false'},
+        ]);
       },
     );
 

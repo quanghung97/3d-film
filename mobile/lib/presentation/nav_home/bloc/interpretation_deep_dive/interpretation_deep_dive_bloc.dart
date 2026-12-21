@@ -51,6 +51,12 @@ class InterpretationDeepDiveBloc
     InterpretationDeepDiveStarted event,
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
+    if (!event.isRetry &&
+        event.user.hasVerifiedBirthTime &&
+        (domain == InterpretationDomain.career ||
+            domain == InterpretationDomain.finance)) {
+      unawaited(_eventTracking.reportCareerFinanceViewed());
+    }
     if (event.user.hasVerifiedBirthTime &&
         !event.isRetry &&
         (state.isBusy || state.hasData) &&

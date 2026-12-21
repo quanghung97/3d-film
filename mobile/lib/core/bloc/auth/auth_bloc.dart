@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/constants/app_error_code_constants.dart';
@@ -52,6 +53,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     ISocialAuthService? socialAuthService,
     PushNotificationService? pushNotificationService,
     DeviceTimezoneService? deviceTimezoneService,
+    EventTrackingManager? eventTracking,
   })
     // Keep the public parameter name for Injectable while keeping the field
     // private to the auth coordinator.
@@ -69,6 +71,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _pushNotificationService = pushNotificationService,
        // ignore: prefer_initializing_formals
        _deviceTimezoneService = deviceTimezoneService,
+       // ignore: prefer_initializing_formals
+       _eventTracking = eventTracking,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthLanguageSyncRequested>(_onLanguageSyncRequested);
@@ -97,6 +101,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final ISocialAuthService? _socialAuthService;
   final PushNotificationService? _pushNotificationService;
   final DeviceTimezoneService? _deviceTimezoneService;
+  final EventTrackingManager? _eventTracking;
 
   /// Identifies work that may still write account caches during this login.
   int get cacheSessionRevision => _cacheSessionRevision;
@@ -355,6 +360,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   int _entitlementRequestId = 0;
 
+  // On cold start, /users/me may already say Free before the payment snapshot
+  // confirms why. Retain the same account's previous cached tier until then.
+  ({String ownerId, int revision, PaymentPlan plan})?
+  _startupEntitlementBaseline;
+
   bool _ownsEntitlementRequest(int requestId, String userId, int revision) =>
       !isClosed &&
       !isEndingSession &&
@@ -380,6 +390,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (_accountDeletionInProgress) return;
+    _startupEntitlementBaseline = null;
 
     _invalidateTimezoneSync();
     _invalidateLanguageSync();
@@ -422,6 +433,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _clearOwnerCachesIfAccountChanged(previousOwnerId, currentUser.id);
       if (!startupCurrent()) return;
       _acknowledgedLanguage = AppLanguageChoice.fromCode(currentUser.language);
+      if (session?.cachedUser.id == currentUser.id) {
+        _startupEntitlementBaseline = (
+          ownerId: currentUser.id,
+          revision: startupRevision,
+          plan: session!.cachedUser.plan,
+        );
+      }
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       add(const AuthEvent.timezoneRefreshRequested());
@@ -509,6 +527,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         !_ownsEntitlementRequest(event.requestId, event.userId, revision)) {
       return;
     }
+    _reportEntitlementDrop(user, event.snapshot);
     _emitUserState(emit, updatedUser, paymentState: event.snapshot);
   }
 
@@ -530,7 +549,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (emit.isDone || !_ownsEntitlementRequest(requestId, user.id, revision)) {
       return;
     }
+    _reportEntitlementDrop(user, event.snapshot);
     _emitUserState(emit, updatedUser, paymentState: event.snapshot);
+  }
+
+  void _reportEntitlementDrop(
+    UserEntity user,
+    PaymentStateSnapshotEntity snapshot,
+  ) {
+    final startup = _startupEntitlementBaseline;
+    _startupEntitlementBaseline = null;
+    final cachedPlan =
+        startup != null &&
+            startup.ownerId == user.id &&
+            startup.revision == _localAuthSession.sessionRevision
+        ? startup.plan
+        : null;
+    final previousPlan =
+        state.paymentState?.entitlement.plan ??
+        (user.plan == PaymentPlan.pro ? user.plan : cachedPlan ?? user.plan);
+    if (previousPlan == PaymentPlan.pro &&
+        snapshot.entitlement.plan == PaymentPlan.free &&
+        snapshot.subscription?.status == StoreSubscriptionStatus.expired) {
+      unawaited(_eventTracking?.reportSubscriptionDropped(previousPlan));
+    }
   }
 
   UserEntity _userWithEntitlement(
@@ -600,6 +642,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     _accountDeletionInProgress = false;
     _sessionTeardownInProgress = false;
+    _startupEntitlementBaseline = null;
     _languageAdoptingSession = true;
 
     ++_entitlementRequestId;
@@ -711,6 +754,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     _accountDeletionInProgress = false;
     _sessionTeardownInProgress = false;
+    _startupEntitlementBaseline = null;
 
     _languageAdoptingSession = true;
     _invalidateTimezoneSync();
@@ -839,6 +883,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
 
       await _userRepository.deleteAccount();
+      unawaited(_eventTracking?.reportAccountDeleted());
       ++_cacheSessionRevision;
       try {
         await _pushNotificationService?.deleteCurrentToken();

@@ -44,6 +44,7 @@ void main() {
         (state) => state.status == AppBlocStatus.success,
       );
 
+      expect(analytics.logged(AnalyticsEvent.careerFinanceView), isTrue);
       expect(analytics.parametersOf(AnalyticsEvent.interpretationView), {
         'domain': 'career',
         'period': 'day',
@@ -65,6 +66,7 @@ void main() {
         (state) => state.status == AppBlocStatus.success,
       );
 
+      expect(analytics.logged(AnalyticsEvent.careerFinanceView), isFalse);
       expect(analytics.userProperties, isEmpty);
     });
 
@@ -132,6 +134,16 @@ void main() {
         analytics.names.where(
           (name) => name == AnalyticsEvent.interpretationView.wireName,
         ),
+        hasLength(2),
+      );
+      expect(
+        analytics.names.where((name) => name == 'career_finance_view'),
+        hasLength(1),
+      );
+      bloc.add(const InterpretationDeepDiveEvent.started(user: _verifiedUser));
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        analytics.names.where((name) => name == 'career_finance_view'),
         hasLength(2),
       );
       expect(analytics.userProperties, isEmpty);

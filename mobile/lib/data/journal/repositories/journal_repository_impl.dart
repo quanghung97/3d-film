@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:injectable/injectable.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/data/journal/models/requests/reauth_pin_request.dart';
 import 'package:astara/core/network/journal_lease_interceptor.dart';
 import 'package:astara/data/core/failures/repository_failure_guard.dart';
@@ -27,10 +30,17 @@ import 'package:astara/domain/journal/i_journal_repository.dart';
 /// Backend-backed implementation of the Journal repository contract.
 @LazySingleton(as: IJournalRepository)
 class JournalRepositoryImpl implements IJournalRepository {
-  JournalRepositoryImpl(this._api, this._lease);
+  JournalRepositoryImpl(
+    this._api,
+    this._lease, {
+    EventTrackingManager? eventTracking,
+    // Keep the public parameter name for Injectable.
+    // ignore: prefer_initializing_formals
+  }) : _eventTracking = eventTracking;
 
   final JournalApi _api;
   final JournalLeaseStore _lease;
+  final EventTrackingManager? _eventTracking;
 
   @override
   Future<JournalPinStatus> getPinStatus() async => guardFailure(() async {
@@ -181,8 +191,10 @@ class JournalRepositoryImpl implements IJournalRepository {
   @override
   Future<bool> setAiOptin({required bool enabled}) async =>
       guardFailure(() async {
-        return (await _api.setAiOptin(
+        final stored = (await _api.setAiOptin(
           SetAiOptinRequest(enabled: enabled),
         )).requireData().journalAiOptin;
+        unawaited(_eventTracking?.reportAiJournalOptInChanged(stored));
+        return stored;
       });
 }

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
+import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/constants/app_error_code_constants.dart';
@@ -35,8 +36,120 @@ import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 
 import '../../../support/fake_upcoming_transit_cache.dart';
+import '../../analytics/fake_analytics_service.dart';
+
+const _expiredSnapshot = PaymentStateSnapshotEntity(
+  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+  subscription: PaymentSubscriptionSnapshotEntity(
+    provider: StorePaymentProvider.apple,
+    currentProductId: StoreProductId.monthly,
+    billingPeriod: StoreBillingPeriod.monthly,
+    status: StoreSubscriptionStatus.expired,
+    currentPeriodStart: '2026-01-01T00:00:00Z',
+    currentPeriodEnd: '2026-02-01T00:00:00Z',
+    autoRenewing: false,
+  ),
+);
 
 void main() {
+  test(
+    'cold start reports expiry against the previously cached Pro plan',
+    () async {
+      final analytics = FakeAnalyticsService();
+      final cached = UserEntity.empty().copyWith(
+        id: 'owner',
+        hasCompletedOnboarding: true,
+        plan: PaymentPlan.pro,
+      );
+      final bloc = _bloc(
+        store: _RestoredSessionStore(cached),
+        userRepository: _StartupUserRepository(
+          cached.copyWith(plan: PaymentPlan.free),
+        ),
+        paymentRepository: _PaymentRepository(snapshot: _expiredSnapshot),
+        eventTracking: EventTrackingManager(analytics),
+      );
+      addTearDown(bloc.close);
+      bloc.add(const AuthEvent.startupRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.paymentState == _expiredSnapshot,
+      );
+      expect(analytics.names, ['subscription_drop']);
+    },
+  );
+
+  test('an already-Free account does not report an old expiry', () async {
+    final analytics = FakeAnalyticsService();
+    final bloc = _bloc(
+      paymentRepository: _PaymentRepository(snapshot: _expiredSnapshot),
+      eventTracking: EventTrackingManager(analytics),
+    );
+    addTearDown(bloc.close);
+    bloc.add(
+      AuthEvent.loginSucceeded(
+        UserEntity.empty().copyWith(id: 'owner', hasCompletedOnboarding: true),
+      ),
+    );
+    await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+    bloc.add(const AuthEvent.entitlementRefreshRequested());
+    await bloc.stream.firstWhere(
+      (state) => state.paymentState == _expiredSnapshot,
+    );
+    expect(analytics.names, isEmpty);
+  });
+
+  test('reports account deletion only after the server accepts it', () async {
+    final analytics = FakeAnalyticsService();
+    final deletion = _PendingDeleteAccountUserRepository();
+    final bloc = _bloc(
+      userRepository: deletion,
+      eventTracking: EventTrackingManager(analytics),
+    );
+    addTearDown(bloc.close);
+    bloc.add(
+      AuthEvent.loginSucceeded(
+        UserEntity.empty().copyWith(id: 'owner', hasCompletedOnboarding: true),
+      ),
+    );
+    await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+    bloc.add(const AuthEvent.deleteAccount());
+    await deletion.started.future;
+    expect(analytics.names, isEmpty);
+    deletion.completed.complete();
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+    expect(analytics.names, ['account_delete']);
+  });
+
+  test(
+    'reports a server-confirmed expiry once when Pro drops to Free',
+    () async {
+      final analytics = FakeAnalyticsService();
+      const expired = _expiredSnapshot;
+      final bloc = _bloc(
+        eventTracking: EventTrackingManager(analytics),
+        paymentRepository: _PaymentRepository(snapshot: expired),
+      );
+      addTearDown(bloc.close);
+      bloc.add(
+        AuthEvent.loginSucceeded(
+          UserEntity.empty().copyWith(
+            id: 'owner',
+            hasCompletedOnboarding: true,
+            plan: PaymentPlan.pro,
+          ),
+        ),
+      );
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      expect(analytics.names, isEmpty);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await bloc.stream.firstWhere((state) => state.paymentState == expired);
+      bloc.add(const AuthEvent.entitlementSnapshotApplied(expired));
+      await Future<void>.delayed(Duration.zero);
+      expect(analytics.names, ['subscription_drop']);
+      expect(analytics.events.single.parameters, {'previous_plan': 'pro'});
+    },
+  );
+
   test(
     'userUpdated persists cache scope before emitting the new mode',
     () async {
@@ -1633,6 +1746,7 @@ AuthBloc _bloc({
   ILifeMapChartCache? lifeMapChartCache,
   IFilmPlaybackCache? filmPlaybackCache,
   PushNotificationService? pushNotificationService,
+  EventTrackingManager? eventTracking,
 }) => AuthBloc(
   _UnusedAuthRepository(),
   store ?? LocalAuthSessionStore(_InMemorySecureStore()),
@@ -1643,6 +1757,7 @@ AuthBloc _bloc({
   lifeMapChartCache: lifeMapChartCache,
   filmPlaybackCache: filmPlaybackCache,
   pushNotificationService: pushNotificationService,
+  eventTracking: eventTracking,
 );
 
 /// Counts the token calls AuthBloc makes, and (via [onUnregister]) lets a test

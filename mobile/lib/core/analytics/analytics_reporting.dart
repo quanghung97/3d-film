@@ -6,6 +6,7 @@ import 'package:astara/domain/interpretation/entities/interpretation_time_scope.
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 /// How each closed domain value is named in analytics.
 ///
@@ -117,5 +118,17 @@ extension OnboardingCheckpointAnalytics on OnboardingCheckpoint {
       'reading_length',
     ),
     OnboardingCheckpoint.consent => const AnalyticsValue.text('consent'),
+  };
+}
+
+extension SynastryRelationshipIntentAnalytics on SynastryRelationshipIntent {
+  AnalyticsValue get analyticsValue => switch (this) {
+    SynastryRelationshipIntent.love => const AnalyticsValue.text('love'),
+    SynastryRelationshipIntent.friendship => const AnalyticsValue.text(
+      'friendship',
+    ),
+    SynastryRelationshipIntent.partnership => const AnalyticsValue.text(
+      'partnership',
+    ),
   };
 }

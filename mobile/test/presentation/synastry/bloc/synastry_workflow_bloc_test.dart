@@ -72,6 +72,11 @@ void main() {
     expect(analytics.parametersOf(AnalyticsEvent.synastryRequest), {
       'within_quota': 'true',
     });
+    expect(analytics.parametersOf(AnalyticsEvent.profileAdd), {
+      'slot_used': 1,
+      'slot_limit': 1,
+      'relation_tag': 'friendship',
+    });
     await bloc.close();
   });
 
@@ -112,7 +117,11 @@ void main() {
 
   test('a failed creation never spends a turn', () async {
     final repository = _SynastryRepository()..createProfileThrows = true;
-    final bloc = SynastryWorkflowBloc(repository);
+    final analytics = FakeAnalyticsService();
+    final bloc = SynastryWorkflowBloc(
+      repository,
+      eventTracking: EventTrackingManager(analytics),
+    );
     bloc.add(const SynastryWorkflowEvent.started());
     await bloc.stream.firstWhere((state) => state.status.isSuccess);
 
@@ -128,6 +137,7 @@ void main() {
     );
 
     expect(repository.submitCalls, 0);
+    expect(analytics.logged(AnalyticsEvent.profileAdd), isFalse);
     expect(failed.pendingTurn, isNull);
     await bloc.close();
   });

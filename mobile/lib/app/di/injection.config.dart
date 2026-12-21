@@ -431,6 +431,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i8.ITransitRepository>(
       () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
+    gh.lazySingleton<_i794.IJournalRepository>(
+      () => _i100.JournalRepositoryImpl(
+        gh<_i478.JournalApi>(),
+        gh<_i442.JournalLeaseStore>(),
+        eventTracking: gh<_i419.EventTrackingManager>(),
+      ),
+    );
     gh.lazySingleton<_i605.IRectificationRepository>(
       () => _i363.RectificationRepositoryImpl(
         gh<_i1002.RectificationApi>(),
@@ -540,6 +547,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i778.UserProfileBloc>(
       () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
     );
+    gh.factory<_i118.JournalListBloc>(
+      () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
+    );
+    gh.factory<_i1038.JournalChangePinBloc>(
+      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
+    );
     gh.lazySingleton<_i1040.ILifeMapChartRepository>(
       () => _i338.LifeMapChartRepositoryImpl(
         gh<_i1053.LifeMapChartApi>(),
@@ -555,18 +568,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i317.AppleAttributionApi>(),
       ),
     );
+    gh.factory<_i95.JournalComposeBloc>(
+      () => _i95.JournalComposeBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
     gh.factoryParam<_i252.ConversationListBloc, String, _i138.AuthBloc?>(
       (_ownerUserId, _authBloc) => _i252.ConversationListBloc(
         gh<_i130.IConversationRepository>(),
         gh<_i355.IConversationCache>(),
         _ownerUserId,
         _authBloc,
-      ),
-    );
-    gh.lazySingleton<_i794.IJournalRepository>(
-      () => _i100.JournalRepositoryImpl(
-        gh<_i478.JournalApi>(),
-        gh<_i442.JournalLeaseStore>(),
       ),
     );
     gh.factory<_i817.SynastryWorkflowBloc>(
@@ -603,14 +616,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i6.CalendarMonthCubit>(
       () => _i6.CalendarMonthCubit(gh<_i422.ICalendarRepository>()),
     );
-    gh.lazySingleton<_i162.NotificationNavigationService>(
-      () => _i162.NotificationNavigationService(
-        gh<_i886.INotificationRepository>(),
-      ),
-    );
-    gh.factory<_i201.NotificationBadgeCubit>(
-      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
-    );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
@@ -624,7 +629,24 @@ extension GetItInjectableX on _i174.GetIt {
         socialAuthService: gh<_i791.ISocialAuthService>(),
         pushNotificationService: gh<_i393.PushNotificationService>(),
         deviceTimezoneService: gh<_i287.DeviceTimezoneService>(),
+        eventTracking: gh<_i419.EventTrackingManager>(),
       ),
+    );
+    gh.factory<_i237.JournalGateBloc>(
+      () => _i237.JournalGateBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i791.ISocialAuthService>(),
+        gh<_i138.AuthBloc>(),
+        gh<_i644.IAnalyticsService>(),
+      ),
+    );
+    gh.lazySingleton<_i162.NotificationNavigationService>(
+      () => _i162.NotificationNavigationService(
+        gh<_i886.INotificationRepository>(),
+      ),
+    );
+    gh.factory<_i201.NotificationBadgeCubit>(
+      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
     gh.lazySingleton<_i163.INotificationPermissionManager>(
       () => notificationPermissionModule.notificationPermissionManager(
@@ -646,30 +668,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i40.LifeMapChartBloc>(
       () => _i40.LifeMapChartBloc(gh<_i1040.ILifeMapChartRepository>()),
     );
-    gh.factory<_i118.JournalListBloc>(
-      () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
-    );
-    gh.factory<_i1038.JournalChangePinBloc>(
-      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
-    );
-    gh.factory<_i95.JournalComposeBloc>(
-      () => _i95.JournalComposeBloc(
-        gh<_i794.IJournalRepository>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
     gh.factory<_i265.NotificationStatusCubit>(
       () => _i265.NotificationStatusCubit(
         gh<_i163.INotificationPermissionManager>(),
         gh<_i886.INotificationRepository>(),
-      ),
-    );
-    gh.factory<_i237.JournalGateBloc>(
-      () => _i237.JournalGateBloc(
-        gh<_i794.IJournalRepository>(),
-        gh<_i791.ISocialAuthService>(),
-        gh<_i138.AuthBloc>(),
-        gh<_i644.IAnalyticsService>(),
       ),
     );
     return this;

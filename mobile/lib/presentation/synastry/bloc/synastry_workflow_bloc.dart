@@ -240,7 +240,11 @@ class SynastryWorkflowBloc
   ) async {
     if (state.isCreatingProfile || state.isSubmitting) return;
 
-    final profile = await _createProfile(event.input, emit);
+    final profile = await _createProfile(
+      event.input,
+      emit,
+      relation: event.intent,
+    );
     if (profile == null || emit.isDone || isClosed) return;
 
     await _submitTurn(
@@ -331,8 +335,9 @@ class SynastryWorkflowBloc
   /// failed, so a caller that also wanted to send a reading can stop.
   Future<SynastryProfile?> _createProfile(
     CreateSynastryProfile input,
-    Emitter<SynastryWorkflowState> emit,
-  ) async {
+    Emitter<SynastryWorkflowState> emit, {
+    SynastryRelationshipIntent? relation,
+  }) async {
     emit(
       state.copyWith(
         createProfileStatus: AppBlocStatus.loading,
@@ -344,6 +349,8 @@ class SynastryWorkflowBloc
       final profile = await _repository.createProfile(input);
       if (emit.isDone) return null;
       final wallet = await _repository.getWallet();
+      if (emit.isDone) return null;
+      unawaited(_eventTracking?.reportProfileAdded(wallet, relation: relation));
       emit(
         state.copyWith(
           createProfileStatus: AppBlocStatus.success,

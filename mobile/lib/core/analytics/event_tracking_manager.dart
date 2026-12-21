@@ -18,6 +18,8 @@ import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submissi
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/rectification/entities/rectification_session.dart';
+import 'package:astara/domain/synastry/entities/synastry_turn.dart';
+import 'package:astara/domain/synastry/entities/synastry_wallet.dart';
 
 /// Reports product events using the typed Firebase Analytics seam.
 ///
@@ -379,6 +381,79 @@ class EventTrackingManager {
       AnalyticsParam.withinQuota: const AnalyticsValue.flag(value: true),
     },
   );
+
+  Future<void> reportAccountDeleted() => logEvent(AnalyticsEvent.accountDelete);
+
+  Future<void> reportAiJournalOptInChanged(bool enabled) async {
+    final value = AnalyticsValue.flag(value: enabled);
+    await logEvent(
+      AnalyticsEvent.aiJournalOptInChange,
+      parameters: {AnalyticsParam.optIn: value},
+    );
+    await setUserPropertyIfChanged(AnalyticsUserProperty.aiJournalOptIn, value);
+  }
+
+  Future<void> reportProfileAdded(
+    SynastryWallet wallet, {
+    SynastryRelationshipIntent? relation,
+  }) async {
+    final slotUsed = AnalyticsValue.count(wallet.profilesUsed);
+    final slotLimit = AnalyticsValue.count(wallet.profileCap);
+    await logEvent(
+      AnalyticsEvent.profileAdd,
+      parameters: {
+        AnalyticsParam.slotUsed: slotUsed,
+        AnalyticsParam.slotLimit: slotLimit,
+        if (relation != null)
+          AnalyticsParam.relationTag: relation.analyticsValue,
+      },
+    );
+    await setUserPropertyIfChanged(
+      AnalyticsUserProperty.profileSlotUsed,
+      slotUsed,
+    );
+    await setUserPropertyIfChanged(
+      AnalyticsUserProperty.profileSlotLimit,
+      slotLimit,
+    );
+  }
+
+  Future<void> reportProfileSlotPurchased({
+    required int amount,
+    required int balanceAfter,
+  }) => logEvent(
+    AnalyticsEvent.profileSlotPurchase,
+    parameters: {
+      AnalyticsParam.amount: AnalyticsValue.count(amount),
+      AnalyticsParam.balanceAfter: AnalyticsValue.count(balanceAfter),
+    },
+  );
+
+  Future<void> reportSynastryExtraPurchased({required int amount}) => logEvent(
+    AnalyticsEvent.synastryPurchaseExtra,
+    parameters: {AnalyticsParam.amount: AnalyticsValue.count(amount)},
+  );
+
+  Future<void> reportLifestyleViewed({required bool personalized}) => logEvent(
+    AnalyticsEvent.lifestyleView,
+    parameters: {
+      AnalyticsParam.personalized: AnalyticsValue.flag(value: personalized),
+    },
+  );
+
+  Future<void> reportCareerFinanceViewed() =>
+      logEvent(AnalyticsEvent.careerFinanceView);
+
+  Future<void> reportSubscriptionDropped(PaymentPlan previousPlan) async {
+    await logEvent(
+      AnalyticsEvent.subscriptionDrop,
+      parameters: {AnalyticsParam.previousPlan: previousPlan.analyticsValue},
+    );
+    await setUserPropertyIfChanged(
+      AnalyticsUserProperty.plan,
+      PaymentPlan.free.analyticsValue,
+    );
+  }
 
   /// Common typed event entry point used by all semantic report methods.
   Future<void> logEvent(

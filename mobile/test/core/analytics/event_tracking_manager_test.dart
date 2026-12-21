@@ -63,6 +63,24 @@ void main() {
       },
     );
 
+    test('phase 2 report methods send the specified parameters', () async {
+      final analytics = FakeAnalyticsService();
+      final manager = EventTrackingManager(analytics);
+      await manager.reportProfileSlotPurchased(amount: 2, balanceAfter: 4);
+      await manager.reportSynastryExtraPurchased(amount: 1);
+      await manager.reportLifestyleViewed(personalized: false);
+      expect(analytics.names, [
+        'profile_slot_purchase',
+        'synastry_purchase_extra',
+        'lifestyle_view',
+      ]);
+      expect(analytics.events.map((e) => e.parameters), [
+        {'amount': 2, 'balance_after': 4},
+        {'amount': 1},
+        {'personalized': 'false'},
+      ]);
+    });
+
     test('reports a rejected question with no answer content', () async {
       final analytics = FakeAnalyticsService();
       final manager = EventTrackingManager(analytics);
