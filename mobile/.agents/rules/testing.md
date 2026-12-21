@@ -51,6 +51,12 @@ flutter test
 flutter test integration_test/<feature_name>/<journey>_test.dart -d <device-id>
 ```
 
+Devices and builds for device runs, `flutter run`, and installs:
+
+- Reuse an existing simulator, emulator or connected device. List them with `flutter devices` / `xcrun simctl list devices available`, and boot a shutdown one when needed. Never create a new simulator or emulator (`xcrun simctl create`, `avdmanager create avd`, Xcode/Android Studio device creation) for testing.
+- Keep one build per target. Rebuild into the default build output and install over the existing app (same bundle/application ID and flavor), so each build replaces the previous one. Do not keep extra copies of build artifacts, alternative output directories, renamed or duplicated bundles, or parallel installs of the same app.
+- Do not start a second build for the same device while one is running; wait for it or stop it first.
+
 Test directories otherwise mirror actual production ownership; do not migrate unrelated tests just to follow an illustrative path. `flutter test` alone does not establish that device integration tests passed. Use deterministic external fakes, bounded pumping, and cleanup. For lazy lists, pass a keyed scrollable explicitly to scrolling helpers. Check both behavior and unique key matches, not merely existence of a keyed container.
 
 ## References

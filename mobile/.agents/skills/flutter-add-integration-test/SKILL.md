@@ -109,4 +109,6 @@ Use the repository's documented device/CI commands, commonly:
 flutter test integration_test -d <device-id>
 ```
 
+Pick `<device-id>` from existing simulators/emulators/devices and follow the testing contract's device and build rules: never create a new simulator, and each build replaces the previous one.
+
 Run the single journey repeatedly, then the suite. Verify isolation, no production calls, bounded waits, meaningful failure output, and cleanup. Record platform prerequisites in existing repository documentation/configuration rather than adding extra documents to the skill.
