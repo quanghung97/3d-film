@@ -6,7 +6,7 @@ import 'package:astara/presentation/notification/notification_route_mapper.dart'
 import 'package:astara/data/notification/models/responses/notification_response.dart';
 
 void main() {
-  test('daily calendar feed and push open personalized calendar', () {
+  test('retired screens only open the app', () {
     final notification = NotificationResponse.fromJson({
       'id': 'calendar-1',
       'type': 'daily-calendar',
@@ -17,22 +17,22 @@ void main() {
         'action': {'version': 1, 'type': 'calendar', 'mode': 'western'},
       },
     }).toEntity();
-    expect(NotificationRouteMapper.locationFor(notification), '/calendar');
-    expect(
-      NotificationRouteMapper.locationForPushData({'type': 'daily-calendar'}),
-      '/calendar',
-    );
-    expect(
-      NotificationRouteMapper.locationFor(
-        notification.copyWith(
-          action: NotificationAction(
-            version: 2,
-            type: notification.action!.type,
-          ),
-        ),
-      ),
-      isNull,
-    );
+    expect(NotificationRouteMapper.locationFor(notification), isNull);
+    for (final type in [
+      'daily-calendar',
+      'aha-moment-ready',
+      'synastry-answered',
+      'synastry-failed',
+    ]) {
+      expect(
+        NotificationRouteMapper.locationForPushData({
+          'type': type,
+          NotificationRouteMapper.turnIdKey: 'turn-7',
+        }),
+        isNull,
+        reason: type,
+      );
+    }
   });
 
   test(
@@ -58,15 +58,6 @@ void main() {
     );
   });
 
-  test('routes an aha moment to its screen', () {
-    expect(
-      NotificationRouteMapper.locationFor(
-        _notification(NotificationType.ahaMomentReady),
-      ),
-      Routes.ahaMoment,
-    );
-  });
-
   test('routes a legacy answered ask to Letters without a turn id', () {
     // The backend strips `args` before serialising, so the id is absent today.
     expect(
@@ -75,118 +66,6 @@ void main() {
       ),
       Routes.conversationList,
     );
-  });
-
-  test('routes Synastry letters using a validated turn id from the feed', () {
-    expect(
-      NotificationRouteMapper.locationFor(
-        _notification(
-          NotificationType.synastryAnswered,
-          data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
-        ),
-      ),
-      Routes.synastryResultPath('turn-7'),
-    );
-    expect(
-      NotificationRouteMapper.locationFor(
-        _notification(
-          NotificationType.synastryFailed,
-          data: const {NotificationRouteMapper.turnIdKey: 'turn-8'},
-        ),
-      ),
-      '/synastry/letters?turnId=turn-8',
-    );
-  });
-
-  group('answered Synastry lifecycle', () {
-    for (final status in <String?>[
-      null,
-      'pending',
-      'answered_sealed',
-      'failed',
-      'future_status',
-      'answered_opened',
-      'answered_locked',
-    ]) {
-      final isOpened =
-          status == 'answered_opened' || status == 'answered_locked';
-      final expected = isOpened
-          ? Routes.synastryReadingLaunchPath('turn-7')
-          : Routes.synastryResultPath('turn-7');
-
-      test(
-        '$status preserves unread flow and only opens readings already read',
-        () {
-          final data = <String, dynamic>{
-            NotificationRouteMapper.turnIdKey: 'turn-7',
-            NotificationRouteMapper.statusKey: ?status,
-          };
-          final notification = _notification(
-            NotificationType.synastryAnswered,
-            data: data,
-          );
-          expect(NotificationRouteMapper.locationFor(notification), expected);
-          expect(
-            NotificationRouteMapper.locationForPushData({
-              NotificationRouteMapper.typeKey: 'synastry-answered',
-              ...data,
-            }),
-            expected,
-          );
-          expect(
-            NotificationRouteMapper.locationFor(
-              notification.copyWith(
-                action: const NotificationAction(
-                  version: 1,
-                  type: NotificationActionType.synastryLetters,
-                  turnId: 'turn-7',
-                ),
-              ),
-            ),
-            expected,
-          );
-        },
-      );
-    }
-
-    test('notification readAt alone does not mean its letter was opened', () {
-      final notification = _notification(
-        NotificationType.synastryAnswered,
-        data: const {NotificationRouteMapper.turnIdKey: 'turn-7'},
-      ).copyWith(readAt: DateTime.utc(2026, 10, 13));
-      expect(
-        NotificationRouteMapper.locationFor(notification),
-        Routes.synastryResultPath('turn-7'),
-      );
-    });
-  });
-
-  test('encodes an opaque turn id without letting it alter route query', () {
-    expect(
-      Routes.synastryLettersPath('turn-a&admin=true'),
-      '/synastry/letters?turnId=turn-a%26admin%3Dtrue',
-    );
-  });
-
-  test('does not navigate to Synastry letters without a valid turn id', () {
-    for (final type in [
-      NotificationType.synastryAnswered,
-      NotificationType.synastryFailed,
-    ]) {
-      for (final value in [null, '', ' ', '../secret', 123]) {
-        expect(
-          NotificationRouteMapper.locationFor(
-            _notification(
-              type,
-              data: value == null
-                  ? null
-                  : {NotificationRouteMapper.turnIdKey: value},
-            ),
-          ),
-          isNull,
-        );
-      }
-    }
   });
 
   test('has no destination for types whose screen does not exist yet', () {
@@ -200,25 +79,6 @@ void main() {
   });
 
   group('locationForPushData', () {
-    test('routes a Synastry push to its letter without its narrative', () {
-      expect(
-        NotificationRouteMapper.locationForPushData(const {
-          NotificationRouteMapper.typeKey: 'synastry-answered',
-          NotificationRouteMapper.turnIdKey: 'turn-7',
-        }),
-        Routes.synastryResultPath('turn-7'),
-      );
-    });
-    test('routes a tapped aha push to the aha screen', () {
-      expect(
-        NotificationRouteMapper.locationForPushData(const {
-          NotificationRouteMapper.typeKey: 'aha-moment-ready',
-          'notificationId': 'n-1',
-        }),
-        Routes.ahaMoment,
-      );
-    });
-
     test('routes a tapped ask push to Letters', () {
       expect(
         NotificationRouteMapper.locationForPushData(const {

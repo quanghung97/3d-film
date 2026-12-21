@@ -4,7 +4,6 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:astara/domain/notification/entities/notification_action.dart';
-import 'package:astara/domain/synastry/entities/synastry_turn.dart';
 
 /// Resolves a notification's deep-link destination.
 ///
@@ -34,25 +33,14 @@ class NotificationRouteMapper {
     if (action.version != 1) return null;
     return switch (action.type) {
       NotificationActionType.letters => Routes.conversationList,
-      NotificationActionType.synastryLetters =>
-        notification.type == NotificationType.synastryAnswered
-            ? _synastryAnsweredLocation({
-                ...?notification.data,
-                turnIdKey: action.turnId,
-              })
-            : _synastryLocation(action.turnId),
       NotificationActionType.paywall => Routes.paywall,
       NotificationActionType.home => null,
       NotificationActionType.askPrefill => Routes.conversationDraft,
-      NotificationActionType.calendar => Routes.calendarTab,
+      NotificationActionType.synastryLetters ||
+      NotificationActionType.calendar ||
       NotificationActionType.transitDetail ||
       NotificationActionType.unknown => null,
     };
-  }
-
-  static String? _synastryLocation(String? turnId) {
-    final validId = synastryTurnIdFor({turnIdKey: turnId});
-    return validId == null ? null : Routes.synastryLettersPath(validId);
   }
 
   /// Returns the route location for a tapped FCM push, from its `data` bag.
@@ -69,15 +57,6 @@ class NotificationRouteMapper {
     return _locationFor(type, data);
   }
 
-  /// Returns a validated turn identifier from Synastry notification data.
-  static String? synastryTurnIdFor(Map<String, dynamic>? data) {
-    final turnId = data?[turnIdKey];
-    if (turnId is! String || !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
-      return null;
-    }
-    return turnId;
-  }
-
   static String? _locationFor(
     NotificationType type,
     Map<String, dynamic>? data,
@@ -87,22 +66,16 @@ class NotificationRouteMapper {
         case NotificationType.askAnswered:
         case NotificationType.askFailed:
           return Routes.conversationList;
-        case NotificationType.ahaMomentReady:
-          return Routes.ahaMoment;
         case NotificationType.filmReady:
           return Routes.birthChart;
         case NotificationType.proUpsell:
           return Routes.paywall;
+        // These screens were retired; a tap only opens the app.
+        case NotificationType.ahaMomentReady:
         case NotificationType.dailyCalendar:
-          return Routes.calendarTab;
         case NotificationType.vedicTip:
-          return null;
         case NotificationType.synastryAnswered:
-          return _synastryAnsweredLocation(data);
         case NotificationType.synastryFailed:
-          return _synastryLocation(synastryTurnIdFor(data));
-        // Career digests have no detail screen;
-        // the notification sheet is the whole interaction for these types.
         case NotificationType.careerUpdate:
         case NotificationType.dashaUpcoming:
         case NotificationType.upcomingEvent:
@@ -113,24 +86,6 @@ class NotificationRouteMapper {
       appTalker.error('Failed to determine location for notification', e);
       return null;
     }
-  }
-
-  static String? _synastryAnsweredLocation(Map<String, dynamic>? data) {
-    final turnId = synastryTurnIdFor(data);
-    if (turnId == null) return null;
-
-    final rawStatus = data?[statusKey];
-    final status = SynastryTurnStatusX.fromWireValue(
-      rawStatus is String ? rawStatus : null,
-    );
-    return switch (status) {
-      SynastryTurnStatus.answeredOpened || SynastryTurnStatus.answeredLocked =>
-        Routes.synastryReadingLaunchPath(turnId),
-      SynastryTurnStatus.pending ||
-      SynastryTurnStatus.failed ||
-      SynastryTurnStatus.answeredSealed ||
-      null => Routes.synastryResultPath(turnId),
-    };
   }
 
   /// Navigates to [notification]'s destination when it has one.

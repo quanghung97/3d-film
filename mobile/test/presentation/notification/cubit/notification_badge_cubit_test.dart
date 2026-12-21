@@ -26,7 +26,9 @@ void main() {
   });
 }
 
-final class _NotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _NotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   _NotificationRepository(this._count) : _error = null;
   _NotificationRepository.error()
     : _count = null,

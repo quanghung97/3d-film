@@ -194,43 +194,6 @@ void main() {
   }
 
   group('a tapped push', () {
-    testWidgets('navigates to the destination named in the data payload', (
-      tester,
-    ) async {
-      final harness = await _pump(tester);
-
-      harness.tap(
-        const PushMessage(
-          data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(_ahaKey), findsOneWidget);
-    });
-
-    testWidgets('does not stack duplicate deliveries while the route is open', (
-      tester,
-    ) async {
-      final harness = await _pump(tester);
-
-      const message = PushMessage(
-        data: {'recipientUserId': 'a', 'type': 'aha-moment-ready'},
-      );
-      harness
-        ..tap(message)
-        ..tap(message);
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(_ahaKey), findsOneWidget);
-      // One entry deep, so popping once returns to Home: a second pushed copy
-      // would leave the user tapping back through the same screen twice.
-      harness.router.pop();
-      await tester.pumpAndSettle();
-      expect(find.byKey(_homeKey), findsOneWidget);
-      expect(find.byKey(_ahaKey), findsNothing);
-    });
-
     testWidgets('resolves a stateful destination only once per delivery', (
       tester,
     ) async {

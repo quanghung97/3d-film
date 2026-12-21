@@ -15,7 +15,7 @@ import 'package:astara/presentation/nav_conversation/conversation_ask/cubit/conv
 import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:astara/presentation/nav_conversation/conversation_questions/conversation_questions_page.dart';
 import 'package:astara/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:astara/core/analytics/event_tracking_manager.dart';
+// import 'package:astara/core/analytics/event_tracking_manager.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/core/analytics/noop_analytics_service.dart';
@@ -24,10 +24,10 @@ import 'package:astara/app/router/analytics_route_screens.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/presentation/component_audit/component_audit_screen.dart';
-import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:astara/presentation/aha_moment/cubit/first_glimpse_cubit.dart';
-import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
-import 'package:astara/core/bloc/app_bloc_status.dart';
+// import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
+// import 'package:astara/presentation/aha_moment/cubit/first_glimpse_cubit.dart';
+// import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
+// import 'package:astara/core/bloc/app_bloc_status.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:astara/presentation/home_dependencies.dart';
@@ -68,13 +68,13 @@ import 'package:astara/presentation/login/login_screen.dart';
 import 'package:astara/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:astara/presentation/onboarding/onboarding_screen.dart';
-import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
-import 'package:astara/domain/synastry/i_synastry_repository.dart';
-import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
-import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
-import 'package:astara/presentation/synastry/synastry_letters_screen.dart';
-import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
-import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
+// import 'package:astara/presentation/synastry/bloc/synastry_letters_bloc.dart';
+// import 'package:astara/domain/synastry/i_synastry_repository.dart';
+// import 'package:astara/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
+// import 'package:astara/presentation/synastry/cubit/synastry_reading_tab_cubit.dart';
+// import 'package:astara/presentation/synastry/synastry_letters_screen.dart';
+// import 'package:astara/presentation/synastry/synastry_reading_screen.dart';
+// import 'package:astara/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:astara/domain/journal/entities/journal_entry.dart';
 import 'package:astara/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:astara/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
@@ -125,7 +125,6 @@ const Set<String> _unauthenticatedPaths = {
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.birthChart,
-  Routes.calendarTab,
   Routes.lifeMap,
   Routes.lifeMapHouseDetail,
   Routes.lifeMapPlanetDetail,
@@ -133,12 +132,9 @@ const Set<String> _authenticatedReachable = {
   Routes.conversationHistory,
   Routes.conversationQuestions,
   Routes.notifications,
-  Routes.synastryLetters,
-  Routes.synastryReading,
   Routes.conversationDetail,
   Routes.paywall,
   Routes.restorePurchaseConfirm,
-  Routes.ahaMoment,
   Routes.componentAudit,
   Routes.journalPin,
   Routes.journalPinReauth,
@@ -381,29 +377,31 @@ GoRouter buildAppRouter(
               },
             ),
           ),
-          GoRoute(
-            path: Routes.calendarTab,
-            name: Routes.calendarTab,
-            builder: (context, state) => _homeRoute(
-              authBloc: authBloc,
-              screenTracking: screenTracking,
-              initialIndex: AppBottomNavDestination.calendar.index,
-              user: authBloc.state.user,
-            ),
-          ),
-          GoRoute(
-            path: Routes.journalTab,
-            name: Routes.journalTab,
-            // Practice reminders land on the journal: the Calendar tab,
-            // opened on its PIN-locked Journal sub-tab.
-            builder: (context, state) => _homeRoute(
-              authBloc: authBloc,
-              screenTracking: screenTracking,
-              initialIndex: AppBottomNavDestination.calendar.index,
-              initialCalendarTab: CalendarTab.journal,
-              user: authBloc.state.user,
-            ),
-          ),
+          // Retired: calendar tab route now falls back to Home via the redirect.
+          // GoRoute(
+          //   path: Routes.calendarTab,
+          //   name: Routes.calendarTab,
+          //   builder: (context, state) => _homeRoute(
+          //     authBloc: authBloc,
+          //     screenTracking: screenTracking,
+          //     initialIndex: AppBottomNavDestination.calendar.index,
+          //     user: authBloc.state.user,
+          //   ),
+          // ),
+          // Retired: journal tab route now falls back to Home via the redirect.
+          // GoRoute(
+          //   path: Routes.journalTab,
+          //   name: Routes.journalTab,
+          //   // Practice reminders land on the journal: the Calendar tab,
+          //   // opened on its PIN-locked Journal sub-tab.
+          //   builder: (context, state) => _homeRoute(
+          //     authBloc: authBloc,
+          //     screenTracking: screenTracking,
+          //     initialIndex: AppBottomNavDestination.calendar.index,
+          //     initialCalendarTab: CalendarTab.journal,
+          //     user: authBloc.state.user,
+          //   ),
+          // ),
           GoRoute(
             path: Routes.journalCompose,
             name: Routes.journalCompose,
@@ -447,117 +445,119 @@ GoRouter buildAppRouter(
           ),
         ),
       ),
-      // S-10-02: the letters inbox. `turnId` focuses a notified turn, once
-      // found, even when it is beyond the first page.
-      GoRoute(
-        path: Routes.synastryLetters,
-        name: Routes.synastryLetters,
-        builder: (context, state) => BlocProvider<SynastryLettersBloc>(
-          create: (_) => sl<SynastryLettersBloc>()
-            ..add(
-              SynastryLettersEvent.started(
-                turnId: state.uri.queryParameters['turnId'],
-              ),
-            ),
-          child: const SynastryLettersScreen(),
-        ),
-      ),
-      // F-06 → F-07 share one `SynastryReadingFlowBloc`, provided here above
-      // both routes rather than in either builder. F-06 opens the envelope and
-      // starts the narrative stream, then `pushReplacement`s into F-07 — which
-      // would close a route-owned bloc and cancel the subscription mid-reading.
-      // Same reasoning as the home shell's `ConversationListBloc` above.
-      ShellRoute(
-        builder: (context, state, child) =>
-            BlocProvider<SynastryReadingFlowBloc>(
-              create: (_) => sl<SynastryReadingFlowBloc>(),
-              child: child,
-            ),
-        routes: <RouteBase>[
-          // F-06: the sealed envelope for one answered turn, opened from a
-          // letters inbox row. `extra` carries the metadata the inbox already
-          // resolved (see the `synastryLetters` route above); a direct/deep-link
-          // arrival with no `extra` still opens with just the id.
-          GoRoute(
-            path: Routes.synastryResult,
-            name: Routes.synastryResult,
-            builder: (context, state) {
-              final turnId = state.pathParameters['turnId'];
-              if (turnId == null || turnId.trim().isEmpty) {
-                return _PlaceholderScreen(
-                  AppLocalizations.of(
-                    context,
-                  )!.routeNotFound(state.uri.toString()),
-                );
-              }
-              final args = state.extra is SynastrySealedEnvelopeArgs
-                  ? state.extra! as SynastrySealedEnvelopeArgs
-                  : null;
-              return SynastrySealedEnvelopeScreen(
-                turnId: turnId,
-                relationshipIntent: args?.relationshipIntent,
-                partnerName: args?.partnerName,
-                // Replace rather than push: the envelope has been opened, so
-                // going "back" to an unopened seal would be a lie, and the
-                // shared bloc survives the replacement.
-                onOpened: (turn) {
-                  args?.onOpened?.call(turn);
-                  context.pushReplacement(
-                    Routes.synastryReading,
-                    extra: SynastryReadingArgs(
-                      turn: turn,
-                      partnerName: args?.partnerName,
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-          GoRoute(
-            path: Routes.synastryReadingLaunch,
-            name: Routes.synastryReadingLaunch,
-            builder: (context, state) {
-              final turnId = state.pathParameters['turnId'];
-              if (turnId == null || turnId.trim().isEmpty) {
-                return _PlaceholderScreen(
-                  AppLocalizations.of(
-                    context,
-                  )!.routeNotFound(state.uri.toString()),
-                );
-              }
-              return SynastryReadingLaunchScreen(
-                turnId: turnId,
-                loadTurn: sl<ISynastryRepository>().getTurn,
-              );
-            },
-          ),
-          // F-07: the opened reading, replacing F-06 above. The opened
-          // `SynastryTurn` arrives only through `extra` (never re-fetched, see
-          // `SynastryReadingScreen`'s doc comment); an arrival without it — a
-          // bare deep link — cannot render and goes back to the letters inbox.
-          // Its narrative comes from the shell's bloc while the stream runs.
-          GoRoute(
-            path: Routes.synastryReading,
-            name: Routes.synastryReading,
-            redirect: (context, state) => state.extra is SynastryReadingArgs
-                ? null
-                : Routes.synastryLetters,
-            builder: (context, state) {
-              final readingArgs = state.extra! as SynastryReadingArgs;
-              // Tab selection belongs to this screen alone, so unlike the
-              // shell's stream bloc it is created per route and disposed with
-              // it — reopening the reading starts on the overview tab.
-              return BlocProvider<SynastryReadingTabCubit>(
-                create: (_) => SynastryReadingTabCubit(),
-                child: SynastryReadingScreen(
-                  turn: readingArgs.turn,
-                  partnerName: readingArgs.partnerName,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+      // Retired: Synastry letters, envelope, launch and reading routes fall back
+      // to Home via the redirect.
+      // // S-10-02: the letters inbox. `turnId` focuses a notified turn, once
+      // // found, even when it is beyond the first page.
+      // GoRoute(
+      //   path: Routes.synastryLetters,
+      //   name: Routes.synastryLetters,
+      //   builder: (context, state) => BlocProvider<SynastryLettersBloc>(
+      //     create: (_) => sl<SynastryLettersBloc>()
+      //       ..add(
+      //         SynastryLettersEvent.started(
+      //           turnId: state.uri.queryParameters['turnId'],
+      //         ),
+      //       ),
+      //     child: const SynastryLettersScreen(),
+      //   ),
+      // ),
+      // // F-06 → F-07 share one `SynastryReadingFlowBloc`, provided here above
+      // // both routes rather than in either builder. F-06 opens the envelope and
+      // // starts the narrative stream, then `pushReplacement`s into F-07 — which
+      // // would close a route-owned bloc and cancel the subscription mid-reading.
+      // // Same reasoning as the home shell's `ConversationListBloc` above.
+      // ShellRoute(
+      //   builder: (context, state, child) =>
+      //       BlocProvider<SynastryReadingFlowBloc>(
+      //         create: (_) => sl<SynastryReadingFlowBloc>(),
+      //         child: child,
+      //       ),
+      //   routes: <RouteBase>[
+      //     // F-06: the sealed envelope for one answered turn, opened from a
+      //     // letters inbox row. `extra` carries the metadata the inbox already
+      //     // resolved (see the `synastryLetters` route above); a direct/deep-link
+      //     // arrival with no `extra` still opens with just the id.
+      //     GoRoute(
+      //       path: Routes.synastryResult,
+      //       name: Routes.synastryResult,
+      //       builder: (context, state) {
+      //         final turnId = state.pathParameters['turnId'];
+      //         if (turnId == null || turnId.trim().isEmpty) {
+      //           return _PlaceholderScreen(
+      //             AppLocalizations.of(
+      //               context,
+      //             )!.routeNotFound(state.uri.toString()),
+      //           );
+      //         }
+      //         final args = state.extra is SynastrySealedEnvelopeArgs
+      //             ? state.extra! as SynastrySealedEnvelopeArgs
+      //             : null;
+      //         return SynastrySealedEnvelopeScreen(
+      //           turnId: turnId,
+      //           relationshipIntent: args?.relationshipIntent,
+      //           partnerName: args?.partnerName,
+      //           // Replace rather than push: the envelope has been opened, so
+      //           // going "back" to an unopened seal would be a lie, and the
+      //           // shared bloc survives the replacement.
+      //           onOpened: (turn) {
+      //             args?.onOpened?.call(turn);
+      //             context.pushReplacement(
+      //               Routes.synastryReading,
+      //               extra: SynastryReadingArgs(
+      //                 turn: turn,
+      //                 partnerName: args?.partnerName,
+      //               ),
+      //             );
+      //           },
+      //         );
+      //       },
+      //     ),
+      //     GoRoute(
+      //       path: Routes.synastryReadingLaunch,
+      //       name: Routes.synastryReadingLaunch,
+      //       builder: (context, state) {
+      //         final turnId = state.pathParameters['turnId'];
+      //         if (turnId == null || turnId.trim().isEmpty) {
+      //           return _PlaceholderScreen(
+      //             AppLocalizations.of(
+      //               context,
+      //             )!.routeNotFound(state.uri.toString()),
+      //           );
+      //         }
+      //         return SynastryReadingLaunchScreen(
+      //           turnId: turnId,
+      //           loadTurn: sl<ISynastryRepository>().getTurn,
+      //         );
+      //       },
+      //     ),
+      //     // F-07: the opened reading, replacing F-06 above. The opened
+      //     // `SynastryTurn` arrives only through `extra` (never re-fetched, see
+      //     // `SynastryReadingScreen`'s doc comment); an arrival without it — a
+      //     // bare deep link — cannot render and goes back to the letters inbox.
+      //     // Its narrative comes from the shell's bloc while the stream runs.
+      //     GoRoute(
+      //       path: Routes.synastryReading,
+      //       name: Routes.synastryReading,
+      //       redirect: (context, state) => state.extra is SynastryReadingArgs
+      //           ? null
+      //           : Routes.synastryLetters,
+      //       builder: (context, state) {
+      //         final readingArgs = state.extra! as SynastryReadingArgs;
+      //         // Tab selection belongs to this screen alone, so unlike the
+      //         // shell's stream bloc it is created per route and disposed with
+      //         // it — reopening the reading starts on the overview tab.
+      //         return BlocProvider<SynastryReadingTabCubit>(
+      //           create: (_) => SynastryReadingTabCubit(),
+      //           child: SynastryReadingScreen(
+      //             turn: readingArgs.turn,
+      //             partnerName: readingArgs.partnerName,
+      //           ),
+      //         );
+      //       },
+      //     ),
+      //   ],
+      // ),
       GoRoute(
         path: Routes.paywall,
         name: Routes.paywall,
@@ -586,73 +586,74 @@ GoRouter buildAppRouter(
           child: const RestorePurchaseConfirmScreen(),
         ),
       ),
-      GoRoute(
-        path: Routes.ahaMoment,
-        name: Routes.ahaMoment,
-        builder: (context, state) {
-          final args = state.extra is AhaMomentRouteArgs
-              ? state.extra! as AhaMomentRouteArgs
-              : null;
-          // Notification/deep-link entry has no transient onboarding extras.
-          // Continue returns Home when nothing sits below this route.
-          Future<void> leave() async {
-            if (!context.mounted) return;
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(Routes.home);
-            }
-          }
-
-          if (args == null) {
-            final repository = sl<IFirstGlimpseRepository>();
-            final tracking = sl<EventTrackingManager>();
-            return BlocBuilder<AuthBloc, AuthState>(
-              buildWhen: (previous, current) =>
-                  previous.user?.id != current.user?.id ||
-                  previous.user?.language != current.user?.language,
-              builder: (context, authState) => BlocProvider(
-                key: ValueKey((authState.user?.id, authState.user?.language)),
-                create: (_) => FirstGlimpseCubit(repository)..load(),
-                child: BlocBuilder<FirstGlimpseCubit, FirstGlimpseState>(
-                  buildWhen: (previous, current) =>
-                      previous.status != current.status ||
-                      previous.signatures != current.signatures,
-                  builder: (context, reading) => AhaMomentScreen(
-                    eventTracking: tracking,
-                    signatures: reading.signatures,
-                    loading: reading.status == AppBlocStatus.loading,
-                    onRetry: context.read<FirstGlimpseCubit>().load,
-                    onContinue: leave,
-                  ),
-                ),
-              ),
-            );
-          }
-
-          return AhaMomentScreen(
-            eventTracking: sl<EventTrackingManager>(),
-            firstFreeView: args.firstFreeView,
-            signatures: args.signatures,
-            onContinue: () async {
-              if (!args.openPaywallOnContinue) {
-                await leave();
-                return;
-              }
-              final result = await context.push<PaywallResult>(
-                Routes.paywall,
-                extra: PaywallTrigger.onboarding,
-              );
-              if (!context.mounted) return;
-              if (context.canPop()) {
-                context.pop(result);
-              } else {
-                context.go(Routes.home);
-              }
-            },
-          );
-        },
-      ),
+      // Retired: the Aha moment route falls back to Home via the redirect.
+      // GoRoute(
+      //   path: Routes.ahaMoment,
+      //   name: Routes.ahaMoment,
+      //   builder: (context, state) {
+      //     final args = state.extra is AhaMomentRouteArgs
+      //         ? state.extra! as AhaMomentRouteArgs
+      //         : null;
+      //     // Notification/deep-link entry has no transient onboarding extras.
+      //     // Continue returns Home when nothing sits below this route.
+      //     Future<void> leave() async {
+      //       if (!context.mounted) return;
+      //       if (context.canPop()) {
+      //         context.pop();
+      //       } else {
+      //         context.go(Routes.home);
+      //       }
+      //     }
+      //
+      //     if (args == null) {
+      //       final repository = sl<IFirstGlimpseRepository>();
+      //       final tracking = sl<EventTrackingManager>();
+      //       return BlocBuilder<AuthBloc, AuthState>(
+      //         buildWhen: (previous, current) =>
+      //             previous.user?.id != current.user?.id ||
+      //             previous.user?.language != current.user?.language,
+      //         builder: (context, authState) => BlocProvider(
+      //           key: ValueKey((authState.user?.id, authState.user?.language)),
+      //           create: (_) => FirstGlimpseCubit(repository)..load(),
+      //           child: BlocBuilder<FirstGlimpseCubit, FirstGlimpseState>(
+      //             buildWhen: (previous, current) =>
+      //                 previous.status != current.status ||
+      //                 previous.signatures != current.signatures,
+      //             builder: (context, reading) => AhaMomentScreen(
+      //               eventTracking: tracking,
+      //               signatures: reading.signatures,
+      //               loading: reading.status == AppBlocStatus.loading,
+      //               onRetry: context.read<FirstGlimpseCubit>().load,
+      //               onContinue: leave,
+      //             ),
+      //           ),
+      //         ),
+      //       );
+      //     }
+      //
+      //     return AhaMomentScreen(
+      //       eventTracking: sl<EventTrackingManager>(),
+      //       firstFreeView: args.firstFreeView,
+      //       signatures: args.signatures,
+      //       onContinue: () async {
+      //         if (!args.openPaywallOnContinue) {
+      //           await leave();
+      //           return;
+      //         }
+      //         final result = await context.push<PaywallResult>(
+      //           Routes.paywall,
+      //           extra: PaywallTrigger.onboarding,
+      //         );
+      //         if (!context.mounted) return;
+      //         if (context.canPop()) {
+      //           context.pop(result);
+      //         } else {
+      //           context.go(Routes.home);
+      //         }
+      //       },
+      //     );
+      //   },
+      // ),
       GoRoute(
         path: Routes.journalPin,
         name: Routes.journalPin,
@@ -871,7 +872,9 @@ HomeDependencies _homeDependencies(AuthBloc auth) => HomeDependencies(
   createUpcomingTransits: sl.call<HomeUpcomingTransitsCubit>,
   createCalendarMuhurta: sl.call<CalendarMuhurtaCubit>,
   createCalendarMonth: sl.call<CalendarMonthCubit>,
-  createDeepDive: (domain) => sl<InterpretationDeepDiveBloc>(param1: domain),
+  // Temporarily suspend Life Aspect interpretation requests in the app.
+  createDeepDive: (domain) =>
+      sl<InterpretationDeepDiveBloc>(param1: domain, param2: false),
   createRectificationEntry: sl.call<RectificationEntryCubit>,
   createSynastryWorkflow: sl.call<SynastryWorkflowBloc>,
   createAddressSearch: sl.call<AddressSearchBloc>,
@@ -913,8 +916,6 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
-    Routes.isSynastryResultPath(location) ||
-    Routes.isSynastryReadingLaunchPath(location) ||
     Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.

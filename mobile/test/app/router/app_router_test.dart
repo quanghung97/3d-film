@@ -26,7 +26,6 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/app/router/analytics_route_screens.dart';
-import '../../core/analytics/fake_analytics_service.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/core/bloc/user_profile/user_profile_bloc.dart';
@@ -87,8 +86,6 @@ import 'package:astara/domain/journal/i_journal_repository.dart';
 import 'package:astara/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:astara/domain/interpretation/i_interpretation_repository.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
-import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
-import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
 import 'package:astara/domain/notification/entities/notification_page_entity.dart';
@@ -97,8 +94,6 @@ import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
-import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:astara/domain/conversation/entities/conversation_transit.dart';
@@ -123,38 +118,12 @@ import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import 'package:astara/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
-import '../../support/test_auth_bloc.dart' show testAppLanguageBloc;
 import '../../support/fake_rectification_repository.dart';
 import '../../support/home_dependencies_fixture.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/fake_upcoming_transit_cache.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
-
-final class _DeferredFirstGlimpseRepository implements IFirstGlimpseRepository {
-  final requests = <Completer<List<OnboardingSignature>>>[];
-  @override
-  Future<List<OnboardingSignature>> getSignatures() {
-    final request = Completer<List<OnboardingSignature>>();
-    requests.add(request);
-    return request.future;
-  }
-}
-
-final class _SavedFirstGlimpseRepository implements IFirstGlimpseRepository {
-  int reads = 0;
-  @override
-  Future<List<OnboardingSignature>> getSignatures() async {
-    reads++;
-    return const [
-      OnboardingSignature(
-        id: 'saved',
-        insight: 'Saved reading',
-        question: 'Saved question?',
-      ),
-    ];
-  }
-}
 
 void main() {
   registerLogoutJourney();
@@ -211,39 +180,6 @@ void main() {
     );
   });
 
-  testWidgets('analytics follows actual router tabs, root screen and back', (
-    tester,
-  ) async {
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
-    final analytics = FakeAnalyticsService();
-    final auth = _TestAuthBloc();
-    final router = buildAppRouter(auth, analytics: analytics);
-    addTearDown(auth.close);
-    addTearDown(router.dispose);
-    auth.setState(const AuthState.authenticated(_user));
-    await tester.pumpWidget(
-      BlocProvider<AppLanguageBloc>(
-        create: (_) => testAppLanguageBloc(),
-        child: _routerHarness(router, auth),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(analytics.screens, isNotEmpty);
-    expect(analytics.screens.last, AnalyticsScreen.home);
-    await _selectSidebar(tester, AppBottomNavDestination.profile);
-    expect(analytics.screens.last, AnalyticsScreen.profile);
-    router.push<void>(
-      Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(openPaywallOnContinue: false),
-    );
-    await tester.pumpAndSettle();
-    expect(analytics.screens.last, AnalyticsScreen.ahaMoment);
-    router.pop();
-    await tester.pumpAndSettle();
-    expect(analytics.screens.last, AnalyticsScreen.profile);
-    expect(tester.takeException(), isNull);
-  });
   testWidgets('Life Map is registered and reachable only when authenticated', (
     tester,
   ) async {
@@ -325,104 +261,6 @@ void main() {
 
   lifeMapPriestQuestionRoutingTests();
 
-  testWidgets('Synastry letters route is reachable only when authenticated', (
-    tester,
-  ) async {
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    final context = await _buildContext(tester);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    authBloc.setState(const AuthState.authenticated(_user));
-    expect(await _redirectFor(router, context, Routes.synastryLetters), isNull);
-
-    authBloc.setState(const AuthState.unauthenticated());
-    expect(
-      await _redirectFor(router, context, Routes.synastryLetters),
-      Routes.login,
-    );
-  });
-
-  testWidgets('the sealed envelope route stays reachable when authenticated', (
-    tester,
-  ) async {
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    final context = await _buildContext(tester);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    authBloc.setState(const AuthState.authenticated(_user));
-    expect(
-      await _redirectFor(router, context, Routes.synastryResultPath('t1')),
-      isNull,
-      reason: 'opening a letter must not bounce the reader back home',
-    );
-  });
-
-  testWidgets('a Synastry reading launch stays reachable only with auth', (
-    tester,
-  ) async {
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    final context = await _buildContext(tester);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-    final locations = [
-      Routes.synastryReadingLaunchPath('turn-7'),
-      Routes.synastryReadingLaunchPath('turn/with spaces'),
-    ];
-
-    authBloc.setState(const AuthState.authenticated(_user));
-    for (final location in locations) {
-      expect(
-        await _redirectFor(router, context, location),
-        isNull,
-        reason: 'an opened letter must not redirect to another Home shell',
-      );
-    }
-    for (final location in [
-      '/synastry/reading/open',
-      '/synastry/reading/open/',
-      '/synastry/reading/open/turn-7/extra',
-    ]) {
-      expect(await _redirectFor(router, context, location), Routes.home);
-    }
-
-    authBloc.setState(const AuthState.unauthenticated());
-    for (final location in locations) {
-      expect(await _redirectFor(router, context, location), Routes.login);
-    }
-  });
-
-  testWidgets('a Synastry turn link reaches its registered letters route', (
-    tester,
-  ) async {
-    _registerNotificationBadgeCubit();
-    _registerConversationListBloc();
-    addTearDown(sl.reset);
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    router.go(Routes.synastryLettersPath('turn-7'));
-    await tester.pumpAndSettle();
-
-    expect(
-      router.routeInformationProvider.value.uri.path,
-      Routes.synastryLetters,
-    );
-    expect(
-      router.routeInformationProvider.value.uri.queryParameters['turnId'],
-      'turn-7',
-    );
-  });
-
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -432,290 +270,6 @@ void main() {
       view.resetPhysicalSize();
       view.resetDevicePixelRatio();
     });
-  });
-
-  testWidgets('a Pro onboarding Aha moment pops Home only on Continue', (
-    tester,
-  ) async {
-    _registerNotificationBadgeCubit();
-    addTearDown(() => sl.unregister<NotificationBadgeCubit>());
-
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
-
-    router.push(
-      Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(openPaywallOnContinue: false),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 4));
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-
-    await tester.tap(find.byKey(AhaMomentKey.continueButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(AhaMomentKey.screen), findsNothing);
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, Routes.home);
-  });
-
-  testWidgets(
-    'a free onboarding Aha moment opens Paywall only on Continue and Continue Free reaches Home',
-    (tester) async {
-      await sl.reset();
-      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
-      _registerNotificationBadgeCubit();
-      addTearDown(sl.reset);
-
-      final authBloc = _TestAuthBloc();
-      final router = buildAppRouter(authBloc);
-      addTearDown(authBloc.close);
-      addTearDown(router.dispose);
-
-      await tester.pumpWidget(_routerHarness(router, authBloc));
-      authBloc.setState(const AuthState.authenticated(_user));
-      await tester.pumpAndSettle();
-
-      router.push(
-        Routes.ahaMoment,
-        extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
-      );
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 4));
-      router.routeInformationProvider.routerReportsNewRouteInformation(
-        router.routeInformationParser.restoreRouteInformation(
-          router.routerDelegate.currentConfiguration,
-        )!,
-      );
-      authBloc.setState(
-        AuthState.authenticated(_user.copyWith(language: 'vi')),
-      );
-      await tester.pumpAndSettle();
-      final aha =
-          router.routerDelegate.currentConfiguration.last
-              as ImperativeRouteMatch;
-      expect(aha.matches.extra, isA<AhaMomentRouteArgs>());
-      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
-
-      await tester.tap(find.byKey(AhaMomentKey.continueButton));
-      await tester.pumpAndSettle();
-      expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
-
-      await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
-      expect(find.byKey(AhaMomentKey.screen), findsNothing);
-      expect(find.byKey(HomeKey.screen), findsOneWidget);
-      expect(router.routeInformationProvider.value.uri.path, Routes.home);
-    },
-  );
-
-  testWidgets(
-    'first same-phase auth emission preserves an initialized Aha route',
-    (tester) async {
-      await sl.reset();
-      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
-      _registerNotificationBadgeCubit();
-      addTearDown(sl.reset);
-      final authBloc = _QuietAuthBloc();
-      authBloc.setState(const AuthState.authenticated(_user));
-      await tester.pump();
-      final router = buildAppRouter(authBloc);
-      addTearDown(authBloc.close);
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_routerHarness(router, authBloc));
-      await tester.pumpAndSettle();
-      router.push(
-        Routes.ahaMoment,
-        extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
-      );
-      await tester.pumpAndSettle();
-      router.routeInformationProvider.routerReportsNewRouteInformation(
-        router.routeInformationParser.restoreRouteInformation(
-          router.routerDelegate.currentConfiguration,
-        )!,
-      );
-      authBloc.setState(
-        AuthState.authenticated(_user.copyWith(language: 'vi')),
-      );
-      await tester.pumpAndSettle();
-      final aha =
-          router.routerDelegate.currentConfiguration.last
-              as ImperativeRouteMatch;
-      expect(aha.matches.extra, isA<AhaMomentRouteArgs>());
-      await tester.tap(find.byKey(AhaMomentKey.continueButton));
-      await tester.pumpAndSettle();
-      expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
-    },
-  );
-
-  testWidgets('a root Aha route returns Home after Continue Free', (
-    tester,
-  ) async {
-    await sl.reset();
-    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    router.go(
-      Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(openPaywallOnContinue: true),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AhaMomentKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
-    await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Aha route swipes every signature card and Continue exits from '
-      'a later card', (tester) async {
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
-
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-
-    router.push(
-      Routes.ahaMoment,
-      extra: const AhaMomentRouteArgs(
-        openPaywallOnContinue: false,
-        signatures: [
-          OnboardingSignature(
-            id: 'sig-1',
-            insight: '# First\n\nInsight one',
-            question: 'Question one?',
-          ),
-          OnboardingSignature(
-            id: 'sig-2',
-            insight: '# Second\n\nInsight two',
-            question: 'Question two?',
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(AhaMomentKey.emptyState), findsNothing);
-    expect(find.byKey(AhaMomentKey.signatureCard('sig-1')), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.signatureContent('sig-1')), findsOneWidget);
-
-    await tester.drag(find.byKey(AhaMomentKey.carousel), const Offset(-400, 0));
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.signatureContent('sig-2')), findsOneWidget);
-
-    await tester.tap(find.byKey(AhaMomentKey.continueButton));
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.screen), findsNothing);
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
-  });
-
-  testWidgets('switching account during First Glimpse load discards old data', (
-    tester,
-  ) async {
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
-    final repository = _DeferredFirstGlimpseRepository();
-    sl.registerSingleton<IFirstGlimpseRepository>(repository);
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-    router.go(Routes.ahaMoment);
-    await tester.pump();
-    await tester.pump();
-    expect(repository.requests, hasLength(1));
-    authBloc.setState(
-      AuthState.authenticated(_user.copyWith(id: 'second-account')),
-    );
-    await tester.pump();
-    await tester.pump();
-    expect(repository.requests, hasLength(2));
-    repository.requests.first.complete(const [
-      OnboardingSignature(
-        id: 'old',
-        insight: 'Private old data',
-        question: '?',
-      ),
-    ]);
-    await tester.pump();
-    expect(find.byKey(AhaMomentKey.signatureCard('old')), findsNothing);
-    repository.requests.last.complete(const [
-      OnboardingSignature(
-        id: 'new',
-        insight: 'New account reading',
-        question: '?',
-      ),
-    ]);
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureContent('new')))
-          .data,
-      'New account reading',
-    );
-  });
-
-  testWidgets('a notification Aha route hydrates saved signatures and '
-      'Continue goes Home without a paywall', (tester) async {
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
-
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_user));
-    await tester.pumpAndSettle();
-
-    final savedReading = _SavedFirstGlimpseRepository();
-    sl.registerSingleton<IFirstGlimpseRepository>(savedReading);
-    router.go(Routes.ahaMoment);
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.emptyState), findsNothing);
-    expect(find.byKey(AhaMomentKey.carousel), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(AhaMomentKey.signatureContent('saved')))
-          .data,
-      'Saved reading',
-    );
-    expect(savedReading.reads, 1);
-
-    await tester.tap(find.byKey(AhaMomentKey.continueButton));
-    await tester.pumpAndSettle();
-    expect(find.byKey(AhaMomentKey.screen), findsNothing);
-    expect(find.byKey(HomeKey.screen), findsOneWidget);
   });
 
   testWidgets(

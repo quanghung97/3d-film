@@ -99,38 +99,6 @@ void main() {
     );
   });
 
-  testWidgets(
-    'opens a Synastry notification directly without the detail sheet',
-    (tester) async {
-      _setFigmaViewport(tester);
-      final repository = _Repository(
-        pages: [
-          _page(
-            ['a'],
-            unread: true,
-            type: NotificationType.synastryAnswered,
-            data: const {'turnId': 't1'},
-          ),
-        ],
-      );
-      final navigationService = _RecordingNavigationService();
-      final router = _routerHarness(
-        repository,
-        navigationService: navigationService,
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_routedApp(router));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(NotificationKey.turnItem('a')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(NotificationKey.detailSheet), findsNothing);
-      expect(navigationService.followed?.id, 'a');
-      expect(repository.markedRead, ['a']);
-    },
-  );
-
   testWidgets('marks an unread notification read once opened', (tester) async {
     _setFigmaViewport(tester);
     final repository = _Repository(
@@ -174,25 +142,6 @@ void main() {
   });
 
   group('actionable notice tap', () {
-    testWidgets('follows the link immediately without a sheet', (tester) async {
-      _setFigmaViewport(tester);
-      final router = _routerHarness(
-        _Repository(
-          pages: [
-            _page(['a'], type: NotificationType.ahaMomentReady),
-          ],
-        ),
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(_routedApp(router));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(NotificationKey.turnItem('a')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(NotificationKey.detailSheet), findsNothing);
-      expect(find.byKey(_ahaKey), findsOneWidget);
-    });
-
     testWidgets('closing twice still pops only the detail sheet', (
       tester,
     ) async {
@@ -328,20 +277,6 @@ final class _Repository
   @override
   Future<void> markRead(String notificationId) async {
     markedRead.add(notificationId);
-  }
-}
-
-final class _RecordingNavigationService extends NotificationNavigationService {
-  _RecordingNavigationService() : super(_Repository(pages: []));
-
-  NotificationEntity? followed;
-
-  @override
-  Future<void> followNotification(
-    BuildContext context,
-    NotificationEntity notification,
-  ) async {
-    followed = notification;
   }
 }
 

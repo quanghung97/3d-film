@@ -10,7 +10,13 @@ import '../../../support/notification_repository_test_stubs.dart';
 
 void main() {
   test('loads the first page of the feed', () async {
-    final bloc = NotificationListBloc(_Repository(pages: [_page(['a', 'b'])]));
+    final bloc = NotificationListBloc(
+      _Repository(
+        pages: [
+          _page(['a', 'b']),
+        ],
+      ),
+    );
     addTearDown(bloc.close);
 
     bloc.add(const NotificationListEvent.started());
@@ -51,7 +57,11 @@ void main() {
   });
 
   test('ignores a load-more request when no further page exists', () async {
-    final repository = _Repository(pages: [_page(['a'])]);
+    final repository = _Repository(
+      pages: [
+        _page(['a']),
+      ],
+    );
     final bloc = NotificationListBloc(repository);
     addTearDown(bloc.close);
 
@@ -64,7 +74,11 @@ void main() {
   });
 
   test('marks a notification read and clears its unread state', () async {
-    final repository = _Repository(pages: [_page(['a', 'b'], unread: true)]);
+    final repository = _Repository(
+      pages: [
+        _page(['a', 'b'], unread: true),
+      ],
+    );
     final bloc = NotificationListBloc(repository);
     addTearDown(bloc.close);
 
@@ -81,7 +95,9 @@ void main() {
 
   test('keeps the item unread when the read request fails', () async {
     final repository = _Repository(
-      pages: [_page(['a'], unread: true)],
+      pages: [
+        _page(['a'], unread: true),
+      ],
       markReadFails: true,
     );
     final bloc = NotificationListBloc(repository);
@@ -115,7 +131,9 @@ NotificationPageEntity _page(
   hasNextPage: hasNextPage,
 );
 
-final class _Repository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _Repository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   _Repository({required this.pages, this.markReadFails = false})
     : _error = null;
   _Repository.error()

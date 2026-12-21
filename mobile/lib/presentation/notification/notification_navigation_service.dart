@@ -7,7 +7,6 @@ import 'package:astara/app/router/routes.dart';
 import 'package:astara/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:astara/common/widgets/markdown/streaming_error.dart';
 import 'package:astara/core/theme/app_colors.dart';
-import 'package:astara/domain/astrology/entities/astrology_planet.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
 import 'package:astara/domain/notification/entities/notification_action.dart';
@@ -15,8 +14,6 @@ import 'package:astara/domain/notification/entities/notification_entity.dart';
 import 'package:astara/domain/notification/i_notification_repository.dart';
 import 'package:astara/presentation/nav_conversation/conversation_detail/conversation_draft_args.dart';
 import 'package:astara/presentation/nav_conversation/conversation_list/conversation_list_arrival.dart';
-import 'package:astara/presentation/nav_home/transit_conversation_navigation.dart';
-import 'package:astara/presentation/nav_home/transit_orbit_detail_screen.dart';
 import 'package:astara/presentation/notification/keys/notification_key.dart';
 
 import 'notification_route_mapper.dart';
@@ -29,7 +26,6 @@ class NotificationNavigationService {
   final INotificationRepository _notificationRepository;
   final Set<String> _activeKeys = <String>{};
   int _sessionVersion = 0;
-  String? _detailEventId;
   Future<bool> Function(String, bool Function())? _homeNavigation;
 
   /// Home owns its tab controllers; notification callers only send a destination.
@@ -46,7 +42,6 @@ class NotificationNavigationService {
   void resetSession() {
     _sessionVersion++;
     _activeKeys.clear();
-    _detailEventId = null;
     _homeNavigation = null;
   }
 
@@ -114,18 +109,6 @@ class NotificationNavigationService {
   ) async {
     if (!context.mounted) return;
     final action = notification.action;
-    if (notification.type == NotificationType.synastryAnswered &&
-        (action == null ||
-            action.type == NotificationActionType.synastryLetters)) {
-      final location = NotificationRouteMapper.locationFor(notification);
-      if (location == null) return;
-      if (location.startsWith('${Routes.synastryReading}/open/')) {
-        await context.push<void>(location);
-      } else {
-        await _navigate(context, location);
-      }
-      return;
-    }
     if (action != null) {
       if (action.version != 1) return;
       switch (action.type) {
@@ -139,38 +122,6 @@ class NotificationNavigationService {
           );
           return;
         case NotificationActionType.transitDetail:
-          final event = action.transitSnapshot;
-          if (event == null || event.planet == AstrologyPlanet.unknown) {
-            throw const AppFailure(AppFailureReason.resourceNotFound);
-          }
-          if (_detailEventId == event.id) return;
-          _detailEventId = event.id;
-          unawaited(
-            Navigator.of(context)
-                .push(
-                  TransitOrbitDetailScreen.route(
-                    event,
-                    mode: action.mode,
-                    onAsk: (question) => openTransitConversationDraft(
-                      context,
-                      event,
-                      question: question,
-                      mode: action.mode,
-                    ),
-                    onAskAboutSelection: (selection) =>
-                        openTransitConversationDraft(
-                          context,
-                          event,
-                          quote: selection,
-                          mode: action.mode,
-                        ),
-                  ),
-                )
-                .whenComplete(() {
-                  if (_detailEventId == event.id) _detailEventId = null;
-                }),
-          );
-          return;
         case NotificationActionType.letters:
         case NotificationActionType.synastryLetters:
         case NotificationActionType.paywall:
@@ -193,9 +144,7 @@ class NotificationNavigationService {
     final sessionVersion = _sessionVersion;
     final homeNavigation = _homeNavigation;
     if ((location == Routes.conversationList ||
-            location == Routes.birthChart ||
-            location == Routes.calendarTab ||
-            location == Routes.journalTab) &&
+            location == Routes.birthChart) &&
         homeNavigation != null &&
         await homeNavigation(
           location,
@@ -222,9 +171,7 @@ class NotificationNavigationService {
       }
     }
     if (router.state.uri.path == Routes.notifications &&
-        (location == Routes.journalTab ||
-            location == Routes.birthChart ||
-            location == Routes.calendarTab ||
+        (location == Routes.birthChart ||
             Routes.isConversationDetailPath(location))) {
       // Notifications is outside the shell; push would add a second ShellRoute
       // page with the same key.
