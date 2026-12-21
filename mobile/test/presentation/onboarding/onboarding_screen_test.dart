@@ -21,7 +21,6 @@ import 'package:astara/core/network/api_exception.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
@@ -1414,84 +1413,6 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
   });
 
   testWidgets(
-    'completes a reopened journal user from the birth time without consent',
-    (tester) async {
-      final reopenedUser = UserEntity(
-        id: 'journal-user',
-        isNewUser: false,
-        hasCompletedOnboarding: false,
-        language: 'en',
-        accessMode: AccessMode.journal,
-        name: 'Linh',
-        gender: Gender.female,
-        profileSubmittedAt: DateTime.utc(2026, 9, 11),
-        birthDate: DateTime.utc(1990),
-        birthCity: 'Hanoi',
-        birthTimezone: 'Asia/Ho_Chi_Minh',
-        birthLatitude: 21.03,
-        birthLongitude: 105.85,
-        birthTimeKnowledge: BirthTimeKnowledge.unknown,
-        interests: const [InterpretationDomain.spiritual],
-        readingVoice: ReadingVoiceEnum.digitalSoulmate,
-        readingLength: ReadingDepthEnum.brief,
-        consentAccepted: true,
-        nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
-      );
-      final known = reopenedUser.copyWith(
-        birthTimeKnowledge: BirthTimeKnowledge.known,
-      );
-      final repository = _ScriptedOnboardingRepository(
-        (submission) => switch (submission.checkpoint) {
-          OnboardingCheckpoint.birthTimeKnowledge =>
-            OnboardingSubmitResult.intermediate(
-              known.copyWith(
-                nextRequiredCheckpoint: OnboardingCheckpoint.birthTime,
-              ),
-            ),
-          OnboardingCheckpoint.birthTime => OnboardingSubmitResult.intermediate(
-            known.copyWith(
-              birthHour: 16,
-              birthMinute: 0,
-              nextRequiredCheckpoint: OnboardingCheckpoint.consent,
-            ),
-          ),
-          OnboardingCheckpoint.consent => _finalSessionResult,
-          _ => throw StateError('Unexpected ${submission.checkpoint}'),
-        },
-      );
-      final authBloc = _TestAuthBloc(
-        initialState: AuthState.onboardingRequired(reopenedUser),
-      );
-      addTearDown(authBloc.close);
-
-      await tester.pumpWidget(
-        _harness(authBloc: authBloc, onboardingRepository: repository),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-      expect(
-        find.byKey(OnboardingKey.birthTimePickerUnknownChip),
-        findsNothing,
-      );
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerPmOption));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-
-      expect(repository.submissions.map((s) => s.checkpoint), [
-        OnboardingCheckpoint.birthTimeKnowledge,
-        OnboardingCheckpoint.birthTime,
-        OnboardingCheckpoint.consent,
-      ]);
-      expect(repository.submissions.last.tosAccepted, isTrue);
-      expect(authBloc.state.isAuthenticated, isTrue);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
     'an incomplete legacy unknown birth time resumes at the required picker',
     (tester) async {
       final pending = _initialCanonicalUser.copyWith(
@@ -1977,22 +1898,6 @@ final class _FakeOnboardingRepository implements IOnboardingRepository {
       finalSession: (_, _) {},
     );
     return result;
-  }
-}
-
-final class _ScriptedOnboardingRepository implements IOnboardingRepository {
-  _ScriptedOnboardingRepository(this._respond);
-
-  final OnboardingSubmitResult Function(OnboardingCheckpointSubmission)
-  _respond;
-  final submissions = <OnboardingCheckpointSubmission>[];
-
-  @override
-  Future<OnboardingSubmitResult> submit(
-    OnboardingCheckpointSubmission submission,
-  ) async {
-    submissions.add(submission);
-    return _respond(submission);
   }
 }
 

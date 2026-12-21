@@ -59,9 +59,6 @@ function mapGender(gender: ProfileGender): PartnerGender {
     : 'other';
 }
 
-/** Consent rows every completed onboarding must hold (one per type). */
-const REQUIRED_CONSENT_TYPES = ['tos', 'finance_disclaimer'] as const;
-
 /** Onboarding checkpoint persistence and post-onboarding preferences. */
 @Injectable()
 export class OnboardingService {
@@ -170,9 +167,6 @@ export class OnboardingService {
     const hasBirthDate = dto.birth_date != null;
     const hasBirthPlace = dto.birth_city != null && dto.timezone != null;
     const hasBirthTimeKnowledge = dto.birth_time_knowledge != null;
-    if (hasBirthTimeKnowledge) {
-      this.assertBirthTimeKnown(dto);
-    }
     const hasPreferences =
       dto.selected_interest != null && dto.reading_voice != null;
     const hasReadingLength = dto.reading_length != null;
@@ -244,7 +238,11 @@ export class OnboardingService {
         ) {
           throw new AppException('VAL-001', 400);
         }
-        onboarding!.birthTimeKnown = true;
+        onboarding!.birthTimeKnown = dto.birth_time_knowledge === 'known';
+        if (!onboarding!.birthTimeKnown) {
+          birthData.birthTime = undefined;
+          birthData.timeVerified = false;
+        }
       }
       if (dto.birth_time != null) {
         if (!onboarding?.birthTimeKnown || !birthData) {
@@ -400,7 +398,6 @@ export class OnboardingService {
     userId: string,
     dto: UpdateOnboardingDto,
   ): Promise<void> {
-    this.assertBirthTimeKnown(dto);
     await this.em.transactional(async (tx) => {
       await this.lockOnboardingMutation(tx, userId);
       const user = await tx.findOne(User, { id: userId });
@@ -422,7 +419,11 @@ export class OnboardingService {
         throw new AppException('VAL-001', 400);
       }
 
-      onboarding.birthTimeKnown = true;
+      onboarding.birthTimeKnown = dto.birth_time_knowledge === 'known';
+      if (!onboarding.birthTimeKnown) {
+        birthData.birthTime = undefined;
+        birthData.timeVerified = false;
+      }
       onboarding.lastSubmittedCheckpoint =
         OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE;
       await tx.flush();
@@ -524,13 +525,6 @@ export class OnboardingService {
     });
   }
 
-  /** Birth time is mandatory; the legacy `unknown` answer is no longer accepted. */
-  private assertBirthTimeKnown(dto: UpdateOnboardingDto): void {
-    if (dto.birth_time_knowledge !== 'known') {
-      throw new AppException('VAL-001', 400);
-    }
-  }
-
   private assertCheckpointCanBeSubmitted(
     checkpoint: OnboardingCheckpoint,
     nextRequired: string | null,
@@ -578,6 +572,7 @@ export class OnboardingService {
     snapshot: CanonicalUserSnapshot,
   ): Promise<OnboardingCompletionResult> {
     this.assertConsentPrerequisites(snapshot, dto);
+    const birthTimeKnown = snapshot.birth_time_knowledge === 'known';
 
     // The partner calls may take seconds. Keep them outside the final database
     // lock, then revalidate every persisted prerequisite after acquiring it.
@@ -588,10 +583,10 @@ export class OnboardingService {
       ),
       mode: snapshot.mode,
       birthDate: snapshot.birth_date!,
-      birthTime: this.formatBirthTime(
-        snapshot.birth_hour,
-        snapshot.birth_minute,
-      ),
+      // Midnight supports provisional Home data; actual unknown time stays unset.
+      birthTime: birthTimeKnown
+        ? this.formatBirthTime(snapshot.birth_hour, snapshot.birth_minute)
+        : '00:00:00',
       birthCity: snapshot.birth_city!,
       timezone: snapshot.birth_timezone!,
       latitude: snapshot.birth_latitude ?? undefined,
@@ -605,19 +600,12 @@ export class OnboardingService {
       // the preceding partner chart bootstrap.
       await this.lockOnboardingMutation(tx, userId);
 
-      const [user, onboarding, birthData, interests, grantedConsents] =
-        await Promise.all([
-          tx.findOne(User, { id: userId }),
-          tx.findOne(UserOnboarding, { userId }),
-          tx.findOne(BirthData, { ownerUserId: userId }),
-          tx.find(Interest, { userId }),
-          // Reopened legacy users already hold both rows; never duplicate them.
-          tx.find(Consent, {
-            userId,
-            consentType: { $in: [...REQUIRED_CONSENT_TYPES] },
-            granted: true,
-          }),
-        ]);
+      const [user, onboarding, birthData, interests] = await Promise.all([
+        tx.findOne(User, { id: userId }),
+        tx.findOne(UserOnboarding, { userId }),
+        tx.findOne(BirthData, { ownerUserId: userId }),
+        tx.find(Interest, { userId }),
+      ]);
       this.assertPersistedConsentPrerequisites(
         user,
         onboarding,
@@ -632,17 +620,14 @@ export class OnboardingService {
       }
       if (
         !chartRef ||
+        onboarding.birthTimeKnown !== birthTimeKnown ||
         !this.matchesBootstrapInput(user, onboarding, birthData, bootstrapInput)
       ) {
         throw new AppException('VAL-001', 400);
       }
 
-      const accessMode = 'life_map';
+      const accessMode = onboarding.birthTimeKnown ? 'life_map' : 'journal';
       const now = new Date();
-      // A reopened legacy user still holds a provisional midnight chart; derived
-      // readings built on it must not outlive the chart replacement.
-      const replacesChart =
-        !!birthData.chartId && birthData.chartId !== chartRef.chartId;
       user.onboardingCompleted = true;
       user.accessMode = accessMode;
       onboarding.entryMode = accessMode;
@@ -650,55 +635,71 @@ export class OnboardingService {
       onboarding.financeDisclaimerShown = true;
       onboarding.completedAt = now;
       onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.CONSENT;
-      birthData.customerId = chartRef.customerId;
-      birthData.chartId = chartRef.chartId;
-      const language = resolvePeriodLanguage(user.language);
-      birthData.chartResult = chartRef.chartResult
-        ? localizeChartPeriodMeanings(chartRef.chartResult, language)
-        : undefined;
-      birthData.chartResultLanguage = language;
-      birthData.chartResultExpiresAt = new Date(
-        now.getTime() + VEDIC_PERIOD_CACHE_TTL_MS,
-      );
-      birthData.timeVerified = true;
-
-      const granted = new Set(
-        grantedConsents
-          .filter((consent) => consent.granted)
-          .map((consent) => consent.consentType),
-      );
-      tx.persist(
-        REQUIRED_CONSENT_TYPES.filter((type) => !granted.has(type)).map(
-          (consentType) =>
-            tx.create(
-              Consent,
-              { userId, consentType, granted: true, grantedAt: now },
-              { partial: true },
-            ),
-        ),
-      );
-      if (replacesChart) {
-        await this.lifeMap.invalidateInterpretations(userId, tx);
+      if (chartRef) {
+        birthData.customerId = chartRef.customerId;
+        birthData.chartId = chartRef.chartId;
+        const language = resolvePeriodLanguage(user.language);
+        birthData.chartResult = chartRef.chartResult
+          ? localizeChartPeriodMeanings(chartRef.chartResult, language)
+          : undefined;
+        if (!birthTimeKnown && birthData.chartResult) {
+          birthData.chartResult = { ...birthData.chartResult, signatures: [] };
+        }
+        birthData.chartResultLanguage = language;
+        birthData.chartResultExpiresAt = new Date(
+          now.getTime() + VEDIC_PERIOD_CACHE_TTL_MS,
+        );
+        birthData.timeVerified = birthTimeKnown;
+      } else {
+        birthData.timeVerified = false;
       }
+
+      tx.persist([
+        tx.create(
+          Consent,
+          {
+            userId,
+            consentType: 'tos',
+            granted: true,
+            grantedAt: now,
+          },
+          { partial: true },
+        ),
+        tx.create(
+          Consent,
+          {
+            userId,
+            consentType: 'finance_disclaimer',
+            granted: true,
+            grantedAt: now,
+          },
+          { partial: true },
+        ),
+      ]);
       await tx.flush();
     });
 
-    // The best-effort generation stays outside the committed consent transaction.
-    void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
-      this.logger.warn(
-        `generateAhaMoment failed for user ${userId} after onboarding: ${
-          err instanceof Error ? err.stack : String(err)
-        }`,
-      );
-    });
+    // Only verified-time onboarding schedules personalized content. The
+    // best-effort generation stays outside the committed consent transaction.
+    if (birthTimeKnown) {
+      void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
+        this.logger.warn(
+          `generateAhaMoment failed for user ${userId} after onboarding: ${
+            err instanceof Error ? err.stack : String(err)
+          }`,
+        );
+      });
+    }
 
     const session = await this.auth.issueSession(userId);
     return {
       ...session,
-      signatures: localizeChartSignatures(
-        chartRef.chartResult?.signatures,
-        snapshot.language,
-      ),
+      signatures: birthTimeKnown
+        ? localizeChartSignatures(
+            chartRef?.chartResult?.signatures,
+            snapshot.language,
+          )
+        : [],
     };
   }
 
@@ -715,14 +716,20 @@ export class OnboardingService {
       !snapshot.birth_date ||
       !snapshot.birth_city ||
       !snapshot.birth_timezone ||
-      snapshot.birth_time_knowledge !== 'known' ||
+      !snapshot.birth_time_knowledge ||
       snapshot.interests.length !== 1 ||
       !snapshot.reading_voice ||
-      !snapshot.reading_length ||
-      snapshot.birth_hour == null ||
-      snapshot.birth_minute == null ||
-      snapshot.birth_latitude == null ||
-      snapshot.birth_longitude == null
+      !snapshot.reading_length
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
+
+    if (
+      snapshot.birth_time_knowledge === 'known' &&
+      (snapshot.birth_hour == null ||
+        snapshot.birth_minute == null ||
+        snapshot.birth_latitude == null ||
+        snapshot.birth_longitude == null)
     ) {
       throw new AppException('VAL-001', 400);
     }
@@ -735,8 +742,9 @@ export class OnboardingService {
     input: BootstrapBirthInput,
   ): boolean {
     return (
-      onboarding.birthTimeKnown === true &&
-      birthData.birthTime === input.birthTime &&
+      (onboarding.birthTimeKnown === true
+        ? birthData.birthTime === input.birthTime
+        : !birthData.birthTime && input.birthTime === '00:00:00') &&
       user.name === input.name &&
       mapGender(
         (user.gender as ProfileGender | null) ?? ProfileGender.OTHER,
@@ -769,7 +777,7 @@ export class OnboardingService {
       !user.preferredInterpretationStyle ||
       !user.preferredInterpretationLength ||
       !onboarding?.profileSubmittedAt ||
-      onboarding.birthTimeKnown !== true ||
+      onboarding.birthTimeKnown == null ||
       !onboarding.selectedInterest ||
       !onboarding.readingLengthSubmittedAt ||
       !birthData?.birthDate ||
@@ -781,9 +789,10 @@ export class OnboardingService {
       throw new AppException('VAL-001', 400);
     }
     if (
-      !birthData.birthTime ||
-      birthData.latitude == null ||
-      birthData.longitude == null
+      onboarding.birthTimeKnown &&
+      (!birthData.birthTime ||
+        birthData.latitude == null ||
+        birthData.longitude == null)
     ) {
       throw new AppException('VAL-001', 400);
     }

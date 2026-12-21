@@ -18,7 +18,6 @@ import 'package:astara/core/iap/i_iap_service.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
-import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
@@ -609,128 +608,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets(
-    'reopened journal user enters only the birth time before Birth chart',
-    (tester) async {
-      UserEntity reopened({
-        required OnboardingCheckpoint next,
-        required BirthTimeKnowledge knowledge,
-        int? birthHour,
-        int? birthMinute,
-      }) => _incompleteUser(
-        nextRequiredCheckpoint: next,
-        birthDate: DateTime(1996, 9, 14),
-        birthCity: 'Hanoi',
-        birthTimezone: 'Asia/Ho_Chi_Minh',
-        birthLatitude: 21.0278,
-        birthLongitude: 105.8342,
-        birthTimeKnowledge: knowledge,
-        birthHour: birthHour,
-        birthMinute: birthMinute,
-        interests: const [InterpretationDomain.health],
-        readingVoice: ReadingVoiceEnum.practicalCoach,
-        readingLength: ReadingDepthEnum.brief,
-      ).copyWith(consentAccepted: true, accessMode: AccessMode.journal);
-
-      final authBloc = _JourneyAuthBloc(
-        sessionStore: _TrackingLocalAuthSessionStore(),
-        initialUser: reopened(
-          next: OnboardingCheckpoint.birthTimeKnowledge,
-          knowledge: BirthTimeKnowledge.unknown,
-        ),
-      );
-      final onboardingRepository = _ScriptedOnboardingRepository({
-        OnboardingCheckpoint.birthTimeKnowledge:
-            OnboardingSubmitResult.intermediate(
-              reopened(
-                next: OnboardingCheckpoint.birthTime,
-                knowledge: BirthTimeKnowledge.known,
-              ),
-            ),
-        OnboardingCheckpoint.birthTime: OnboardingSubmitResult.intermediate(
-          reopened(
-            next: OnboardingCheckpoint.consent,
-            knowledge: BirthTimeKnowledge.known,
-            birthHour: 16,
-            birthMinute: 0,
-          ),
-        ),
-        OnboardingCheckpoint.consent: OnboardingSubmitResult.finalSession(
-          _completedUser(),
-        ),
-      });
-      final onboardingBloc = OnboardingBloc(
-        onboardingRepository,
-        const NoopAnalyticsService(),
-      );
-      final router = GoRouter(
-        navigatorKey: rootNavigatorKey,
-        initialLocation: Routes.onboarding,
-        refreshListenable: GoRouterRefreshStream(authBloc.stream),
-        redirect: (_, state) =>
-            authBloc.state.isAuthenticated &&
-                state.uri.path == Routes.onboarding
-            ? Routes.birthChart
-            : null,
-        routes: [
-          GoRoute(
-            path: Routes.onboarding,
-            builder: (_, _) => MultiBlocProvider(
-              providers: [
-                BlocProvider<OnboardingBloc>.value(value: onboardingBloc),
-                BlocProvider<AddressSearchBloc>(
-                  create: (_) =>
-                      AddressSearchBloc(const _FakeBirthPlaceRepository([])),
-                ),
-              ],
-              child: OnboardingScreen(locationManager: FakeLocationManager()),
-            ),
-          ),
-          GoRoute(
-            path: Routes.birthChart,
-            builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
-          ),
-        ],
-      );
-      addTearDown(() async {
-        router.dispose();
-        await onboardingBloc.close();
-        await authBloc.close();
-      });
-
-      await tester.pumpWidget(
-        _routerHarness(authBloc: authBloc, router: router),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(OnboardingKey.carousel), findsNothing);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-      expect(
-        find.byKey(OnboardingKey.birthTimePickerUnknownChip),
-        findsNothing,
-      );
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerPmOption));
-      await tester.pumpAndSettle();
-      await _continue(tester);
-
-      expect(
-        onboardingRepository.submissions.map(
-          (submission) => submission.checkpoint,
-        ),
-        [
-          OnboardingCheckpoint.birthTimeKnowledge,
-          OnboardingCheckpoint.birthTime,
-          OnboardingCheckpoint.consent,
-        ],
-      );
-      expect(find.byKey(OnboardingKey.consentCard), findsNothing);
-      expect(authBloc.state.isAuthenticated, isTrue);
-      expect(router.routeInformationProvider.value.uri.path, Routes.birthChart);
-      expect(tester.takeException(), isNull);
-    },
-  );
 }
 
 Future<void> _continue(WidgetTester tester) async {
