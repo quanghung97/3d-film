@@ -46,6 +46,8 @@ dependencies:
   # ==========================================
   dio: ^5.11.0
   retrofit: ^4.10.0
+  # Network inspector, shown only when built with --dart-define=SHOW_CHUCKER=true.
+  chucker_flutter: ^1.9.2
 
   # ==========================================
   # 3. MODEL / CODE GENERATION ANNOTATIONS
@@ -149,6 +151,12 @@ flutter_gen:
       - .env
   integrations:
     flutter_svg: true
+
+dependency_overrides:
+  # chucker_flutter 1.9.x pins share_plus ^12 while talker_flutter 5.1.20 needs
+  # ^13.2. Chucker only calls SharePlus.instance.share(ShareParams), which 13.x
+  # keeps, so the newer release is used for both.
+  share_plus: ^13.2.0
 
 dev_dependencies:
   flutter_test:

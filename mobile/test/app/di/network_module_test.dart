@@ -1,3 +1,4 @@
+import 'package:chucker_flutter/chucker_flutter.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astara/app/di/network_module.dart';
@@ -5,6 +6,7 @@ import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/network/journal_lease_interceptor.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 void main() {
@@ -47,20 +49,72 @@ void main() {
       );
     });
   });
+
+  group('NetworkModule Chucker inspector', () {
+    test('is attached only when SHOW_CHUCKER enables it', () {
+      final enabled = _mainDio(
+        debugDiagnosticsEnabled: false,
+        chuckerEnabled: true,
+      );
+      final disabled = _mainDio(debugDiagnosticsEnabled: false);
+
+      expect(
+        enabled.interceptors.whereType<ChuckerDioInterceptor>(),
+        hasLength(1),
+      );
+      expect(disabled.interceptors.whereType<ChuckerDioInterceptor>(), isEmpty);
+    });
+
+    test(
+      'records ordinary requests but never private journal traffic',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final interceptor = _mainDio(
+          debugDiagnosticsEnabled: false,
+          chuckerEnabled: true,
+        ).interceptors.whereType<ChuckerDioInterceptor>().single;
+
+        Future<int> recordedAfter(String path) async {
+          final request = RequestOptions(path: path, baseUrl: 'https://x.test');
+          interceptor.onRequest(request, RequestInterceptorHandler());
+          final handler = ResponseInterceptorHandler();
+          await interceptor.onResponse(
+            Response<Object?>(
+              requestOptions: request,
+              statusCode: 200,
+              data: {},
+            ),
+            handler,
+          );
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.reload();
+          return prefs.getKeys().length;
+        }
+
+        expect(await recordedAfter('/journal/entries'), 0);
+        expect(await recordedAfter('/notifications'), greaterThan(0));
+      },
+    );
+  });
 }
 
-Dio _mainDio({required bool debugDiagnosticsEnabled}) =>
-    _TestNetworkModule(debugDiagnosticsEnabled).mainDio(
-      LocalAuthSessionStore(_MemorySecureStore()),
-      AppLanguageManager(),
-      JournalLeaseStore(),
-    );
+Dio _mainDio({
+  required bool debugDiagnosticsEnabled,
+  bool chuckerEnabled = false,
+}) => _TestNetworkModule(debugDiagnosticsEnabled, chuckerEnabled).mainDio(
+  LocalAuthSessionStore(_MemorySecureStore()),
+  AppLanguageManager(),
+  JournalLeaseStore(),
+);
 
 final class _TestNetworkModule extends NetworkModule {
-  _TestNetworkModule(this.debugDiagnosticsEnabled);
+  _TestNetworkModule(this.debugDiagnosticsEnabled, this.chuckerEnabled);
 
   @override
   final bool debugDiagnosticsEnabled;
+
+  @override
+  final bool chuckerEnabled;
 }
 
 final class _MemorySecureStore implements SecureStore {

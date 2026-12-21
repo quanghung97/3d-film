@@ -18,6 +18,9 @@ import 'package:astara/app/di/injection.dart';
 import 'package:astara/app/notifications/push_notification_coordinator.dart';
 import 'package:astara/app/router/app_router.dart';
 import 'package:astara/app/router/routes.dart';
+import 'package:astara/common/widgets/app_debug_log_button.dart';
+import 'package:astara/core/config/app_config.dart';
+import 'package:chucker_flutter/chucker_flutter.dart';
 import 'package:astara/core/analytics/i_analytics_service.dart';
 import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/common/widgets/toast/app_toast.dart';
@@ -492,7 +495,17 @@ class _AstaraAppState extends State<AstaraApp> with WidgetsBindingObserver {
                     ),
                     builder: (context, child) {
                       _prepareStartupFrame(context);
-                      return child ?? const SizedBox.shrink();
+                      final page = child ?? const SizedBox.shrink();
+                      if (!AppConfig.showChucker) return page;
+                      return Stack(
+                        children: [
+                          page,
+                          const AppDebugLogButton(
+                            enabled: AppConfig.showChucker,
+                            onPressed: ChuckerFlutter.showChuckerScreen,
+                          ),
+                        ],
+                      );
                     },
                     routerConfig: _router,
                     localizationsDelegates:

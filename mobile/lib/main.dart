@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chucker_flutter/chucker_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/analytics/apple_ads_attribution.dart';
 import 'package:astara/core/analytics/tiktok_ads_events.dart';
 import 'package:astara/core/bloc/auth/auth_bloc.dart';
+import 'package:astara/core/config/app_config.dart';
 import 'package:astara/core/logging/app_bloc_observer.dart';
 import 'package:astara/core/notifications/push_notification_service.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
@@ -36,6 +38,10 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
   Bloc.observer = const AppBlocObserver();
+  // The inspector opens from the LOG button, so Chucker's own toast is off.
+  // SHOW_CHUCKER also lets it record in release builds.
+  ChuckerFlutter.showNotification = false;
+  ChuckerFlutter.showOnRelease = AppConfig.showChucker;
   await dotenv.load();
   await configureDependencies();
   final adsConsent = sl<AdsConsentService>();

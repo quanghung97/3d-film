@@ -9,6 +9,11 @@ abstract final class AppConfig {
   /// Backend base URL.
   static const String baseUrl = String.fromEnvironment('BASE_URL');
 
+  /// `--dart-define=SHOW_CHUCKER=true` shows the draggable LOG button, records
+  /// API traffic for the Chucker inspector and enables the Talker Dio logger,
+  /// in any build mode. Absent or false keeps all of them off.
+  static const bool showChucker = bool.fromEnvironment('SHOW_CHUCKER');
+
   /// Google OAuth **Web** client id, passed to `google_sign_in` as
   /// `serverClientId` so the issued id token's `aud` matches the backend's
   /// expected client id. Returns `null` when unset, leaving `google_sign_in`

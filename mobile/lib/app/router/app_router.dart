@@ -1,6 +1,8 @@
 import 'package:astara/domain/film/i_film_repository.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/domain/film/i_film_upcoming_repository.dart';
+import 'package:astara/core/config/app_config.dart';
+import 'package:chucker_flutter/chucker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -177,7 +179,13 @@ GoRouter buildAppRouter(
   );
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    observers: [screenTracking],
+    observers: [
+      screenTracking,
+      // Lets the LOG button open the inspector over the root navigator, which
+      // already owns rootNavigatorKey.
+      // ignore: deprecated_member_use
+      if (AppConfig.showChucker) ChuckerFlutter.navigatorObserver,
+    ],
     initialLocation: Routes.splash,
     // Redirects depend on session phase, not profile/language/entitlement
     // updates. Reparsing a platform report for those updates discards transient

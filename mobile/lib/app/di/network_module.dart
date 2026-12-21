@@ -10,6 +10,7 @@ import 'package:astara/core/config/app_config.dart';
 import 'package:astara/core/i18n/app_language_manager.dart';
 import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/core/network/accept_language_interceptor.dart';
+import 'package:astara/core/network/chucker_log_interceptor.dart';
 import 'package:astara/core/network/dio_scope.dart';
 import 'package:astara/core/network/journal_lease_interceptor.dart';
 import 'package:astara/core/network/token_interceptor.dart';
@@ -75,11 +76,15 @@ abstract class NetworkModule {
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
     dio.interceptors.add(JournalLeaseInterceptor(journalLeaseStore));
     if (debugDiagnosticsEnabled) dio.interceptors.add(_logger());
+    if (chuckerEnabled) dio.interceptors.add(ChuckerLogInterceptor(_canLog));
     return dio;
   }
 
   @visibleForTesting
-  bool get debugDiagnosticsEnabled => kDebugMode;
+  bool get debugDiagnosticsEnabled => kDebugMode || AppConfig.showChucker;
+
+  @visibleForTesting
+  bool get chuckerEnabled => AppConfig.showChucker;
 
   bool _canLog(RequestOptions request) =>
       !request.uri.path.contains('/journal/') &&
