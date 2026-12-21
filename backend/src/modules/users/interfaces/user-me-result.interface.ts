@@ -51,4 +51,10 @@ export interface CanonicalUserSnapshot {
    * for a user who had opted in.
    */
   journal_ai_optin: boolean;
+  /**
+   * Whether Life Map and Film can use a verified natal chart: life_map access
+   * plus a verified birth time and Core customer/chart ids. Additive: older
+   * clients ignore it; newer clients reopen birth-time onboarding when false.
+   */
+  has_verified_chart: boolean;
 }

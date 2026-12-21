@@ -94,6 +94,7 @@ void main() {
       lastSubmittedCheckpoint: OnboardingCheckpoint.birthDate,
       nextRequiredCheckpoint: OnboardingCheckpoint.birthPlace,
       hasJournalPin: true,
+      hasVerifiedChart: false,
     );
     final local = UserLocal.fromEntity(entity);
     final roundTripped = UserLocal.fromJson(local.toJson()).toEntity();
@@ -105,6 +106,7 @@ void main() {
     expect(local.toJson()['next_required_checkpoint'], 'birthPlace');
     expect(local.toJson()['is_pro'], isTrue);
     expect(local.toJson()['has_journal_pin'], isTrue);
+    expect(local.toJson()['has_verified_chart'], isFalse);
   });
 
   test('serializes every nullable canonical resume field as null', () {
@@ -140,6 +142,7 @@ void main() {
       'last_submitted_checkpoint',
       'next_required_checkpoint',
       'has_journal_pin',
+      'has_verified_chart',
     ]) {
       expect(json, containsPair(key, isNull));
     }
@@ -159,6 +162,7 @@ void main() {
       expect(user.toEntity().timezone, isNull);
       expect(user.toEntity().accessMode, isNull);
       expect(user.toEntity().hasJournalPin, isNull);
+      expect(user.toEntity().hasVerifiedChart, isNull);
     },
   );
 }

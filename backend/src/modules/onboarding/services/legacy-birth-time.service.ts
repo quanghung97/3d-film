@@ -56,7 +56,9 @@ export class LegacyBirthTimeService {
     if (
       user.accessMode === 'life_map' &&
       birthData?.timeVerified &&
-      birthData.birthTime
+      birthData.birthTime &&
+      birthData.customerId &&
+      birthData.chartId
     ) {
       throw new AppException('RES-002', 409);
     }

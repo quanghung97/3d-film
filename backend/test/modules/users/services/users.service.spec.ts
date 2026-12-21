@@ -203,6 +203,7 @@ describe('UsersService.getMe', () => {
       next_required_checkpoint: null,
       is_pro: true,
       has_journal_pin: true,
+      has_verified_chart: false,
     });
 
     expect(entitlement.isPremium).toHaveBeenCalledWith(USER_ID);
@@ -280,6 +281,9 @@ describe('UsersService.getMe', () => {
         'timezone',
         'latitude',
         'longitude',
+        'timeVerified',
+        'customerId',
+        'chartId',
       ],
     });
     expect(userOptions.fields).toContain('journalPinHash');
@@ -305,6 +309,62 @@ describe('UsersService.getMe', () => {
 
     expect(snapshot.journal_ai_optin).toBe(true);
     expect(snapshot.has_journal_pin).toBe(false);
+  });
+
+  it.each([
+    ['a fully verified chart', {}, true],
+    ['an unverified time', { timeVerified: false }, false],
+    ['a missing chart id', { chartId: undefined }, false],
+    ['a missing customer id', { customerId: undefined }, false],
+    ['a missing birth time', { birthTime: undefined }, false],
+    ['journal access', { accessMode: 'journal' }, false],
+  ])('reports has_verified_chart for %s', async (_, override, expected) => {
+    const { accessMode = 'life_map', ...birthOverride } = override;
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      accessMode,
+      onboardingCompleted: true,
+    };
+    const birthData = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      birthTime: '08:30:00',
+      timeVerified: true,
+      customerId: 'customer-1',
+      chartId: 'chart-1',
+      ...birthOverride,
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) =>
+        entity === User ? user : entity === BirthData ? birthData : null,
+    });
+    const service = await buildService(em);
+
+    const snapshot = await service.getCanonicalSnapshot(USER_ID);
+
+    expect(snapshot.has_verified_chart).toBe(expected);
+  });
+
+  it('reports no verified chart without birth data', async () => {
+    const { em } = buildEm({
+      findOneImpl: (entity) =>
+        entity === User
+          ? {
+              id: USER_ID,
+              language: 'en',
+              accessMode: 'life_map',
+              onboardingCompleted: true,
+            }
+          : null,
+    });
+    const service = await buildService(em);
+
+    const snapshot = await service.getCanonicalSnapshot(USER_ID);
+
+    expect(snapshot.has_verified_chart).toBe(false);
   });
 
   it('keeps actual birth hour and minute null when a provisional midnight chart exists', async () => {

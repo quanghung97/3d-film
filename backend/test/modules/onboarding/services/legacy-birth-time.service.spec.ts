@@ -229,6 +229,8 @@ describe('LegacyBirthTimeService', () => {
       user.accessMode = 'life_map';
       birthData.timeVerified = true;
       birthData.birthTime = '09:00:00';
+      birthData.customerId = 'customer-1';
+      birthData.chartId = 'chart-1';
       await expectAppException(
         service.completeBirthTime(USER_ID, { birth_time: '10:30:00' }),
         'RES-002',
@@ -241,13 +243,20 @@ describe('LegacyBirthTimeService', () => {
       ['journal access mode', { accessMode: 'journal' }, {}],
       ['unverified time', {}, { timeVerified: false }],
       ['missing birth time', {}, { birthTime: undefined }],
+      ['missing chart id', {}, { chartId: undefined }],
+      ['missing customer id', {}, { customerId: undefined }],
     ])(
       'still accepts a user with %s',
       async (_label, userOverride, birthOverride) => {
         Object.assign(user, { accessMode: 'life_map' }, userOverride);
         Object.assign(
           birthData,
-          { timeVerified: true, birthTime: '09:00:00' },
+          {
+            timeVerified: true,
+            birthTime: '09:00:00',
+            customerId: 'customer-1',
+            chartId: 'chart-1',
+          },
           birthOverride,
         );
         await expect(

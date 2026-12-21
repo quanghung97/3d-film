@@ -49,6 +49,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       isPro: json['is_pro'] as bool? ?? false,
       hasJournalPin: json['has_journal_pin'] as bool?,
       journalAiOptin: json['journal_ai_optin'] as bool? ?? false,
+      hasVerifiedChart: json['has_verified_chart'] as bool?,
       consentAccepted: json['consent_accepted'] as bool? ?? false,
       profileSubmittedAt: json['profile_submitted_at'] == null
           ? null

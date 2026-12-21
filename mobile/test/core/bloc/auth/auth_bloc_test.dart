@@ -181,6 +181,51 @@ void main() {
   );
 
   test(
+    'routes a finished Life Map user without a verified chart back to onboarding',
+    () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        accessMode: AccessMode.lifeMap,
+        birthHour: 8,
+        birthMinute: 30,
+        hasVerifiedChart: false,
+      );
+      final bloc = _bloc();
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
+
+      expect(bloc.state.user?.hasVerifiedChart, isFalse);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'keeps a Life Map user authenticated when the snapshot predates the chart status',
+    () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        accessMode: AccessMode.lifeMap,
+        birthHour: 8,
+        birthMinute: 30,
+      );
+      final bloc = _bloc();
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+
+      expect(bloc.state.user?.hasVerifiedChart, isNull);
+      await bloc.close();
+    },
+  );
+
+  test(
     'authenticates a finished journal user once the birth time is verified',
     () async {
       const journalUser = UserEntity(

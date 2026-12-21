@@ -155,6 +155,9 @@ export class UsersService {
             'timezone',
             'latitude',
             'longitude',
+            'timeVerified',
+            'customerId',
+            'chartId',
           ],
         },
       ),
@@ -210,6 +213,12 @@ export class UsersService {
       is_pro: isPro,
       has_journal_pin: Boolean(user.journalPinHash),
       journal_ai_optin: user.journalAiOptin,
+      has_verified_chart:
+        user.accessMode === 'life_map' &&
+        birthData?.timeVerified === true &&
+        Boolean(
+          birthData.birthTime && birthData.customerId && birthData.chartId,
+        ),
     };
   }
 

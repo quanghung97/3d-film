@@ -86,6 +86,11 @@ abstract class UserEntity with _$UserEntity {
     /// the journal status endpoint.
     bool? hasJournalPin,
 
+    /// Whether Life Map and Film can use a verified natal chart. Null means
+    /// the snapshot predates this additive field; only `false` reopens
+    /// birth-time onboarding.
+    bool? hasVerifiedChart,
+
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
 
@@ -123,10 +128,12 @@ extension UserEntityDefaults on UserEntity {
       birthHour != null &&
       birthMinute != null;
 
-  /// A finished onboarding from the retired journal mode (unknown birth time)
-  /// must verify its birth time before the app can open Home.
+  /// A finished onboarding without a verified chart (the retired journal
+  /// mode, or a server-reported missing time/chart) must verify its birth
+  /// time before the app can open Home.
   bool get needsBirthTimeCompletion =>
-      hasCompletedOnboarding && accessMode == AccessMode.journal;
+      hasCompletedOnboarding &&
+      (accessMode == AccessMode.journal || hasVerifiedChart == false);
 
   bool get isCompleteProfileStep =>
       name?.trim().isNotEmpty == true && gender != null;

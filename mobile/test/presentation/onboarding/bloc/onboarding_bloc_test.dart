@@ -578,6 +578,44 @@ void main() {
   );
 
   test(
+    'verifies a finished Life Map user whose server chart is missing',
+    () async {
+      final unverified = _journalUser().copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+        birthHour: 8,
+        birthMinute: 30,
+        hasVerifiedChart: false,
+      );
+      final verified = unverified.copyWith(hasVerifiedChart: true);
+      final repository = _ScriptedOnboardingRepository(
+        onComplete: (_) async => verified,
+      );
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(OnboardingEvent.initialized(user: unverified));
+      await _settleBloc();
+
+      expect(bloc.state.currentPage, 4);
+      bloc
+        ..add(
+          const OnboardingEvent.birthTimeChanged(
+            TimeOfDay(hour: 8, minute: 30),
+          ),
+        )
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      expect(repository.completions.single.birthTime, '08:30:00');
+      expect(
+        bloc.state.submitResult,
+        OnboardingSubmitResult.intermediate(verified),
+      );
+    },
+  );
+
+  test(
     'verifies a finished journal birth time without onboarding checkpoints',
     () async {
       final verified = _journalUser().copyWith(

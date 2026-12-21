@@ -40,6 +40,7 @@ class UserLocal {
     this.readingLength,
     @JsonKey(defaultValue: false) this.isPro = false,
     this.hasJournalPin,
+    this.hasVerifiedChart,
     @JsonKey(defaultValue: false) this.consentAccepted = false,
     this.profileSubmittedAt,
     this.lastSubmittedCheckpoint,
@@ -75,6 +76,7 @@ class UserLocal {
     readingLength: entity.readingLength,
     isPro: entity.plan == PaymentPlan.pro,
     hasJournalPin: entity.hasJournalPin,
+    hasVerifiedChart: entity.hasVerifiedChart,
     consentAccepted: entity.consentAccepted,
     profileSubmittedAt: entity.profileSubmittedAt,
     lastSubmittedCheckpoint: entity.lastSubmittedCheckpoint,
@@ -114,6 +116,7 @@ class UserLocal {
   final ReadingDepthEnum? readingLength;
   final bool isPro;
   final bool? hasJournalPin;
+  final bool? hasVerifiedChart;
   final bool consentAccepted;
   final DateTime? profileSubmittedAt;
   final OnboardingCheckpoint? lastSubmittedCheckpoint;
@@ -147,6 +150,7 @@ class UserLocal {
     readingLength: readingLength,
     plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
     hasJournalPin: hasJournalPin,
+    hasVerifiedChart: hasVerifiedChart,
     consentAccepted: consentAccepted,
     profileSubmittedAt: profileSubmittedAt,
     lastSubmittedCheckpoint: lastSubmittedCheckpoint,

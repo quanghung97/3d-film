@@ -100,6 +100,10 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// column default.
     @JsonKey(name: 'journal_ai_optin') @Default(false) bool journalAiOptin,
 
+    /// Additive `has_verified_chart`: true when life_map access has a verified
+    /// birth time and Core chart ids. Null when absent (older backends).
+    @JsonKey(name: 'has_verified_chart') bool? hasVerifiedChart,
+
     /// `consent_accepted` is true only after both mandatory consents commit.
     @JsonKey(name: 'consent_accepted') @Default(false) bool consentAccepted,
 
@@ -153,6 +157,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       readingLength: readingLength,
       plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
       hasJournalPin: hasJournalPin,
+      hasVerifiedChart: hasVerifiedChart,
       journalAiOptin: journalAiOptin,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,

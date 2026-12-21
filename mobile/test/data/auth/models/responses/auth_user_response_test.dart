@@ -265,4 +265,18 @@ void main() {
     expect(withoutPin.toEntity().hasJournalPin, isFalse);
     expect(unknown.toEntity().hasJournalPin, isNull);
   });
+
+  test('maps the optional verified chart status into the user entity', () {
+    AuthUserResponse parse(Object? value) => AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': true,
+      'language': 'vi',
+      'has_verified_chart': ?value,
+    });
+
+    expect(parse(true).toEntity().hasVerifiedChart, isTrue);
+    expect(parse(false).toEntity().hasVerifiedChart, isFalse);
+    expect(parse(null).toEntity().hasVerifiedChart, isNull);
+  });
 }
