@@ -69,13 +69,82 @@ void main() {
     expect(adapter.requests.map((request) => request.data), [
       {'locale': 'vi', 'mode': 'western', 'notifyWhenReady': true},
       {'locale': 'vi', 'mode': 'western'},
+      {
+        'locale': 'vi',
+        'mode': 'western',
+        'retry': true,
+        'notifyWhenReady': true,
+      },
+    ]);
+  });
+
+  test('retries a failed job once and returns the regenerated Film', () async {
+    final adapter = _FixtureAdapter(
+      failedLocales: {'vi'},
+      recoverOnRetry: true,
+    );
+    final repository = FilmRepository(
+      Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    final film = await repository
+        .watch(locale: 'vi', mode: AstrologyMode.western)
+        .single;
+
+    expect(film.filmId, 'verified-film');
+    expect(adapter.requests.map((request) => request.data), [
+      {'locale': 'vi', 'mode': 'western', 'notifyWhenReady': true},
+      {'locale': 'vi', 'mode': 'western'},
+      {
+        'locale': 'vi',
+        'mode': 'western',
+        'retry': true,
+        'notifyWhenReady': true,
+      },
+      {'locale': 'vi', 'mode': 'western'},
+    ]);
+  });
+
+  test('does not retry again after an explicit retry fails', () async {
+    final adapter = _FixtureAdapter(failedLocales: {'vi'});
+    final repository = FilmRepository(
+      Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await expectLater(
+      repository
+          .watch(locale: 'vi', mode: AstrologyMode.western, retry: true)
+          .single,
+      throwsA(
+        isA<AppFailure>().having(
+          (failure) => failure.reason,
+          'reason',
+          AppFailureReason.filmGenerationFailed,
+        ),
+      ),
+    );
+    expect(adapter.requests.map((request) => request.data), [
+      {
+        'locale': 'vi',
+        'mode': 'western',
+        'retry': true,
+        'notifyWhenReady': true,
+      },
+      {'locale': 'vi', 'mode': 'western'},
     ]);
   });
 
   test('does not loop or switch languages for an unavailable chart', () async {
     for (final (httpStatus, failedLocales, expected, locales) in [
       (412, <String>{}, AppFailureReason.invalidResourceState, ['vi']),
-      (200, {'vi', 'en'}, AppFailureReason.filmGenerationFailed, ['vi', 'vi']),
+      (
+        200,
+        {'vi', 'en'},
+        AppFailureReason.filmGenerationFailed,
+        ['vi', 'vi', 'vi'],
+      ),
     ]) {
       final adapter = _FixtureAdapter(
         failedLocales: failedLocales,
@@ -175,9 +244,13 @@ final class _FixtureAdapter implements HttpClientAdapter {
     this.httpStatus = 200,
     this.malformedManifest = false,
     this.responseLocale,
+    this.recoverOnRetry = false,
   });
 
   final Set<String> failedLocales;
+
+  /// Restarts a failed locale's job when a request carries `retry`.
+  final bool recoverOnRetry;
   final int httpStatus;
   final bool malformedManifest;
   final String? responseLocale;
@@ -193,6 +266,10 @@ final class _FixtureAdapter implements HttpClientAdapter {
     requests.add(options);
     final request = options.data as Map<String, dynamic>;
     final locale = request['locale'] as String;
+    if (recoverOnRetry && request['retry'] == true) {
+      _attempts.remove(locale);
+      failedLocales.remove(locale);
+    }
     final attempt = _attempts.update(
       locale,
       (count) => count + 1,

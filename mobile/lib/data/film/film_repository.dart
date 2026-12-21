@@ -34,6 +34,9 @@ final class FilmRepository implements IFilmRepository {
       Future<FilmManifest?> poll() async {
         final elapsed = Stopwatch()..start();
         var restart = retry;
+        // A failed Core job is returned as-is until a request carries
+        // `retry`, so a plain open restarts it once automatically.
+        var canRestartFailedJob = !retry;
         var notifyWhenReady = true;
         while (!cancellation.isCancelled &&
             elapsed.elapsed < const Duration(minutes: 3)) {
@@ -70,6 +73,12 @@ final class FilmRepository implements IFilmRepository {
               }
               return manifest;
             case 'failed':
+              if (canRestartFailedJob) {
+                canRestartFailedJob = false;
+                restart = true;
+                notifyWhenReady = true;
+                continue;
+              }
               final code = body['errorCode'] == 'FILM_GENERATION_FAILED'
                   ? 'FILM_GENERATION_FAILED'
                   : 'unrecognized or missing code';
