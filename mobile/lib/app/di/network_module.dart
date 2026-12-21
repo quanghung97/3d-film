@@ -17,6 +17,24 @@ import 'package:astara/core/network/token_interceptor.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
+/// Private traffic that no inspector may record.
+bool _canRecord(RequestOptions request) =>
+    !request.uri.path.contains('/journal/') &&
+    !request.uri.path.endsWith('/ads/apple-attribution');
+
+/// The console logger also omits chart Film polling, whose manifests are large.
+bool _canLog(RequestOptions request) =>
+    _canRecord(request) && !request.uri.path.endsWith('/vedic/chart-film');
+
+/// Records API traffic for the Chucker inspector when [enabled]
+/// (`SHOW_CHUCKER`). A top-level function rather than a module getter: every
+/// public module member becomes an injectable dependency, and a second `bool`
+/// would collide with [NetworkModule.debugDiagnosticsEnabled].
+@visibleForTesting
+void addChuckerInterceptor(Dio dio, {required bool enabled}) {
+  if (enabled) dio.interceptors.add(ChuckerLogInterceptor(_canRecord));
+}
+
 /// Injectable module providing storage and separate backend/public API clients.
 @module
 abstract class NetworkModule {
@@ -76,20 +94,12 @@ abstract class NetworkModule {
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
     dio.interceptors.add(JournalLeaseInterceptor(journalLeaseStore));
     if (debugDiagnosticsEnabled) dio.interceptors.add(_logger());
-    if (chuckerEnabled) dio.interceptors.add(ChuckerLogInterceptor(_canLog));
+    addChuckerInterceptor(dio, enabled: AppConfig.showChucker);
     return dio;
   }
 
   @visibleForTesting
   bool get debugDiagnosticsEnabled => kDebugMode || AppConfig.showChucker;
-
-  @visibleForTesting
-  bool get chuckerEnabled => AppConfig.showChucker;
-
-  bool _canLog(RequestOptions request) =>
-      !request.uri.path.contains('/journal/') &&
-      !request.uri.path.endsWith('/ads/apple-attribution') &&
-      !request.uri.path.endsWith('/vedic/chart-film');
 
   TalkerDioLogger _logger() => TalkerDioLogger(
     talker: appTalker,

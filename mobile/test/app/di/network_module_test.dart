@@ -52,11 +52,10 @@ void main() {
 
   group('NetworkModule Chucker inspector', () {
     test('is attached only when SHOW_CHUCKER enables it', () {
-      final enabled = _mainDio(
-        debugDiagnosticsEnabled: false,
-        chuckerEnabled: true,
-      );
-      final disabled = _mainDio(debugDiagnosticsEnabled: false);
+      final enabled = Dio();
+      addChuckerInterceptor(enabled, enabled: true);
+      final disabled = Dio();
+      addChuckerInterceptor(disabled, enabled: false);
 
       expect(
         enabled.interceptors.whereType<ChuckerDioInterceptor>(),
@@ -65,14 +64,21 @@ void main() {
       expect(disabled.interceptors.whereType<ChuckerDioInterceptor>(), isEmpty);
     });
 
+    test('is off in builds without SHOW_CHUCKER', () {
+      final dio = _mainDio(debugDiagnosticsEnabled: false);
+
+      expect(dio.interceptors.whereType<ChuckerDioInterceptor>(), isEmpty);
+    });
+
     test(
       'records ordinary requests but never private journal traffic',
       () async {
         SharedPreferences.setMockInitialValues({});
-        final interceptor = _mainDio(
-          debugDiagnosticsEnabled: false,
-          chuckerEnabled: true,
-        ).interceptors.whereType<ChuckerDioInterceptor>().single;
+        final dio = Dio();
+        addChuckerInterceptor(dio, enabled: true);
+        final interceptor = dio.interceptors
+            .whereType<ChuckerDioInterceptor>()
+            .single;
 
         Future<int> recordedAfter(String path) async {
           final request = RequestOptions(path: path, baseUrl: 'https://x.test');
@@ -92,29 +98,48 @@ void main() {
         }
 
         expect(await recordedAfter('/journal/entries'), 0);
+        expect(await recordedAfter('/ads/apple-attribution'), 0);
         expect(await recordedAfter('/notifications'), greaterThan(0));
       },
     );
+
+    test('records chart Film requests that the console logger omits', () async {
+      SharedPreferences.setMockInitialValues({});
+      final dio = Dio();
+      addChuckerInterceptor(dio, enabled: true);
+      final interceptor = dio.interceptors
+          .whereType<ChuckerDioInterceptor>()
+          .single;
+      final request = RequestOptions(
+        path: '/vedic/chart-film',
+        baseUrl: 'https://x.test',
+      );
+
+      interceptor.onRequest(request, RequestInterceptorHandler());
+      await interceptor.onResponse(
+        Response<Object?>(requestOptions: request, statusCode: 200, data: {}),
+        ResponseInterceptorHandler(),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+
+      expect(prefs.getKeys(), isNotEmpty);
+    });
   });
 }
 
-Dio _mainDio({
-  required bool debugDiagnosticsEnabled,
-  bool chuckerEnabled = false,
-}) => _TestNetworkModule(debugDiagnosticsEnabled, chuckerEnabled).mainDio(
-  LocalAuthSessionStore(_MemorySecureStore()),
-  AppLanguageManager(),
-  JournalLeaseStore(),
-);
+Dio _mainDio({required bool debugDiagnosticsEnabled}) =>
+    _TestNetworkModule(debugDiagnosticsEnabled).mainDio(
+      LocalAuthSessionStore(_MemorySecureStore()),
+      AppLanguageManager(),
+      JournalLeaseStore(),
+    );
 
 final class _TestNetworkModule extends NetworkModule {
-  _TestNetworkModule(this.debugDiagnosticsEnabled, this.chuckerEnabled);
+  _TestNetworkModule(this.debugDiagnosticsEnabled);
 
   @override
   final bool debugDiagnosticsEnabled;
-
-  @override
-  final bool chuckerEnabled;
 }
 
 final class _MemorySecureStore implements SecureStore {
