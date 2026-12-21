@@ -7,7 +7,9 @@ import 'package:astara/data/auth/models/responses/auth_session_response.dart';
 import 'package:astara/data/auth/models/responses/auth_user_response.dart';
 import 'package:astara/data/core/api_response.dart';
 import 'package:astara/data/onboarding/apis/onboarding_api.dart';
+import 'package:astara/data/onboarding/models/requests/birth_time_completion_request.dart';
 import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/data/onboarding/repositories/onboarding_repository_impl.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
@@ -188,6 +190,73 @@ void main() {
   );
 
   test(
+    'verifies a finished birth time with the complete place group',
+    () async {
+      final api = _RecordingOnboardingApi();
+      final repository = _repository(api);
+
+      final user = await repository.completeBirthTime(
+        const BirthTimeCompletion(
+          birthTime: '16:00:00',
+          birthCity: 'Hanoi',
+          timezone: 'Asia/Ho_Chi_Minh',
+          birthLatitude: 21.0285,
+          birthLongitude: 105.8542,
+        ),
+      );
+
+      expect(api.birthTimeRequest?.toJson(), {
+        'birth_time': '16:00:00',
+        'birth_city': 'Hanoi',
+        'timezone': 'Asia/Ho_Chi_Minh',
+        'birth_latitude': 21.0285,
+        'birth_longitude': 105.8542,
+      });
+      expect(user.id, 'user-1');
+    },
+  );
+
+  test(
+    'omits an incomplete place group from a birth-time completion',
+    () async {
+      final api = _RecordingOnboardingApi();
+      final repository = _repository(api);
+
+      await repository.completeBirthTime(
+        const BirthTimeCompletion(birthTime: '06:45:00', birthCity: 'Hanoi'),
+      );
+
+      expect(api.birthTimeRequest?.toJson(), {'birth_time': '06:45:00'});
+    },
+  );
+
+  test(
+    'translates a rejected birth-time completion to a typed failure',
+    () async {
+      final api = _RecordingOnboardingApi()
+        ..intermediateResponse = const ApiResponse(
+          success: false,
+          message: 'Already verified',
+          error: ApiError(code: 'RES-002'),
+        );
+      final repository = _repository(api);
+
+      await expectLater(
+        repository.completeBirthTime(
+          const BirthTimeCompletion(birthTime: '06:45:00'),
+        ),
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            AppFailureReason.invalidResourceState,
+          ),
+        ),
+      );
+    },
+  );
+
+  test(
     'rejects a successful intermediate envelope without canonical user data',
     () async {
       final api = _RecordingOnboardingApi()
@@ -257,6 +326,22 @@ final class _RecordingOnboardingApi implements OnboardingApi {
         ApiResponse(
           success: true,
           message: 'Onboarding checkpoint saved',
+          data: AuthUserResponse.fromJson(_userJson()),
+        );
+  }
+
+  BirthTimeCompletionRequest? birthTimeRequest;
+
+  @override
+  Future<ApiResponse<AuthUserResponse>> completeBirthTime(
+    BirthTimeCompletionRequest request,
+  ) async {
+    birthTimeRequest = request;
+    if (error != null) throw error!;
+    return intermediateResponse ??
+        ApiResponse(
+          success: true,
+          message: 'Birth time verified',
           data: AuthUserResponse.fromJson(_userJson()),
         );
   }

@@ -123,6 +123,11 @@ extension UserEntityDefaults on UserEntity {
       birthHour != null &&
       birthMinute != null;
 
+  /// A finished onboarding from the retired journal mode (unknown birth time)
+  /// must verify its birth time before the app can open Home.
+  bool get needsBirthTimeCompletion =>
+      hasCompletedOnboarding && accessMode == AccessMode.journal;
+
   bool get isCompleteProfileStep =>
       name?.trim().isNotEmpty == true && gender != null;
 

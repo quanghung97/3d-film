@@ -6,6 +6,9 @@ import 'package:astara/data/auth/models/responses/auth_user_response.dart';
 import 'package:astara/data/onboarding/apis/onboarding_api.dart';
 import 'package:astara/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
 import 'package:astara/data/onboarding/models/responses/onboarding_signature_response.dart';
+import 'package:astara/data/onboarding/models/requests/birth_time_completion_request.dart';
+import 'package:astara/domain/auth/entities/user_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
@@ -43,4 +46,20 @@ class OnboardingRepositoryImpl implements IOnboardingRepository {
     }
     return OnboardingSubmitResult.intermediate(entity);
   });
+
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      guardFailure(() async {
+        final response = await _api.completeBirthTime(
+          BirthTimeCompletionRequest.fromCompletion(completion),
+        );
+        final user = response.requireData().toEntity();
+        try {
+          await _sessionCoordinator.updateCachedUser(user);
+        } catch (_) {
+          // The chart was verified remotely; keep the canonical snapshot in
+          // memory rather than reporting a completed mutation as failed.
+        }
+        return user;
+      });
 }

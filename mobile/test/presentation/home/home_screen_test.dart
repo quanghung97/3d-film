@@ -779,7 +779,7 @@ void main() {
   });
 
   testWidgets(
-    'reloads the selected Life Map reading when access changes from Journal',
+    'moves a finished Journal session out of Home before loading Life Map',
     (tester) async {
       _setViewport(tester);
       const journalUser = UserEntity(
@@ -801,26 +801,10 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      // Journal access is retired in this app: the session must verify its
+      // birth time in onboarding, and Home never requests a reading for it.
+      expect(authBloc.state, isA<AuthOnboardingRequired>());
       expect(interpretationRepository.requestedAccessModes, isEmpty);
-
-      authBloc.add(
-        AuthEvent.userUpdated(
-          user: journalUser.copyWith(
-            accessMode: AccessMode.lifeMap,
-            birthHour: 9,
-            birthMinute: 30,
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-
-      // Only the reload is observable: the Home tab shows the transit orbit
-      // instead of the Life Map reading.
-      expect(interpretationRepository.requestedAccessModes, [
-        AccessMode.lifeMap,
-      ]);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());

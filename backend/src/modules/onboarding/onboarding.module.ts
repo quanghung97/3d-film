@@ -16,6 +16,7 @@ import { consentSchema } from './entities/consent.entity';
 import { OnboardingController } from './controllers/onboarding.controller';
 import { OnboardingService } from './services/onboarding.service';
 import { BirthPlaceSearchService } from './services/birth-place-search.service';
+import { LegacyBirthTimeService } from './services/legacy-birth-time.service';
 
 /**
  * F02 onboarding module. `identity` is a leaf module with no outgoing
@@ -45,7 +46,11 @@ import { BirthPlaceSearchService } from './services/birth-place-search.service';
     SecurityModule,
   ],
   controllers: [OnboardingController],
-  providers: [OnboardingService, BirthPlaceSearchService],
+  providers: [
+    OnboardingService,
+    BirthPlaceSearchService,
+    LegacyBirthTimeService,
+  ],
   exports: [OnboardingService],
 })
 export class OnboardingModule {}

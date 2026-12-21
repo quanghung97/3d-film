@@ -8,6 +8,14 @@ import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 /// is submitted only after the following reading-voice page.
 abstract final class OnboardingCheckpointPage {
   static OnboardingCheckpoint? checkpointForUser(UserEntity? user) {
+    // A finished journal onboarding reopens only the data its chart lacks.
+    if (user != null && user.needsBirthTimeCompletion) {
+      return user.isCompleteBirthPlaceStep &&
+              user.birthLatitude != null &&
+              user.birthLongitude != null
+          ? OnboardingCheckpoint.birthTime
+          : OnboardingCheckpoint.birthPlace;
+    }
     // Existing incomplete sessions that skipped time now need to supply it.
     if (user != null &&
         !user.hasCompletedOnboarding &&

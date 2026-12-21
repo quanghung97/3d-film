@@ -22,11 +22,13 @@ import { OnboardingService } from '../services/onboarding.service';
 import {
   PreferencesResponseDto,
   BirthPlaceSearchQueryDto,
+  CompleteBirthTimeDto,
   BirthPlaceSearchResultDto,
   UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
 import { BirthPlaceSearchService } from '../services/birth-place-search.service';
+import { LegacyBirthTimeService } from '../services/legacy-birth-time.service';
 import type {
   OnboardingCheckpointResult,
   OnboardingCompletionResult,
@@ -34,7 +36,8 @@ import type {
 
 /**
  * F02 routes: `GET /onboarding/birth-places/search`, `PATCH /onboarding`,
- * and `PATCH /users/me/preferences`
+ * `PATCH /onboarding/birth-time` (legacy journal users), and
+ * `PATCH /users/me/preferences`
  * (the latter lives here, not in `users`, per
  * docs/specs/planning/vedic-partner-architecture/2026-08-21-api-contract.md
  * — "onboarding module (interpretation style/length only)"). No `@Controller`
@@ -48,6 +51,7 @@ export class OnboardingController {
   constructor(
     private readonly onboardingService: OnboardingService,
     private readonly birthPlaceSearch: BirthPlaceSearchService,
+    private readonly legacyBirthTime: LegacyBirthTimeService,
   ) {}
 
   @Get('onboarding/first-glimpse')
@@ -135,6 +139,36 @@ export class OnboardingController {
     @Body() dto: UpdateOnboardingDto,
   ): Promise<OnboardingCheckpointResult | OnboardingCompletionResult> {
     return this.onboardingService.update(userId, dto);
+  }
+
+  @Patch('onboarding/birth-time')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Complete the missing birth time (and place) of a user who already finished onboarding, rebuilding a verified chart and unlocking life_map',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'canonical user snapshot with has_completed_onboarding=true, access_mode=life_map, birth_time_knowledge=known',
+  })
+  @ApiResponse({
+    status: 400,
+    description:
+      'VAL-001 — invalid body, partial place group, or stored coordinates still missing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'RES-002 — onboarding not completed (use PATCH onboarding) or chart already verified',
+  })
+  @ApiResponse({ status: 500, description: 'SRV-001 — chart rebuild failed' })
+  completeBirthTime(
+    @CurrentUserId() userId: string,
+    @Body() dto: CompleteBirthTimeDto,
+  ): Promise<OnboardingCheckpointResult> {
+    return this.legacyBirthTime.completeBirthTime(userId, dto);
   }
 
   @Patch('users/me/preferences')

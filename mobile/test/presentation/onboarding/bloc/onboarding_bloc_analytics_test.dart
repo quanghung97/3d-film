@@ -10,6 +10,7 @@ import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 
@@ -243,6 +244,10 @@ UserEntity _completedUser() =>
     );
 
 final class _ScriptedRepository implements IOnboardingRepository {
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      throw UnimplementedError();
+
   _ScriptedRepository({required this.onSubmit});
 
   final Future<OnboardingSubmitResult> Function(
@@ -257,6 +262,10 @@ final class _ScriptedRepository implements IOnboardingRepository {
 }
 
 final class _FailingRepository implements IOnboardingRepository {
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      throw UnimplementedError();
+
   @override
   Future<OnboardingSubmitResult> submit(
     OnboardingCheckpointSubmission submission,

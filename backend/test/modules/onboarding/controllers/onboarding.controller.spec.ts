@@ -1,11 +1,13 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { RequestMethod } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DECORATORS } from '@nestjs/swagger';
 
 import { OnboardingController } from '@/modules/onboarding/controllers/onboarding.controller';
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
 import { BirthPlaceSearchService } from '@/modules/onboarding/services/birth-place-search.service';
+import { LegacyBirthTimeService } from '@/modules/onboarding/services/legacy-birth-time.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
@@ -19,6 +21,9 @@ describe('OnboardingController', () => {
   const birthPlaceSearch = {
     search: jest.fn(),
   };
+  const legacyBirthTime = {
+    completeBirthTime: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -27,6 +32,7 @@ describe('OnboardingController', () => {
       providers: [
         { provide: OnboardingService, useValue: onboardingService },
         { provide: BirthPlaceSearchService, useValue: birthPlaceSearch },
+        { provide: LegacyBirthTimeService, useValue: legacyBirthTime },
       ],
     })
       .overrideGuard(JwtAuthGuard)
@@ -76,6 +82,31 @@ describe('OnboardingController', () => {
 
       expect(onboardingService.update).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toBe(expected);
+    });
+  });
+
+  describe('PATCH onboarding/birth-time', () => {
+    it('delegates the validated dto to LegacyBirthTimeService', async () => {
+      const dto = { birth_time: '10:30:00' };
+      const expected = { access_mode: 'life_map' };
+      legacyBirthTime.completeBirthTime.mockResolvedValue(expected);
+
+      const result = await controller.completeBirthTime(USER_ID, dto);
+
+      expect(legacyBirthTime.completeBirthTime).toHaveBeenCalledWith(
+        USER_ID,
+        dto,
+      );
+      expect(result).toBe(expected);
+    });
+
+    it('is routed as PATCH onboarding/birth-time with HTTP 200', () => {
+      const handler = OnboardingController.prototype.completeBirthTime;
+      expect(Reflect.getMetadata('path', handler)).toBe(
+        'onboarding/birth-time',
+      );
+      expect(Reflect.getMetadata('method', handler)).toBe(RequestMethod.PATCH);
+      expect(Reflect.getMetadata('__httpCode__', handler)).toBe(200);
     });
   });
 

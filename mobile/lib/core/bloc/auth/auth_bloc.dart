@@ -562,7 +562,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // quota copy does not blank out between two known-good values.
     final resolvedPaymentState = paymentState ?? state.paymentState;
 
-    if (!user.hasCompletedOnboarding) {
+    if (!user.hasCompletedOnboarding || user.needsBirthTimeCompletion) {
       emit(
         AuthState.onboardingRequired(
           user,
@@ -682,6 +682,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthOnboardingSnapshotUpdated event,
     Emitter<AuthState> emit,
   ) {
+    final user = event.user;
+    // A verified birth time finishes a legacy journal onboarding without a new
+    // session, so its snapshot adopts the existing session directly.
+    if (user.hasCompletedOnboarding && !user.needsBirthTimeCompletion) {
+      _emitUserState(emit, user, isColdStartSession: false);
+      return;
+    }
     emit(
       AuthState.onboardingRequired(
         event.user.copyWith(

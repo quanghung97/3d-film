@@ -11,6 +11,7 @@ import 'package:astara/core/auth/i_social_auth_service.dart';
 import 'package:astara/data/core/failures/api_exception_failure_mapping.dart';
 import 'package:astara/domain/core/failures/app_failure.dart';
 import 'package:astara/domain/core/failures/app_failure_reason.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:astara/core/network/api_exception.dart';
@@ -150,6 +151,58 @@ void main() {
         (bloc.state as AuthOnboardingRequired).isColdStartSession,
         isFalse,
       );
+      await bloc.close();
+    },
+  );
+
+  test(
+    'routes a finished journal user back to onboarding on startup',
+    () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        name: 'Linh',
+        accessMode: AccessMode.journal,
+      );
+      final bloc = _bloc(
+        store: _RestoredSessionStore(user),
+        userRepository: _StartupUserRepository(user),
+      );
+
+      bloc.add(const AuthEvent.startupRequested());
+      await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
+
+      expect(bloc.state.user?.accessMode, AccessMode.journal);
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'authenticates a finished journal user once the birth time is verified',
+    () async {
+      const journalUser = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        accessMode: AccessMode.journal,
+      );
+      final verifiedUser = journalUser.copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthHour: 6,
+        birthMinute: 45,
+      );
+      final bloc = _bloc();
+
+      bloc.add(const AuthEvent.loginSucceeded(journalUser));
+      await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
+      bloc.add(AuthEvent.onboardingSnapshotUpdated(verifiedUser));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+
+      expect(bloc.state.user, verifiedUser);
       await bloc.close();
     },
   );

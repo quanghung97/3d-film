@@ -15,6 +15,7 @@ import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submissi
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:astara/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
@@ -544,6 +545,135 @@ void main() {
     ]);
     expect(bloc.state.currentPage, 5);
   });
+
+  test('resumes a finished journal user at the time picker', () async {
+    final bloc = _bloc(_ScriptedOnboardingRepository());
+    addTearDown(bloc.close);
+
+    bloc.add(OnboardingEvent.initialized(user: _journalUser()));
+    await _settleBloc();
+
+    expect(bloc.state.currentPage, 4);
+    expect(bloc.state.birthTime, isNull);
+  });
+
+  test(
+    'resumes a finished journal user without coordinates at the place',
+    () async {
+      final bloc = _bloc(_ScriptedOnboardingRepository());
+      addTearDown(bloc.close);
+
+      bloc.add(
+        OnboardingEvent.initialized(
+          user: _journalUser().copyWith(
+            birthLatitude: null,
+            birthLongitude: null,
+          ),
+        ),
+      );
+      await _settleBloc();
+
+      expect(bloc.state.currentPage, 2);
+    },
+  );
+
+  test(
+    'verifies a finished journal birth time without onboarding checkpoints',
+    () async {
+      final verified = _journalUser().copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+        birthHour: 9,
+        birthMinute: 7,
+      );
+      final repository = _ScriptedOnboardingRepository(
+        onComplete: (_) async => verified,
+      );
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(OnboardingEvent.initialized(user: _journalUser()));
+      await _settleBloc();
+
+      bloc
+        ..add(
+          const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 7)),
+        )
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      expect(repository.completions, hasLength(1));
+      final completion = repository.completions.single;
+      expect(completion.birthTime, '09:07:00');
+      expect(completion.birthCity, 'Hanoi');
+      expect(completion.birthLatitude, 21.03);
+      expect(completion.birthLongitude, 105.85);
+      expect(bloc.state.status, AppBlocStatus.success);
+      expect(
+        bloc.state.submitResult,
+        OnboardingSubmitResult.intermediate(verified),
+      );
+    },
+  );
+
+  test(
+    'keeps a missing journal birthplace local until the time is verified',
+    () async {
+      const hanoi = BirthPlaceEntity(
+        placeId: 7,
+        displayName: 'Hanoi, Vietnam',
+        latitude: 21.0278,
+        longitude: 105.8342,
+        city: 'Hanoi',
+        country: 'Vietnam',
+        timezone: 'Asia/Ho_Chi_Minh',
+      );
+      final repository = _ScriptedOnboardingRepository(
+        onComplete: (_) async => _journalUser().copyWith(
+          accessMode: AccessMode.lifeMap,
+          birthHour: 16,
+          birthMinute: 0,
+        ),
+      );
+      final bloc = _bloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(
+        OnboardingEvent.initialized(
+          user: _journalUser().copyWith(
+            birthLatitude: null,
+            birthLongitude: null,
+          ),
+        ),
+      );
+      await _settleBloc();
+
+      bloc
+        ..add(const OnboardingEvent.birthPlaceChanged(hanoi))
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      expect(repository.completions, isEmpty);
+      expect(bloc.state.currentPage, 4);
+
+      bloc
+        ..add(
+          const OnboardingEvent.birthTimeChanged(
+            TimeOfDay(hour: 16, minute: 0),
+          ),
+        )
+        ..add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
+
+      expect(repository.submissions, isEmpty);
+      final completion = repository.completions.single;
+      expect(completion.birthTime, '16:00:00');
+      expect(completion.birthCity, 'Hanoi');
+      expect(completion.timezone, 'Asia/Ho_Chi_Minh');
+      expect(completion.birthLatitude, 21.0278);
+      expect(completion.birthLongitude, 105.8342);
+    },
+  );
 
   test('advances Interests locally and makes no repository request', () async {
     final repository = _ScriptedOnboardingRepository();
@@ -1147,18 +1277,49 @@ UserEntity _user({
   );
 }
 
+/// A user who finished the retired journal onboarding with an unknown time.
+UserEntity _journalUser() => UserEntity(
+  id: 'journal-user',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'vi',
+  accessMode: AccessMode.journal,
+  name: 'Linh',
+  gender: Gender.female,
+  profileSubmittedAt: DateTime.utc(2026, 9, 11),
+  birthDate: DateTime.utc(1990),
+  birthCity: 'Hanoi',
+  birthTimezone: 'Asia/Ho_Chi_Minh',
+  birthLatitude: 21.03,
+  birthLongitude: 105.85,
+  birthTimeKnowledge: BirthTimeKnowledge.unknown,
+  interests: const [InterpretationDomain.spiritual],
+  readingVoice: ReadingVoiceEnum.digitalSoulmate,
+  readingLength: ReadingDepthEnum.brief,
+  consentAccepted: true,
+);
+
 UserEntity _completedUser() => _user(
   name: 'Linh',
 ).copyWith(hasCompletedOnboarding: true, nextRequiredCheckpoint: null);
 
 final class _ScriptedOnboardingRepository implements IOnboardingRepository {
-  _ScriptedOnboardingRepository({this.onSubmit});
+  _ScriptedOnboardingRepository({this.onSubmit, this.onComplete});
 
   final Future<OnboardingSubmitResult> Function(
     OnboardingCheckpointSubmission submission,
   )?
   onSubmit;
+  final Future<UserEntity> Function(BirthTimeCompletion completion)? onComplete;
   final submissions = <OnboardingCheckpointSubmission>[];
+  final completions = <BirthTimeCompletion>[];
+
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) {
+    completions.add(completion);
+    return onComplete?.call(completion) ??
+        Future<UserEntity>.error(StateError('Unexpected completion'));
+  }
 
   @override
   Future<OnboardingSubmitResult> submit(

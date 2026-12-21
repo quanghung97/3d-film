@@ -14,6 +14,7 @@ import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/interpretation_preferences.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_options.dart';
@@ -232,6 +233,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
       state.currentPage,
     );
+    if (state.currentUser?.needsBirthTimeCompletion == true) {
+      await _continueBirthTimeCompletion(physicalPage, emit);
+      return;
+    }
     if (physicalPage == AppConstants.onboardingInterestsPhysicalPage) {
       emit(
         state.copyWith(
@@ -387,6 +392,88 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           submitResult: null,
         ),
       );
+    }
+  }
+
+  /// A finished journal onboarding cannot write checkpoints again. Its place is
+  /// kept locally and sent with the time to the dedicated verification call.
+  Future<void> _continueBirthTimeCompletion(
+    int physicalPage,
+    Emitter<OnboardingState> emit,
+  ) async {
+    void fail(AppFailure failure) => emit(
+      state.copyWith(
+        status: AppBlocStatus.failure,
+        error: failure,
+        submittingCheckpoint: null,
+        submitResult: null,
+      ),
+    );
+
+    if (physicalPage != AppConstants.onboardingBirthTimePickerPhysicalPage) {
+      final hasPlace =
+          state.birthCity?.trim().isNotEmpty == true &&
+          state.birthTimezone?.trim().isNotEmpty == true &&
+          state.birthLatitude != null &&
+          state.birthLongitude != null;
+      if (physicalPage == AppConstants.onboardingAddressPhysicalPage &&
+          !hasPlace) {
+        fail(const AppFailure(AppFailureReason.validationFailed));
+        return;
+      }
+      emit(
+        state.copyWith(
+          currentPage:
+              physicalPage >= AppConstants.onboardingAddressPhysicalPage
+              ? AppConstants.onboardingPageIndexForPhysicalPage(
+                  AppConstants.onboardingBirthTimePickerPhysicalPage,
+                )
+              : state.currentPage + 1,
+          status: AppBlocStatus.initial,
+          error: null,
+          submitResult: null,
+        ),
+      );
+      return;
+    }
+
+    final birthTime = state.birthTime;
+    if (birthTime == null) {
+      fail(const AppFailure(AppFailureReason.validationFailed));
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: AppBlocStatus.loading,
+        submittingCheckpoint: OnboardingCheckpoint.birthTime,
+        submitResult: null,
+        error: null,
+      ),
+    );
+    try {
+      final user = await _onboardingRepository.completeBirthTime(
+        BirthTimeCompletion(
+          birthTime: birthTime.toHHMMSS(),
+          birthCity: state.birthCity,
+          timezone: state.birthTimezone,
+          birthLatitude: state.birthLatitude,
+          birthLongitude: state.birthLongitude,
+        ),
+      );
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          currentUser: user,
+          status: AppBlocStatus.success,
+          submittingCheckpoint: null,
+          submitResult: OnboardingSubmitResult.intermediate(user),
+          error: null,
+        ),
+      );
+    } on AppFailure catch (failure) {
+      if (!emit.isDone) fail(failure);
+    } catch (_) {
+      if (!emit.isDone) fail(const AppFailure(AppFailureReason.unknown));
     }
   }
 

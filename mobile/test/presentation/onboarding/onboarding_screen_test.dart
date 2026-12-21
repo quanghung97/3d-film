@@ -21,6 +21,7 @@ import 'package:astara/core/network/api_exception.dart';
 import 'package:astara/core/storage/secure_store.dart';
 import 'package:astara/data/auth/datasources/local_auth_session_store.dart';
 import 'package:astara/core/theme/app_theme.dart';
+import 'package:astara/domain/auth/entities/access_mode.dart';
 import 'package:astara/domain/auth/entities/social_auth_provider.dart';
 import 'package:astara/domain/auth/entities/user_entity.dart';
 import 'package:astara/domain/auth/i_auth_repository.dart';
@@ -32,6 +33,7 @@ import 'package:astara/domain/onboarding/i_birth_place_repository.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:astara/domain/onboarding/entities/birth_time_completion.dart';
 import 'package:astara/domain/onboarding/i_onboarding_repository.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
@@ -1362,6 +1364,63 @@ void onboardingScreenTests({bool locationJourneyOnly = false}) {
     }
   });
 
+  testWidgets(
+    'verifies a finished journal birth time and lets Auth open the app',
+    (tester) async {
+      final journalUser = UserEntity(
+        id: 'journal-user',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        accessMode: AccessMode.journal,
+        name: 'Linh',
+        gender: Gender.female,
+        profileSubmittedAt: DateTime.utc(2026, 9, 11),
+        birthDate: DateTime.utc(1990),
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthLatitude: 21.03,
+        birthLongitude: 105.85,
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        consentAccepted: true,
+      );
+      final verifiedUser = journalUser.copyWith(
+        accessMode: AccessMode.lifeMap,
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+        birthHour: 16,
+        birthMinute: 0,
+      );
+      final repository = _BirthTimeCompletionRepository(verifiedUser);
+      final authBloc = _TestAuthBloc(
+        initialState: AuthState.onboardingRequired(journalUser),
+      );
+      addTearDown(authBloc.close);
+
+      await tester.pumpWidget(
+        _harness(authBloc: authBloc, onboardingRepository: repository),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.carousel), findsNothing);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      expect(
+        find.byKey(OnboardingKey.birthTimePickerUnknownChip),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerPmOption));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      expect(repository.completions.single.birthTime, '16:00:00');
+      expect(repository.submissions, isEmpty);
+      expect(authBloc.state.isAuthenticated, isTrue);
+      expect(authBloc.state.user, verifiedUser);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('submits consent and lets Auth state drive completion', (
     tester,
   ) async {
@@ -1875,6 +1934,10 @@ final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
 }
 
 final class _FakeOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      throw UnimplementedError();
+
   _FakeOnboardingRepository({this.failCheckpoint});
 
   final OnboardingCheckpoint? failCheckpoint;
@@ -1901,7 +1964,33 @@ final class _FakeOnboardingRepository implements IOnboardingRepository {
   }
 }
 
+final class _BirthTimeCompletionRepository implements IOnboardingRepository {
+  _BirthTimeCompletionRepository(this._verifiedUser);
+
+  final UserEntity _verifiedUser;
+  final completions = <BirthTimeCompletion>[];
+  final submissions = <OnboardingCheckpointSubmission>[];
+
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) async {
+    completions.add(completion);
+    return _verifiedUser;
+  }
+
+  @override
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) async {
+    submissions.add(submission);
+    throw StateError('A finished onboarding must not write checkpoints');
+  }
+}
+
 final class _DeferredOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      throw UnimplementedError();
+
   final _response = Completer<OnboardingSubmitResult>();
   final submissions = <OnboardingCheckpointSubmission>[];
 
@@ -1919,6 +2008,10 @@ final class _DeferredOnboardingRepository implements IOnboardingRepository {
 }
 
 final class _FailingOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<UserEntity> completeBirthTime(BirthTimeCompletion completion) =>
+      throw UnimplementedError();
+
   @override
   Future<OnboardingSubmitResult> submit(
     OnboardingCheckpointSubmission value,
