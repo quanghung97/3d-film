@@ -74,7 +74,17 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
             user.birthTimeKnowledge == BirthTimeKnowledge.unknown,
       ),
     );
+    if (_isReopenedWithConsent(user)) {
+      add(const OnboardingEvent.continueRequested());
+    }
   }
+
+  /// A finished onboarding reopened by the server for missing data keeps its
+  /// earlier consent, so the final checkpoint is resubmitted without asking.
+  bool _isReopenedWithConsent(UserEntity user) =>
+      !user.hasCompletedOnboarding &&
+      user.consentAccepted &&
+      user.computedNextRequiredCheckpoint == OnboardingCheckpoint.consent;
 
   void _onPageChanged(
     OnboardingPageChanged event,
@@ -329,17 +339,23 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
           if (emit.isDone) return;
 
+          final finishesReopened = _isReopenedWithConsent(user);
           emit(
             _stateFromUser(
               user,
               status: AppBlocStatus.success,
               submitResult: result,
-              targetCheckpoint: _nextCheckpointAfterSubmission(
-                submission,
-                user,
-              ),
+              targetCheckpoint: finishesReopened
+                  ? OnboardingCheckpoint.consent
+                  : _nextCheckpointAfterSubmission(submission, user),
             ),
           );
+          if (finishesReopened) {
+            await _onContinueRequested(
+              const OnboardingContinueRequested(),
+              emit,
+            );
+          }
         },
         finalSession: (user, signatures) async {
           final normalizedUser = _normalizeUnknownBirthTimeUser(user);

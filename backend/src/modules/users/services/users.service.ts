@@ -331,7 +331,12 @@ export class UsersService {
     onboarding: UserOnboarding | null,
     birthData: Pick<
       BirthData,
-      'birthDate' | 'birthCity' | 'timezone' | 'birthTime'
+      | 'birthDate'
+      | 'birthCity'
+      | 'timezone'
+      | 'birthTime'
+      | 'latitude'
+      | 'longitude'
     > | null,
   ): NextRequiredCheckpoint {
     if (user.onboardingCompleted) {
@@ -346,24 +351,23 @@ export class UsersService {
       return 'birthDate';
     }
 
-    if (!birthData.birthCity || !birthData.timezone) {
+    // Coordinates are mandatory now that every chart is built from a known time.
+    if (
+      !birthData.birthCity ||
+      !birthData.timezone ||
+      birthData.latitude == null ||
+      birthData.longitude == null
+    ) {
       return 'birthPlace';
     }
 
-    if (onboarding.birthTimeKnown == null) {
+    // Unknown birth time is no longer a valid branch: legacy users who chose
+    // it re-enter at the time picker (knowledge=known, then birthTime).
+    if (onboarding.birthTimeKnown !== true) {
       return 'birthTimeKnowledge';
     }
 
-    // The canonical unknown marker plus the latest time-knowledge checkpoint
-    // means this branch was revised; retained preferences need reconfirmation.
-    if (
-      onboarding.birthTimeKnown === false &&
-      onboarding.lastSubmittedCheckpoint === 'birthTimeKnowledge'
-    ) {
-      return 'preferences';
-    }
-
-    if (onboarding.birthTimeKnown && !birthData.birthTime) {
+    if (!birthData.birthTime) {
       return 'birthTime';
     }
 

@@ -15,6 +15,13 @@ import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
+const PLACE = {
+  birthDate: '1990-01-01',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
+};
 
 /**
  * Build a fake EntityManager.
@@ -442,7 +449,7 @@ describe('UsersService.getMe', () => {
     });
   });
 
-  it('returns preferences when known-to-unknown follows persisted preferences and reading length', async () => {
+  it('reopens at birthTimeKnowledge for a legacy unknown-time user despite persisted later progress', async () => {
     const user = {
       id: USER_ID,
       language: 'en',
@@ -464,6 +471,8 @@ describe('UsersService.getMe', () => {
       birthDate: '1990-01-01',
       birthCity: 'Hanoi',
       timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
     };
     const { em } = buildEm({
       findOneImpl: (entity) => {
@@ -480,7 +489,43 @@ describe('UsersService.getMe', () => {
       interests: ['career'],
       reading_voice: 'beginner_friendly',
       reading_length: 'brief',
-      next_required_checkpoint: 'preferences',
+      next_required_checkpoint: 'birthTimeKnowledge',
+    });
+  });
+
+  it('reopens at birthPlace when a legacy user has no saved birth coordinates', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: false,
+      gender: 'female',
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+      birthTimeKnown: false,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
+    };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        if (entity === BirthData) return birthData;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      next_required_checkpoint: 'birthPlace',
     });
   });
 
@@ -506,6 +551,8 @@ describe('UsersService.getMe', () => {
       birthDate: '1990-01-01',
       birthCity: 'Hanoi',
       timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
     };
     const { em } = buildEm({
       findOneImpl: (entity) => {
@@ -538,13 +585,39 @@ describe('UsersService.getMe', () => {
       'birthPlace',
     ],
     [
-      'birth-time knowledge is absent',
+      'birth coordinates are absent',
       { profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z') },
       {
         birthDate: '1990-01-01',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
       },
+      'birthPlace',
+    ],
+    [
+      'birth-time knowledge is absent',
+      { profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z') },
+      PLACE,
+      'birthTimeKnowledge',
+    ],
+    [
+      'birth time is unknown (no longer a valid branch)',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: false,
+      },
+      PLACE,
+      'birthTimeKnowledge',
+    ],
+    [
+      'unknown birth time stays unresolved despite later progress',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: false,
+        selectedInterest: 'career',
+        readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
+      },
+      PLACE,
       'birthTimeKnowledge',
     ],
     [
@@ -553,25 +626,8 @@ describe('UsersService.getMe', () => {
         profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
         birthTimeKnown: true,
       },
-      {
-        birthDate: '1990-01-01',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-      },
+      PLACE,
       'birthTime',
-    ],
-    [
-      'unknown birth time skips the picker',
-      {
-        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
-        birthTimeKnown: false,
-      },
-      {
-        birthDate: '1990-01-01',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-      },
-      'preferences',
     ],
     [
       'selected interest is absent after a complete time branch',
@@ -579,41 +635,28 @@ describe('UsersService.getMe', () => {
         profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
         birthTimeKnown: true,
       },
-      {
-        birthDate: '1990-01-01',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-        birthTime: '08:30:00',
-      },
+      { ...PLACE, birthTime: '08:30:00' },
       'preferences',
     ],
     [
       'reading length waits for explicit submission despite the default preference',
       {
         profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
-        birthTimeKnown: false,
+        birthTimeKnown: true,
         selectedInterest: 'career',
       },
-      {
-        birthDate: '1990-01-01',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-      },
+      { ...PLACE, birthTime: '08:30:00' },
       'readingLength',
     ],
     [
       'consent follows an explicit reading-length submission',
       {
         profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
-        birthTimeKnown: false,
+        birthTimeKnown: true,
         selectedInterest: 'career',
         readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
       },
-      {
-        birthDate: '1990-01-01',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-      },
+      { ...PLACE, birthTime: '08:30:00' },
       'consent',
     ],
   ])(
