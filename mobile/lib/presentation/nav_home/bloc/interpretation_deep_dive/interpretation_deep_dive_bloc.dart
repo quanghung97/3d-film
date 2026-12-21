@@ -26,8 +26,10 @@ class InterpretationDeepDiveBloc
   InterpretationDeepDiveBloc(
     this._repository,
     @factoryParam this.domain,
-    this._analytics,
-  ) : super(const InterpretationDeepDiveState()) {
+    this._analytics, {
+    @factoryParam bool? streamingEnabled,
+  }) : _streamingEnabled = streamingEnabled ?? true,
+       super(const InterpretationDeepDiveState()) {
     on<InterpretationDeepDiveStarted>(_onStarted);
     on<InterpretationDeepDiveRefreshed>(_onRefreshed);
     on<InterpretationDeepDiveStreamEventReceived>(_onStreamEventReceived);
@@ -37,6 +39,7 @@ class InterpretationDeepDiveBloc
   final IInterpretationRepository _repository;
   final InterpretationDomain domain;
   final IAnalyticsService _analytics;
+  final bool _streamingEnabled;
   late final EventTrackingManager _eventTracking = EventTrackingManager(
     _analytics,
   );
@@ -79,6 +82,8 @@ class InterpretationDeepDiveBloc
     required UserEntity user,
     bool isRefresh = false,
   }) async {
+    if (!_streamingEnabled) return;
+
     final requestVersion = ++_requestVersion;
     // Update before cancellation so a newer source or eligibility change wins.
     _readingSource = user.hasVerifiedBirthTime ? user : null;

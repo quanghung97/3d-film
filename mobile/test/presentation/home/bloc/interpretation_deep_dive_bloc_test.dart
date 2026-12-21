@@ -20,6 +20,43 @@ import 'package:astara/presentation/nav_home/bloc/interpretation_deep_dive/inter
 
 void main() {
   group('InterpretationDeepDiveBloc', () {
+    test(
+      'suspended streaming makes no requests on start, retry or refresh',
+      () async {
+        final repository = _FakeInterpretationRepository();
+        final bloc = InterpretationDeepDiveBloc(
+          repository,
+          InterpretationDomain.career,
+          const NoopAnalyticsService(),
+          streamingEnabled: false,
+        );
+        addTearDown(bloc.close);
+
+        final emitted = <InterpretationDeepDiveState>[];
+        final subscription = bloc.stream.listen(emitted.add);
+        addTearDown(subscription.cancel);
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const InterpretationDeepDiveEvent.started(
+            user: _verifiedUser,
+            isRetry: true,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const InterpretationDeepDiveEvent.refreshed(user: _verifiedUser),
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(repository.requestedUsers, isEmpty);
+        expect(bloc.state, const InterpretationDeepDiveState());
+        expect(emitted.where((state) => state.isBusy), isEmpty);
+      },
+    );
+
     for (final (field, changedUser) in [
       ('user', _verifiedUser.copyWith(id: 'another-user')),
       ('birth date', _verifiedUser.copyWith(birthDate: DateTime(1990))),

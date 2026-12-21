@@ -502,17 +502,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i940.ILifeMapBasicInfoRepository>(
       () => _i55.LifeMapBasicInfoRepositoryImpl(gh<_i97.LifeMapBasicInfoApi>()),
     );
-    gh.factoryParam<
-      _i1046.InterpretationDeepDiveBloc,
-      _i734.InterpretationDomain,
-      dynamic
-    >(
-      (domain, _) => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-        domain,
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
     gh.factory<_i277.LifeMapBasicInfoCubit>(
       () =>
           _i277.LifeMapBasicInfoCubit(gh<_i940.ILifeMapBasicInfoRepository>()),
@@ -611,6 +600,18 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i701.CalendarMuhurtaCubit(
         gh<_i422.ICalendarRepository>(),
         gh<_i443.ILocationManager>(),
+      ),
+    );
+    gh.factoryParam<
+      _i1046.InterpretationDeepDiveBloc,
+      _i734.InterpretationDomain,
+      bool?
+    >(
+      (domain, streamingEnabled) => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
+        domain,
+        gh<_i644.IAnalyticsService>(),
+        streamingEnabled: streamingEnabled,
       ),
     );
     gh.factory<_i6.CalendarMonthCubit>(
