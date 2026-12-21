@@ -1,5 +1,5 @@
 import 'package:astara/common/display/transit_event_display.dart';
-import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/shimmer/app_text_shimmer.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
 import 'package:astara/core/theme/app_spacing.dart';
@@ -95,9 +95,9 @@ class HomeUpcomingFeed extends StatelessWidget {
               }
               return switch (state) {
                 HomeUpcomingTransitsInitial() ||
-                HomeUpcomingTransitsLoading() => Center(
+                HomeUpcomingTransitsLoading() => _LoadingRows(
                   key: HomeKey.upcomingLoading,
-                  child: AppCircularProgress(size: context.r(24)),
+                  separatorColor: separatorColor,
                 ),
                 HomeUpcomingTransitsEmpty() => _FeedStatus(
                   message: l10n.homeUpcomingTransitsEmpty,
@@ -115,6 +115,55 @@ class HomeUpcomingFeed extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Placeholder rows with the same padding, date line and two-line title as
+/// [_EventRow], separated like the loaded feed.
+class _LoadingRows extends StatelessWidget {
+  const _LoadingRows({required this.separatorColor, super.key});
+
+  final Color separatorColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = context.textTheme.body;
+    return Column(
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: context.h(12)),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: separatorColor)),
+                ),
+                child: const SizedBox(width: double.infinity),
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.w(12),
+              vertical: context.h(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppTextShimmer(
+                  text: '00 Thg 00, 0000, 00:00',
+                  style: body.text5Mono,
+                ),
+                SizedBox(height: context.h(10)),
+                AppLinesShimmer(
+                  widthFactors: const [1, 0.65],
+                  lineHeight: (body.text3Intrinsic.fontSize ?? 14) * 1.4,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

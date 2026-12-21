@@ -39,7 +39,6 @@ export type EventCard = {
 type EventDeck = { sky: SkySample; cards: EventCard[] };
 type VoicePlan = { duration: number; speechDuration: number };
 type CachedSample = (at: number) => SkySample | null;
-const MOTION_WAIT_MS = 850;
 
 const EVENT_FAMILIES = {
   Ingress: "ingress", "Station Retrograde": "station-retrograde", Station_Retrograde: "station-retrograde",
@@ -90,7 +89,9 @@ export class UpcomingEvents {
   sceneFailed = false;
   playback: {
     clipId: number;
-    state: "preparing" | "playing" | "paused" | "finished";
+    // "loading" and "ready" describe narration synthesized ahead of Play.
+    state: "loading" | "ready" | "preparing" | "playing" | "paused" | "finished";
+    text?: string;
     elapsed: number;
     duration: number;
     speechDuration: number;
@@ -106,10 +107,13 @@ export class UpcomingEvents {
   private deckRequest: number | null = null;
   private sceneRequest: { id: number; at: number; cached: CachedSample; start?: StartClip } | null = null;
   private motionRequest: { id: number; at: number; remaining: number[] } | null = null;
-  private motionStart: { clip: StartClip; timeout: ReturnType<typeof setTimeout> } | null = null;
+  private playAfterPreload = false;
   private fallbackDuration = 0;
   private nativePosition = 0;
 
+  /** Supplies the spoken text so narration can be synthesized before Play. */
+  speechFor?: (narrative: string, language: string) => { text: string; duration: number };
+  private preloadTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly send: (message: Record<string, unknown>) => void;
   private readonly notify: () => void;
 
@@ -121,7 +125,7 @@ export class UpcomingEvents {
   get card() { return this.deck?.cards.find(({ id }) => id === this.cardId); }
   get topic() { return this.card?.topics.find(({ topicId }) => topicId === this.topicId); }
   get loading() { return this.deckRequest !== null; }
-  get sceneLoading() { return this.sceneRequest !== null || this.motionStart !== null; }
+  get sceneLoading() { return this.sceneRequest !== null || this.motionRequest !== null; }
   get storyLanguage() { return this.deckLanguage ?? this.language; }
   get firstFutureCardId() {
     return this.deck?.cards.find(({ timing }) => timing === "future")?.id;
@@ -203,6 +207,7 @@ export class UpcomingEvents {
     this.closeCard();
     this.cardId = id;
     this.topicId = card.topics[0].topicId;
+    this.preload();
     this.notify();
   }
 
@@ -212,6 +217,7 @@ export class UpcomingEvents {
     this.sceneFailed = false;
     this.topicId = id;
     this.scrollTop = 0;
+    this.preload();
     this.notify();
   }
 
@@ -223,11 +229,13 @@ export class UpcomingEvents {
   }
 
   showScene(at: number, cached: CachedSample, start?: StartClip) {
-    this.stopPlayback();
+    this.stopPlayback(true);
     if (!sceneMilestones(this.card?.scene).some((time) => time.at === at)) return;
     this.sceneFailed = false;
     const sample = this.samples.get(at) ?? (this.deck?.sky.utcMs === at ? this.deck.sky : cached(at));
     this.sceneRequest = { id: ++this.id, at, cached, start };
+    // Voice synthesis runs while the scene loads, so Play sounds immediately.
+    if (start) this.startClip(start);
     if (sample) this.receiveScene(this.sceneRequest.id, [sample]);
     else this.send({ type: "upcoming.scene.request", requestId: this.sceneRequest.id, atUtcMs: at, includeTimeline: false });
     this.notify();
@@ -252,6 +260,7 @@ export class UpcomingEvents {
     const bodyIds = this.card?.scene?.bodyIds;
     if (!sample || !bodyIds?.length || bodyIds.some((bodyId) => !sample.bodies.some(({ planet }) => bodyId === planet))) {
       this.sceneFailed = true;
+      if (request.start) this.stopPlayback();
     } else {
       this.samples.set(sample.utcMs, sample);
       this.sceneSample = sample;
@@ -263,10 +272,7 @@ export class UpcomingEvents {
           this.samples.set(at, cached);
           return false;
         }) : [];
-        if (missing.length) {
-          this.motionStart = { clip: request.start, timeout: setTimeout(() => this.finishMotion(), MOTION_WAIT_MS) };
-          this.requestMotion(missing);
-        } else this.startClip(request.start);
+        if (missing.length) this.requestMotion(missing);
       }
     }
     this.notify();
@@ -284,20 +290,48 @@ export class UpcomingEvents {
   }
 
   private finishMotion() {
-    const start = this.motionStart;
     this.cancelMotion();
-    if (start && this.active) {
-      this.startClip(start.clip);
-      this.notify();
-    }
+    this.notify();
   }
 
   private startClip({ text, duration }: StartClip) {
+    const preloaded = this.playback;
+    if (preloaded?.text === text && (preloaded.state === "ready" || preloaded.state === "loading")) {
+      if (preloaded.state === "ready") this.beginPreloaded(preloaded);
+      else this.playAfterPreload = true;
+      return;
+    }
     const clipId = ++this.id;
     this.fallbackDuration = duration;
     this.nativePosition = 0;
     this.playback = { clipId, state: "preparing", elapsed: 0, duration, speechDuration: duration - 1.25, native: false };
     this.send({ type: "narration.playUpcoming", clipId, text, locale: this.storyLanguage });
+  }
+
+  /** Starts synthesis for the selected topic so Play can begin at once. */
+  preload() {
+    const topic = this.topic;
+    const speech = topic && this.speechFor?.(topic.narrative, this.storyLanguage);
+    if (!this.active || !speech?.text) return;
+    if (this.playback?.text === speech.text && this.playback.state !== "finished") return;
+    this.stopPlayback();
+    const clipId = ++this.id;
+    this.fallbackDuration = speech.duration;
+    this.nativePosition = 0;
+    this.playback = {
+      clipId, state: "loading", elapsed: 0, duration: speech.duration,
+      speechDuration: speech.duration - 1.25, native: false, text: speech.text,
+    };
+    this.send({ type: "narration.playUpcoming", clipId, text: speech.text, locale: this.storyLanguage, autoplay: false });
+    // A reply that never arrives must not hide the Story forever.
+    this.preloadTimer = setTimeout(() => this.receiveVoice(clipId, null), 20000);
+  }
+
+  private beginPreloaded(clip: NonNullable<UpcomingEvents["playback"]>) {
+    if (clip.native) {
+      clip.state = "preparing";
+      this.send({ type: "narration.resumeUpcoming", clipId: clip.clipId });
+    } else clip.state = "playing";
   }
 
   receiveVoice(clipId: number, plan: VoicePlan | null) {
@@ -306,8 +340,18 @@ export class UpcomingEvents {
     clip.native = plan !== null;
     clip.duration = plan?.duration ?? Math.max(this.fallbackDuration, clip.elapsed + 1.25);
     clip.speechDuration = plan?.speechDuration ?? clip.duration - 1.25;
-    // The first valid native clock tick starts the camera and Story highlighting.
-    if (!plan) clip.state = "playing";
+    if (clip.state === "loading") {
+      if (this.preloadTimer) clearTimeout(this.preloadTimer);
+      this.preloadTimer = null;
+      clip.state = "ready";
+      if (this.playAfterPreload) {
+        this.playAfterPreload = false;
+        this.beginPreloaded(clip);
+      }
+    } else if (!plan && clip.state === "preparing") {
+      // The first valid native clock tick starts the camera and Story highlighting.
+      clip.state = "playing";
+    }
     this.notify();
   }
 
@@ -327,7 +371,7 @@ export class UpcomingEvents {
 
   pauseForActivity() {
     if (this.playback?.state === "playing") this.pauseOrResume();
-    if (this.sceneLoading || this.playback?.state === "preparing") this.stopPlayback();
+    if (this.sceneLoading || this.playback?.state === "preparing" || this.playback?.state === "loading" || this.playback?.state === "ready") this.stopPlayback();
     this.cancelMotion();
   }
 
@@ -350,23 +394,23 @@ export class UpcomingEvents {
     if (!clip.native && clip.elapsed === clip.duration) clip.state = "finished";
   }
 
-  stopPlayback() {
+  stopPlayback(keepPreloaded = false) {
     this.cancelMotion();
     if (this.sceneRequest) {
       this.send({ type: "upcoming.scene.cancel", requestId: this.sceneRequest.id });
       this.sceneRequest = null;
     }
-    if (this.playback) {
+    const preloaded = this.playback?.state === "loading" || this.playback?.state === "ready";
+    if (this.playback && !(keepPreloaded && preloaded)) {
+      if (this.preloadTimer) clearTimeout(this.preloadTimer);
+      this.preloadTimer = null;
+      this.playAfterPreload = false;
       this.send({ type: "narration.stopUpcoming", clipId: this.playback.clipId });
       this.playback = null;
     }
   }
 
   private cancelMotion() {
-    if (this.motionStart) {
-      clearTimeout(this.motionStart.timeout);
-      this.motionStart = null;
-    }
     if (!this.motionRequest) return;
     this.send({ type: "upcoming.scene.cancel", requestId: this.motionRequest.id });
     this.motionRequest = null;

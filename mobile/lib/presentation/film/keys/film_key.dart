@@ -67,6 +67,7 @@ abstract final class FilmKey {
   static const eventDetailStory = ValueKey<String>('film.eventDetailStory');
   static ValueKey<String> eventDetailTopic(String id) =>
       ValueKey('film.eventDetailTopic.$id');
+  static const eventDetailShimmer = ValueKey<String>('film.eventDetailShimmer');
   static const eventDetailPlay = ValueKey<String>('film.eventDetailPlay');
   static const eventDetailAsk = ValueKey<String>('film.eventDetailAsk');
   static const eventDetailRetry = ValueKey<String>('film.eventDetailRetry');

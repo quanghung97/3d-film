@@ -122,6 +122,7 @@ final class FilmNarrationController {
   int? _upcomingSynthesizing;
   Future<void>? _upcomingPreparation;
   File? _upcomingFile;
+  _ReadingClip? _upcomingStream;
 
   FilmReadingVoice? _selectedFor(String locale) {
     final voice = selectedVoice?.call();
@@ -203,7 +204,12 @@ final class FilmNarrationController {
             when _appActive &&
                 (locale == 'vi' || locale == 'en') &&
                 text.trim().isNotEmpty) {
-          await _startUpcoming(id, locale, text);
+          await _startUpcoming(
+            id,
+            locale,
+            text,
+            autoplay: message['autoplay'] != false,
+          );
         }
       case 'narration.pauseUpcoming':
         if (message['clipId'] == _upcomingClock && _upcomingClock != null) {
@@ -1207,11 +1213,20 @@ final class FilmNarrationController {
       _invalidateReadingClip();
       _playbackClockActive = false;
       await _player.pause();
-      await _reportNarrationError();
+      if (_upcomingClock case final id?) {
+        await _sendUpcomingVoice(id, null);
+      } else {
+        await _reportNarrationError();
+      }
     }
   }
 
-  Future<void> _startUpcoming(int id, String locale, String text) async {
+  Future<void> _startUpcoming(
+    int id,
+    String locale,
+    String text, {
+    bool autoplay = true,
+  }) async {
     if (_disposed || !_appActive) return;
     _stopReading();
     final stopping = _stopUpcoming();
@@ -1227,6 +1242,7 @@ final class FilmNarrationController {
       previous,
       stopping,
       _readingPreparation,
+      autoplay,
     );
     _upcomingPreparation = preparation;
     try {
@@ -1246,6 +1262,7 @@ final class FilmNarrationController {
     Future<void>? previous,
     Future<void> stopping,
     Future<_ReadingClip?>? readingPreparation,
+    bool autoplay,
   ) async {
     bool selected() => !_disposed && _appActive && _upcomingClip == id;
     await stopping;
@@ -1271,6 +1288,65 @@ final class FilmNarrationController {
       final useOnnx =
           pack != null && await pack.isInstalled().catchError((_) => false);
       if (!current()) return;
+      final sentences = _upcomingSentences(text);
+      if (sentences.length > 1) {
+        // Speak the first sentence at once and synthesize the rest while it plays.
+        bool alive() => !_disposed && _upcomingClip == id;
+        final stream = _ReadingClip(file, {}, sentences: sentences);
+        final base = file.path;
+        stream.generateNext = () async {
+          final index = stream.parts.length;
+          final part = File('$base.$index.wav');
+          final last = index == sentences.length - 1;
+          final result = await _prepareReadingClip(
+            text: sentences[index],
+            locale: locale,
+            useOnnx: useOnnx,
+            audioFile: part,
+            sampleRate: 44100,
+            channels: 1,
+            current: alive,
+            padEnd: last,
+          );
+          if (result == null || !alive()) {
+            await part.delete().catchError((_) => part);
+            return;
+          }
+          stream.add(part, result.plan['speechDuration']!);
+          if (last) {
+            stream.plan.addAll({
+              'speechDuration': stream.speech,
+              'duration': stream.starts.last + result.plan['duration']!,
+            });
+          }
+        };
+        stream.finish = () async {
+          if (alive()) await _sendUpcomingVoice(id, stream.plan.cast());
+        };
+        await stream.generateNext();
+        if (stream.parts.isEmpty || !current()) {
+          await stream.removeExcept(null);
+          return;
+        }
+        // Overestimate until the final plan arrives so the clip cannot end early.
+        final estimate =
+            stream.speech * text.length / sentences.first.length * 1.25;
+        await _player.setFilePath(stream.first.path);
+        if (!current()) {
+          await stream.removeExcept(null);
+          return;
+        }
+        _upcomingStream = stream;
+        _playlist = stream;
+        _upcomingFile = file;
+        _upcomingClock = id;
+        await _sendUpcomingVoice(id, {
+          'speechDuration': estimate,
+          'duration': estimate + _readingGapSeconds,
+        });
+        if (autoplay && current()) unawaited(_playNarration(generation));
+        return;
+      }
       final clip = await _prepareReadingClip(
         text: text,
         locale: locale,
@@ -1286,7 +1362,7 @@ final class FilmNarrationController {
       _upcomingFile = file;
       _upcomingClock = id;
       await _sendUpcomingVoice(id, clip.plan);
-      if (current()) unawaited(_playNarration(generation));
+      if (autoplay && current()) unawaited(_playNarration(generation));
     } catch (_) {
       if (current()) await _sendUpcomingVoice(id, null);
     } finally {
@@ -1309,6 +1385,9 @@ final class FilmNarrationController {
     ++_playbackGeneration;
     final file = _upcomingFile;
     _upcomingFile = null;
+    final stream = _upcomingStream;
+    _upcomingStream = null;
+    if (stream != null && _playlist == stream) _playlist = null;
     if (_upcomingClock == id) {
       _playbackClockActive = false;
       _pendingClock = null;
@@ -1322,7 +1401,14 @@ final class FilmNarrationController {
       await _player.stop();
       await file.delete().catchError((_) => file);
     }
+    await stream?.removeExcept(null);
   }
+
+  static List<String> _upcomingSentences(String text) => text
+      .split(RegExp(r'(?<=[.!?…])\s+'))
+      .map((sentence) => sentence.trim())
+      .where((sentence) => sentence.isNotEmpty)
+      .toList();
 
   Future<({Map<String, double> plan, bool usedOnnx})?> _prepareReadingClip({
     required String text,

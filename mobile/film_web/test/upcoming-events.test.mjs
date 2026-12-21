@@ -119,9 +119,9 @@ test("plays the topic from a measured exact milestone and ignores the previous c
   const request = requests.at(-1);
   assert.equal(request.atUtcMs, exact);
   assert.equal(request.includeTimeline, false);
-  events.receiveScene(request.requestId, [sky(exact)]);
-  const clip = requests.at(-1);
+  const clip = requests.findLast(({ type }) => type === "narration.playUpcoming");
   assert.equal(clip.type, "narration.playUpcoming");
+  events.receiveScene(request.requestId, [sky(exact)]);
   assert.equal(clip.locale, "vi");
   events.selectTopic("relationships");
   events.receiveVoice(clip.clipId, { duration: 10, speechDuration: 9 });
@@ -199,13 +199,14 @@ test("fetches at most two exact neighbors and cancels superseded preparation", (
   play();
   const before = requests.at(-1);
   assert.equal(events.sceneLoading, true);
-  assert.equal(events.playback, null);
+  assert.equal(events.playback.state, "preparing");
   events.receiveScene(before.requestId, [sky(before.atUtcMs)]);
   const after = requests.at(-1);
   assert.ok(before.atUtcMs < exact && after.atUtcMs > exact);
   assert.equal(after.includeTimeline, false);
   events.selectTopic("relationships");
-  assert.equal(requests.at(-1).type, "upcoming.scene.cancel");
+  assert.equal(requests.at(-1).type, "narration.stopUpcoming");
+  assert.equal(requests.at(-2).type, "upcoming.scene.cancel");
   events.receiveScene(after.requestId, [sky(after.atUtcMs)]);
   assert.equal(events.playback, null);
   assert.equal(events.motionSamples, null);
@@ -216,5 +217,5 @@ test("fetches at most two exact neighbors and cancels superseded preparation", (
   events.receiveScene(retry.requestId, [sky(retry.atUtcMs)]);
   assert.equal(events.motionSamples[1].utcMs, exact);
   assert.equal(events.sceneLoading, false);
-  assert.equal(requests.at(-1).type, "narration.playUpcoming");
+  assert.equal(requests.at(-2).type, "narration.playUpcoming");
 });

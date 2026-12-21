@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:astara/common/widgets/loading/app_circular_progress.dart';
+import 'package:astara/common/widgets/shimmer/app_text_shimmer.dart';
 import 'package:astara/common/widgets/markdown/app_markdown.dart';
 import 'package:astara/core/theme/app_colors.dart';
 import 'package:astara/core/theme/app_radius.dart';
@@ -129,7 +129,8 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                   ? FilmSurface(
                       decorationKey: FilmKey.eventDetailSurface,
                       topBorderOnly: true,
-                      child: Center(
+                      child: Align(
+                        alignment: Alignment.topCenter,
                         child: data.flag('failed')
                             ? TextButton(
                                 key: FilmKey.eventDetailRetry,
@@ -139,7 +140,17 @@ class _FilmEventDetailState extends State<FilmEventDetail> {
                                   l10n.homeUpcomingTransitsLoadFailed,
                                 ),
                               )
-                            : AppCircularProgress(size: context.r(24)),
+                            : Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: context.w(24),
+                                  top: context.h(36),
+                                ),
+                                child: AppLinesShimmer(
+                                  key: FilmKey.eventDetailShimmer,
+                                  widthFactors: const [0.4, 1, 0.9, 0.6],
+                                  lineHeight: context.h(24),
+                                ),
+                              ),
                       ),
                     )
                   : Stack(
@@ -244,7 +255,9 @@ class _EventContent extends StatelessWidget {
         state.active &&
         card.objects('scenes').isNotEmpty &&
         !data.flag('sceneLoading') &&
+        playback.text('state') != 'loading' &&
         playback.text('state') != 'preparing';
+    final loading = playback.text('state') == 'loading';
     final story = topic.text('narrative');
     final title = card.text('title');
     final caption = playback.text('caption');
@@ -307,10 +320,12 @@ class _EventContent extends StatelessWidget {
               if (expanded) ...[
                 Padding(
                   padding: EdgeInsetsDirectional.only(end: context.w(24)),
-                  child: Text(
-                    title,
-                    style: body.text2Intrinsic.copyWith(color: white),
-                  ),
+                  child: loading
+                      ? AppTextShimmer(text: title, style: body.text2Intrinsic)
+                      : Text(
+                          title,
+                          style: body.text2Intrinsic.copyWith(color: white),
+                        ),
                 ),
                 SizedBox(height: context.h(24)),
                 SingleChildScrollView(
@@ -334,24 +349,36 @@ class _EventContent extends StatelessWidget {
                 SizedBox(height: context.h(24)),
                 Padding(
                   padding: EdgeInsetsDirectional.only(end: context.w(24)),
-                  child: AppMarkdown(
-                    story,
-                    key: FilmKey.eventDetailStory,
-                    surface: AppMarkdownSurface.dark,
-                    style: storyStyle,
-                    incremental: false,
-                  ),
+                  child: loading
+                      ? AppTextShimmer(
+                          key: FilmKey.eventDetailShimmer,
+                          text: story,
+                          style: storyStyle,
+                        )
+                      : AppMarkdown(
+                          story,
+                          key: FilmKey.eventDetailStory,
+                          surface: AppMarkdownSurface.dark,
+                          style: storyStyle,
+                          incremental: false,
+                        ),
                 ),
               ] else if (!playing || caption.isEmpty)
                 Padding(
                   padding: EdgeInsetsDirectional.only(end: context.w(24)),
-                  child: AppMarkdown(
-                    condensed,
-                    key: FilmKey.eventDetailPreview,
-                    surface: AppMarkdownSurface.dark,
-                    style: storyStyle,
-                    incremental: false,
-                  ),
+                  child: loading
+                      ? AppTextShimmer(
+                          key: FilmKey.eventDetailShimmer,
+                          text: condensed,
+                          style: storyStyle,
+                        )
+                      : AppMarkdown(
+                          condensed,
+                          key: FilmKey.eventDetailPreview,
+                          surface: AppMarkdownSurface.dark,
+                          style: storyStyle,
+                          incremental: false,
+                        ),
                 ),
               if (caption.isNotEmpty && playing)
                 Padding(
