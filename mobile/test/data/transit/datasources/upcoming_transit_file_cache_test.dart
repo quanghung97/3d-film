@@ -110,6 +110,30 @@ void main() {
     expect(legacy.existsSync(), isFalse);
   });
 
+  test(
+    'version-4 snapshots saved before the backend served master titles are a miss',
+    () async {
+      final legacyTransit = transits.first.toCacheRecord().toJson()
+        ..['masterTitle'] = null;
+      final legacy = await storeRecord({
+        'version': 4,
+        'transits': [legacyTransit],
+        'fetchedAt': fetchedAt.toIso8601String(),
+        'contextKey': contextKey,
+      });
+
+      expect(
+        await readTransits(
+          ownerUserId: 'user-1',
+          mode: AstrologyMode.western,
+          languageCode: 'en',
+        ),
+        isNull,
+      );
+      expect(legacy.existsSync(), isFalse);
+    },
+  );
+
   test('snapshots with missing freshness metadata are a miss', () async {
     for (final missingField in ['fetchedAt', 'contextKey']) {
       final record = {
@@ -153,7 +177,7 @@ void main() {
           envelope: await storedFiles().single.readAsString(),
         );
     final json = jsonDecode(plaintext) as Map<String, dynamic>;
-    expect(json['version'], 4);
+    expect(json['version'], 5);
     expect(json['fetchedAt'], localFetchedAt.toUtc().toIso8601String());
     expect(json['contextKey'], contextKey);
 

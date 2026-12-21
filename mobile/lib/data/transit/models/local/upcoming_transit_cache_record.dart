@@ -33,8 +33,9 @@ abstract class UpcomingTransitCacheRecord with _$UpcomingTransitCacheRecord {
   factory UpcomingTransitCacheRecord.fromJson(Map<String, dynamic> json) =>
       _$UpcomingTransitCacheRecordFromJson(json);
 
-  /// The layout this build writes and reads.
-  static const currentVersion = 4;
+  /// The layout this build writes and reads. Version 5 drops version-4
+  /// snapshots that may have been saved from a backend without `masterTitle`.
+  static const currentVersion = 5;
 }
 
 /// One editorial angle cached with an upcoming transit.
