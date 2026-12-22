@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 import 'dart:typed_data';
 
 import 'package:audio_session/audio_session.dart';
@@ -21,6 +21,7 @@ import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/presentation/film/film_onnx_voice.dart';
 
 part 'film_reading_clip.dart';
+part 'film_narration_stream.dart';
 
 typedef _FilmCacheScope = ({String owner, String slot, String chart});
 typedef _ReadingClipKey = ({String id, double opening, double closing});
@@ -40,6 +41,7 @@ final class FilmNarrationController {
         _fillPlaylist();
         unawaited(_sendClock(_player.position));
       }
+      if (_filmPlayback != null) unawaited(_sendClock(_player.position));
     });
     _positionSubscription = _player
         .createPositionStream(
@@ -63,6 +65,7 @@ final class FilmNarrationController {
   static const _synthesisTimeout = Duration(seconds: 12);
   static const _filmSampleRate = 44100;
   static const _filmChannels = 1;
+  static const _initialFilmReadings = 4;
   static final _degreeNotation = RegExp(
     r"(\d+(?:[.,]\d+)?)\s*°(?:\s*(\d{1,2})\s*['’′])?(?![A-Za-z0-9])",
   );
@@ -75,7 +78,7 @@ final class FilmNarrationController {
   final ({String owner, String slot, String chart})? Function()? cacheScope;
   final FilmOnnxVoice _voice;
 
-  /// Fraction of Film readings synthesized during the current preparation,
+  /// Fraction of the initial Film narration buffer synthesized,
   /// or null when no preparation is running.
   final preparationProgress = ValueNotifier<double?>(null);
   final FlutterTts _tts = FlutterTts();
@@ -85,6 +88,11 @@ final class FilmNarrationController {
   _ReadingClip? _activeReading;
   _ReadingClip? _playlist;
   Future<void>? _filling;
+  _FilmNarrationStream? _filmStream;
+  _FilmStreamPlayback? _filmPlayback;
+  Future<void>? _filmFilling;
+  Future<void>? _filmAppending;
+  Object? _filmGenerationPause;
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   Future<void>? _prepareFuture;
@@ -148,6 +156,8 @@ final class FilmNarrationController {
         final generation = ++_playbackGeneration;
         _playbackClockActive = false;
         _pendingClock = null;
+        _filmPlayback?.wantsPlay = false;
+        _resumeFilmGeneration();
         await _player.pause();
         if (Platform.isIOS &&
             !_disposed &&
@@ -166,7 +176,10 @@ final class FilmNarrationController {
         _playbackClockActive = false;
         _pendingClock = null;
         final seconds = (message['seconds'] as num?)?.toDouble() ?? 0;
-        if (_playlist == null) {
+        if (_filmPlayback case final film?) {
+          _resumeFilmGeneration();
+          await _seekFilmStream(film, seconds);
+        } else if (_playlist == null) {
           await _player.seek(
             Duration(microseconds: (seconds * 1000000).round()),
           );
@@ -223,13 +236,21 @@ final class FilmNarrationController {
       case 'narration.stopUpcoming':
         if (message['clipId'] == _upcomingClip && _upcomingClip != null) {
           await _stopUpcoming();
+          _resumeFilmGeneration();
         }
       case 'narration.seek':
         if (!_prepared) return;
         _playbackGeneration++;
         final seconds = (message['seconds'] as num?)?.toDouble() ?? 0;
+        _filmPlayback?.wantsPlay = false;
         await _player.pause();
-        await _player.seek(Duration(microseconds: (seconds * 1000000).round()));
+        if (_filmPlayback case final film?) {
+          await _seekFilmStream(film, seconds);
+        } else {
+          await _player.seek(
+            Duration(microseconds: (seconds * 1000000).round()),
+          );
+        }
         await _sendClock(_player.position);
       case 'narration.rate':
         final rate = (message['rate'] as num?)?.toDouble();
@@ -239,23 +260,28 @@ final class FilmNarrationController {
         }
       case 'narration.pause':
         _playbackGeneration++;
+        _filmPlayback?.wantsPlay = false;
         await _player.pause();
         await _sendClock(_player.position);
       case 'narration.stop':
         _stopReading();
         _playbackClockActive = false;
         _playbackGeneration++;
+        _resumeFilmGeneration();
         await _player.pause();
       case 'narration.active':
         _appActive = message['active'] == true;
         if (!_appActive) {
+          _filmPlayback?.wantsPlay = false;
           if (_playlist == null) _invalidateReadingClip();
           if (_upcomingSynthesizing != null) await _stopUpcoming();
           _playbackGeneration++;
           await stopVoicePreview();
           await _player.pause();
           await _sendClock(_player.position);
-          if (_playlist == null && (_prepared || _prepareMessage == null)) {
+          if (_playlist == null &&
+              _filmFilling == null &&
+              (_prepared || _prepareMessage == null)) {
             await _voice.release().catchError((_) {});
           }
         }
@@ -268,6 +294,7 @@ final class FilmNarrationController {
     preparationProgress.value = null;
     final stop = _stopUpcoming();
     _invalidateReadingClip();
+    _discardFilmStream();
     _prepareMessage = null;
     _chartKey = null;
     _filmId = null;
@@ -291,6 +318,10 @@ final class FilmNarrationController {
     bool useCache = true,
   }) {
     _invalidateReadingClip();
+    final previousFilmFilling = _filmFilling;
+    final previousFilmAppending = _filmAppending;
+    _discardFilmStream();
+    _filmGenerationPause = null;
     _prepared = false;
     _prepareMessage = message;
     _chartKey = chartKey;
@@ -301,6 +332,8 @@ final class FilmNarrationController {
       _prepareFuture,
       _upcomingPreparation,
       _readingPreparation,
+      previousFilmFilling,
+      previousFilmAppending,
       allowVoiceDownload: downloadMissingVoicePack && allowVoiceDownload,
       useCache: useCache,
     );
@@ -317,8 +350,10 @@ final class FilmNarrationController {
         supportedFilmLocale(message['locale'] as String? ?? '') != locale) {
       return;
     }
-    // Let in-flight synthesis finish before replacing a timeline for the same ID.
+    // Fence the old stream before waiting for its in-flight reading.
+    _discardFilmStream();
     await _prepareFuture;
+    await _filmFilling;
     if (_disposed || !identical(message, _prepareMessage)) return;
     _prepared = false;
     try {
@@ -343,7 +378,9 @@ final class FilmNarrationController {
     final message = _prepareMessage;
     final filmId = _filmId;
     if (_disposed || message == null || filmId == null) return;
+    _discardFilmStream();
     await _prepareFuture;
+    await _filmFilling;
     if (_disposed || !identical(message, _prepareMessage)) return;
     _prepared = false;
     await _queuePreparation(message, filmId, filmId, useCache: false);
@@ -352,11 +389,20 @@ final class FilmNarrationController {
   Future<void> playVoicePreview(String locale, String sample) async {
     if (_disposed || !_appActive) return;
     final generation = ++_previewGeneration;
-    final speech = await _voice.synthesize(
-      locale,
-      _spokenAngles(sample, locale),
-      speaker: _selectedFor(locale)?.speaker,
-    );
+    final pause = Object();
+    late final PcmAudio speech;
+    try {
+      await _pauseFilmGeneration(pause);
+      await _prepareFuture;
+      if (_disposed || generation != _previewGeneration) return;
+      speech = await _voice.synthesize(
+        locale,
+        _spokenAngles(sample, locale),
+        speaker: _selectedFor(locale)?.speaker,
+      );
+    } finally {
+      _resumeFilmGeneration(pause);
+    }
     if (_disposed || generation != _previewGeneration) return;
     final cache = await getTemporaryDirectory();
     final file = File(
@@ -389,14 +435,19 @@ final class FilmNarrationController {
     await _previewPlayer?.stop();
   }
 
-  Future<void> releaseVoice() => _voice.release();
+  Future<void> releaseVoice() async {
+    await _pauseFilmGeneration(Object());
+    await _voice.release();
+  }
 
   Future<void> _replaceNarration(
     Map<String, dynamic> message,
     String chartKey,
     Future<void>? previousPreparation,
     Future<void>? upcomingPreparation,
-    Future<_ReadingClip?>? readingPreparation, {
+    Future<_ReadingClip?>? readingPreparation,
+    Future<void>? filmFilling,
+    Future<void>? filmAppending, {
     required bool allowVoiceDownload,
     required bool useCache,
   }) async {
@@ -404,6 +455,8 @@ final class FilmNarrationController {
     await upcomingPreparation;
     await readingPreparation;
     await _filling;
+    await filmFilling;
+    await filmAppending;
     if (_disposed || chartKey != _chartKey) return;
     await _player.stop();
     _prepared = false;
@@ -542,17 +595,7 @@ final class FilmNarrationController {
       }
       if (_disposed || chartKey != _chartKey) return;
 
-      Future<void> prepareAudio({FilmVoicePackStore? model}) async {
-        final plan = await _buildNarration(
-          message,
-          chartKey,
-          workDirectory,
-          readings,
-          pack: model,
-          speaker: voice?.speaker,
-        );
-        if (plan == null || _disposed || chartKey != _chartKey) return;
-        await _loadNarration(audioFile, plan, chartKey, model?.locale);
+      Future<void> saveAudio(Map<String, Object> plan) async {
         if (scope != null && cache != null && fingerprint != null) {
           await _writeCachedNarration(
             cache,
@@ -564,6 +607,32 @@ final class FilmNarrationController {
             current: () => !_disposed && chartKey == _chartKey,
           );
         }
+      }
+
+      Future<void> prepareAudio({FilmVoicePackStore? model}) async {
+        if (readings.length > _initialFilmReadings) {
+          await _prepareFilmStream(
+            message,
+            chartKey,
+            audioFile,
+            readings,
+            model,
+            voice,
+            saveAudio,
+          );
+          return;
+        }
+        final plan = await _buildNarration(
+          message,
+          chartKey,
+          workDirectory,
+          readings,
+          pack: model,
+          speaker: voice?.speaker,
+        );
+        if (plan == null || _disposed || chartKey != _chartKey) return;
+        await _loadNarration(audioFile, plan, chartKey, model?.locale);
+        await saveAudio(plan);
         await _publishNarration(plan, chartKey);
       }
 
@@ -589,6 +658,183 @@ final class FilmNarrationController {
       await prepareAudio();
     } catch (_) {
       if (_disposed || chartKey != _chartKey) return;
+      await _reportNarrationError();
+    }
+  }
+
+  Future<void> _prepareFilmStream(
+    Map<String, dynamic> message,
+    String chartKey,
+    File audioFile,
+    List<Map<String, dynamic>> readings,
+    FilmVoicePackStore? model,
+    FilmReadingVoice? voice,
+    Future<void> Function(Map<String, Object>) save,
+  ) async {
+    double aligned(double seconds) =>
+        (seconds * _filmSampleRate).round() / _filmSampleRate;
+    final stream = _FilmNarrationStream(
+      filmId: chartKey,
+      readingCount: readings.length,
+      openingDuration: aligned(
+        (message['openingDuration'] as num?)?.toDouble() ?? _openingSeconds,
+      ),
+      closingDuration: aligned(
+        (message['closingDuration'] as num?)?.toDouble() ?? _closingSeconds,
+      ),
+      engine: model?.engine,
+    );
+    _filmStream = stream;
+    final locale = model?.locale ?? (message['locale'] as String? ?? 'en');
+    bool current() =>
+        _filmStream == stream && !_disposed && chartKey == _chartKey;
+    stream.generateNext = () async {
+      final index = stream.parts.length;
+      final reading = readings[index];
+      final part = File('${audioFile.path}.$index.wav');
+      final result = await _prepareReadingClip(
+        text: reading['text'] as String? ?? '',
+        locale: locale,
+        useOnnx: model != null,
+        audioFile: part,
+        sampleRate: _filmSampleRate,
+        channels: _filmChannels,
+        current: current,
+        closingDuration: index == readings.length - 1
+            ? stream.closingDuration
+            : 0,
+        minimumDuration: (reading['minimumDuration'] as num?)?.toDouble() ?? 0,
+        voice: voice,
+        fallbackToDevice: index >= _initialFilmReadings,
+      );
+      if (!current() || result == null) return;
+      stream.cacheable &= result.usedOnnx == (model != null);
+      stream.parts.add((
+        file: part,
+        id: reading['id'] as String,
+        start: stream.end,
+        duration: result.plan['duration']!,
+        speechDuration: result.plan['speechDuration']!,
+      ));
+    };
+    stream.finish = () async {
+      if (model != null) await _voice.releaseIfIdle().catchError((_) {});
+      if (!current()) return;
+      final frames = ((stream.end + stream.closingDuration) * _filmSampleRate)
+          .round();
+      final output = audioFile.openWrite();
+      try {
+        output.add(
+          _wavHeader(
+            frames * _filmChannels * 2,
+            _filmSampleRate,
+            _filmChannels,
+          ),
+        );
+        output.add(
+          Uint8List(
+            (stream.openingDuration * _filmSampleRate).round() *
+                _filmChannels *
+                2,
+          ),
+        );
+        for (final part in stream.parts) {
+          if (!current()) return;
+          await output.addStream(part.file.openRead(44));
+        }
+      } finally {
+        await output.close();
+      }
+      if (!current()) return;
+      _narrationAudioPath = audioFile.path;
+      if (stream.cacheable) await save(stream.plan);
+    };
+
+    for (var index = 0; index < _initialFilmReadings; index++) {
+      if (!current()) return;
+      preparationProgress.value = index / _initialFilmReadings;
+      await stream.generateNext();
+    }
+    if (!current()) return;
+    preparationProgress.value = 1;
+    _onnxLocale = model?.locale;
+    await _publishNarration(stream.plan, chartKey);
+    _fillFilm();
+  }
+
+  void _discardFilmStream() {
+    _filmStream = null;
+    if (_filmPlayback != null) {
+      _playbackClockActive = false;
+      _pendingClock = null;
+    }
+    _filmPlayback = null;
+  }
+
+  Future<void> _pauseFilmGeneration(Object pause) async {
+    _filmGenerationPause = pause;
+    final filling = _filmFilling;
+    final appending = _filmAppending;
+    await filling;
+    await appending?.catchError((_) {});
+  }
+
+  void _resumeFilmGeneration([Object? pause]) {
+    if (pause != null && !identical(pause, _filmGenerationPause)) return;
+    _filmGenerationPause = null;
+    _fillFilm();
+  }
+
+  void _fillFilm() {
+    final stream = _filmStream;
+    if (_disposed ||
+        !_prepared ||
+        stream == null ||
+        !stream.needsMore ||
+        _filmGenerationPause != null ||
+        _playlist != null ||
+        _upcomingClip != null ||
+        _filmFilling != null) {
+      return;
+    }
+    _filmFilling = _generateRemainingFilm(stream).whenComplete(() {
+      _filmFilling = null;
+      _fillFilm();
+    });
+  }
+
+  Future<void> _generateRemainingFilm(_FilmNarrationStream stream) async {
+    bool current() => !_disposed && _filmStream == stream;
+    final reading = _readingPreparation;
+    final upcoming = _upcomingPreparation;
+    final filling = _filling;
+    try {
+      await reading;
+      await upcoming;
+      await filling;
+      while (current() &&
+          _filmGenerationPause == null &&
+          _playlist == null &&
+          _upcomingClip == null &&
+          stream.needsMore) {
+        await stream.generateNext();
+        if (!current()) return;
+        await _publishNarration(stream.plan, stream.filmId);
+        await _appendFilmParts(stream);
+      }
+      if (current() && !stream.needsMore) {
+        try {
+          await stream.finish();
+        } on FileSystemException {
+          // The complete playlist is still playable if joining the WAV fails.
+        }
+      }
+    } catch (_) {
+      if (!current()) return;
+      _discardFilmStream();
+      _prepared = false;
+      _playbackClockActive = false;
+      await _player.pause();
       await _reportNarrationError();
     }
   }
@@ -852,6 +1098,7 @@ final class FilmNarrationController {
         throw StateError('The Film audio session could not be activated.');
       }
       if (_disposed || !_appActive || generation != _playbackGeneration) return;
+      _filmPlayback?.wantsPlay = true;
       final playback = _player.play();
       _playbackClockActive = true;
       _fillPlaylist();
@@ -875,14 +1122,33 @@ final class FilmNarrationController {
   }) async {
     _stopReading();
     final audioPath = _narrationAudioPath;
-    if (!_prepared || audioPath == null || _disposed || !_appActive) return;
+    final stream = _filmStream;
+    if (!_prepared ||
+        (audioPath == null && stream == null) ||
+        _disposed ||
+        !_appActive) {
+      return;
+    }
     final generation = ++_playbackGeneration;
     _playbackClockActive = false;
     _pendingClock = null;
     try {
+      await _filmAppending?.catchError((_) {});
       await _player.pause();
       if (_disposed || generation != _playbackGeneration) return;
-      final uri = Uri.file(audioPath);
+      if (audioPath == null && stream != null) {
+        // The first few reading WAVs already exist. The remaining files are
+        // appended to this playlist as their timings become available.
+        await _filling;
+        await _readingPreparation;
+        if (_disposed || generation != _playbackGeneration) return;
+        await _loadFilmStream(stream, seconds, clipStart, clipEnd);
+        if (_disposed || generation != _playbackGeneration) return;
+        _resumeFilmGeneration();
+        await _playNarration(generation);
+        return;
+      }
+      final uri = Uri.file(audioPath!);
       Duration position(double seconds) => Duration(
         microseconds: (seconds * Duration.microsecondsPerSecond).round(),
       );
@@ -919,6 +1185,95 @@ final class FilmNarrationController {
     }
   }
 
+  Future<void> _loadFilmStream(
+    _FilmNarrationStream stream,
+    double seconds,
+    double? clipStart,
+    double? clipEnd,
+  ) async {
+    var first = 0;
+    var end = stream.readingCount;
+    final clip = clipStart != null && clipEnd != null;
+    if (clip) {
+      first = stream.parts.indexWhere(
+        (part) => (part.start - clipStart).abs() < 0.001,
+      );
+      end =
+          stream.parts.indexWhere(
+            (part) => (part.start + part.duration - clipEnd).abs() < 0.001,
+          ) +
+          1;
+      if (first < 0 || end <= first) {
+        throw StateError('The Film clip is not yet buffered.');
+      }
+    }
+    final playback = _FilmStreamPlayback(
+      stream,
+      first: first,
+      end: end,
+      clip: clip,
+    );
+    final start = playback.locate(seconds);
+    playback.loaded = playback.available;
+    final generation = _playbackGeneration;
+    await _player.setAudioSources(
+      [
+        for (var index = 0; index < playback.loaded; index++)
+          playback.sourceAt(index),
+      ],
+      initialIndex: start.index,
+      initialPosition: start.position,
+    );
+    if (_disposed ||
+        _filmStream != stream ||
+        generation != _playbackGeneration) {
+      return;
+    }
+    _filmPlayback = playback;
+    await _appendFilmParts(stream);
+  }
+
+  Future<void> _seekFilmStream(
+    _FilmStreamPlayback playback,
+    double seconds,
+  ) async {
+    await _appendFilmParts(playback.stream);
+    if (_disposed || _filmPlayback != playback) return;
+    final target = playback.locate(seconds);
+    await _player.seek(target.position, index: target.index);
+  }
+
+  Future<void> _appendFilmParts(_FilmNarrationStream stream) async {
+    final playback = _filmPlayback;
+    if (playback == null || playback.stream != stream) return;
+    final previous = _filmAppending;
+    final update = () async {
+      await previous;
+      bool current() => !_disposed && _filmPlayback == playback;
+      while (current() && playback.loaded < playback.available) {
+        final index = playback.loaded;
+        final stalled = _player.processingState == ProcessingState.completed;
+        await _player.addAudioSource(playback.sourceAt(index));
+        if (!current()) return;
+        playback.loaded++;
+        if (playback.wantsPlay &&
+            (stalled || _player.processingState == ProcessingState.completed) &&
+            (_player.currentIndex ?? 0) < index) {
+          await _player.seek(Duration.zero, index: index);
+          if (current() && playback.wantsPlay && !_player.playing) {
+            unawaited(_playNarration(_playbackGeneration));
+          }
+        }
+      }
+    }();
+    _filmAppending = update;
+    try {
+      await update;
+    } finally {
+      if (identical(_filmAppending, update)) _filmAppending = null;
+    }
+  }
+
   /// Synthesizes the selected Explore item without starting the player.
   Future<void> prepareReading(String readingId) async {
     await _requestReadingClip((id: readingId, opening: 0, closing: 0));
@@ -935,6 +1290,7 @@ final class FilmNarrationController {
     if (_playlist?.streaming ?? false) _invalidateReadingClip();
     _activeReading = null;
     _playlist = null;
+    _filmPlayback = null;
   }
 
   Future<_ReadingClip?>? _requestReadingClip(_ReadingClipKey key) {
@@ -950,6 +1306,8 @@ final class FilmNarrationController {
     if (_readingClipKey == key) return _readingPreparation;
 
     _stopReading();
+    final pause = Object();
+    final filmPreparation = _pauseFilmGeneration(pause);
     final filling = _filling;
     final previous = _readingPreparation;
     final upcoming = _upcomingPreparation;
@@ -961,6 +1319,7 @@ final class FilmNarrationController {
     // Do not overlap synthesis on the shared native voice engine. A newer
     // selection can skip earlier queued items before they reach that engine.
     return _readingPreparation = () async {
+      await filmPreparation;
       await filling;
       final oldClip = await previous;
       final source = _player.audioSource;
@@ -1134,7 +1493,7 @@ final class FilmNarrationController {
       if (current()) _readingClipKey = null;
       await audioFile.delete().catchError((_) => audioFile);
       return null;
-    }();
+    }().whenComplete(() => _resumeFilmGeneration(pause));
   }
 
   Future<void> _startSingleReadingPlayback({
@@ -1148,6 +1507,8 @@ final class FilmNarrationController {
       closing: closingDuration,
     ));
     if (preparation == null) return;
+    _filmPlayback = null;
+    final filmPreparation = _pauseFilmGeneration(Object());
     final generation = ++_playbackGeneration;
     final sequence = _readingSequence;
     bool current() =>
@@ -1158,6 +1519,7 @@ final class FilmNarrationController {
     _playbackClockActive = false;
     _pendingClock = null;
     try {
+      await filmPreparation;
       await _player.stop();
       final clip = await preparation;
       if (!current()) return;
@@ -1234,6 +1596,7 @@ final class FilmNarrationController {
   }) async {
     if (_disposed || !_appActive) return;
     _stopReading();
+    final filmPreparation = _pauseFilmGeneration(Object());
     final stopping = _stopUpcoming();
     _upcomingClip = id;
     // One native synthesizer and one audio player also serve the natal Film.
@@ -1247,6 +1610,7 @@ final class FilmNarrationController {
       previous,
       stopping,
       _readingPreparation,
+      filmPreparation,
       autoplay,
     );
     _upcomingPreparation = preparation;
@@ -1267,6 +1631,7 @@ final class FilmNarrationController {
     Future<void>? previous,
     Future<void> stopping,
     Future<_ReadingClip?>? readingPreparation,
+    Future<void> filmPreparation,
     bool autoplay,
   ) async {
     bool selected() => !_disposed && _appActive && _upcomingClip == id;
@@ -1275,6 +1640,7 @@ final class FilmNarrationController {
     await natal;
     await readingPreparation;
     await _filling;
+    await filmPreparation;
     if (!selected()) return;
     final generation = ++_playbackGeneration;
     bool current() => selected() && generation == _playbackGeneration;
@@ -1427,6 +1793,7 @@ final class FilmNarrationController {
     double closingDuration = 0,
     double minimumDuration = 0,
     bool padEnd = true,
+    bool fallbackToDevice = true,
     FilmReadingVoice? voice,
   }) async {
     final spokenText = _spokenAngles(text, locale);
@@ -1440,6 +1807,7 @@ final class FilmNarrationController {
         );
       } catch (_) {
         if (!current()) return null;
+        if (!fallbackToDevice) rethrow;
         await _voice.release().catchError((_) {});
       }
     }
@@ -1515,6 +1883,34 @@ final class FilmNarrationController {
           final playlist = _playlist;
           final index = _player.currentIndex ?? 0;
           final completed = state == ProcessingState.completed;
+          if (_filmPlayback case final film?) {
+            if (index >= film.loaded) continue;
+            final exhausted = completed && film.first + index + 1 < film.end;
+            final buffering =
+                _appActive &&
+                film.wantsPlay &&
+                (exhausted || !completed && state != ProcessingState.ready);
+            final playing =
+                _appActive &&
+                film.wantsPlay &&
+                _player.playing &&
+                !completed &&
+                state == ProcessingState.ready;
+            final limit = film.durationAt(index) - (exhausted ? 0.002 : 0);
+            final localPosition = completed
+                ? _player.duration ?? position
+                : _player.position;
+            final local = min(
+              localPosition.inMicroseconds / Duration.microsecondsPerSecond,
+              limit,
+            );
+            final seconds = film.startAt(index) + max(0, local);
+            final extra = buffering ? ', undefined, true' : '';
+            await runJavaScript(
+              'window.AstaraFilm?.setNarrationClock?.($seconds, $playing, ${_player.speed}, ${completed && !exhausted}$extra);',
+            );
+            continue;
+          }
           if (completed &&
               playlist != null &&
               index < playlist.sentences.length - 1) {
@@ -1572,7 +1968,27 @@ final class FilmNarrationController {
   }
 
   Future<void> _writeWav(File file, PcmAudio audio) async {
-    final dataLength = audio.samples.lengthInBytes;
+    final output = await file.open(mode: FileMode.write);
+    try {
+      await output.writeFrom(
+        _wavHeader(
+          audio.samples.lengthInBytes,
+          audio.sampleRate,
+          audio.channels,
+        ),
+      );
+      await output.writeFrom(
+        audio.samples.buffer.asUint8List(
+          audio.samples.offsetInBytes,
+          audio.samples.lengthInBytes,
+        ),
+      );
+    } finally {
+      await output.close();
+    }
+  }
+
+  static Uint8List _wavHeader(int dataLength, int sampleRate, int channels) {
     final header = ByteData(44);
     void ascii(int offset, String value) {
       for (var index = 0; index < value.length; index++) {
@@ -1586,26 +2002,15 @@ final class FilmNarrationController {
     ascii(12, 'fmt ');
     header.setUint32(16, 16, Endian.little);
     header.setUint16(20, 1, Endian.little);
-    header.setUint16(22, audio.channels, Endian.little);
-    header.setUint32(24, audio.sampleRate, Endian.little);
-    header.setUint32(28, audio.sampleRate * audio.channels * 2, Endian.little);
-    header.setUint16(32, audio.channels * 2, Endian.little);
+    header.setUint16(22, channels, Endian.little);
+    header.setUint32(24, sampleRate, Endian.little);
+    header.setUint32(28, sampleRate * channels * 2, Endian.little);
+    header.setUint16(32, channels * 2, Endian.little);
     header.setUint16(34, 16, Endian.little);
     ascii(36, 'data');
     header.setUint32(40, dataLength, Endian.little);
 
-    final output = await file.open(mode: FileMode.write);
-    try {
-      await output.writeFrom(header.buffer.asUint8List());
-      await output.writeFrom(
-        audio.samples.buffer.asUint8List(
-          audio.samples.offsetInBytes,
-          audio.samples.lengthInBytes,
-        ),
-      );
-    } finally {
-      await output.close();
-    }
+    return header.buffer.asUint8List();
   }
 
   Int16List _resample(PcmAudio source, int sampleRate, int channels) {
@@ -1675,6 +2080,7 @@ final class FilmNarrationController {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _discardFilmStream();
     _voicePackDownload?.cancel();
     unawaited(_voice.release().catchError((_) {}));
     _previewGeneration++;
@@ -1691,6 +2097,8 @@ final class FilmNarrationController {
     await _tts.stop();
     await _readingPreparation;
     await _filling;
+    await _filmFilling;
+    await _filmAppending;
     await _workDirectory
         ?.delete(recursive: true)
         .catchError((_) => _workDirectory!);

@@ -8,6 +8,7 @@ related:
   - ../../lib/presentation/film/film_screen.dart
   - ../../lib/presentation/film/film_asset_server.dart
   - ../../lib/presentation/film/film_narration_controller.dart
+  - ../../lib/presentation/film/film_narration_stream.dart
   - ../../lib/presentation/film/film_onnx_voice.dart
   - ../../lib/presentation/film/widgets/film_voice_sheet.dart
   - ../../lib/data/film/film_voice_pack_store.dart
@@ -25,6 +26,7 @@ related:
   - ../../film_web/scripts/pack-english-voice.py
   - ../../film_web/interactive/src/FilmOpening.tsx
   - ../../film_web/interactive/src/engine.ts
+  - ../../film_web/interactive/src/narration-plan.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/ReadingPanel.tsx
   - ../../film_web/interactive/src/Scene.tsx
@@ -42,7 +44,7 @@ last-updated: 2026-12-22
 
 ## Summary
 
-Film renders a chart-driven React/Three.js scene in a local WebView. The WebView times the opening and its sound effects. From the first reading, Flutter's narration position synchronizes text, camera moves and scene animation. English uses the bundled Kitten Nano INT4 voice by default. Other Film languages use their ONNX pack when installed. If a pack is unavailable or synthesis fails, Film tries the system voice for that language.
+Film renders a chart-driven React/Three.js scene in a local WebView. The WebView times the opening and its sound effects. Full Film playback becomes available after the first four readings have audio, and Flutter generates the remaining readings in the background. From the first reading, Flutter's narration position synchronizes text, camera moves and scene animation. English uses the bundled Kitten Nano INT4 voice by default. Other Film languages use their ONNX pack when installed. If a pack is unavailable or synthesis fails, Film tries the system voice for that language.
 
 ## Entry points and key files
 
@@ -55,8 +57,9 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets, the complete English voice, and allowlisted files from installed packs on loopback. |
 | [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
 | [kitten.ts](../../film_web/interactive/src/voice/kitten.ts), [english_g2p.ts](../../film_web/interactive/src/voice/english_g2p.ts) | `openKittenVoice`, `openEnglishG2P` | Loads the English Nano INT4 graph and selected voice style, maps words to phonemes, and trims the generated speech using the model's duration output. |
-| [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions and completion during playback. |
-| [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
+| [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_prepareFilmStream`, `_generateRemainingFilm`, `_playFilm`, `_appendFilmParts`, `_sendClock` | Publishes the initial buffer, generates the rest of the Film, appends available audio to the player and forwards positions and completion. |
+| [film_narration_stream.dart](../../lib/presentation/film/film_narration_stream.dart) | `_FilmNarrationStream`, `_FilmStreamPlayback` | Records the exact timing of each prepared reading and maps playlist positions to Film time. |
+| [engine.ts](../../film_web/interactive/src/engine.ts), [narration-plan.ts](../../film_web/interactive/src/narration-plan.ts) | `installNarrationPlan`, `startAutoplay`, `setNarrationClock`, `extendsFilmNarration` | Accept growing narration plans with stable prior timings, run the opening, and freeze the scene when playback needs more audio. |
 | [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
 | [ReadingPanel.tsx:11](../../film_web/interactive/src/ReadingPanel.tsx#L11), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
@@ -82,36 +85,63 @@ sequenceDiagram
     Web-->>Screen: Send ready and chartRendered
     Screen->>Web: Send chart payload
     Web->>Controller: narration.prepare with committed readings
-    alt Matching voice pack available
-        Controller->>Worker: Synthesize each reading
-        Worker->>Server: Read the speech graph and locale support files
-        Worker-->>Controller: Mono PCM and source sample rate
-        Controller->>Worker: Terminate the worker after the last reply if idle
-    end
-    opt Pack absent or ONNX synthesis failed
-        Controller->>TTS: Synthesize readings for Film locale
-        TTS-->>Controller: Audio files
-    end
-    Controller->>Controller: Normalize PCM and build timing plan
-    Controller->>Player: Load the track at the first reading
-    Controller->>Web: Install reading timings
-    opt Full Film with standard motion
-        Web->>Engine: Start the opening with the WebView clock
-        Engine->>Controller: Send narration.playOpening
-        Controller->>Player: Pause any previous narration
-        Engine->>Engine: Schedule opening sound cues and advance the scene
-        opt Film leaves view during the opening
-            Screen->>Web: Mark Film inactive
-            Web->>Engine: Suspend animation and sound cues
-            Screen->>Web: Mark Film active on return
-            Web->>Engine: Continue from the saved opening position
+    alt Complete cached narration
+        Controller->>Player: Load cached full WAV at the first reading
+    else New narration
+        alt Matching voice pack available
+            Controller->>Worker: Synthesize up to four readings
+            Worker->>Server: Read the speech graph and locale support files
+            Worker-->>Controller: Mono PCM and source sample rate
+        else Pack unavailable or initial ONNX synthesis failed
+            Controller->>TTS: Synthesize up to four readings in the Film locale
+            TTS-->>Controller: Audio files
+        end
+        Controller->>Controller: Normalize PCM and measure initial reading timings
+        opt Film has up to four readings
+            Controller->>Player: Load the complete WAV at the first reading
         end
     end
-    Engine->>Controller: Send narration.playFilm at the first reading
-    Controller->>Player: Play the narration
-    Player-->>Controller: Audio position updates
-    Controller->>Web: Update scene clock
-    Web->>Engine: Advance text reveal and animation
+    Controller->>Web: Install initial or complete narration plan
+    par Background generation for a longer Film
+        loop Remaining readings
+            alt ONNX produces audio
+                Controller->>Worker: Synthesize next reading
+                Worker-->>Controller: PCM and sample rate
+            else System voice
+                Controller->>TTS: Synthesize next reading
+                TTS-->>Controller: Audio file
+            end
+            Controller->>Controller: Write reading WAV and extend timing plan
+            Controller->>Web: Publish additional reading timings
+            opt Film playlist loaded
+                Controller->>Player: Append the reading WAV
+            end
+        end
+        Controller->>Worker: Terminate idle worker after final ONNX reply
+        Controller->>Controller: Join complete audio and cache eligible narration
+    and Film playback
+        opt Full Film with standard motion
+            Web->>Engine: Start the opening with the WebView clock
+            Engine->>Controller: Send narration.playOpening
+            Controller->>Player: Pause any previous narration
+            Engine->>Engine: Schedule opening sound cues and advance the scene
+            opt Film leaves view during the opening
+                Screen->>Web: Mark Film inactive
+                Web->>Engine: Suspend animation and sound cues
+                Screen->>Web: Mark Film active on return
+                Web->>Engine: Continue from the saved opening position
+            end
+        end
+        Engine->>Controller: Send narration.playFilm at the first reading
+        Controller->>Player: Play buffered WAVs or the complete track
+        Player-->>Controller: Audio position updates
+        Controller->>Web: Update scene clock
+        opt Buffered parts run out
+            Controller->>Web: Freeze camera and captions with buffering clock
+            Controller->>Player: Resume at the next reading when available
+        end
+        Web->>Engine: Advance text reveal and animation
+    end
     Player-->>Controller: Audio playback completed
     Controller->>Web: Update scene clock with completion flag
     Web->>Engine: Restore Your Sky or the active reading
@@ -157,9 +187,11 @@ For Vietnamese and English narration, `FilmNarrationController._spokenAngles` ex
 
 The English worker uses CMUdict with Film's Nakshatra and astrology pronunciation entries. It loads the existing Paradee English neural G2P assets on demand for unfamiliar words. Kitten consumes the resulting phoneme tokens and the selected voice's style vector and returns 24 kHz PCM. The same engine handles voice previews, the full Film, and individual readings.
 
-After the final ONNX synthesis reply for the full Film, the controller releases the worker if no synthesis requests are pending. It then assembles the WAV timeline and preloads it for playback. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering. An in-flight preparation can finish while Film is inactive. A chart or language change cancels outstanding voice requests and replaces the timeline.
+For a Film with more than four readings, `_prepareFilmStream` writes the first four reading WAVs and publishes a timing plan with `streaming: true`. Preparation progress reaches 100% when those four readings are available, and Play is enabled at that point. `_generateRemainingFilm` then synthesizes readings in order, publishing each measured duration and appending its WAV to the active `just_audio` playlist. `installNarrationPlan` accepts an ordered prefix of the manifest and preserves the previous reading timings as the plan grows. A complete cached narration or a Film with up to four readings uses the joined WAV path immediately.
 
-The opening uses elapsed WebView time and automatically continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses its video, clears its source, and resets the media element when the shot ends or playback suspends. At the cut, the controller reuses the preloaded full track when available. While narration is playing, the controller coalesces position updates and resumes forwarding them when the audio player leaves buffering.
+If the player reaches the end of the buffered readings, `_drainClockQueue` sends a buffering clock and keeps the last reading visible. Once the next WAV is available, an active playback automatically resumes at its start. Explicit Pause holds the playback position while generation continues. The controller releases an idle ONNX worker after the last synthesis reply, joins the completed WAVs on disk, and persists the complete timing plan and audio for replay when eligible for caching. A different narrator or chart invalidates the incomplete timeline. Explore preparation and Upcoming Story synthesis get priority on the shared speech engine.
+
+The opening uses elapsed WebView time and automatically continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses its video, clears its source, and resets the media element when the shot ends or playback suspends. At the cut, the controller starts the prepared reading playlist or reuses the complete track. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering. An in-flight preparation can finish while Film is inactive.
 
 For an individual reading, the native Play button sends `narration.playReading` to Flutter when narration is prepared. The controller synthesizes a clip for the selected reading, sends its timing plan to the WebView, and starts the native player. Film never plays a reading or the full Film without its narration. While the manifest or narration is still being prepared, Play shows a toast and queues playback until the narration is ready. If narration generation fails, Play becomes Retry: it shows an error toast, regenerates the narration, and then starts playback. When Film is unavailable, Play shows the reason in a toast. Replay within a paused Film timeline still seeks the existing track.
 
@@ -180,6 +212,8 @@ Sky and Upcoming Events project sampled longitudes onto the same per-planet radi
 The iPhone 18 Pro Max simulator Film journeys for downloadable packs verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. The non-Vietnamese downloadable pack cases exercise removal and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
 
 The English Nano INT4 simulator journey rejects every voice download request, prepares narration from the app bundle, verifies the 24 kHz preview and plays the first Film reading with a synchronized caption. No model downloads are requested. The native settings journey selects Iris through the saved English narrator ID and prepares the matching speaker without download progress. Unit tests verify lossless model and support hashes, legacy download cleanup, and regeneration of a cached device-voice timeline when the bundled pack is selected. The single-threaded WASM benchmark renders all three English voices with normalized coordinates and Nakshatra names. The compact assets produce identical speech-model inputs and durations for all 11 benchmark clips. [Bundled voice verification](../../../.ui-workspace/film-english-bundled/) · [English audio samples](../../../.ui-workspace/film-english-tts-int4/)
+
+The progressive narration simulator journey delays the fifth reading, starts Film with four buffered readings, verifies that the fourth scene holds while audio is pending, and checks that playback continues into reading five automatically. The controller tests cover explicit Pause during buffering, exact WAV and timing offsets, narrator changes, and Explore synthesis yielding back to Film. The offline replay journey reopens the complete cached Film without its API or voice pack. [Progressive narration evidence](../../../.ui-workspace/film-progressive-narration/)
 
 The Film journey injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video resumes and releases its source after the shot, and that the native audio clock advances from the first narration caption. The Vietnamese journey uses the installed Quỳnh Anh pack and checks that the worker is released before playback and that the first reading begins with a synchronized caption. [Film journeys](../../integration_test/film_manifest_journey_test.dart) · [Opening handoff screenshots](../../../.ui-workspace/film-opening-handoff/app_screenshots/)
 

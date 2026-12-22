@@ -240,15 +240,17 @@ void main() {
       };
       const setPlan = window.AstaraFilm.setNarrationPlan;
       window.AstaraFilm.setNarrationPlan = plan => {
-        window.initialFilmId = plan.filmId;
+        if (!plan.streaming) window.initialFilmId = plan.filmId;
         setPlan(plan);
       };
     ''');
       film.deliver.complete();
       await _until(
         tester,
-        'prepared the initial Film',
-        () => _has(web, "window.initialFilmId === 'western-sun-film'"),
+        'cached the completed initial Film',
+        () async =>
+            await _has(web, "window.initialFilmId === 'western-sun-film'") &&
+            await cache().readNarration(user.id, 'western.vi') != null,
       );
       await playExploreReading(web);
       await _until(
@@ -886,7 +888,10 @@ void main() {
     await _until(
       tester,
       'prepared Vietnamese Film narration',
-      () => _has(web, "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi'"),
+      () => _has(
+        web,
+        "window.filmTestPlan?.voiceEngine === 'tiny-voca-vi' && window.filmTestPlan.streaming !== true",
+      ),
     );
     await web.runJavaScript(
       'window.filmTestSynthesisCalls = 0; window.testSentences = true;',
@@ -2874,6 +2879,157 @@ void main() {
     },
   );
 
+  testWidgets('Film plays the four buffered readings and resumes an underrun', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final user = UserEntity(
+      id: 'buffered-film-journey',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      accessMode: AccessMode.lifeMap,
+      mode: AstrologyMode.western,
+      birthDate: DateTime(1990, 12, 2),
+      birthHour: 6,
+      birthMinute: 30,
+      birthTimezone: 'America/Los_Angeles',
+    );
+    final auth = TestAuthBloc(user: user);
+    final chart = LifeMapChartBloc(
+      FakeLifeMapChartRepository(chart: _westernChart),
+    )..add(const LifeMapChartEvent.started());
+    final film = _FilmRepository(_westernManifest);
+    addTearDown(auth.close);
+    addTearDown(chart.close);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<LifeMapChartBloc>.value(value: chart),
+        ],
+        child: ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FilmScreen(
+              chartIdentity: filmChartIdentity(user),
+              isActive: true,
+              nativeChrome: true,
+              repository: film,
+              voicePack: _InstalledEnglishVoicePack(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _until(
+      tester,
+      'shows Your Sky before the manifest',
+      () async => find.byKey(FilmKey.overview).evaluate().isNotEmpty,
+    );
+    final web = WebViewController.fromPlatform(
+      tester
+          .widget<WebViewWidget>(find.byKey(FilmKey.webView))
+          .platform
+          .params
+          .controller,
+    );
+    final pcm = base64Encode(Uint8List(24000 * 2)..[0] = 1);
+    await web.runJavaScript('''
+      (() => {
+        const api = window.AstaraFilm;
+        const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+        window.AstaraFilmChannel.postMessage = message => {
+          if (message.startsWith('{')) {
+            const event = JSON.parse(message);
+            if (event.type === 'narration.prepare') {
+              event.openingDuration = 0;
+              event.closingDuration = 0;
+              message = JSON.stringify(event);
+            }
+            if (event.type === 'film.ui') window.bufferedFilmUi = event;
+          }
+          send(message);
+        };
+        const install = api.setNarrationPlan;
+        api.setNarrationPlan = plan => {
+          window.bufferedFilmFirstPlan ??= plan;
+          window.bufferedFilmPlan = plan;
+          install(plan);
+        };
+        const clock = api.setNarrationClock;
+        api.setNarrationClock = (...args) => {
+          window.bufferedFilmClock = { seconds: args[0], playing: args[1], completed: args[3], buffering: args[5] };
+          clock(...args);
+        };
+        let requested = 0;
+        api.synthesizeVoice = id => {
+          const respond = () => send(JSON.stringify({ type: 'narration.voiceResult', id, sampleRate: 24000, pcm: '$pcm' }));
+          if (++requested === 5) window.releaseFifthFilmReading = respond;
+          else respond();
+        };
+      })();
+    ''');
+    film.deliver.complete();
+    await _until(
+      tester,
+      'requests the deliberately delayed fifth reading',
+      () => _has(web, 'typeof window.releaseFifthFilmReading === "function"'),
+    );
+    expect(
+      await _has(
+        web,
+        'window.bufferedFilmFirstPlan?.streaming === true && window.bufferedFilmFirstPlan.segments.length === 4',
+      ),
+      isTrue,
+    );
+    await _until(
+      tester,
+      'offers Play with four readings while the fifth is blocked',
+      () => _has(web, 'window.bufferedFilmUi?.playStatus === "ready"'),
+    );
+    await _captureFilmVoice('en', 'four-readings-ready', mode: 'western');
+    await tester.tap(find.byKey(FilmKey.play));
+    await _until(
+      tester,
+      'starts the first reading before the fifth is available',
+      () => _has(web, '''
+      window.bufferedFilmClock?.playing === true &&
+      window.bufferedFilmPlan.segments.length === 4 &&
+      window.bufferedFilmUi?.view === 'reading'
+    '''),
+    );
+    expect(find.byKey(FilmKey.readingCaption), findsOneWidget);
+    await _captureFilmVoice('en', 'playing-buffered', mode: 'western');
+    await _until(
+      tester,
+      'holds the scene at the end of buffered audio',
+      () => _has(web, '''
+      window.bufferedFilmClock?.buffering === true &&
+      window.bufferedFilmClock.completed === false &&
+      window.bufferedFilmUi?.view === 'reading' && window.bufferedFilmUi.playing === true &&
+      window.bufferedFilmUi.locked === true
+    '''),
+    );
+    await _captureFilmVoice('en', 'waiting-for-next-reading', mode: 'western');
+    await web.runJavaScript('window.releaseFifthFilmReading();');
+    await _until(
+      tester,
+      'continues into the fifth reading automatically',
+      () => _has(web, '''
+      window.bufferedFilmPlan.segments.length > 4 && window.bufferedFilmClock?.playing === true &&
+      window.bufferedFilmUi?.reading?.id === window.bufferedFilmPlan.segments[4].id
+    '''),
+    );
+    await _captureFilmVoice('en', 'resumed-after-buffer', mode: 'western');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   for (final (locale, buttonLabel, engine, sampleRate, sample) in _voiceCases) {
     final bundled = locale == 'en';
     testWidgets(
@@ -3005,9 +3161,9 @@ void main() {
         const clock = bridge.setNarrationClock;
         const synthesize = bridge.synthesizeVoice;
         const release = bridge.releaseVoice;
-        bridge.setNarrationClock = (seconds, playing, rate, completed) => {
-          window.filmVoiceTestClock = { seconds, playing };
-          clock(seconds, playing, rate, completed);
+        bridge.setNarrationClock = (...args) => {
+          window.filmVoiceTestClock = { seconds: args[0], playing: args[1] };
+          clock(...args);
         };
         bridge.synthesizeVoice = (...args) => {
           window.filmVoiceTestWorkerReleased = false;
@@ -3017,7 +3173,11 @@ void main() {
           release();
           window.filmVoiceTestWorkerReleased = true;
         };
-        bridge.setNarrationPlan = plan => { window.filmVoiceTestPlan = plan; install(plan); };
+        bridge.setNarrationPlan = plan => {
+          window.filmVoiceTestFirstPlan ??= plan;
+          window.filmVoiceTestPlan = plan;
+          install(plan);
+        };
         bridge.setNarrationError = (...args) => { window.filmVoiceTestFailed = true; fail(...args); };
       })()
     ''');
@@ -3037,8 +3197,19 @@ void main() {
           expect(pack.downloadBytes, 0);
           expect(requestedAssets, isEmpty);
           expect(
-            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            await _has(
+              web,
+              'window.filmVoiceTestFirstPlan.streaming === true && window.filmVoiceTestFirstPlan.segments.length === 4',
+            ),
             isTrue,
+          );
+          await _until(
+            tester,
+            'finishes generating the bundled narration',
+            () => _has(
+              web,
+              'window.filmVoiceTestPlan?.streaming !== true && window.filmVoiceTestWorkerReleased === true',
+            ),
           );
         }
         await web.runJavaScript('$voiceButton.click()');
@@ -3099,7 +3270,7 @@ void main() {
         await _until(tester, 'installed the ONNX narration timeline', () {
           return _has(
             web,
-            'window.filmVoiceTestPlan?.voiceEngine === ${jsonEncode(engine)}',
+            'window.filmVoiceTestPlan?.voiceEngine === ${jsonEncode(engine)} && window.filmVoiceTestPlan.streaming !== true${bundled ? '' : ' && window.filmVoiceTestWorkerReleased === true'}',
           );
         });
         expect(film.locale, locale);
@@ -3345,6 +3516,7 @@ void main() {
           };
           bridge.setNarrationPlan = (plan) => {
             if (plan.filmId === '${_manifest.filmId}') {
+              if (plan.streaming) return;
               window.filmTestPlan = plan;
               window.filmTestInstall = () => {
                 install(plan);
@@ -3401,6 +3573,18 @@ void main() {
       final voiceReady = await _has(web, "window.filmTestVoice === 'ready'");
       if (Platform.isIOS) expect(voiceReady, isTrue);
       if (voiceReady) {
+        final duration = double.parse(
+          (await web.runJavaScriptReturningResult(
+            'window.filmTestPlan.totalDuration',
+          )).toString(),
+        );
+        await _until(tester, 'assembled the complete narration WAV', () async {
+          return _filmAudioFiles(cache).any(
+            (path) =>
+                !existingAudio.contains(path) &&
+                File(path).lengthSync() == 44 + (duration * 44100).round() * 2,
+          );
+        });
         final trackPath = _filmAudioFiles(
           cache,
         ).singleWhere((path) => !existingAudio.contains(path));
@@ -3905,6 +4089,9 @@ void main() {
       isTrue,
       reason: 'The overview camera continues moving with the aligned sectors',
     );
+    await _until(tester, 'received the complete Film timeline', () {
+      return _has(web, 'window.filmTestPlan?.streaming !== true');
+    });
     await web.runJavaScript('''
       window.AstaraFilm.setNarrationClock = window.filmTestSetClock;
       window.AstaraFilm.setNarrationClock(window.filmTestPlan.totalDuration, false);

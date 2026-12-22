@@ -21,6 +21,7 @@ import { aspectCurve, focusPointForTarget, type ChartHit } from "./project";
 import { filmChapterTitles, filmOverviewReadings, filmParagraphStarts, filmReadingSeconds, filmSentences, spokenFilmText } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
 import { NarrationClock } from "./narration-clock";
+import { extendsFilmNarration, matchesFilmNarration, type NarrationPlan } from "./narration-plan";
 import { nakshatraRelicPosition } from "./nakshatra-relic-geometry";
 import { chartReadingShots, type ChartReadingShot } from "./chart-reading-shots";
 
@@ -44,8 +45,6 @@ export const holdChartReading = () => {
 };
 
 let shotNumber = 0;
-type NarrationSegment = { id: string; start: number; speechDuration: number; duration: number };
-type NarrationPlan = { streaming?: boolean; filmId?: string; openingDuration: number; closingDuration: number; totalDuration: number; segments: NarrationSegment[] };
 const NATIVE_CLOCK_RESOLUTION = 0.001; // Player positions can be rounded to milliseconds.
 const LORDSHIP_HOUSE_ENTRY_SECONDS = 1.25;
 const LORDSHIP_HOUSE_PHASE_SECONDS = LORDSHIP_HOUSE_ENTRY_SECONDS + 2;
@@ -677,6 +676,8 @@ export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overvie
   if (!film || !C.appActive || isFilmPlaying()) return;
   const readings = overview ? filmOverviewReadings(film) : film.readings;
   if (!readings.length || (playbackChart === chart && C.playing && playingOverview === overview)) return;
+  if (overview && narrationPlan?.streaming &&
+    !readings.every(({ id }) => narrationPlan?.segments.some((segment) => segment.id === id))) return;
   if (!filmReturnPoint || filmReturnPoint.filmId !== film.id) resetCameraDirections();
   filmReturnPoint = null;
   manualCameraControlActive = false;
@@ -1113,8 +1114,13 @@ export const narrationConfigForChart = (chart: FilmChartPayload) => ({
 });
 
 export const installNarrationPlan = (plan: NarrationPlan, chart: FilmChartPayload) => {
-  if (!chart.film || plan.filmId !== chart.film.id
-    || plan.segments.map(({ id }) => id).join("|") !== chart.film.readings.map(({ id }) => id).join("|")) return false;
+  if (!chart.film || !matchesFilmNarration(plan, chart.film.id, chart.film.readings.map(({ id }) => id))) return false;
+  if (narrationPlan?.streaming) {
+    if (!extendsFilmNarration(narrationPlan, plan)) return false;
+    narrationPlan = plan;
+    bump();
+    return true;
+  }
   narrationPlan = plan;
   singleNarrationPlan = null;
   singleNarrationPending = false;
@@ -1183,7 +1189,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   const plan = activeNarrationPlan();
   const chart = playbackChart;
   if (!plan || !chart) return;
-  // A sentence playlist has an estimated duration until native playback finishes.
+  // Streaming narration holds the final buffered reading until more audio arrives.
   if (plan.streaming) seconds = Math.min(seconds, plan.totalDuration - 2 * NATIVE_CLOCK_RESOLUTION);
   const time = seconds >= plan.totalDuration - NATIVE_CLOCK_RESOLUTION
     ? plan.totalDuration : Math.max(plan.openingDuration, seconds);
@@ -1262,7 +1268,7 @@ const applyNarrationTime = (seconds: number, playing: boolean) => {
   C.playbackPaused = !C.playing;
 };
 
-export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, completed = false, sentence?: number) => {
+export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, completed = false, sentence?: number, buffering = false) => {
   if (!narrationTimelineEnabled || !playbackChart || (!narrationPlan && !singleNarrationPlan)) return;
   // The native player's completion can precede the planned end timestamp.
   if (completed) {
@@ -1274,6 +1280,10 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, c
   const now = performance.now();
   narrationClock.sync(seconds, playing, rate, now);
   applyNarrationTime(narrationClock.read(now), playing);
+  if (buffering && playbackChart) {
+    C.playing = true;
+    C.playbackPaused = true;
+  }
   C.readingSentence = singleNarrationPlan ? sentence : undefined;
   bump();
 };

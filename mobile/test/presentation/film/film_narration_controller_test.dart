@@ -303,6 +303,319 @@ void main() {
   );
 
   test(
+    'Film can play four buffered readings while the next one is pending',
+    () async {
+      final cache = _PlaybackCache();
+      final fifthStarted = Completer<void>();
+      final releaseFifth = Completer<void>();
+      final sixthStarted = Completer<void>();
+      final releaseSixth = Completer<void>();
+      final ready = Completer<Map<String, dynamic>>();
+      final finished = Completer<Map<String, dynamic>>();
+      final buffering = Completer<String>();
+      final scripts = <String>[];
+      final speech = <String>[];
+      final readings = [
+        for (var index = 0; index < 7; index++)
+          {'id': 'reading-$index', 'text': 'Reading $index.'},
+      ];
+      final pack = _InstalledPack('en');
+      late final FilmNarrationController narration;
+      narration = FilmNarrationController(
+        voicePackFor: (_) => pack,
+        playbackCache: cache,
+        cacheScope: () =>
+            (owner: 'account', slot: 'western.en', chart: 'natal'),
+        runJavaScript: (script) async {
+          scripts.add(script);
+          final planMatch = RegExp(
+            r'setNarrationPlan\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (planMatch != null) {
+            final plan = jsonDecode(planMatch[1]!) as Map<String, dynamic>;
+            if (!ready.isCompleted) ready.complete(plan);
+            if (plan['streaming'] != true && !finished.isCompleted) {
+              finished.complete(plan);
+            }
+          }
+          if (script.contains('setNarrationClock') &&
+              script.endsWith(', undefined, true);') &&
+              !buffering.isCompleted) {
+            buffering.complete(script);
+          }
+          final call = RegExp(
+            r'synthesizeVoice\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (call == null) return;
+          final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+          speech.add(args[2] as String);
+          if (speech.length == 5) {
+            fifthStarted.complete();
+            await releaseFifth.future;
+          } else if (speech.length == 6) {
+            sixthStarted.complete();
+            await releaseSixth.future;
+          }
+          await narration.handleWebMessage({
+            'type': 'narration.voiceResult',
+            'id': args[0],
+            'pcm': base64Encode(Uint8List(24000 * 2)),
+            'sampleRate': 24000,
+          });
+        },
+      );
+      addTearDown(narration.dispose);
+      addTearDown(() {
+        if (!releaseFifth.isCompleted) releaseFifth.complete();
+        if (!releaseSixth.isCompleted) releaseSixth.complete();
+      });
+      final preparation = narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'streaming-film',
+        'filmId': 'streaming-film',
+        'locale': 'en',
+        'openingDuration': 2,
+        'closingDuration': 2,
+        'readings': readings,
+        'readingDetails': <Map<String, Object>>[],
+      });
+      await fifthStarted.future.timeout(const Duration(seconds: 3));
+      final initial = await ready.future.timeout(const Duration(seconds: 3));
+      expect(initial['streaming'], isTrue);
+      final initialSegments = (initial['segments'] as List)
+          .cast<Map<String, dynamic>>();
+      expect(
+        initialSegments.map((segment) => segment['id']),
+        readings.take(4).map((reading) => reading['id']),
+      );
+      expect(initial['closingDuration'], 0);
+      expect(initialSegments.first['start'], 2);
+      expect(cache.entries, isEmpty);
+      unawaited(
+        narration.handleWebMessage({
+          'type': 'narration.playFilm',
+          'filmId': 'streaming-film',
+          'seconds': 2,
+        }),
+      );
+      await player.firstPlay.future.timeout(const Duration(seconds: 3));
+      final segment = initialSegments.last;
+      await player.emitPosition(
+        (segment['duration'] as num).toDouble(),
+        index: 3,
+        completed: true,
+      );
+      expect(
+        await buffering.future.timeout(const Duration(seconds: 3)),
+        contains(', false, 1.0, false, undefined, true)'),
+      );
+      expect(
+        scripts.where(
+          (script) =>
+              script.contains('setNarrationClock') &&
+              script.endsWith(', true);') &&
+              !script.endsWith(', undefined, true);'),
+        ),
+        isEmpty,
+      );
+
+      releaseFifth.complete();
+      await sixthStarted.future.timeout(const Duration(seconds: 3));
+      expect(player.seeks, greaterThan(0));
+      final fifthStart =
+          (segment['start'] as num).toDouble() +
+          (segment['duration'] as num).toDouble();
+      await player.emitPosition(0.25, index: 4);
+      await _waitForPlayingClock(scripts, fifthStart + 0.24);
+      await player.emitPosition(2.25, index: 4, completed: true);
+      await narration.handleWebMessage({'type': 'narration.pause'});
+      final interruptedSeeks = player.seeks;
+      releaseSixth.complete();
+      await player.bufferedThree.future.timeout(const Duration(seconds: 3));
+      final plan = await finished.future.timeout(const Duration(seconds: 3));
+      final segments = (plan['segments'] as List).cast<Map<String, dynamic>>();
+      expect(segments, hasLength(7));
+      expect(plan['closingDuration'], 2);
+      expect(segments.take(4), initialSegments);
+      await cache.narrationWritten.future.timeout(const Duration(seconds: 3));
+      final cached = cache.entries[('account', 'western.en')]!;
+      final wavStart = 4 + ByteData.sublistView(cached).getUint32(0);
+      final pcmBytes = ((plan['totalDuration'] as num) * 44100).round() * 2;
+      expect(cached.length - wavStart, 44 + pcmBytes);
+      expect(
+        ByteData.sublistView(cached, wavStart).getUint32(40, Endian.little),
+        pcmBytes,
+      );
+      expect(
+        cached
+            .sublist(wavStart + 44, wavStart + 44 + 2 * 44100 * 2)
+            .every((byte) => byte == 0),
+        isTrue,
+      );
+      expect(player.seeks, interruptedSeeks);
+      expect(player.resumed.isCompleted, isFalse);
+      expect(speech, readings.map((reading) => reading['text']));
+      expect(deviceSpeech, isEmpty);
+      await preparation;
+      final fifthPosition = (segments[4]['start'] as num).toDouble() + 0.25;
+      unawaited(
+        narration.handleWebMessage({
+          'type': 'narration.play',
+          'seconds': fifthPosition,
+        }),
+      );
+      await player.resumed.future.timeout(const Duration(seconds: 3));
+      expect(player.lastSeekIndex, 4);
+      await player.emitPosition(0.5, index: 4);
+      await _waitForPlayingClock(scripts, fifthPosition + 0.24);
+      await player.emitPosition(
+        (segments.last['duration'] as num).toDouble() + 2,
+        index: 6,
+        completed: true,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        scripts.any(
+          (script) =>
+              script.contains('setNarrationClock') &&
+              script.endsWith(', false, 1.0, true);'),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test('changing narrator replaces an incomplete Film timeline', () async {
+    final oldFifthStarted = Completer<void>();
+    final releaseOldFifth = Completer<void>();
+    final newPlan = Completer<Map<String, dynamic>>();
+    final plans = <Map<String, dynamic>>[];
+    final speakers = <int?>[];
+    var selected = FilmReadingVoice.en;
+    late final FilmNarrationController narration;
+    narration = FilmNarrationController(
+      voicePackFor: (_) => _InstalledPack('en'),
+      selectedVoice: () => selected,
+      runJavaScript: (script) async {
+        final planMatch = RegExp(
+          r'setNarrationPlan\?\.\((.*)\);$',
+        ).firstMatch(script);
+        if (planMatch != null) {
+          final plan = jsonDecode(planMatch[1]!) as Map<String, dynamic>;
+          plans.add(plan);
+          if (plan['streaming'] != true && !newPlan.isCompleted) {
+            newPlan.complete(plan);
+          }
+        }
+        final call = RegExp(
+          r'synthesizeVoice\?\.\((.*)\);$',
+        ).firstMatch(script);
+        if (call == null) return;
+        final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+        final speaker = args.length == 4 ? args[3] as int? : null;
+        speakers.add(speaker);
+        if (speakers.length == 5) {
+          oldFifthStarted.complete();
+          await releaseOldFifth.future;
+        }
+        await narration.handleWebMessage({
+          'type': 'narration.voiceResult',
+          'id': args[0],
+          'pcm': base64Encode(Uint8List((speaker == null ? 12000 : 24000) * 2)),
+          'sampleRate': 24000,
+        });
+      },
+    );
+    addTearDown(narration.dispose);
+    addTearDown(() {
+      if (!releaseOldFifth.isCompleted) releaseOldFifth.complete();
+    });
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'filmId': 'changing-voice',
+      'chartKey': 'changing-voice',
+      'locale': 'en',
+      'readings': [
+        for (var index = 0; index < 6; index++)
+          {'id': 'reading-$index', 'text': 'Reading $index.'},
+      ],
+      'readingDetails': <Map<String, Object>>[],
+    });
+    await oldFifthStarted.future.timeout(const Duration(seconds: 3));
+    expect(plans, hasLength(1));
+    selected = FilmReadingVoice.values.firstWhere(
+      (voice) => voice.name == 'en-isabella',
+    );
+    final refresh = narration.refreshVoice('en');
+    releaseOldFifth.complete();
+    await refresh;
+    final finished = await newPlan.future.timeout(const Duration(seconds: 3));
+    final segments = (finished['segments'] as List)
+        .cast<Map<String, dynamic>>();
+    expect(segments, hasLength(6));
+    expect(segments.every((segment) => segment['speechDuration'] == 1), isTrue);
+    expect(speakers, [
+      ...List<int?>.filled(5, null),
+      ...List<int>.filled(6, 1),
+    ]);
+    expect(plans.map((plan) => (plan['segments'] as List).length), [
+      4,
+      4,
+      5,
+      6,
+    ]);
+  });
+
+  test('a prepared Explore reading yields back to Film generation', () async {
+    final fifthStarted = Completer<void>();
+    final releaseFifth = Completer<void>();
+    final finished = Completer<void>();
+    beforeDeviceSpeech = (text) async {
+      if (text == 'Film 4.') {
+        fifthStarted.complete();
+        await releaseFifth.future;
+      }
+    };
+    final narration = FilmNarrationController(
+      voicePackFor: (_) => null,
+      runJavaScript: (script) async {
+        if (script.contains('setNarrationPlan') &&
+            !script.contains('"streaming":true')) {
+          finished.complete();
+        }
+      },
+    );
+    addTearDown(narration.dispose);
+    addTearDown(() {
+      if (!releaseFifth.isCompleted) releaseFifth.complete();
+    });
+    await narration.handleWebMessage({
+      'type': 'narration.prepare',
+      'chartKey': 'film-explore',
+      'filmId': 'film-explore',
+      'locale': 'en',
+      'readings': [
+        for (var index = 0; index < 7; index++)
+          {'id': 'reading-$index', 'text': 'Film $index.'},
+      ],
+      'readingDetails': [
+        {'id': 'moon', 'text': 'Explore Moon.', 'locale': 'en'},
+      ],
+    });
+    await fifthStarted.future.timeout(const Duration(seconds: 3));
+    final reading = narration.prepareReading('moon');
+    releaseFifth.complete();
+    await reading;
+    await finished.future.timeout(const Duration(seconds: 3));
+    expect(deviceSpeech, [
+      for (var index = 0; index < 5; index++) 'Film $index.',
+      'Explore Moon.',
+      'Film 5.',
+      'Film 6.',
+    ]);
+  });
+
+  test(
     'a device narrator uses its own accent without downloading a pack',
     () async {
       final scripts = <String>[];
@@ -843,6 +1156,7 @@ void main() {
 final class _PlaybackCache implements IFilmPlaybackCache {
   final entries = <(String, String), Uint8List>{};
   final readingWritten = Completer<void>();
+  final narrationWritten = Completer<void>();
 
   @override
   Future<Uint8List?> readNarration(String owner, String slot) async =>
@@ -855,6 +1169,7 @@ final class _PlaybackCache implements IFilmPlaybackCache {
     Uint8List bytes,
   ) async {
     entries[(owner, slot)] = bytes;
+    if (!narrationWritten.isCompleted) narrationWritten.complete();
     if (entries.length > 1 && !readingWritten.isCompleted) {
       readingWritten.complete();
     }
@@ -918,6 +1233,7 @@ final class _TestPlayer {
   int appended = 0;
   int loads = 0;
   int seeks = 0;
+  int? lastSeekIndex;
   Completer<Map<String, Object>>? _playing;
   String? _id;
 
@@ -957,6 +1273,8 @@ final class _TestPlayer {
         return {'duration': 30000000};
       case 'seek':
         seeks++;
+        final arguments = call.arguments as Map<Object?, Object?>;
+        lastSeekIndex = arguments['index'] as int?;
         await emitPosition(4, buffering: true);
       case 'play':
         _playing = Completer<Map<String, Object>>();
