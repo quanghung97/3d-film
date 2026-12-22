@@ -43,6 +43,8 @@ import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_asset_server.dart';
 import 'package:astara/presentation/film/film_device_voices.dart';
 import 'package:astara/presentation/film/film_narration_controller.dart';
+import 'package:astara/presentation/film/film_onnx_voice.dart';
+import 'package:astara/presentation/film/film_voice_host.dart';
 import 'package:astara/presentation/film/film_sky_bridge.dart';
 import 'package:astara/presentation/film/film_upcoming_bridge.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
@@ -71,6 +73,7 @@ class FilmScreen extends StatefulWidget {
     this.upcomingRepository,
     this.voicePack,
     this.upcomingEvent,
+    this.voiceBridgeFactory,
     super.key,
   });
 
@@ -100,6 +103,10 @@ class FilmScreen extends StatefulWidget {
 
   /// The local Film voice asset store, supplied by device tests when isolated.
   final FilmVoicePackStore? voicePack;
+
+  /// Allows a device journey to supply deterministic voice replies.
+  final FilmOnnxVoice Function(Future<void> Function(String))?
+  voiceBridgeFactory;
 
   @override
   State<FilmScreen> createState() => _FilmScreenState();
@@ -138,6 +145,10 @@ class _FilmScreenState extends State<FilmScreen>
   ({String owner, String slot, String chart, bool Function() sessionCurrent})?
   _filmCacheScope;
   FilmManifest? _manifestToCache;
+  FilmManifest? _validatedManifest;
+  ({String filmId, double seconds, bool playing})? _playbackCheckpoint;
+  bool _rendererRecoveryAttempted = false;
+  bool _recoveringRenderer = false;
   bool _restoringCachedManifest = false;
   FilmAction? _playWhenReady;
   int _filmGeneration = 0;
@@ -147,6 +158,7 @@ class _FilmScreenState extends State<FilmScreen>
   ({int generation, String payload, PartnerChartResult source})?
   _pendingChartSend;
   Future<void> _javascriptQueue = Future<void>.value();
+  final _pendingRendererCommands = <Completer<void>>{};
   bool _webViewClosing = false;
   bool get _sendingChart =>
       _pendingChartSend?.generation == _chartSendGeneration;
@@ -317,14 +329,22 @@ class _FilmScreenState extends State<FilmScreen>
     final generation = ++_loadGeneration;
     _webViewClosing = false;
     final playbackCache = context.read<IFilmPlaybackCache?>();
-    final assetServer = FilmAssetServer(
-      voicePackFor: _voicePackFor,
-      nativeChrome: widget.nativeChrome,
-    );
+    final previousServer = _assetServer;
+    final assetServer =
+        previousServer ??
+        FilmAssetServer(
+          voicePackFor: _voicePackFor,
+          nativeChrome: widget.nativeChrome,
+        );
     try {
-      final uri = await assetServer.start();
+      final base = await assetServer.start();
+      final uri = _rendererRecoveryAttempted
+          ? base.replace(
+              queryParameters: {...base.queryParameters, 'recovery': '1'},
+            )
+          : base;
       if (!mounted || generation != _loadGeneration) {
-        await assetServer.close();
+        if (previousServer == null) await assetServer.close();
         return;
       }
 
@@ -359,7 +379,10 @@ class _FilmScreenState extends State<FilmScreen>
         NavigationDelegate(
           onNavigationRequest: (request) {
             final nextUri = Uri.tryParse(request.url);
-            return nextUri != null && nextUri.origin == uri.origin
+            return nextUri != null &&
+                    nextUri.scheme == uri.scheme &&
+                    nextUri.host == uri.host &&
+                    nextUri.port == uri.port
                 ? NavigationDecision.navigate
                 : NavigationDecision.prevent;
           },
@@ -375,14 +398,27 @@ class _FilmScreenState extends State<FilmScreen>
                 generation != _loadGeneration) {
               return;
             }
-            setState(() => _loadFailed = true);
+            appTalker.warning(
+              'Film renderer failed (${error.errorType}, ${error.errorCode}, load $generation)',
+            );
+            if (error.errorType ==
+                    WebResourceErrorType.webContentProcessTerminated ||
+                error.errorType == WebResourceErrorType.webViewInvalidated) {
+              unawaited(_recoverRenderer());
+            } else {
+              setState(() => _loadFailed = true);
+            }
           },
         ),
       );
 
+      if (!mounted || generation != _loadGeneration) {
+        if (previousServer == null) await assetServer.close();
+        return;
+      }
       _assetServer = assetServer;
       _controller = controller;
-      _narration = FilmNarrationController(
+      _narration ??= FilmNarrationController(
         voicePackFor: _voicePackFor,
         selectedVoice: () => _voiceOverride,
         downloadMissingVoicePack: _waitForVoice,
@@ -393,11 +429,10 @@ class _FilmScreenState extends State<FilmScreen>
               ? (owner: scope.owner, slot: scope.slot, chart: scope.chart)
               : null;
         },
-        runJavaScript: (script) => _runFilmJavaScript(
-          script,
-          controller: controller,
-          generation: generation,
-        ),
+        runJavaScript: _runNarrationJavaScript,
+        voice:
+            widget.voiceBridgeFactory?.call(_runNarrationJavaScript) ??
+            FilmVoiceHost(assetServer).voice,
       );
       if (widget.skyRepository case final repository?) {
         _skyBridge = FilmSkyBridge(
@@ -422,7 +457,9 @@ class _FilmScreenState extends State<FilmScreen>
       await controller.loadRequest(uri);
       if (mounted && generation == _loadGeneration) setState(() {});
     } catch (_) {
-      if (generation == _loadGeneration && _assetServer == assetServer) {
+      if (previousServer == null &&
+          generation == _loadGeneration &&
+          _assetServer == assetServer) {
         final narration = _narration;
         _skyBridge?.cancel();
         _upcomingBridge?.cancel();
@@ -432,7 +469,7 @@ class _FilmScreenState extends State<FilmScreen>
         _assetServer = null;
         unawaited(narration?.dispose());
       }
-      await assetServer.close();
+      if (previousServer == null) await assetServer.close();
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _loadFailed = true);
     }
@@ -443,6 +480,26 @@ class _FilmScreenState extends State<FilmScreen>
       try {
         final payload = jsonDecode(message);
         if (payload is Map<String, dynamic>) {
+          if (payload['type'] == 'film.rendererLost') {
+            unawaited(_recoverRenderer());
+            return;
+          }
+          if (payload['type'] == 'film.playback') {
+            if (payload['active'] == false) {
+              if (!_recoveringRenderer) _playbackCheckpoint = null;
+            } else if (payload case {
+              'filmId': final String filmId,
+              'seconds': final num seconds,
+              'playing': final bool playing,
+            } when seconds.isFinite && seconds >= 0) {
+              _playbackCheckpoint = (
+                filmId: filmId,
+                seconds: seconds.toDouble(),
+                playing: playing,
+              );
+            }
+            return;
+          }
           if (payload case {
             'type': 'film.manifestRejected',
             'generation': final int generation,
@@ -450,6 +507,12 @@ class _FilmScreenState extends State<FilmScreen>
             if (generation == _filmGeneration) {
               _manifestToCache = null;
               if (_restoringCachedManifest) {
+                if (_recoveringRenderer) {
+                  _validatedManifest = null;
+                  _playbackCheckpoint = null;
+                  _recoveringRenderer = false;
+                  unawaited(_narration?.clear());
+                }
                 _restoringCachedManifest = false;
                 _filmRequested = false;
                 unawaited(_requestManifest(skipCache: true));
@@ -510,8 +573,13 @@ class _FilmScreenState extends State<FilmScreen>
           if (_upcomingBridge?.handleMessage(payload) ?? false) return;
           if (_handleQuestion(payload)) return;
           if (payload['type'] == 'narration.prepare') {
+            final cached = _restoringCachedManifest;
             _restoringCachedManifest = false;
-            _cacheValidatedManifest(payload['filmId']);
+            _cacheValidatedManifest(payload['filmId'], persist: !cached);
+            if (_recoveringRenderer) {
+              unawaited(_restoreRendererNarration(payload));
+              return;
+            }
           }
           unawaited(_narration?.handleWebMessage(payload));
           return;
@@ -535,6 +603,46 @@ class _FilmScreenState extends State<FilmScreen>
         if (!_chartRendered) setState(() => _chartRendered = true);
         unawaited(_syncActivity());
         _openUpcomingIfReady();
+    }
+  }
+
+  Future<void> _runNarrationJavaScript(String script) async {
+    final controller = _controller;
+    final generation = _loadGeneration;
+    if (controller == null || !_webReady || _webViewClosing) return;
+    try {
+      await _runFilmJavaScript(
+        script,
+        controller: controller,
+        generation: generation,
+      );
+    } on PlatformException catch (error) {
+      if (mounted && generation == _loadGeneration && !_webViewClosing) {
+        appTalker.warning(
+          'Film narration renderer bridge failed (${error.code})',
+        );
+        // Native audio can keep its completed WAVs even if its renderer died.
+        unawaited(_recoverRenderer());
+      }
+    }
+  }
+
+  Future<void> _restoreRendererNarration(Map<String, dynamic> payload) async {
+    final narration = _narration;
+    final filmId = payload['filmId'];
+    final load = _loadGeneration;
+    if (narration == null || filmId is! String) return;
+    await narration.handleWebMessage(payload);
+    if (!mounted || load != _loadGeneration || !_recoveringRenderer) return;
+    final restored = await narration.restoreRenderer(filmId);
+    if (!mounted || load != _loadGeneration || !_recoveringRenderer) return;
+    final checkpoint = _playbackCheckpoint;
+    _recoveringRenderer = false;
+    if (restored && checkpoint?.filmId == filmId) {
+      final saved = checkpoint!;
+      await _runNarrationJavaScript(
+        'window.AstaraFilm?.restorePlayback?.(${jsonEncode(filmId)}, ${saved.seconds}, ${saved.playing && widget.isActive && _appForeground});',
+      );
     }
   }
 
@@ -843,16 +951,26 @@ class _FilmScreenState extends State<FilmScreen>
 
     final generation = ++_chartSendGeneration;
     final load = _loadGeneration;
+    final sameRecovery =
+        _recoveringRenderer && _lastChartPayload == payloadJson;
+    if (!sameRecovery &&
+        _lastChartPayload != null &&
+        _lastChartPayload != payloadJson) {
+      _rendererRecoveryAttempted = false;
+    }
     bool isCurrent() =>
         mounted &&
         !_webViewClosing &&
         load == _loadGeneration &&
         generation == _chartSendGeneration &&
         identical(controller, _controller);
-    _invalidateManifest();
+    _invalidateManifest(preservePlayback: sameRecovery);
     _skyBridge?.cancel();
     _upcomingBridge?.cancel();
-    unawaited(_narration?.clear());
+    if (!sameRecovery) {
+      _recoveringRenderer = false;
+      unawaited(_narration?.clear());
+    }
     _chartSent = false;
     _chartRendered = false;
     _upcomingEventOpened = false;
@@ -919,11 +1037,15 @@ class _FilmScreenState extends State<FilmScreen>
     }
   }
 
-  void _invalidateManifest() {
+  void _invalidateManifest({bool preservePlayback = false}) {
     _filmGeneration++;
     _filmRequested = false;
-    _filmCacheScope = null;
     _manifestToCache = null;
+    if (!preservePlayback) {
+      _filmCacheScope = null;
+      _validatedManifest = null;
+      _playbackCheckpoint = null;
+    }
     _restoringCachedManifest = false;
     _playWhenReady = null;
     unawaited(_filmSubscription?.cancel());
@@ -955,16 +1077,14 @@ class _FilmScreenState extends State<FilmScreen>
     );
   }
 
-  void _cacheValidatedManifest(Object? filmId) {
+  void _cacheValidatedManifest(Object? filmId, {required bool persist}) {
     final scope = _filmCacheScope;
     final manifest = _manifestToCache;
-    if (scope == null ||
-        manifest == null ||
-        manifest.filmId != filmId ||
-        !scope.sessionCurrent()) {
-      return;
-    }
+    if (manifest == null || manifest.filmId != filmId) return;
+    if (scope != null && !scope.sessionCurrent()) return;
+    _validatedManifest = manifest;
     _manifestToCache = null;
+    if (scope == null || !persist) return;
     unawaited(
       context.read<IFilmPlaybackCache?>()?.writeManifest(
         scope.owner,
@@ -1055,12 +1175,25 @@ class _FilmScreenState extends State<FilmScreen>
       }
     }
 
-    Future<void> deliver(FilmManifest manifest) =>
-        send('setManifest', manifest.toJson());
+    Future<void> deliver(FilmManifest manifest) {
+      _manifestToCache = manifest;
+      return send('setManifest', manifest.toJson());
+    }
+
     bool matchesRequest(FilmManifest manifest) =>
         manifest.locale == requestedLocale && manifest.mode == chart.mode;
 
     final scope = _filmCacheScope;
+    final recoveredManifest = _validatedManifest;
+    if (_recoveringRenderer &&
+        !retry &&
+        !skipCache &&
+        recoveredManifest != null &&
+        matchesRequest(recoveredManifest)) {
+      _restoringCachedManifest = true;
+      await deliver(recoveredManifest);
+      return;
+    }
     if (!retry && !skipCache && cache != null && scope != null) {
       final cached = await cache.readManifest(
         scope.owner,
@@ -1095,7 +1228,6 @@ class _FilmScreenState extends State<FilmScreen>
               unawaited(send('setFilmRequest', 'failed'));
               return;
             }
-            _manifestToCache = manifest;
             unawaited(deliver(manifest));
           },
           onError: (Object error, StackTrace _) {
@@ -1185,7 +1317,9 @@ class _FilmScreenState extends State<FilmScreen>
         identical(controller, _controller) &&
         (requestCurrent?.call() ?? true);
     if (!canRun()) return Future<void>.value();
-    final operation = _javascriptQueue.then((_) async {
+    final completion = Completer<void>();
+    _pendingRendererCommands.add(completion);
+    final delivery = _javascriptQueue.then((_) async {
       if (!canRun()) return;
       try {
         await controller.runJavaScript(script);
@@ -1198,11 +1332,31 @@ class _FilmScreenState extends State<FilmScreen>
         await controller.runJavaScript(script);
       }
     });
+    unawaited(
+      delivery.then<void>(
+        (_) {
+          if (!completion.isCompleted) completion.complete();
+          _pendingRendererCommands.remove(completion);
+        },
+        onError: (Object error, StackTrace stack) {
+          if (!completion.isCompleted) completion.completeError(error, stack);
+          _pendingRendererCommands.remove(completion);
+        },
+      ),
+    );
+    final operation = completion.future;
     _javascriptQueue = operation.then<void>(
       (_) {},
       onError: (Object _, StackTrace _) {},
     );
     return operation;
+  }
+
+  void _stopRendererCommands() {
+    for (final completion in _pendingRendererCommands) {
+      if (!completion.isCompleted) completion.complete();
+    }
+    _pendingRendererCommands.clear();
   }
 
   void _chartStateChanged(BuildContext context, LifeMapChartState state) {
@@ -1230,9 +1384,61 @@ class _FilmScreenState extends State<FilmScreen>
     if (mounted) setState(() {});
   }
 
+  Future<void> _recoverRenderer() async {
+    if (!mounted || _webViewClosing) return;
+    final alreadyAttempted = _rendererRecoveryAttempted;
+    _rendererRecoveryAttempted = true;
+    _recoveringRenderer = !alreadyAttempted;
+    _webViewClosing = true;
+    final generation = ++_loadGeneration;
+    _stopRendererCommands();
+    ++_chartSendGeneration;
+    final preservePlayback = _filmCacheScope?.sessionCurrent() ?? true;
+    _invalidateManifest(preservePlayback: preservePlayback);
+    _skyBridge?.cancel();
+    _upcomingBridge?.cancel();
+    _skyBridge = null;
+    _upcomingBridge = null;
+    // A dead WKWebView can leave an evaluateJavaScript future outstanding.
+    // Fence it by generation and give the replacement its own command queue.
+    _javascriptQueue = Future<void>.value();
+    _pageLoaded = false;
+    _webReady = false;
+    _chartSent = false;
+    _chartRendered = false;
+    _upcomingEventOpened = false;
+    _filmUi.value = null;
+    setState(() {
+      _webHandlesBack = false;
+      _controller = null;
+      _loadFailed = alreadyAttempted;
+    });
+    await _narration?.suspendRenderer();
+    if (!preservePlayback) await _narration?.clear();
+    if (!mounted || generation != _loadGeneration || alreadyAttempted) return;
+    appTalker.warning(
+      'Recreating the Film renderer with a reduced resource budget.',
+    );
+    await _openFilm();
+  }
+
   Future<void> _retryFilm() async {
+    if (_rendererRecoveryAttempted &&
+        _validatedManifest != null &&
+        _lastChartPayload != null &&
+        _assetServer != null) {
+      // User-initiated retries after the automatic attempt can still reuse
+      // the native buffer and the lower-memory renderer profile.
+      _rendererRecoveryAttempted = false;
+      _webViewClosing = false;
+      await _recoverRenderer();
+      return;
+    }
+    _rendererRecoveryAttempted = false;
+    _recoveringRenderer = false;
     _webViewClosing = true;
     ++_loadGeneration;
+    _stopRendererCommands();
     ++_chartSendGeneration;
     _invalidateManifest();
     _skyBridge?.cancel();
@@ -1271,6 +1477,7 @@ class _FilmScreenState extends State<FilmScreen>
     _filmUi.dispose();
     _webViewClosing = true;
     ++_loadGeneration;
+    _stopRendererCommands();
     ++_chartSendGeneration;
     _invalidateManifest();
     _skyBridge?.cancel();
@@ -1354,7 +1561,13 @@ class _FilmScreenState extends State<FilmScreen>
                 fit: StackFit.expand,
                 children: [
                   if (_controller case final controller?)
-                    WebViewWidget(key: FilmKey.webView, controller: controller),
+                    KeyedSubtree(
+                      key: ValueKey<int>(_loadGeneration),
+                      child: WebViewWidget(
+                        key: FilmKey.webView,
+                        controller: controller,
+                      ),
+                    ),
                   if (widget.nativeChrome)
                     FilmChrome(
                       ui: _filmUi,

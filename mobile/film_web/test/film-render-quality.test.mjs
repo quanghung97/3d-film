@@ -26,3 +26,12 @@ test('the adaptive floor respects lower-density displays', () => {
   assert.equal(ratio, 1.25);
   assert.equal(timing.low, 0);
 });
+
+test('the opening and renderer recovery cap the framebuffer immediately', () => {
+  const timing = { low: 0, high: 0 };
+  assert.equal(adaptFilmPixelRatio(2, 1.5, 60, 0.016, timing), 1.5);
+  assert.equal(adaptFilmPixelRatio(1.5, 1, 60, 0.016, timing), 1);
+  for (let frame = 0; frame < 100; frame++) {
+    assert.equal(adaptFilmPixelRatio(1, 1, 60, 0.1, timing), 1);
+  }
+});

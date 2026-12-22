@@ -249,6 +249,10 @@ export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: numb
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const gl = useThree((state) => state.gl);
   const group = useRef<Group>(null);
+  const spacePhase = frame < OT.ground;
+  useEffect(() => {
+    if (spacePhase) return () => (assets.tex.earth as Texture).dispose();
+  }, [spacePhase, assets]);
   useEffect(() => {
     if (!group.current || active) return;
     gl.initTexture(assets.tex.earth as Texture);
@@ -269,7 +273,7 @@ export const FilmOpeningScene: React.FC<{ chart: FilmChartPayload; elapsed: numb
   });
   const covered = earthDiveHasFrame && frame >= OT.earthVideo[0] + EARTH_VIDEO_FADE && frame < OT.earthVideo[1];
   return <group ref={group} visible={active && !covered}>
-    {frame < OT.ground
+    {spacePhase
       ? <SpaceScene data={data} frame={covered ? OT.earthVideo[0] + EARTH_VIDEO_FADE : frame} assets={assets} />
       : <SkyScene data={data} frame={frame} assets={assets} />}
   </group>;

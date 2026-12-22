@@ -136,6 +136,7 @@ dependencies:
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
   webview_flutter_wkwebview: ^3.27.2
+  onnxruntime_v2: 1.23.2+2
   flutter_tts: ^4.2.5
   audio_session: ^0.2.4
   just_audio: ^0.10.6
@@ -226,6 +227,7 @@ flutter:
     - assets/images/transit_orbit/
     - assets/images/life_cycles/
     - assets/film_web/index.html
+    - assets/film_web/voice.html
     - assets/film_web/voice-notices.txt
     - assets/film_web/assets/
     - assets/film_web/voice_en/

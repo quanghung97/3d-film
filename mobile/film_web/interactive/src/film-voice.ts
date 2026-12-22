@@ -28,7 +28,7 @@ export function releaseVoice() {
   for (const id of requests) reply({ id });
 }
 
-export function synthesizeVoice(id: number, locale: FilmLocale, text: string, speaker?: number) {
+export function synthesizeVoice(id: number, locale: FilmLocale, text: string, speaker?: number, nativeBase?: string) {
   if (workerLocale !== locale || workerSpeaker !== speaker) releaseVoice();
   requests.add(id);
   try {
@@ -44,7 +44,7 @@ export function synthesizeVoice(id: number, locale: FilmLocale, text: string, sp
         if (current === worker) releaseVoice();
       };
     }
-    worker.postMessage({ id, locale, text, speaker } satisfies FilmVoiceRequest);
+    worker.postMessage({ id, locale, text, speaker, nativeBase } satisfies FilmVoiceRequest);
   } catch {
     releaseVoice();
   }

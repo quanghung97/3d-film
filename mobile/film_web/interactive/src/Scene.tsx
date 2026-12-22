@@ -7,7 +7,7 @@ import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
 import { adaptFilmPixelRatio } from "./film-render-quality";
-import { W, type FilmCameraFrame, type FilmViewport } from "./layout";
+import { RECOVERY_MODE, W, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { step, upcomingFilmReadings } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
@@ -383,7 +383,10 @@ const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
   const timing = useRef({ low: 0, high: 0 });
   useFrame(({ viewport, setDpr }, dt) => {
     step(dt, chart);
-    const next = adaptFilmPixelRatio(viewport.dpr, window.devicePixelRatio, C.fps, dt, timing.current);
+    // Keep the cinematic framebuffer bounded and restore full resolution
+    // gradually after the first reading owns the camera.
+    const cap = RECOVERY_MODE ? 1 : C.sceneBeat === "opening" ? 1.5 : 2;
+    const next = adaptFilmPixelRatio(viewport.dpr, Math.min(cap, window.devicePixelRatio), C.fps, dt, timing.current);
     if (next !== viewport.dpr) setDpr(next);
   });
   return null;
@@ -432,14 +435,16 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; view
   };
   const activePlanet = transits ? null : planetFor(C.activeTarget);
   const wanted = new Set<string>();
+  const modelLimit = RECOVERY_MODE || opening ? 1 : 2;
   if (activePlanet) wanted.add(activePlanet);
   if (chart && !transits && !closing) {
     for (const reading of upcomingFilmReadings(chart)) {
+      if (wanted.size >= modelLimit) break;
       const planet = planetFor(reading.target);
       if (planet) wanted.add(planet);
-      if (wanted.size === 3) break;
     }
     if (!chart.film) for (const planet of ["Sun", "Moon"]) {
+      if (wanted.size >= modelLimit) break;
       if (chart.bodies.some((body) => planetKey(body.planet) === planet)) wanted.add(planet);
     }
   }

@@ -1,4 +1,6 @@
 const requested = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("layout");
+export const RECOVERY_MODE = typeof location !== "undefined" &&
+  new URLSearchParams(location.search).get("recovery") === "1";
 
 export const PORTRAIT = requested
   ? requested === "portrait" || requested === "916"

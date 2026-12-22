@@ -32,6 +32,7 @@ import 'package:astara/domain/film/i_film_playback_cache.dart';
 import 'package:astara/domain/film/i_film_sky_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/presentation/film/film_screen.dart';
+import 'package:astara/presentation/film/film_onnx_voice.dart';
 import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/nav_home/home_shell/widgets/home_sidebar.dart';
@@ -173,6 +174,7 @@ void main() {
                     chartIdentity: filmChartIdentity(user),
                     repository: film,
                     voicePack: voice,
+                    voiceBridgeFactory: FilmOnnxVoice.new,
                   ),
                 ),
               ),
@@ -359,6 +361,7 @@ void main() {
                 chartIdentity: filmChartIdentity(user),
                 repository: film,
                 voicePack: voice,
+                voiceBridgeFactory: FilmOnnxVoice.new,
               ),
             ),
           ),
@@ -607,6 +610,7 @@ void main() {
                 chartIdentity: filmChartIdentity(user),
                 repository: film,
                 voicePack: _InstalledEnglishVoicePack(),
+                voiceBridgeFactory: FilmOnnxVoice.new,
               ),
             ),
           ),
@@ -701,6 +705,7 @@ void main() {
                 chartIdentity: filmChartIdentity(user),
                 repository: film,
                 voicePack: _InstalledEnglishVoicePack(),
+                voiceBridgeFactory: FilmOnnxVoice.new,
               ),
             ),
           ),
@@ -811,6 +816,7 @@ void main() {
                 chartIdentity: filmChartIdentity(user),
                 repository: film,
                 voicePack: realVoice ? FilmVoicePackStore() : fakeVoice,
+                voiceBridgeFactory: realVoice ? null : FilmOnnxVoice.new,
                 downloadMissingVoicePack: true,
               ),
             ),
@@ -1259,6 +1265,7 @@ void main() {
                   skyRepository: sky,
                   upcomingRepository: _UpcomingRepository(sky),
                   voicePack: choice,
+                  voiceBridgeFactory: FilmOnnxVoice.new,
                 ),
               ),
             ),
@@ -2921,6 +2928,7 @@ void main() {
               nativeChrome: true,
               repository: film,
               voicePack: _InstalledEnglishVoicePack(),
+              voiceBridgeFactory: FilmOnnxVoice.new,
             ),
           ),
         ),
@@ -3160,18 +3168,14 @@ void main() {
         const fail = bridge.setNarrationError;
         const clock = bridge.setNarrationClock;
         const synthesize = bridge.synthesizeVoice;
-        const release = bridge.releaseVoice;
         bridge.setNarrationClock = (...args) => {
           window.filmVoiceTestClock = { seconds: args[0], playing: args[1] };
           clock(...args);
         };
+        window.filmVoiceRendererCalls = 0;
         bridge.synthesizeVoice = (...args) => {
-          window.filmVoiceTestWorkerReleased = false;
+          window.filmVoiceRendererCalls++;
           synthesize(...args);
-        };
-        bridge.releaseVoice = () => {
-          release();
-          window.filmVoiceTestWorkerReleased = true;
         };
         bridge.setNarrationPlan = plan => {
           window.filmVoiceTestFirstPlan ??= plan;
@@ -3208,7 +3212,7 @@ void main() {
             'finishes generating the bundled narration',
             () => _has(
               web,
-              'window.filmVoiceTestPlan?.streaming !== true && window.filmVoiceTestWorkerReleased === true',
+              'window.filmVoiceTestPlan?.streaming !== true && window.filmVoiceRendererCalls === 0',
             ),
           );
         }
@@ -3270,7 +3274,7 @@ void main() {
         await _until(tester, 'installed the ONNX narration timeline', () {
           return _has(
             web,
-            'window.filmVoiceTestPlan?.voiceEngine === ${jsonEncode(engine)} && window.filmVoiceTestPlan.streaming !== true${bundled ? '' : ' && window.filmVoiceTestWorkerReleased === true'}',
+            'window.filmVoiceTestPlan?.voiceEngine === ${jsonEncode(engine)} && window.filmVoiceTestPlan.streaming !== true${bundled ? '' : ' && window.filmVoiceRendererCalls === 0'}',
           );
         });
         expect(film.locale, locale);
@@ -3291,7 +3295,7 @@ void main() {
           await _captureFilmVoice(locale, 'after-bundled-playing');
         } else if (locale != 'vi') {
           expect(
-            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            await _has(web, 'window.filmVoiceRendererCalls === 0'),
             isTrue,
           );
           await web.runJavaScript('$voiceButton.click()');
@@ -3324,7 +3328,7 @@ void main() {
           );
         } else {
           expect(
-            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            await _has(web, 'window.filmVoiceRendererCalls === 0'),
             isTrue,
           );
           await web.runJavaScript('''
@@ -3357,13 +3361,13 @@ void main() {
           expect(find.byKey(FilmKey.loadError), findsNothing);
           expect(
             await _has(web, '''
-              window.filmVoiceTestWorkerReleased === true &&
+              window.filmVoiceRendererCalls === 0 &&
               window.filmVoiceTestEarthVideo.paused &&
               !window.filmVoiceTestEarthVideo.hasAttribute('src')
             '''),
             isTrue,
             reason:
-                'The chart reads aloud after releasing the opening video and ONNX worker',
+                'The chart reads aloud after releasing the video without renderer voice synthesis',
           );
           await web.runJavaScript('delete window.filmVoiceTestEarthVideo;');
           if (const bool.fromEnvironment('FILM_CAPTURE_UI')) {

@@ -1,5 +1,5 @@
 // Earth close-up for the shared opening: textured day/night surface, moving clouds, and blue atmospheric rim.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { AdditiveBlending, BackSide, ShaderMaterial, Vector3 } from "three";
 
 const NOISE = /* glsl */ `
@@ -64,6 +64,8 @@ export const Earth: React.FC<{ pos: Vector3; r: number; spinY: number; tex: unkn
   const surf = useMemo(() => new ShaderMaterial({ vertexShader: VERT, fragmentShader: SURF, uniforms: { uMap: { value: tex }, uSun: { value: new Vector3() } } }), [tex]);
   const cloud = useMemo(() => new ShaderMaterial({ vertexShader: VERT, fragmentShader: CLOUD, transparent: true, depthWrite: false, uniforms: { uSun: { value: new Vector3() }, uT: { value: 0 } } }), []);
   const atmo = useMemo(() => new ShaderMaterial({ vertexShader: VERT, fragmentShader: ATMO, transparent: true, depthWrite: false, blending: AdditiveBlending, side: BackSide, uniforms: { uSun: { value: new Vector3() }, uBoost: { value: 1 } } }), []);
+  useEffect(() => () => surf.dispose(), [surf]);
+  useEffect(() => () => { cloud.dispose(); atmo.dispose(); }, [cloud, atmo]);
   surf.uniforms.uSun.value.copy(sun);
   cloud.uniforms.uSun.value.copy(sun);
   cloud.uniforms.uT.value = t;

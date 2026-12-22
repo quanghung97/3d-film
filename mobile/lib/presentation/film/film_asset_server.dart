@@ -1,8 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data' show BytesBuilder;
 
+import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
+import 'package:astara/presentation/film/film_native_inference.dart';
 import 'package:flutter/services.dart';
 
 /// Serves the bundled Film site on an ephemeral IPv4 loopback port.
@@ -28,9 +33,32 @@ final class FilmAssetServer {
   HttpServer? _server;
   Set<String> _assets = const {};
   Future<Uri>? _startFuture;
+  String? _voiceToken;
+  FilmNativeInference? _inference;
 
   /// The base URL of the running site, including the requested portrait layout.
   Future<Uri> start() => _startFuture ??= _start();
+
+  /// A voice-only document with a per-runtime capability for native inference.
+  Future<Uri> startVoice() async {
+    final base = await start();
+    final random = Random.secure();
+    final token = base64UrlEncode(
+      List<int>.generate(24, (_) => random.nextInt(256)),
+    );
+    _voiceToken = token;
+    return base.replace(
+      path: '/voice.html',
+      queryParameters: {'inference': token},
+    );
+  }
+
+  Future<void> releaseVoice() async {
+    _voiceToken = null;
+    final inference = _inference;
+    _inference = null;
+    await inference?.dispose();
+  }
 
   Future<Uri> _start() async {
     final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
@@ -65,6 +93,18 @@ final class FilmAssetServer {
       if (!_isLoopbackRequest(request)) {
         response.statusCode = HttpStatus.forbidden;
         response.headers.contentLength = 0;
+        return;
+      }
+      if (request.uri.pathSegments.firstOrNull == 'native-voice') {
+        final data = await _serveNativeVoice(request);
+        if (data != null) {
+          response.headers
+            ..set('cache-control', 'no-store')
+            ..contentType = ContentType.binary
+            ..contentLength = data.length;
+          responseStarted = true;
+          response.add(data);
+        }
         return;
       }
       if (request.method != 'GET' && request.method != 'HEAD') {
@@ -170,6 +210,80 @@ final class FilmAssetServer {
     }
   }
 
+  Future<Uint8List?> _serveNativeVoice(HttpRequest request) async {
+    final segments = request.uri.pathSegments;
+    final token = _voiceToken;
+    if (token == null || segments.length < 3 || segments[1] != token) {
+      request.response.statusCode = HttpStatus.forbidden;
+      return null;
+    }
+    if (request.method != 'POST') {
+      request.response.statusCode = HttpStatus.methodNotAllowed;
+      return null;
+    }
+    final limit = segments[2] == 'open' ? 4096 : FilmTensorPacket.maxBytes;
+    final body = BytesBuilder(copy: false);
+    if (request.contentLength > limit) {
+      request.response.statusCode = HttpStatus.requestEntityTooLarge;
+      return null;
+    }
+    await for (final chunk in request) {
+      if (body.length + chunk.length > limit) {
+        request.response.statusCode = HttpStatus.requestEntityTooLarge;
+        return null;
+      }
+      body.add(chunk);
+    }
+    if (_voiceToken != token) {
+      request.response.statusCode = HttpStatus.gone;
+      return null;
+    }
+    try {
+      final inference = _inference ??= FilmNativeInference(
+        loadModel: _loadNativeModel,
+      );
+      final packet = body.takeBytes();
+      if (segments.length == 3 && segments[2] == 'open') {
+        final model = jsonDecode(utf8.decode(packet)) as Map<String, dynamic>;
+        return await inference.open(
+          model['locale'] as String,
+          model['name'] as String,
+        );
+      }
+      if (segments.length == 4 && segments[2] == 'run') {
+        final session = int.tryParse(segments[3]);
+        if (session != null) return await inference.run(session, packet);
+      }
+      request.response.statusCode = HttpStatus.notFound;
+    } catch (error) {
+      // The Film controller can retry or use system speech. The native
+      // inference request contains model inputs and must not reach the log.
+      if (_voiceToken == token) {
+        appTalker.warning(
+          'Film native ONNX ${segments[2]} failed (${error.runtimeType}).',
+        );
+      }
+      request.response.statusCode = HttpStatus.internalServerError;
+    }
+    return null;
+  }
+
+  Future<Uint8List> _loadNativeModel(String locale, String name) async {
+    if (!name.endsWith('.onnx')) {
+      throw const FormatException('Invalid Film ONNX model name.');
+    }
+    final bundled = locale == 'en' ? filmEnglishVoiceBundledAssets[name] : null;
+    if (bundled != null && _assets.contains(bundled)) {
+      final data = Uint8List.sublistView(await _bundle.load(bundled));
+      return bundled.endsWith('.gz')
+          ? Uint8List.fromList(gzip.decode(data))
+          : data;
+    }
+    final file = await _voicePackFor(locale)?.installedFile(name);
+    if (file == null) throw StateError('The Film ONNX model is unavailable.');
+    return file.readAsBytes();
+  }
+
   void _setVoiceHeaders(
     HttpResponse response,
     String name,
@@ -251,7 +365,11 @@ final class FilmAssetServer {
 
   /// Stops the loopback server.
   Future<void> close() async {
-    await _server?.close(force: true);
-    _server = null;
+    try {
+      await releaseVoice();
+    } finally {
+      await _server?.close(force: true);
+      _server = null;
+    }
   }
 }

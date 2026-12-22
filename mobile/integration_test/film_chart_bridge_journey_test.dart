@@ -17,6 +17,7 @@ import 'package:astara/presentation/film/keys/film_key.dart';
 import 'package:astara/presentation/film/model/film_chart_identity.dart';
 import 'package:astara/presentation/nav_home/bloc/lifemap_chart_bloc/lifemap_chart_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,7 +112,7 @@ void main() {
           if (${Platform.isIOS} && state.manifests === 1) throw new Error('Transient bridge test');
           return setManifest(...args);
         };
-        window.AstaraFilmChannel.postMessage = raw => {
+        window.AstaraFilmChannel = { postMessage: raw => {
           if (raw.startsWith('{')) {
             const message = JSON.parse(raw);
             if (message.type === 'film.manifestRejected') state.rejected = true;
@@ -121,7 +122,7 @@ void main() {
             }
           }
           send(raw);
-        };
+        }};
       })();
     ''');
     releaseChart.complete();
@@ -143,9 +144,155 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets(
+    'native ONNX Film resumes after renderer loss at the opening cut',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final user = UserEntity(
+        id: 'film-renderer-recovery-journey',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+        mode: AstrologyMode.western,
+        accessMode: AccessMode.lifeMap,
+        birthDate: DateTime(1990),
+        birthHour: 6,
+        birthMinute: 30,
+        birthTimezone: 'UTC',
+      );
+      final auth = TestAuthBloc(user: user);
+      final chart = LifeMapChartBloc(
+        FakeLifeMapChartRepository(chart: _westernChart),
+      )..add(const LifeMapChartEvent.started());
+      final manifestReady = Completer<void>();
+      final film = _FilmRepository(waitForManifest: manifestReady.future);
+      addTearDown(auth.close);
+      addTearDown(chart.close);
+      addTearDown(() {
+        if (!manifestReady.isCompleted) manifestReady.complete();
+      });
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: auth),
+            BlocProvider<LifeMapChartBloc>.value(value: chart),
+          ],
+          child: ScreenUtilPlusInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              theme: AppTheme.western,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: FilmScreen(
+                  chartIdentity: filmChartIdentity(user),
+                  isActive: true,
+                  nativeChrome: true,
+                  repository: film,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final view = find.byKey(FilmKey.webView);
+      await _until(tester, () async => view.evaluate().isNotEmpty);
+      final original = tester
+          .widget<WebViewWidget>(view)
+          .platform
+          .params
+          .controller;
+      final web = WebViewController.fromPlatform(original);
+      await _until(tester, () => _has(web, '!!window.AstaraFilm?.setChart'));
+      await web.runJavaScript('''
+      (() => {
+        const api = window.AstaraFilm;
+        const install = api.setNarrationPlan;
+        const send = window.AstaraFilmChannel.postMessage.bind(window.AstaraFilmChannel);
+        window.nativeFilmRendererCalls = 0;
+        api.synthesizeVoice = () => { window.nativeFilmRendererCalls++; };
+        api.setNarrationPlan = plan => { window.nativeFilmPlan = plan; install(plan); };
+        window.AstaraFilmChannel = { postMessage: raw => {
+          if (raw.startsWith('{')) {
+            const event = JSON.parse(raw);
+            if (event.type === 'film.playback') window.recoveryCheckpoint = event;
+            if (event.type === 'film.ui') window.recoveryUi = event;
+          }
+          send(raw);
+        }};
+      })();
+    ''');
+      manifestReady.complete();
+      await _until(
+        tester,
+        () => _has(
+          web,
+          'window.nativeFilmPlan?.voiceEngine === "kitten-tts-2-nano-int4" && '
+          'window.nativeFilmPlan.segments.length >= 4 && '
+          'window.recoveryUi?.playStatus === "ready"',
+        ),
+      );
+      expect(await _has(web, 'window.nativeFilmRendererCalls === 0'), isTrue);
+      await tester.tap(find.byKey(FilmKey.play));
+      await _until(
+        tester,
+        () => _has(
+          web,
+          'window.recoveryCheckpoint?.opening === true && '
+          'window.recoveryCheckpoint.seconds >= 22',
+        ),
+      );
+      if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
+        await _capture(web, tester, state: 'before-renderer-loss');
+      }
+      try {
+        await web.runJavaScript('''
+        document.querySelector(".film-canvas canvas, canvas.film-canvas, canvas")
+          ?.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+      ''');
+      } on PlatformException {
+        // The callback may remove the simulated lost renderer during evaluation.
+      }
+      await _until(
+        tester,
+        () async =>
+            view.evaluate().isNotEmpty &&
+            !identical(
+              tester.widget<WebViewWidget>(view).platform.params.controller,
+              original,
+            ),
+      );
+      final recovered = WebViewController.fromPlatform(
+        tester.widget<WebViewWidget>(view).platform.params.controller,
+      );
+      final recoveryTime = Stopwatch()..start();
+      await _until(
+        tester,
+        () async => find.byKey(FilmKey.readingCaption).evaluate().isNotEmpty,
+      );
+      expect(recoveryTime.elapsed, lessThan(const Duration(seconds: 23)));
+      expect(film.requests, 1);
+      expect(find.byKey(FilmKey.loadError), findsNothing);
+      expect(
+        await _has(recovered, 'location.search.includes("recovery=1")'),
+        isTrue,
+      );
+      if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
+        await _capture(recovered, tester, state: 'after-renderer-recovery');
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 }
 
-Future<void> _capture(WebViewController web, WidgetTester tester) async {
+Future<void> _capture(
+  WebViewController web,
+  WidgetTester tester, {
+  String state = 'after-bridge-recovery',
+}) async {
   await web.runJavaScript('''
     window.bridgeCaptureReady = false;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -159,8 +306,7 @@ Future<void> _capture(WebViewController web, WidgetTester tester) async {
       .replaceAll('-', '')
       .replaceAll(':', '')
       .replaceFirst('T', '-');
-  final name =
-      'film--after-bridge-recovery--iphone-18-pro-max--en--western--$stamp';
+  final name = 'film--$state--iphone-18-pro-max--en--western--$stamp';
   final directory = await getApplicationDocumentsDirectory();
   final bytes = await IntegrationTestWidgetsFlutterBinding.instance
       .takeScreenshot(name);
@@ -187,6 +333,9 @@ Future<void> _until(
 }
 
 final class _FilmRepository implements IFilmRepository {
+  _FilmRepository({this.waitForManifest});
+
+  final Future<void>? waitForManifest;
   int requests = 0;
 
   @override
@@ -194,9 +343,10 @@ final class _FilmRepository implements IFilmRepository {
     required AstrologyMode mode,
     required String locale,
     bool retry = false,
-  }) {
+  }) async* {
     requests++;
-    return Stream.value(_manifest);
+    await waitForManifest;
+    yield _manifest;
   }
 }
 

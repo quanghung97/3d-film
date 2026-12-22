@@ -11,9 +11,11 @@ npm ci
 npm run build
 ```
 
-Vite writes `index.html` and JavaScript/CSS into `../assets/film_web/`. Each production build clears only `../assets/film_web/assets/` before emitting the new hashed JS/CSS files. Static media at the bundle root is preserved and is served directly by the development server; the build does not make a second media copy. Keep `emptyOutDir` and `copyPublicDir` disabled.
+Vite writes the chart renderer's `index.html`, the lightweight `voice.html` document, and JavaScript/CSS into `../assets/film_web/`. Each production build clears only `../assets/film_web/assets/` before emitting the new hashed JS/CSS files. Static media at the bundle root is preserved and is served directly by the development server; the build does not make a second media copy. Keep `emptyOutDir` and `copyPublicDir` disabled.
 
 Run the web app locally at `http://127.0.0.1:5175/?layout=portrait` with `npm run dev`. The page waits for a chart payload from the native app before displaying the scene.
+
+The mobile app launches `voice.html` with an ephemeral loopback inference capability. The existing phonemizers run in that document's worker and send typed ONNX tensors to the native CPU runtime. Standalone web voice development continues to use the WASM engine.
 
 ## Upcoming Events
 

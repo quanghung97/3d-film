@@ -1,8 +1,8 @@
 import type { FilmLocale } from "../film-locales";
 import { voiceFiles, type FilmVoice } from "./runtime.ts";
 
-export async function openFilmVoice(locale: FilmLocale, origin?: string, speaker?: number): Promise<FilmVoice> {
-  const files = voiceFiles(locale, origin);
+export async function openFilmVoice(locale: FilmLocale, origin?: string, speaker?: number, nativeBase?: string): Promise<FilmVoice> {
+  const files = voiceFiles(locale, origin, nativeBase);
   switch (locale) {
     case "vi": return (await import("./vi.ts")).openVietnameseVoice(files, speaker);
     case "en": return (await import("./kitten.ts")).openKittenVoice(files, speaker);

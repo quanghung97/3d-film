@@ -2,7 +2,7 @@
 // Khoảng cách nén căn bậc hai (√a) để 8 quỹ đạo vừa khung; kích thước hành tinh phóng đại để nhìn thấy.
 import { useMemo } from "react";
 import { extend } from "@react-three/fiber";
-import { AdditiveBlending, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Line, RingGeometry, SRGBColorSpace, ShaderMaterial, TextureLoader, Vector3 } from "three";
+import { AdditiveBlending, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Line, RingGeometry, SRGBColorSpace, ShaderMaterial, Texture, TextureLoader, Vector3 } from "three";
 import { staticFile, useDelayRender } from "remotion";
 import { useEffect, useState } from "react";
 import { PLANETS, PlanetName, helio, semiMajor } from "./astro";
@@ -45,6 +45,7 @@ export const Planet3D: React.FC<{ name: PlanetName | "moon"; pos: Vector3; spin:
     vertexShader: VERT, fragmentShader: FRAG,
     uniforms: { uMap: { value: tex[name] }, uRim: { value: new Color(RIM[name]) }, uRimK: { value: 0.9 }, uNight: { value: 0.035 } },
   }), [name, tex]);
+  useEffect(() => () => mat.dispose(), [mat]);
   const r = SIZE[name];
   return (
     <group position={pos} scale={scale}>
@@ -68,6 +69,7 @@ export const SaturnRing: React.FC<{ r: number; tex: unknown }> = ({ r, tex }) =>
     }
     return g;
   }, [r]);
+  useEffect(() => () => geo.dispose(), [geo]);
   return (
     <mesh geometry={geo} rotation={[-Math.PI / 2 + SATURN_RING_TILT, 0, 0.2]}>
       <meshBasicMaterial map={tex as never} transparent opacity={0.85} side={DoubleSide} depthWrite={false} />
@@ -118,8 +120,16 @@ export const useSolarTextures = () => {
   useEffect(() => {
     const names = [...PLANETS, "moon", "sun", "saturn_ring"];
     const loader = new TextureLoader();
-    Promise.all(names.map((n) => loader.loadAsync(staticFile(`tex/${n}.jpg`))))
+    let cancelled = false;
+    const loaded: Texture[] = [];
+    Promise.all(names.map(async (n) => {
+      const map = await loader.loadAsync(staticFile(`tex/${n}.jpg`));
+      if (cancelled) map.dispose();
+      else loaded.push(map);
+      return map;
+    }))
       .then((maps) => {
+        if (cancelled) return;
         const o: Record<string, unknown> = {};
         maps.forEach((m, i) => {
           m.colorSpace = SRGBColorSpace;
@@ -131,7 +141,12 @@ export const useSolarTextures = () => {
         setTex(o);
         continueRender(h);
       })
-      .catch((e) => cancelRender(e));
+      .catch((e) => { if (!cancelled) cancelRender(e); });
+    return () => {
+      cancelled = true;
+      loaded.forEach((texture) => texture.dispose());
+      loaded.length = 0;
+    };
   }, [h, continueRender, cancelRender]);
   return tex;
 };

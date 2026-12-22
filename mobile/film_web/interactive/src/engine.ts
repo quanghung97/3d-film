@@ -64,6 +64,11 @@ let playbackRemaining = 0;
 let playbackChart: FilmChartPayload | null = null;
 let playbackOpening = false;
 let openingStartedAt = 0;
+let openingRequest = 0;
+let pendingOpening: number | null = null;
+let lastCheckpointAt = -Infinity;
+let checkpointFilm: string | null = null;
+let checkpointPlaying = false;
 let playbackClosing = false;
 let playbackSceneBeats: SceneCue[] = [];
 let playbackSceneBeatIndex = -1;
@@ -83,6 +88,27 @@ declare global {
 
 const postNative = (message: Record<string, unknown>) => {
   window.AstaraFilmChannel?.postMessage(JSON.stringify(message));
+};
+
+/** Retain the latest full-Film position in Flutter in case the renderer dies. */
+const publishPlaybackCheckpoint = (force = false) => {
+  const filmId = playbackChart?.film?.id;
+  if (!filmId || playingOverview || singleNarrationPlan || !narrationPlan ||
+      (!C.playing && !C.playbackPaused && !playbackOpening)) {
+    if (checkpointFilm !== null) postNative({ type: "film.playback", active: false });
+    checkpointFilm = null;
+    return;
+  }
+  const now = performance.now();
+  if (!force && checkpointFilm === filmId && checkpointPlaying === C.playing && now - lastCheckpointAt < 500) return;
+  checkpointFilm = filmId;
+  checkpointPlaying = C.playing;
+  lastCheckpointAt = now;
+  postNative({
+    type: "film.playback", active: true, filmId,
+    seconds: playbackOpening ? C.readingElapsed : narrationPosition,
+    playing: C.playing, opening: playbackOpening,
+  });
 };
 
 const activeNarrationPlan = () => singleNarrationPlan ?? overviewNarrationPlan ?? narrationPlan;
@@ -716,12 +742,40 @@ export const startAutoplay = (chart: FilmChartPayload, startSeconds = 0, overvie
   C.readingId = null;
   C.activeTarget = null;
   C.wall = C.sceneT = C.readingElapsed = startSeconds;
-  openingStartedAt = performance.now() - startSeconds * 1000;
   C.sceneBeat = "opening";
   playbackEvents = sfxEventsForOpening(filmChapterTitles(film).length);
-  postNative({ type: "narration.playOpening" });
-  audio.schedule(playbackEvents, startSeconds);
+  pendingOpening = ++openingRequest;
+  if (window.AstaraFilmChannel) {
+    postNative({ type: "narration.playOpening", openingRequest: pendingOpening });
+  } else {
+    beginOpening(pendingOpening);
+  }
+  publishPlaybackCheckpoint(true);
   bump();
+};
+
+/** Flutter releases the voice runtime before the cinematic clock advances. */
+export const beginOpening = (request: number) => {
+  if (!playbackOpening || request !== pendingOpening) return;
+  pendingOpening = null;
+  openingStartedAt = performance.now() - C.readingElapsed * 1000;
+  if (C.appActive) audio.schedule(playbackEvents, C.readingElapsed);
+  bump();
+};
+
+export const restoreFilmPlayback = (chart: FilmChartPayload, filmId: string, seconds: number, playing: boolean) => {
+  if (chart.film?.id !== filmId || narrationPlan?.filmId !== filmId || !Number.isFinite(seconds)) return;
+  const plan = narrationPlan;
+  const position = Math.min(Math.max(0, seconds), Math.max(0, plan.totalDuration - 0.1));
+  if (playing && C.appActive) {
+    startAutoplay(chart, position);
+  } else {
+    const opening = position < plan.openingDuration;
+    filmReturnPoint = {
+      filmId, clock: position, elapsed: position, index: -1, opening, narration: !opening,
+    };
+    bump();
+  }
 };
 
 export const startNarrationReading = (readingId: string, chart: FilmChartPayload) => {
@@ -859,10 +913,11 @@ export const setFilmActive = (active: boolean) => {
   audio.setActive(active);
   postNative({ type: "narration.active", active });
   if (playbackOpening) {
-    if (returnedToFilm) {
+    if (returnedToFilm && pendingOpening === null) {
       openingStartedAt = performance.now() - C.readingElapsed * 1000;
       audio.schedule(playbackEvents, C.readingElapsed);
     }
+    publishPlaybackCheckpoint(true);
     bump();
     return;
   }
@@ -876,6 +931,7 @@ export const setFilmActive = (active: boolean) => {
     audio.ensure();
     audio.schedule(playbackEvents, C.readingElapsed);
   }
+  publishPlaybackCheckpoint(true);
 };
 
 export const selectTarget = (kind: ChartHit["kind"], id: string, chart: FilmChartPayload) => {
@@ -902,6 +958,7 @@ export const resetForChart = () => {
   playbackRemaining = 0;
   playbackChart = null;
   playbackOpening = false;
+  pendingOpening = null;
   playbackClosing = false;
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
@@ -931,6 +988,7 @@ export const resetForChart = () => {
   C.sceneAspectIds = [];
   C.closingFinished = false;
   C.cam = orbit.step(0, C.reduced);
+  publishPlaybackCheckpoint(true);
   bump();
 };
 
@@ -959,6 +1017,7 @@ const returnToSky = (rememberPosition = true) => {
   playbackClosing = false;
   C.readingElapsed = 0;
   playbackOpening = false;
+  pendingOpening = null;
   playbackSceneBeats = [];
   playbackSceneBeatIndex = -1;
   playbackCameraTrack = null;
@@ -977,6 +1036,7 @@ const returnToSky = (rememberPosition = true) => {
   C.closingFinished = false;
   if (C.cam) orbit.adopt(C.cam);
   orbit.focus(null);
+  publishPlaybackCheckpoint(true);
   bump();
 };
 
@@ -1285,6 +1345,7 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, c
     C.playbackPaused = true;
   }
   C.readingSentence = singleNarrationPlan ? sentence : undefined;
+  publishPlaybackCheckpoint();
   bump();
 };
 
@@ -1367,6 +1428,7 @@ export const step = (dt: number, chart: FilmChartPayload | null) => {
   }
   if (!C.reduced) C.visualTime += Math.min(dt, 0.1);
   stepFrame(dt, chart);
+  publishPlaybackCheckpoint();
   trackCameraMotion();
 };
 
@@ -1387,6 +1449,7 @@ const stepFrame = (dt: number, chart: FilmChartPayload | null) => {
   if (!upcoming.card) eventCamera = null;
   if (!sky.active || !sky.selectedPlanet) orbit.releaseFollow();
   if (playbackOpening && playbackChart?.film) {
+    if (pendingOpening !== null) return;
     const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;
     const elapsed = (performance.now() - openingStartedAt) / 1000;
     if (elapsed < duration) {

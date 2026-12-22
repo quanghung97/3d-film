@@ -79,9 +79,13 @@ export const useSkyTexture = () => {
   const { delayRender, continueRender, cancelRender } = useDelayRender();
   const [h] = useState(() => delayRender("Nạp ảnh bầu trời Gaia 8k", { timeoutInMilliseconds: 120000 }));
   useEffect(() => {
+    let cancelled = false;
+    let loaded: Texture | undefined;
     new TextureLoader()
       .loadAsync(staticFile("tex/milkyway_gaia_8k.jpg"))
       .then((t) => {
+        if (cancelled) { t.dispose(); return; }
+        loaded = t;
         t.colorSpace = SRGBColorSpace;
         // Ảnh 8k phóng to hơn mật độ màn hình: không cần mipmap, và tránh đường nối ở RA 12h.
         t.generateMipmaps = false;
@@ -91,7 +95,8 @@ export const useSkyTexture = () => {
         setTex(t);
         continueRender(h);
       })
-      .catch((e) => cancelRender(e));
+      .catch((e) => { if (!cancelled) cancelRender(e); });
+    return () => { cancelled = true; loaded?.dispose(); };
   }, [h, continueRender, cancelRender]);
   return tex;
 };
@@ -104,6 +109,7 @@ export const SkySphere: React.FC<{ tex: Texture; matrix: Matrix3; exposure?: num
     }),
     [tex],
   );
+  useEffect(() => () => mat.dispose(), [mat]);
   mat.uniforms.uM.value.copy(matrix);
   mat.uniforms.uExp.value = exposure;
   mat.uniforms.uHorizon.value = horizon ? 1 : 0;

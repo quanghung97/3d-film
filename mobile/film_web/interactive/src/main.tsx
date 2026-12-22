@@ -7,14 +7,14 @@ import { useSkyTexture } from "../../src/opening/SkySphere";
 import { normal, useFontsReady } from "../../src/lib/fonts";
 import { Scene3D } from "./Scene";
 import { UI } from "./UI";
-import { CENTERED_CAMERA_FRAME, W, H, PORTRAIT, type FilmCameraFrame } from "./layout";
+import { CENTERED_CAMERA_FRAME, W, H, PORTRAIT, RECOVERY_MODE, type FilmCameraFrame } from "./layout";
 import { clearFilmChart, getFilmChart, setFilmChart, setFilmManifest, useFilmChart } from "./chart";
 import { C, bump } from "./store";
 import { resetSky, sky as skyTimeline, type SkyNames } from "./film-sky";
 import type { SkySample } from "./sky-timeline";
 import { upcoming } from "./film-upcoming";
 import { releaseVoice, synthesizeVoice } from "./film-voice";
-import { clearNarrationError, installNarrationPlan, installSingleNarrationPlan, resetForChart, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
+import { beginOpening, clearNarrationError, installNarrationPlan, installSingleNarrationPlan, resetForChart, restoreFilmPlayback, setFilmActive as setEngineActivity, setNarrationClock, setNarrationError as setFilmNarrationError } from "./engine";
 
 const lineStyles = { blue: "#49ccff", green: "#89e178", white: "#f3f0dc", pink: "#ff8bcc" } as const;
 
@@ -37,6 +37,8 @@ declare global {
       setSingleNarrationPlan: (plan: Parameters<typeof installSingleNarrationPlan>[0]) => void;
       setNarrationError: (message: string, filmId: string) => void;
       setNarrationClock: (seconds: number, playing: boolean, rate?: number, completed?: boolean, sentence?: number, buffering?: boolean) => void;
+      beginOpening: (request: number) => void;
+      restorePlayback: (filmId: string, seconds: number, playing: boolean) => void;
       synthesizeVoice: typeof synthesizeVoice;
       releaseVoice: typeof releaseVoice;
       resetNarrationForVoice: () => void;
@@ -183,6 +185,11 @@ const App: React.FC = () => {
         if (getFilmChart()?.film?.id === filmId) setFilmNarrationError(message);
       },
       setNarrationClock,
+      beginOpening,
+      restorePlayback: (filmId, seconds, playing) => {
+        const chart = getFilmChart();
+        if (chart) restoreFilmPlayback(chart, filmId, seconds, playing);
+      },
       synthesizeVoice,
       releaseVoice,
       resetNarrationForVoice: resetForChart,
@@ -197,9 +204,19 @@ const App: React.FC = () => {
   useEffect(() => {
     if (chart && ready) window.AstaraFilmChannel?.postMessage("chartRendered");
   }, [chart, ready]);
+  useEffect(() => {
+    const element = stage.current;
+    const lost = (event: Event) => {
+      if (!(event.target instanceof HTMLCanvasElement) || !element?.contains(event.target)) return;
+      event.preventDefault();
+      window.AstaraFilmChannel?.postMessage(JSON.stringify({ type: "film.rendererLost" }));
+    };
+    element?.addEventListener("webglcontextlost", lost, true);
+    return () => element?.removeEventListener("webglcontextlost", lost, true);
+  }, []);
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && assets && ready ? <>
-      <Canvas className="film-canvas" dpr={[1, 2]} frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
+      <Canvas className="film-canvas" dpr={RECOVERY_MODE ? 1 : [1, 2]} frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: !RECOVERY_MODE, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
         <Scene3D a={assets} chart={chart} viewport={viewport} />
       </Canvas>
       <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}

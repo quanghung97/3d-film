@@ -7,6 +7,7 @@ import { bodyLongitude } from "../../src/lib/astro";
 import { glowTexture } from "../../src/lib/textures";
 import { disposeObject } from "./PlanetModel";
 import type { FilmChartPayload } from "./chart";
+import { RECOVERY_MODE } from "./layout";
 import { NAKSHATRA_RELIC_SCALE, nakshatraCenterLongitude, nakshatraRelicCenter } from "./nakshatra-relic-geometry";
 
 const BLUE_GLOW_SIZE = 2.4;
@@ -183,7 +184,9 @@ export const useNakshatraRelics = () => {
         setRelics(new Map(loaded));
       }
     };
-    const timer = window.setTimeout(() => { for (let worker = 0; worker < 5; worker++) void load(); }, 0);
+    const timer = window.setTimeout(() => {
+      for (let worker = 0; worker < (RECOVERY_MODE ? 1 : 2); worker++) void load();
+    }, 0);
     return () => {
       window.clearTimeout(timer);
       controller.abort();

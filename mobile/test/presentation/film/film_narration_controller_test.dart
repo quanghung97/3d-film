@@ -485,6 +485,95 @@ void main() {
     },
   );
 
+  test(
+    'opening releases the voice worker and resumes the same buffered Film',
+    () async {
+      final fifthStarted = Completer<void>();
+      final finished = Completer<Map<String, dynamic>>();
+      final scripts = <String>[];
+      final speech = <String>[];
+      late final FilmNarrationController narration;
+      narration = FilmNarrationController(
+        voicePackFor: (_) => _InstalledPack('en'),
+        runJavaScript: (script) async {
+          scripts.add(script);
+          final planMatch = RegExp(
+            r'setNarrationPlan\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (planMatch != null) {
+            final plan = jsonDecode(planMatch[1]!) as Map<String, dynamic>;
+            if (plan['streaming'] != true && !finished.isCompleted) {
+              finished.complete(plan);
+            }
+          }
+          final call = RegExp(
+            r'synthesizeVoice\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (call == null) return;
+          final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+          speech.add(args[2] as String);
+          if (speech.length == 5) {
+            fifthStarted.complete();
+            return; // The opening cancels the in-flight native voice request.
+          }
+          await narration.handleWebMessage({
+            'type': 'narration.voiceResult',
+            'id': args[0],
+            'pcm': base64Encode(Uint8List(24000 * 2)),
+            'sampleRate': 24000,
+          });
+        },
+      );
+      addTearDown(narration.dispose);
+      await narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'opening-film',
+        'filmId': 'opening-film',
+        'locale': 'en',
+        'openingDuration': 2,
+        'readings': [
+          for (var index = 0; index < 6; index++)
+            {'id': 'reading-$index', 'text': 'Reading $index.'},
+        ],
+        'readingDetails': <Map<String, Object>>[],
+      });
+      await fifthStarted.future.timeout(const Duration(seconds: 3));
+      await narration.handleWebMessage({
+        'type': 'narration.playOpening',
+        'openingRequest': 7,
+      });
+      expect(scripts.any((script) => script.contains('releaseVoice')), isTrue);
+      expect(scripts.last, contains('beginOpening?.(7)'));
+      expect(speech, [
+        for (var index = 0; index < 5; index++) 'Reading $index.',
+      ]);
+      expect(deviceSpeech, isEmpty);
+      final initialPlan = scripts.firstWhere(
+        (script) => script.contains('setNarrationPlan'),
+      );
+      await narration.suspendRenderer();
+      expect(await narration.restoreRenderer('opening-film'), isTrue);
+      expect(scripts.last, initialPlan);
+      unawaited(
+        narration.handleWebMessage({
+          'type': 'narration.playFilm',
+          'filmId': 'opening-film',
+          'seconds': 2,
+        }),
+      );
+      final complete = await finished.future.timeout(
+        const Duration(seconds: 3),
+      );
+      expect((complete['segments'] as List).length, 6);
+      expect(speech, [
+        for (var index = 0; index < 5; index++) 'Reading $index.',
+        'Reading 4.',
+        'Reading 5.',
+      ]);
+      expect(deviceSpeech, isEmpty);
+    },
+  );
+
   test('changing narrator replaces an incomplete Film timeline', () async {
     final oldFifthStarted = Completer<void>();
     final releaseOldFifth = Completer<void>();

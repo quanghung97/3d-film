@@ -1,12 +1,13 @@
 import { InferenceSession, Tensor } from "onnxruntime-web/wasm";
 import type { FilmLocale } from "../film-locales";
+import { openNativeSession, type VoiceSession } from "./native-inference.ts";
 
 export type FilmVoice = {
   sampleRate: number;
   synthesize(text: string): AsyncIterable<Float32Array>;
 };
 
-export function voiceFiles(locale: FilmLocale, origin = "") {
+export function voiceFiles(locale: FilmLocale, origin = "", nativeBase?: string) {
   const path = (file: string) => `${origin}/voice/${locale}/${file}`;
   return {
     async fetch(file: string) {
@@ -14,8 +15,12 @@ export function voiceFiles(locale: FilmLocale, origin = "") {
       if (!response.ok) throw new Error(`Film voice asset unavailable: ${file}`);
       return response;
     },
-    model(file = "model.onnx") {
-      return InferenceSession.create(path(file), { executionProviders: ["wasm"] });
+    async model(file = "model.onnx"): Promise<VoiceSession> {
+      if (nativeBase) return openNativeSession(nativeBase, locale, file);
+      const session = await InferenceSession.create(path(file), { executionProviders: ["wasm"] });
+      return {
+        run: (feeds, outputs) => outputs ? session.run(feeds, [...outputs]) : session.run(feeds),
+      };
     },
   };
 }
@@ -28,7 +33,7 @@ export const tokenTensor = (values: number[], dims = [1, values.length]) =>
 export const floatTensor = (values: number[]) =>
   new Tensor("float32", Float32Array.from(values), [values.length]);
 
-export async function waveform(session: InferenceSession, feeds: InferenceSession.FeedsType, outputName: string) {
+export async function waveform(session: VoiceSession, feeds: InferenceSession.FeedsType, outputName: string) {
   const outputs = await session.run(feeds, [outputName]);
   const audio = outputs[outputName];
   try {

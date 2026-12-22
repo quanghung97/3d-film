@@ -215,6 +215,8 @@ PODS:
     - nanopb/encode (= 3.30910.0)
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
+  - onnxruntime_v2 (0.0.1):
+    - Flutter
   - package_info_plus (0.4.5):
     - Flutter
   - PromisesObjC (2.4.1)
@@ -265,6 +267,7 @@ DEPENDENCIES:
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - isar_community_flutter_libs (from `.symlinks/plugins/isar_community_flutter_libs/ios`)
   - just_audio (from `.symlinks/plugins/just_audio/darwin`)
+  - onnxruntime_v2 (from `FilmNativeONNX/onnxruntime_v2.podspec`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
@@ -345,6 +348,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/isar_community_flutter_libs/ios"
   just_audio:
     :path: ".symlinks/plugins/just_audio/darwin"
+  onnxruntime_v2:
+    :podspec: FilmNativeONNX/onnxruntime_v2.podspec
   package_info_plus:
     :path: ".symlinks/plugins/package_info_plus/ios"
   share_plus:
@@ -408,6 +413,7 @@ SPEC CHECKSUMS:
   isar_community_flutter_libs: bede843185a61a05ff364a05c9b23209523f7e0d
   just_audio: 4e391f57b79cad2b0674030a00453ca5ce817eed
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
+  onnxruntime_v2: 45bec22a8f870419d17b4c40f6cf8709f747531c
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
@@ -422,6 +428,6 @@ SPEC CHECKSUMS:
   video_player_avfoundation: bc5f800d1e1c4f389bc5d51778a4f89dd1bf4a77
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
 
-PODFILE CHECKSUM: f678ae191e6586d8416bd35ad2a9baab53dd7862
+PODFILE CHECKSUM: 8cb448475f65cce1c67719d0d27d88fc5bdc4818
 
 COCOAPODS: 1.16.2

@@ -50,5 +50,8 @@ export default defineConfig({
     copyPublicDir: false,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 4000,
+    rollupOptions: {
+      input: { index: fromRoot("./interactive/index.html"), voice: fromRoot("./interactive/voice.html") },
+    },
   },
 });

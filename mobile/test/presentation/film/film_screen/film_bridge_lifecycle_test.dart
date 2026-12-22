@@ -207,6 +207,92 @@ void main() {
     expect(find.byKey(FilmKey.retryButton), findsOneWidget);
     await _close(tester);
   });
+
+  testWidgets('a terminated renderer is replaced and reuses the validated Film', (
+    tester,
+  ) async {
+    final film = _FilmRepository();
+    final web = await _open(
+      tester,
+      FakeLifeMapChartRepository(chart: _chart('10°00′')),
+      film,
+    );
+    final platform = WebViewPlatform.instance as _FakeWebViewPlatform;
+    web.ready();
+    await _until(tester, () => web.chartAttempts.length == 1);
+    web.chartAttempts.first.complete();
+    await _until(tester, () => web.manifestAttempts == 1);
+    web.message(
+      '{"type":"narration.prepare","filmId":"film-bridge",'
+      '"chartKey":"film-bridge","readings":[],"readingDetails":[]}',
+    );
+    await tester.pump();
+    web.terminate();
+    await _until(tester, () => !identical(platform.controller, web));
+    final recovered = platform.controller!;
+    await _until(tester, () => recovered.requestLoaded);
+    expect(recovered.uri.queryParameters['recovery'], '1');
+    expect(find.byKey(FilmKey.loadError), findsNothing);
+    recovered.ready();
+    await _until(tester, () => recovered.chartAttempts.length == 1);
+    recovered.chartAttempts.first.complete();
+    await _until(tester, () => recovered.manifestAttempts == 1);
+    expect(film.requests, 1);
+    web.terminate(); // A late native callback from the old document is ignored.
+    await tester.pump();
+    expect(identical(platform.controller, recovered), isTrue);
+    expect(find.byKey(FilmKey.loadError), findsNothing);
+    recovered.terminate();
+    await _until(
+      tester,
+      () => find.byKey(FilmKey.loadError).evaluate().isNotEmpty,
+    );
+    expect(find.byKey(FilmKey.retryButton), findsOneWidget);
+    expect(identical(platform.controller, recovered), isTrue);
+    await tester.tap(find.byKey(FilmKey.retryButton));
+    await _until(tester, () => !identical(platform.controller, recovered));
+    final manual = platform.controller!;
+    await _until(tester, () => manual.requestLoaded);
+    expect(manual.uri.queryParameters['recovery'], '1');
+    manual.ready();
+    await _until(tester, () => manual.chartAttempts.length == 1);
+    manual.chartAttempts.first.complete();
+    await _until(tester, () => manual.manifestAttempts == 1);
+    expect(film.requests, 1);
+    expect(find.byKey(FilmKey.loadError), findsNothing);
+    await _close(tester);
+  });
+
+  testWidgets(
+    'renderer recovery does not wait for an abandoned JavaScript evaluation',
+    (tester) async {
+      final film = _FilmRepository();
+      final web = await _open(
+        tester,
+        FakeLifeMapChartRepository(chart: _chart('10°00′')),
+        film,
+      );
+      final platform = WebViewPlatform.instance as _FakeWebViewPlatform;
+      web.ready();
+      await _until(tester, () => web.chartAttempts.length == 1);
+      // The terminated platform view never answers this setChart operation.
+      web.terminate();
+      await _until(tester, () => !identical(platform.controller, web));
+      final replacement = platform.controller!;
+      await _until(tester, () => replacement.requestLoaded);
+      replacement.ready();
+      await _until(tester, () => replacement.chartAttempts.length == 1);
+      replacement.chartAttempts.first.complete();
+      await _until(tester, () => replacement.manifestAttempts == 1);
+      expect(film.requests, 1);
+      expect(find.byKey(FilmKey.loadError), findsNothing);
+      web.chartAttempts.first
+          .complete(); // A very late old evaluation is harmless.
+      await tester.pump();
+      expect(film.requests, 1);
+      await _close(tester);
+    },
+  );
 }
 
 WesternPartnerChartResult _chart(String degree, {String? meaning}) =>
@@ -401,6 +487,8 @@ final class _FakeController extends PlatformWebViewController {
   late JavaScriptChannelParams _channel;
   late _FakeNavigation _navigation;
   late Uri _uri;
+  bool requestLoaded = false;
+  Uri get uri => _uri;
 
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
@@ -423,7 +511,8 @@ final class _FakeController extends PlatformWebViewController {
   @override
   Future<void> loadRequest(LoadRequestParams params) async {
     _uri = params.uri;
-    loaded.complete();
+    requestLoaded = true;
+    if (!loaded.isCompleted) loaded.complete();
   }
 
   void ready() {
@@ -433,6 +522,15 @@ final class _FakeController extends PlatformWebViewController {
 
   void message(String value) =>
       _channel.onMessageReceived(JavaScriptMessage(message: value));
+
+  void terminate() => _navigation.error(
+    const WebResourceError(
+      errorCode: 2,
+      description: 'Web content process terminated',
+      errorType: WebResourceErrorType.webContentProcessTerminated,
+      isForMainFrame: true,
+    ),
+  );
 
   @override
   Future<void> runJavaScript(String script) async {
@@ -458,6 +556,7 @@ final class _FakeNavigation extends PlatformNavigationDelegate {
   _FakeNavigation(super.params) : super.implementation();
 
   late PageEventCallback finished;
+  late WebResourceErrorCallback error;
 
   @override
   Future<void> setOnNavigationRequest(
@@ -472,7 +571,9 @@ final class _FakeNavigation extends PlatformNavigationDelegate {
   @override
   Future<void> setOnWebResourceError(
     WebResourceErrorCallback onWebResourceError,
-  ) async {}
+  ) async {
+    error = onWebResourceError;
+  }
 }
 
 final class _FakeWidget extends PlatformWebViewWidget {

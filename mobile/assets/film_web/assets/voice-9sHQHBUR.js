@@ -1,0 +1,1 @@
+import{r,s as t}from"./film-voice-C7OrtDry.js";const e=new URLSearchParams(location.search).get("inference");if(!e)throw new Error("Film native inference is unavailable");const a=window;a.AstaraFilm={synthesizeVoice:(i,s,n,o)=>t(i,s,n,o,`/native-voice/${e}`),releaseVoice:r};a.AstaraFilmChannel?.postMessage("voiceReady");

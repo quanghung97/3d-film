@@ -1,5 +1,5 @@
 // Procedural stars and chart markers drawn over the Gaia sky in the shared opening.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { AdditiveBlending, BackSide, Color, ShaderMaterial, Vector3 } from "three";
 import { altAz, eclToEq, skyDir } from "./astro";
 import { glowTexture } from "../lib/textures";
@@ -43,6 +43,7 @@ void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.
 
 const Points: React.FC<{ pos: Float32Array; size: Float32Array; col: Float32Array; phase: Float32Array; t: number; tw: number; op: number }> = ({ pos, size, col, phase, t, tw, op }) => {
   const mat = useMemo(() => new ShaderMaterial({ vertexShader: PT_VERT, fragmentShader: PT_FRAG, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uT: { value: 0 }, uTw: { value: tw }, uOp: { value: 1 } } }), [tw]);
+  useEffect(() => () => mat.dispose(), [mat]);
   mat.uniforms.uT.value = t;
   mat.uniforms.uOp.value = op;
   return (
@@ -103,6 +104,7 @@ void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.
 const EclipticBeads: React.FC<{ pts: Vector3[]; n: number; op: number }> = ({ pts, n, op }) => {
   const { pos, idx } = useMemo(() => ({ pos: new Float32Array(pts.flatMap((p) => p.toArray())), idx: new Float32Array(pts.map((_, i) => i)) }), [pts]);
   const mat = useMemo(() => new ShaderMaterial({ vertexShader: BEAD_VERT, fragmentShader: BEAD_FRAG, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uN: { value: 0 }, uOp: { value: 1 } } }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
   mat.uniforms.uN.value = n;
   mat.uniforms.uOp.value = op;
   return (
@@ -158,13 +160,14 @@ export const NightSky: React.FC<{ jd: number; lat: number; lon: number; t: numbe
     }
     return { pos, size, col, phase };
   }, [jd, lat, lon, marksOnly]);
-  const dome = useMemo(() => new ShaderMaterial({ vertexShader: DOME_VERT, fragmentShader: DOME_FRAG, side: BackSide, depthWrite: false }), []);
+  const dome = useMemo(() => marksOnly ? null : new ShaderMaterial({ vertexShader: DOME_VERT, fragmentShader: DOME_FRAG, side: BackSide, depthWrite: false }), [marksOnly]);
+  useEffect(() => () => dome?.dispose(), [dome]);
   const ecl = useMemo(() => new Float32Array(marks.ecliptic.flatMap((p) => p.toArray())), [marks]);
   const n = Math.max(0, Math.floor(marks.ecliptic.length * draw));
   const tip = marks.ecliptic[Math.min(marks.ecliptic.length - 1, Math.max(0, n - 1))];
   return (
     <group>
-      {!marksOnly && <mesh material={dome} renderOrder={-10}><sphereGeometry args={[DOME * 1.2, 48, 24]} /></mesh>}
+      {dome && <mesh material={dome} renderOrder={-10}><sphereGeometry args={[DOME * 1.2, 48, 24]} /></mesh>}
       {milky && <Points {...milky} t={t} tw={0} op={op} />}
       {stars && <Points {...stars} t={t} tw={0.35} op={op} />}
       {n > 1 && <EclipticBeads pts={marks.ecliptic} n={n} op={op} />}

@@ -1,5 +1,6 @@
-# Uncomment this line to define a global platform for your project
-platform :ios, '15.0'
+# Minimum supported iOS version, including the Film native ONNX runtime.
+minimum_ios_version = '15.1'
+platform :ios, minimum_ios_version
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -25,11 +26,22 @@ end
 
 require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
 
+# onnxruntime_v2's iOS podspec points at the retired ORT CocoaPods CDN.
+# Use our pinned packaging of Microsoft's identical native C runtime instead.
+# The Dart package remains the FFI client and its Android integration is intact.
+module FilmOnnxPodPackaging
+  def flutter_get_plugins_list(dependencies_hash, platform)
+    super.reject { |plugin| platform == 'ios' && plugin['name'] == 'onnxruntime_v2' }
+  end
+end
+singleton_class.prepend(FilmOnnxPodPackaging)
+
 flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
 
+  pod 'onnxruntime_v2', :podspec => 'FilmNativeONNX/onnxruntime_v2.podspec'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
@@ -39,6 +51,13 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # Flutter's pod helper rounds its minimum down to the major version.
+    # Keep Swift modules that import one another on the app's minimum version.
+    if target.platform_name == :ios &&
+       Gem::Version.new(target.deployment_target) < Gem::Version.new(minimum_ios_version)
+      target.deployment_target = minimum_ios_version
+    end
 
     # This app only ever requests while-in-use location. Without this flag
     # geolocator_apple still compiles `requestAlwaysAuthorization` into the

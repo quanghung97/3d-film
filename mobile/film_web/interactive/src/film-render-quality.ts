@@ -7,6 +7,10 @@ export function adaptFilmPixelRatio(
   timing: { low: number; high: number },
 ) {
   const preferred = Math.min(2, Math.max(1, device));
+  if (current > preferred) {
+    timing.low = timing.high = 0;
+    return preferred;
+  }
   const minimum = Math.min(1.5, preferred);
   const elapsed = Math.min(dt, 0.1);
   timing.low = current > minimum && fps > 0 && fps < 28 ? timing.low + elapsed : 0;

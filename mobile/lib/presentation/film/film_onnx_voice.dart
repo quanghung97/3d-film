@@ -5,9 +5,10 @@ import 'package:video_frames/video_frames.dart';
 
 /// Exchanges synthesized PCM with the bundled Film ONNX worker.
 final class FilmOnnxVoice {
-  FilmOnnxVoice(this._runJavaScript);
+  FilmOnnxVoice(this._runJavaScript, {this.releaseRuntime});
 
   final Future<void> Function(String script) _runJavaScript;
+  final Future<void> Function()? releaseRuntime;
   final _pending = <int, Completer<PcmAudio>>{};
   int _requestId = 0;
 
@@ -76,7 +77,8 @@ final class FilmOnnxVoice {
 
   Future<void> release() {
     _cancelPending();
-    return _runJavaScript('window.AstaraFilm?.releaseVoice?.();');
+    return releaseRuntime?.call() ??
+        _runJavaScript('window.AstaraFilm?.releaseVoice?.();');
   }
 
   Future<void> releaseIfIdle() async {
