@@ -52,6 +52,6 @@ export function chartReadingShots(reading: FilmReading, chart: FilmChartPayload)
     { reading: planetReading, beat: "entry", duration: 3.2, camera: (k) => cameraRestForTarget(point, radius, firstMove, k, PORTRAIT) },
     { reading: planetReading, beat: "entry", duration: 2.4, camera: (k) => aroundPoint(point, 50 - 12 * k, 48 - 13 * k, radius * 9.5, 41) },
     ...aspectShots,
-    { reading: planetReading, beat: "macro", duration: 2.6, camera: (k) => aroundPoint(point, -20 + 12 * k, 14, closeDistance * (1.2 - 0.2 * k), 36) },
+    { reading: planetReading, beat: "macro", duration: 2.6, camera: (k) => aroundPoint(point, -20 + 12 * k, 22, closeDistance * (1.2 - 0.2 * k), 36) },
   ];
 }

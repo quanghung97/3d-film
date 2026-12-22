@@ -3984,6 +3984,11 @@ void main() {
           window.filmTestScene = scene;
           window.filmTestCamera = camera;
           window.filmTestFrame = (window.filmTestFrame ?? 0) + 1;
+          if (window.filmTestFlight?.length < 900) {
+            const position = camera.position.toArray();
+            const direction = camera.getWorldDirection(camera.position.clone()).toArray();
+            window.filmTestFlight.push({position, direction});
+          }
           return result;
         };
       });
@@ -4131,6 +4136,91 @@ void main() {
     await web.runJavaScript('''
       document.querySelector('[data-film-all-readings]').click();
     ''');
+    await _until(tester, 'listed the planet readings', () {
+      return _has(web, '''
+        [...document.querySelectorAll('.drawer .chip')]
+          .filter(button => ['Jupiter in Cancer', 'Moon in Cancer'].includes(button.querySelector('span')?.textContent)).length === 2
+      ''');
+    });
+    await web.runJavaScript('''
+      window.filmTestFlight = [];
+      window.filmTestSettled = () => {
+        const frames = window.filmTestFlight.slice(-8);
+        if (frames.length < 8) return false;
+        const last = frames.at(-1).position;
+        return frames.every(({position}) =>
+          Math.hypot(...position.map((value, i) => value - last[i])) < 0.02);
+      };
+      const last = [...document.querySelectorAll('.drawer .chip')]
+        .filter(button => ['Jupiter in Cancer', 'Moon in Cancer'].includes(button.querySelector('span')?.textContent)).at(-1);
+      window.filmTestPlanetTitle = last.querySelector('span').textContent;
+      last.click();
+    ''');
+    await _until(tester, 'settled inside the wheel for the planet', () {
+      return _has(web, '''
+        document.querySelector('#film-reading-title')?.textContent === window.filmTestPlanetTitle &&
+        Math.hypot(window.filmTestCamera.position.x, window.filmTestCamera.position.z) < 35 &&
+        window.filmTestSettled()
+      ''');
+    });
+    await _capture(
+      tester,
+      'planet-before-house-transition',
+      'western',
+      web: web,
+    );
+    await web.runJavaScript('''
+      window.filmTestFlight = [];
+      document.querySelector('[aria-label="Next reading"]').click();
+    ''');
+    await _until(tester, 'settled on House 1', () {
+      return _has(web, '''
+        document.querySelector('#film-reading-title')?.textContent === 'House 1 in Pisces' &&
+        Math.hypot(window.filmTestCamera.position.x, window.filmTestCamera.position.z) > 45 &&
+        window.filmTestSettled()
+      ''');
+    });
+    expect(
+      await _has(web, '''
+        (() => {
+          const longitude = 105 * Math.PI / 180;
+          const outward = [Math.cos(longitude), -Math.sin(longitude)];
+          const local = window.filmTestFlight.findIndex(({position: [x, y, z], direction: [dx, dy, dz]}) => {
+            if (dy >= -0.1 || y < 20 || y > 50) return false;
+            const distance = (1.6 - y) / dy;
+            const aimX = x + dx * distance, aimZ = z + dz * distance;
+            return x * outward[0] + z * outward[1] > 74 &&
+              aimX * outward[0] + aimZ * outward[1] > 40 &&
+              Math.hypot(aimX, aimZ) < 56;
+          });
+          const overview = window.filmTestFlight.findIndex(({position: [x, y, z], direction: [dx, dy, dz]}, i) =>
+            i > local && Math.hypot(x, z) > 90 && y > 60 &&
+            (x * dx + z * dz) / Math.hypot(x, z) < -0.45);
+          return local >= 0 && overview > local;
+        })()
+      '''),
+      isTrue,
+      reason:
+          'The camera shows the outside of Cancer first, then zooms out before arriving at the new house',
+    );
+    await _capture(tester, 'after-house-transition', 'western', web: web);
+    await web.runJavaScript('''
+      window.filmTestFlight = null;
+      document.querySelector('[data-film-reading-action="sky"]').click();
+    ''');
+    await _until(
+      tester,
+      'returned to the overview after the camera flight',
+      () {
+        return _has(
+          web,
+          "document.querySelector('[data-film-all-readings]') !== null",
+        );
+      },
+    );
+    await web.runJavaScript(
+      "document.querySelector('[data-film-all-readings]').click();",
+    );
     await _until(tester, 'opened the Western Lunar Mansions list', () {
       return _has(web, '''
         [...document.querySelectorAll('.drawer h3')]

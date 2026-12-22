@@ -1,6 +1,7 @@
 import { Easing } from "remotion";
 import { Vector3 } from "three";
 import { ZODIAC_GYRO_RADIUS } from "../../src/lib/astro.ts";
+import { cameraReadingFlight, cameraReadingFlightSeconds, needsExteriorReadingFlight } from "./camera_track.ts";
 import { FRAMING, H, PORTRAIT, W, type FilmCameraFrame } from "./layout.ts";
 
 const UP = new Vector3(0, 1, 0);
@@ -77,7 +78,15 @@ export class Orbit {
     duration: number;
     yawDelta: number;
     bend: number;
+    exterior?: { from: FilmCam; to: FilmCam };
   } | null = null;
+
+  private cameraPose(yaw: number, pitch: number, dist: number, target: Vector3, roll: number, fov = this.fov): FilmCam {
+    const pos = fromCyl(yaw, dist * Math.cos(pitch), dist * Math.sin(pitch)).add(target);
+    const forward = target.clone().sub(pos).normalize();
+    const right = new Vector3().crossVectors(forward, UP).normalize();
+    return { pos, look: target.clone().addScaledVector(right, dist * this.side), fov, roll };
+  }
 
   adopt(cam: FilmCam, preserveDistance = false) {
     this.followedBody = null;
@@ -127,7 +136,7 @@ export class Orbit {
     this.goal.pitch = Math.max(this.goal.pitch, this.minPitch(this.goal.dist));
   }
 
-  focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0) {
+  focus(point: Vector3 | null, distance = Orbit.DIST, yawOffset = 0, pitch = PORTRAIT ? 0.82 : 0.95, roll = 0, readingStart?: FilmCam) {
     this.followedBody = null;
     this.side = DEFAULT_SIDE;
     this.minDistance = Orbit.MIN;
@@ -152,6 +161,13 @@ export class Orbit {
     const bend = betweenBodies ? Math.min(1, Math.abs(yawDelta) / 1.6) : 1;
     const duration = betweenBodies ? 1.55 + 0.85 * (yawDelta / Math.PI) ** 2 : 1.55;
     this.move = { from, to, elapsed: 0, duration, yawDelta, bend };
+    if (point && readingStart) {
+      const end = this.cameraPose(to.yaw, to.pitch, to.dist, to.target, to.roll, 48);
+      if (needsExteriorReadingFlight(readingStart, end)) {
+        this.move.exterior = { from: cloneCam(readingStart), to: end };
+        this.move.duration = cameraReadingFlightSeconds(readingStart, end);
+      }
+    }
   }
 
   follow(body: string, point: Vector3, distance: number) {
@@ -176,6 +192,22 @@ export class Orbit {
       const move = this.move;
       move.elapsed = Math.min(move.duration, move.elapsed + dt);
       const raw = move.elapsed / move.duration;
+      if (move.exterior && raw < 1) {
+        const cam = cameraReadingFlight(move.exterior.from, move.exterior.to, raw);
+        const offset = cam.pos.clone().sub(cam.look);
+        this.target.copy(cam.look);
+        this.side = 0;
+        this.dist = offset.length();
+        this.yaw = Math.atan2(offset.x, offset.z);
+        this.pitch = Math.asin(clampN(offset.y / this.dist, -1, 1));
+        this.fov = cam.fov;
+        this.roll = cam.roll ?? 0;
+        return cam;
+      }
+      if (move.exterior) {
+        this.side = DEFAULT_SIDE;
+        this.fov = move.exterior.to.fov;
+      }
       const t = raw * raw * (3 - 2 * raw);
       const arc = Math.sin(t * Math.PI) * move.bend;
       this.yaw = move.from.yaw + move.yawDelta * t + (Math.sign(move.yawDelta) || 1) * 0.16 * arc;
@@ -202,14 +234,12 @@ export class Orbit {
       this.roll += (this.goalRoll - this.roll) * k;
       if (!this.preserveFov) this.fov += (48 - this.fov) * k;
       if (reduced) {
+        if (this.move?.exterior) this.side = DEFAULT_SIDE;
         this.move = null;
         this.target.copy(this.targetGoal);
       }
     }
-    const pos = new Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch)).multiplyScalar(this.dist).add(this.target);
-    const forward = this.target.clone().sub(pos).normalize();
-    const right = new Vector3().crossVectors(forward, UP).normalize();
-    return { pos, look: this.target.clone().addScaledVector(right, this.dist * this.side), fov: this.fov, roll: this.roll };
+    return this.cameraPose(this.yaw, this.pitch, this.dist, this.target, this.roll);
   }
 }
 

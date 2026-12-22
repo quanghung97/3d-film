@@ -1,6 +1,7 @@
 import { Box3, Quaternion, Vector3 } from "three";
 import type { FilmSceneTarget } from "./chart";
 import type { FilmCam } from "./cam";
+import { HOUSE_MARKER_RADIUS, LIFT, ZODIAC_GYRO_RADIUS, ZODIAC_OUTER_RADIUS } from "../../src/lib/astro.ts";
 
 const UP = new Vector3(0, 1, 0);
 const TAU = Math.PI * 2;
@@ -10,10 +11,15 @@ const smooth = (t: number) => {
   const k = clamp(t);
   return k * k * (3 - 2 * k);
 };
+const smoother = (t: number) => {
+  const k = clamp(t);
+  return k ** 3 * (10 + k * (6 * k - 15));
+};
 
 export type CameraMove = "orbitL" | "orbitR" | "push" | "crane" | "arc" | "dutch" | "rise" | "slide";
 
 export const CAMERA_ENTRY_SECONDS = 1.5;
+export const EXTERIOR_ENTRY_SHARE = 0.85;
 
 const FILM_MOVES: Record<string, readonly CameraMove[]> = {
   SKY: ["orbitL", "crane", "orbitR"],
@@ -77,11 +83,16 @@ export type CameraTrackOptions = {
   ordinal?: number;
   /** Reverses the orbit direction for a retrograde reading. */
   retrograde?: boolean;
+  /** Brief placement readings may land on the exterior house view. */
+  shortExterior?: boolean;
 };
 
 const wrapAngle = (angle: number) => ((angle + Math.PI * 3) % TAU) - Math.PI;
 const cylindrical = (point: Vector3) => ({ theta: Math.atan2(point.x, point.z), radius: Math.hypot(point.x, point.z), y: point.y });
 const fromCylindrical = (theta: number, radius: number, y: number) => new Vector3(Math.sin(theta) * radius, y, Math.cos(theta) * radius);
+const cameraBearing = (cam: FilmCam) => Math.atan2(cam.pos.x - cam.look.x, cam.pos.z - cam.look.z);
+const SECTOR_ANGLE = Math.PI / 6;
+const sectorAt = (theta: number) => Math.floor((theta + TAU + 1e-9) / SECTOR_ANGLE) % 12;
 
 const mixCam = (a: FilmCam, b: FilmCam, amount: number): FilmCam => ({
   pos: a.pos.clone().lerp(b.pos, amount),
@@ -100,6 +111,14 @@ export const cameraFlightSeconds = (from: FilmCam, to: FilmCam, base = CAMERA_EN
 /** Largest outgoing camera speed (world units per second) a flight inherits. */
 const MAX_CARRIED_SPEED = 30;
 
+const carryVelocity = (position: Vector3, velocity: Vector3 | undefined, raw: number, seconds: number) => {
+  if (velocity && velocity.lengthSq() > 1e-8) {
+    // Hermite-carry the outgoing velocity and fade its offset out early in the flight.
+    const carried = velocity.clone().clampLength(0, MAX_CARRIED_SPEED).multiplyScalar(seconds);
+    position.addScaledVector(carried, raw * (1 - raw) * (1 - raw) * (1 - smooth(raw / 0.6)));
+  }
+};
+
 /**
  * Lifted cylindrical flight between shots. With `velocity` (world units per second, the camera's motion just
  * before the cut) the flight keeps that momentum and lets it decay, so a cut never stops the camera dead. The
@@ -108,7 +127,7 @@ const MAX_CARRIED_SPEED = 30;
 export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS, destination = to): FilmCam => {
   const raw = clamp(progress);
   // Zero acceleration at both ends keeps the handoff gentle without a mid-flight speed spike.
-  const t = raw ** 3 * (10 + raw * (6 * raw - 15));
+  const t = smoother(raw);
   const a = cylindrical(from.pos), b = cylindrical(to.pos);
   // Hold the side of the wheel fixed for the flight, even if the moving pose
   // momentarily crosses the opposite meridian.
@@ -122,11 +141,7 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, veloc
     lerp(a.radius, b.radius, t) + push * arc,
     lerp(a.y, b.y, t) + lift * arc * Math.min(1, from.pos.distanceTo(to.pos) / 30),
   );
-  if (velocity && velocity.lengthSq() > 1e-8) {
-    // Hermite-carry the outgoing velocity; its offset fades out over the first part of the flight.
-    const carried = velocity.clone().clampLength(0, MAX_CARRIED_SPEED).multiplyScalar(flightSeconds);
-    position.addScaledVector(carried, raw * (1 - raw) * (1 - raw) * (1 - smooth(raw / 0.6)));
-  }
+  carryVelocity(position, velocity, raw, flightSeconds);
   const distance = lerp(from.pos.distanceTo(from.look), to.pos.distanceTo(to.look), t);
   const fromDirection = from.look.clone().sub(from.pos).normalize();
   const toDirection = to.look.clone().sub(to.pos).normalize();
@@ -138,6 +153,97 @@ export const cameraFlyArc = (from: FilmCam, to: FilmCam, progress: number, veloc
     direction.applyQuaternion(new Quaternion().slerp(correction, aimProgress));
   }
   return { ...mixCam(from, to, t), pos: position, look: position.clone().addScaledVector(direction, distance) };
+};
+
+export const differentReadingSectors = (from: Vector3, to: Vector3) => {
+  const a = cylindrical(from), b = cylindrical(to);
+  return Math.min(a.radius, b.radius) >= HOUSE_MARKER_RADIUS / 2
+    && sectorAt(a.theta) !== sectorAt(b.theta);
+};
+
+/** Local readings changing sectors pass through a wide chart view. */
+export const needsExteriorReadingFlight = (from: FilmCam, to: FilmCam) =>
+  differentReadingSectors(from.look, to.look)
+  && Math.min(from.pos.distanceTo(from.look), to.pos.distanceTo(to.look)) < ZODIAC_GYRO_RADIUS * 1.15;
+
+/** Framing of one whole house from its outer side, like the standalone mansion views. */
+export const cameraExteriorForReading = (from: FilmCam, orbitSide?: number): FilmCam => {
+  const theta = (sectorAt(cylindrical(from.look).theta) + 0.5) * SECTOR_ANGLE;
+  const look = fromCylindrical(theta, (HOUSE_MARKER_RADIUS + ZODIAC_OUTER_RADIUS) / 2, LIFT);
+  const side = orbitSide ?? (Math.sign(wrapAngle(cameraBearing(from) - theta)) || 1);
+  const bearing = theta + side * 25 * Math.PI / 180;
+  const pitch = 36 * Math.PI / 180;
+  const distance = ZODIAC_GYRO_RADIUS * 0.82;
+  const pos = fromCylindrical(bearing, distance * Math.cos(pitch), distance * Math.sin(pitch)).add(look);
+  return { pos, look, fov: 52 };
+};
+
+const orbitBetweenPoses = (from: FilmCam, to: FilmCam, progress: number, destination = to) => {
+  const t = smooth(progress);
+  const a = from.pos.clone().sub(from.look), b = to.pos.clone().sub(to.look);
+  const bearing = cameraBearing(from), targetBearing = cameraBearing(destination);
+  const turn = wrapAngle(targetBearing - bearing) + wrapAngle(cameraBearing(to) - targetBearing);
+  const elevation = (offset: Vector3) => Math.asin(clamp(offset.y / offset.length(), -1, 1));
+  const aPitch = elevation(a), bPitch = elevation(b);
+  const pitch = Math.min(Math.max(1.3, aPitch, bPitch), lerp(aPitch, bPitch, t) + Math.sin(Math.PI * t) * Math.abs(turn) * 0.08);
+  const distance = lerp(a.length(), b.length(), t);
+  const pose = mixCam(from, to, t);
+  pose.pos = fromCylindrical(bearing + turn * t, distance * Math.cos(pitch), distance * Math.sin(pitch)).add(pose.look);
+  return pose;
+};
+
+/** End a local reading with the whole current house visible from outside. */
+export const cameraReadingDeparture = (from: FilmCam, progress: number) =>
+  orbitBetweenPoses(from, cameraExteriorForReading(from), progress);
+
+const exteriorRoute = (from: FilmCam, destination: FilmCam) => {
+  const local = cameraExteriorForReading(from);
+  const side = Math.sign(wrapAngle(cameraBearing(local) - cylindrical(local.look).theta));
+  const targetExterior = cameraExteriorForReading(destination);
+  const samePose = (a: FilmCam, b: FilmCam) => a.pos.distanceToSquared(b.pos) < 1e-8 && a.look.distanceToSquared(b.look) < 1e-8
+    && a.fov === b.fov && Math.abs((a.roll ?? 0) - (b.roll ?? 0)) < 1e-4;
+  const arrival = samePose(destination, targetExterior) ? destination : cameraExteriorForReading(destination, side);
+  const bearing = cylindrical(local.pos).theta;
+  const turn = wrapAngle(cylindrical(arrival.pos).theta - bearing);
+  const radius = ZODIAC_GYRO_RADIUS * 1.5;
+  const height = ZODIAC_GYRO_RADIUS * 1.15;
+  const wide = (theta: number): FilmCam => ({ pos: fromCylindrical(theta, radius, height), look: new Vector3(), fov: 62 });
+  const secondsForOrbit = (a: FilmCam, b: FilmCam) => 0.5 + Math.abs(wrapAngle(cameraBearing(b) - cameraBearing(a))) * 0.65;
+  const depart = samePose(from, local) ? 0 : secondsForOrbit(from, local);
+  const pullBack = 0.95;
+  const pan = 0.65 + Math.abs(turn) * 0.65;
+  const pushIn = 0.95;
+  const approach = secondsForOrbit(arrival, destination);
+  const total = depart + pullBack + pan + pushIn + approach;
+  return { local, arrival, bearing, turn, wide, depart, pullBack, pan, pushIn, approach, total };
+};
+
+export const cameraReadingFlightSeconds = (from: FilmCam, to: FilmCam, base = CAMERA_ENTRY_SECONDS) => {
+  if (!needsExteriorReadingFlight(from, to)) return cameraFlightSeconds(from, to, base);
+  return exteriorRoute(from, to).total;
+};
+
+/** Show the departing house from outside, reveal the wheel, pan, and fly into the next subject. */
+export const cameraReadingFlight = (from: FilmCam, to: FilmCam, progress: number, velocity?: Vector3, flightSeconds = CAMERA_ENTRY_SECONDS, destination = to): FilmCam => {
+  if (!needsExteriorReadingFlight(from, destination)) return cameraFlyArc(from, to, progress, velocity, flightSeconds, destination);
+  const { local, arrival, bearing, turn, wide, depart, pullBack, pan, pushIn, approach, total } = exteriorRoute(from, destination);
+  const elapsed = clamp(progress) * total;
+  if (elapsed < depart) {
+    const raw = elapsed / depart;
+    const pose = orbitBetweenPoses(from, local, raw);
+    carryVelocity(pose.pos, velocity, raw, flightSeconds * depart / total);
+    return pose;
+  }
+  if (elapsed < depart + pullBack) {
+    return mixCam(local, wide(bearing), smoother((elapsed - depart) / pullBack));
+  }
+  if (elapsed < depart + pullBack + pan) {
+    return wide(bearing + turn * smooth((elapsed - depart - pullBack) / pan));
+  }
+  if (elapsed < depart + pullBack + pan + pushIn) {
+    return mixCam(wide(bearing + turn), arrival, smoother((elapsed - depart - pullBack - pan) / pushIn));
+  }
+  return orbitBetweenPoses(arrival, to, (elapsed - depart - pullBack - pan - pushIn) / approach, destination);
 };
 
 const slerpDirection = (from: Vector3, to: Vector3, t: number) => {
@@ -167,7 +273,7 @@ export const cameraMoveForTarget = (target: FilmSceneTarget, ordinal = 0): Camer
   return planetMoves[key] ?? (["orbitL", "orbitR", "push", "crane", "arc", "dutch", "rise", "slide"] as const)[(ordinal + key.length) % 8];
 };
 
-/** Recreates `around()` and `restCam()` from the source using a dynamic chart point. */
+/** Chart-relative rest-camera moves, elevated to keep the wheel readable. */
 export const cameraRestForTarget = (
   point: Vector3,
   radius: number,
@@ -193,15 +299,15 @@ export const cameraRestForTarget = (
   };
 
   switch (move) {
-    case "orbitL": return orbit(24 - 46 * k, 8, base);
-    case "orbitR": return orbit(-26 + 48 * k, 10, base);
-    case "push": return orbit(-12 + 8 * k, 5, base * (1.25 - 0.45 * k), 40 - 6 * k);
-    case "crane": return orbit(12, 34 - 32 * k, base);
-    case "arc": return orbit(-55 + 80 * k, 18 - 10 * k, base * 1.15, 44);
-    case "dutch": return orbit(18 - 20 * k, 4, base * 0.95, 40, 0.24, 0.16 - 0.08 * k);
-    case "rise": return orbit(-8 + 14 * k, -16 + 24 * k, base, 42);
+    case "orbitL": return orbit(24 - 46 * k, 22, base);
+    case "orbitR": return orbit(-26 + 48 * k, 24, base);
+    case "push": return orbit(-12 + 8 * k, 22, base * (1.25 - 0.45 * k), 40 - 6 * k);
+    case "crane": return orbit(12, 48 - 25 * k, base);
+    case "arc": return orbit(-55 + 80 * k, 34 - 12 * k, base * 1.15, 44);
+    case "dutch": return orbit(18 - 20 * k, 21, base * 0.95, 40, 0.24, 0.16 - 0.08 * k);
+    case "rise": return orbit(-8 + 14 * k, 20 + 24 * k, base, 42);
     case "slide": {
-      const cam = orbit(0, 6, base);
+      const cam = orbit(0, 26, base);
       const tangent = new Vector3().crossVectors(UP, point.clone().setY(0).normalize());
       if (tangent.lengthSq() > 1e-8) {
         tangent.normalize();
@@ -227,7 +333,7 @@ export const cameraMacroForTarget = (
   const k = clamp(progress);
   const yaw0 = yaw0Override ?? ((Math.trunc(seed) * 37) % 40) - 20;
   const yaw = (yaw0 + (retrograde ? -14 : 14) * k) * (Math.PI / 180);
-  const pitch = (6 - 4 * k) * (Math.PI / 180);
+  const pitch = (22 - 5 * k) * (Math.PI / 180);
   const inward = point.clone().setY(0).normalize().negate();
   if (inward.lengthSq() < 1e-8) inward.set(0, 0, -1);
   const direction = inward.applyAxisAngle(UP, yaw);
@@ -301,7 +407,7 @@ export const cameraNakshatraForFilm = (
   const tangent = new Vector3().crossVectors(inward, UP);
   const side = relic.clone().sub(subject).dot(tangent) < 0 ? 1 : -1;
   const yaw = side * [35 - 12 * k, 28 + 15 * k, 51 - 8 * k][variant] * Math.PI / 180;
-  const pitch = [13 + 6 * k, 34 - 15 * k, 21 - 5 * k][variant] * Math.PI / 180;
+  const pitch = [21 + 6 * k, 38 - 15 * k, 27 - 6 * k][variant] * Math.PI / 180;
   const approach = variant === 2 ? 1 - 0.15 * k : 1;
   const distance = Math.max(13, subject.distanceTo(relic) * 1.87 + radius * 2.1) * approach * (1 - 0.21 * detail + 0.22 * pullBack);
   const pos = look.clone().addScaledVector(inward.applyAxisAngle(UP, yaw), distance * Math.cos(pitch))
@@ -322,8 +428,8 @@ const blendWindow = (progress: number, window: readonly [number, number], durati
 };
 
 /**
- * Full dynamic shot camera: the original move runs continuously, with optional macro and link beats,
- * then flies into the moving shot from the real preceding camera pose over 36 frames (1.5 seconds).
+ * The rest move runs continuously with optional macro and link beats. The entry flight starts at
+ * the preceding camera pose and takes a wider route when the focus changes zodiac sectors.
  */
 export const cameraTrackForTarget = ({
   point,
@@ -343,6 +449,7 @@ export const cameraTrackForTarget = ({
   seed = 0,
   ordinal = 0,
   retrograde = false,
+  shortExterior = false,
 }: CameraTrackOptions): FilmCam => {
   const k = clamp(progress);
   const rest = cameraRestForTarget(point, radius, move, k, portrait);
@@ -361,7 +468,10 @@ export const cameraTrackForTarget = ({
     target = mixCam(target, aspect, blend);
   }
   if (!start) return target;
-  const destination = cameraRestForTarget(point, radius, move, 0, portrait);
+  let destination = cameraRestForTarget(point, radius, move, 0, portrait);
+  if (shortExterior && !approach && windowDuration < 8 && needsExteriorReadingFlight(start, destination)) {
+    target = destination = cameraExteriorForReading(destination);
+  }
   // A focused reading should orbit its subject, not the centre of the zodiac.
   // Interpolate the camera offset in polar coordinates so opposite views never
   // cut through the planet or lose it halfway through the zoom.
@@ -383,10 +493,11 @@ export const cameraTrackForTarget = ({
     pose.pos = fromCylindrical(bearing(a) + turn * t, distance * Math.cos(pitch), distance * Math.sin(pitch)).add(pose.look);
     return pose;
   }
-  const flightSeconds = Math.min(cameraFlightSeconds(start, destination), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * 0.35));
+  const share = needsExteriorReadingFlight(start, destination) ? EXTERIOR_ENTRY_SHARE : 0.35;
+  const flightSeconds = Math.min(cameraReadingFlightSeconds(start, destination), Math.max(CAMERA_ENTRY_SECONDS, windowDuration * share));
   const flightDuration = Math.min(1, flightSeconds / windowDuration);
   if (k >= flightDuration) return target;
-  return cameraFlyArc(start, target, k / flightDuration, startVelocity, flightSeconds, destination);
+  return cameraReadingFlight(start, target, k / flightDuration, startVelocity, flightSeconds, destination);
 };
 
 /** Two-body slide used by the original twin-planet and node-axis shots. */
