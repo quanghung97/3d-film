@@ -76,7 +76,7 @@ test('builds a personal question for each All readings configuration', () => {
   ] };
   const questions = readingsForChart(personal).map(reading => [reading, filmReadingQuestion(reading, personal)]);
   assert.deepEqual(new Set(questions.map(([{target}]) => target.kind)),
-    new Set(['overview', 'ascendant', 'body', 'period', 'house', 'aspect', 'nakshatra']));
+    new Set(['overview', 'ascendant', 'body', 'period', 'house', 'sign', 'aspect', 'nakshatra']));
   assert.equal(new Set(questions.map(([, question]) => question)).size, questions.length);
   for (const [, question] of questions) assert.match(question, /ảnh hưởng đến tôi như thế nào\?/);
   assert.equal(questions.find(([reading]) => reading.id === 'body-jupiter')[1],
@@ -85,6 +85,7 @@ test('builds a personal question for each All readings configuration', () => {
   assert.match(questions.find(([reading]) => reading.id === 'period-1')[1], /Sao Mộc.*2026-01-01.*2042-01-01/);
   assert.match(questions.find(([reading]) => reading.id === 'aspect-jupiter-house-2')[1], /Sao Mộc.*[Nn]hà 2/);
   assert.match(questions.find(([reading]) => reading.label === 'Ashlesha')[1], /Ashlesha/);
+  assert.match(questions.find(([reading]) => reading.id === 'sign-4')[1], /Cự Giải/);
 });
 
 test('uses the resolved film scene for questions that share a chapter heading', () => {

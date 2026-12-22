@@ -12,7 +12,7 @@ export default {
   copy: {
     groups: {
       overview: "CHART OVERVIEW", ascendant: "ASC", planets: "PLANETS",
-      periods: "LIFE CHAPTERS", houses: "HOUSES", allHouses: "THE 12 HOUSES", aspects: "ASPECTS",
+      periods: "LIFE CHAPTERS", houses: "HOUSES", allHouses: "THE 12 HOUSES", signs: "ZODIAC SIGNS", aspects: "ASPECTS",
     },
     overview: {
       title: "A map of this sky",
@@ -42,6 +42,7 @@ export default {
     ascendantMeaning: (manner) => `You tend to meet new situations ${manner}.`,
     ascendantMansion: (mansion, quarter, theme) =>
       `The rising point falls in ${mansion}${quarter ? `, ${quarter.toLowerCase()}` : ""}${theme ? `, a lunar mansion associated with ${theme}` : ""}.`,
+    signMeaning: (sign, manner) => `In astrology, ${sign} describes a way of expressing planetary themes ${manner}.`,
     houseMeaning: (title, theme) => `${title} covers ${theme}.`,
     occupants: (names, count, aspect) =>
       `${names} ${count === 1 ? "occupies" : "occupy"} ${aspect ? "the receiving house" : "this house"}.`,

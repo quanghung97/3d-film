@@ -88,6 +88,7 @@ export class SkyTimeline {
   utcMs = 0;
   confirmedUtcMs: number | null = null;
   selectedPlanet: string | null = null;
+  selectionRevision = 0;
   pending: SkyRequest | null = null;
   failure: SkyRequest | null = null;
 
@@ -136,6 +137,7 @@ export class SkyTimeline {
     this.lastFrame = null;
     this.utcMs = 0;
     this.confirmedUtcMs = null;
+    this.selectionRevision = 0;
     this.close();
   }
 
@@ -173,6 +175,7 @@ export class SkyTimeline {
 
   select(planet: string | null) {
     this.selectedPlanet = planet;
+    this.selectionRevision++;
     this.notify();
   }
 

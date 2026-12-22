@@ -10,7 +10,7 @@ export default {
   copy: {
     groups: {
       overview: "RESUMEN DE LA CARTA", ascendant: "ASCENDENTE", planets: "PLANETAS",
-      periods: "ETAPAS DE VIDA", houses: "CASAS", allHouses: "LAS 12 CASAS", aspects: "ASPECTOS",
+      periods: "ETAPAS DE VIDA", houses: "CASAS", allHouses: "LAS 12 CASAS", signs: "SIGNOS DEL ZODÍACO", aspects: "ASPECTOS",
     },
     overview: {
       title: "Tu carta natal",
@@ -42,6 +42,7 @@ export default {
     ascendantMeaning: (manner) => `Tiendes a afrontar las situaciones nuevas ${manner}.`,
     ascendantMansion: (mansion, quarter, theme) =>
       `El punto ascendente cae en ${mansion}${quarter ? `, ${quarter.toLowerCase()}` : ""}${theme ? `, una mansión lunar asociada con ${theme}` : ""}.`,
+    signMeaning: (sign, manner) => `En astrología, ${sign} expresa los temas planetarios ${manner}.`,
     houseMeaning: (title, theme) => `${title} abarca ${theme}.`,
     occupants: (names, count, aspect) =>
       `${names} ${count === 1 ? "ocupa" : "ocupan"} ${aspect ? "la casa que recibe el aspecto" : "esta casa"}.`,

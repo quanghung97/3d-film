@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { cameraAspectForFilm, cameraNakshatraForFilm, cameraPacingForScene, pickCameraVariant } from '../interactive/src/camera_track.ts';
+import { cameraAspectForFilm, cameraNakshatraForFilm } from '../interactive/src/camera_track.ts';
 import { METEORS, OPENING_FRAMES, meteorHeadAt, meteorPhaseAt, meteorZoomAt } from '../interactive/src/opening_meteors.ts';
 
 const portraitCamera = (shot) => {
@@ -32,23 +32,6 @@ test('the opening train travels right to left, freezes together and zooms before
   assert.equal(meteorZoomAt(hold), 0);
   assert.ok(meteorZoomAt(zoom) > 0 && meteorZoomAt(zoom) < 1);
   assert.equal(meteorZoomAt(OPENING_FRAMES), 1);
-});
-
-test('each committed scene can change its camera and only adds beats the narration can hold', () => {
-  for (const scene of ['SKY', 'ASC', 'PLANET_HOUSE_SIGN', 'PLANET_NAKSHATRA', 'HOUSE_LORD', 'PLANET_ASPECT']) {
-    const choices = [0, 1, 2].map((seed) => pickCameraVariant(seed));
-    assert.equal(new Set(choices.map((variant) => cameraPacingForScene(scene, variant, 20).move)).size, 3);
-    for (const variant of choices) {
-      assert.notEqual(pickCameraVariant(variant, variant), variant);
-      assert.equal(cameraPacingForScene(scene, variant, 5).detailAt, undefined);
-    }
-  }
-  const medium = cameraPacingForScene('PLANET_HOUSE_SIGN', 1, 11);
-  assert.ok(medium.detailAt >= 3 && medium.detailAt <= 7);
-  assert.equal(medium.pullBackAt, undefined);
-  const long = cameraPacingForScene('PLANET_HOUSE_SIGN', 1, 20);
-  assert.ok(long.detailAt >= 3 && long.pullBackAt - long.detailAt >= 4 && 20 - long.pullBackAt >= 3);
-  assert.equal(cameraPacingForScene('PLANET_ASPECT', 1, 20).detailAt, undefined);
 });
 
 test('every aspect angle fits its source, destination and arc in the portrait stage', () => {

@@ -2,7 +2,7 @@ export type PlacementCopy = { planet: string; sign: string; degree?: string; hou
 
 export type ReadingCopy = {
   groups: {
-    overview: string; ascendant: string; planets: string; periods: string; houses: string; allHouses: string; aspects: string;
+    overview: string; ascendant: string; planets: string; periods: string; houses: string; allHouses: string; signs: string; aspects: string;
   };
   overview: {
     title: string;
@@ -31,6 +31,7 @@ export type ReadingCopy = {
   ascendantMeaning: (manner: string) => string;
   ascendantMansion: (mansion: string, quarter?: string, theme?: string) => string;
   houseMeaning: (title: string, theme: string) => string;
+  signMeaning: (sign: string, manner: string) => string;
   occupants: (names: string, count: number, aspect?: boolean) => string;
   emptyHouse: string;
   unlistedPlanets: string;

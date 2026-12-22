@@ -7,6 +7,7 @@ import { nakshatraRelicCenter } from '../interactive/src/nakshatra-relic-geometr
 import { applyCam, hitTargetAt, toScreen } from '../interactive/src/project.ts';
 import { curveFor } from '../src/fullfilm/aspect-curve.ts';
 import { bodyPos, bodyLongitude, skyOrbitPoint } from '../src/lib/astro.ts';
+import { HOUSE_GLYPH_RADIUS, HOUSE_MARKER_RADIUS, lonToVec } from '../src/lib/astro.ts';
 
 const chart = {
   mode: 'vedic', locale: 'en', birthTimeVerified: true, referenceDate: '2026-12-08',
@@ -108,7 +109,7 @@ test('a tap near the planet wins where an aspect line is within reach', () => {
   assert.ok(Math.hypot(near.x - point.x, near.y - point.y) * viewport.scale < 12);
   assert.deepEqual(hitTargetAt(near.x, near.y, chart, cam, viewport), { kind: 'body', id: 'jupiter' });
   assert.deepEqual(hitTargetAt(middle.x, middle.y, chart, cam, viewport), { kind: 'aspect', id: 'jupiter-9' });
-  assert.equal(hitTargetAt(middle.x, middle.y, chart, cam, viewport, false, false), null);
+  assert.notEqual(hitTargetAt(middle.x, middle.y, chart, cam, viewport, false, false)?.kind, 'aspect');
 });
 
 test('a planet or its aspect starts on the planet, shows each outgoing aspect and returns closer', () => {
@@ -150,6 +151,79 @@ test('a standalone Nakshatra uses three different views of the same relic and zo
   assert.ok(distances[0] > distances[1] && distances[1] > distances[2]);
   assert.ok(poses[0].pos.distanceTo(poses[1].pos) > 4);
   assert.ok(poses[1].pos.distanceTo(poses[2].pos) > 4);
+});
+
+test('a house tap establishes the sector and settles closer to its marker and sign', () => {
+  for (const id of ['house-9', 'house-11']) {
+    const reading = readingForChart(chart, id);
+    const shots = chartReadingShots(reading, chart);
+    assert.deepEqual(shots.map(({ reading }) => reading.id), [id, id]);
+    const first = shots[0].camera(1), detail = shots[1].camera(1);
+    assert.ok(detail.pos.distanceTo(detail.look) < first.pos.distanceTo(first.look));
+    assert.ok(Math.hypot(detail.look.x, detail.look.z) > 29);
+    assert.ok(Math.hypot(detail.look.x, detail.look.z) < 39);
+  }
+});
+
+test('zodiac glyphs have their own selectable readings, even without verified houses', () => {
+  const viewport = { width: 1080, height: 1920, scale: 390 / 1080, cameraFrame: { lift: 0, zoom: 1 } };
+  const cam = new Orbit().step(0, true);
+  const glyph = lonToVec(225, HOUSE_GLYPH_RADIUS, 0.05);
+  const roman = lonToVec(225, HOUSE_MARKER_RADIUS, 0.04);
+  applyCam(cam, viewport);
+  const signScreen = toScreen(glyph, viewport), houseScreen = toScreen(roman, viewport);
+  assert.deepEqual(hitTargetAt(signScreen.x, signScreen.y, chart, cam, viewport), { kind: 'sign', id: '8' });
+  assert.deepEqual(hitTargetAt(houseScreen.x, houseScreen.y, chart, cam, viewport), { kind: 'house', id: '9' });
+  for (const mode of ['vedic', 'western']) {
+    for (const locale of ['en', 'vi', 'es', 'fr', 'ja', 'ko', 'zh']) {
+      const unverified = { ...chart, mode, locale, birthTimeVerified: false, houses: undefined };
+      assert.equal(readingsForChart(unverified).filter(reading => reading.target.kind === 'sign').length, 12);
+      const selected = readingForChart(unverified, 'sign-8');
+      assert.ok(selected.text.length > 15);
+      assert.ok(!selected.target.houseNumber);
+      assert.deepEqual(hitTargetAt(signScreen.x, signScreen.y, unverified, cam, viewport), { kind: 'sign', id: '8' });
+      assert.ok(chartReadingShots(selected, unverified).length >= 2);
+    }
+  }
+});
+
+test('revisiting a planet, house, sign, ASC or mansion produces a different opening camera', () => {
+  for (const id of ['body-jupiter', 'house-9', 'sign-8', 'ascendant', 'nakshatra-9']) {
+    const selected = readingForChart(chart, id);
+    assert.ok(selected, id);
+    const openings = new Set();
+    for (let visit = 0; visit < 6; visit++) {
+      const shots = chartReadingShots(selected, chart, visit);
+      assert.ok(shots.length >= 2, id);
+      const pose = shots[0].camera(1);
+      openings.add(pose.pos.toArray().map(v => v.toFixed(2)).join('/'));
+      assert.ok(shots.every(shot => shot.duration > 0));
+    }
+    assert.ok(openings.size >= 3, id);
+  }
+});
+
+test('the 27 standalone articles vary elevation, direction and pacing instead of replaying one camera move', () => {
+  const compositions = new Set();
+  const rhythms = new Set();
+  for (let index = 1; index <= 27; index++) {
+    const reading = readingForChart(chart, `nakshatra-${index}`);
+    const relic = nakshatraRelicCenter(index - 1);
+    const shots = chartReadingShots(reading, chart);
+    const outward = relic.clone().setY(0).normalize();
+    const tangent = outward.clone().cross(relic.clone().set(0, 1, 0));
+    const signatures = shots.map((shot) => {
+      const offset = shot.camera(0.5).pos.clone().sub(relic);
+      const pitch = Math.asin(offset.y / offset.length()) * 180 / Math.PI;
+      const yaw = Math.atan2(offset.dot(tangent), offset.dot(outward)) * 180 / Math.PI;
+      assert.ok(pitch >= 20, 'the relic remains legible above the wheel');
+      return [Math.round(pitch / 5), Math.round(yaw / 10)].join(':');
+    });
+    compositions.add(signatures.join('/'));
+    rhythms.add(shots.map(({ duration }) => duration).join('/'));
+  }
+  assert.ok(compositions.size >= 5);
+  assert.ok(rhythms.size >= 3);
 });
 
 test('aspect lights follow the drawn endpoint between samples at 120 Hz', async () => {

@@ -1,5 +1,4 @@
 import { Box3, Quaternion, Vector3 } from "three";
-import type { FilmSceneTarget } from "./chart";
 import type { FilmCam } from "./cam";
 import { HOUSE_MARKER_RADIUS, LIFT, ZODIAC_GYRO_RADIUS, ZODIAC_OUTER_RADIUS } from "../../src/lib/astro.ts";
 
@@ -20,33 +19,6 @@ export type CameraMove = "orbitL" | "orbitR" | "push" | "crane" | "arc" | "dutch
 
 export const CAMERA_ENTRY_SECONDS = 1.5;
 export const EXTERIOR_ENTRY_SHARE = 0.85;
-
-const FILM_MOVES: Record<string, readonly CameraMove[]> = {
-  SKY: ["orbitL", "crane", "orbitR"],
-  ASC: ["orbitL", "crane", "push"],
-  PLANET_HOUSE_SIGN: ["arc", "crane", "push"],
-  PLANET_NAKSHATRA: ["rise", "orbitR", "push"],
-  HOUSE_LORD: ["crane", "orbitL", "arc"],
-  PLANET_ASPECT: ["arc", "push", "orbitR"],
-};
-
-export const pickCameraVariant = (seed: number, previous?: number) =>
-  previous === undefined ? seed % 3 : (previous + 1 + seed % 2) % 3;
-
-export const cameraPacingForScene = (scene: string, variant: number, speechSeconds: number) => {
-  const move = FILM_MOVES[scene][variant];
-  if (scene === "PLANET_ASPECT") {
-    return {
-      move,
-      aspectAt: speechSeconds >= 6.5 ? Math.min(6, speechSeconds * [0.34, 0.4, 0.46][variant]) : 0,
-      pullBackAt: speechSeconds >= 17 ? speechSeconds * 0.72 : undefined,
-    };
-  }
-  if (speechSeconds < 9) return { move };
-  const detailAt = Math.min(7, speechSeconds * [0.32, 0.39, 0.44][variant]);
-  const pullBackAt = speechSeconds >= 17 ? Math.max(detailAt + 4, speechSeconds * 0.72) : undefined;
-  return { move, detailAt, pullBackAt };
-};
 
 export type CameraTrackOptions = {
   /** World-space chart target, such as a planet, house marker or aspect midpoint. */
@@ -178,7 +150,7 @@ export const cameraExteriorForReading = (from: FilmCam, orbitSide?: number): Fil
   return { pos, look, fov: 52 };
 };
 
-const orbitBetweenPoses = (from: FilmCam, to: FilmCam, progress: number, destination = to) => {
+export const orbitBetweenPoses = (from: FilmCam, to: FilmCam, progress: number, destination = to): FilmCam => {
   const t = smooth(progress);
   const a = from.pos.clone().sub(from.look), b = to.pos.clone().sub(to.look);
   const bearing = cameraBearing(from), targetBearing = cameraBearing(destination);
@@ -255,22 +227,6 @@ const slerpDirection = (from: Vector3, to: Vector3, t: number) => {
   if (axis.lengthSq() < 1e-8) axis.copy(UP);
   axis.normalize();
   return from.clone().applyAxisAngle(axis, theta * t).normalize();
-};
-
-/** Maps dynamic reading targets to the eight camera moves from the Remotion film. */
-export const cameraMoveForTarget = (target: FilmSceneTarget, ordinal = 0): CameraMove => {
-  const key = (target.bodyId ?? target.id).toLowerCase().replace(/[^a-z]/g, "");
-  if (target.kind === "aspect") return "arc";
-  if (target.kind === "ascendant") return "orbitL";
-  if (target.kind === "house") return (["slide", "crane", "rise", "dutch"] as const)[(Number(target.houseNumber ?? key.replace(/\D/g, "")) + ordinal) % 4] ?? "slide";
-  if (target.kind === "period") return (["crane", "rise", "arc", "slide"] as const)[ordinal % 4];
-  const planetMoves: Record<string, CameraMove> = {
-    sun: "orbitR", moon: "rise", mercury: "push", venus: "orbitL", mars: "dutch",
-    jupiter: "slide", saturn: "crane", rahu: "arc", ketu: "orbitR",
-    northnode: "arc", southnode: "orbitR", ascendingnode: "arc", descendingnode: "orbitR",
-  };
-  if (target.kind === "overview") return "orbitL";
-  return planetMoves[key] ?? (["orbitL", "orbitR", "push", "crane", "arc", "dutch", "rise", "slide"] as const)[(ordinal + key.length) % 8];
 };
 
 /** Chart-relative rest-camera moves, elevated to keep the wheel readable. */
@@ -390,14 +346,6 @@ export const cameraAspectForFilm = (points: Vector3[], progress: number, portrai
   };
 };
 
-export const cameraSkyForFilm = (progress: number, portrait: boolean, variant: number, detail: number): FilmCam => {
-  const k = clamp(progress);
-  const yaw = [0.5 + 0.38 * k, -0.56 + 0.12 * k, 1.9 - 0.4 * k][variant];
-  const pitch = [0.83 + 0.15 * k, 1.35 - 0.43 * k, 0.96 + 0.12 * k][variant];
-  const distance = (portrait ? 148 : 124) * (1 - detail * 0.23);
-  return { pos: fromCylindrical(yaw, distance * Math.cos(pitch), distance * Math.sin(pitch)), look: new Vector3(), fov: 48 };
-};
-
 export const cameraNakshatraForFilm = (
   subject: Vector3, relic: Vector3, radius: number, progress: number, variant: number, detail: number, pullBack: number,
 ): FilmCam => {
@@ -498,20 +446,4 @@ export const cameraTrackForTarget = ({
   const flightDuration = Math.min(1, flightSeconds / windowDuration);
   if (k >= flightDuration) return target;
   return cameraReadingFlight(start, target, k / flightDuration, startVelocity, flightSeconds, destination);
-};
-
-/** Two-body slide used by the original twin-planet and node-axis shots. */
-export const cameraTwinForTargets = (
-  first: Vector3,
-  second: Vector3,
-  radius: number,
-  move: CameraMove,
-  progress: number,
-  window: readonly [number, number] = [0.3, 0.46],
-  portrait = true,
-): FilmCam => {
-  const k = clamp(progress);
-  const a = cameraRestForTarget(first, radius, move, k, portrait);
-  const b = cameraRestForTarget(second, radius, move, k, portrait);
-  return mixCam(a, b, smooth(clamp((k - window[0]) / (window[1] - window[0]))));
 };

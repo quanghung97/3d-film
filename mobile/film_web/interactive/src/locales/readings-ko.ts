@@ -11,7 +11,7 @@ export default {
   copy: {
     groups: {
       overview: "차트 개요", ascendant: "상승궁", planets: "행성",
-      periods: "인생의 장", houses: "하우스", allHouses: "12개 하우스", aspects: "어스펙트",
+      periods: "인생의 장", houses: "하우스", allHouses: "12개 하우스", signs: "황도 12궁", aspects: "어스펙트",
     },
     overview: {
       title: "하늘을 담은 지도",
@@ -42,6 +42,7 @@ export default {
     ascendantMeaning: (manner) => `새로운 상황에서는 ${manner} 대처하는 경향이 있습니다.`,
     ascendantMansion: (mansion, quarter, theme) =>
       `상승점은 ${mansion}${quarter ? ` ${quarter}` : ""}에 있습니다${theme ? `. 이 나크샤트라와 연관된 주제는 ${theme}입니다` : ""}.`,
+    signMeaning: (sign, manner) => `점성술에서는 ${sign}의 상징이 행성의 주제를 ${manner} 표현하는 것과 연결됩니다.`,
     houseMeaning: (title, theme) => `${title}에 해당하는 주제는 ${theme}입니다.`,
     occupants: (names, _count, aspect) => `${aspect ? "받는 하우스" : "이 하우스"}에 위치한 행성: ${names}.`,
     emptyHouse: "이 하우스에는 행성이 없습니다.",

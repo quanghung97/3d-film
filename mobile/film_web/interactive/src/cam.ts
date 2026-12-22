@@ -170,15 +170,23 @@ export class Orbit {
     }
   }
 
-  follow(body: string, point: Vector3, distance: number) {
-    if (this.followedBody !== body) {
-      this.focus(point, distance, 0, 0.55);
+  follow(body: string, point: Vector3, distance: number, view?: { yawOffset: number; pitch: number; retake?: boolean; start?: FilmCam }) {
+    if (this.followedBody !== body || view?.retake) {
+      if (view?.start) this.adopt(view.start, true);
+      this.focus(point, distance, view?.yawOffset ?? 0, view?.pitch ?? 0.55, 0, view?.start);
       this.followedBody = body;
       this.minDistance = MIN_FOCUS_DISTANCE;
     }
     this.targetGoal.copy(point);
     // Update the endpoint during the approach, then keep the body in frame.
-    if (this.move) this.move.to.target.copy(point);
+    if (this.move) {
+      const delta = point.clone().sub(this.move.to.target);
+      this.move.to.target.copy(point);
+      if (this.move.exterior) {
+        this.move.exterior.to.pos.add(delta);
+        this.move.exterior.to.look.add(delta);
+      }
+    }
     else this.target.copy(point);
   }
 

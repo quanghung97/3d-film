@@ -70,6 +70,8 @@ const regionsForTarget = (chart: FilmChartPayload, target: FilmSceneTarget) => {
     addBody(chart.bodies.find((body) => body.id === (target.bodyId ?? target.id)));
   } else if (target.kind === "house") {
     addHouse(houseNumberFor(target));
+  } else if (target.kind === "sign") {
+    addSign(Number(target.id) - 1);
   } else if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((item) => item.id === target.id);
     addBody(bodyForPlanet(aspect?.sourcePlanet));

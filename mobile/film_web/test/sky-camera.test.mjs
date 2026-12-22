@@ -277,6 +277,21 @@ test('reduced motion focuses immediately and manual zoom still follows the lates
   assert.ok(orbit.step(0, true).look.distanceTo(venus) < 1e-9);
 });
 
+test('live planet focus accepts a new cinematic angle without resetting it during tracking', () => {
+  const orbit = new Orbit();
+  const first = moon(25);
+  orbit.follow('Moon', first, 31, { yawOffset: 0.65, pitch: 0.9, retake: true });
+  const selected = orbit.step(0, true);
+  assert.ok(Math.abs(orbit.pitch - 0.9) < 1e-8);
+  const next = moon(26);
+  orbit.follow('Moon', next, 31, { yawOffset: 0.65, pitch: 0.9 });
+  const tracked = orbit.step(0, true);
+  assert.ok(tracked.look.distanceTo(next) < 1e-8);
+  assert.ok(tracked.pos.clone().sub(next).distanceTo(selected.pos.clone().sub(first)) < 1e-8);
+  orbit.follow('Moon', next, 31, { yawOffset: -0.4, pitch: 0.65, retake: true });
+  assert.ok(orbit.step(0, true).pos.distanceTo(tracked.pos) > 1);
+});
+
 test('dragging the wide overview never flattens the wheel edge-on', () => {
   const width = 369, height = 800, header = 140, dock = 485;
   const ring = Array.from({ length: 72 }, (_, i) => lonToVec(i * 5, ZODIAC_GYRO_RADIUS));

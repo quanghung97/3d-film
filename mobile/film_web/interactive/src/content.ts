@@ -1,5 +1,5 @@
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
-import { ascendantLongitude, signIndex } from "../../src/lib/astro.ts";
+import { ascendantLongitude, SIGN_EN, signIndex } from "../../src/lib/astro.ts";
 import { PATTERNS } from "../../src/storyboard/placement.ts";
 import { planetKey } from "../../src/fullfilm/config.ts";
 import { filmLabels, filmLocale, type FilmLocale } from "./film-locales.ts";
@@ -182,6 +182,22 @@ const houseReadingFor = (chart: FilmChartPayload, number: number, { copy, planet
   };
 };
 
+const signReadingFor = (chart: FilmChartPayload, index: number, context: ReadingContext): FilmReading => {
+  const { copy, signName, signStyle, listPlanets, locale } = context;
+  const canonical = SIGN_EN[index];
+  const name = signName(canonical);
+  const occupants = chart.bodies.filter((body) => signIndex(body.sign) === index);
+  const text = [
+    copy.signMeaning(name, signStyle(canonical)!),
+    ...occupants.map((body) => copy.placement({
+      ...context.placement(body), house: chart.birthTimeVerified ? body.houseNumber : undefined,
+    }, true)),
+  ].join(" ");
+  return { id: `sign-${index + 1}`, target: { kind: "sign", id: String(index + 1) }, kind: "fact",
+    kicker: copy.groups.signs, label: name, data: occupants.length ? listPlanets(occupants.map(body => body.planet)) : copy.unlistedPlanets,
+    text, group: "sign", locale };
+};
+
 const aspectReadingFor = (chart: FilmChartPayload, aspect: NonNullable<FilmChartPayload["aspects"]>[number], context: ReadingContext): FilmReading => {
   const { copy, planetName, signName, planetTheme, houseTheme, listPlanets, locale } = context;
   const body = bodyFor(chart, aspect.sourcePlanet);
@@ -257,7 +273,7 @@ export const readingsForChart = (chart: FilmChartPayload): FilmReading[] => {
     .map((number) => houseReadingFor(chart, number, context));
   const aspects = (chart.aspects ?? []).map((aspect) => aspectReadingFor(chart, aspect, context));
   const readings = [overviewReading(chart, context), ...(ascendant ? [ascendant] : []), ...bodies, ...periods,
-    ...houses, ...aspects, ...nakshatraReadings(context.locale)];
+    ...houses, ...SIGN_EN.map((_, index) => signReadingFor(chart, index, context)), ...aspects, ...nakshatraReadings(context.locale)];
   chartReadings.set(chart, readings);
   return readings;
 };
@@ -272,6 +288,7 @@ export const groupsForChart = (chart: FilmChartPayload): ReadingGroup[] => {
     { title: labels.planets, ids: ids("body") },
     { title: labels.periods, ids: ids("period") },
     { title: houseIds.length === 12 ? labels.allHouses : labels.houses, ids: houseIds },
+    { title: labels.signs, ids: ids("sign") },
     { title: labels.aspects, ids: ids("aspect") },
     { title: filmLabels(chart.locale).mansions[chart.mode], ids: ids("nakshatra") },
   ];

@@ -6,7 +6,7 @@ export default {
   copy: {
     groups: {
       overview: "チャートの概要", ascendant: "アセンダント", planets: "惑星",
-      periods: "人生の章", houses: "ハウス", allHouses: "12ハウス", aspects: "アスペクト",
+      periods: "人生の章", houses: "ハウス", allHouses: "12ハウス", signs: "12星座", aspects: "アスペクト",
     },
     overview: {
       title: "星空を映す地図",
@@ -37,6 +37,7 @@ export default {
     ascendantMeaning: (manner) => `新しい状況では、あなたは${manner}傾向があります。`,
     ascendantMansion: (mansion, quarter, theme) =>
       `アセンダントは${mansion}${quarter ? `の${quarter}` : ""}にあります${theme ? `。この月宿は${theme}と結びついています` : ""}。`,
+    signMeaning: (sign, manner) => `占星術では、${sign}は惑星のテーマを、${manner}ことで表すサインです。`,
     houseMeaning: (title, theme) => `${title}が扱うテーマは${theme}です。`,
     occupants: (names, _count, aspect) => `${aspect ? "受け側のハウス" : "このハウス"}に位置する惑星：${names}。`,
     emptyHouse: "このハウスに惑星はありません。",

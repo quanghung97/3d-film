@@ -6,7 +6,7 @@ export default {
   copy: {
     groups: {
       overview: "TỔNG QUAN LÁ SỐ", ascendant: "CUNG MỌC", planets: "HÀNH TINH",
-      periods: "CÁC GIAI ĐOẠN", houses: "CÁC NHÀ", allHouses: "12 NHÀ", aspects: "GÓC CHIẾU",
+      periods: "CÁC GIAI ĐOẠN", houses: "CÁC NHÀ", allHouses: "12 NHÀ", signs: "12 CUNG HOÀNG ĐẠO", aspects: "GÓC CHIẾU",
     },
     overview: {
       title: "Tổng quan lá số",
@@ -36,6 +36,7 @@ export default {
     ascendantMeaning: (manner) => `Khi gặp tình huống mới, bạn thường ${manner}.`,
     ascendantMansion: (mansion, quarter, theme) =>
       `Cung Mọc nằm trong ${mansion}${quarter ? `, ${quarter.toLowerCase()}` : ""}${theme ? `, cung trăng gắn với ${theme}` : ""}.`,
+    signMeaning: (sign, manner) => `Trong chiêm tinh, cung ${sign} thể hiện năng lượng hành tinh qua cách ${manner}.`,
     houseMeaning: (title, theme) => `${title} liên quan đến ${theme}.`,
     occupants: (names, _count, aspect) => `${names} nằm trong ${aspect ? "nhà nhận góc chiếu" : "nhà này"}.`,
     emptyHouse: "Nhà này không có hành tinh.",

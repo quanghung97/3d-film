@@ -6,7 +6,7 @@ export default {
   copy: {
     groups: {
       overview: "VUE D’ENSEMBLE DU THÈME", ascendant: "ASCENDANT", planets: "PLANÈTES",
-      periods: "CHAPITRES DE VIE", houses: "MAISONS", allHouses: "LES 12 MAISONS", aspects: "ASPECTS",
+      periods: "CHAPITRES DE VIE", houses: "MAISONS", allHouses: "LES 12 MAISONS", signs: "SIGNES DU ZODIAQUE", aspects: "ASPECTS",
     },
     overview: {
       title: "Votre thème natal",
@@ -38,6 +38,7 @@ export default {
     ascendantMeaning: (manner) => `Vous avez tendance à aborder les nouvelles situations ${manner}.`,
     ascendantMansion: (mansion, quarter, theme) =>
       `Le point ascendant se trouve dans ${mansion}${quarter ? `, ${quarter.toLowerCase()}` : ""}${theme ? `, une demeure lunaire associée à ${theme}` : ""}.`,
+    signMeaning: (sign, manner) => `En astrologie, ${sign} décrit une façon d’exprimer les thèmes planétaires ${manner}.`,
     houseMeaning: (title, theme) => `${title} concerne ${theme}.`,
     occupants: (names, count, aspect) =>
       `${names} ${count === 1 ? "occupe" : "occupent"} ${aspect ? "la maison qui reçoit l’aspect" : "cette maison"}.`,

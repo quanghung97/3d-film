@@ -1833,6 +1833,15 @@ void main() {
       '''),
       isTrue,
     );
+    expect(
+      await _has(web, '''
+        [...document.querySelectorAll('.drawer h3')].some(heading =>
+          heading.textContent === 'ZODIAC SIGNS' &&
+          heading.parentElement.querySelectorAll('.chip').length === 12)
+      '''),
+      isTrue,
+      reason: 'All twelve signs have their own Explore readings.',
+    );
     await web.runJavaScript('''
       [...document.querySelectorAll('.drawer h3')]
         .find(heading => heading.textContent === 'Nakshatra').scrollIntoView();
@@ -1851,6 +1860,33 @@ void main() {
         window.filmChartPlaybackRequests.length === 0 &&
         document.querySelector('.film-opening-controls, [aria-label="Pause film"]') === null
       '''),
+      isTrue,
+    );
+    await web.runJavaScript('''
+      document.querySelector('[data-film-reading-action="sky"]').click();
+    ''');
+    await _until(tester, 'returned to the chart to choose a sign', () {
+      return _has(
+        web,
+        "document.querySelector('[data-film-all-readings]') !== null",
+      );
+    });
+    await web.runJavaScript(
+      "document.querySelector('[data-film-all-readings]').click()",
+    );
+    await _until(tester, 'listed the independent signs', () {
+      return _has(web, '''
+        [...document.querySelectorAll('.drawer .chip')]
+          .some(button => button.querySelector('span')?.textContent === 'Scorpio')
+      ''');
+    });
+    await web.runJavaScript('''
+      [...document.querySelectorAll('.drawer .chip')]
+        .find(button => button.querySelector('span')?.textContent === 'Scorpio').click();
+    ''');
+    await showsReading('Scorpio');
+    expect(
+      await _has(web, 'window.filmChartPlaybackRequests.length === 0'),
       isTrue,
     );
     await tester.pumpWidget(const SizedBox.shrink());
@@ -2501,14 +2537,38 @@ void main() {
         isTrue,
         reason: 'The three detail dates come from the card milestones.',
       );
+      final upcomingLayout = await web.runJavaScriptReturningResult('''
+        (() => {
+          const panel = document.querySelector('.film-upcoming-panel');
+          const scale = parseFloat(getComputedStyle(panel).getPropertyValue('--film-story-text-scale')) || 1;
+          const compact = window.innerWidth < window.innerHeight && window.innerHeight <= 660;
+          const ceiling = compact
+            ? Math.min(59, Math.max(44, 44 + 16 * (scale - 1)))
+            : Math.min(55, Math.max(42, 42 + 12 * (scale - 1)));
+          const paragraphs = [...panel.querySelectorAll('.film-caption-markdown > *')];
+          return JSON.stringify({
+            ratio: panel.offsetHeight / panel.closest('.layer').offsetHeight,
+            ceiling: ceiling / 100,
+            background: getComputedStyle(panel).backgroundColor,
+            margins: paragraphs.map(p => parseFloat(getComputedStyle(p).marginTop)),
+            width: window.innerWidth, height: window.innerHeight, scale
+          });
+        })()
+      ''');
+      debugPrint('Upcoming Story layout: $upcomingLayout');
       expect(
         await has('''
         (() => {
           const panel = document.querySelector('.film-upcoming-panel');
-          const paragraph = panel.querySelector('.film-caption-markdown > p');
+          const paragraphs = [...panel.querySelectorAll('.film-caption-markdown > *')];
+          const scale = parseFloat(getComputedStyle(panel).getPropertyValue('--film-story-text-scale')) || 1;
+          const compact = window.innerWidth < window.innerHeight && window.innerHeight <= 660;
+          const ceiling = compact
+            ? Math.min(59, Math.max(44, 44 + 16 * (scale - 1)))
+            : Math.min(55, Math.max(42, 42 + 12 * (scale - 1)));
           return getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)' &&
-            panel.offsetHeight < panel.closest('.layer').offsetHeight * 0.43 &&
-            parseFloat(getComputedStyle(paragraph).marginTop) >= 20;
+            panel.offsetHeight < panel.closest('.layer').offsetHeight * (ceiling / 100 + 0.01) &&
+            paragraphs.slice(1).some(paragraph => parseFloat(getComputedStyle(paragraph).marginTop) >= 20);
         })()
       '''),
         isTrue,
@@ -2602,10 +2662,13 @@ void main() {
           const layer = story.closest('.layer');
           const overlay = layer.getBoundingClientRect();
           const scale = overlay.width / layer.offsetWidth;
+          const textScale = $filmTextScale;
           return Math.abs(window.innerWidth - 320) <= 1 &&
             Math.abs(overlay.width - window.innerWidth) <= 1 &&
             Math.abs(overlay.height - window.innerHeight) <= 1 &&
-            parseFloat(getComputedStyle(story).fontSize) * scale > $narrowStoryFontSize * 1.5 &&
+            Math.abs(textScale - 1.6) < 0.02 &&
+            parseFloat(getComputedStyle(story).fontSize) * scale >=
+              $narrowStoryFontSize * (1.6 / $originalFilmTextScale) * 0.98 &&
             story.clientHeight > 0 && story.scrollHeight > story.clientHeight &&
             getComputedStyle(topics).overflowX === 'auto' &&
             topics.querySelector('[aria-pressed=true]').dataset.upcomingTopic === 'relationships' &&
@@ -2672,14 +2735,28 @@ void main() {
       );
       await _until(
         tester,
-        'framed Mars while the Story introduced the receiver',
+        'framed one of the two actual planets while introducing the aspect',
         () => has('''
-          document.querySelector('[data-upcoming-shot="aspect-receiver"]') !== null &&
-          Number(document.querySelector('[data-upcoming-shot="aspect-receiver"]').dataset.upcomingShotProgress) > 0.35 &&
-          document.querySelector('[data-sky-body="Mars"]') !== null
+          (() => {
+            const shot = document.querySelector('[data-upcoming-shot]');
+            const body = shot?.dataset.upcomingShot === 'aspect-receiver' ? 'Mars'
+              : shot?.dataset.upcomingShot === 'aspect-source' ? 'Rahu' : null;
+            return body && Number(shot.dataset.upcomingShotProgress) > 0.35 &&
+              document.querySelector('[data-sky-body="' + body + '"]') !== null;
+          })()
         '''),
       );
       await _captureUpcoming(tester, 'after-aspect-receiver');
+      expect(
+        await has('''
+          ['portrait', 'planet-orbit', 'ring-glide', 'foreground'].includes(
+            document.querySelector('[data-upcoming-shot]')?.dataset.upcomingComposition
+          )
+        '''),
+        isTrue,
+        reason:
+            'Upcoming uses a shared cinematic composition for the receiving planet.',
+      );
       await _until(
         tester,
         'revealed the signed Rahu to Mars arc in the dedicated camera shot',
@@ -2692,6 +2769,14 @@ void main() {
         '''),
       );
       await _captureUpcoming(tester, 'after-aspect-signed-arc');
+      expect(
+        await has('''
+          document.querySelector('[data-upcoming-shot="aspect-arc"]')?.dataset.upcomingComposition === 'aspect-wide' ||
+          document.querySelector('[data-upcoming-shot="aspect-arc"]')?.dataset.upcomingComposition === 'overhead'
+        '''),
+        isTrue,
+        reason: 'The exact aspect beat establishes the full signed arc.',
+      );
       final readingScroll = double.parse(
         (await web.runJavaScriptReturningResult('''
           (() => {
@@ -4118,6 +4203,78 @@ void main() {
     await _until(tester, 'received the complete Film timeline', () {
       return _has(web, 'window.filmTestPlan?.streaming !== true');
     });
+    // Observe the real Three.js camera through a long placement reading.
+    // Both the whole-house context and the close planet should be visible.
+    await web.runJavaScript('''
+      window.filmTestPlacement = window.filmTestPlan.segments.find(segment => segment.id === 'personality');
+      window.filmTestCompositions = [];
+    ''');
+    for (final fraction in [0.15, 0.27, 0.39, 0.51, 0.63, 0.75, 0.87, 0.97]) {
+      await web.runJavaScript('''
+        window.filmTestSeekFrame = window.filmTestFrame;
+        window.filmTestSetClock(window.filmTestPlacement.start +
+          window.filmTestPlacement.duration * $fraction, false);
+      ''');
+      await _until(tester, 'rendered the narrated placement composition', () {
+        return _has(
+          web,
+          'window.filmTestFrame >= window.filmTestSeekFrame + 2',
+        );
+      });
+      await web.runJavaScript('''
+        window.filmTestCompositions.push(window.filmTestCamera.position.toArray());
+      ''');
+    }
+    expect(
+      await _has(web, '''
+        (() => {
+          const poses = window.filmTestCompositions;
+          const radius = ([x, y, z]) => Math.hypot(x, z);
+          return poses.some(pose => radius(pose) > 74) &&
+            poses.some(([x, y, z]) => y < 16 && Math.hypot(x, z) > 25);
+        })()
+      '''),
+      isTrue,
+      reason:
+          'A long placement includes a close planet and an exterior house composition',
+    );
+    await web.runJavaScript('''
+      const other = window.filmTestPlan.segments.find(segment => segment.id === 'strengths');
+      window.filmTestSetClock(other.start + other.duration * 0.7, false);
+      window.filmTestSeekFrame = window.filmTestFrame;
+      window.filmTestSetClock(window.filmTestPlacement.start +
+        window.filmTestPlacement.duration * 0.39, false);
+    ''');
+    await _until(
+      tester,
+      'restored the same narrated composition after seeking',
+      () {
+        return _has(web, '''
+        window.filmTestFrame >= window.filmTestSeekFrame + 2 &&
+        window.filmTestCamera.position.distanceTo(
+          window.filmTestCamera.position.clone().fromArray(window.filmTestCompositions[2])
+        ) < 0.001
+      ''');
+      },
+    );
+    await web.runJavaScript('''
+      document.querySelector('[data-film-reading-action="replay"]').click();
+      window.filmTestSeekFrame = window.filmTestFrame;
+      window.filmTestSetClock(window.filmTestPlacement.start +
+        window.filmTestPlacement.duration * 0.97, false);
+    ''');
+    await _until(
+      tester,
+      'replayed the reading from a different camera angle',
+      () {
+        return _has(web, '''
+        window.filmTestFrame >= window.filmTestSeekFrame + 2 &&
+        window.filmTestCamera.position.distanceTo(
+          window.filmTestCamera.position.clone().fromArray(window.filmTestCompositions.at(-1))
+        ) > 0.5
+      ''');
+      },
+    );
     await web.runJavaScript('''
       window.AstaraFilm.setNarrationClock = window.filmTestSetClock;
       window.AstaraFilm.setNarrationClock(window.filmTestPlan.totalDuration, false);

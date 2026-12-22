@@ -3,27 +3,27 @@ import { Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { chartAtSkySample, sky, skyChart } from "./film-sky";
 import { upcoming } from "./film-upcoming";
-import { cameraForUpcoming, upcomingCue, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, type UpcomingStage } from "./upcoming-direction";
+import { cameraForUpcoming, fitUpcomingTimeline, upcomingCameraAt, upcomingCue, upcomingFlight, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, type UpcomingComposition, type UpcomingStage } from "./upcoming-direction";
 import { sceneMilestones, type EventCard, type EventTopic } from "./upcoming-events";
 import type { SkySample } from "./sky-timeline";
 import { nextReadingId, previousReadingId, readingForChart, readingsForChart, type FilmReading } from "./content";
 import { audio, type AudioEvent } from "./audio";
 import { sfxEventsForOpening, sfxEventsForScene, sfxEventsForTarget, type FilmSceneBeat } from "./sfx";
 import { CLOSING_DURATION, OPENING_DURATION } from "./FilmOpening";
-import { BODY_RADII, HOUSE_MARKER_RADIUS, SIGN_ART_SCALE, ascendantLongitude, bodyLongitude, bodyPos, houseMid, skyBodyPositions } from "../../src/lib/astro";
+import { BODY_RADII, HOUSE_MARKER_RADIUS, SATURN_RING_SCALE, SIGN_ART_SCALE, skyBodyPositions } from "../../src/lib/astro";
 import {
-  CAMERA_ENTRY_SECONDS, EXTERIOR_ENTRY_SHARE, cameraAspectForFilm, cameraExteriorForReading, cameraFlyArc, cameraMacroForTarget, cameraMoveForTarget, cameraNakshatraForFilm, cameraPacingForScene,
-  cameraReadingDeparture, cameraReadingFlight, cameraReadingFlightSeconds, cameraRestForTarget, cameraSkyForFilm, cameraTrackForTarget, cameraTwinForTargets,
-  differentReadingSectors, needsExteriorReadingFlight, pickCameraVariant, type CameraMove,
+  CAMERA_ENTRY_SECONDS, cameraReadingDeparture, cameraReadingFlight, cameraReadingFlightSeconds,
+  cameraRestForTarget, differentReadingSectors, needsExteriorReadingFlight, orbitBetweenPoses,
 } from "./camera_track";
-import { cloneCam, mixCam, Orbit, type FilmCam } from "./cam";
+import { cloneCam, Orbit, type FilmCam } from "./cam";
+import { planCinematicCamera } from "./cinematic-direction";
+import { aspectPathsFor, cameraSubjectForReading, planetComposition, type ShotKind } from "./cinematic-shots";
 import { PORTRAIT } from "./layout";
-import { aspectCurve, focusPointForTarget, type ChartHit } from "./project";
+import { focusPointForTarget, type ChartHit } from "./project";
 import { filmChapterTitles, filmOverviewReadings, filmParagraphStarts, filmReadingSeconds, filmSentences, spokenFilmText } from "./film-manifest";
 import { C, bump, type SceneBeat } from "./store";
 import { NarrationClock } from "./narration-clock";
 import { extendsFilmNarration, matchesFilmNarration, type NarrationPlan } from "./narration-plan";
-import { nakshatraRelicPosition } from "./nakshatra-relic-geometry";
 import { chartReadingShots, type ChartReadingShot } from "./chart-reading-shots";
 
 export const orbit = new Orbit();
@@ -85,10 +85,15 @@ let playbackCameraTrack: PlaybackCameraTrack | null = null;
 let chartReadingCamera: {
   shots: ChartReadingShot[]; index: number; elapsed: number; from: FilmCam; velocity?: Vector3; flight?: number; destination?: FilmCam;
 } | null = null;
+const chartCameraVisits = new Map<string, number>();
+let lastChartOpening: ShotKind | undefined;
+let skyFocus: { revision: number; yawOffset: number; pitch: number } | null = null;
 let playbackEvents: AudioEvent[] = [];
 let filmReturnPoint: { filmId: string; clock: number; elapsed: number; index: number; opening: boolean; narration: boolean } | null = null;
-const readingCameraChoices = new Map<string, { variant: number; start?: FilmCam; startVelocity?: Vector3 }>();
-const lastVariantByScene = new Map<string, number>();
+type ReadingCameraChoice = { seed: number; sequence?: ShotKind[]; start?: FilmCam; startVelocity?: Vector3 };
+const readingCameraChoices = new Map<string, ReadingCameraChoice>();
+const recentCameraSequences: ShotKind[][] = [];
+const recentUpcomingSequences: UpcomingComposition[][] = [];
 let cameraSeed = 0;
 
 declare global {
@@ -142,41 +147,20 @@ type SceneCue = {
   target?: FilmSceneTarget;
 };
 
-type ReadingDirection = ReturnType<typeof cameraPacingForScene> & {
-  scene: string; variant: number; leadSeconds: number; start?: FilmCam; startVelocity?: Vector3;
-};
-
 type PlaybackCameraTrack = {
-  point: Vector3;
-  lead?: { point: Vector3; move: CameraMove };
-  direction?: ReadingDirection;
-  radius: number;
-  move: CameraMove;
   durationSeconds: number;
-  portrait: boolean;
-  start?: FilmCam;
+  camera: (elapsed: number, approach?: FilmCam) => FilmCam;
+  beats: SceneCue[];
   approach?: FilmCam;
-  /** Camera velocity at the cut, in world units per second, carried into the entry flight. */
-  startVelocity?: Vector3;
-  macroWindow?: readonly [number, number];
-  exitStart?: number;
-  shortExterior?: boolean;
-  aspectPoints?: Vector3[];
-  aspectWindow?: readonly [number, number];
-  nakshatra?: Vector3;
-  twinPoints?: [Vector3, Vector3];
-  twinRadius?: number;
-  twinWindow?: readonly [number, number, number];
-  seed: number;
-  retrograde: boolean;
-  ordinal: number;
 };
 
 const shotFor = (target: FilmSceneTarget) => {
-  // Start on the same side of the planet as the narrated close-up.
-  if (target.kind === "body") return { distance: BODY_FOCUS_DISTANCE, yaw: Math.PI, pitch: 0.42, roll: 0 };
   const seed = [...`${target.kind}:${target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, shotNumber++ * 97);
-  const distances = { overview: Orbit.DIST, ascendant: 31, body: BODY_FOCUS_DISTANCE, house: 39, aspect: 58, period: 34, nakshatra: 24 };
+  // Keep direct planet browsing focused and inside the wheel, with a new diagonal.
+  if (target.kind === "body") return {
+    distance: BODY_FOCUS_DISTANCE, yaw: Math.PI + [-0.28, 0.12, 0.31][seed % 3], pitch: [0.42, 0.55, 0.67][Math.floor(seed / 3) % 3], roll: 0,
+  };
+  const distances = { overview: Orbit.DIST, ascendant: 31, body: BODY_FOCUS_DISTANCE, house: 39, sign: 28, aspect: 58, period: 34, nakshatra: 24 };
   const pitches = [0.44, 0.55, 0.69, 0.83];
   const rolls = [-0.075, 0, 0.075];
   return {
@@ -235,42 +219,6 @@ const relatedAspectsFor = (reading: FilmReading, chart: FilmChartPayload, body: 
 
 const statusFor = (body: FilmChartPayload["bodies"][number] | null) => body?.statusCategory ?? body?.status;
 const isCombustBody = (body: FilmChartPayload["bodies"][number] | null) => !!body?.isCombust || /combust/i.test(body?.combustType ?? "");
-const isRetrogradeBody = (body: FilmChartPayload["bodies"][number] | null) => body?.motion === "retrograde" || /retrograde/i.test(`${body?.statusCategory ?? ""} ${body?.status ?? ""}`);
-
-const aspectPointsFor = (aspect: NonNullable<FilmChartPayload["aspects"]>[number], chart: FilmChartPayload) => {
-  const body = chart.bodies.find((candidate) => candidate.planet === aspect.sourcePlanet);
-  if (!body) return undefined;
-  const source = bodyPos(body, chart);
-  const destination = houseMid(chart, aspect.targetHouseNumber, 44, 0.1);
-  return source && destination ? [source, destination] : undefined;
-};
-
-const twinTargetsFor = (body: FilmChartPayload["bodies"][number] | null, chart: FilmChartPayload) => {
-  const northNames = new Set(["rahu", "northnode", "ascendingnode"]);
-  const southNames = new Set(["ketu", "southnode", "descendingnode"]);
-  const nameOf = (candidate: FilmChartPayload["bodies"][number]) => candidate.planet.trim().toLowerCase().replace(/[^a-z]/g, "");
-  let pair: [FilmChartPayload["bodies"][number], FilmChartPayload["bodies"][number]] | undefined;
-  if (chart.birthTimeVerified && body?.houseNumber !== undefined) {
-    const other = chart.bodies.find((candidate) => candidate.id !== body.id && candidate.houseNumber === body.houseNumber);
-    if (other) pair = [body, other];
-  }
-  if (!pair && body) {
-    const north = chart.bodies.find((candidate) => northNames.has(nameOf(candidate)));
-    const south = chart.bodies.find((candidate) => southNames.has(nameOf(candidate)));
-    if (north && south && (north.id === body.id || south.id === body.id)) pair = body.id === south.id ? [south, north] : [north, south];
-  }
-  if (!pair) return null;
-  const first = bodyPos(pair[0], chart);
-  const second = bodyPos(pair[1], chart);
-  if (!first || !second) return null;
-  return {
-    points: [first, second] as [Vector3, Vector3],
-    radius: Math.max(BODY_RADII[pair[0].planet] ?? 0.72, BODY_RADII[pair[1].planet] ?? 0.72),
-  };
-};
-
-const smooth = (value: number) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
-
 /** Camera pose and velocity of the last rendered frame, so a cut can carry the camera's momentum. */
 let cameraMotion: { cam: FilmCam; at: number; velocity: Vector3 } | null = null;
 const trackCameraMotion = () => {
@@ -292,212 +240,131 @@ const lordshipTransitionAt = (duration: number) => duration < LORDSHIP_MINIMUM_S
 
 const resetCameraDirections = () => {
   readingCameraChoices.clear();
-  lastVariantByScene.clear();
+  recentCameraSequences.length = 0;
   cameraSeed = Math.floor(Math.random() * 0x100000000);
 };
 
-const assignCameraVariant = (reading: FilmReading, chart: FilmChartPayload, replay = false) => {
-  const scene = reading.ruleScene!;
-  const previous = readingCameraChoices.get(reading.id);
+const cameraChoiceKey = (readingId: string) =>
+  `${singleNarrationPlan ? "single" : playingOverview ? "overview" : "film"}:${readingId}`;
+
+const cameraChoiceFor = (reading: FilmReading, chart: FilmChartPayload, replay = false) => {
+  const key = cameraChoiceKey(reading.id);
+  const previous = readingCameraChoices.get(key);
   if (!replay && previous) return previous;
   const identity = `${chart.film?.id}:${reading.id}:${reading.target.id}`;
-  const seed = replay ? Math.floor(Math.random() * 0x100000000)
-    : [...identity].reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0, cameraSeed);
-  const variant = pickCameraVariant(seed, replay ? previous?.variant : lastVariantByScene.get(scene));
-  const choice = { variant, start: C.cam ? cloneCam(C.cam) : undefined, startVelocity: C.cam ? cameraVelocity() : undefined };
-  readingCameraChoices.set(reading.id, choice);
-  lastVariantByScene.set(scene, variant);
+  let seed = [...identity].reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0,
+    replay ? Math.floor(Math.random() * 0x100000000) : cameraSeed);
+  if (replay && previous) {
+    // Even when a short reading can hold only one kind of composition, replay
+    // approaches it from the other side of the chart.
+    seed = seed - seed % 6 + (previous.seed % 6 + 3) % 6;
+    if (previous.sequence && recentCameraSequences.at(-1) !== previous.sequence) {
+      recentCameraSequences.push(previous.sequence);
+      if (recentCameraSequences.length > 8) recentCameraSequences.shift();
+    }
+  }
+  const choice: ReadingCameraChoice = { seed, start: C.cam ? cloneCam(C.cam) : undefined, startVelocity: C.cam ? cameraVelocity() : undefined };
+  readingCameraChoices.set(key, choice);
   return choice;
 };
 
-const directionForReading = (reading: FilmReading, chart: FilmChartPayload, duration: number): ReadingDirection | undefined => {
-  if (!reading.ruleScene || C.reduced) return;
-  const choice = assignCameraVariant(reading, chart);
-  const leadSeconds = reading.leadTarget ? lordshipTransitionAt(duration) : 0;
-  const spoken = C.speechDuration || filmReadingSeconds(reading.plainText ?? reading.text, reading.locale ?? "en", undefined, C.readingRate) - 1.25;
-  return { ...cameraPacingForScene(reading.ruleScene, choice.variant, Math.max(0, spoken - leadSeconds)), ...choice, scene: reading.ruleScene, leadSeconds };
-};
-
 const cameraTrackForReading = (
-  reading: FilmReading, chart: FilmChartPayload, duration: number, ordinal: number, direction: ReadingDirection | undefined, start?: FilmCam,
-  startVelocity?: Vector3,
+  reading: FilmReading, chart: FilmChartPayload, duration: number, ordinal: number,
 ): PlaybackCameraTrack | null => {
-  const overview = reading.target.kind === "overview";
-  if (overview && !direction) return null;
-  const body = bodyForTarget(reading.target, chart);
-  const point = overview ? new Vector3() : direction?.scene === "PLANET_ASPECT" && body
-    ? bodyPos(body, chart) : focusPointForTarget(reading.target, chart);
+  const point = cameraSubjectForReading(reading, chart);
   if (!point) return null;
-  const aspects = relatedAspectsFor(reading, chart, body);
-  const aspectPoints = aspects.flatMap((aspect) => direction
-    ? aspectCurve(aspect, chart)?.getSpacedPoints(10) ?? []
-    : aspectPointsFor(aspect, chart) ?? []);
-  const twin = reading.ruleScene ? undefined : twinTargetsFor(body, chart);
-  const twinWindow = twin ? [0.21, 0.315, 0.405] as const : undefined;
-  const macroWindow = twin ? [0.435, 0.645] as const : [0.24, 0.57] as const;
-  const aspectStart = Math.max(twin ? 0.72 : 0.62, duration > 0 ? (duration - 3.2) / duration : 0.62);
-  const seed = [...`${reading.target.kind}:${reading.target.id}`].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, ordinal + 97);
-  const leadTarget = reading.leadTarget;
-  const leadPoint = leadTarget ? focusPointForTarget(leadTarget, chart) : null;
-  const lead = leadPoint && direction ? { point: leadPoint, move: direction.move } : undefined;
-  const mansionLongitude = direction?.scene === "ASC" ? ascendantLongitude(chart)
-    : direction?.scene === "PLANET_NAKSHATRA" && body ? bodyLongitude(body) : null;
+  const choice = cameraChoiceFor(reading, chart);
+  const body = bodyForTarget(reading.target, chart);
+  const paths = aspectPathsFor(chart, relatedAspectsFor(reading, chart, body).map(({ id }) => id));
+  const leadPoint = reading.leadTarget ? focusPointForTarget(reading.leadTarget, chart) : null;
+  const leadSeconds = leadPoint ? lordshipTransitionAt(duration) : 0;
+  let start = choice.start;
+  let leadCamera: ((seconds: number) => FilmCam) | undefined;
+  if (leadPoint) {
+    const move = (["crane", "arc", "rise", "slide"] as const)[choice.seed % 4];
+    const leadPose = (seconds: number) => cameraRestForTarget(leadPoint, HOUSE_FOCUS_RADIUS, move, seconds / leadSeconds, PORTRAIT);
+    const source = start;
+    const destination = leadPose(0);
+    const entryTime = source
+      ? Math.min(cameraReadingFlightSeconds(source, destination, LORDSHIP_HOUSE_ENTRY_SECONDS), leadSeconds * 0.6) : 0;
+    const remaining = leadSeconds - entryTime;
+    const exitSeconds = remaining >= 3 && differentReadingSectors(leadPoint, point) ? Math.min(2.8, remaining * 0.65) : 0;
+    const exitAt = leadSeconds - exitSeconds;
+    leadCamera = (seconds) => {
+      const pose = exitSeconds > 0 && seconds >= exitAt
+        ? cameraReadingDeparture(leadPose(exitAt), (seconds - exitAt) / exitSeconds)
+        : leadPose(seconds);
+      return source && seconds < entryTime
+        ? cameraReadingFlight(source, pose, seconds / entryTime, choice.startVelocity, entryTime, destination) : pose;
+    };
+    start = leadCamera(leadSeconds);
+  }
   const nextId = playbackIds[ordinal + 1];
   const nextReading = nextId ? readingForChart(chart, nextId) : null;
   const nextPoint = nextReading ? focusPointForTarget(nextReading.leadTarget ?? nextReading.target, chart) : null;
-  const exitStart = direction && !overview && !lead && reading.target.kind !== "aspect" && duration >= 13
-    && nextPoint && differentReadingSectors(point, nextPoint) ? 1 - 3 / duration : undefined;
-  return {
-    point, lead, direction,
-    radius: reading.target.kind === "house" ? HOUSE_FOCUS_RADIUS : body ? BODY_RADII[body.planet] ?? 0.72 : 0.72,
-    nakshatra: mansionLongitude === null ? undefined : nakshatraRelicPosition(mansionLongitude),
-    move: direction?.move ?? (reading.target.focusNakshatra ? "rise" : cameraMoveForTarget(reading.target, ordinal)),
-    durationSeconds: duration,
-    portrait: PORTRAIT,
-    start: direction ? direction.start : start,
-    approach: singleNarrationPlan && !direction && reading.target.kind === "body" && orbit.move && !orbit.move.exterior && orbit.targetGoal.equals(point)
-      ? start : undefined,
-    startVelocity: direction ? direction.startVelocity : startVelocity,
-    macroWindow, exitStart,
-    shortExterior: !direction && !twin && !aspectPoints.length && reading.target.kind !== "nakshatra",
-    ...(aspectPoints.length ? { aspectPoints, aspectWindow: [aspectStart, 0.94] as const } : {}),
-    ...(twin ? { twinPoints: twin.points, twinRadius: twin.radius, twinWindow } : {}),
-    seed,
-    retrograde: isRetrogradeBody(body),
-    ordinal,
+  const exitSeconds = reading.target.kind !== "aspect" && duration - leadSeconds >= 13 && nextPoint
+    && differentReadingSectors(point, nextPoint) ? 3 : 0;
+  const speech = C.speechDuration || filmReadingSeconds(reading.plainText ?? reading.text, reading.locale ?? "en", undefined, C.readingRate) - 1.25;
+  const program = planCinematicCamera(reading, chart, {
+    duration: duration - leadSeconds, speechSeconds: Math.max(0, speech - leadSeconds), speechOffset: leadSeconds,
+    portrait: PORTRAIT, seed: choice.seed, start, startVelocity: leadCamera ? undefined : choice.startVelocity,
+    paths, exitSeconds, history: recentCameraSequences, preferred: choice.sequence,
+  });
+  if (!program) return null;
+  if (!choice.sequence) {
+    choice.sequence = program.sequence;
+    recentCameraSequences.push(program.sequence);
+    if (recentCameraSequences.length > 8) recentCameraSequences.shift();
+  }
+
+  const beats: SceneCue[] = [];
+  const cue = (at: number, beat: SceneBeat, target = reading.target) => {
+    const previous = beats.at(-1);
+    if (previous?.beat === beat && previous.target?.id === target.id && previous.target.kind === target.kind) return;
+    const aspectIds = paths.map(({ id }) => id);
+    beats.push({ at, beat, target, ...(beat === "aspect" && aspectIds.length ? { aspectId: aspectIds[0], aspectIds } : {}) });
   };
-};
-
-const directedCamera = (track: PlaybackCameraTrack, direction: ReadingDirection, progress: number) => {
-  const elapsed = progress * track.durationSeconds;
-  const { leadSeconds } = direction;
-  const lead = track.lead;
-  let start = track.start;
-  if (lead) {
-    const leadPose = (seconds: number) => cameraRestForTarget(lead.point, HOUSE_FOCUS_RADIUS, lead.move, seconds / leadSeconds, track.portrait);
-    const destination = leadPose(0);
-    const entryTime = start
-      ? Math.min(cameraReadingFlightSeconds(start, destination, LORDSHIP_HOUSE_ENTRY_SECONDS), leadSeconds * 0.6) : 0;
-    const remaining = leadSeconds - entryTime;
-    const exitSeconds = remaining >= 3 && differentReadingSectors(lead.point, track.point) ? Math.min(2.8, remaining * 0.65) : 0;
-    const exitAt = leadSeconds - exitSeconds;
-    const leadCam = exitSeconds > 0 && elapsed >= exitAt
-      ? cameraReadingDeparture(leadPose(exitAt), (elapsed - exitAt) / exitSeconds)
-      : leadPose(elapsed);
-    if (elapsed < leadSeconds) {
-      return start && elapsed < entryTime
-        ? cameraReadingFlight(start, leadCam, elapsed / entryTime, track.startVelocity, entryTime, destination) : leadCam;
-    }
-    start = leadCam;
-  }
-  // After a lord's house beat the camera is already moving on its own rest path; no momentum to carry.
-  const startVelocity = lead ? undefined : track.startVelocity;
-  const seconds = elapsed - leadSeconds;
-  const durationSeconds = track.durationSeconds - leadSeconds;
-  let camera = directedPose(track, direction, seconds, durationSeconds);
-  if (!start) return camera;
-  let destination = directedPose(track, direction, 0, durationSeconds);
-  if (durationSeconds < 8 && (direction.scene === "PLANET_HOUSE_SIGN" || direction.scene === "HOUSE_LORD")
-    && needsExteriorReadingFlight(start, destination)) {
-    camera = destination = cameraExteriorForReading(destination);
-  }
-  if (seconds >= Math.max(CAMERA_ENTRY_SECONDS, durationSeconds * EXTERIOR_ENTRY_SHARE)) return camera;
-  const share = needsExteriorReadingFlight(start, destination) ? EXTERIOR_ENTRY_SHARE : 0.35;
-  const flight = Math.min(cameraReadingFlightSeconds(start, destination), Math.max(CAMERA_ENTRY_SECONDS, durationSeconds * share));
-  return seconds < flight ? cameraReadingFlight(start, camera, seconds / flight, startVelocity, flight, destination) : camera;
-};
-
-const directedPose = (track: PlaybackCameraTrack, direction: ReadingDirection, seconds: number, durationSeconds: number) => {
-  const { variant, detailAt, pullBackAt, aspectAt } = direction;
-  const k = seconds / durationSeconds;
-  const detail = detailAt === undefined ? 0 : smooth((seconds - detailAt) / 1.25)
-    * (pullBackAt === undefined ? 1 : 1 - smooth((seconds - pullBackAt) / 2.2));
-  const reveal = pullBackAt === undefined ? 0 : smooth((seconds - pullBackAt) / 2.2);
-  let camera: FilmCam;
-  if (aspectAt !== undefined && track.aspectPoints?.length) {
-    const link = cameraAspectForFilm(track.aspectPoints, k, track.portrait, variant);
-    link.pos.addScaledVector(link.pos.clone().sub(link.look), reveal * 0.24);
-    const source = cameraRestForTarget(track.point, track.radius, direction.move, k, track.portrait);
-    camera = mixCam(source, link, aspectAt === 0 ? 1 : smooth((seconds - aspectAt + 1.35) / 1.35));
-  } else if (direction.scene === "SKY") {
-    camera = cameraSkyForFilm(k, track.portrait, variant, detail);
-  } else if (track.nakshatra) {
-    camera = cameraNakshatraForFilm(track.point, track.nakshatra, track.radius, k, variant, detail, reveal);
-  } else {
-    const rest = cameraRestForTarget(track.point, track.radius, direction.move, k, track.portrait);
-    if (reveal > 0) rest.pos.addScaledVector(rest.pos.clone().sub(rest.look), reveal * 0.55);
-    camera = rest;
-    if (detailAt !== undefined && detail > 0) {
-      const detailProgress = (seconds - detailAt) / (durationSeconds - detailAt);
-      const macro = cameraMacroForTarget(track.point, track.radius, detailProgress,
-        track.seed, track.portrait, track.retrograde, [-20, 15, -2][variant]);
-      const offset = macro.pos.clone().sub(track.point);
-      offset.y += track.radius * [0, 1.8, 0.65][variant];
-      offset.setLength(Math.max(offset.length(), track.radius * [4.6, 5.8, 5.2][variant]));
-      macro.pos.copy(track.point).add(offset);
-      camera = mixCam(rest, macro, detail);
+  if (leadSeconds > 0 && reading.leadTarget) cue(0, "entry", reading.leadTarget);
+  for (const { shot, start, arrival } of program.shots) {
+    const beat = shot.beat === "macro" && !reading.ruleScene && body?.planet === "Sun" ? "macro-sun" : shot.beat;
+    if (beat === "macro" || beat === "macro-sun") {
+      if (start === 0 && arrival > 0) cue(leadSeconds, "entry");
+      cue(leadSeconds + arrival, beat);
+    } else {
+      cue(leadSeconds + start, beat);
     }
   }
-  return camera;
-};
+  if (exitSeconds > 0) cue(duration - exitSeconds, "entry");
 
-const cameraForTrackProgress = (track: PlaybackCameraTrack, progress: number) => {
-  if (track.direction) return directedCamera(track, track.direction, progress);
-  const camera = cameraTrackForTarget({ ...track, progress });
-  if (!track.twinPoints || !track.twinWindow) return camera;
-  const [start, middle, end] = track.twinWindow;
-  const twinProgress = smooth((progress - start) / (middle - start));
-  const twinCamera = cameraTwinForTargets(
-    track.twinPoints[0], track.twinPoints[1], track.twinRadius ?? track.radius, track.move, twinProgress, [0, 1], track.portrait,
-  );
-  const amount = progress < middle
-    ? smooth((progress - start) / (middle - start))
-    : 1 - smooth((progress - middle) / (end - middle));
-  return mixCam(camera, twinCamera, amount);
+  return {
+    durationSeconds: duration, beats,
+    approach: singleNarrationPlan && !leadCamera && reading.target.kind === "body" && orbit.move && !orbit.move.exterior && orbit.targetGoal.equals(point)
+      ? choice.start : undefined,
+    camera: (elapsed, approach) => leadCamera && elapsed < leadSeconds
+      ? leadCamera(elapsed) : program.camera(elapsed - leadSeconds, approach),
+  };
 };
 
 const cameraAtProgress = (progress: number) => {
   const track = playbackCameraTrack;
   if (!track) return null;
-  if (track.exitStart !== undefined && progress >= track.exitStart) {
-    const from = cameraForTrackProgress(track, track.exitStart);
-    return cameraReadingDeparture(from, (progress - track.exitStart) / (1 - track.exitStart));
-  }
-  return cameraForTrackProgress(track, progress);
+  return track.camera(Math.max(0, Math.min(1, progress)) * track.durationSeconds, track.approach);
 };
 
-const sceneBeatsFor = (reading: FilmReading, chart: FilmChartPayload, duration: number, direction?: ReadingDirection): SceneCue[] => {
-  const body = bodyForTarget(reading.target, chart);
-  const aspects = relatedAspectsFor(reading, chart, body);
-  if (reading.target.kind === "overview") return [{ at: 0, beat: "wide" }];
-  if (reading.ruleScene === "PLANET_ASPECT") {
-    const at = direction?.aspectAt ?? 0;
-    const link = { at, beat: "aspect" as const, aspectId: reading.target.id };
-    return at > 0 ? [{ at: 0, beat: "entry" }, link] : [link];
-  }
-  if (reading.ruleScene) {
-    const lead = direction?.leadSeconds ?? 0;
-    const beats: SceneCue[] = [{ at: 0, beat: "entry", target: lead > 0 ? reading.leadTarget : reading.target }];
-    if (lead > 0) beats.push({ at: lead, beat: "entry", target: reading.target });
-    if (direction?.detailAt !== undefined) beats.push({ at: lead + direction.detailAt, beat: "macro", target: reading.target });
-    return beats;
-  }
-  const sun = body?.planet.trim().toLowerCase() === "sun" && (reading.target.kind === "body" || reading.target.kind === "period");
-  const aspectIds = aspects.map((aspect) => aspect.id);
-  const aspectAt = Math.max(duration * 0.5, duration - 3.2);
-  return [
-    { at: 0, beat: reading.target.kind === "aspect" ? "aspect" : "entry", ...(reading.target.kind === "aspect" && aspectIds.length ? { aspectId: reading.target.id, aspectIds } : {}) },
-    { at: duration * 0.32, beat: sun ? "macro-sun" : "macro" },
-    { at: aspectIds.length ? aspectAt : duration * 0.76, beat: aspectIds.length ? "aspect" : "wide", ...(aspectIds.length ? { aspectId: aspectIds[0], aspectIds } : {}) },
-  ];
-};
+const sceneBeatsFor = (reading: FilmReading, track?: PlaybackCameraTrack | null): SceneCue[] =>
+  track?.beats ?? [{ at: 0, beat: reading.target.kind === "overview" ? "wide" : reading.target.kind === "aspect" ? "aspect" : "entry",
+    ...(reading.target.kind === "aspect" ? { aspectId: reading.target.id } : {}), target: reading.target }];
 
 const eventsForBeats = (reading: FilmReading, chart: FilmChartPayload, beats: SceneCue[], ordinal: number) => {
   const body = bodyForTarget(reading.target, chart);
   const status = body?.status;
   const isCombust = isCombustBody(body);
   const events: AudioEvent[] = [];
+  const sounded = new Set<string>();
   beats.forEach((beat, index) => {
+    const key = `${beat.target?.kind}:${beat.target?.id}:${beat.beat}`;
+    if (sounded.has(key)) return;
+    sounded.add(key);
     const cue = {
       kind: reading.target.kind,
       beat: beat.beat as FilmSceneBeat,
@@ -541,7 +408,7 @@ const applySceneBeat = (seconds: number) => {
   }
 };
 
-const applyChartReadingShot = ({ reading, beat }: ChartReadingShot) => {
+const applyChartReadingShot = ({ reading, beat, camera }: ChartReadingShot, from?: FilmCam, previous?: FilmSceneTarget | null) => {
   pendingManualTarget = null;
   C.readingId = reading.id;
   C.activeTarget = reading.target;
@@ -549,6 +416,11 @@ const applyChartReadingShot = ({ reading, beat }: ChartReadingShot) => {
   C.sceneBeatAt = C.sceneT;
   C.sceneAspectId = beat === "aspect" ? reading.target.id : null;
   C.sceneAspectIds = C.sceneAspectId ? [C.sceneAspectId] : [];
+  if (from && previous && previous.kind !== "aspect" && reading.target.kind !== "aspect" &&
+    needsExteriorReadingFlight(from, camera(0))) {
+    C.activeTarget = previous.houseNumber ? { ...previous, emphasizeHouse: true } : previous;
+    pendingManualTarget = reading.target;
+  }
 };
 
 const stepChartReadingCamera = (dt: number) => {
@@ -557,14 +429,19 @@ const stepChartReadingCamera = (dt: number) => {
   const shot = track.shots[track.index];
   const destination = track.destination ??= shot.camera(0);
   const exterior = needsExteriorReadingFlight(track.from, destination);
+  const sameReading = track.index > 0 && track.shots[track.index - 1].reading.id === shot.reading.id;
   const flight = track.flight ??= exterior
     ? cameraReadingFlightSeconds(track.from, destination)
-    : Math.min(cameraReadingFlightSeconds(track.from, destination, track.index === 0 ? 1.25 : 1.05), shot.duration * 0.6);
-  const duration = exterior ? Math.max(shot.duration, flight + shot.duration * 0.4) : shot.duration;
+    : cameraReadingFlightSeconds(track.from, destination, track.index === 0 ? 1.25 : 1.05);
+  const duration = Math.max(shot.duration, flight + shot.duration * 0.4);
   track.elapsed = Math.min(duration, track.elapsed + dt);
-  const pose = shot.camera(track.elapsed / duration);
+  const pose = shot.camera(Math.max(0, (track.elapsed - flight) / (duration - flight)));
   const transition = track.elapsed / flight;
-  C.cam = transition < 1 ? cameraReadingFlight(track.from, pose, transition, track.velocity, flight, destination) : pose;
+  C.cam = transition < 1
+    ? !exterior && (sameReading || track.from.look.distanceTo(destination.look) < 8) ? orbitBetweenPoses(track.from, pose, transition, destination)
+      : cameraReadingFlight(track.from, pose, transition, track.velocity, flight, destination)
+    : pose;
+  if (pendingManualTarget && (!exterior || C.cam.look.length() < HOUSE_MARKER_RADIUS / 2 || transition >= 1)) completeManualDeparture();
   if (track.elapsed < duration) return;
 
   const next = track.shots[track.index + 1];
@@ -575,7 +452,7 @@ const stepChartReadingCamera = (dt: number) => {
     track.flight = undefined;
     track.destination = undefined;
     track.from = C.cam;
-    applyChartReadingShot(next);
+    applyChartReadingShot(next, track.from, C.activeTarget);
   } else {
     orbit.adopt(C.cam, true);
     orbit.auto = false;
@@ -606,18 +483,16 @@ const applyReading = (readingId: string, chart: FilmChartPayload, soundOffset: n
   C.readingElapsed = 0;
   const duration = durationFor(reading);
   if (!narrationTimelineEnabled && playingOverview && chart.film?.localOverview) C.speechDuration = duration;
-  const direction = C.playing ? directionForReading(reading, chart, duration) : undefined;
+  playbackCameraTrack = C.playing && !C.reduced
+    ? cameraTrackForReading(reading, chart, duration, Math.max(0, playbackIndex)) : null;
   playbackSceneBeats = C.playing
-    ? sceneBeatsFor(reading, chart, duration, direction)
+    ? sceneBeatsFor(reading, playbackCameraTrack)
     : [{ at: 0, beat: "manual", ...(reading.target.kind === "aspect" ? { aspectId: reading.target.id } : {}) }];
   playbackSceneBeatIndex = -1;
   applySceneBeat(0);
   C.closingFinished = false;
 
   const point = focusPointForTarget(reading.target, chart);
-  playbackCameraTrack = C.playing && !C.reduced
-    ? cameraTrackForReading(reading, chart, duration, Math.max(0, playbackIndex), direction,
-      C.cam ? cloneCam(C.cam) : undefined, C.cam ? cameraVelocity() : undefined) : null;
   if (playbackCameraTrack) C.cam = cameraAtProgress(0);
   else {
     const shot = shotFor(reading.target);
@@ -650,6 +525,9 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
   if (isFilmPlaying()) return;
   const reading = readingForChart(chart, id);
   if (!reading) return;
+  const liveCamera = C.cam ? cloneCam(C.cam) : undefined;
+  const liveVelocity = C.cam ? cameraVelocity() : undefined;
+  const previousTarget = C.activeTarget;
   manualCameraControlActive = false;
   if (narrationTimelineEnabled || singleNarrationPending) postNative({ type: "narration.stop" });
   singleNarrationPlan = null;
@@ -671,9 +549,14 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
   playbackCameraTrack = null;
   chartReadingCamera = null;
   audio.stop();
-  const shots = !restoring && (withCameraSequence && !C.reduced || reading.target.kind === "nakshatra")
-    ? chartReadingShots(reading, chart) : [];
+  const visit = chartCameraVisits.get(reading.id) ?? 0;
+  const shots = !restoring && ((withCameraSequence || reading.target.kind === "sign" || reading.target.kind === "ascendant") && !C.reduced || reading.target.kind === "nakshatra")
+    ? chartReadingShots(reading, chart, visit, lastChartOpening) : [];
   const first = shots[0];
+  if (first) {
+    chartCameraVisits.set(reading.id, visit + 1);
+    lastChartOpening = first.kind;
+  }
   applyReading(first?.reading.id ?? id, chart, restoring ? null : 0);
   if (!restoring && chart.film && narrationPlan && !withCameraSequence) {
     postNative({ type: "narration.prepareReading", filmId: chart.film.id, readingId: id });
@@ -686,8 +569,10 @@ export const start = (id: string, chart: FilmChartPayload, withCameraSequence = 
     orbit.adopt(C.cam, true);
     orbit.auto = false;
   } else {
-    chartReadingCamera = { shots, index: 0, elapsed: 0, from: C.cam, velocity: cameraVelocity() };
-    applyChartReadingShot(first);
+    const from = liveCamera ?? C.cam;
+    C.cam = from;
+    chartReadingCamera = { shots, index: 0, elapsed: 0, from, velocity: liveVelocity };
+    applyChartReadingShot(first, from, previousTarget);
   }
   bump();
 };
@@ -888,6 +773,8 @@ export const installSingleNarrationPlan = (
   playbackIndex = -1;
   narrationTimelineEnabled = true;
   narrationPosition = 0;
+  const reading = readingForChart(chart, plan.readingId);
+  if (reading && !C.reduced) cameraChoiceFor(reading, chart, true);
   setNarrationClock(0, true, C.readingRate);
 };
 
@@ -1002,6 +889,10 @@ export const resetForChart = () => {
   narrationIsPlaying = false;
   audio.stop();
   shotNumber = 0;
+  chartCameraVisits.clear();
+  lastChartOpening = undefined;
+  recentUpcomingSequences.length = 0;
+  skyFocus = null;
   resetCameraDirections();
   playbackIds = [];
   playbackIndex = -1;
@@ -1149,7 +1040,7 @@ export const replayReading = (reading: FilmReading, chart: FilmChartPayload) => 
     else start(reading.id, chart, !reading.ruleScene);
     return;
   }
-  if (!C.reduced) assignCameraVariant(reading, chart, true);
+  if (!C.reduced) cameraChoiceFor(reading, chart, true);
   const plan = activeNarrationPlan();
   if (narrationTimelineEnabled && plan) {
     const segment = plan.segments[playbackIndex];
@@ -1260,13 +1151,14 @@ export const cycleReadingRate = (chart: FilmChartPayload) => {
     }
     C.sceneT = C.readingElapsed = elapsed;
     playbackRemaining = Math.max(0, duration - C.readingElapsed);
-    const direction = directionForReading(reading, chart, duration);
-    playbackSceneBeats = sceneBeatsFor(reading, chart, duration, direction);
+    if (playingOverview && chart.film?.localOverview) C.speechDuration = duration;
+    const rebuilt = C.reduced ? null : cameraTrackForReading(reading, chart, duration, Math.max(0, playbackIndex));
+    playbackSceneBeats = sceneBeatsFor(reading, rebuilt);
     playbackSceneBeatIndex = -1;
     applySceneBeat(elapsed);
-    if (playbackCameraTrack) {
-      playbackCameraTrack.durationSeconds = duration;
-      playbackCameraTrack.direction = direction;
+    if (playbackCameraTrack && rebuilt) {
+      rebuilt.approach = playbackCameraTrack.approach;
+      playbackCameraTrack = rebuilt;
       C.cam = cameraAtProgress(elapsed / duration);
     }
     playbackEvents = eventsForBeats(reading, chart, playbackSceneBeats, Math.max(0, playbackIndex) * 7);
@@ -1407,7 +1299,12 @@ let eventCamera: {
   chart: FilmChartPayload; card: EventCard; topic: EventTopic; sample: SkySample; stage: UpcomingStage;
   paragraphs: number[]; speech: number; timeline: ReturnType<typeof upcomingTimeline> | null;
   clipId?: number; motion: typeof upcoming.motionSamples;
+  seed: number; history: UpcomingComposition[][]; clipFrom?: FilmCam;
+  arrival?: { from: FilmCam; elapsed: number; duration?: number; destination?: FilmCam };
 } | null = null;
+
+const upcomingArrival = () => C.cam && !C.reduced && !C.upcomingScene?.direction.eclipseMaximum
+  ? { from: cloneCam(C.cam), elapsed: 0 } : undefined;
 
 function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
   upcoming.advance(dt);
@@ -1417,9 +1314,12 @@ function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
     const phase = sceneMilestones(card.scene).find(({ at }) => at === exact.utcMs)?.id ?? "event";
     const stage = upcomingStage(chartAtSkySample(chart, exact), card, topic.topicId, phase, exact);
     eventCamera = stage ? { chart, card, topic, sample: exact, stage, motion: null,
-      paragraphs: filmParagraphStarts(topic.narrative, upcoming.storyLanguage), speech: 0, timeline: null } : null;
+      paragraphs: filmParagraphStarts(topic.narrative, upcoming.storyLanguage), speech: 0, timeline: null,
+      seed: stage.seed, history: [], arrival: upcomingArrival() } : null;
   } else if (!card || !topic || !exact) {
     eventCamera = null;
+  } else if (eventCamera && !C.upcomingScene) {
+    eventCamera.arrival = upcomingArrival();
   }
 
   if (!eventCamera || !exact) {
@@ -1435,10 +1335,14 @@ function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
   orbit.releaseFollow();
   const scene = eventCamera;
   const { stage } = scene;
-  const still = C.reduced || !clip || (clip.state === "preparing" && clip.elapsed === 0);
+  const still = C.reduced || !clip || clip.elapsed === 0 && (clip.state === "preparing" || clip.state === "loading" || clip.state === "ready");
   if (scene.clipId !== clip?.clipId) {
     scene.clipId = clip?.clipId;
     scene.motion = clip ? upcoming.motionSamples : null;
+    scene.timeline = null;
+    scene.clipFrom = undefined;
+    scene.seed = (stage.seed + Math.imul(clip?.clipId ?? 0, 2654435761)) >>> 0;
+    scene.history = recentUpcomingSequences.slice();
   }
   const motion = clip && !C.reduced ? scene.motion : null;
   let sample = exact, direction, motionProgress = 0.5, shotProgress = 0;
@@ -1447,8 +1351,20 @@ function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
   } else {
     const speech = Math.max(2, clip.speechDuration);
     if (!scene.timeline || speech !== scene.speech) {
-      scene.timeline = upcomingTimeline(stage.family, speech, scene.paragraphs);
+      const first = !scene.timeline;
+      if (first) scene.motion = upcoming.motionSamples ?? scene.motion;
+      const timeline = upcomingTimeline(stage.family, speech, scene.paragraphs, scene.seed, scene.history);
+      const motionCharts = scene.motion && timeline.some(cue => cue.composition === "foreground")
+        ? Array.from({ length: 9 }, (_, index) => chartAtSkySample(chart, upcomingMotionSample(scene.motion!, index / 8))) : [];
+      scene.timeline = fitUpcomingTimeline(timeline, stage, PORTRAIT, motionCharts);
       scene.speech = speech;
+      if (first) {
+        recentUpcomingSequences.push(scene.timeline.map(cue => cue.composition));
+        if (recentUpcomingSequences.length > 5) recentUpcomingSequences.shift();
+        // Play can start during the scene's exterior approach. Continue that
+        // flight while the event clock runs, rather than restarting it faster.
+        scene.clipFrom = !scene.arrival && C.cam && !C.upcomingScene?.direction.eclipseMaximum ? cloneCam(C.cam) : undefined;
+      }
     }
     const cue = upcomingCue(scene.timeline, clip.elapsed);
     shotProgress = cue.progress;
@@ -1458,15 +1374,16 @@ function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
       sample = upcomingMotionSample(motion, motionProgress);
       live = chartAtSkySample(chart, sample);
     }
-    direction = cameraForUpcoming(stage, cue.shot, cue.progress, PORTRAIT, live);
-    const prior = scene.timeline[cue.index - 1];
-    const blendSeconds = Math.min(0.85, (cue.until - cue.at) * 0.3);
-    const sinceCut = clip.elapsed - cue.at;
-    if (sinceCut < blendSeconds && !direction.eclipseMaximum) {
-      const previous = cameraForUpcoming(stage, prior?.shot ?? upcomingStillShot(stage), prior ? 1 : 0, PORTRAIT, live, !prior);
-      if (!previous.eclipseMaximum) direction.cam = cameraFlyArc(previous.cam, direction.cam, sinceCut / blendSeconds);
-    }
+    direction = upcomingCameraAt(stage, scene.timeline, clip.elapsed, PORTRAIT, live, scene.clipFrom);
   }
+  if (scene.arrival && !direction.eclipseMaximum && !C.reduced) {
+    const arrival = scene.arrival;
+    const destination = arrival.destination ??= cloneCam(direction.cam);
+    arrival.duration ??= cameraReadingFlightSeconds(arrival.from, destination, 1.45);
+    arrival.elapsed = Math.min(arrival.duration, arrival.elapsed + dt);
+    direction.cam = upcomingFlight(arrival.from, direction.cam, arrival.elapsed / arrival.duration, destination);
+    if (arrival.elapsed >= arrival.duration) scene.arrival = undefined;
+  } else if (direction.eclipseMaximum || C.reduced) scene.arrival = undefined;
   if (!C.reduced) C.sceneT = clip?.elapsed ?? 0;
   C.cam = direction.cam;
   C.upcomingScene = { stage, direction, sample, interpolated: Boolean(motion && sample !== exact && sample !== motion[0] && sample !== motion[2]), motion, motionProgress, shotProgress };
@@ -1499,7 +1416,10 @@ const stepFrame = (dt: number, chart: FilmChartPayload | null) => {
   }
   if (C.upcomingScene) C.upcomingScene = null;
   if (!upcoming.card) eventCamera = null;
-  if (!sky.active || !sky.selectedPlanet) orbit.releaseFollow();
+  if (!sky.active || !sky.selectedPlanet) {
+    orbit.releaseFollow();
+    skyFocus = null;
+  }
   if (playbackOpening && playbackChart?.film) {
     if (pendingOpening !== null) return;
     const duration = narrationPlan?.openingDuration ?? OPENING_DURATION;
@@ -1533,7 +1453,21 @@ const stepFrame = (dt: number, chart: FilmChartPayload | null) => {
   } else if (!C.playing || !playbackCameraTrack) {
     if (sky.active && sky.selectedPlanet && chart) {
       const point = skyBodyPositions(skyChart(chart)).get(sky.selectedPlanet);
-      if (point) orbit.follow(sky.selectedPlanet, point, BODY_FOCUS_DISTANCE);
+      if (point) {
+        const changed = skyFocus?.revision !== sky.selectionRevision;
+        if (changed) {
+          const seed = [...sky.selectedPlanet].reduce((value, char) => (Math.imul(value, 31) + char.charCodeAt(0)) >>> 0, sky.selectionRevision * 97);
+          const radius = BODY_RADII[sky.selectedPlanet] ?? 0.72;
+          const pose = planetComposition(seed % 2 ? "portrait" : "planet-orbit",
+            { point, radius: radius * (sky.selectedPlanet === "Saturn" ? SATURN_RING_SCALE : 1) }, radius, 0, PORTRAIT, seed);
+          const offset = pose.pos.clone().sub(point);
+          skyFocus = { revision: sky.selectionRevision, yawOffset: Math.atan2(offset.x, offset.z) - Math.atan2(point.x, point.z),
+            pitch: Math.asin(offset.y / offset.length()) };
+        }
+        if (skyFocus) orbit.follow(sky.selectedPlanet, point, BODY_FOCUS_DISTANCE, {
+          ...skyFocus, retake: changed, start: !sky.playing ? C.cam ?? undefined : undefined,
+        });
+      }
     }
     C.cam = orbit.step(dt, C.reduced);
     if (pendingManualTarget && (!orbit.move?.exterior || Math.hypot(C.cam.look.x, C.cam.look.z) < HOUSE_MARKER_RADIUS / 2)) {

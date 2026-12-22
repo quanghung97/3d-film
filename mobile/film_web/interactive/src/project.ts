@@ -172,6 +172,7 @@ export const focusPointForTarget = (target: FilmSceneTarget | null, chart: FilmC
     return longitude === null ? null : lonToVec(longitude, R, 1.6);
   }
   if (target.kind === "house") return target.houseNumber ? visibleHousePoint(chart, target.houseNumber, HOUSE_MARKER_RADIUS, 0.04) : null;
+  if (target.kind === "sign") return lonToVec((Number(target.id) - 1) * 30 + 15, HOUSE_GLYPH_RADIUS, 0.05);
   if (target.kind === "nakshatra") return nakshatraRelicCenter(Number(target.id) - 1);
   if (target.kind === "aspect") {
     const aspect = chart.aspects?.find((candidate) => candidate.id === target.id);
@@ -240,6 +241,10 @@ export const hitTargetAt = (
   for (const { id, point } of nakshatraHits) {
     pointHit("nakshatra", id, point, Math.max(9 / scale, screenRadius(point, NAKSHATRA_RELIC_SCALE, height)));
   }
+  for (let index = 0; index < 12; index++) {
+    const glyph = lonToVec(index * 30 + 15, HOUSE_GLYPH_RADIUS, 0.05);
+    pointHit("sign", String(index + 1), glyph, Math.max(22 / scale, screenRadius(glyph, 5, height)));
+  }
   const ascendant = ascendantLongitude(chart);
   if (ascendant !== null) {
     const point = lonToVec(ascendant, R, 1.6);
@@ -248,12 +253,11 @@ export const hitTargetAt = (
   for (const house of chart.houses ?? []) {
     const index = signIndex(house.sign);
     if (index === null) continue;
-    const glyph = lonToVec(index * 30 + 15, HOUSE_GLYPH_RADIUS, 0.05);
-    pointHit("house", String(house.number), glyph, Math.max(30, screenRadius(glyph, 8, height)));
     const romanPoint = houseMid(chart, house.number, HOUSE_MARKER_RADIUS, 0.04);
     if (romanPoint) pointHit("house", String(house.number), romanPoint, Math.max(26, screenRadius(romanPoint, 5, height)));
   }
-  if (nearest || !showAspects) return nearest;
+  const candidate = nearest as ChartHit | null;
+  if (candidate && candidate.kind !== "sign" || !showAspects) return candidate;
   for (const aspect of chart.aspects ?? []) {
     const curve = aspectCurve(aspect, chart);
     if (!curve) continue;

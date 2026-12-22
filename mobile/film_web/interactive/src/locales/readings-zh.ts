@@ -6,7 +6,7 @@ export default {
   copy: {
     groups: {
       overview: "星盘概览", ascendant: "上升点", planets: "行星",
-      periods: "人生篇章", houses: "宫位", allHouses: "十二宫", aspects: "相位",
+      periods: "人生篇章", houses: "宫位", allHouses: "十二宫", signs: "黄道十二星座", aspects: "相位",
     },
     overview: {
       title: "星空地图",
@@ -37,6 +37,7 @@ export default {
     ascendantMeaning: (manner) => `面对新情境时，你往往会${manner}。`,
     ascendantMansion: (mansion, quarter, theme) =>
       `上升点位于${mansion}${quarter ? `的${quarter}` : ""}${theme ? `，这一月宿与${theme}相关` : ""}。`,
+    signMeaning: (sign, manner) => `在占星术中，${sign}象征通过${manner}来表达行星主题的方式。`,
     houseMeaning: (title, theme) => `${title}关联的主题是${theme}。`,
     occupants: (names, _count, aspect) => `${aspect ? "接收相位的宫位" : "此宫位"}中的行星：${names}。`,
     emptyHouse: "此宫位没有行星。",

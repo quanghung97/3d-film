@@ -51,6 +51,10 @@ const hoverFor = (chart: FilmChartPayload, hit: ChartHit, x: number, y: number):
     const planets = house?.planets ?? chart.bodies.filter((body) => body.houseNumber === Number(hit.id)).map((body) => body.planet);
     return { kind: hit.kind, id: hit.id, label: house?.sign ? `House ${hit.id} · ${house.sign}` : `House ${hit.id}`, sub: planets.length ? planets.join(" · ") : "No listed planets", x, y };
   }
+  if (hit.kind === "sign") {
+    const reading = readingForChart(chart, `sign-${hit.id}`);
+    return reading ? { ...hit, label: reading.label, sub: reading.data, x, y } : null;
+  }
   if (hit.kind === "nakshatra") {
     const reading = readingForChart(chart, `nakshatra-${hit.id}`);
     return reading ? { ...hit, label: reading.label, sub: filmLabels(chart.locale).mansions[chart.mode], x, y } : null;

@@ -52,7 +52,7 @@ export type FilmChartPayload = {
 };
 
 export type FilmSceneTarget = {
-  kind: "overview" | "ascendant" | "body" | "house" | "aspect" | "period" | "nakshatra";
+  kind: "overview" | "ascendant" | "body" | "house" | "sign" | "aspect" | "period" | "nakshatra";
   id: string;
   bodyId?: string;
   houseNumber?: number;

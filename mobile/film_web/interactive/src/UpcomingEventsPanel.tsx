@@ -121,7 +121,7 @@ export function UpcomingEventsPanel({ locale, names, focused, onBack }: {
           ? <span>{number.format(separation)}°{orb !== undefined && ` / ${number.format(orb)}°`}</span>
           : null;
   return <section className="film-upcoming-panel film-dock film-glass hit" aria-label={labels.upcoming} lang={locale}
-    data-upcoming-shot={view?.direction.shot} data-upcoming-shot-progress={view?.shotProgress}>
+    data-upcoming-shot={view?.direction.shot} data-upcoming-composition={view?.direction.composition} data-upcoming-shot-progress={view?.shotProgress}>
     {card && topic && <FilmCaptionToggle locale={locale} visible={!hideStory} controls="film-upcoming-content"
       onToggle={() => setCaptionVisible((visible) => !visible)} />}
     <header className="film-upcoming-header">

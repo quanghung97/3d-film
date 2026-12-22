@@ -11,7 +11,7 @@ import { RECOVERY_MODE, W, type FilmCameraFrame, type FilmViewport } from "./lay
 import { step, upcomingFilmReadings } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
-import { BODY_RADII, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, skyBodyPositions } from "../../src/lib/astro";
+import { BODY_RADII, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, signIndex, skyBodyPositions } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
@@ -285,8 +285,10 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   const sceneAspectIds = sceneAspectIdsFromState();
   const focusedBody = targetBody(target, chart);
   const hoveredBody = hover?.kind === "body" ? bodies.find((body) => body.id === hover.id) ?? null : null;
+  const focusedSign = target?.kind === "sign" ? Number(target.id) - 1 : null;
   const bodyOn = (body: FilmChartPayload["bodies"][number]) =>
-    body.id === focusedBody?.id || body.id === hoveredBody?.id || (sky.active && !upcoming.active && body.id === sky.selectedPlanet) || Boolean(eventBodies?.includes(body.id));
+    body.id === focusedBody?.id || body.id === hoveredBody?.id || (focusedSign !== null && signIndex(body.sign) === focusedSign)
+    || (sky.active && !upcoming.active && body.id === sky.selectedPlanet) || Boolean(eventBodies?.includes(body.id));
   const houseGlow: Record<number, number> = {};
   if (target?.houseNumber && (target.kind === "house" || target.emphasizeHouse)) houseGlow[target.houseNumber] = 0.9;
   if (hover?.kind === "house") houseGlow[Number(hover.id)] = 0.85;
@@ -305,9 +307,9 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   const focusedNakshatra = target?.kind === "nakshatra";
   const ascendantHovered = hover?.kind === "ascendant";
   const focusLongitude = direction?.focusLongitude ??
-    (focusedNakshatra ? nakshatraCenterLongitude(Number(target.id) - 1)
+    (focusedSign !== null ? focusedSign * 30 + 15 : focusedNakshatra ? nakshatraCenterLongitude(Number(target.id) - 1)
       : focusedBody ? bodyLongitude(focusedBody) : focusedAscendant ? ascLon : null);
-  const relicLongitude = target && C.ruleScene && !target.focusNakshatra && !focusedAscendant ? null : focusLongitude;
+  const relicLongitude = focusedSign !== null || target && C.ruleScene && !target.focusNakshatra && !focusedAscendant ? null : focusLongitude;
   const effectPos = target && !focusedNakshatra ? focusPointForTarget(target, chart) : null;
   const effectColor = focusedBody ? colorOf(focusedBody.planet) : focusedAscendant ? "#ffd45b" : "#b39aff";
   const ascPos = ascLon === null ? null : lonToVec(ascLon, R, 1.6);
