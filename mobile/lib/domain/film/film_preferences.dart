@@ -21,7 +21,7 @@ final class FilmReadingVoice {
 
   static const vi = FilmReadingVoice._('vi', 'vi', 'Quỳnh Anh');
   static const es = FilmReadingVoice._('es', 'es', 'Alex');
-  static const en = FilmReadingVoice._('en', 'en', 'Heart');
+  static const en = FilmReadingVoice._('en', 'en', 'Eleanor');
   static const fr = FilmReadingVoice._('fr', 'fr', 'Siwis');
   static const ja = FilmReadingVoice._('ja', 'ja', 'F2');
   static const ko = FilmReadingVoice._('ko', 'ko', 'Ppaso');
@@ -32,8 +32,9 @@ final class FilmReadingVoice {
     FilmReadingVoice._('vi-truc-ly', 'vi', 'Trúc Ly', 2),
     es,
     en,
-    FilmReadingVoice._('en-isabella', 'en', 'Isabella', 1),
-    FilmReadingVoice._('en-puck', 'en', 'Puck', 2),
+    // Keep saved narrator IDs while mapping the English slots to Kitten voices.
+    FilmReadingVoice._('en-isabella', 'en', 'Iris', 1),
+    FilmReadingVoice._('en-puck', 'en', 'Vincent', 2),
     fr,
     ja,
     FilmReadingVoice._('ja-m2', 'ja', 'M2', 1),

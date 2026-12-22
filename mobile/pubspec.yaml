@@ -228,6 +228,7 @@ flutter:
     - assets/film_web/index.html
     - assets/film_web/voice-notices.txt
     - assets/film_web/assets/
+    - assets/film_web/voice_en/
     - assets/film_web/models/
     - assets/film_web/sfx/
     - assets/film_web/tex/

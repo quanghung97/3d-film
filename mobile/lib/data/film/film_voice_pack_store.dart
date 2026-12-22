@@ -8,7 +8,7 @@ import 'film_voice_catalog.dart';
 
 export 'film_voice_catalog.dart' show FilmVoiceAsset;
 
-/// Installs the pinned model and dictionaries for one Film language.
+/// Provides one Film language's bundled or downloadable voice pack.
 class FilmVoicePackStore {
   FilmVoicePackStore({
     Dio? dio,
@@ -54,10 +54,14 @@ class FilmVoicePackStore {
   int get downloadBytes =>
       _assets.fold(0, (bytes, asset) => bytes + asset.bytes);
 
+  /// A voice that is available from the application bundle on first launch.
+  bool get isBundled => locale == 'en' && _assets.isEmpty;
+
   Future<Directory> _location() async =>
       Directory('${(await _directory()).path}/film_voices/${_pack.version}');
 
   Future<bool> isInstalled() async {
+    if (isBundled) return true;
     final folder = await _location();
     for (final asset in _assets) {
       final stat = File('${folder.path}/${asset.name}').statSync();
@@ -121,8 +125,12 @@ class FilmVoicePackStore {
   }
 
   Future<void> _install(CancelToken token, void Function(int) progress) async {
-    if (await isInstalled()) return;
     final folder = await _location();
+    if (isBundled) {
+      await _cleanupEnglishDownloads(folder);
+      return;
+    }
+    if (await isInstalled()) return;
     await folder.parent.create(recursive: true);
     final staged = await folder.parent.createTemp('.download-');
     try {
@@ -159,7 +167,21 @@ class FilmVoicePackStore {
     }
   }
 
+  Future<void> _cleanupEnglishDownloads(Directory folder) async {
+    for (final obsolete in [
+      folder,
+      Directory('${folder.parent.path}/paradee-1.3-en'),
+    ]) {
+      try {
+        if (obsolete.existsSync()) await obsolete.delete(recursive: true);
+      } on FileSystemException {
+        // The bundled voice remains usable if an old download cannot be removed.
+      }
+    }
+  }
+
   Future<void> remove() async {
+    if (isBundled) return;
     // The voice sheet only offers removal for a completed install.
     await _installation?.done;
     final folder = await _location();

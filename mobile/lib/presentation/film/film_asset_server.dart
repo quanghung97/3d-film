@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:flutter/services.dart';
 
@@ -74,19 +75,35 @@ final class FilmAssetServer {
       }
 
       if (request.uri.pathSegments case ['voice', final locale, final name]) {
+        final bundled = locale == 'en'
+            ? filmEnglishVoiceBundledAssets[name]
+            : null;
+        if (bundled != null && _assets.contains(bundled)) {
+          final data = await _bundle.load(bundled);
+          _setVoiceHeaders(
+            response,
+            name,
+            data.lengthInBytes,
+            compressed: bundled.endsWith('.gz'),
+          );
+          if (request.method == 'GET') {
+            responseStarted = true;
+            response.add(Uint8List.sublistView(data));
+          }
+          return;
+        }
         final file = await _voicePackFor(locale)?.installedFile(name);
         if (file == null) {
           response.statusCode = HttpStatus.notFound;
           response.headers.contentLength = 0;
           return;
         }
-        response.headers
-          ..set('content-type', _contentType(name))
-          ..set('cache-control', 'no-store')
-          ..contentLength = await file.length();
-        if (name.endsWith('.gz')) {
-          response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
-        }
+        _setVoiceHeaders(
+          response,
+          name,
+          await file.length(),
+          compressed: name.endsWith('.gz'),
+        );
         if (request.method == 'GET') {
           responseStarted = true;
           await response.addStream(file.openRead());
@@ -150,6 +167,21 @@ final class FilmAssetServer {
       } on HttpException {
         // A WebView may close an asset request before all bytes are read.
       }
+    }
+  }
+
+  void _setVoiceHeaders(
+    HttpResponse response,
+    String name,
+    int length, {
+    required bool compressed,
+  }) {
+    response.headers
+      ..set('content-type', _contentType(name))
+      ..set('cache-control', 'no-store')
+      ..contentLength = length;
+    if (compressed) {
+      response.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
     }
   }
 

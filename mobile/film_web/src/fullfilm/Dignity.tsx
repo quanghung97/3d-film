@@ -42,9 +42,9 @@ const LABELS: Record<DignityKind, { en: string; color: string }> = {
   cazimi: { en: "CAZIMI", color: "#fff3d6" },
 };
 
-const Sprite: React.FC<{ map: ReturnType<typeof glowTexture>; pos: Vector3; size: number | [number, number]; color: string; opacity: number; rotation?: number; visible?: boolean }> = ({ map, pos, size, color, opacity, rotation = 0, visible = true }) => (
-  <sprite position={pos} visible={visible} scale={Array.isArray(size) ? [size[0], size[1], 1] : [size, size, 1]}>
-    <spriteMaterial map={map} color={color} transparent opacity={Math.max(0, opacity)} blending={AdditiveBlending} depthWrite={false} rotation={rotation} />
+const Sprite: React.FC<{ map: ReturnType<typeof glowTexture>; pos: Vector3; size: number | [number, number]; color: string; opacity: number; rotation?: number; visible?: boolean; foreground?: boolean }> = ({ map, pos, size, color, opacity, rotation = 0, visible = true, foreground = false }) => (
+  <sprite position={pos} visible={visible} renderOrder={foreground ? 0 : -1} scale={Array.isArray(size) ? [size[0], size[1], 1] : [size, size, 1]}>
+    <spriteMaterial map={map} color={color} transparent={foreground} opacity={Math.max(0, opacity)} blending={AdditiveBlending} depthWrite={false} rotation={rotation} />
   </sprite>
 );
 
@@ -78,36 +78,36 @@ const BodyStatus: React.FC<{
       const label = labelTexture(`${englishPlanetName(body.planet)} · ${info.en}`, family);
       if (kind === "debilitated") return <group key={kind}>
         <Sprite map={streakTexture()} pos={front} size={[radius * 0.3, radius * 5.4]} color={info.color} opacity={0.62 * progress} rotation={time * 0.12} />
-        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.2)} size={[radius * 17, radius * 2.2]} color={info.color} opacity={0.88 * progress} visible={showLabels} />
+        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.2)} size={[radius * 17, radius * 2.2]} color={info.color} opacity={0.88 * progress} visible={showLabels} foreground />
       </group>;
       if (kind === "exalted") return <group key={kind}>
         <Sprite map={glowTexture()} pos={back} size={radius * 5.5} color={info.color} opacity={0.6 * progress} />
         <Sprite map={ringTexture()} pos={front} size={radius * (2.6 + progress)} color={info.color} opacity={0.92 * progress} />
         <Sprite map={ringTexture()} pos={front} size={radius * (3.4 + progress * 1.8)} color={info.color} opacity={0.56 * progress} rotation={time * 0.2} />
-        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.35)} size={[radius * 14, radius * 1.8]} color={info.color} opacity={0.88 * progress} visible={showLabels} />
+        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.35)} size={[radius * 14, radius * 1.8]} color={info.color} opacity={0.88 * progress} visible={showLabels} foreground />
       </group>;
       if (kind === "own") return <group key={kind}>
         <Sprite map={ringTexture()} pos={front} size={radius * 3.1} color={info.color} opacity={0.82 * progress} />
         <Sprite map={glowTexture()} pos={back} size={radius * 3.6} color={info.color} opacity={0.22 * progress} />
-        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.35)} size={[radius * 13, radius * 1.8]} color={info.color} opacity={0.88 * progress} visible={showLabels} />
+        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.35)} size={[radius * 13, radius * 1.8]} color={info.color} opacity={0.88 * progress} visible={showLabels} foreground />
       </group>;
       if (kind === "combust") return <group key={kind}>
         <Sprite map={glowTexture()} pos={blaze} size={radius * 7} color={info.color} opacity={0.84 * progress} />
         <Sprite map={glowTexture()} pos={blaze} size={radius * 2.4} color="#ffffff" opacity={0.9 * progress} />
         <Sprite map={streakTexture()} pos={blaze} size={[radius * 12, radius * 0.26]} color={info.color} opacity={0.58 * progress} />
-        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.55)} size={[radius * 16, radius * 2]} color={info.color} opacity={0.9 * progress} visible={showLabels} />
+        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.55)} size={[radius * 16, radius * 2]} color={info.color} opacity={0.9 * progress} visible={showLabels} foreground />
       </group>;
       return <group key={kind}>
         <Sprite map={glowTexture()} pos={back} size={radius * 13} color="#ffcf7a" opacity={0.92 * progress} />
         <Sprite map={glowTexture()} pos={back} size={radius * 6} color="#fff6e0" opacity={progress} />
         {[0, 0.52, 1.04, 1.56].map((angle) => <Sprite key={angle} map={streakTexture()} pos={front} size={[radius * 11, radius * 0.34]} color="#fff0c8" opacity={0.58 * progress} rotation={angle} />)}
-        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.55)} size={[radius * 10, radius * 1.8]} color={info.color} opacity={0.96 * progress} visible={showLabels} />
+        <Sprite map={label} pos={front.clone().addScaledVector(toCam, radius * 0.55)} size={[radius * 10, radius * 1.8]} color={info.color} opacity={0.96 * progress} visible={showLabels} foreground />
       </group>;
     })}
     {retrograde && <group>
       <Sprite map={ringTexture()} pos={front} size={radius * 4.6} color="#b9b1ff" opacity={0.78 * progress} rotation={-time * 0.28} />
       <Sprite map={streakTexture()} pos={front} size={[radius * 8, radius * 0.28]} color="#c6baff" opacity={0.62 * progress} rotation={-0.38} />
-      <Sprite map={retroLabel} pos={front.clone().addScaledVector(toCam, radius * 0.48)} size={[radius * 13, radius * 1.8]} color="#d5cbff" opacity={0.9 * progress} visible={showLabels} />
+      <Sprite map={retroLabel} pos={front.clone().addScaledVector(toCam, radius * 0.48)} size={[radius * 13, radius * 1.8]} color="#d5cbff" opacity={0.9 * progress} visible={showLabels} foreground />
     </group>}
   </group>;
 };

@@ -12,12 +12,17 @@ related:
   - ../../lib/presentation/film/widgets/film_voice_sheet.dart
   - ../../lib/data/film/film_voice_pack_store.dart
   - ../../lib/data/film/film_voice_catalog.dart
+  - ../../lib/domain/film/film_preferences.dart
   - ../../lib/core/storage/film_opening_state.dart
   - ../../lib/core/bloc/auth/auth_bloc.dart
   - ../../lib/presentation/film/model/film_chart_payload.dart
   - ../../film_web/interactive/src/main.tsx
   - ../../film_web/interactive/src/film-voice.ts
   - ../../film_web/interactive/src/voice/film_voice_worker.ts
+  - ../../film_web/interactive/src/voice/kitten.ts
+  - ../../film_web/interactive/src/voice/english_g2p.ts
+  - ../../film_web/interactive/src/voice/paradee_g2p.ts
+  - ../../film_web/scripts/pack-english-voice.py
   - ../../film_web/interactive/src/FilmOpening.tsx
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/UI.tsx
@@ -30,14 +35,14 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-10
+last-updated: 2026-12-22
 ---
 
 # Film narration
 
 ## Summary
 
-Film renders a chart-driven React/Three.js scene in a local WebView. The WebView times the opening and its sound effects. From the first reading, Flutter's narration position synchronizes text, camera moves and scene animation. The system voice is the default. An installed ONNX voice pack takes precedence for its language. If synthesis fails, Film tries the system voice for that language.
+Film renders a chart-driven React/Three.js scene in a local WebView. The WebView times the opening and its sound effects. From the first reading, Flutter's narration position synchronizes text, camera moves and scene animation. English uses the bundled Kitten Nano INT4 voice by default. Other Film languages use their ONNX pack when installed. If a pack is unavailable or synthesis fails, Film tries the system voice for that language.
 
 ## Entry points and key files
 
@@ -46,9 +51,10 @@ Film renders a chart-driven React/Three.js scene in a local WebView. The WebView
 | [home_page_view.dart:705](../../lib/presentation/home_page_view.dart#L705) | Home `PageView` | Keeps Film as a retained Home destination and passes selected-tab activity to the screen. |
 | [film_screen.dart](../../lib/presentation/film/film_screen.dart) | `_openFilm`, `_onBridgeMessage`, `_syncActivity` | Starts the loopback server, routes WebView messages and pauses playback when Film is inactive. |
 | [film_screen.dart:250](../../lib/presentation/film/film_screen.dart#L250) | `_openVoiceSettings` | Opens the voice sheet for the current language and requests a fresh timeline after a change to installed state. |
-| [film_voice_pack_store.dart:10](../../lib/data/film/film_voice_pack_store.dart#L10) | `FilmVoicePackStore` | Installs the files listed in [film_voice_catalog.dart](../../lib/data/film/film_voice_catalog.dart) after verifying size and SHA-256. |
-| [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets and the allowlisted files for the current installed pack on loopback. |
+| [film_voice_pack_store.dart:10](../../lib/data/film/film_voice_pack_store.dart#L10) | `FilmVoicePackStore` | Reports the bundled English voice as available and verifies the size and SHA-256 of downloadable packs in [film_voice_catalog.dart](../../lib/data/film/film_voice_catalog.dart). |
+| [film_asset_server.dart](../../lib/presentation/film/film_asset_server.dart) | `_serve` | Serves bundled Film assets, the complete English voice, and allowlisted files from installed packs on loopback. |
 | [film_onnx_voice.dart](../../lib/presentation/film/film_onnx_voice.dart), [film_voice_worker.ts:18](../../film_web/interactive/src/voice/film_voice_worker.ts#L18) | `FilmOnnxVoice`, `onmessage` | Loads the locale’s phonemizer and ONNX model in one worker and returns mono PCM with its sample rate. |
+| [kitten.ts](../../film_web/interactive/src/voice/kitten.ts), [english_g2p.ts](../../film_web/interactive/src/voice/english_g2p.ts) | `openKittenVoice`, `openEnglishG2P` | Loads the English Nano INT4 graph and selected voice style, maps words to phonemes, and trims the generated speech using the model's duration output. |
 | [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_buildNarration`, `_playFilm`, `_sendClock` | Preloads the narration at the first reading and forwards player positions and completion during playback. |
 | [engine.ts:565](../../film_web/interactive/src/engine.ts#L565) | `startAutoplay`, `step`, `setFilmActive`, `setNarrationClock` | Runs the opening in the WebView and hands scene timing to the narration player at the cut. |
 | [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
@@ -76,9 +82,9 @@ sequenceDiagram
     Web-->>Screen: Send ready and chartRendered
     Screen->>Web: Send chart payload
     Web->>Controller: narration.prepare with committed readings
-    alt Matching pack installed
+    alt Matching voice pack available
         Controller->>Worker: Synthesize each reading
-        Worker->>Server: Read the installed files for the requested locale
+        Worker->>Server: Read the speech graph and locale support files
         Worker-->>Controller: Mono PCM and source sample rate
         Controller->>Worker: Terminate the worker after the last reply if idle
     end
@@ -111,39 +117,45 @@ sequenceDiagram
     Web->>Engine: Restore Your Sky or the active reading
 ```
 
-## Downloadable voice packs
+## Bundled and downloadable voice packs
 
 ```mermaid
 flowchart TD
-    A[Open voice settings in Film] --> B{Pack installed?}
-    B -->|No| C[Download the locale’s files to a staging folder]
+    A[Open voice settings in Film] --> B{Pack availability}
+    B -->|Bundled| I[Offer voice sample]
+    B -->|Missing| C[Download the locale’s files to a staging folder]
     C --> D{All files match the recorded sizes and digests?}
     D -->|Yes| E[Rename staging folder into installed version]
     D -->|Failed or canceled| F[Remove staging folder and show download action]
-    B -->|Yes| G[Offer voice sample and removal]
+    B -->|Installed download| G[Offer voice sample and removal]
     E --> G
+    I --> H
     G --> H[Close sheet and prepare next playback if pack changed]
 ```
 
 **Video Voice** and **Video Style** share one bottom sheet. It fills the width, draws only a top border, and blurs the settings behind it. Tapping outside dismisses the sheet unless the user is confirming a change.
 
-Film uses the current app language (English for locales without a Film translation). The voice picker shows only narrators for that language: English, Vietnamese and Japanese offer multiple speakers from their existing model. French, Spanish, Korean and Mandarin can supplement their pack with up to two distinct offline voices reported by the device. The selection is saved per account and language in `film.narrator.<account>.<locale>`; old locale-only selections no longer override the app language. Confirming a new narrator keeps the manifest and subtitles, and prepares a new local audio timeline if a manifest is already loaded. The legacy voice management sheet still shows the active pack's size, sample and removal controls.
+Film uses the current app language (English for locales without a Film translation). The voice picker shows only narrators for that language: English, Vietnamese and Japanese offer multiple speakers from their existing model. French, Spanish, Korean and Mandarin can supplement their pack with up to two distinct offline voices reported by the device. The selection is saved per account and language in `film.narrator.<account>.<locale>`; old locale-only selections no longer override the app language. Confirming a new narrator keeps the manifest and subtitles, and prepares a new local audio timeline if a manifest is already loaded. English narrator selection and preview are available immediately. Downloadable packs offer size, preview and removal controls.
 
-One download covers all speakers in a Film pack. Pack files are stored in a versioned application-support directory. Vietnamese uses the existing `film_voices/tiny-voca-vi-0.2.2` installation. English, Spanish and French can be installed independently, with each install storing its own copy of the 8.5 MB Paradee speech model. The loopback server accepts `GET` and `HEAD` for the active pack’s listed files at `/voice/<locale>/<file>`.
+The app bundles the pinned English Kitten TTS 2 Nano INT4 speech graph and pronunciation data in `assets/film_web/voice_en/`. Gzip compresses the 8,832,023-byte ONNX graph to 7,909,380 bytes. Together with vocabulary, CMUdict, English Paradee G2P, and the Float32 style rows for Eleanor, Iris and Vincent, the complete voice occupies 10,935,045 bundled bytes. [The repacking script](../../film_web/scripts/pack-english-voice.py) verifies the hashes of the upstream inputs. `FilmVoicePackStore.isInstalled` reports English as available at first launch. During English startup preparation, `install` removes the obsolete `film_voices/kitten-tts-2-nano-int4-en-1` and `paradee-1.3-en` downloaded directories. A compatible cached Nano narration is reused. A cached device-voice timeline is regenerated with the built-in model when the active narrator uses the English pack.
+
+One download covers all speakers for each downloadable pack. Files are stored in versioned application-support directories. Vietnamese uses `film_voices/tiny-voca-vi-0.2.2`. Spanish and French each install their own copy of the 8.5 MB Paradee speech model. The loopback server accepts `GET` and `HEAD` at `/voice/<locale>/<file>` and serves the bundled English graph and support data with gzip content encoding where appropriate.
 
 | Film locale | Voice | Complete download | PCM |
 |---|---|---:|---:|
 | vi | Quỳnh Anh, Mai Anh, Trúc Ly, TinyVoca-Vi | 15.1 MB | 24 kHz |
-| en | Heart, Isabella, Puck, Paradee-8M INT8 and CMUdict | 12.2 MB | 24 kHz |
+| en | Eleanor, Iris, Vincent, Kitten TTS 2 Nano INT4 and English G2P | 0 MB (bundled) | 24 kHz |
 | es | Alex, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
 | fr | Siwis, Paradee-8M INT8 and Paradee G2P | 10.6 MB | 24 kHz |
 | zh | Piper Chaowen INT8 | 20.7 MB | 22.05 kHz |
 | ja | F2, M2, TinyVoca-JA v3 and Yomi NAIST-JDIC | 28.1 MB | 24 kHz |
 | ko | Ppaso-TTS browser build | 42.7 MB | 22.05 kHz |
 
-Film runs synthesis and preview locally after download. The worker loads only the active model family and returns PCM to Flutter, which prepares the synchronized 44.1 kHz track. Film uses the same pack for matching individual readings. English rule-based readings in a Film of another language use the system voice for English. [Voice pack sources and attribution](../../assets/film_web/voice-notices.txt)
+Film runs synthesis and preview locally once the voice pack is available. The worker loads only the active model family and returns PCM to Flutter, which prepares the synchronized 44.1 kHz track. Film uses the same pack for matching individual readings. English rule-based readings in a Film of another language use the system voice for English. [Voice pack sources and attribution](../../assets/film_web/voice-notices.txt)
 
-For Vietnamese narration, Flutter expands angle notation such as `29°49′` to `29 độ 49 phút` before passing the text to the voice pack or system speech. The displayed reading and subtitles keep the original notation.
+For Vietnamese and English narration, `FilmNarrationController._spokenAngles` expands angle notation before passing the text to the voice pack or system speech. For example, `29°49′` is spoken as `29 độ 49 phút` in Vietnamese and `29 degrees 49 minutes` in English. English uses singular units for a degree or minute of one. The displayed reading and subtitles keep the original notation.
+
+The English worker uses CMUdict with Film's Nakshatra and astrology pronunciation entries. It loads the existing Paradee English neural G2P assets on demand for unfamiliar words. Kitten consumes the resulting phoneme tokens and the selected voice's style vector and returns 24 kHz PCM. The same engine handles voice previews, the full Film, and individual readings.
 
 After the final ONNX synthesis reply for the full Film, the controller releases the worker if no synthesis requests are pending. It then assembles the WAV timeline and preloads it for playback. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering. An in-flight preparation can finish while Film is inactive. A chart or language change cancels outstanding voice requests and replaces the timeline.
 
@@ -165,7 +177,9 @@ Sky and Upcoming Events project sampled longitudes onto the same per-planet radi
 
 ## Verification
 
-The iPhone 18 Pro Max simulator Film journeys download each real pack, verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. They also exercise removing the six new packs and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
+The iPhone 18 Pro Max simulator Film journeys for downloadable packs verify non-silent preview PCM and its source sample rate, then check the ONNX narration timeline. The non-Vietnamese downloadable pack cases exercise removal and returning to the device voice. The Vietnamese journey checks the spoken phrase highlight during playback. [Simulator screenshots](../../../.ui-workspace/film-voice-locales/app_screenshots/)
+
+The English Nano INT4 simulator journey rejects every voice download request, prepares narration from the app bundle, verifies the 24 kHz preview and plays the first Film reading with a synchronized caption. No model downloads are requested. The native settings journey selects Iris through the saved English narrator ID and prepares the matching speaker without download progress. Unit tests verify lossless model and support hashes, legacy download cleanup, and regeneration of a cached device-voice timeline when the bundled pack is selected. The single-threaded WASM benchmark renders all three English voices with normalized coordinates and Nakshatra names. The compact assets produce identical speech-model inputs and durations for all 11 benchmark clips. [Bundled voice verification](../../../.ui-workspace/film-english-bundled/) · [English audio samples](../../../.ui-workspace/film-english-tts-int4/)
 
 The Film journey injects a paused narration update during the opening and simulates leaving and returning to Film. It verifies that the Earth-dive video resumes and releases its source after the shot, and that the native audio clock advances from the first narration caption. The Vietnamese journey uses the installed Quỳnh Anh pack and checks that the worker is released before playback and that the first reading begins with a synchronized caption. [Film journeys](../../integration_test/film_manifest_journey_test.dart) · [Opening handoff screenshots](../../../.ui-workspace/film-opening-handoff/app_screenshots/)
 

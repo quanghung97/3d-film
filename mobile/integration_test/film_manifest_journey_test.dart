@@ -86,9 +86,9 @@ const _voiceCases = [
   (
     'en',
     'Voice',
-    'paradee',
+    'kitten-tts-2-nano-int4',
     24000,
-    'Your rising sign is Pisces. Look up on October 15 and find Jupiter.',
+    'Saoirse, your Moon is in Ashwini at 29°49′ in Pisces. Zyvar sees Mars at 1°01′ in Aries.',
   ),
   (
     'es',
@@ -1191,10 +1191,14 @@ void main() {
     );
     final auth = TestAuthBloc(user: user);
     final film = _FilmRepository(_westernManifest);
-    final choice = _PendingEnglishVoicePack();
-    addTearDown(() {
-      if (!choice.download.isCompleted) choice.download.complete();
-    });
+    final choiceDirectory = await (await getTemporaryDirectory()).createTemp(
+      'built_in_english_picker_',
+    );
+    addTearDown(() => choiceDirectory.delete(recursive: true));
+    final choice = FilmVoicePackStore(
+      locale: 'en',
+      directory: () async => choiceDirectory,
+    );
     final sky = _SkyRepository();
     final chart = LifeMapChartBloc(
       FakeLifeMapChartRepository(
@@ -1480,16 +1484,15 @@ void main() {
     film.deliver.complete();
     await _until(
       tester,
-      'starts playing the opening on the same WebView',
-      () async => find.byKey(FilmKey.header).evaluate().isEmpty,
+      'keeps playback pending until the intercepted narration is supplied',
+      () async =>
+          find.byKey(FilmKey.overview).evaluate().isNotEmpty &&
+          await _has(web, 'typeof window.testPrepare === "string"'),
     );
-    await _until(
-      tester,
-      'plays a reading after the opening',
-      () async => find.byKey(FilmKey.reading).evaluate().isNotEmpty,
-    );
+    expect(find.byKey(FilmKey.header), findsOneWidget);
+    expect(find.byKey(FilmKey.reading), findsNothing);
     expect(tester.widget<InkWell>(find.byKey(FilmKey.play)).onTap, isNotNull);
-    await _captureNativeFilm('playing');
+    await _captureNativeFilm('waiting-for-narration');
     Future<void> waitForRoute(Key key) =>
         _until(tester, 'finishes presenting $key', () async {
           final control = find.byKey(key).hitTestable();
@@ -1552,16 +1555,24 @@ void main() {
     );
     await tester.tap(find.byKey(FilmKey.settingsVoice));
     await waitForRoute(FilmKey.preferenceChange);
-    await tester.drag(
-      find.byKey(FilmKey.preferenceCarousel),
-      const Offset(-130, 0),
+    await _captureFilmVoice('en', 'picker-eleanor', mode: 'western');
+    final irisOption = find.byKey(FilmKey.preferenceOption('en-isabella'));
+    await _until(
+      tester,
+      'shows the adjacent English voice',
+      () async => irisOption.evaluate().isNotEmpty,
     );
+    final visibleIris = tester
+        .getRect(irisOption)
+        .intersect(tester.getRect(find.byKey(FilmKey.preferenceCarousel)));
+    expect(visibleIris.isEmpty, isFalse);
+    await tester.tapAt(visibleIris.center);
     await _until(tester, 'centers another English voice', () async {
-      final option = find.byKey(FilmKey.preferenceOption('en-isabella'));
-      return option.evaluate().isNotEmpty &&
-          tester.widget<Semantics>(option).properties.selected == true;
+      return irisOption.evaluate().isNotEmpty &&
+          tester.widget<Semantics>(irisOption).properties.selected == true;
     });
     await _captureNativeFilm('reading-voice');
+    await _captureFilmVoice('en', 'picker-iris', mode: 'western');
 
     final pcm = base64Encode(Uint8List(22050 * 2 * 3));
     await web.runJavaScript('''
@@ -1578,17 +1589,11 @@ void main() {
         }));
       };
     ''');
+    expect(await choice.isInstalled(), isTrue);
+    expect(choice.downloadBytes, 0);
     await tester.tap(find.byKey(FilmKey.preferenceChange));
-    await _until(tester, 'displays voice download progress', () async {
-      return find.byKey(FilmKey.preferenceProgress).evaluate().isNotEmpty;
-    });
-    expect(await preferences.getString(settingsKeys[0]), isNull);
-    await tester.tapAt(tester.getTopLeft(sheet) + const Offset(50, -24));
-    await tester.pump();
-    expect(sheet, findsOneWidget);
-    await _captureNativeFilm('reading-voice-downloading');
-    choice.download.complete();
     await waitForRoute(FilmKey.settingsBack);
+    expect(find.byKey(FilmKey.preferenceProgress), findsNothing);
     expect(await preferences.getString(settingsKeys[0]), 'en-isabella');
     expect(film.requests, 1);
     expect(film.locale, 'en');
@@ -2870,8 +2875,11 @@ void main() {
   );
 
   for (final (locale, buttonLabel, engine, sampleRate, sample) in _voiceCases) {
+    final bundled = locale == 'en';
     testWidgets(
-      'downloads and plays the $locale voice in Film',
+      bundled
+          ? 'plays the bundled English voice in Film without downloading'
+          : 'downloads and plays the $locale voice in Film',
       (tester) async {
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -2882,6 +2890,26 @@ void main() {
         ).map((file) => file.path).toSet();
         final packDirectory = await cache.createTemp('film_voice_journey_');
         final downloads = Dio();
+        final requestedAssets = <String>[];
+        const fixtureOrigin = String.fromEnvironment(
+          'FILM_VOICE_FIXTURE_ORIGIN',
+        );
+        downloads.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              final filename = options.uri.pathSegments.last;
+              requestedAssets.add(filename);
+              if (bundled) {
+                handler.reject(DioException(requestOptions: options));
+                return;
+              }
+              if (fixtureOrigin.isNotEmpty) {
+                options.path = '$fixtureOrigin/$filename';
+              }
+              handler.next(options);
+            },
+          ),
+        );
         addTearDown(() => downloads.close(force: true));
         final pack = FilmVoicePackStore(
           locale: locale,
@@ -2994,7 +3022,7 @@ void main() {
       })()
     ''');
         film.deliver.complete();
-        await _until(tester, 'prepared $locale Film before the download', () {
+        await _until(tester, 'prepared $locale Film before any download', () {
           return _has(
             web,
             '!!window.filmVoiceTestPlan || window.filmVoiceTestFailed === true',
@@ -3002,26 +3030,45 @@ void main() {
         });
         expect(
           await _has(web, '!!window.filmVoiceTestPlan?.voiceEngine'),
-          isFalse,
+          bundled ? isTrue : isFalse,
         );
+        if (bundled) {
+          expect(await pack.isInstalled(), isTrue);
+          expect(pack.downloadBytes, 0);
+          expect(requestedAssets, isEmpty);
+          expect(
+            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            isTrue,
+          );
+        }
         await web.runJavaScript('$voiceButton.click()');
         final download = find.byKey(FilmKey.voiceDownload);
-        await _until(
-          tester,
-          'offered the voice pack',
-          () async => download.evaluate().isNotEmpty,
-        );
-        await _captureFilmVoice(locale, 'before-download');
-        await tester.tap(download);
+        if (!bundled) {
+          await _until(
+            tester,
+            'offered the voice pack',
+            () async => download.evaluate().isNotEmpty,
+          );
+          await _captureFilmVoice(locale, 'before-download');
+          await tester.tap(download);
+        }
         final preview = find.byKey(FilmKey.voicePreview);
         await _until(
           tester,
-          'installed the voice pack',
+          'offered the installed voice preview',
           () async => preview.evaluate().isNotEmpty,
         );
         expect(await pack.isInstalled(), isTrue);
-        downloads.close(force: true);
-        await _captureFilmVoice(locale, 'after-installed');
+        if (bundled) {
+          expect(download, findsNothing);
+          expect(find.byKey(FilmKey.voiceRemove), findsNothing);
+          expect(requestedAssets, isEmpty);
+        }
+        if (!bundled) downloads.close(force: true);
+        await _captureFilmVoice(
+          locale,
+          bundled ? 'after-bundled-ready' : 'after-installed',
+        );
         await tester.tap(preview);
         List<File> previews() => _voicePreviewFiles(
           cache,
@@ -3056,12 +3103,26 @@ void main() {
           );
         });
         expect(film.locale, locale);
-        expect(
-          await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
-          isTrue,
-          reason: 'Prepared narration releases the ONNX worker before playback',
-        );
-        if (locale != 'vi') {
+        if (bundled) {
+          expect(requestedAssets, isEmpty);
+          await web.runJavaScript('''
+            Array.from(document.querySelectorAll('button')).find((b) =>
+              b.getAttribute("aria-label") === 'Play film')?.click();
+          ''');
+          await _until(tester, 'plays the bundled English narration', () {
+            return _has(web, '''
+              window.filmVoiceTestClock?.playing === true &&
+              window.filmVoiceTestClock.seconds > window.filmVoiceTestPlan.segments[0].start + 0.15 &&
+              document.querySelector('.film-caption-copy .film-caption-phrase-current') !== null
+            ''');
+          });
+          expect(requestedAssets, isEmpty);
+          await _captureFilmVoice(locale, 'after-bundled-playing');
+        } else if (locale != 'vi') {
+          expect(
+            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            isTrue,
+          );
           await web.runJavaScript('$voiceButton.click()');
           final remove = find.byKey(FilmKey.voiceRemove);
           await _until(
@@ -3091,6 +3152,10 @@ void main() {
             isFalse,
           );
         } else {
+          expect(
+            await _has(web, 'window.filmVoiceTestWorkerReleased === true'),
+            isTrue,
+          );
           await web.runJavaScript('''
       Array.from(document.querySelectorAll('button')).find((b) =>
         b.getAttribute("aria-label") === 'Phát phim')?.click();
@@ -3932,16 +3997,39 @@ List<File> _voicePreviewFiles(Directory cache) =>
         .toList()
       ..sort((a, b) => a.path.compareTo(b.path));
 
-Future<void> _captureFilmVoice(String locale, String state) async {
+Future<void> _captureFilmVoice(
+  String locale,
+  String state, {
+  String mode = 'vedic',
+}) async {
   if (!const bool.fromEnvironment('FILM_CAPTURE_UI')) return;
   final stamp = DateTime.now()
       .toIso8601String()
       .substring(0, 19)
       .replaceAll(RegExp('[-:]'), '')
       .replaceFirst('T', '-');
-  await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-    'film-voice--$state--iphone-18-pro-max--$locale--vedic--$stamp',
-  );
+  final name = 'film-voice--$state--iphone-18-pro-max--$locale--$mode--$stamp';
+  final bytes = await IntegrationTestWidgetsFlutterBinding.instance
+      .takeScreenshot(name);
+  final directory = await getTemporaryDirectory();
+  await File('${directory.path}/$name.png').writeAsBytes(bytes, flush: true);
+  const fixtureOrigin = String.fromEnvironment('FILM_VOICE_FIXTURE_ORIGIN');
+  if (fixtureOrigin.isNotEmpty) {
+    final client = HttpClient();
+    try {
+      final request = await client.postUrl(
+        Uri.parse('$fixtureOrigin/captures/$name.png'),
+      );
+      request.headers.contentType = ContentType('image', 'png');
+      request.contentLength = bytes.length;
+      request.add(bytes);
+      final response = await request.close();
+      expect(response.statusCode, HttpStatus.created);
+      await response.drain<void>();
+    } finally {
+      client.close(force: true);
+    }
+  }
 }
 
 Future<bool> _has(WebViewController web, String script) async =>
@@ -4122,26 +4210,6 @@ final class _PendingVietnameseVoicePack extends FilmVoicePackStore {
   }) async {
     downloadRequests++;
     await download.future;
-  }
-}
-
-final class _PendingEnglishVoicePack extends FilmVoicePackStore {
-  _PendingEnglishVoicePack() : super(locale: 'en');
-  final download = Completer<void>();
-  bool _installed = false;
-
-  @override
-  Future<bool> isInstalled() async => _installed;
-
-  @override
-  Future<void> install({
-    required CancelToken cancelToken,
-    required void Function(int) onProgress,
-  }) async {
-    onProgress(downloadBytes ~/ 2);
-    await download.future;
-    _installed = true;
-    onProgress(downloadBytes);
   }
 }
 

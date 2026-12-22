@@ -95,6 +95,64 @@ void main() {
     expect(status.data, 'Descarga 15,1 MB para usar esta voz sin conexión.');
     expect(find.byKey(FilmKey.voiceDownload), findsOneWidget);
   });
+
+  testWidgets('offers the bundled English voice immediately for preview', (
+    tester,
+  ) async {
+    final directory = Directory.systemTemp.createTempSync(
+      'film_nano_voice_sheet_',
+    );
+    addTearDown(() => directory.deleteSync(recursive: true));
+    var previews = 0;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        autoRebuild: false,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: FilmVoiceSheet(
+              pack: FilmVoicePackStore(
+                locale: 'en',
+                directory: () async => directory,
+              ),
+              onPreview: () async => previews++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(FilmKey.voiceName)).data,
+      'Eleanor · English',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(FilmKey.voiceStatus)).data,
+      'Ready for your next Film playback.',
+    );
+    expect(find.byKey(FilmKey.voiceDownload), findsNothing);
+    expect(find.byKey(FilmKey.voiceRemove), findsNothing);
+    final preview = find.byKey(FilmKey.voicePreview);
+    expect(preview, findsOneWidget);
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(previews, 1);
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(preview, findsOneWidget);
+    expect(find.byKey(FilmKey.voiceRemove), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 final class _Pack extends FilmVoicePackStore {

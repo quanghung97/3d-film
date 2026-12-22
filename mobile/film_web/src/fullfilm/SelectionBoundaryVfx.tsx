@@ -136,16 +136,16 @@ const AnimatedBoundary: React.FC<{ region: BoundaryRegion; active: boolean; redu
 
   return <>
     <mesh geometry={haloGeometry} renderOrder={20}>
-      <meshBasicMaterial ref={haloMaterial} color={CHAMPAGNE} transparent opacity={0} blending={AdditiveBlending} side={DoubleSide} depthTest={false} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial ref={haloMaterial} color={CHAMPAGNE} transparent opacity={0} blending={AdditiveBlending} side={DoubleSide} depthWrite={false} toneMapped={false} />
     </mesh>
     <mesh geometry={coreGeometry} renderOrder={21}>
-      <meshBasicMaterial ref={coreMaterial} color={WARM_WHITE} transparent opacity={0} blending={AdditiveBlending} side={DoubleSide} depthTest={false} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial ref={coreMaterial} color={WARM_WHITE} transparent opacity={0} blending={AdditiveBlending} side={DoubleSide} depthWrite={false} toneMapped={false} />
     </mesh>
     <sprite ref={trail} renderOrder={22} scale={[4.8, 4.8, 1]}>
-      <spriteMaterial ref={trailMaterial} map={glowTexture()} color={CHAMPAGNE} transparent opacity={0} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+      <spriteMaterial ref={trailMaterial} map={glowTexture()} color={CHAMPAGNE} transparent opacity={0} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </sprite>
     <sprite ref={spark} renderOrder={23} scale={[2.6, 2.6, 1]}>
-      <spriteMaterial ref={sparkMaterial} map={glowTexture()} color={WARM_WHITE} transparent opacity={0} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+      <spriteMaterial ref={sparkMaterial} map={glowTexture()} color={WARM_WHITE} transparent opacity={0} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </sprite>
   </>;
 };

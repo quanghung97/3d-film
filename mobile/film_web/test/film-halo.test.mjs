@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { AdditiveBlending, ShaderMaterial } from 'three';
 import * as textures from '../src/lib/textures.ts';
 
 function inspectMask(texture, size) {
@@ -21,13 +22,26 @@ test('the soft glow uploads monochrome pixel data with an opaque center and a fa
   assert.equal(textures.glowTexture(), texture);
 });
 
-test('the planet halo is a cached monochrome mask with a clear center and a soft rim', () => {
-  const texture = textures.planetHaloTexture();
-  const alpha = inspectMask(texture, 64);
-  assert.equal(alpha(31, 31), 0);
-  assert.ok(alpha(47, 31) > 220);
-  assert.ok(alpha(52, 31) > alpha(59, 31));
-  assert.equal(alpha(47, 31), alpha(16, 31));
-  assert.equal(alpha(0, 0), 0);
-  assert.equal(textures.planetHaloTexture(), texture);
+test('planet halos are procedural additive light rendered behind solid surfaces', () => {
+  assert.ok(textures.planetHaloMaterial, 'the planet halo must use a shader instead of a raster mask');
+  const material = new ShaderMaterial(textures.planetHaloMaterial);
+  assert.equal(material.blending, AdditiveBlending);
+  assert.equal(material.transparent, false, 'draw in the opaque pass before solid bodies');
+  assert.equal(material.depthTest, true);
+  assert.equal(material.depthWrite, false, 'solid planets must be able to overwrite the halo');
+  assert.doesNotMatch(material.fragmentShader, /sampler2D|texture2D\s*\(/);
+  assert.match(material.fragmentShader, /smoothstep\s*\(/);
+  material.dispose();
+});
+
+test('overview halos are wider and brighter while close-up halos keep a softer glow', () => {
+  assert.equal(typeof textures.planetHaloView, 'function');
+  const close = textures.planetHaloView(5);
+  const middle = textures.planetHaloView(70);
+  const overview = textures.planetHaloView(170);
+  assert.ok(close.radiusScale > 2);
+  assert.ok(middle.radiusScale > close.radiusScale);
+  assert.ok(overview.radiusScale > middle.radiusScale);
+  assert.ok(overview.brightness > middle.brightness && middle.brightness > close.brightness);
+  assert.deepEqual(textures.planetHaloView(300), overview);
 });

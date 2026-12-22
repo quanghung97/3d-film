@@ -16,7 +16,7 @@ import 'package:intl/intl.dart';
 enum _PackStatus { checking, available, downloading, installed, failed }
 
 const _voiceNames = {
-  'en': 'Heart · English',
+  'en': 'Eleanor · English',
   'es': 'Alex · Español',
   'fr': 'Siwis · Français',
   'zh': 'Chaowen · 普通话',
@@ -248,14 +248,16 @@ class _FilmVoiceSheetState extends State<FilmVoiceSheet> {
                   buttonKey: FilmKey.voicePreview,
                   wrapLabel: true,
                 ),
-                SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: l10n.filmVoiceRemove,
-                  onPressed: _previewing ? null : _remove,
-                  variant: AppButtonVariant.outline,
-                  buttonKey: FilmKey.voiceRemove,
-                  wrapLabel: true,
-                ),
+                if (!widget.pack.isBundled) ...[
+                  SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: l10n.filmVoiceRemove,
+                    onPressed: _previewing ? null : _remove,
+                    variant: AppButtonVariant.outline,
+                    buttonKey: FilmKey.voiceRemove,
+                    wrapLabel: true,
+                  ),
+                ],
               ],
               SizedBox(height: AppSpacing.sm),
               AppButton(

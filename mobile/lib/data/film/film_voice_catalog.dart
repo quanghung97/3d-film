@@ -50,8 +50,7 @@ const _paradeeAssets = <FilmVoiceAsset>[
   ),
 ];
 
-const _romanceAssets = <FilmVoiceAsset>[
-  ..._paradeeAssets,
+const _paradeeG2pAssets = <FilmVoiceAsset>[
   (
     name: 'g2p.onnx',
     url: '$_paradeeSource/g2p.onnx',
@@ -66,16 +65,24 @@ const _romanceAssets = <FilmVoiceAsset>[
   ),
 ];
 
-const _englishAssets = <FilmVoiceAsset>[
+const _romanceAssets = <FilmVoiceAsset>[
   ..._paradeeAssets,
-  (
-    name: 'cmudict.json',
-    url:
-        'https://cdn.jsdelivr.net/npm/@piper-plus/g2p@0.5.0/data/cmudict_data.json',
-    bytes: 3748042,
-    sha256: 'f78ed3bfa40146b70b9de78a7c67ef3be6b6c11671bb2a050442f232252a3f01',
-  ),
+  ..._paradeeG2pAssets,
 ];
+
+const _englishRoot = 'assets/film_web/voice_en';
+
+/// The complete English Kitten Nano INT4 voice ships with the app.
+const filmEnglishVoiceBundledAssets = <String, String>{
+  'model.onnx': '$_englishRoot/model.onnx.gz',
+  'vocab.json': '$_englishRoot/vocab.json',
+  'eleanor.f32': '$_englishRoot/eleanor.f32.gz',
+  'iris.f32': '$_englishRoot/iris.f32.gz',
+  'vincent.f32': '$_englishRoot/vincent.f32.gz',
+  'cmudict.json': '$_englishRoot/cmudict.json.gz',
+  'g2p.onnx': '$_englishRoot/g2p.onnx.gz',
+  'g2p.json.gz': '$_englishRoot/g2p.json.gz',
+};
 
 const _mandarinAssets = <FilmVoiceAsset>[
   (
@@ -171,14 +178,18 @@ const _koreanAssets = <FilmVoiceAsset>[
   ),
 ];
 
-/// Each locale installs a complete, independently removable set of assets.
+/// Downloads required by each Film voice. English is entirely bundled.
 const filmVoicePacks = <String, FilmVoicePack>{
   'vi': (
     version: 'tiny-voca-vi-0.2.2',
     engine: 'tiny-voca-vi',
     assets: _vietnameseAssets,
   ),
-  'en': (version: 'paradee-1.3-en', engine: 'paradee', assets: _englishAssets),
+  'en': (
+    version: 'kitten-tts-2-nano-int4-en-1',
+    engine: 'kitten-tts-2-nano-int4',
+    assets: [],
+  ),
   'es': (version: 'paradee-1.3-es', engine: 'paradee', assets: _romanceAssets),
   'fr': (version: 'paradee-1.3-fr', engine: 'paradee', assets: _romanceAssets),
   'zh': (

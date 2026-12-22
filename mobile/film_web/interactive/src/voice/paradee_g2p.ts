@@ -1,15 +1,16 @@
 import { Tensor } from "onnxruntime-web/wasm";
 import { tokenTensor, type VoiceFiles } from "./runtime.ts";
 
+type Locale = "es" | "fr" | "en-us";
 type Data = {
   vocab: { in: string[]; out: string[] };
-  lexicon: Record<"es" | "fr", { w: Record<string, string>; c: Record<string, string> }>;
+  lexicon: Record<Locale, { w: Record<string, string>; c: Record<string, string> }>;
 };
 
 const edges = /^([\p{P}\p{S}]*)(.*?)([\p{P}\p{S}]*)$/u;
 
 // Paradee's context-aware G2P and CTC decoding, adapted from paradee/g2p.py.
-export async function openParadeeG2P(files: VoiceFiles, locale: "es" | "fr") {
+export async function openParadeeG2P(files: VoiceFiles, locale: Locale) {
   const data: Data = await (await files.fetch("g2p.json.gz")).json();
   const session = await files.model("g2p.onnx");
   const symbols = new Map(data.vocab.in.map((character, index) => [character, index]));

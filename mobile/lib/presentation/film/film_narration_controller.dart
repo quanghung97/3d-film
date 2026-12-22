@@ -611,6 +611,11 @@ final class FilmNarrationController {
         current: () => !_disposed && chartKey == _chartKey,
       );
       if (plan == null || _disposed || chartKey != _chartKey) return false;
+      if (pack != null &&
+          pack.isBundled &&
+          plan['voiceEngine'] != pack.engine) {
+        return false;
+      }
       await _loadNarration(
         audioFile,
         plan,
@@ -1652,10 +1657,18 @@ final class FilmNarrationController {
       .trim();
 
   String _spokenAngles(String text, String locale) {
-    if (supportedFilmLocale(locale) != 'vi') return text;
+    final language = supportedFilmLocale(locale);
+    if (language != 'vi' && language != 'en') return text;
     return text.replaceAllMapped(_degreeNotation, (match) {
-      final minutes = match[2];
-      return '${match[1]} độ${minutes == null ? '' : ' ${int.parse(minutes)} phút'}';
+      final degree = match[1]!;
+      final minutes = int.tryParse(match[2] ?? '');
+      if (language == 'vi') {
+        return '$degree độ${minutes == null ? '' : ' $minutes phút'}';
+      }
+      final value = degree.replaceAll(',', '.');
+      final degreeUnit = num.parse(value) == 1 ? 'degree' : 'degrees';
+      final minuteUnit = minutes == 1 ? 'minute' : 'minutes';
+      return '$value $degreeUnit${minutes == null ? '' : ' $minutes $minuteUnit'}';
     });
   }
 

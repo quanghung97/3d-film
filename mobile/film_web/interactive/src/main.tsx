@@ -199,7 +199,7 @@ const App: React.FC = () => {
   }, [chart, ready]);
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && assets && ready ? <>
-      <Canvas className="film-canvas" frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
+      <Canvas className="film-canvas" dpr={[1, 2]} frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
         <Scene3D a={assets} chart={chart} viewport={viewport} />
       </Canvas>
       <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}

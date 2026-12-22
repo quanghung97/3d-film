@@ -7,6 +7,7 @@ import {
   Group,
   AnimationMixer,
   CanvasTexture,
+  DirectionalLight,
   LinearSRGBColorSpace,
   LoadingManager,
   MeshPhysicalMaterial,
@@ -191,6 +192,7 @@ const fitToExtent = (scene: Object3D, extent: number) => {
 
 const modelLighting = new Scene();
 modelLighting.add(new AmbientLight());
+modelLighting.add(new DirectionalLight());
 // Match LiveChart even when the opening or closing owns the visible Canvas.
 for (let index = 0; index < 4; index++) modelLighting.add(new PointLight());
 
@@ -229,7 +231,11 @@ const usePlanetModel = (url: string, extent: number): PlanetModelAsset | null =>
         loaded = null;
       };
       // Upload textures and compile shaders before the model appears, so its first frame does not stall a camera move.
-      collectTextures(object).forEach((texture) => gl.initTexture(texture));
+      const anisotropy = Math.max(1, Math.min(8, gl.capabilities.getMaxAnisotropy()));
+      collectTextures(object).forEach((texture) => {
+        texture.anisotropy = anisotropy;
+        gl.initTexture(texture);
+      });
       gl.compileAsync(object, camera, modelLighting).catch(() => undefined).then(() => {
         if (cancelled) {
           if (loaded === object) release();

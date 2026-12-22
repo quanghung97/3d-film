@@ -113,6 +113,77 @@ void main() {
   });
 
   test(
+    'bundled English replaces cached device speech and reuses Nano audio',
+    () async {
+      final cache = _PlaybackCache();
+      const message = {
+        'type': 'narration.prepare',
+        'chartKey': 'cached-english-film',
+        'filmId': 'cached-english-film',
+        'locale': 'en',
+        'readings': [
+          {'id': 'intro', 'text': 'Here is your sky.'},
+        ],
+        'readingDetails': <Map<String, Object>>[],
+      };
+      final plans = <String>[];
+      final speech = <String>[];
+      Future<void> prepare(FilmVoicePackStore pack) async {
+        late final FilmNarrationController controller;
+        controller = FilmNarrationController(
+          voicePackFor: (_) => pack,
+          playbackCache: cache,
+          cacheScope: () =>
+              (owner: 'account', slot: 'western.en', chart: 'natal'),
+          runJavaScript: (script) async {
+            if (script.contains('setNarrationPlan')) plans.add(script);
+            final call = RegExp(
+              r'synthesizeVoice\?\.\((.*)\);$',
+            ).firstMatch(script);
+            if (call == null) return;
+            final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+            speech.add(args[2] as String);
+            await controller.handleWebMessage({
+              'type': 'narration.voiceResult',
+              'id': args[0],
+              'pcm': base64Encode([1, 0, 2, 0]),
+              'sampleRate': 24000,
+            });
+          },
+        );
+        await controller.handleWebMessage(message);
+        await controller.dispose();
+      }
+
+      final downloadable = FilmVoicePackStore(
+        locale: 'en',
+        directory: () async => directory,
+        assets: [
+          (
+            name: 'model.onnx',
+            url: 'https://voice.example/model',
+            bytes: 1,
+            sha256: '',
+          ),
+        ],
+      );
+      await prepare(downloadable);
+      expect(deviceSpeech, ['Here is your sky.']);
+      final bundled = FilmVoicePackStore(
+        locale: 'en',
+        directory: () async => directory,
+      );
+      await prepare(bundled);
+      await prepare(bundled);
+      expect(deviceSpeech, ['Here is your sky.']);
+      expect(speech, ['Here is your sky.']);
+      expect(plans.first, isNot(contains('voiceEngine')));
+      expect(plans[1], contains('kitten-tts-2-nano-int4'));
+      expect(plans[2], plans[1]);
+    },
+  );
+
+  test(
     'reopens an Explore clip and replaces it after a narrator change',
     () async {
       final cache = _PlaybackCache();
@@ -498,6 +569,63 @@ void main() {
     expect(deviceSpeech, isEmpty);
   });
 
+  test(
+    'speaks English angular units for the full Film and individual readings',
+    () async {
+      final voice = FilmVoicePackStore(
+        locale: 'en',
+        directory: () async => directory,
+      );
+      final speech = <String>[];
+      late final FilmNarrationController narration;
+      narration = FilmNarrationController(
+        voicePackFor: (_) => voice,
+        runJavaScript: (script) async {
+          final call = RegExp(
+            r'synthesizeVoice\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (call == null) return;
+          final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+          speech.add(args[2] as String);
+          await narration.handleWebMessage({
+            'type': 'narration.voiceResult',
+            'id': args[0],
+            'pcm': base64Encode([1, 0, 2, 0]),
+            'sampleRate': 24000,
+          });
+        },
+      );
+      addTearDown(narration.dispose);
+
+      await narration.handleWebMessage({
+        'type': 'narration.prepare',
+        'chartKey': 'english-film',
+        'filmId': 'english-film',
+        'locale': 'en',
+        'readings': [
+          {
+            'id': 'intro',
+            'text': 'Ashwini at 29°49′ and 1°01′. The Sun is at 12.5°.',
+          },
+        ],
+        'readingDetails': [
+          {
+            'id': 'detail',
+            'locale': 'en',
+            'text': "The ascendant is at 14°00'.",
+          },
+        ],
+      });
+      await narration.prepareReading('detail');
+
+      expect(speech, [
+        'Ashwini at 29 degrees 49 minutes and 1 degree 1 minute. The Sun is at 12.5 degrees.',
+        'The ascendant is at 14 degrees 0 minutes.',
+      ]);
+      expect(deviceSpeech, isEmpty);
+    },
+  );
+
   test('publishes a ready clock after resuming through buffering', () async {
     final scripts = <String>[];
     final narration = FilmNarrationController(
@@ -520,7 +648,7 @@ void main() {
       scripts.any((script) => script.contains('setNarrationPlan')),
       isTrue,
     );
-    expect(deviceSpeech, ['The sky at 29°49′.']);
+    expect(deviceSpeech, ['The sky at 29 degrees 49 minutes.']);
     const openingDuration = 596 / 24;
     unawaited(
       narration.handleWebMessage({

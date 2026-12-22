@@ -1,16 +1,17 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AdditiveBlending, DoubleSide, type BufferGeometry, type Object3D, type PointLight, type Texture, Vector3 } from "three";
+import { AdditiveBlending, Color, DoubleSide, type BufferGeometry, type Object3D, type PointLight, type Texture, Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
+import { adaptFilmPixelRatio } from "./film-render-quality";
 import { W, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { step, upcomingFilmReadings } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
 import { FilmClosingScene, FilmOpeningScene } from "./FilmOpening";
-import { BODY_RADII, PLANET_HALO_LIFT, PLANET_HALO_RADIUS_SCALE, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, skyBodyPositions } from "../../src/lib/astro";
+import { BODY_RADII, R, SATURN_RING_SCALE, SATURN_RING_TILT, bodyLongitude, bodyPos, ascendantLongitude, houseMid, lonToVec, saturnRingYaw, skyBodyPositions } from "../../src/lib/astro";
 import { ZodiacRing, Bokeh } from "../../src/fullfilm/ZodiacRing";
 import { colorOf, planetKey, type Link } from "../../src/fullfilm/config";
 import { AspectDanceLayer, AspectLinks } from "../../src/fullfilm/Links";
@@ -20,7 +21,7 @@ import { chartPillars, pillarLabelTexture, Pillars } from "../../src/fullfilm/Pi
 import { WheelStyleLayer } from "../../src/fullfilm/WheelStyles";
 import { SkySphere, spaceSkyMatrix } from "../../src/opening/SkySphere";
 import { SaturnRing } from "../../src/opening/SolarSystem";
-import { glowTexture, glyphStrokeTexture, planetHaloTexture } from "../../src/lib/textures";
+import { glowTexture, glyphStrokeTexture, planetHaloMaterial, planetHaloView } from "../../src/lib/textures";
 import { ZODIAC_SIGNATURES } from "../../src/fullfilm/zodiacSignatures";
 import { normal } from "../../src/lib/fonts";
 import { romanTex } from "../../src/fullfilm/neon";
@@ -80,15 +81,8 @@ const FocusVfx: React.FC<{ id: string; pos: Vector3; color: string; time: number
       </mesh>)}
     </group>}
     <group rotation-y={C.reduced ? 0 : time * 0.42}>
-      {sparks.map((spark, index) => <Glow key={index} pos={spark} color={color} size={index % 2 ? 0.42 : 0.64} opacity={C.reduced ? 0.45 : 0.38 + Math.sin(time * 2.6 + index) * 0.16} />)}
+      {sparks.map((spark, index) => <Glow key={index} pos={spark} color={color} size={index % 2 ? 0.42 : 0.64} opacity={C.reduced ? 0.45 : 0.38 + Math.sin(time * 2.6 + index) * 0.16} behindBodies={!rings} />)}
     </group>
-  </group>;
-};
-
-const SunFlares: React.FC<{ radius: number; active: boolean; behindBodies: boolean }> = ({ radius, active, behindBodies }) => {
-  return <group>
-    {/* The original film uses a plasma close-up and soft corona, not geometric spike meshes. */}
-    <Glow pos={new Vector3()} color="#ffbf67" size={radius * 4} opacity={active ? 0.28 : 0.16} behindBodies={behindBodies} />
   </group>;
 };
 
@@ -105,14 +99,21 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
   const glowColor = PLANET_GLOW_COLORS[planet] ?? color;
   const glowPhase = useMemo(() => glowPhaseFor(planet), [planet]);
   const glowWave = (Math.sin(time * (active ? 1.4 : 0.65) + glowPhase) + 1) / 2;
-  const glowBaseOpacity = node ? 1.2 : sun ? 1.25 : 1.2;
-  const haloNear = 1 - Math.min(1, Math.max(0, (pos.distanceTo(camPos) - 25) / 90));
-  const haloViewScale = 0.92 + 0.08 * Math.max(haloNear, active ? 0.22 : 0);
-  const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloViewScale *
+  const glowBaseOpacity = node ? 0.98 : sun ? 0.9 : 0.78;
+  const haloView = planetHaloView(pos.distanceTo(camPos));
+  const glowOpacity = glowBaseOpacity * (active ? 1.15 + glowWave * 0.2 : 0.88 + glowWave * 0.16) * haloView.brightness *
     (storyShot ? active ? 0.79 : 0.28 : 1);
   const viewDirection = camPos.clone().sub(pos).normalize();
-  const haloPosition = pos.clone().addScaledVector(viewDirection, radius * PLANET_HALO_LIFT);
-  const haloDiameter = 2 * radius * PLANET_HALO_RADIUS_SCALE;
+  const haloDiameter = 2 * radius * haloView.radiusScale;
+  const haloUniforms = useMemo(() => ({
+    glowColor: { value: new Color(glowColor) },
+    glowOpacity: { value: 0 },
+    haloRadiusScale: { value: 0 },
+    coronaOpacity: { value: 0 },
+  }), [glowColor]);
+  haloUniforms.glowOpacity.value = glowOpacity;
+  haloUniforms.haloRadiusScale.value = haloView.radiusScale;
+  haloUniforms.coronaOpacity.value = sun ? active ? 0.24 : 0.14 : 0;
   useLayoutEffect(() => {
     const light = keyLight.current;
     if (!light || !model || sun) return;
@@ -131,23 +132,24 @@ const ChartPlanet: React.FC<{ body: FilmChartPayload["bodies"][number]; pos: Vec
         </group>
       </group>
       : node
-        ? <mesh position={pos}><sphereGeometry args={[radius, 32, 24]} /><meshBasicMaterial color={planet === "North Node" ? "#090713" : "#292338"} /></mesh>
+        ? <mesh position={pos}><sphereGeometry args={[radius, 64, 48]} /><meshBasicMaterial color={planet === "North Node" ? "#090713" : "#292338"} /></mesh>
         : <mesh position={pos} rotation={[0.2, time * 0.06, 0]}>
-          <sphereGeometry args={[radius, 48, 32]} />
+          <sphereGeometry args={[radius, 64, 48]} />
           {sun || skyMoon
             ? <meshBasicMaterial map={texture} color={sun ? "#fff0cf" : "#ffffff"} toneMapped={false} />
-            : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02} emissive={color} emissiveIntensity={0.16 + (active ? 0.18 : 0)} />}
+            : <meshStandardMaterial map={texture} color={texture ? "#ffffff" : color} roughness={0.8} metalness={0.02}
+              emissiveMap={texture} emissive={texture ? "#ffffff" : color} emissiveIntensity={0.18 + (active ? 0.12 : 0)} />}
         </mesh>}
     {saturn && !model && <group position={pos} rotation={[0, ringYaw, 0]}><SaturnRing r={radius} tex={tex.saturn_ring} /></group>}
     <mesh position={[pos.x, pos.y / 2, pos.z]} scale-y={pos.y}>
       <cylinderGeometry args={[0.008, 0.008, 1, 6]} />
       <meshBasicMaterial color={color} transparent opacity={0.2 + (active ? 0.38 : 0.14)} />
     </mesh>
-    {/* In Sky, blend halos into the background before drawing solid bodies. */}
-    <sprite position={haloPosition} scale={[haloDiameter, haloDiameter, 1]} renderOrder={inSky ? -1 : 5}>
-      <spriteMaterial map={planetHaloTexture()} color={glowColor} transparent={!inSky} opacity={glowOpacity} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
-    </sprite>
-    {sun && <group position={pos}><SunFlares radius={radius} active={active} behindBodies={inSky} /></group>}
+    {/* Opaque planet silhouettes overwrite the additive halo in every chart view. */}
+    <mesh position={pos} scale={[haloDiameter, haloDiameter, 1]} renderOrder={-1}>
+      <planeGeometry />
+      <shaderMaterial {...planetHaloMaterial} uniforms={haloUniforms} />
+    </mesh>
   </group>;
 };
 
@@ -318,6 +320,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
   }).slice(0, 2) : [];
   const sunBody = bodies.find((body) => planetKey(body.planet) === "Sun");
   const sunPos = sunBody ? positionOf(sunBody) ?? undefined : undefined;
+  const fillDirection = cam.pos.clone().sub(cam.look).normalize().add(new Vector3(0.35, 0.45, 0));
 
   if (eventScene && direction?.eclipseMaximum) return <>
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.1} />
@@ -328,6 +331,7 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     <SkySphere tex={a.sky} matrix={SKY} exposure={0.19} tint={SKY_TINT} />
     <ambientLight intensity={0.28} />
     {/* A fixed light set: adding or removing a light recompiles every lit shader and stalls the frame mid-shot. */}
+    <directionalLight position={fillDirection} color="#f5f7ff" intensity={0.85} />
     {[0, 1].map((slot) => {
       const lit = storyLit[slot];
       const radius = lit ? BODY_RADII[planetKey(lit.body.planet)] ?? 0.72 : 1;
@@ -354,12 +358,6 @@ const LiveChart: React.FC<{ a: Assets; chart: FilmChartPayload; cam: FilmCam; re
     {ascPos && (!C.ruleScene || focusedAscendant || target?.kind === "overview") && <sprite position={ascPos} scale={[3.4, 1.7, 1]} renderOrder={12}>
       <spriteMaterial map={romanTex("ASC")} color={focusedAscendant ? "#fff0bd" : "#d6e7ff"} transparent opacity={focusedAscendant ? 1 : 0.94} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
     </sprite>}
-    {hoveredBody && (() => {
-      const pos = skyPositions ? skyPositions.get(hoveredBody.id) : bodyPos(hoveredBody, chart);
-      const radius = BODY_RADII[planetKey(hoveredBody.planet)] ?? 0.72;
-      const size = inSky ? Math.min(5.5, 2 * radius * PLANET_HALO_RADIUS_SCALE) : 5.5;
-      return pos ? <Glow pos={pos} color={colorOf(hoveredBody.planet)} size={size} opacity={0.8} behindBodies={inSky} /> : null;
-    })()}
     {eventScene && <UpcomingSceneEffects scene={eventScene} tex={a.tex} />}
     {!transits && (C.showAspects || C.sceneBeat === "aspect" && (C.sceneAspectId || sceneAspectIds.length > 0) || target?.kind === "aspect" || hover?.kind === "aspect") && <AllAspects chart={chart} t={t} hover={hover?.kind === "aspect" ? hover.id : null} />}
     <Pillars chart={chart} target={target} beat={C.sceneBeat} time={t} family={normal.fontFamily} reduced={C.reduced} />
@@ -382,19 +380,11 @@ const RetainedChart = memo(function RetainedChart({ visible, a, chart, cam, reli
 
 /** Frame updates are shared with the UI/audio timeline; all visible chart data comes from its payload. */
 const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
-  const gl = useThree((state) => state.gl);
-  const setDpr = useThree((state) => state.setDpr);
-  const state = useMemo(() => ({
-    low: 0,
-    dpr: Math.min(window.devicePixelRatio, 1.5),
-  }), [gl]);
-  useMemo(() => { gl.setPixelRatio(state.dpr); }, [gl, state]);
-  useFrame((_, dt) => {
+  const timing = useRef({ low: 0, high: 0 });
+  useFrame(({ viewport, setDpr }, dt) => {
     step(dt, chart);
-    if (C.fps > 0 && C.fps < 28 && state.dpr > 1) {
-      state.low += dt;
-      if (state.low > 2) { state.dpr = 1; setDpr(1); }
-    } else state.low = 0;
+    const next = adaptFilmPixelRatio(viewport.dpr, window.devicePixelRatio, C.fps, dt, timing.current);
+    if (next !== viewport.dpr) setDpr(next);
   });
   return null;
 };

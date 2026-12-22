@@ -102,7 +102,7 @@ const TravelingConnectionGlow: FC<{ points: Vector3[]; time: number; reduced: bo
       scale={[0.5, 0.5, 1]}
       renderOrder={11}
     >
-      <spriteMaterial map={glowTexture()} color={index % 4 === 0 ? "#ffd45b" : index % 2 === 0 ? "#74d9ff" : "#fff5cf"} transparent opacity={0.5} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+      <spriteMaterial map={glowTexture()} color={index % 4 === 0 ? "#ffd45b" : index % 2 === 0 ? "#74d9ff" : "#fff5cf"} transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </sprite>)}
     {["#74d9ff", "#ffd45b", "#fff5cf"].map((color, index) => <sprite
       key={color}
@@ -111,7 +111,7 @@ const TravelingConnectionGlow: FC<{ points: Vector3[]; time: number; reduced: bo
       scale={[0.82, 0.82, 1]}
       renderOrder={12}
     >
-      <spriteMaterial map={glowTexture()} color={color} transparent opacity={0.7} blending={AdditiveBlending} depthTest={false} depthWrite={false} toneMapped={false} />
+      <spriteMaterial map={glowTexture()} color={color} transparent opacity={0.7} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
     </sprite>)}
   </>;
 };

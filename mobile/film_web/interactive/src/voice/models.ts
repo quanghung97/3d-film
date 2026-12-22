@@ -5,9 +5,9 @@ export async function openFilmVoice(locale: FilmLocale, origin?: string, speaker
   const files = voiceFiles(locale, origin);
   switch (locale) {
     case "vi": return (await import("./vi.ts")).openVietnameseVoice(files, speaker);
-    case "en":
+    case "en": return (await import("./kitten.ts")).openKittenVoice(files, speaker);
     case "es":
-    case "fr": return (await import("./paradee.ts")).openParadeeVoice(files, locale, speaker);
+    case "fr": return (await import("./paradee.ts")).openParadeeVoice(files, locale);
     case "zh": return (await import("./zh.ts")).openMandarinVoice(files);
     case "ja": return (await import("./ja.ts")).openJapaneseVoice(files, speaker);
     case "ko": return (await import("./ko.ts")).openKoreanVoice(files);

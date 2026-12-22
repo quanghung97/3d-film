@@ -49,6 +49,18 @@ void main() {
         'F2',
         'M2',
       ]);
+      final english = await filmVoiceOptions('en');
+      expect(english.map((voice) => voice.displayName), [
+        'Eleanor',
+        'Iris',
+        'Vincent',
+      ]);
+      expect(english.map((voice) => voice.name), [
+        'en',
+        'en-isabella',
+        'en-puck',
+      ]);
+      expect(english.map((voice) => voice.speaker), [null, 1, 2]);
     },
   );
 }

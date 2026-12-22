@@ -1,5 +1,15 @@
 Astara Film voice packs and third-party software
 
+Kitten TTS 2 Nano INT4 by KittenML, Apache-2.0.
+The Film adapter uses the English ONNX graph and voice styles and ports its
+token layout and silence trimming to the bundled worker.
+Film bundles the pinned INT4 model and its losslessly compressed English
+support files, retaining the used Float32 style rows for Eleanor, Iris and
+Vincent and the English-only Paradee pronunciation data.
+Repacking source: film_web/scripts/pack-english-voice.py.
+https://huggingface.co/KittenML/kitten-tts-2-nano
+https://github.com/KittenML/KittenTTS
+
 Paradee 8M v1.3 and Paradee G2P by Sahil Mahendrakar, Apache-2.0.
 The Film adapter ports the context lookup and ONNX CTC decoding to TypeScript.
 https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3
@@ -31,7 +41,7 @@ https://huggingface.co/datmt24/tiny-voca-vi
 
 ========================================================================
 
-Apache License for Paradee, TinyVoca-JA, Ppaso and TinyVoca-Vi
+Apache License for Kitten TTS 2 Nano, Paradee, TinyVoca-JA, Ppaso and TinyVoca-Vi
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

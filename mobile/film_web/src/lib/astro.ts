@@ -13,8 +13,6 @@ export const SIGN_ART_SCALE = 6.6;
 export const LIFT = 1.6;
 export const SATURN_RING_SCALE = 2.3;
 export const SATURN_RING_TILT = 0.45;
-export const PLANET_HALO_RADIUS_SCALE = 2;
-export const PLANET_HALO_LIFT = 0.035;
 
 export const BODY_RADII: Record<string, number> = {
   Sun: 1.86, Moon: 0.9, Mercury: 0.8, Venus: 1.02, Mars: 1.02, Jupiter: 1.54, Saturn: 1.38,

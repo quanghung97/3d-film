@@ -22,9 +22,9 @@ const filmDictionary = {
     }
   },
   load(id: string) {
-    // The Film store downloads and verifies this dictionary. Exclude the
-    // phonemizer's optional bundled copy from both the worker and the app.
-    if (id === "\0film-cmudict") return 'throw new Error("Load the installed Film voice dictionary first");';
+    // The local Film asset server provides the compact English dictionary.
+    // Exclude the phonemizer's optional second copy from the worker bundle.
+    if (id === "\0film-cmudict") return 'throw new Error("Load the Film voice dictionary first");';
   },
 };
 

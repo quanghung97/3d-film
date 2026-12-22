@@ -3,6 +3,7 @@ declare module "@piper-plus/g2p/en" {
     constructor(options: { cmuDict: Record<string, string> });
     phonemize(text: string): { tokens: string[] };
   }
+  export function normalizeAndTokenize(text: string): string[];
 }
 declare module "n2words/es" {
   export function toCardinal(value: string): string;

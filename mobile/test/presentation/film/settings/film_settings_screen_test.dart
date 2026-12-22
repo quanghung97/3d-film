@@ -81,6 +81,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved?.speaker, 1);
     expect(saved?.locale, 'en');
+    expect(saved?.displayName, 'Iris');
+    expect(saved?.name, 'en-isabella');
     expect(change, findsNothing);
 
     await open(FilmKey.settingsVoice);

@@ -1,4 +1,4 @@
-import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type Texture } from "three";
+import { AdditiveBlending, CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, type ShaderMaterialParameters, type Texture } from "three";
 
 const cache = new Map<string, Texture>();
 
@@ -47,10 +47,47 @@ const radialMask = (key: string, size: number, stops: readonly (readonly [number
 /** Quầng sáng tròn mềm, dùng cho glow cộng sáng. */
 export const glowTexture = () => radialMask("glow", 256, [[0, 1], [0.12, 0.6], [0.35, 0.16], [0.65, 0.04], [1, 0]]);
 
-/** Planet glow with a clear center and a soft rim. */
-export const planetHaloTexture = () => radialMask("planet-halo", 64, [
-  [0, 0], [0.42, 0], [0.45, 0.2], [0.48, 0.9], [0.5, 1], [0.53, 0.7], [0.62, 0.48], [0.76, 0.24], [0.9, 0.1], [1, 0],
-]);
+export const planetHaloView = (cameraDistance: number) => {
+  const overview = Math.min(1, Math.max(0, (cameraDistance - 25) / 90));
+  return { radiusScale: 2.45 + 1.05 * overview, brightness: 1 + 0.6 * overview };
+};
+
+/** Sample a continuous halo on a camera-facing plane before drawing opaque bodies. */
+export const planetHaloMaterial = {
+  vertexShader: /* glsl */ `
+    varying vec2 vOffset;
+    void main() {
+      vOffset = uv * 2.0 - 1.0;
+      vec4 center = modelViewMatrix[3];
+      vec2 scale = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+      center.xy += position.xy * scale;
+      gl_Position = projectionMatrix * center;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 glowColor;
+    uniform float glowOpacity;
+    uniform float haloRadiusScale;
+    uniform float coronaOpacity;
+    varying vec2 vOffset;
+    void main() {
+      float r = length(vOffset) * haloRadiusScale;
+      float rim = smoothstep(0.84, 1.04, r);
+      float innerGlow = 1.0 - smoothstep(1.0, 1.45, r);
+      float spread = 1.0 - smoothstep(1.0, haloRadiusScale, r);
+      float diffuse = 0.45 * innerGlow + 0.55 * spread * (0.45 + 0.55 * spread);
+      float corona = (1.0 - smoothstep(0.0, haloRadiusScale, r)) * coronaOpacity;
+      float alpha = clamp(rim * diffuse * glowOpacity + corona, 0.0, 1.0);
+      gl_FragColor = vec4(glowColor, alpha);
+      #include <colorspace_fragment>
+    }
+  `,
+  blending: AdditiveBlending,
+  transparent: false,
+  depthTest: true,
+  depthWrite: false,
+  toneMapped: false,
+} satisfies ShaderMaterialParameters;
 
 /** Vòng sáng mảnh (sóng lan khi hành tinh vượng). */
 export const ringTexture = () =>
