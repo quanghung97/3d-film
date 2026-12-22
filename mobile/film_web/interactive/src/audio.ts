@@ -15,6 +15,9 @@ class Engine {
   /** Create/resume audio in response to a user interaction. */
   ensure() {
     if (!this.ctx) {
+      if (navigator.mediaSession && typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: "Astara" });
+      }
       const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
       if (session) session.type = "playback";
       const AudioContextType = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

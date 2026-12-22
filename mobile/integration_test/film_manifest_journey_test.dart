@@ -3034,6 +3034,23 @@ void main() {
     '''),
     );
     await _captureFilmVoice('en', 'resumed-after-buffer', mode: 'western');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await _until(
+      tester,
+      'pauses the Film when leaving the app',
+      () => _has(web, '''
+        window.bufferedFilmClock?.playing === false &&
+        window.bufferedFilmUi?.playing === false
+      '''),
+    );
+    if (Platform.isIOS) {
+      expect(
+        await _has(web, 'navigator.mediaSession?.metadata?.title === "Astara"'),
+        isTrue,
+        reason: 'The paused system media session should identify Astara',
+      );
+    }
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
