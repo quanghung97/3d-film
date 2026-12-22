@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { buildLocalOverviewFilm, resolveFilmManifest, type ResolvedFilm } from "./film-manifest";
+import { buildLocalOverviewFilm, resolveFilmManifest, type ResolvedFilm } from "./film-manifest.ts";
+import { normalizeLegacyWesternMansion } from "./film-astrology-names.ts";
 
 export type FilmChartPayload = {
   schemaVersion: 1;
@@ -140,6 +141,7 @@ const normalize = (input: unknown): FilmChartPayload => {
   if (typeof input.birthTimeVerified !== "boolean") throw new TypeError("Film chart birthTimeVerified is required");
   if (!Array.isArray(input.bodies) || input.bodies.length === 0) throw new TypeError("Film chart needs at least one body");
 
+  const mansionName = (name: string) => input.mode === "western" ? normalizeLegacyWesternMansion(name) : name;
   const bodyIds = new Set<string>();
   const bodies = input.bodies.map((value) => {
     if (!isRecord(value) || typeof value.id !== "string" || !value.id || typeof value.planet !== "string" || !value.planet || typeof value.sign !== "string" || !value.sign) {
@@ -156,7 +158,7 @@ const normalize = (input: unknown): FilmChartPayload => {
       sign: value.sign,
       ...(optionalString(value.degree, `bodies.${value.id}.degree`) !== undefined ? { degree: value.degree as string } : {}),
       ...(houseNumber !== undefined ? { houseNumber } : {}),
-      ...(typeof value.nakshatra === "string" ? { nakshatra: value.nakshatra } : {}),
+      ...(typeof value.nakshatra === "string" ? { nakshatra: mansionName(value.nakshatra) } : {}),
       ...(typeof value.pada === "number" ? { pada: value.pada } : {}),
       ...(motion ? { motion } : {}),
       ...(typeof value.speed === "string" ? { speed: value.speed } : {}),
@@ -182,10 +184,10 @@ const normalize = (input: unknown): FilmChartPayload => {
       ascendant = {
         sign: input.ascendant.sign,
         ...(optionalString(input.ascendant.degree, "ascendant.degree") !== undefined ? { degree: input.ascendant.degree as string } : {}),
-        ...(optionalString(input.ascendant.nakshatra, "ascendant.nakshatra") !== undefined ? { nakshatra: input.ascendant.nakshatra as string } : {}),
+        ...(optionalString(input.ascendant.nakshatra, "ascendant.nakshatra") !== undefined ? { nakshatra: mansionName(input.ascendant.nakshatra as string) } : {}),
         ...(optionalString(input.ascendant.nakshatraLord, "ascendant.nakshatraLord") !== undefined ? { nakshatraLord: input.ascendant.nakshatraLord as string } : {}),
         ...(input.ascendant.pada !== undefined ? { pada: input.ascendant.pada as number } : {}),
-        ...(optionalString(input.ascendant.lunarMansion, "ascendant.lunarMansion") !== undefined ? { lunarMansion: input.ascendant.lunarMansion as string } : {}),
+        ...(optionalString(input.ascendant.lunarMansion, "ascendant.lunarMansion") !== undefined ? { lunarMansion: mansionName(input.ascendant.lunarMansion as string) } : {}),
         ...(optionalString(input.ascendant.mansionLord, "ascendant.mansionLord") !== undefined ? { mansionLord: input.ascendant.mansionLord as string } : {}),
         ...(input.ascendant.mansionQuarter !== undefined ? { mansionQuarter: input.ascendant.mansionQuarter as number } : {}),
       };

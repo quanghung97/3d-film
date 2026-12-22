@@ -5,6 +5,7 @@ import { groupsForChart, readingDisplayHeading, readingsForChart } from '../inte
 import * as filmManifest from '../interactive/src/film-manifest.ts';
 const { resolveFilmManifest, filmReadingSeconds, filmOverviewReadings } = filmManifest;
 import { filmReadingQuestion } from '../interactive/src/film-questions.ts';
+import { clearFilmChart, getFilmChart, parseFilmChartPayload, setFilmChart, setFilmManifest } from '../interactive/src/chart.ts';
 
 test('Film Ask labels keep The Priest in every supported language', () => {
   for (const locale of ['en', 'es', 'fr', 'ja', 'ko', 'vi', 'zh']) {
@@ -58,6 +59,16 @@ const manifest = () => ({
     sceneType, sceneParams: { ...sceneParams }, markdown: 'A **bold** line.',
   })),
 });
+
+const westernManifest = (locale = 'en') => {
+  const data = { ...manifest(), mode: 'western', locale };
+  data.readings[1].sceneParams = { house: 1, sign: 'pisces' };
+  data.readings[3] = {
+    ...data.readings[3], sceneType: 'PLANET_HOUSE_SIGN',
+    sceneParams: { planet: 'moon', house: 5, sign: 'cancer' },
+  };
+  return data;
+};
 
 test('builds a personal question for each All readings configuration', () => {
   const personal = { ...chart, locale: 'vi', lifePeriods: [
@@ -144,12 +155,7 @@ test('Western Film resolves the same chapter order from a localized committed ma
       ...body, nakshatra: nakshatra + ' (Lunar mansion)',
     })),
   };
-  const data = { ...manifest(), mode: 'western', locale: 'ja' };
-  data.readings[1].sceneParams = { house: 1, sign: 'pisces' };
-  data.readings[3] = {
-    ...data.readings[3], sceneType: 'PLANET_HOUSE_SIGN',
-    sceneParams: { planet: 'moon', house: 5, sign: 'cancer' },
-  };
+  const data = westernManifest('ja');
   const film = resolveFilmManifest(data, westernChart);
   assert.equal(film.locale, 'ja');
   assert.equal(film.readings[3].target.id, 'moon');
@@ -160,6 +166,71 @@ test('Western Film resolves the same chapter order from a localized committed ma
     'reading-4', 'reading-5', 'reading-6', 'reading-7',
   ]);
   assert.deepEqual(filmOverviewReadings(), []);
+});
+
+test('Western Film matches saved and current names for all 27 lunar mansions', (t) => {
+  t.after(clearFilmChart);
+  const names = [
+    ['The Pioneer', 'Ashwini'], ['The Creator', 'Bharani'], ['The Purifier', 'Krittika'],
+    ['The Fertile One', 'Rohini'], ['The Seeker', 'Mrigashira'], ['The Storm Maker', 'Ardra'],
+    ['The Returner', 'Punarvasu'], ['The Nourisher', 'Pushya'], ['The Serpent Coil', 'Ashlesha'],
+    ['The Throne', 'Magha'], ['The Resting Place', 'Purva Phalguni'], ['The Gatherer', 'Uttara Phalguni'],
+    ['The Open Hand', 'Hasta'], ['The Jewel', 'Chitra'], ['The Coral', 'Swati'],
+    ['The Weaver', 'Vishakha'], ['The Heart Seeker', 'Anuradha'], ['The Protector', 'Jyeshtha'],
+    ['The Root', 'Mula'], ['The Invincible', 'Purva Ashadha'], ['The Summit', 'Uttara Ashadha'],
+    ['The Listener', 'Shravana'], ['The Drummer', 'Dhanishta'], ['The Healer', 'Shatabhisha'],
+    ['The Awakener', 'Purva Bhadrapada'], ['The Deep', 'Uttara Bhadrapada'], ['The Nurturer', 'Revati'],
+  ];
+  for (const [legacy, current] of names) {
+    const decoratedLegacy = `  ${legacy.toUpperCase()} (Saved meaning)  `;
+    for (const [saved, scene] of [
+      [decoratedLegacy, current], [current + ' (Current meaning)', decoratedLegacy], [legacy, legacy],
+    ]) {
+      const source = {
+        ...chart, schemaVersion: 1, mode: 'western',
+        ascendant: { sign: ascendant.sign, degree: ascendant.degree, lunarMansion: saved, mansionQuarter: 1 },
+        bodies: [jupiter, { ...moon, nakshatra: saved }],
+      };
+      const data = westernManifest();
+      for (const reading of data.readings.filter(({ sceneType }) => sceneType === 'PLANET_NAKSHATRA')) {
+        reading.sceneParams.nakshatra = scene;
+      }
+
+      assert.equal(resolveFilmManifest(data, source).readings[7].target.bodyId, 'moon', legacy);
+      setFilmChart(source);
+      setFilmManifest(data);
+      const displayed = getFilmChart();
+      assert.equal(displayed.film.readings[7].target.bodyId, 'moon', legacy);
+      assert.equal(displayed.bodies[1].nakshatra.split(' (')[0], current, legacy);
+      assert.equal(displayed.bodies[1].pada, moon.pada, legacy);
+      assert.equal(displayed.ascendant.lunarMansion.split(' (')[0], current, legacy);
+      assert.equal(displayed.ascendant.mansionQuarter, 1, legacy);
+      const ascendantReading = readingsForChart(displayed).find(({ id }) => id === 'ascendant');
+      assert.ok(ascendantReading.data.includes(current), legacy);
+      assert.ok(filmReadingQuestion(displayed.film.readings[7], displayed).includes(current), legacy);
+      assert.equal(source.bodies[1].nakshatra, saved, legacy);
+    }
+  }
+});
+
+test('Western lunar mansion aliases preserve scene target validation and Vedic names', () => {
+  const legacyChart = {
+    ...chart, schemaVersion: 1, mode: 'western', ascendant: { sign: 'Pisces' },
+    bodies: [jupiter, { ...moon, nakshatra: 'The Serpent Coil' }],
+  };
+  const data = westernManifest();
+  for (const sceneParams of [
+    { ...nakshatra, nakshatra: 'The Nourisher' }, { ...nakshatra, pada: 2 },
+    { ...nakshatra, planet: 'jupiter' }, { ...nakshatra, nakshatra: '' },
+  ]) {
+    data.readings[7].sceneParams = sceneParams;
+    assert.throws(() => resolveFilmManifest(data, legacyChart), /Film scene does not match/);
+  }
+  const vedic = { ...legacyChart, mode: 'vedic', ascendant };
+  assert.equal(parseFilmChartPayload(vedic).bodies[1].nakshatra, 'The Serpent Coil');
+  assert.throws(() => resolveFilmManifest(manifest(), vedic), /Film scene does not match/);
+  const unknown = { ...legacyChart, bodies: [{ ...moon, nakshatra: 'Unknown (Meaning)' }] };
+  assert.equal(parseFilmChartPayload(unknown).bodies[0].nakshatra, 'Unknown (Meaning)');
 });
 
 test('committed narration is accepted for seven locales and English fallback', () => {

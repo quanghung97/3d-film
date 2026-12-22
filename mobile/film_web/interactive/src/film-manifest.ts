@@ -2,6 +2,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { readingsForChart, type FilmReading } from "./content.ts";
 import { filmLabels, filmLocale, type FilmLocale } from "./film-locales.ts";
+import { normalizeLegacyWesternMansion } from "./film-astrology-names.ts";
 
 const SECTIONS = {
   intro: "intro", identity: "overview", personality: "overview", strengths: "overview", weaknesses: "overview",
@@ -18,6 +19,7 @@ const introScenes = (mode: FilmChartPayload["mode"]) => [
 const record = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const lower = (v: unknown) => typeof v === "string" ? v.trim().toLowerCase() : "";
 const same = (a: unknown, b: unknown) => lower(a) !== "" && lower(a) === lower(b);
+const westernMansionBase = (v: unknown) => typeof v === "string" ? normalizeLegacyWesternMansion(v).split(" (")[0] : undefined;
 const houseTarget = (houseNumber: number): FilmSceneTarget => ({ kind: "house", id: String(houseNumber), houseNumber });
 
 export type ResolvedFilm = { id: string; locale: FilmLocale; localOverview?: true; readings: (FilmReading & { section: Section })[] };
@@ -118,7 +120,11 @@ function resolveTarget(scene: string, p: Record<string, unknown>, chart: FilmCha
   }
   if (scene === "PLANET_NAKSHATRA") {
     const value = body(p.planet);
-    if (value && same(value.nakshatra?.split(" (")[0], p.nakshatra) && value.pada === p.pada) return { target: { ...bodyTarget(value), focusNakshatra: true } };
+    if (!value || value.pada !== p.pada) return;
+    const matchesMansion = chart.mode === "western"
+      ? same(westernMansionBase(value.nakshatra), westernMansionBase(p.nakshatra))
+      : same(value.nakshatra?.split(" (")[0], p.nakshatra);
+    if (matchesMansion) return { target: { ...bodyTarget(value), focusNakshatra: true } };
   }
   if (scene === "HOUSE_LORD") {
     const ruled = house(p.ruledHouse);

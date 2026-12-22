@@ -1,5 +1,22 @@
 import { SIGN_EN, signIndex } from "../../src/lib/astro.ts";
+import { PATTERNS } from "../../src/storyboard/placement.ts";
 import type { FilmLocale } from "./film-locales";
+
+// Labels persisted by older Western charts, in lunar mansion index order (1–27).
+const legacyWesternMansionNames = [
+  "The Pioneer", "The Creator", "The Purifier", "The Fertile One", "The Seeker", "The Storm Maker",
+  "The Returner", "The Nourisher", "The Serpent Coil", "The Throne", "The Resting Place", "The Gatherer",
+  "The Open Hand", "The Jewel", "The Coral", "The Weaver", "The Heart Seeker", "The Protector",
+  "The Root", "The Invincible", "The Summit", "The Listener", "The Drummer", "The Healer",
+  "The Awakener", "The Deep", "The Nurturer",
+];
+
+/** Resolve legacy Western labels to the Sanskrit names used by the Film catalog. */
+export function normalizeLegacyWesternMansion(name: string) {
+  const base = name.split(" (")[0].trim().toLowerCase();
+  const index = legacyWesternMansionNames.findIndex((legacy) => legacy.toLowerCase() === base);
+  return index >= 0 ? PATTERNS[index].name : name;
+}
 
 const planets = [
   "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Rahu", "Ketu", "North Node", "South Node",
