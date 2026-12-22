@@ -1,2 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+
+// ONNX Runtime is statically linked and looked up through Dart FFI.
+STRIP_STYLE = non-global

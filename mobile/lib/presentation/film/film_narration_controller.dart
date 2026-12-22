@@ -915,10 +915,11 @@ final class FilmNarrationController {
       );
       if (plan == null || _disposed || chartKey != _chartKey) return false;
       if (pack != null &&
-          pack.isBundled &&
-          plan['voiceEngine'] != pack.engine) {
+          plan['voiceEngine'] != pack.engine &&
+          await pack.isInstalled().catchError((_) => false)) {
         return false;
       }
+      if (_disposed || chartKey != _chartKey) return false;
       await _loadNarration(
         audioFile,
         plan,
@@ -1714,7 +1715,8 @@ final class FilmNarrationController {
       file = File(
         '${temporary.path}/astara_upcoming_${DateTime.now().microsecondsSinceEpoch}_$id.wav',
       );
-      final pack = _voicePackFor(locale);
+      final voice = _selectedFor(locale);
+      final pack = (voice?.usesDevice ?? false) ? null : _voicePackFor(locale);
       final useOnnx =
           pack != null && await pack.isInstalled().catchError((_) => false);
       if (!current()) return;
@@ -1737,6 +1739,7 @@ final class FilmNarrationController {
             channels: 1,
             current: alive,
             padEnd: last,
+            voice: voice,
           );
           if (result == null || !alive()) {
             await part.delete().catchError((_) => part);
@@ -1785,6 +1788,7 @@ final class FilmNarrationController {
         sampleRate: 44100,
         channels: 1,
         current: current,
+        voice: voice,
       );
       if (clip == null || !current()) return;
       await _player.setFilePath(file.path);

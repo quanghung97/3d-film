@@ -112,29 +112,44 @@ void main() {
     expect(deviceSpeech, ['Here is your sky.', 'Here is your sky.']);
   });
 
-  test(
-    'bundled English replaces cached device speech and reuses Nano audio',
-    () async {
+  for (final (locale, sentence, engine, testName) in const [
+    (
+      'en',
+      'Here is your sky.',
+      'kitten-tts-2-nano-int4',
+      'bundled English replaces cached device speech and reuses Nano audio',
+    ),
+    (
+      'vi',
+      'Đây là bầu trời của bạn.',
+      'tiny-voca-vi',
+      'installed Vietnamese replaces cached device speech and reuses ONNX audio',
+    ),
+  ]) {
+    test(testName, () async {
       final cache = _PlaybackCache();
-      const message = {
+      final message = {
         'type': 'narration.prepare',
-        'chartKey': 'cached-english-film',
-        'filmId': 'cached-english-film',
-        'locale': 'en',
+        'chartKey': 'cached-film-$locale',
+        'filmId': 'cached-film-$locale',
+        'locale': locale,
         'readings': [
-          {'id': 'intro', 'text': 'Here is your sky.'},
+          {'id': 'intro', 'text': sentence},
         ],
         'readingDetails': <Map<String, Object>>[],
       };
       final plans = <String>[];
       final speech = <String>[];
-      Future<void> prepare(FilmVoicePackStore pack) async {
+      Future<void> prepare(
+        FilmVoicePackStore pack, {
+        bool onnxWorks = true,
+      }) async {
         late final FilmNarrationController controller;
         controller = FilmNarrationController(
           voicePackFor: (_) => pack,
           playbackCache: cache,
           cacheScope: () =>
-              (owner: 'account', slot: 'western.en', chart: 'natal'),
+              (owner: 'account', slot: 'western.$locale', chart: 'natal'),
           runJavaScript: (script) async {
             if (script.contains('setNarrationPlan')) plans.add(script);
             final call = RegExp(
@@ -146,8 +161,8 @@ void main() {
             await controller.handleWebMessage({
               'type': 'narration.voiceResult',
               'id': args[0],
-              'pcm': base64Encode([1, 0, 2, 0]),
-              'sampleRate': 24000,
+              if (onnxWorks) 'pcm': base64Encode([1, 0, 2, 0]),
+              if (onnxWorks) 'sampleRate': 24000,
             });
           },
         );
@@ -156,7 +171,7 @@ void main() {
       }
 
       final downloadable = FilmVoicePackStore(
-        locale: 'en',
+        locale: locale,
         directory: () async => directory,
         assets: [
           (
@@ -168,20 +183,39 @@ void main() {
         ],
       );
       await prepare(downloadable);
-      expect(deviceSpeech, ['Here is your sky.']);
-      final bundled = FilmVoicePackStore(
-        locale: 'en',
-        directory: () async => directory,
-      );
-      await prepare(bundled);
-      await prepare(bundled);
-      expect(deviceSpeech, ['Here is your sky.']);
-      expect(speech, ['Here is your sky.']);
+      await prepare(downloadable);
+      expect(deviceSpeech, [sentence]);
+      expect(speech, isEmpty);
+
+      final FilmVoicePackStore installed;
+      if (locale == 'en') {
+        installed = FilmVoicePackStore(
+          locale: locale,
+          directory: () async => directory,
+        );
+      } else {
+        final folder = Directory(
+          '${directory.path}/film_voices/${downloadable.version}',
+        )..createSync(recursive: true);
+        File('${folder.path}/model.onnx').writeAsBytesSync([1]);
+        installed = downloadable;
+      }
+      expect(await installed.isInstalled(), isTrue);
+
+      await prepare(installed, onnxWorks: false);
+      expect(deviceSpeech, [sentence, sentence]);
+      expect(speech, [sentence]);
+      await prepare(installed);
+      await prepare(installed);
+      expect(deviceSpeech, [sentence, sentence]);
+      expect(speech, [sentence, sentence]);
       expect(plans.first, isNot(contains('voiceEngine')));
-      expect(plans[1], contains('kitten-tts-2-nano-int4'));
-      expect(plans[2], plans[1]);
-    },
-  );
+      expect(plans[1], plans[0]);
+      expect(plans[2], isNot(contains('voiceEngine')));
+      expect(plans[3], contains(engine));
+      expect(plans[4], plans[3]);
+    });
+  }
 
   test(
     'reopens an Explore clip and replaces it after a narrator change',
@@ -272,6 +306,61 @@ void main() {
       'clipId': 42,
     });
   });
+
+  for (final (voiceName, sentences) in const [
+    ('en-puck', ['Mercury enters a sign.']),
+    ('vi-mai-anh', ['Sao Hỏa chuyển động.', 'Sao Thủy đổi cung.']),
+  ]) {
+    test('Upcoming Story uses the selected $voiceName narrator', () async {
+      final selected = FilmReadingVoice.values.firstWhere(
+        (voice) => voice.name == voiceName,
+      );
+      final requests = <List<dynamic>>[];
+      final prepared = Completer<void>();
+      var plans = 0;
+      late final FilmNarrationController narration;
+      narration = FilmNarrationController(
+        voicePackFor: (_) => _InstalledPack(selected.locale),
+        selectedVoice: () => selected,
+        runJavaScript: (script) async {
+          final call = RegExp(
+            r'synthesizeVoice\?\.\((.*)\);$',
+          ).firstMatch(script);
+          if (call != null) {
+            final args = jsonDecode('[${call[1]}]') as List<dynamic>;
+            requests.add(args.sublist(1));
+            await narration.handleWebMessage({
+              'type': 'narration.voiceResult',
+              'id': args[0],
+              'pcm': base64Encode([1, 0, 2, 0]),
+              'sampleRate': 24000,
+            });
+          } else if (script.contains('receiveUpcomingVoice') &&
+              ++plans == (sentences.length == 1 ? 1 : 2)) {
+            prepared.complete();
+          }
+        },
+      );
+      addTearDown(narration.dispose);
+
+      await narration.handleWebMessage({
+        'type': 'narration.playUpcoming',
+        'clipId': 42,
+        'text': sentences.join(' '),
+        'locale': selected.locale,
+      });
+      await prepared.future.timeout(const Duration(seconds: 4));
+      expect(requests, [
+        for (final sentence in sentences)
+          [selected.locale, sentence, selected.speaker],
+      ]);
+      expect(deviceSpeech, isEmpty);
+      await narration.handleWebMessage({
+        'type': 'narration.stopUpcoming',
+        'clipId': 42,
+      });
+    });
+  }
 
   test(
     'reports narration preparation progress per synthesized reading',
