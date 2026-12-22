@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "Vertiefe deine kosmische Reise",
-  "deepenYourCosmicJourneyDescription": "Schalte tiefgehende metaphysische Berechnungen und tägliche Horoskope frei.",
+  "deepenYourCosmicJourneyDescription": "Entdecke tiefere kosmische Einblicke mit fortgeschrittenen astrologischen Berechnungen, täglichen Horoskopen und 8 Fragen pro Tag an The Priest.",
   "proAskPriestDaily": "Frage The Priest 8-mal täglich",
   "proExplorePersonalProfiles": "Insgesamt 4 Synastrie-Profile speichern (1 kostenlos + 3 weitere mit Pro)",
   "proDiscoverSynastry": "Entdecke Beziehungsdynamiken mit Synastrie",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "Ohne Bindung. Du kannst die Testphase jederzeit in den Einstellungen kündigen.",
+  "paywallCancelAnytime": "Ohne Bindung. Du kannst jederzeit in den Einstellungen kündigen.",
   "continueWithFree": "Kostenlos fortfahren",
   "paywallTitle": "Vertiefe deine kosmische Reise",
   "@paywallTitle": {

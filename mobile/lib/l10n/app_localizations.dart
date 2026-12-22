@@ -3065,7 +3065,7 @@ abstract class AppLocalizations {
   /// No description provided for @deepenYourCosmicJourneyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Unlock deep metaphysical calculations and daily horoscopes.'**
+  /// **'Unlock deeper cosmic insights with advanced astrological calculations, daily horoscopes, and 8 questions a day to the Priest.'**
   String get deepenYourCosmicJourneyDescription;
 
   /// No description provided for @proAskPriestDaily.
@@ -3137,13 +3137,13 @@ abstract class AppLocalizations {
   /// No description provided for @billedMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Billed monthly'**
+  /// **'Billed Monthly'**
   String get billedMonthly;
 
   /// No description provided for @billedAnnual.
   ///
   /// In en, this message translates to:
-  /// **'Billed annually'**
+  /// **'Billed Yearly'**
   String get billedAnnual;
 
   /// No description provided for @proAstrologer.
@@ -3158,11 +3158,11 @@ abstract class AppLocalizations {
   /// **'Start with Pro ({days}-Day Trial)'**
   String startWithProTrial(int days);
 
-  /// No description provided for @trialCancelAnytime.
+  /// No description provided for @paywallCancelAnytime.
   ///
   /// In en, this message translates to:
-  /// **'No commitment. Cancel trial anytime in settings.'**
-  String get trialCancelAnytime;
+  /// **'No commitment. Cancel anytime in settings.'**
+  String get paywallCancelAnytime;
 
   /// No description provided for @continueWithFree.
   ///

@@ -39,6 +39,7 @@ void main() {
   for (final locale in AppLocalizations.supportedLocales) {
     test('Pro conversation allowance is eight daily in $locale', () async {
       final l10n = await AppLocalizations.delegate.load(locale);
+      expect(l10n.deepenYourCosmicJourneyDescription, contains('8'));
       expect(l10n.proAskPriestDaily, contains('8'));
       expect(l10n.proAskPriestDaily, isNot(contains('5')));
     });
@@ -58,6 +59,35 @@ void main() {
     await _pumpPaywall(tester, bloc, trigger: PaywallTrigger.onboarding);
 
     expect(find.byKey(PaywallKey.scrollView), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(PaywallKey.description)).data,
+      _description,
+    );
+    expect(find.byKey(PaywallKey.featureChipsScroll), findsNothing);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              PaywallKey.billingCycle(StoreProductId.monthly.wireValue),
+            ),
+          )
+          .data,
+      'Billed Monthly',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              PaywallKey.billingCycle(StoreProductId.annual.wireValue),
+            ),
+          )
+          .data,
+      'Billed Yearly',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(PaywallKey.cancellationDisclosure)).data,
+      'No commitment. Cancel anytime in settings.',
+    );
     expect(
       tester
           .widget<InkWell>(find.byKey(PaywallKey.startTrialButton))
@@ -100,9 +130,15 @@ void main() {
 
     tester.view.physicalSize = const Size(320, 700);
     await tester.pump();
-    await tester.ensureVisible(find.byKey(PaywallKey.continueWithFreeButton));
+    await tester.ensureVisible(find.byKey(PaywallKey.cancellationDisclosure));
     await tester.pump();
-    expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
+    expect(find.byKey(PaywallKey.cancellationDisclosure), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byKey(PaywallKey.cancellationDisclosure)).dy,
+      lessThanOrEqualTo(
+        tester.getBottomLeft(find.byKey(PaywallKey.scrollView)).dy,
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -282,31 +318,24 @@ void main() {
         r'$79.99',
       );
       expect(
-        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
-        'Save 4 Synastry profiles total (1 free + 3 with Pro)',
+        tester.widget<Text>(find.byKey(PaywallKey.description)).data,
+        _description,
       );
-      expect(
-        AppLocalizations.of(
-          tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
-        )!.proAskPriestDaily,
-        'Ask The Priest 8× every day',
-      );
-      expect(
-        tester
-            .widget<SingleChildScrollView>(
-              find.byKey(PaywallKey.featureChipsScroll),
-            )
-            .scrollDirection,
-        Axis.horizontal,
-      );
+      expect(find.byKey(PaywallKey.featureChipsScroll), findsNothing);
     },
   );
 
   for (final (locale, expected) in [
-    ('vi', 'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)'),
-    ('ar', 'احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)'),
+    (
+      'vi',
+      'Mở khóa những hiểu biết sâu sắc hơn về vũ trụ với các tính toán chiêm tinh chuyên sâu, tử vi hằng ngày và 8 câu hỏi mỗi ngày dành cho The Priest.',
+    ),
+    (
+      'ar',
+      'اكتشف رؤى كونية أعمق مع حسابات فلكية متقدمة وتوقعات فلكية يومية و8 أسئلة يوميًا لـ The Priest.',
+    ),
   ]) {
-    testWidgets('renders saved-profile allowance in $locale', (tester) async {
+    testWidgets('renders updated Pro description in $locale', (tester) async {
       final iap = _FakeIapService();
       final paywallBloc = PaywallBloc(
         iap,
@@ -317,7 +346,7 @@ void main() {
       addTearDown(iap.dispose);
       await _pumpPaywall(tester, paywallBloc, locale: Locale(locale));
       expect(
-        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
+        tester.widget<Text>(find.byKey(PaywallKey.description)).data,
         expected,
       );
       expect(tester.takeException(), isNull);
@@ -360,6 +389,10 @@ void main() {
     },
   );
 }
+
+const _description =
+    'Unlock deeper cosmic insights with advanced astrological calculations, '
+    'daily horoscopes, and 8 questions a day to the Priest.';
 
 const _product = IapProduct(
   productId: StoreProductId.monthly,

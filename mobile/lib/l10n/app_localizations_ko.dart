@@ -2045,7 +2045,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deepenYourCosmicJourneyTitle => '별과 함께 더 깊이 알아보세요';
 
   @override
-  String get deepenYourCosmicJourneyDescription => '심층 형이상학 계산과 매일의 운세를 만나보세요.';
+  String get deepenYourCosmicJourneyDescription =>
+      '고급 점성술 계산, 매일의 운세, The Priest에게 하루 8번 질문할 수 있는 기능으로 더 깊은 우주의 통찰을 만나보세요.';
 
   @override
   String get proAskPriestDaily => '매일 The Priest에게 8회 질문';
@@ -2096,7 +2097,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime => '부담 없이 시작하세요. 설정에서 언제든 체험을 취소할 수 있어요.';
+  String get paywallCancelAnytime => '부담 없이 시작하세요. 설정에서 언제든 구독을 취소할 수 있어요.';
 
   @override
   String get continueWithFree => '무료로 계속';

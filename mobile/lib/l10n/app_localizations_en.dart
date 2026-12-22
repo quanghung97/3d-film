@@ -2107,7 +2107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Unlock deep metaphysical calculations and daily horoscopes.';
+      'Unlock deeper cosmic insights with advanced astrological calculations, daily horoscopes, and 8 questions a day to the Priest.';
 
   @override
   String get proAskPriestDaily => 'Ask The Priest 8× every day';
@@ -2148,10 +2148,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTypeAnnual => 'Yearly';
 
   @override
-  String get billedMonthly => 'Billed monthly';
+  String get billedMonthly => 'Billed Monthly';
 
   @override
-  String get billedAnnual => 'Billed annually';
+  String get billedAnnual => 'Billed Yearly';
 
   @override
   String get proAstrologer => 'Pro Astrologer';
@@ -2162,8 +2162,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'No commitment. Cancel trial anytime in settings.';
+  String get paywallCancelAnytime =>
+      'No commitment. Cancel anytime in settings.';
 
   @override
   String get continueWithFree => 'Continue with Free';

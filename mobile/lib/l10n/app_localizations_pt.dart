@@ -2119,7 +2119,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Desbloqueie cálculos metafísicos aprofundados e horóscopos diários.';
+      'Descubra conhecimentos cósmicos mais profundos com cálculos astrológicos avançados, horóscopos diários e 8 perguntas por dia a The Priest.';
 
   @override
   String get proAskPriestDaily => 'Pergunte a The Priest 8 vezes por dia';
@@ -2175,8 +2175,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Sem compromisso. Cancele o teste a qualquer momento nas definições.';
+  String get paywallCancelAnytime =>
+      'Sem compromisso. Cancele a qualquer momento nas definições.';
 
   @override
   String get continueWithFree => 'Continuar com o plano gratuito';

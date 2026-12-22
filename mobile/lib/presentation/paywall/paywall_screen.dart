@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:astara/common/display/plan_display.dart';
 import 'package:astara/common/failures/app_failure_display.dart';
 import 'package:astara/common/widgets/button/app_button.dart';
 import 'package:astara/common/widgets/button/app_glass_button.dart';
@@ -26,7 +25,6 @@ import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
 import 'package:astara/presentation/paywall/keys/paywall_key.dart';
 import 'package:astara/presentation/paywall/paywall_screen/widgets/onboarding_paywall_free_button.dart';
 import 'package:astara/presentation/paywall/paywall_screen/widgets/onboarding_paywall_plan_card.dart';
-import 'package:astara/presentation/paywall/widgets/paywall_feature_chips.dart';
 import 'package:astara/shared/extensions/iap_product_extensions.dart';
 
 /// Premium paywall screen shown at [Routes.paywall].
@@ -149,29 +147,33 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 textAlign: TextAlign.center,
                               ),
                               16.verticalSpace,
-                              Text(
-                                l10n.deepenYourCosmicJourneyDescription,
-                                style: descriptionStyle.copyWith(
-                                  color: context.appColors.text.base.white
-                                      .withValues(alpha: 0.8),
-                                  fontFamily: AppTokenFontFamilies.serif,
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: onboarding ? context.w(14) : 0,
                                 ),
-                                textAlign: TextAlign.center,
-                              ),
-                              20.verticalSpace,
-                              //* Row chip can scoll horizontally
-                              PaywallFeatureChips(
-                                scrollKey: PaywallKey.featureChipsScroll,
-                                features: selectedPlanType.features(l10n),
+                                child: Text(
+                                  l10n.deepenYourCosmicJourneyDescription,
+                                  key: PaywallKey.description,
+                                  style: descriptionStyle.copyWith(
+                                    color: context
+                                        .appColors
+                                        .text
+                                        .base
+                                        .whiteSecondary,
+                                    fontFamily: AppTokenFontFamilies.serif,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                               24.verticalSpace,
+                              if (onboarding) const Spacer(),
                               _buildPlanCardRow(
                                 context: context,
                                 selectedPlanType: selectedPlanType,
                                 products: state.products,
                               ),
                               16.verticalSpace,
-                              const Spacer(),
+                              if (!onboarding) const Spacer(),
                               if (onboarding)
                                 AppGlassButton(
                                   label: l10n.paywallStartWithPro,
@@ -192,9 +194,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                     PaywallResult.cancelled(trigger),
                                   ),
                                 ),
-                                // Reserve the design's disclosure area without
-                                // claiming trial terms the Store did not provide.
-                                45.verticalSpace,
+                                8.verticalSpace,
+                                Text(
+                                  l10n.paywallCancelAnytime,
+                                  key: PaywallKey.cancellationDisclosure,
+                                  style: context.textTheme.body.text5Mono
+                                      .copyWith(
+                                        color: context
+                                            .appColors
+                                            .text
+                                            .base
+                                            .whiteSecondary,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                20.verticalSpace,
                               ] else
                                 AppButton(
                                   label: l10n.continueWithFree,

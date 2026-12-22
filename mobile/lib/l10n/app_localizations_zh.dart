@@ -2020,7 +2020,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deepenYourCosmicJourneyTitle => '深入探索你的星象之旅';
 
   @override
-  String get deepenYourCosmicJourneyDescription => '解锁深入的玄学计算与每日运势。';
+  String get deepenYourCosmicJourneyDescription =>
+      '通过进阶占星计算、每日运势以及每天向 The Priest 提出 8 个问题，解锁更深层的宇宙洞察。';
 
   @override
   String get proAskPriestDaily => '每天向The Priest提问 8 次';
@@ -2070,7 +2071,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime => '无需承诺，可随时在设置中取消试用。';
+  String get paywallCancelAnytime => '无需承诺，可随时在设置中取消订阅。';
 
   @override
   String get continueWithFree => '继续使用免费版';

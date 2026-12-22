@@ -2114,7 +2114,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.';
+      'اكتشف رؤى كونية أعمق مع حسابات فلكية متقدمة وتوقعات فلكية يومية و8 أسئلة يوميًا لـ The Priest.';
 
   @override
   String get proAskPriestDaily => 'اسأل The Priest 8 مرات يوميًا';
@@ -2166,8 +2166,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'دون التزام. ألغِ التجربة في أي وقت من الإعدادات.';
+  String get paywallCancelAnytime =>
+      'دون التزام. ألغِ الاشتراك في أي وقت من الإعدادات.';
 
   @override
   String get continueWithFree => 'المتابعة مجانًا';

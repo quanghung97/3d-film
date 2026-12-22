@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "अपनी ज्योतिषीय यात्रा को और गहरा बनाएँ",
-  "deepenYourCosmicJourneyDescription": "गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।",
+  "deepenYourCosmicJourneyDescription": "उन्नत ज्योतिषीय गणनाओं, दैनिक राशिफल और The Priest से हर दिन 8 सवाल पूछकर ब्रह्मांड की गहरी समझ पाएँ।",
   "proAskPriestDaily": "हर दिन The Priest से 8 बार पूछें",
   "proExplorePersonalProfiles": "कुल 4 सिनैस्ट्री प्रोफ़ाइल सहेजें (1 मुफ़्त + Pro के साथ 3 अतिरिक्त)",
   "proDiscoverSynastry": "कुंडली मिलान से रिश्तों का तालमेल जानें",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "कोई बाध्यता नहीं। सेटिंग्स में कभी भी ट्रायल रद्द करें।",
+  "paywallCancelAnytime": "कोई बाध्यता नहीं। सेटिंग्स में कभी भी सदस्यता रद्द करें।",
   "continueWithFree": "मुफ़्त में जारी रखें",
   "paywallTitle": "अपनी ज्योतिषीय यात्रा को और गहरा बनाएँ",
   "@paywallTitle": {

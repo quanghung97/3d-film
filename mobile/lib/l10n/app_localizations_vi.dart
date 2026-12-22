@@ -2084,7 +2084,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
+      'Mở khóa những hiểu biết sâu sắc hơn về vũ trụ với các tính toán chiêm tinh chuyên sâu, tử vi hằng ngày và 8 câu hỏi mỗi ngày dành cho The Priest.';
 
   @override
   String get proAskPriestDaily => 'Hỏi The Priest 8 lần mỗi ngày';
@@ -2139,8 +2139,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Không ràng buộc. Bạn có thể hủy dùng thử bất cứ lúc nào trong phần cài đặt.';
+  String get paywallCancelAnytime =>
+      'Không ràng buộc. Bạn có thể hủy đăng ký bất cứ lúc nào trong phần cài đặt.';
 
   @override
   String get continueWithFree => 'Tiếp tục với phiên bản miễn phí';

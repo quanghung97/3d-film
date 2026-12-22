@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "Verdiep je kosmische reis",
-  "deepenYourCosmicJourneyDescription": "Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.",
+  "deepenYourCosmicJourneyDescription": "Ontdek diepere kosmische inzichten met geavanceerde astrologische berekeningen, dagelijkse horoscopen en 8 vragen per dag aan The Priest.",
   "proAskPriestDaily": "Stel The Priest elke dag 8 vragen",
   "proExplorePersonalProfiles": "Bewaar in totaal 4 synastrieprofielen (1 gratis + 3 extra met Pro)",
   "proDiscoverSynastry": "Ontdek relatiedynamieken met Synastrie",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "Geen verplichtingen. Stop je proefperiode op elk moment via Instellingen.",
+  "paywallCancelAnytime": "Geen verplichtingen. Zeg op elk moment op via Instellingen.",
   "continueWithFree": "Doorgaan met Gratis",
   "paywallTitle": "Verdiep je kosmische reis",
   "@paywallTitle": {

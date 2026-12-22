@@ -2111,7 +2111,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.';
+      'Gelişmiş astrolojik hesaplamalar, günlük burç yorumları ve The Priest’e günde 8 soru ile daha derin kozmik içgörüler keşfedin.';
 
   @override
   String get proAskPriestDaily => 'The Priest’e her gün 8 soru sorun';
@@ -2165,8 +2165,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Taahhüt yok. Denemeyi istediğiniz zaman ayarlardan iptal edin.';
+  String get paywallCancelAnytime =>
+      'Taahhüt yok. İstediğiniz zaman ayarlardan iptal edin.';
 
   @override
   String get continueWithFree => 'Ücretsiz devam et';

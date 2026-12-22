@@ -2126,7 +2126,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Откройте подробные метафизические расчёты и ежедневные гороскопы.';
+      'Откройте более глубокое понимание космоса с помощью продвинутых астрологических расчётов, ежедневных гороскопов и 8 вопросов в день к The Priest.';
 
   @override
   String get proAskPriestDaily => 'Задавайте The Priest 8 вопроса в день';
@@ -2182,8 +2182,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Без обязательств. Пробный период можно отменить в настройках в любое время.';
+  String get paywallCancelAnytime =>
+      'Без обязательств. Подписку можно отменить в настройках в любое время.';
 
   @override
   String get continueWithFree => 'Продолжить бесплатно';

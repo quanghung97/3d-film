@@ -2116,7 +2116,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'गहरी आध्यात्मिक गणनाएँ और दैनिक राशिफल पाएँ।';
+      'उन्नत ज्योतिषीय गणनाओं, दैनिक राशिफल और The Priest से हर दिन 8 सवाल पूछकर ब्रह्मांड की गहरी समझ पाएँ।';
 
   @override
   String get proAskPriestDaily => 'हर दिन The Priest से 8 बार पूछें';
@@ -2169,8 +2169,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'कोई बाध्यता नहीं। सेटिंग्स में कभी भी ट्रायल रद्द करें।';
+  String get paywallCancelAnytime =>
+      'कोई बाध्यता नहीं। सेटिंग्स में कभी भी सदस्यता रद्द करें।';
 
   @override
   String get continueWithFree => 'मुफ़्त में जारी रखें';

@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
-  "deepenYourCosmicJourneyDescription": "ปลดล็อกการคำนวณทางอภิปรัชญาเชิงลึกและคำทำนายรายวัน",
+  "deepenYourCosmicJourneyDescription": "เปิดรับข้อมูลเชิงลึกเกี่ยวกับจักรวาลด้วยการคำนวณทางโหราศาสตร์ขั้นสูง ดูดวงรายวัน และถาม The Priest ได้วันละ 8 คำถาม",
   "proAskPriestDaily": "ถามThe Priestได้วันละ 8 ครั้ง",
   "proExplorePersonalProfiles": "บันทึกโปรไฟล์เทียบดวงได้รวม 4 โปรไฟล์ (ฟรี 1 + เพิ่มอีก 3 ด้วย Pro)",
   "proDiscoverSynastry": "ค้นพบรูปแบบความสัมพันธ์ผ่านดวงสัมพันธ์",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "ไม่มีข้อผูกมัด ยกเลิกการทดลองได้ทุกเมื่อในการตั้งค่า",
+  "paywallCancelAnytime": "ไม่มีข้อผูกมัด ยกเลิกได้ทุกเมื่อในการตั้งค่า",
   "continueWithFree": "ใช้แบบฟรีต่อ",
   "paywallTitle": "สำรวจเส้นทางดวงดาวให้ลึกขึ้น",
   "@paywallTitle": {

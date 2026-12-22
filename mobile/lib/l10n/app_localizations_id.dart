@@ -2109,7 +2109,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Buka perhitungan metafisik mendalam dan horoskop harian.';
+      'Temukan wawasan kosmik yang lebih dalam dengan perhitungan astrologi lanjutan, horoskop harian, dan 8 pertanyaan per hari untuk The Priest.';
 
   @override
   String get proAskPriestDaily => 'Tanya The Priest 8× setiap hari';
@@ -2163,8 +2163,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Tanpa komitmen. Batalkan uji coba kapan saja di pengaturan.';
+  String get paywallCancelAnytime =>
+      'Tanpa komitmen. Batalkan kapan saja di pengaturan.';
 
   @override
   String get continueWithFree => 'Lanjutkan Gratis';

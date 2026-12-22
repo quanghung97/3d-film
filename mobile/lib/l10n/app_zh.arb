@@ -2159,7 +2159,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "深入探索你的星象之旅",
-  "deepenYourCosmicJourneyDescription": "解锁深入的玄学计算与每日运势。",
+  "deepenYourCosmicJourneyDescription": "通过进阶占星计算、每日运势以及每天向 The Priest 提出 8 个问题，解锁更深层的宇宙洞察。",
   "proAskPriestDaily": "每天向The Priest提问 8 次",
   "proExplorePersonalProfiles": "共可保存 4 份合盘档案（免费 1 份，Pro 额外增加 3 份）",
   "proDiscoverSynastry": "通过合盘了解关系互动",
@@ -2182,7 +2182,7 @@
       }
     }
   },
-  "trialCancelAnytime": "无需承诺，可随时在设置中取消试用。",
+  "paywallCancelAnytime": "无需承诺，可随时在设置中取消订阅。",
   "continueWithFree": "继续使用免费版",
   "paywallTitle": "深入探索你的星象之旅",
   "@paywallTitle": {

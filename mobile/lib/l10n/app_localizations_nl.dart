@@ -2117,7 +2117,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get deepenYourCosmicJourneyDescription =>
-      'Krijg toegang tot diepgaande metafysische berekeningen en dagelijkse horoscopen.';
+      'Ontdek diepere kosmische inzichten met geavanceerde astrologische berekeningen, dagelijkse horoscopen en 8 vragen per dag aan The Priest.';
 
   @override
   String get proAskPriestDaily => 'Stel The Priest elke dag 8 vragen';
@@ -2172,8 +2172,8 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime =>
-      'Geen verplichtingen. Stop je proefperiode op elk moment via Instellingen.';
+  String get paywallCancelAnytime =>
+      'Geen verplichtingen. Zeg op elk moment op via Instellingen.';
 
   @override
   String get continueWithFree => 'Doorgaan met Gratis';

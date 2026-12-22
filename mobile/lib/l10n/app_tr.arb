@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "Kozmik yolculuğunuzu derinleştirin",
-  "deepenYourCosmicJourneyDescription": "Derinlemesine metafizik hesaplamalara ve günlük burç yorumlarına erişin.",
+  "deepenYourCosmicJourneyDescription": "Gelişmiş astrolojik hesaplamalar, günlük burç yorumları ve The Priest’e günde 8 soru ile daha derin kozmik içgörüler keşfedin.",
   "proAskPriestDaily": "The Priest’e her gün 8 soru sorun",
   "proExplorePersonalProfiles": "Toplam 4 Sinastri profili kaydedin (1 ücretsiz + Pro ile 3 ek profil)",
   "proDiscoverSynastry": "Sinastriyle ilişki dinamiklerini keşfedin",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "Taahhüt yok. Denemeyi istediğiniz zaman ayarlardan iptal edin.",
+  "paywallCancelAnytime": "Taahhüt yok. İstediğiniz zaman ayarlardan iptal edin.",
   "continueWithFree": "Ücretsiz devam et",
   "paywallTitle": "Kozmik yolculuğunuzu derinleştirin",
   "@paywallTitle": {

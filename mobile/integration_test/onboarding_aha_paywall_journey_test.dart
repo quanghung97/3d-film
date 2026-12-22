@@ -1,5 +1,6 @@
 import 'package:astara/domain/user/entities/app_language_choice.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:astara/app/app.dart';
 import 'package:astara/core/bloc/app_language/app_language_bloc.dart';
 import 'package:flutter/material.dart';
@@ -35,15 +36,18 @@ import 'package:astara/domain/auth/i_auth_repository.dart';
 import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/domain/notification/entities/notification_page_entity.dart';
 import 'package:astara/domain/journal/i_journal_repository.dart';
+import 'package:astara/domain/film/i_film_repository.dart';
+import 'package:astara/domain/film/i_film_sky_repository.dart';
+import 'package:astara/domain/film/i_film_upcoming_repository.dart';
 import 'package:astara/domain/notification/i_notification_repository.dart';
 import 'package:astara/domain/payment/i_payment_repository.dart';
+import 'package:astara/domain/paywall/entities/paywall_result.dart';
 import 'package:astara/domain/user/i_user_repository.dart';
 import 'package:astara/l10n/app_localizations.dart';
 import 'package:astara/domain/onboarding/entities/onboarding_signature.dart';
 import 'package:astara/domain/onboarding/i_first_glimpse_repository.dart';
 import 'package:astara/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:astara/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:astara/presentation/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:astara/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:astara/presentation/nav_home/keys/home_key.dart';
 import 'package:astara/presentation/nav_home/cubit/home_upcoming_transits_cubit.dart';
@@ -53,6 +57,7 @@ import 'package:astara/presentation/notification/cubit/notification_status_cubit
 import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:astara/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:astara/presentation/paywall/keys/paywall_key.dart';
+import '../test/support/film_test_doubles.dart';
 import '../test/support/home_dependencies_fixture.dart';
 import '../test/support/notification_repository_test_stubs.dart';
 
@@ -170,7 +175,7 @@ void main() {
   );
 
   testWidgets(
-    'free onboarding stays on Aha, opens Paywall on Continue, then reaches Home',
+    'free user opens the onboarding and ordinary paywall and can continue free',
     (tester) async {
       final authBloc = _TestAuthBloc();
       final router = buildAppRouter(authBloc);
@@ -181,55 +186,12 @@ void main() {
       authBloc.setState(const AuthState.authenticated(_user));
       await tester.pumpAndSettle();
 
-      router.push(
-        Routes.ahaMoment,
-        extra: const AhaMomentRouteArgs(
-          openPaywallOnContinue: true,
-          signatures: [
-            OnboardingSignature(
-              id: 'short',
-              insight: 'A short personal insight.',
-              question: 'What can I learn?',
-            ),
-            OnboardingSignature(
-              id: 'second',
-              insight: 'Another short personal insight.',
-              question: 'What can I explore?',
-            ),
-          ],
-        ),
+      // The Aha route has been retired; onboarding now opens this route
+      // directly when a locked reading depth or voice is selected.
+      final result = router.push<PaywallResult>(
+        Routes.paywall,
+        extra: PaywallTrigger.onboarding,
       );
-      await tester.pumpAndSettle();
-      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-      final card = tester.getRect(
-        find.byKey(AhaMomentKey.signatureCard('short')),
-      );
-      final carousel = tester.getRect(find.byKey(AhaMomentKey.carousel));
-      expect(card.height, closeTo(carousel.height - 40, 0.01));
-      final indicator = find.byKey(AhaMomentKey.pageIndicator);
-      expect(tester.widget<OnboardingPageIndicator>(indicator).pageCount, 2);
-      expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 0);
-      await tester.drag(
-        find.byKey(AhaMomentKey.carousel),
-        const Offset(-400, 0),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.widget<OnboardingPageIndicator>(indicator).currentPage, 1);
-      expect(
-        find.byKey(AhaMomentKey.signatureQuestion('second')),
-        findsNothing,
-      );
-      expect(
-        tester
-            .widget<Text>(find.byKey(AhaMomentKey.signatureContent('second')))
-            .data,
-        'Another short personal insight.',
-      );
-
-      await tester.pump(const Duration(seconds: 4));
-      expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
-      await tester.tap(find.byKey(AhaMomentKey.continueButton));
       await tester.pumpAndSettle();
 
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
@@ -238,54 +200,56 @@ void main() {
         r'Save $15.89',
       );
       expect(
-        tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
-        'Save 4 Synastry profiles total (1 free + 3 with Pro)',
+        tester.widget<Text>(find.byKey(PaywallKey.description)).data,
+        'Unlock deeper cosmic insights with advanced astrological calculations, '
+        'daily horoscopes, and 8 questions a day to the Priest.',
       );
+      expect(find.byKey(PaywallKey.featureChipsScroll), findsNothing);
       expect(
-        AppLocalizations.of(
-          tester.element(find.byKey(PaywallKey.savedProfilesFeature)),
-        )!.proAskPriestDaily,
-        'Ask The Priest 8× every day',
+        tester.widget<Text>(find.byKey(PaywallKey.cancellationDisclosure)).data,
+        'No commitment. Cancel anytime in settings.',
       );
-      if (const bool.fromEnvironment('CAPTURE_PAYWALL_SAVINGS_UI')) {
-        final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
-          RegExp(r'[^0-9]'),
-          '',
-        );
-        await tester.drag(
-          find.byKey(PaywallKey.featureChipsScroll),
-          const Offset(800, 0),
-        );
-        await tester.pumpAndSettle();
-        final binding = IntegrationTestWidgetsFlutterBinding.instance;
-        await binding.convertFlutterSurfaceToImage();
-        await tester.pump();
-        await binding.takeScreenshot(
-          'paywall--conversation-quota--pixel-6-pro--en--western--$timestamp',
-        );
+      _expectDisclosureVisible(tester);
+      const captureDirectory = String.fromEnvironment('PAYWALL_EVIDENCE_DIR');
+      if (captureDirectory.isNotEmpty) {
+        await _capturePaywall(captureDirectory, 'onboarding', 'en');
         await tester.pumpWidget(
           _routerHarness(authBloc, router, locale: const Locale('vi')),
         );
         await tester.pumpAndSettle();
         expect(
-          tester.widget<Text>(find.byKey(PaywallKey.savedProfilesFeature)).data,
-          'Lưu tổng cộng 4 hồ sơ Synastry (1 miễn phí + 3 thêm với Pro)',
+          tester.widget<Text>(find.byKey(PaywallKey.description)).data,
+          'Mở khóa những hiểu biết sâu sắc hơn về vũ trụ với các tính toán '
+          'chiêm tinh chuyên sâu, tử vi hằng ngày và 8 câu hỏi mỗi ngày dành cho The Priest.',
         );
-        await tester.drag(
-          find.byKey(PaywallKey.featureChipsScroll),
-          const Offset(800, 0),
-        );
+        _expectDisclosureVisible(tester);
+        await _capturePaywall(captureDirectory, 'onboarding', 'vi');
+        await tester.pumpWidget(_routerHarness(authBloc, router));
         await tester.pumpAndSettle();
-        await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
-          'paywall--conversation-quota--pixel-6-pro--vi--western--$timestamp',
-        );
       }
+      await tester.ensureVisible(find.byKey(PaywallKey.continueWithFreeButton));
       await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
       await tester.pumpAndSettle();
-
-      expect(find.byKey(HomeKey.screen), findsOneWidget);
-      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect((await result)?.verified, isFalse);
       expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+
+      final ordinaryResult = router.push<PaywallResult>(Routes.paywall);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(PaywallKey.description)).data,
+        'Unlock deeper cosmic insights with advanced astrological calculations, '
+        'daily horoscopes, and 8 questions a day to the Priest.',
+      );
+      expect(find.byKey(PaywallKey.featureChipsScroll), findsNothing);
+      if (captureDirectory.isNotEmpty) {
+        await _capturePaywall(captureDirectory, 'ordinary', 'en');
+      }
+      await tester.ensureVisible(find.byKey(PaywallKey.continueWithFreeButton));
+      await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
+      await tester.pumpAndSettle();
+      expect((await ordinaryResult)?.verified, isFalse);
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+      expect(router.routeInformationProvider.value.uri.path, Routes.home);
     },
   );
 
@@ -374,6 +338,33 @@ void main() {
   });
 }
 
+void _expectDisclosureVisible(WidgetTester tester) {
+  expect(
+    tester.getBottomLeft(find.byKey(PaywallKey.cancellationDisclosure)).dy,
+    lessThanOrEqualTo(
+      tester.getBottomLeft(find.byKey(PaywallKey.scrollView)).dy,
+    ),
+  );
+}
+
+Future<void> _capturePaywall(
+  String directory,
+  String trigger,
+  String locale,
+) async {
+  final timestamp = DateTime.now().toIso8601String().replaceAll(
+    RegExp(r'[^0-9]'),
+    '',
+  );
+  final name =
+      'paywall--after-$trigger-content--iphone-air--$locale--western--$timestamp';
+  final binding = IntegrationTestWidgetsFlutterBinding.instance;
+  final bytes = await binding.takeScreenshot(name);
+  final file = File('$directory/$name.png');
+  await file.parent.create(recursive: true);
+  await file.writeAsBytes(bytes);
+}
+
 Widget _routerHarness(
   AuthBloc authBloc,
   GoRouter router, {
@@ -414,6 +405,9 @@ void _registerNotificationBadgeCubit() {
     journalRepository: sl<IJournalRepository>(),
     notificationRepository: _UnreadNotificationRepository(),
   );
+  sl.registerSingleton<IFilmRepository>(InertFilmRepository());
+  sl.registerSingleton<IFilmSkyRepository>(InertFilmSkyRepository());
+  sl.registerSingleton<IFilmUpcomingRepository>(InertFilmUpcomingRepository());
   sl.registerFactory<NotificationStatusCubit>(home.createNotificationStatus);
   sl.registerFactory<HomeUpcomingTransitsCubit>(home.createUpcomingTransits);
   sl.registerFactory<CalendarMuhurtaCubit>(home.createCalendarMuhurta);

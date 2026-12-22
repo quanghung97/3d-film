@@ -2040,7 +2040,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deepenYourCosmicJourneyTitle => '星を通じて、もっと深く自分を知る';
 
   @override
-  String get deepenYourCosmicJourneyDescription => 'より詳しい占星術の計算と、毎日の運勢を利用できます。';
+  String get deepenYourCosmicJourneyDescription =>
+      '高度な占星術の計算、毎日の運勢、The Priestへの1日8回の質問で、宇宙への理解をさらに深めましょう。';
 
   @override
   String get proAskPriestDaily => 'The Priestに毎日8回質問';
@@ -2091,7 +2092,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trialCancelAnytime => '継続の義務はありません。設定からいつでも体験をキャンセルできます。';
+  String get paywallCancelAnytime => '継続の義務はありません。設定からいつでも解約できます。';
 
   @override
   String get continueWithFree => '無料で続ける';

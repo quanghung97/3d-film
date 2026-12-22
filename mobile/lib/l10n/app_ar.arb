@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "تعمّق في رحلتك الكونية",
-  "deepenYourCosmicJourneyDescription": "احصل على حسابات ميتافيزيقية معمّقة وتوقعات فلكية يومية.",
+  "deepenYourCosmicJourneyDescription": "اكتشف رؤى كونية أعمق مع حسابات فلكية متقدمة وتوقعات فلكية يومية و8 أسئلة يوميًا لـ The Priest.",
   "proAskPriestDaily": "اسأل The Priest 8 مرات يوميًا",
   "proExplorePersonalProfiles": "احفظ 4 ملفات توافق فلكي إجمالًا (1 مجانًا + 3 إضافية مع Pro)",
   "proDiscoverSynastry": "اكتشف ديناميكيات العلاقات بالتوافق الفلكي",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "دون التزام. ألغِ التجربة في أي وقت من الإعدادات.",
+  "paywallCancelAnytime": "دون التزام. ألغِ الاشتراك في أي وقت من الإعدادات.",
   "continueWithFree": "المتابعة مجانًا",
   "paywallTitle": "تعمّق في رحلتك الكونية",
   "@paywallTitle": {

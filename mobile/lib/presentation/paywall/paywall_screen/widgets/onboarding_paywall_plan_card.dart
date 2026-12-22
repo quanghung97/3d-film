@@ -69,6 +69,7 @@ class OnboardingPaywallPlanCard extends StatelessWidget {
                 8.verticalSpace,
                 Text(
                   product.productId.billingCycle(l10n),
+                  key: PaywallKey.billingCycle(product.productId.wireValue),
                   style: text.body.text5Mono.copyWith(
                     color: colors.text.base.whiteSecondary,
                   ),

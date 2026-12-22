@@ -2119,7 +2119,7 @@
     "description": "Fallback error toast when sign-in fails with no message"
   },
   "deepenYourCosmicJourneyTitle": "Узнайте больше о своём пути",
-  "deepenYourCosmicJourneyDescription": "Откройте подробные метафизические расчёты и ежедневные гороскопы.",
+  "deepenYourCosmicJourneyDescription": "Откройте более глубокое понимание космоса с помощью продвинутых астрологических расчётов, ежедневных гороскопов и 8 вопросов в день к The Priest.",
   "proAskPriestDaily": "Задавайте The Priest 8 вопроса в день",
   "proExplorePersonalProfiles": "Сохраните всего 4 профиля синастрии (1 бесплатно + 3 дополнительных с Pro)",
   "proDiscoverSynastry": "Исследуйте динамику отношений с помощью синастрии",
@@ -2142,7 +2142,7 @@
       }
     }
   },
-  "trialCancelAnytime": "Без обязательств. Пробный период можно отменить в настройках в любое время.",
+  "paywallCancelAnytime": "Без обязательств. Подписку можно отменить в настройках в любое время.",
   "continueWithFree": "Продолжить бесплатно",
   "paywallTitle": "Узнайте больше о своём пути",
   "@paywallTitle": {
