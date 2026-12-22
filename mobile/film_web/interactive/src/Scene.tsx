@@ -6,7 +6,7 @@ import { C, useTick } from "./store";
 import { sky, skyChart, transitView } from "./film-sky";
 import { upcoming } from "./film-upcoming";
 import { EclipseMaximum, PhaseMoon, UpcomingSceneEffects } from "./UpcomingSceneEffects";
-import { adaptFilmPixelRatio } from "./film-render-quality";
+import { adaptFilmPixelRatio, FILM_RENDER_SETTLE_SECONDS } from "./film-render-quality";
 import { RECOVERY_MODE, W, type FilmCameraFrame, type FilmViewport } from "./layout";
 import { step, upcomingFilmReadings } from "./engine";
 import { Orbit, setCamera, type FilmCam } from "./cam";
@@ -379,20 +379,22 @@ const RetainedChart = memo(function RetainedChart({ visible, a, chart, cam, reli
 }, (previous, next) => !next.visible && !previous.visible && next.chart === previous.chart && next.a === previous.a);
 
 /** Frame updates are shared with the UI/audio timeline; all visible chart data comes from its payload. */
-const Driver: React.FC<{ chart: FilmChartPayload | null }> = ({ chart }) => {
-  const timing = useRef({ low: 0, high: 0 });
+const Driver: React.FC<{ chart: FilmChartPayload | null; onPixelRatioChange: (ratio: number) => void }> = ({ chart, onPixelRatioChange }) => {
+  const timing = useRef({ low: 0, high: 0, restoreAfter: RECOVERY_MODE ? FILM_RENDER_SETTLE_SECONDS : 0 });
   useFrame(({ viewport, setDpr }, dt) => {
     step(dt, chart);
-    // Keep the cinematic framebuffer bounded and restore full resolution
-    // gradually after the first reading owns the camera.
-    const cap = RECOVERY_MODE ? 1 : C.sceneBeat === "opening" ? 1.5 : 2;
-    const next = adaptFilmPixelRatio(viewport.dpr, Math.min(cap, window.devicePixelRatio), C.fps, dt, timing.current);
-    if (next !== viewport.dpr) setDpr(next);
+    const next = adaptFilmPixelRatio(viewport.dpr, window.devicePixelRatio, C.fps, dt, timing.current, C.sceneBeat === "opening");
+    if (next !== viewport.dpr) {
+      setDpr(next);
+      // Canvas reconfigures its renderer when its parent renders. Keep the
+      // declared DPR in sync so those updates cannot restore a stale budget.
+      onPixelRatioChange(next);
+    }
   });
   return null;
 };
 
-export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; viewport: FilmViewport }> = ({ a, chart, viewport }) => {
+export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; viewport: FilmViewport; onPixelRatioChange: (ratio: number) => void }> = ({ a, chart, viewport, onPixelRatioChange }) => {
   useTick();
   const gl = useThree((state) => state.gl);
   useEffect(() => {
@@ -460,7 +462,7 @@ export const Scene3D: React.FC<{ a: Assets; chart: FilmChartPayload | null; view
     ? selected.current?.asset ?? null
     : null;
   return <>
-    <Driver chart={chart} />
+    <Driver chart={chart} onPixelRatioChange={onPixelRatioChange} />
     {[...wanted].map((planet) => <PlanetModelPreload key={planet} planet={planet} publish={publishModel}
       url={`/models/${PLANET_MODELS[planet]}`} extent={2 * (BODY_RADII[planet] ?? 0.72) * (planet === "Saturn" ? SATURN_RING_SCALE : 1)} />)}
     {chart && <RetainedChart visible={showChart} a={a} chart={chart} cam={cam} relics={relics} model={model} />}

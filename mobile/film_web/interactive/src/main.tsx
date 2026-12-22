@@ -108,6 +108,7 @@ const App: React.FC = () => {
   const viewport = useMemo(() => ({ ...stageSize, cameraFrame }), [stageSize, cameraFrame]);
   const stage = useRef<HTMLDivElement>(null);
   const [filmActive, setFilmActive] = useState(true);
+  const [pixelRatio, setPixelRatio] = useState(() => RECOVERY_MODE ? 1 : Math.min(2, Math.max(1, window.devicePixelRatio)));
   const [skyNames, setSkyNames] = useState<SkyNames | null>(null);
   const [upcomingEnabled, setUpcomingEnabled] = useState(false);
   useEffect(() => {
@@ -216,8 +217,8 @@ const App: React.FC = () => {
   }, []);
   return <div className={`stage${PORTRAIT ? " portrait" : ""}`} ref={stage}>
     {chart && assets && ready ? <>
-      <Canvas className="film-canvas" dpr={RECOVERY_MODE ? 1 : [1, 2]} frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: !RECOVERY_MODE, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
-        <Scene3D a={assets} chart={chart} viewport={viewport} />
+      <Canvas className="film-canvas" dpr={pixelRatio} frameloop={filmActive ? "always" : "never"} style={{ position: "absolute", inset: 0 }} gl={{ antialias: true, powerPreference: "high-performance" }} camera={{ fov: 48, near: 0.05, far: 20000 }}>
+        <Scene3D a={assets} chart={chart} viewport={viewport} onPixelRatioChange={setPixelRatio} />
       </Canvas>
       <UI nativeChrome={nativeChrome} stageRef={stage} viewport={viewport} scale={viewport.scale} chart={chart} skyNames={skyNames}
         upcomingEnabled={upcomingEnabled} focused={focused} setFocused={setFocused} setDockFrame={setDockFrame} />

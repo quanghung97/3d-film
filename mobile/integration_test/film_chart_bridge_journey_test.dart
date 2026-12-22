@@ -235,6 +235,10 @@ void main() {
         ),
       );
       expect(await _has(web, 'window.nativeFilmRendererCalls === 0'), isTrue);
+      final antialias = await _has(web, _canvasAntialias);
+      if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
+        await _capture(web, tester, state: 'overview-before-renderer-loss');
+      }
       await tester.tap(find.byKey(FilmKey.play));
       await _until(
         tester,
@@ -282,11 +286,55 @@ void main() {
       if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
         await _capture(recovered, tester, state: 'after-renderer-recovery');
       }
+      final overview = find.byKey(FilmKey.viewOverview);
+      await _until(
+        tester,
+        () async => overview.hitTestable().evaluate().isNotEmpty,
+      );
+      await tester.tap(overview);
+      await _until(
+        tester,
+        () async => find.byKey(FilmKey.overview).evaluate().isNotEmpty,
+      );
+      if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
+        await _capture(
+          recovered,
+          tester,
+          state: 'overview-after-renderer-recovery',
+        );
+      }
+      expect(
+        await _has(recovered, _canvasAntialias),
+        antialias,
+        reason: 'Recovery must preserve the original WebGL antialiasing.',
+      );
+      await _until(tester, () => _has(recovered, _canvasAtPreferredResolution));
+      if (const bool.fromEnvironment('CAPTURE_FILM_BRIDGE') && Platform.isIOS) {
+        await _capture(
+          recovered,
+          tester,
+          state: 'overview-restored-resolution',
+        );
+      }
+      expect(film.requests, 1);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     },
   );
 }
+
+const _canvasSelector = '.film-canvas canvas, canvas.film-canvas';
+const _canvasAntialias =
+    'document.querySelector("$_canvasSelector")?.getContext("webgl2")'
+    '?.getContextAttributes()?.antialias === true';
+const _canvasAtPreferredResolution =
+    '''
+  (() => {
+    const canvas = document.querySelector("$_canvasSelector");
+    const preferred = Math.min(2, Math.max(1, window.devicePixelRatio));
+    return canvas?.clientWidth > 0 && canvas.width >= canvas.clientWidth * preferred - 2;
+  })()
+''';
 
 Future<void> _capture(
   WebViewController web,

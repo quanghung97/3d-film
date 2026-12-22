@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { RECOVERY_MODE } from "./layout";
 import {
   Box3,
   AmbientLight,
@@ -201,7 +200,7 @@ for (let index = 0; index < 4; index++) modelLighting.add(new PointLight());
 const usePlanetModel = (url: string, extent: number): PlanetModelAsset | null => {
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
-  const maxTextureSize = Math.min(gl.capabilities.maxTextureSize, RECOVERY_MODE ? 1024 : 2048);
+  const maxTextureSize = Math.min(gl.capabilities.maxTextureSize, 2048);
   const [state, setState] = useState<PlanetModelState | null>(null);
 
   useEffect(() => {
