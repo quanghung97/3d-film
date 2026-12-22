@@ -69,7 +69,8 @@ const MandalaWedge: React.FC<{ index: number; time: number; open: number }> = ({
   </>;
 };
 
-const Mandala: React.FC<{ time: number; progress: number }> = ({ time, progress }) => <group rotation={[0, time * 0.012, 0]}>
+// The camera orbits the chart; keep the colored sectors on their zodiac longitudes.
+const Mandala: React.FC<{ time: number; progress: number }> = ({ time, progress }) => <group>
   {SIGN_GLYPHS.map((glyph, index) => <MandalaWedge key={glyph} index={index} time={time} open={smooth((progress - index * 0.025) / 0.28)} />)}
 </group>;
 

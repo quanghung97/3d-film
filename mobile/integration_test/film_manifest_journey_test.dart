@@ -3723,7 +3723,7 @@ void main() {
     final auth = TestAuthBloc(user: user);
     final chart = LifeMapChartBloc(
       FakeLifeMapChartRepository(chart: _westernChart),
-    )..add(const LifeMapChartEvent.started());
+    );
     final film = _FilmRepository(_westernManifest);
     addTearDown(auth.close);
     addTearDown(chart.close);
@@ -3765,6 +3765,25 @@ void main() {
           .params
           .controller,
     );
+    await _until(tester, 'loaded the bridge before the chart', () {
+      return _has(web, "typeof window.AstaraFilm?.setChart === 'function'");
+    });
+    // Observe the rendered Three.js scene before the chart creates its canvas.
+    await web.runJavaScript('''
+      window.__THREE_DEVTOOLS__ = new EventTarget();
+      window.__THREE_DEVTOOLS__.addEventListener('observe', ({detail}) => {
+        if (!detail.isWebGLRenderer) return;
+        const render = detail.render;
+        detail.render = function(scene, camera) {
+          const result = render.call(this, scene, camera);
+          window.filmTestScene = scene;
+          window.filmTestCamera = camera;
+          window.filmTestFrame = (window.filmTestFrame ?? 0) + 1;
+          return result;
+        };
+      });
+    ''');
+    chart.add(const LifeMapChartEvent.started());
     await _until(tester, 'showed the Western chart and waited for AI', () {
       return _has(web, '''
         Array.from(document.querySelectorAll('button:disabled'))
@@ -3834,6 +3853,60 @@ void main() {
     });
     await _expectLockedSceneControls(web);
     await web.runJavaScript('''
+      window.filmTestSetClock = window.AstaraFilm.setNarrationClock;
+      window.AstaraFilm.setNarrationClock = () => {};
+      window.filmTestWideShot = window.filmTestPlan.segments.find(segment => segment.id === 'sky');
+      window.filmTestWedges = () => {
+        const wedges = [];
+        window.filmTestScene?.traverseVisible(object => {
+          if (object.isMesh && object.geometry.type === 'RingGeometry' &&
+              object.morphTargetInfluences?.[0] > 0.999) wedges.push(object);
+        });
+        return wedges;
+      };
+    ''');
+    for (final fraction in [0.45, 0.85]) {
+      await web.runJavaScript('''
+        window.filmTestSeekFrame = window.filmTestFrame;
+        window.filmTestSetClock(window.filmTestWideShot.start +
+          window.filmTestWideShot.duration * $fraction, false);
+      ''');
+      await _until(tester, 'opened the twelve overview color sectors', () {
+        return _has(web, '''
+          window.filmTestFrame >= window.filmTestSeekFrame + 2 &&
+          window.filmTestWedges().length === 12
+        ''');
+      });
+      expect(
+        await _has(web, '''
+          window.filmTestWedges().every(wedge => {
+            const {thetaStart, thetaLength} = wedge.geometry.parameters;
+            const angle = thetaStart + thetaLength / 2;
+            const center = wedge.localToWorld(wedge.position.clone().set(
+              30 * Math.cos(angle), 30 * Math.sin(angle), 0));
+            const longitude = Math.atan2(-center.z, center.x) * 180 / Math.PI;
+            const signCenter = Math.round((angle * 180 / Math.PI - 15) / 30) * 30 + 15;
+            return Math.abs((longitude - signCenter + 540) % 360 - 180) < 0.01;
+          })
+        '''),
+        isTrue,
+        reason: 'All twelve color sectors stay centered on their zodiac signs',
+      );
+      if (fraction == 0.45) {
+        await web.runJavaScript('''
+          window.filmTestFirstCamera = window.filmTestCamera.position.clone();
+        ''');
+      }
+    }
+    expect(
+      await _has(web, '''
+        window.filmTestCamera.position.distanceTo(window.filmTestFirstCamera) > 0.01
+      '''),
+      isTrue,
+      reason: 'The overview camera continues moving with the aligned sectors',
+    );
+    await web.runJavaScript('''
+      window.AstaraFilm.setNarrationClock = window.filmTestSetClock;
       window.AstaraFilm.setNarrationClock(window.filmTestPlan.totalDuration, false);
     ''');
     await _until(
