@@ -15,6 +15,7 @@ import 'package:astara/data/film/film_voice_catalog.dart';
 import 'package:astara/data/film/film_voice_pack_store.dart';
 import 'package:astara/domain/astrology/entities/astrology_mode.dart';
 import 'package:astara/domain/astrology/entities/astrology_planet.dart';
+import 'package:astara/domain/astrology/entities/partner_chart_result.dart';
 import 'package:astara/domain/astrology/entities/zodiac_sign.dart';
 import 'package:astara/domain/conversation/entities/conversation_transit.dart';
 import 'package:astara/domain/conversation/entities/create_conversation_input.dart';
@@ -24,6 +25,7 @@ import 'package:astara/domain/film/film_locale.dart';
 import 'package:astara/domain/film/film_manifest.dart';
 import 'package:astara/domain/film/film_preferences.dart';
 import 'package:astara/domain/film/i_film_playback_cache.dart';
+import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/core/storage/film_preferences_store.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart' show CancelToken;
@@ -142,10 +144,12 @@ class _FilmScreenState extends State<FilmScreen>
   String? _lastChartPayload;
   int _loadGeneration = 0;
   int _chartSendGeneration = 0;
-  int? _sendingChartGeneration;
+  ({int generation, String payload, PartnerChartResult source})?
+  _pendingChartSend;
   Future<void> _javascriptQueue = Future<void>.value();
   bool _webViewClosing = false;
-  bool get _sendingChart => _sendingChartGeneration == _chartSendGeneration;
+  bool get _sendingChart =>
+      _pendingChartSend?.generation == _chartSendGeneration;
   bool get _waitForVoice =>
       widget.localOverview || widget.downloadMissingVoicePack;
 
@@ -217,6 +221,7 @@ class _FilmScreenState extends State<FilmScreen>
     if (_filmLocale == locale) return;
     _filmLocale = locale;
     _voiceOverride = null;
+    ++_chartSendGeneration;
     _invalidateManifest();
     _lastChartPayload = null;
     _chartSent = false;
@@ -783,13 +788,13 @@ class _FilmScreenState extends State<FilmScreen>
 
   Future<void> _sendChartIfReady() async {
     if (!mounted ||
+        _webViewClosing ||
         !_preferencesLoaded ||
         _loadingVoiceLocale != null ||
         !_pageLoaded ||
         !_webReady) {
       return;
     }
-    final generation = ++_chartSendGeneration;
     final controller = _controller;
     if (controller == null) return;
 
@@ -827,7 +832,23 @@ class _FilmScreenState extends State<FilmScreen>
     ).toJson();
     final payloadJson = jsonEncode(payload);
     if (_chartSent && _lastChartPayload == payloadJson) return;
+    if (_sendingChart && _pendingChartSend?.payload == payloadJson) {
+      _pendingChartSend = (
+        generation: _chartSendGeneration,
+        payload: payloadJson,
+        source: sourceChart,
+      );
+      return;
+    }
 
+    final generation = ++_chartSendGeneration;
+    final load = _loadGeneration;
+    bool isCurrent() =>
+        mounted &&
+        !_webViewClosing &&
+        load == _loadGeneration &&
+        generation == _chartSendGeneration &&
+        identical(controller, _controller);
     _invalidateManifest();
     _skyBridge?.cancel();
     _upcomingBridge?.cancel();
@@ -837,7 +858,11 @@ class _FilmScreenState extends State<FilmScreen>
     _upcomingEventOpened = false;
     _filmUi.value = null;
     if (mounted) setState(() {});
-    _sendingChartGeneration = generation;
+    _pendingChartSend = (
+      generation: generation,
+      payload: payloadJson,
+      source: sourceChart,
+    );
     try {
       final l10n = AppLocalizations.of(context)!;
       final skyNames = _skyBridge == null
@@ -863,23 +888,34 @@ class _FilmScreenState extends State<FilmScreen>
         'window.AstaraFilm.configureUpcoming?.(${_upcomingBridge != null && _skyBridge != null});'
         'window.AstaraFilm.setUpcomingTextScale?.($_storyTextScale);',
         controller: controller,
-        generation: _loadGeneration,
+        generation: load,
+        requestCurrent: isCurrent,
+        retryOperation: 'setChart',
       );
-      if (!mounted || generation != _chartSendGeneration) return;
-      if (context.read<LifeMapChartBloc>().state.chart != sourceChart ||
+      if (!mounted || !isCurrent()) return;
+      if (context.read<LifeMapChartBloc>().state.chart !=
+              _pendingChartSend?.source ||
           filmChartIdentity(context.read<AuthBloc>().state.user) !=
               widget.chartIdentity) {
         unawaited(_clearChartInWeb());
         return;
       }
       _lastChartPayload = payloadJson;
-      setState(() => _chartSent = true);
+      setState(() {
+        _chartSent = true;
+        _loadFailed = false;
+      });
       _openUpcomingIfReady();
       unawaited(_requestManifest());
-    } on PlatformException {
-      if (mounted) setState(() => _loadFailed = true);
+    } on PlatformException catch (error) {
+      if (isCurrent()) {
+        appTalker.warning(
+          'Film WebView setChart failed (load $load, chart $generation, ${error.code})',
+        );
+        setState(() => _loadFailed = true);
+      }
     } finally {
-      if (_sendingChartGeneration == generation) _sendingChartGeneration = null;
+      if (_pendingChartSend?.generation == generation) _pendingChartSend = null;
     }
   }
 
@@ -987,6 +1023,10 @@ class _FilmScreenState extends State<FilmScreen>
     }
     bool isCurrent() =>
         mounted &&
+        !_webViewClosing &&
+        _chartSent &&
+        load == _loadGeneration &&
+        identical(controller, _controller) &&
         generation == _filmGeneration &&
         (_filmCacheScope?.sessionCurrent() ?? true);
     Future<void> send(String method, Object data) async {
@@ -999,9 +1039,19 @@ class _FilmScreenState extends State<FilmScreen>
           'window.AstaraFilm?.$method?.(JSON.parse(${jsonEncode(jsonEncode(data))})$manifestArguments);',
           controller: controller,
           generation: load,
+          requestCurrent: isCurrent,
+          retryOperation: method,
         );
-      } on PlatformException {
-        if (isCurrent()) setState(() => _loadFailed = true);
+        if (method == 'setManifest' && isCurrent() && _loadFailed) {
+          setState(() => _loadFailed = false);
+        }
+      } on PlatformException catch (error) {
+        if (isCurrent()) {
+          appTalker.warning(
+            'Film WebView $method failed (load $load, film $generation, ${error.code})',
+          );
+          setState(() => _loadFailed = true);
+        }
       }
     }
 
@@ -1125,21 +1175,28 @@ class _FilmScreenState extends State<FilmScreen>
     String script, {
     required WebViewController controller,
     required int generation,
+    bool Function()? requestCurrent,
+    String? retryOperation,
   }) {
-    if (!mounted ||
-        _webViewClosing ||
-        generation != _loadGeneration ||
-        !identical(controller, _controller)) {
-      return Future<void>.value();
-    }
+    bool canRun() =>
+        mounted &&
+        !_webViewClosing &&
+        generation == _loadGeneration &&
+        identical(controller, _controller) &&
+        (requestCurrent?.call() ?? true);
+    if (!canRun()) return Future<void>.value();
     final operation = _javascriptQueue.then((_) async {
-      if (!mounted ||
-          _webViewClosing ||
-          generation != _loadGeneration ||
-          !identical(controller, _controller)) {
-        return;
+      if (!canRun()) return;
+      try {
+        await controller.runJavaScript(script);
+      } on PlatformException catch (error) {
+        if (retryOperation == null || !canRun()) rethrow;
+        // State-setting commands can be replayed for the same current request.
+        appTalker.warning(
+          'Film WebView $retryOperation retry (load $generation, ${error.code})',
+        );
+        await controller.runJavaScript(script);
       }
-      await controller.runJavaScript(script);
     });
     _javascriptQueue = operation.then<void>(
       (_) {},
