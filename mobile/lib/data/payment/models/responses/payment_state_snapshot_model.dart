@@ -145,8 +145,27 @@ abstract class PaymentClaimResponseModel with _$PaymentClaimResponseModel {
   const factory PaymentClaimResponseModel({
     /// `snapshot` is the required server-authoritative payment state after a claim.
     required PaymentStateSnapshotModel snapshot,
+
+    /// Authenticated environment of this proof; unexpected types remain unknown.
+    @JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue)
+    @Default(VerifiedPurchaseEnvironment.unknown)
+    VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,
+
+    /// Opaque matching-purchase identity; missing/malformed suppresses attribution.
+    @JsonKey(fromJson: _readPurchaseEventId) String? verifiedPurchaseEventId,
+
+    /// Both proof metadata keys are absent on older verification servers.
+    @JsonKey(includeFromJson: false)
+    @Default(false)
+    bool legacyPurchaseMetadata,
   }) = _PaymentClaimResponseModel;
 
   factory PaymentClaimResponseModel.fromJson(Map<String, dynamic> json) =>
-      _$PaymentClaimResponseModelFromJson(json);
+      _$PaymentClaimResponseModelFromJson(json).copyWith(
+        legacyPurchaseMetadata:
+            !json.containsKey('verifiedPurchaseEnvironment') &&
+            !json.containsKey('verifiedPurchaseEventId'),
+      );
 }
+
+String? _readPurchaseEventId(Object? value) => value is String ? value : null;

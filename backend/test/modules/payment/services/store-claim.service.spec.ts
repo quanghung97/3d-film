@@ -172,6 +172,96 @@ function rollBackPersistedOnFailure(harness) {
 }
 
 describe('StoreClaimService', () => {
+  it.each(['production', 'sandbox', undefined])(
+    'returns proof-specific attribution metadata (%s)',
+    async (environment) => {
+      const { StoreClaimService } = await loadStoreClaimService();
+      const snapshot = verifiedSnapshot({
+        verifiedPurchaseEnvironment: environment,
+      });
+      const harness = buildHarness({ snapshot });
+      harness.paymentState.getSnapshot.mockResolvedValue({
+        entitlement: { plan: 'pro' },
+        subscription: {
+          provider: snapshot.provider,
+          status: snapshot.status,
+          currentProductId: snapshot.currentProductId,
+          currentPeriodStart: snapshot.currentPeriodStart.toISOString(),
+          currentPeriodEnd: snapshot.currentPeriodEnd.toISOString(),
+          isTrial: false,
+        },
+      });
+      const service = new StoreClaimService(
+        harness.em,
+        harness.registry,
+        harness.planService,
+        harness.paymentState,
+        harness.entitlement,
+      );
+      const result = await service.claim('user-1', {
+        provider: 'apple',
+        productRef: snapshot.currentProductId,
+        receiptData: 'verified-proof',
+      });
+      expect(result.verifiedPurchaseEnvironment).toBe(environment ?? null);
+      if (environment)
+        expect(result.verifiedPurchaseEventId).toMatch(/^[a-f0-9]{64}$/);
+      else expect(result.verifiedPurchaseEventId).toBeNull();
+    },
+  );
+
+  it('suppresses attribution when Google refetch contradicts the direct environment', async () => {
+    const { StoreClaimService } = await loadStoreClaimService();
+    const snapshot = verifiedSnapshot({
+      provider: 'google',
+      storeSnapshotAt: null,
+      verifiedPurchaseEnvironment: 'production',
+      googleTokenAliases: [
+        { purchaseToken: 'current-verified-token', isCurrent: true },
+      ],
+    });
+    const harness = buildHarness({ snapshot });
+    harness.registry
+      .resolveStore()
+      .refetchStoreSubscription.mockResolvedValue({
+        ...snapshot,
+        verifiedPurchaseEnvironment: 'sandbox',
+      });
+    const service = new StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+      { encryption: { key: 'test-key' } },
+    );
+    const result = await service.claim('new-owner', {
+      ...claimDto(),
+      provider: 'google',
+    });
+    expect(result.snapshot.entitlement.plan).toBe('pro');
+    expect(result.verifiedPurchaseEnvironment).toBeNull();
+    expect(result.verifiedPurchaseEventId).toBeNull();
+  });
+
+  it('does not authorize attribution merely from an existing Pro snapshot', async () => {
+    const { StoreClaimService } = await loadStoreClaimService();
+    const snapshot = verifiedSnapshot({
+      verifiedPurchaseEnvironment: 'production',
+    });
+    const harness = buildHarness({ snapshot });
+    const service = new StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+    );
+    const result = await service.claim('user-1', claimDto());
+    expect(result.snapshot.entitlement.plan).toBe('pro');
+    expect(result.verifiedPurchaseEventId).toBeNull();
+  });
+
   it.each(['claim', 'webhook'])(
     '%s writes the verified trial period when creating a fresh projection',
     async (path) => {

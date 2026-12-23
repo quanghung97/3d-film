@@ -412,6 +412,14 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     return {
       ...snapshot,
       storeSnapshotHash: this.snapshotHash(snapshot),
+      verifiedPurchaseEnvironment:
+        transaction.environment === Environment.PRODUCTION
+          ? 'production'
+          : transaction.environment === Environment.SANDBOX ||
+              transaction.environment === Environment.XCODE ||
+              transaction.environment === Environment.LOCAL_TESTING
+            ? 'sandbox'
+            : undefined,
     };
   }
 

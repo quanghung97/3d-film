@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -23,7 +26,7 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   final AdsConsentService? consent;
   final AdsConversionReporter? conversions;
   bool get _allowed => consent?.analyticsAllowed ?? true;
-  final _pendingTrials = <String>{};
+  final _pendingConversions = <String>{};
 
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
 
@@ -44,39 +47,64 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   Future<void> logEvent(
     AnalyticsEvent event, {
     Map<AnalyticsParam, AnalyticsValue>? parameters,
+    VerifiedPurchaseEnvironment? purchaseEnvironment,
   }) async {
     if (!_allowed) return;
-    String? trialEventId;
+    final isTrial =
+        event == AnalyticsEvent.startTrial ||
+        event == AnalyticsEvent.startTrialSandbox;
+    final sandbox =
+        event == AnalyticsEvent.startTrialSandbox ||
+        event == AnalyticsEvent.purchaseSandbox;
+    final conversion = isTrial || sandbox;
     try {
-      if (event == AnalyticsEvent.startTrial) {
-        final id = parameters?[AnalyticsParam.eventId]?.wireValue;
-        if (id is! String ||
-            !RegExp(r'^[a-f0-9]{64}$').hasMatch(id) ||
-            !_pendingTrials.add(id)) {
+      final id = parameters?[AnalyticsParam.eventId]?.wireValue;
+      if (conversion) {
+        final expected = sandbox
+            ? VerifiedPurchaseEnvironment.sandbox
+            : VerifiedPurchaseEnvironment.production;
+        if (purchaseEnvironment != expected ||
+            id is! String ||
+            !await _claimConversion(isTrial ? 'start_trial' : 'purchase', id)) {
           return;
         }
-        trialEventId = id;
-        final key = 'analytics.start_trial.v1.$id';
-        if (await _store.read(key) != null || !_allowed) return;
-        // Claim before enqueue: never retry an ambiguously accepted conversion.
-        // A crash here can lose an event; Firebase custom events have no ack/dedupe API.
-        await _store.write(key, 'claimed');
       }
       if (!_allowed) return;
+      // Never serialize financial or unrelated parameters for test events.
+      final wireParameters = parameters?.entries.where(
+        (entry) =>
+            !sandbox ||
+            const {
+              AnalyticsParam.eventId,
+              AnalyticsParam.productId,
+              AnalyticsParam.plan,
+            }.contains(entry.key),
+      );
       await _analytics.logEvent(
         name: event.wireName,
-        parameters: parameters?.map(
-          (param, value) => MapEntry(param.wireName, value.wireValue),
-        ),
+        parameters: wireParameters == null
+            ? null
+            : Map.fromEntries(
+                wireParameters.map(
+                  (entry) =>
+                      MapEntry(entry.key.wireName, entry.value.wireValue),
+                ),
+              ),
       );
       final productId = parameters?[AnalyticsParam.productId]?.wireValue;
-      if (trialEventId != null && productId is String) {
-        await conversions?.trial(eventId: trialEventId, productId: productId);
+      if (conversion && id is String && productId is String) {
+        if (isTrial) {
+          await conversions?.trial(
+            environment: purchaseEnvironment!,
+            eventId: id,
+            productId: productId,
+          );
+        } else {
+          await conversions?.sandboxPurchase(eventId: id, productId: productId);
+        }
       }
     } catch (error, stackTrace) {
       _report('log "${event.wireName}"', error, stackTrace);
-    } finally {
-      if (trialEventId != null) _pendingTrials.remove(trialEventId);
     }
     if (event == AnalyticsEvent.signUp) {
       final method = parameters?[AnalyticsParam.method]?.wireValue;
@@ -84,15 +112,39 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     }
   }
 
+  // Persist the claim before any SDK call. An ambiguous SDK outcome must not
+  // replay a conversion after relaunch, including across sandbox/production.
+  Future<bool> _claimConversion(String kind, String id) async {
+    if (!_allowed || !RegExp(r'^[a-f0-9]{64}$').hasMatch(id)) return false;
+    final key = 'analytics.$kind.v1.$id';
+    if (!_pendingConversions.add(key)) return false;
+    try {
+      if (await _store.read(key) != null || !_allowed) return false;
+      await _store.write(key, 'claimed');
+      return _allowed;
+    } finally {
+      _pendingConversions.remove(key);
+    }
+  }
+
   @override
   Future<void> logPurchase({
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
     required String productId,
     required String plan,
     required double value,
     required String currency,
   }) async {
-    if (!_allowed) return;
+    if (!_allowed ||
+        environment != VerifiedPurchaseEnvironment.production ||
+        !value.isFinite ||
+        value <= 0 ||
+        !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
+      return;
+    }
     try {
+      if (!await _claimConversion('purchase', eventId)) return;
       await _analytics.logPurchase(
         value: value,
         currency: currency,
@@ -108,9 +160,22 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   }
 
   @override
-  Future<void> logAppStoreTransaction(String transactionId) async {
-    if (!_allowed) return;
+  Future<void> logAppStoreTransaction(
+    String transactionId, {
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
+  }) async {
+    if (!_allowed ||
+        environment != VerifiedPurchaseEnvironment.production ||
+        transactionId.isEmpty ||
+        sha256
+                .convert(utf8.encode('astara:purchase:apple:$transactionId'))
+                .toString() !=
+            eventId) {
+      return;
+    }
     try {
+      if (!await _claimConversion('purchase', eventId)) return;
       await _analytics.logTransaction(transactionId);
     } catch (error, stackTrace) {
       _report('log App Store transaction', error, stackTrace);

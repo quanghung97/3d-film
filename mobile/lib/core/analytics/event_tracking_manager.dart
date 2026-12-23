@@ -285,11 +285,15 @@ class EventTrackingManager {
   );
 
   Future<void> reportPurchaseVerified({
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
     required String productId,
     required String plan,
     required double value,
     required String currency,
   }) => _analytics.logPurchase(
+    environment: environment,
+    eventId: eventId,
     productId: productId,
     plan: plan,
     value: value,
@@ -297,21 +301,55 @@ class EventTrackingManager {
   );
 
   Future<void> reportTrialStarted({
+    required VerifiedPurchaseEnvironment environment,
     required String eventId,
     required String productId,
     required String trialEndsAt,
-  }) => logEvent(
-    AnalyticsEvent.startTrial,
+  }) async {
+    if (environment == VerifiedPurchaseEnvironment.unknown) return;
+    if (environment == VerifiedPurchaseEnvironment.sandbox) {
+      await reportSandboxPurchase(
+        eventId: eventId,
+        productId: productId,
+        isTrial: true,
+      );
+      return;
+    }
+    await _analytics.logEvent(
+      AnalyticsEvent.startTrial,
+      purchaseEnvironment: environment,
+      parameters: {
+        AnalyticsParam.eventId: AnalyticsValue.text(eventId),
+        AnalyticsParam.productId: AnalyticsValue.text(productId),
+        AnalyticsParam.plan: PaymentPlan.pro.analyticsValue,
+        AnalyticsParam.trialEndsAt: AnalyticsValue.text(trialEndsAt),
+      },
+    );
+  }
+
+  Future<void> reportSandboxPurchase({
+    required String eventId,
+    required String productId,
+    bool isTrial = false,
+  }) => _analytics.logEvent(
+    isTrial ? AnalyticsEvent.startTrialSandbox : AnalyticsEvent.purchaseSandbox,
+    purchaseEnvironment: VerifiedPurchaseEnvironment.sandbox,
     parameters: {
       AnalyticsParam.eventId: AnalyticsValue.text(eventId),
       AnalyticsParam.productId: AnalyticsValue.text(productId),
       AnalyticsParam.plan: PaymentPlan.pro.analyticsValue,
-      AnalyticsParam.trialEndsAt: AnalyticsValue.text(trialEndsAt),
     },
   );
 
-  Future<void> reportAppStorePurchaseVerified(String transactionId) =>
-      _analytics.logAppStoreTransaction(transactionId);
+  Future<void> reportAppStorePurchaseVerified(
+    String transactionId, {
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
+  }) => _analytics.logAppStoreTransaction(
+    transactionId,
+    environment: environment,
+    eventId: eventId,
+  );
 
   Future<void> reportRestoreSucceeded({required int plansRestored}) => logEvent(
     AnalyticsEvent.restorePurchase,

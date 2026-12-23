@@ -1,3 +1,4 @@
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
@@ -28,6 +29,7 @@ abstract interface class IAnalyticsService {
   Future<void> logEvent(
     AnalyticsEvent event, {
     Map<AnalyticsParam, AnalyticsValue>? parameters,
+    VerifiedPurchaseEnvironment? purchaseEnvironment,
   });
 
   /// Records Sheet 1 #37 `subscription_purchase`.
@@ -40,6 +42,8 @@ abstract interface class IAnalyticsService {
   /// [value] and [currency] travel together — Firebase rejects one without
   /// the other — so both are required.
   Future<void> logPurchase({
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
     required String productId,
     required String plan,
     required double value,
@@ -49,7 +53,11 @@ abstract interface class IAnalyticsService {
   /// Records a verified StoreKit 2 transaction as `in_app_purchase`.
   /// Use instead of [logPurchase] for the same App Store transaction so revenue
   /// is not counted twice. SDK failures remain observational.
-  Future<void> logAppStoreTransaction(String transactionId);
+  Future<void> logAppStoreTransaction(
+    String transactionId, {
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
+  });
 
   /// Sets [property] to [value], or clears it when [value] is null.
   ///

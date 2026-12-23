@@ -185,16 +185,14 @@ final class AdsConsentService extends ChangeNotifier {
           await meta.setSKAdNetworkReportEnabled(_mayMeasureMeta);
         }
         await meta.setAdvertiserIdCollectionEnabled(_advertisingAllowed);
+        // Automatic IAP logging cannot see the verified purchase environment.
+        await meta.setAutoLogAppEventsEnabled(false);
         if (defaultTargetPlatform == TargetPlatform.android) {
-          // Meta Android drops session events when auto-logging is disabled.
-          // Disable automatic IAP reporting in Meta Events Manager.
-          if (!_advertisingAllowed) {
-            await meta.setFlushBehavior(FlushBehavior.explicitOnly);
-          }
-          await meta.setAutoLogAppEventsEnabled(_advertisingAllowed);
-          if (_advertisingAllowed) {
-            await meta.setFlushBehavior(FlushBehavior.auto);
-          }
+          await meta.setFlushBehavior(
+            _advertisingAllowed
+                ? FlushBehavior.auto
+                : FlushBehavior.explicitOnly,
+          );
         }
         if (_mayMeasureMeta && !_metaActivated) {
           await meta.activateApp();

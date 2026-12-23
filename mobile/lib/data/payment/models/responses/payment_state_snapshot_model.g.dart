@@ -99,4 +99,12 @@ _PaymentClaimResponseModel _$PaymentClaimResponseModelFromJson(
   snapshot: PaymentStateSnapshotModel.fromJson(
     json['snapshot'] as Map<String, dynamic>,
   ),
+  verifiedPurchaseEnvironment: json['verifiedPurchaseEnvironment'] == null
+      ? VerifiedPurchaseEnvironment.unknown
+      : VerifiedPurchaseEnvironment.fromWireValue(
+          json['verifiedPurchaseEnvironment'],
+        ),
+  verifiedPurchaseEventId: _readPurchaseEventId(
+    json['verifiedPurchaseEventId'],
+  ),
 );

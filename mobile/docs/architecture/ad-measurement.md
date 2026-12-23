@@ -38,10 +38,11 @@ for each platform (`in_app_purchase` for verified StoreKit 2, `purchase` for
 the app-reported purchase path). Use one primary paid conversion per platform
 when Firebase records both automatic and app-reported events.
 
-**Meta:** Android SDK session logging and automatic flushing are enabled only
-while ad measurement is allowed. Disable automatic in-app purchase logging in
-Meta Events Manager before rollout to avoid counting the same purchase twice.
-Use Astara's own app IDs to verify events in Meta Events Manager.
+**Meta:** Automatic app/IAP event logging stays disabled on both platforms
+because the SDK cannot see verified purchase environment. Existing manual
+activation and consented conversion events remain; Android automatic session
+logging is no longer enabled. Keep automatic in-app purchase logging disabled
+in Meta Events Manager. Use Astara's own app IDs to verify events.
 
 **iOS SKAN:** Meta owns SKAdNetwork conversion values, using the same three
 Meta/Google network identifiers as Otia and Astrology. `Runner/Info.plist`
@@ -74,3 +75,38 @@ exchange fails. Apply the backend migration before releasing the iOS build.
 configure `TIKTOK_ANDROID_APP_ID`, `TIKTOK_ANDROID_SDK_TOKEN`,
 `TIKTOK_IOS_APP_ID`, `TIKTOK_IOS_APP_STORE_ID` and `TIKTOK_IOS_SDK_TOKEN`
 as applicable. Use only SDK tokens intended for shipping in a mobile app.
+
+
+## Verified purchase attribution
+
+`PaywallBloc` completes the native transaction and applies the independent
+entitlement result before routing attribution. A conversion requires matching
+active Store subscription, explicit trial state, provider-verified environment
+and proof-specific identity. Unknowns, failed proofs, mismatches and ordinary
+restores send no purchase conversion. For legacy Apple servers only, a
+successfully verified matching JWS may supply missing metadata; opaque Google
+tokens never do. Explicit unknown or conflicting metadata suppresses attribution.
+
+| Store environment | Firebase / GA4 | Meta and TikTok |
+| --- | --- | --- |
+| Production paid | Existing `purchase` or verified StoreKit `logTransaction` | `Purchase` with valid Store price/currency |
+| Production trial | `start_trial` | `StartTrial` |
+| Sandbox paid | `purchase_sandbox` | `PurchaseSandbox` |
+| Sandbox trial | `trial_start_sandbox` | `StartTrialSandbox` |
+
+Sandbox events contain only opaque event identity, product and nonfinancial
+plan metadata. Firebase and the ad adapters claim conversion identities before
+SDK enqueue, across relaunch with retained secure storage. Production Apple
+native transaction identity must match the backend digest. Android/Google
+payer events keep Firebase's existing automatic test-purchase filtering and
+existing app-reported production conversion; in GA4/Google Ads ensure only
+one paid conversion is primary per platform. TikTok iOS `disablePaymentTracking`
+and Android `disableAutoIapTrack` remain configured. No backend ad conversion
+transport was found in the payment/webhook path.
+
+Rollout: deploy the backward-compatible backend response before mobile. In
+GA4/Google Ads, Meta Events Manager and TikTok Events Manager keep custom
+sandbox events outside paid/trial production conversions, revenue/default-value
+mappings and SKAN schema targets. Verify real TestFlight/Sandbox and license
+tester events in provider debug views; these dashboard and real Store checks
+are separate from mocked tests and native builds.

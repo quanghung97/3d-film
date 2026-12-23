@@ -1227,7 +1227,10 @@ as String?,
 mixin _$PaymentClaimResponseModel {
 
 /// `snapshot` is the required server-authoritative payment state after a claim.
- PaymentStateSnapshotModel get snapshot;
+ PaymentStateSnapshotModel get snapshot;/// Authenticated environment of this proof; unexpected types remain unknown.
+@JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue) VerifiedPurchaseEnvironment get verifiedPurchaseEnvironment;/// Opaque matching-purchase identity; missing/malformed suppresses attribution.
+@JsonKey(fromJson: _readPurchaseEventId) String? get verifiedPurchaseEventId;/// Both proof metadata keys are absent on older verification servers.
+@JsonKey(includeFromJson: false) bool get legacyPurchaseMetadata;
 /// Create a copy of PaymentClaimResponseModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1239,20 +1242,20 @@ $PaymentClaimResponseModelCopyWith<PaymentClaimResponseModel> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as PaymentClaimResponseModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentClaimResponseModel&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentClaimResponseModel&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot)&&(identical(other.verifiedPurchaseEnvironment, _this.verifiedPurchaseEnvironment) || other.verifiedPurchaseEnvironment == _this.verifiedPurchaseEnvironment)&&(identical(other.verifiedPurchaseEventId, _this.verifiedPurchaseEventId) || other.verifiedPurchaseEventId == _this.verifiedPurchaseEventId)&&(identical(other.legacyPurchaseMetadata, _this.legacyPurchaseMetadata) || other.legacyPurchaseMetadata == _this.legacyPurchaseMetadata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PaymentClaimResponseModel;
-  return Object.hash(runtimeType,_this.snapshot);
+  return Object.hash(runtimeType,_this.snapshot,_this.verifiedPurchaseEnvironment,_this.verifiedPurchaseEventId,_this.legacyPurchaseMetadata);
 }
 
 @override
 String toString() {
   final _this = this as PaymentClaimResponseModel;
-  return 'PaymentClaimResponseModel(snapshot: ${_this.snapshot})';
+  return 'PaymentClaimResponseModel(snapshot: ${_this.snapshot}, verifiedPurchaseEnvironment: ${_this.verifiedPurchaseEnvironment}, verifiedPurchaseEventId: ${_this.verifiedPurchaseEventId}, legacyPurchaseMetadata: ${_this.legacyPurchaseMetadata})';
 }
 
 
@@ -1263,7 +1266,7 @@ abstract mixin class $PaymentClaimResponseModelCopyWith<$Res>  {
   factory $PaymentClaimResponseModelCopyWith(PaymentClaimResponseModel value, $Res Function(PaymentClaimResponseModel) _then) = _$PaymentClaimResponseModelCopyWithImpl;
 @useResult
 $Res call({
- PaymentStateSnapshotModel snapshot
+ PaymentStateSnapshotModel snapshot,@JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue) VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,@JsonKey(fromJson: _readPurchaseEventId) String? verifiedPurchaseEventId,@JsonKey(includeFromJson: false) bool legacyPurchaseMetadata
 });
 
 
@@ -1280,10 +1283,13 @@ class _$PaymentClaimResponseModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentClaimResponseModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? snapshot = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? snapshot = null,Object? verifiedPurchaseEnvironment = null,Object? verifiedPurchaseEventId = freezed,Object? legacyPurchaseMetadata = null,}) {
   return _then(PaymentClaimResponseModel(
 snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
-as PaymentStateSnapshotModel,
+as PaymentStateSnapshotModel,verifiedPurchaseEnvironment: null == verifiedPurchaseEnvironment ? _self.verifiedPurchaseEnvironment : verifiedPurchaseEnvironment // ignore: cast_nullable_to_non_nullable
+as VerifiedPurchaseEnvironment,verifiedPurchaseEventId: freezed == verifiedPurchaseEventId ? _self.verifiedPurchaseEventId : verifiedPurchaseEventId // ignore: cast_nullable_to_non_nullable
+as String?,legacyPurchaseMetadata: null == legacyPurchaseMetadata ? _self.legacyPurchaseMetadata : legacyPurchaseMetadata // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of PaymentClaimResponseModel
@@ -1377,10 +1383,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentStateSnapshotModel snapshot)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentStateSnapshotModel snapshot, @JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue)  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment, @JsonKey(fromJson: _readPurchaseEventId)  String? verifiedPurchaseEventId, @JsonKey(includeFromJson: false)  bool legacyPurchaseMetadata)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentClaimResponseModel() when $default != null:
-return $default(_that.snapshot);case _:
+return $default(_that.snapshot,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId,_that.legacyPurchaseMetadata);case _:
   return orElse();
 
 }
@@ -1398,10 +1404,10 @@ return $default(_that.snapshot);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentStateSnapshotModel snapshot)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentStateSnapshotModel snapshot, @JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue)  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment, @JsonKey(fromJson: _readPurchaseEventId)  String? verifiedPurchaseEventId, @JsonKey(includeFromJson: false)  bool legacyPurchaseMetadata)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentClaimResponseModel():
-return $default(_that.snapshot);case _:
+return $default(_that.snapshot,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId,_that.legacyPurchaseMetadata);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1418,10 +1424,10 @@ return $default(_that.snapshot);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentStateSnapshotModel snapshot)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentStateSnapshotModel snapshot, @JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue)  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment, @JsonKey(fromJson: _readPurchaseEventId)  String? verifiedPurchaseEventId, @JsonKey(includeFromJson: false)  bool legacyPurchaseMetadata)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentClaimResponseModel() when $default != null:
-return $default(_that.snapshot);case _:
+return $default(_that.snapshot,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId,_that.legacyPurchaseMetadata);case _:
   return null;
 
 }
@@ -1433,11 +1439,17 @@ return $default(_that.snapshot);case _:
 @JsonSerializable(createToJson: false)
 
 class _PaymentClaimResponseModel extends PaymentClaimResponseModel {
-  const _PaymentClaimResponseModel({required this.snapshot}): super._();
+  const _PaymentClaimResponseModel({required this.snapshot, @JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue) this.verifiedPurchaseEnvironment = VerifiedPurchaseEnvironment.unknown, @JsonKey(fromJson: _readPurchaseEventId) this.verifiedPurchaseEventId, @JsonKey(includeFromJson: false) this.legacyPurchaseMetadata = false}): super._();
   factory _PaymentClaimResponseModel.fromJson(Map<String, dynamic> json) => _$PaymentClaimResponseModelFromJson(json);
 
 /// `snapshot` is the required server-authoritative payment state after a claim.
 @override final  PaymentStateSnapshotModel snapshot;
+/// Authenticated environment of this proof; unexpected types remain unknown.
+@override@JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue) final  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment;
+/// Opaque matching-purchase identity; missing/malformed suppresses attribution.
+@override@JsonKey(fromJson: _readPurchaseEventId) final  String? verifiedPurchaseEventId;
+/// Both proof metadata keys are absent on older verification servers.
+@override@JsonKey(includeFromJson: false) final  bool legacyPurchaseMetadata;
 
 /// Create a copy of PaymentClaimResponseModel
 /// with the given fields replaced by the non-null parameter values.
@@ -1449,18 +1461,18 @@ _$PaymentClaimResponseModelCopyWith<_PaymentClaimResponseModel> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentClaimResponseModel&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentClaimResponseModel&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.verifiedPurchaseEnvironment, verifiedPurchaseEnvironment) || other.verifiedPurchaseEnvironment == verifiedPurchaseEnvironment)&&(identical(other.verifiedPurchaseEventId, verifiedPurchaseEventId) || other.verifiedPurchaseEventId == verifiedPurchaseEventId)&&(identical(other.legacyPurchaseMetadata, legacyPurchaseMetadata) || other.legacyPurchaseMetadata == legacyPurchaseMetadata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,snapshot);
+    return Object.hash(runtimeType,snapshot,verifiedPurchaseEnvironment,verifiedPurchaseEventId,legacyPurchaseMetadata);
 }
 
 @override
 String toString() {
-    return 'PaymentClaimResponseModel(snapshot: $snapshot)';
+    return 'PaymentClaimResponseModel(snapshot: $snapshot, verifiedPurchaseEnvironment: $verifiedPurchaseEnvironment, verifiedPurchaseEventId: $verifiedPurchaseEventId, legacyPurchaseMetadata: $legacyPurchaseMetadata)';
 }
 
 
@@ -1471,7 +1483,7 @@ abstract mixin class _$PaymentClaimResponseModelCopyWith<$Res> implements $Payme
   factory _$PaymentClaimResponseModelCopyWith(_PaymentClaimResponseModel value, $Res Function(_PaymentClaimResponseModel) _then) = __$PaymentClaimResponseModelCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentStateSnapshotModel snapshot
+ PaymentStateSnapshotModel snapshot,@JsonKey(fromJson: VerifiedPurchaseEnvironment.fromWireValue) VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,@JsonKey(fromJson: _readPurchaseEventId) String? verifiedPurchaseEventId,@JsonKey(includeFromJson: false) bool legacyPurchaseMetadata
 });
 
 
@@ -1488,10 +1500,13 @@ class __$PaymentClaimResponseModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentClaimResponseModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? snapshot = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? snapshot = null,Object? verifiedPurchaseEnvironment = null,Object? verifiedPurchaseEventId = freezed,Object? legacyPurchaseMetadata = null,}) {
   return _then(_PaymentClaimResponseModel(
 snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
-as PaymentStateSnapshotModel,
+as PaymentStateSnapshotModel,verifiedPurchaseEnvironment: null == verifiedPurchaseEnvironment ? _self.verifiedPurchaseEnvironment : verifiedPurchaseEnvironment // ignore: cast_nullable_to_non_nullable
+as VerifiedPurchaseEnvironment,verifiedPurchaseEventId: freezed == verifiedPurchaseEventId ? _self.verifiedPurchaseEventId : verifiedPurchaseEventId // ignore: cast_nullable_to_non_nullable
+as String?,legacyPurchaseMetadata: null == legacyPurchaseMetadata ? _self.legacyPurchaseMetadata : legacyPurchaseMetadata // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

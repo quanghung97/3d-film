@@ -122,6 +122,10 @@ When work touches `backend/`, `frontend/`, `mobile/`, `infra/`, or `docs/`:
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+## Purchase measurement safety (mandatory)
+
+For every purchase, subscription, trial, revenue, advertising attribution or new analytics integration, load [purchase-measurement-safety](.agents/skills/purchase-measurement-safety/SKILL.md) before planning or editing. Only an exact Store-verified production proof may authorize monetary attribution. Verified sandbox/test purchases and trials use dedicated nonfinancial events; unknown/conflicting environments suppress conversions without blocking entitlement, native completion, or restore. Audit automatic SDK and dashboard mappings as well as manual paths.
+
 ## 9. Scale Process to Risk
 
 - Clear local edits: inspect, change, run focused verification. No mandatory brainstorm, PRD, written plan, worktree, or subagent cycle.

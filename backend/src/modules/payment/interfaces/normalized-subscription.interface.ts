@@ -2,6 +2,8 @@ import type { PaymentProvider } from '../enums';
 import type { StorePaymentProvider } from '../enums';
 import type { StoreBillingPeriod, StoreProductId } from '../constants';
 
+export type VerifiedPurchaseEnvironment = 'production' | 'sandbox';
+
 export type StoreSubscriptionStatus =
   | 'active'
   | 'grace_period'
@@ -40,6 +42,8 @@ export interface VerifiedStoreSubscription {
   revokedAt: Date | null;
   revocationReason: string | null;
   isTrial: boolean;
+  /** Authenticated provider environment of this Store proof; absent if unknown. */
+  verifiedPurchaseEnvironment?: VerifiedPurchaseEnvironment;
   /**
    * Apple's `inAppOwnershipType` on the decoded transaction ('PURCHASED' |
    * 'FAMILY_SHARED'). Google: null — Google Play has no equivalent concept.

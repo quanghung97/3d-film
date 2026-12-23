@@ -149,6 +149,23 @@ abstract class ConversationQuotaEntity with _$ConversationQuotaEntity {
   bool get hasRemaining => remaining > 0;
 }
 
+/// Environment authenticated by the Store for the exact verified proof.
+enum VerifiedPurchaseEnvironment {
+  @JsonValue('production')
+  production,
+  @JsonValue('sandbox')
+  sandbox,
+  @JsonValue('unknown')
+  unknown;
+
+  static VerifiedPurchaseEnvironment fromWireValue(Object? value) =>
+      switch (value) {
+        'production' => production,
+        'sandbox' => sandbox,
+        _ => unknown,
+      };
+}
+
 /// Raw authoritative payment state consumed by authenticated mobile features.
 @freezed
 abstract class PaymentStateSnapshotEntity with _$PaymentStateSnapshotEntity {
@@ -164,6 +181,13 @@ abstract class PaymentStateSnapshotEntity with _$PaymentStateSnapshotEntity {
     /// Conversation asks left in the current period, for display only.
     @Default(ConversationQuotaEntity.unknown)
     ConversationQuotaEntity conversationQuota,
+
+    /// Proof-specific attribution environment; unknown for old servers or reads.
+    @Default(VerifiedPurchaseEnvironment.unknown)
+    VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,
+
+    /// Opaque backend identity of the exact matching verified purchase.
+    String? verifiedPurchaseEventId,
   }) = _PaymentStateSnapshotEntity;
 
   /// True only when the server has returned the Pro entitlement tier.

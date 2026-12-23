@@ -1,10 +1,8 @@
-import 'dart:convert';
-
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/core/analytics/ads_consent_service.dart';
 import 'package:astara/core/analytics/tiktok_ads_events.dart';
 import 'package:astara/core/logging/app_talker.dart';
 import 'package:astara/core/storage/secure_store.dart';
-import 'package:crypto/crypto.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
 import 'package:injectable/injectable.dart';
 
@@ -28,27 +26,43 @@ final class AdsConversionReporter {
     if (_consent.metaMeasurementAllowed) await meta.flush();
   }, allowed: _consent.metaMeasurementAllowed);
 
-  Future<void> trial({required String eventId, required String productId}) =>
-      _send(eventId: eventId, productId: productId, isTrial: true);
+  Future<void> trial({
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
+    required String productId,
+  }) => _send(
+    environment: environment,
+    eventId: eventId,
+    productId: productId,
+    isTrial: true,
+  );
+
+  Future<void> sandboxPurchase({
+    required String eventId,
+    required String productId,
+  }) => _send(
+    environment: VerifiedPurchaseEnvironment.sandbox,
+    eventId: eventId,
+    productId: productId,
+    isTrial: false,
+  );
 
   Future<void> purchase({
-    required String store,
-    required String transactionId,
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
     required String productId,
     required double amount,
     required String currency,
   }) async {
-    if (transactionId.trim().isEmpty ||
+    if (environment != VerifiedPurchaseEnvironment.production ||
         !amount.isFinite ||
         amount <= 0 ||
         !RegExp(r'^[A-Z]{3}$').hasMatch(currency)) {
       return;
     }
-    final id = sha256
-        .convert(utf8.encode('astara:purchase:$store:$transactionId'))
-        .toString();
     await _send(
-      eventId: id,
+      environment: environment,
+      eventId: eventId,
       productId: productId,
       isTrial: false,
       amount: amount,
@@ -57,13 +71,23 @@ final class AdsConversionReporter {
   }
 
   Future<void> _send({
+    required VerifiedPurchaseEnvironment environment,
     required String eventId,
     required String productId,
     required bool isTrial,
     double? amount,
     String? currency,
   }) async {
-    if (!_canReportConversion || !_claimed.add(eventId)) return;
+    if (environment == VerifiedPurchaseEnvironment.unknown ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(eventId) ||
+        !_canReportConversion ||
+        !_claimed.add(eventId)) {
+      return;
+    }
+    final sandbox = environment == VerifiedPurchaseEnvironment.sandbox;
+    final name = sandbox
+        ? (isTrial ? 'StartTrialSandbox' : 'PurchaseSandbox')
+        : (isTrial ? 'StartTrial' : 'Purchase');
     try {
       final key = 'ads.conversion.v1.$eventId';
       if (await _store.read(key) != null || !_canReportConversion) {
@@ -76,13 +100,13 @@ final class AdsConversionReporter {
     }
     if (!_canReportConversion) return;
     await Future.wait([
-      _meta(eventId, productId, isTrial, amount, currency),
+      _meta(eventId, productId, isTrial, sandbox, name, amount, currency),
       _report(
         'TikTok',
-        () => _tiktok.track(isTrial ? 'StartTrial' : 'Purchase', eventId, {
+        () => _tiktok.track(name, eventId, {
           'content_id': productId,
-          'value': ?amount,
-          'currency': ?currency,
+          if (!sandbox) 'value': ?amount,
+          if (!sandbox) 'currency': ?currency,
         }),
         allowed: _consent.advertisingAllowed,
       ),
@@ -93,11 +117,21 @@ final class AdsConversionReporter {
     String eventId,
     String productId,
     bool trial,
+    bool sandbox,
+    String name,
     double? amount,
     String? currency,
   ) => _report('Meta', () async {
     final meta = _consent.meta;
-    if (trial) {
+    if (sandbox) {
+      await meta.logEvent(
+        name: name,
+        parameters: {
+          FacebookAppEvents.paramNameContentId: productId,
+          FacebookAppEvents.paramNameOrderId: eventId,
+        },
+      );
+    } else if (trial) {
       await meta.logStartTrial(
         orderId: eventId,
         parameters: {FacebookAppEvents.paramNameContentId: productId},

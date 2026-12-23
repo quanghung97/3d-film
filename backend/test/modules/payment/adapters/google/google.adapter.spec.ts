@@ -177,6 +177,36 @@ describe('GoogleAdapter', () => {
   });
 
   describe('verifyStorePurchase', () => {
+    it.each([
+      [{}, 'sandbox'],
+      [undefined, 'production'],
+      [null, undefined],
+    ])(
+      'classifies testPurchase from the verified Google response',
+      async (testPurchase, expected) => {
+        subscriptionsV2Get.mockResolvedValue({
+          data: {
+            subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+            startTime: '2026-09-01T00:00:00Z',
+            latestOrderId: 'GPA.verified-order',
+            testPurchase,
+            lineItems: [
+              {
+                productId: 'com.geniport.astara.monthly',
+                expiryTime: '2027-09-01T00:00:00Z',
+                autoRenewingPlan: { autoRenewEnabled: true },
+              },
+            ],
+          },
+        });
+        const result = await adapter.verifyStorePurchase({
+          receiptData: 'verified-token',
+          productRef: 'com.geniport.astara.monthly',
+        });
+        expect(result.verifiedPurchaseEnvironment).toBe(expected);
+      },
+    );
+
     it('maps the shared Android product and annual base plan to the canonical annual SKU', async () => {
       subscriptionsV2Get.mockResolvedValue({
         data: {

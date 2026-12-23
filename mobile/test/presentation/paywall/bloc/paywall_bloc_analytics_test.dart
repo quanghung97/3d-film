@@ -15,8 +15,20 @@ import 'package:astara/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
 
 import '../../../core/analytics/fake_analytics_service.dart';
 
-const _proSnapshot = PaymentStateSnapshotEntity(
-  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+final _proSnapshot = PaymentStateSnapshotEntity(
+  entitlement: const PaymentEntitlementEntity(plan: PaymentPlan.pro),
+  verifiedPurchaseEnvironment: VerifiedPurchaseEnvironment.production,
+  verifiedPurchaseEventId: 'b' * 64,
+  subscription: const PaymentSubscriptionSnapshotEntity(
+    provider: StorePaymentProvider.google,
+    currentProductId: StoreProductId.monthly,
+    billingPeriod: StoreBillingPeriod.monthly,
+    status: StoreSubscriptionStatus.active,
+    currentPeriodStart: '2026-12-03T00:00:00.000Z',
+    currentPeriodEnd: '2027-01-03T00:00:00.000Z',
+    autoRenewing: true,
+    hasVerifiedTrialState: true,
+  ),
 );
 
 const _freeSnapshot = PaymentStateSnapshotEntity(
@@ -40,6 +52,84 @@ const _applePurchased = IapPurchase(
 );
 
 void main() {
+  group('verified sandbox and unknown environments', () {
+    for (final purchase in [_purchased, _applePurchased]) {
+      for (final isTrial in [false, true]) {
+        test(
+          'sandbox ${purchase.provider} ${isTrial ? 'trial' : 'paid'} is nonfinancial',
+          () async {
+            final analytics = FakeAnalyticsService();
+            final iap = _FakeIapService(currencyCode: '');
+            final base = isTrial
+                ? _trialSnapshot(purchase.provider!)
+                : _proSnapshot.copyWith(
+                    subscription: _proSnapshot.subscription!.copyWith(
+                      provider: purchase.provider!,
+                    ),
+                  );
+            final bloc = PaywallBloc(
+              iap,
+              _ConfigurablePaymentRepository(
+                snapshot: base.copyWith(
+                  verifiedPurchaseEnvironment:
+                      VerifiedPurchaseEnvironment.sandbox,
+                ),
+              ),
+              analytics,
+            );
+            addTearDown(bloc.close);
+            addTearDown(iap.dispose);
+            await _buyMonthly(bloc, iap, purchase: purchase);
+            final name = isTrial ? 'trial_start_sandbox' : 'purchase_sandbox';
+            expect(
+              analytics.events
+                  .where((event) => event.name == name)
+                  .single
+                  .parameters,
+              {
+                'product_id': StoreProductId.monthly.wireValue,
+                'plan': 'pro',
+                'event_id': (isTrial ? 'a' : 'b') * 64,
+              },
+            );
+            expect(analytics.names, isNot(contains('start_trial')));
+            expect(analytics.purchases, isEmpty);
+            expect(analytics.appStoreTransactions, isEmpty);
+            expect(iap.completedPurchases, contains(purchase));
+          },
+        );
+      }
+      test(
+        'unknown ${purchase.provider} proof grants entitlement without revenue',
+        () async {
+          final analytics = FakeAnalyticsService();
+          final iap = _FakeIapService();
+          final bloc = PaywallBloc(
+            iap,
+            _ConfigurablePaymentRepository(
+              snapshot: _proSnapshot.copyWith(
+                verifiedPurchaseEnvironment:
+                    VerifiedPurchaseEnvironment.unknown,
+                verifiedPurchaseEventId: null,
+                subscription: _proSnapshot.subscription!.copyWith(
+                  provider: purchase.provider!,
+                ),
+              ),
+            ),
+            analytics,
+          );
+          addTearDown(bloc.close);
+          addTearDown(iap.dispose);
+          await _buyMonthly(bloc, iap, purchase: purchase);
+          expect(analytics.purchases, isEmpty);
+          expect(analytics.appStoreTransactions, isEmpty);
+          expect(analytics.names, isNot(contains('purchase_sandbox')));
+          expect(iap.completedPurchases, contains(purchase));
+        },
+      );
+    }
+  });
+
   group('start_trial', () {
     test(
       'changing plans during an existing trial is not a new trial conversion',
@@ -563,7 +653,13 @@ void main() {
           final iap = _FakeIapService(currencyCode: currency);
           final bloc = PaywallBloc(
             iap,
-            _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+            _ConfigurablePaymentRepository(
+              snapshot: _proSnapshot.copyWith(
+                subscription: _proSnapshot.subscription!.copyWith(
+                  provider: StorePaymentProvider.apple,
+                ),
+              ),
+            ),
             analytics,
           );
           addTearDown(bloc.close);
@@ -609,7 +705,13 @@ void main() {
           final iap = _FakeIapService();
           final bloc = PaywallBloc(
             iap,
-            _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+            _ConfigurablePaymentRepository(
+              snapshot: _proSnapshot.copyWith(
+                subscription: _proSnapshot.subscription!.copyWith(
+                  provider: StorePaymentProvider.apple,
+                ),
+              ),
+            ),
             analytics,
           );
           addTearDown(bloc.close);
@@ -894,23 +996,27 @@ void main() {
 PaymentStateSnapshotEntity _trialSnapshot(
   StorePaymentProvider provider, {
   String plan = 'pro',
-}) => paymentStateSnapshotToEntity(
-  PaymentStateSnapshotModel.fromJson({
-    'entitlement': {'plan': plan},
-    'subscription': {
-      'provider': provider.name,
-      'currentProductId': StoreProductId.monthly.wireValue,
-      'billingPeriod': 'monthly',
-      'status': 'active',
-      'currentPeriodStart': '2026-12-03T00:00:00.000Z',
-      'currentPeriodEnd': '2026-12-06T00:00:00.000Z',
-      'autoRenewing': true,
-      'isTrial': true,
-      'trialEndsAt': '2026-12-06T00:00:00.000Z',
-      'trialStartEventId': 'a' * 64,
-    },
-  }),
-);
+}) =>
+    paymentStateSnapshotToEntity(
+      PaymentStateSnapshotModel.fromJson({
+        'entitlement': {'plan': plan},
+        'subscription': {
+          'provider': provider.name,
+          'currentProductId': StoreProductId.monthly.wireValue,
+          'billingPeriod': 'monthly',
+          'status': 'active',
+          'currentPeriodStart': '2026-12-03T00:00:00.000Z',
+          'currentPeriodEnd': '2026-12-06T00:00:00.000Z',
+          'autoRenewing': true,
+          'isTrial': true,
+          'trialEndsAt': '2026-12-06T00:00:00.000Z',
+          'trialStartEventId': 'a' * 64,
+        },
+      }),
+    ).copyWith(
+      verifiedPurchaseEnvironment: VerifiedPurchaseEnvironment.production,
+      verifiedPurchaseEventId: 'b' * 64,
+    );
 
 Future<void> _buyMonthly(
   PaywallBloc bloc,

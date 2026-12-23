@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
@@ -112,7 +115,7 @@ void main() {
       metaCalls
           .where((call) => call.method == 'setAutoLogAppEventsEnabled')
           .map((call) => call.arguments),
-      [true],
+      [false],
     );
     expect(
       metaCalls.where((call) => call.method == 'setSKAdNetworkReportEnabled'),
@@ -246,11 +249,19 @@ void main() {
       await reporter.registration('apple');
       const productId = 'com.geniport.astara.monthly';
       final eventId = 'a' * 64;
-      await reporter.trial(eventId: eventId, productId: productId);
-      await reporter.trial(eventId: eventId, productId: productId);
+      await reporter.trial(
+        environment: VerifiedPurchaseEnvironment.production,
+        eventId: eventId,
+        productId: productId,
+      );
+      await reporter.trial(
+        environment: VerifiedPurchaseEnvironment.production,
+        eventId: eventId,
+        productId: productId,
+      );
       await reporter.purchase(
-        store: 'apple',
-        transactionId: 'test-transaction',
+        environment: VerifiedPurchaseEnvironment.production,
+        eventId: 'c' * 64,
         productId: productId,
         amount: 7.99,
         currency: 'USD',
@@ -280,10 +291,99 @@ void main() {
       expect(consent.advertisingAllowed, isTrue);
       expect(argumentsFor('setAdvertiserIdCollectionEnabled'), [true]);
       expect(metaCalls.where((call) => call.method == 'activateApp'), isEmpty);
+      await tiktok.applyConsent();
+      metaCalls.clear();
+      tiktokCalls.clear();
+      calls.clear();
+      final sdk = FirebaseAnalyticsService(
+        store,
+        consent: consent,
+        conversions: reporter,
+      );
+      for (final (event, id, metaName) in [
+        (AnalyticsEvent.purchaseSandbox, 'd' * 64, 'PurchaseSandbox'),
+        (AnalyticsEvent.startTrialSandbox, 'e' * 64, 'StartTrialSandbox'),
+      ]) {
+        final parameters = {
+          AnalyticsParam.eventId: AnalyticsValue.text(id),
+          AnalyticsParam.productId: const AnalyticsValue.text(productId),
+          AnalyticsParam.plan: const AnalyticsValue.text('pro'),
+        };
+        await sdk.logEvent(
+          event,
+          parameters: parameters,
+          purchaseEnvironment: VerifiedPurchaseEnvironment.sandbox,
+        );
+        await sdk.logEvent(
+          event,
+          parameters: parameters,
+          purchaseEnvironment: VerifiedPurchaseEnvironment.sandbox,
+        );
+        expect(calls.last, [
+          {
+            'eventName': event.wireName,
+            'parameters': {
+              'event_id': id,
+              'product_id': productId,
+              'plan': 'pro',
+            },
+          },
+        ]);
+        final custom =
+            metaCalls.where((call) => call.method == 'logEvent').last.arguments
+                as Map;
+        expect(custom, {
+          'name': metaName,
+          'parameters': {
+            FacebookAppEvents.paramNameContentId: productId,
+            FacebookAppEvents.paramNameOrderId: id,
+          },
+        });
+        if (TikTokAdsEvents.configured) {
+          final track = tiktokCalls
+              .where((call) => call.method == 'track')
+              .last
+              .arguments;
+          expect(track, {
+            'name': metaName,
+            'eventId': id,
+            'properties': {'content_id': productId},
+          });
+        }
+      }
+      expect(calls, hasLength(2));
+      expect(metaCalls.map((call) => call.method), [
+        'logEvent',
+        'flush',
+        'logEvent',
+        'flush',
+      ]);
+      expect(
+        tiktokCalls.where((call) => call.method == 'track'),
+        hasLength(TikTokAdsEvents.configured ? 2 : 0),
+      );
+      await sdk.logPurchase(
+        environment: VerifiedPurchaseEnvironment.sandbox,
+        eventId: 'f' * 64,
+        productId: productId,
+        plan: 'pro',
+        value: 7.99,
+        currency: 'USD',
+      );
+      await sdk.logAppStoreTransaction(
+        'test-transaction',
+        environment: VerifiedPurchaseEnvironment.sandbox,
+        eventId: 'f' * 64,
+      );
+      expect(calls, hasLength(2));
+      expect(transactions, isEmpty);
+      tiktokCalls.clear();
       trackingStatus = TrackingStatus.denied;
       metaCalls.clear();
       await consent.refresh();
       expect(consent.advertisingAllowed, isFalse);
+      await tiktok.applyConsent();
+      tiktokCalls.clear();
       expect(argumentsFor('setSKAdNetworkReportEnabled'), [true]);
       expect(argumentsFor('setAdvertiserIdCollectionEnabled'), [false]);
       expect(metaCalls.where((call) => call.method == 'activateApp'), isEmpty);
@@ -293,7 +393,11 @@ void main() {
       expect(metaCalls.where((call) => call.method == 'activateApp'), isEmpty);
       metaCalls.clear();
       await reporter.registration('apple');
-      await reporter.trial(eventId: 'b' * 64, productId: productId);
+      await reporter.trial(
+        environment: VerifiedPurchaseEnvironment.production,
+        eventId: 'b' * 64,
+        productId: productId,
+      );
       expect(metaCalls, isEmpty);
       expect(tiktokCalls, isEmpty);
     },
@@ -366,6 +470,7 @@ void main() {
     Future<void> trial(FirebaseAnalyticsService service, {String? id}) =>
         service.logEvent(
           AnalyticsEvent.startTrial,
+          purchaseEnvironment: VerifiedPurchaseEnvironment.production,
           parameters: {
             if (id != null) AnalyticsParam.eventId: AnalyticsValue.text(id),
             AnalyticsParam.productId: const AnalyticsValue.text(
@@ -473,7 +578,13 @@ void main() {
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
-      await FirebaseAnalyticsService(store).logAppStoreTransaction('123456789');
+      await FirebaseAnalyticsService(store).logAppStoreTransaction(
+        '123456789',
+        environment: VerifiedPurchaseEnvironment.production,
+        eventId: sha256
+            .convert(utf8.encode('astara:purchase:apple:123456789'))
+            .toString(),
+      );
 
       expect(transactions, [
         ['123456789'],
@@ -495,7 +606,13 @@ void main() {
           });
 
       await expectLater(
-        FirebaseAnalyticsService(store).logAppStoreTransaction('123456789'),
+        FirebaseAnalyticsService(store).logAppStoreTransaction(
+          '123456789',
+          environment: VerifiedPurchaseEnvironment.production,
+          eventId: sha256
+              .convert(utf8.encode('astara:purchase:apple:123456789'))
+              .toString(),
+        ),
         completes,
       );
       expect(transactions, hasLength(1));
@@ -520,6 +637,44 @@ void main() {
           },
         ],
       ]);
+    },
+  );
+
+  test(
+    'verified production revenue claims survive recreation and unknown environments stay closed',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final appleId = sha256
+          .convert(utf8.encode('astara:purchase:apple:verified-transaction'))
+          .toString();
+      for (final environment in [
+        VerifiedPurchaseEnvironment.sandbox,
+        VerifiedPurchaseEnvironment.unknown,
+        VerifiedPurchaseEnvironment.production,
+        VerifiedPurchaseEnvironment.production,
+      ]) {
+        final service = FirebaseAnalyticsService(store);
+        await service.logAppStoreTransaction(
+          'verified-transaction',
+          environment: environment,
+          eventId: appleId,
+        );
+        await service.logPurchase(
+          environment: environment,
+          eventId: 'f' * 64,
+          productId: 'com.geniport.astara.monthly',
+          plan: 'pro',
+          value: 9.99,
+          currency: 'USD',
+        );
+      }
+      expect(transactions, hasLength(1));
+      expect(calls, hasLength(1));
+      final event = (calls.single as List).single as Map;
+      expect(event['eventName'], 'purchase');
+      final params = event['parameters'] as Map;
+      expect(params['value'], 9.99);
+      expect(params['currency'], 'USD');
     },
   );
 

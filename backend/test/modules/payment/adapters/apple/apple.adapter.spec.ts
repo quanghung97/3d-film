@@ -49,7 +49,12 @@ jest.unstable_mockModule('@apple/app-store-server-library', () => ({
     verifyAndDecodeNotification = verifyAndDecodeNotification;
     verifyAndDecodeRenewalInfo = verifyAndDecodeRenewalInfo;
   },
-  Environment: { SANDBOX: 'Sandbox', PRODUCTION: 'Production' },
+  Environment: {
+    SANDBOX: 'Sandbox',
+    PRODUCTION: 'Production',
+    XCODE: 'Xcode',
+    LOCAL_TESTING: 'LocalTesting',
+  },
   VerificationException: MockVerificationException,
   VerificationStatus: { INVALID_ENVIRONMENT: 4 },
   Status: {
@@ -546,6 +551,34 @@ describe('AppleAdapter', () => {
   });
 
   describe('verifyStorePurchase', () => {
+    it.each([
+      ['Production', 'production'],
+      ['Sandbox', 'sandbox'],
+      ['Xcode', 'sandbox'],
+      ['LocalTesting', 'sandbox'],
+      [undefined, undefined],
+      ['Other', undefined],
+    ])(
+      'classifies only the verified transaction environment (%s)',
+      async (environment, expected) => {
+        const now = Date.now();
+        verifyAndDecodeTransaction.mockResolvedValue({
+          originalTransactionId: 'orig-tx-1',
+          transactionId: 'direct-tx-1',
+          productId: 'com.geniport.astara.monthly',
+          purchaseDate: now - 1000,
+          signedDate: now,
+          expiresDate: now + 86400000,
+          environment,
+        });
+        const result = await adapter.verifyStorePurchase({
+          receiptData: 'verified-jws',
+          productRef: 'com.geniport.astara.monthly',
+        });
+        expect(result.verifiedPurchaseEnvironment).toBe(expected);
+      },
+    );
+
     it('maps a verified transaction to a VerifiedStoreSubscription without calling any Server API', async () => {
       const now = Date.now();
       verifyAndDecodeTransaction.mockResolvedValue({

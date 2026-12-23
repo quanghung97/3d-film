@@ -198,6 +198,10 @@ enum AnalyticsEvent {
   /// [AnalyticsParam.trialEndsAt].
   startTrial('start_trial'),
 
+  /// Provider-verified test conversions, never revenue events.
+  purchaseSandbox('purchase_sandbox'),
+  startTrialSandbox('trial_start_sandbox'),
+
   /// #40 — a paid plan expired down to Free.
   /// Param: [AnalyticsParam.previousPlan].
   subscriptionDrop('subscription_drop'),

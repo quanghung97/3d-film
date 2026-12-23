@@ -269,42 +269,13 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             );
             return;
           }
-          // A verified free trial starts without paid revenue. Restores never
-          // report a new trial or a new purchase.
           if (!isRestore) {
-            final verifiedProductId =
-                snapshot.subscription?.currentProductId ?? productId;
-            if (verifiedProductId != null) {
-              final subscription = snapshot.subscription;
-              if (subscription?.isTrial == true) {
-                final trialEndsAt = subscription?.trialEndsAt;
-                final eventId = subscription?.trialStartEventId;
-                if (intent == _PurchaseIntent.purchase &&
-                    trialEndsAt != null &&
-                    eventId != null &&
-                    subscription?.provider == provider &&
-                    subscription?.status == StoreSubscriptionStatus.active) {
-                  await _eventTracking.reportTrialStarted(
-                    eventId: eventId,
-                    productId: verifiedProductId.wireValue,
-                    trialEndsAt: trialEndsAt,
-                  );
-                }
-              } else {
-                _reportRevenue(verifiedProductId, event.purchase);
-                if (intent == _PurchaseIntent.purchase &&
-                    subscription?.hasVerifiedTrialState == true &&
-                    subscription?.provider == provider &&
-                    subscription?.currentProductId == verifiedProductId &&
-                    subscription?.status == StoreSubscriptionStatus.active) {
-                  _reportAdPurchase(
-                    verifiedProductId,
-                    event.purchase,
-                    provider,
-                  );
-                }
-              }
-            }
+            await _reportVerifiedConversion(
+              snapshot,
+              event.purchase,
+              provider,
+              intent,
+            );
           } else if (_verifiedRestores.add(key)) {
             unawaited(_eventTracking.reportRestoreSucceeded(plansRestored: 1));
           }
@@ -487,17 +458,78 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     );
   }
 
+  /// The exact successful Store claim is the only attribution source.
+  Future<void> _reportVerifiedConversion(
+    PaymentStateSnapshotEntity snapshot,
+    IapPurchase purchase,
+    StorePaymentProvider provider,
+    _PurchaseIntent intent,
+  ) async {
+    final environment = snapshot.verifiedPurchaseEnvironment;
+    final eventId = snapshot.verifiedPurchaseEventId;
+    final subscription = snapshot.subscription;
+    if (environment == VerifiedPurchaseEnvironment.unknown ||
+        eventId == null ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(eventId) ||
+        subscription == null ||
+        !subscription.hasVerifiedTrialState ||
+        subscription.provider != provider ||
+        subscription.status != StoreSubscriptionStatus.active ||
+        (purchase.productId != null &&
+            purchase.productId != subscription.currentProductId)) {
+      return;
+    }
+    final productId = subscription.currentProductId;
+    if (subscription.isTrial) {
+      final trialId = subscription.trialStartEventId;
+      final endsAt = subscription.trialEndsAt;
+      if (intent != _PurchaseIntent.purchase ||
+          trialId == null ||
+          !RegExp(r'^[a-f0-9]{64}$').hasMatch(trialId) ||
+          endsAt == null) {
+        return;
+      }
+      await _eventTracking.reportTrialStarted(
+        environment: environment,
+        eventId: trialId,
+        productId: productId.wireValue,
+        trialEndsAt: endsAt,
+      );
+    } else if (environment == VerifiedPurchaseEnvironment.sandbox) {
+      await _eventTracking.reportSandboxPurchase(
+        eventId: eventId,
+        productId: productId.wireValue,
+      );
+    } else {
+      _reportRevenue(productId, purchase, environment, eventId);
+      if (intent == _PurchaseIntent.purchase) {
+        _reportAdPurchase(productId, environment, eventId);
+      }
+    }
+  }
+
   /// Sheet 1 #37 `subscription_purchase`, as Firebase's revenue event.
   ///
   /// StoreKit 2 reports its verified transaction through Firebase's native IAP
   /// API instead of also sending `purchase`, which would double-count revenue.
   /// Other purchases require a valid Store price and currency.
-  void _reportRevenue(StoreProductId productId, IapPurchase purchase) {
+  void _reportRevenue(
+    StoreProductId productId,
+    IapPurchase purchase,
+    VerifiedPurchaseEnvironment environment,
+    String eventId,
+  ) {
     final transactionId = purchase.transactionId;
     if (purchase.provider == StorePaymentProvider.apple &&
         transactionId != null &&
         transactionId.isNotEmpty) {
-      unawaited(_eventTracking.reportAppStorePurchaseVerified(transactionId));
+      unawaited(
+        _eventTracking.reportAppStorePurchaseVerified(
+          transactionId,
+          environment: environment,
+          eventId: eventId,
+        ),
+      );
       return;
     }
     final product = state.products
@@ -510,6 +542,8 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     }
     unawaited(
       _eventTracking.reportPurchaseVerified(
+        environment: environment,
+        eventId: eventId,
         productId: productId.wireValue,
         plan: PaymentPlan.pro.analyticsName,
         value: product.rawPrice,
@@ -520,21 +554,20 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
   void _reportAdPurchase(
     StoreProductId productId,
-    IapPurchase purchase,
-    StorePaymentProvider provider,
+    VerifiedPurchaseEnvironment environment,
+    String eventId,
   ) {
-    final transactionId = purchase.transactionId;
     final product = state.products
         .where((entry) => entry.productId == productId)
         .firstOrNull;
     final reporter = conversions;
-    if (transactionId == null || product == null || reporter == null) {
+    if (product == null || reporter == null) {
       return;
     }
     unawaited(
       reporter.purchase(
-        store: provider.name,
-        transactionId: transactionId,
+        environment: environment,
+        eventId: eventId,
         productId: product.id,
         amount: product.rawPrice,
         currency: product.currencyCode,

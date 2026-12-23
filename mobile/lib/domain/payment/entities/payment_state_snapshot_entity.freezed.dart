@@ -881,7 +881,9 @@ mixin _$PaymentStateSnapshotEntity {
 /// Server-calculated entitlement used for every Free/Pro access decision.
  PaymentEntitlementEntity get entitlement;/// Latest verified Store subscription, null before any Store lineage exists.
  PaymentSubscriptionSnapshotEntity? get subscription;/// Conversation asks left in the current period, for display only.
- ConversationQuotaEntity get conversationQuota;
+ ConversationQuotaEntity get conversationQuota;/// Proof-specific attribution environment; unknown for old servers or reads.
+ VerifiedPurchaseEnvironment get verifiedPurchaseEnvironment;/// Opaque backend identity of the exact matching verified purchase.
+ String? get verifiedPurchaseEventId;
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -893,20 +895,20 @@ $PaymentStateSnapshotEntityCopyWith<PaymentStateSnapshotEntity> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as PaymentStateSnapshotEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.conversationQuota, _this.conversationQuota) || other.conversationQuota == _this.conversationQuota));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.conversationQuota, _this.conversationQuota) || other.conversationQuota == _this.conversationQuota)&&(identical(other.verifiedPurchaseEnvironment, _this.verifiedPurchaseEnvironment) || other.verifiedPurchaseEnvironment == _this.verifiedPurchaseEnvironment)&&(identical(other.verifiedPurchaseEventId, _this.verifiedPurchaseEventId) || other.verifiedPurchaseEventId == _this.verifiedPurchaseEventId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PaymentStateSnapshotEntity;
-  return Object.hash(runtimeType,_this.entitlement,_this.subscription,_this.conversationQuota);
+  return Object.hash(runtimeType,_this.entitlement,_this.subscription,_this.conversationQuota,_this.verifiedPurchaseEnvironment,_this.verifiedPurchaseEventId);
 }
 
 @override
 String toString() {
   final _this = this as PaymentStateSnapshotEntity;
-  return 'PaymentStateSnapshotEntity(entitlement: ${_this.entitlement}, subscription: ${_this.subscription}, conversationQuota: ${_this.conversationQuota})';
+  return 'PaymentStateSnapshotEntity(entitlement: ${_this.entitlement}, subscription: ${_this.subscription}, conversationQuota: ${_this.conversationQuota}, verifiedPurchaseEnvironment: ${_this.verifiedPurchaseEnvironment}, verifiedPurchaseEventId: ${_this.verifiedPurchaseEventId})';
 }
 
 
@@ -917,7 +919,7 @@ abstract mixin class $PaymentStateSnapshotEntityCopyWith<$Res>  {
   factory $PaymentStateSnapshotEntityCopyWith(PaymentStateSnapshotEntity value, $Res Function(PaymentStateSnapshotEntity) _then) = _$PaymentStateSnapshotEntityCopyWithImpl;
 @useResult
 $Res call({
- PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota, VerifiedPurchaseEnvironment verifiedPurchaseEnvironment, String? verifiedPurchaseEventId
 });
 
 
@@ -934,12 +936,14 @@ class _$PaymentStateSnapshotEntityCopyWithImpl<$Res>
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,Object? verifiedPurchaseEnvironment = null,Object? verifiedPurchaseEventId = freezed,}) {
   return _then(PaymentStateSnapshotEntity(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as PaymentSubscriptionSnapshotEntity?,conversationQuota: null == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
-as ConversationQuotaEntity,
+as ConversationQuotaEntity,verifiedPurchaseEnvironment: null == verifiedPurchaseEnvironment ? _self.verifiedPurchaseEnvironment : verifiedPurchaseEnvironment // ignore: cast_nullable_to_non_nullable
+as VerifiedPurchaseEnvironment,verifiedPurchaseEventId: freezed == verifiedPurchaseEventId ? _self.verifiedPurchaseEventId : verifiedPurchaseEventId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of PaymentStateSnapshotEntity
@@ -1054,10 +1058,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota,  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,  String? verifiedPurchaseEventId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity() when $default != null:
-return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId);case _:
   return orElse();
 
 }
@@ -1075,10 +1079,10 @@ return $default(_that.entitlement,_that.subscription,_that.conversationQuota);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota,  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,  String? verifiedPurchaseEventId)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity():
-return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1095,10 +1099,10 @@ return $default(_that.entitlement,_that.subscription,_that.conversationQuota);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota,  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment,  String? verifiedPurchaseEventId)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity() when $default != null:
-return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota,_that.verifiedPurchaseEnvironment,_that.verifiedPurchaseEventId);case _:
   return null;
 
 }
@@ -1110,7 +1114,7 @@ return $default(_that.entitlement,_that.subscription,_that.conversationQuota);ca
 
 
 class _PaymentStateSnapshotEntity extends PaymentStateSnapshotEntity {
-  const _PaymentStateSnapshotEntity({required this.entitlement, this.subscription, this.conversationQuota = ConversationQuotaEntity.unknown}): super._();
+  const _PaymentStateSnapshotEntity({required this.entitlement, this.subscription, this.conversationQuota = ConversationQuotaEntity.unknown, this.verifiedPurchaseEnvironment = VerifiedPurchaseEnvironment.unknown, this.verifiedPurchaseEventId}): super._();
   
 
 /// Server-calculated entitlement used for every Free/Pro access decision.
@@ -1119,6 +1123,10 @@ class _PaymentStateSnapshotEntity extends PaymentStateSnapshotEntity {
 @override final  PaymentSubscriptionSnapshotEntity? subscription;
 /// Conversation asks left in the current period, for display only.
 @override@JsonKey() final  ConversationQuotaEntity conversationQuota;
+/// Proof-specific attribution environment; unknown for old servers or reads.
+@override@JsonKey() final  VerifiedPurchaseEnvironment verifiedPurchaseEnvironment;
+/// Opaque backend identity of the exact matching verified purchase.
+@override final  String? verifiedPurchaseEventId;
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -1130,18 +1138,18 @@ _$PaymentStateSnapshotEntityCopyWith<_PaymentStateSnapshotEntity> get copyWith =
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota)&&(identical(other.verifiedPurchaseEnvironment, verifiedPurchaseEnvironment) || other.verifiedPurchaseEnvironment == verifiedPurchaseEnvironment)&&(identical(other.verifiedPurchaseEventId, verifiedPurchaseEventId) || other.verifiedPurchaseEventId == verifiedPurchaseEventId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+    return Object.hash(runtimeType,entitlement,subscription,conversationQuota,verifiedPurchaseEnvironment,verifiedPurchaseEventId);
 }
 
 @override
 String toString() {
-    return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
+    return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota, verifiedPurchaseEnvironment: $verifiedPurchaseEnvironment, verifiedPurchaseEventId: $verifiedPurchaseEventId)';
 }
 
 
@@ -1152,7 +1160,7 @@ abstract mixin class _$PaymentStateSnapshotEntityCopyWith<$Res> implements $Paym
   factory _$PaymentStateSnapshotEntityCopyWith(_PaymentStateSnapshotEntity value, $Res Function(_PaymentStateSnapshotEntity) _then) = __$PaymentStateSnapshotEntityCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota, VerifiedPurchaseEnvironment verifiedPurchaseEnvironment, String? verifiedPurchaseEventId
 });
 
 
@@ -1169,12 +1177,14 @@ class __$PaymentStateSnapshotEntityCopyWithImpl<$Res>
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,Object? verifiedPurchaseEnvironment = null,Object? verifiedPurchaseEventId = freezed,}) {
   return _then(_PaymentStateSnapshotEntity(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as PaymentSubscriptionSnapshotEntity?,conversationQuota: null == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
-as ConversationQuotaEntity,
+as ConversationQuotaEntity,verifiedPurchaseEnvironment: null == verifiedPurchaseEnvironment ? _self.verifiedPurchaseEnvironment : verifiedPurchaseEnvironment // ignore: cast_nullable_to_non_nullable
+as VerifiedPurchaseEnvironment,verifiedPurchaseEventId: freezed == verifiedPurchaseEventId ? _self.verifiedPurchaseEventId : verifiedPurchaseEventId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

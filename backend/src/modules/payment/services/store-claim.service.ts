@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { createHmac, randomUUID } from 'crypto';
+import { createHash, createHmac, randomUUID } from 'crypto';
 
 import type { AppConfig } from '@/config/app.config';
 import { AppException } from '@common/exceptions';
@@ -22,7 +22,7 @@ import {
   SubscriptionTransactionEvent,
   type StoreNormalizedState,
 } from '../entities/subscription-transaction-event.entity';
-import { StorePaymentProvider } from '../enums';
+import { StorePaymentProvider, SubscriptionStatus } from '../enums';
 import type {
   NormalizedWebhookEvent,
   VerifiedStoreSubscription,
@@ -73,7 +73,7 @@ export class StoreClaimService {
     this.assertVerifiedSnapshot(dto, snapshot);
 
     const lockingGoogleTokenAliases = this.googleTokenAliases(snapshot);
-    const { subscription, affectedOwnerIds } =
+    const { subscription, affectedOwnerIds, attribution } =
       await this.retryUniqueClaimConflict(() =>
         this.em.transactional(async (tx) => {
           const existingLockingGoogleTokenAliases =
@@ -401,8 +401,49 @@ export class StoreClaimService {
             await tx.flush();
           }
 
+          const environment = snapshot.verifiedPurchaseEnvironment;
+          const verifiedPurchaseEnvironment =
+            (environment === 'production' || environment === 'sandbox') &&
+            environment === claimSnapshot.verifiedPurchaseEnvironment
+              ? environment
+              : null;
+          // Only attribute the exact direct proof, not a newer projection or
+          // another Store order observed by Google's under-lock refetch.
+          const matchesPurchase =
+            verifiedPurchaseEnvironment !== null &&
+            snapshot.isEntitling &&
+            snapshot.status === 'active' &&
+            snapshot.latestTransactionId ===
+              claimSnapshot.latestTransactionId &&
+            snapshot.currentProductId === claimSnapshot.currentProductId &&
+            snapshot.isTrial === claimSnapshot.isTrial &&
+            claimSnapshot.isEntitling &&
+            claimSnapshot.status === 'active' &&
+            claimSnapshot.currentPeriodStart.getTime() ===
+              snapshot.currentPeriodStart.getTime() &&
+            claimSnapshot.currentPeriodEnd.getTime() ===
+              snapshot.currentPeriodEnd.getTime() &&
+            resolvedProjection?.isEntitling === true &&
+            resolvedProjection.status === SubscriptionStatus.ACTIVE &&
+            resolvedProjection.latestTransactionId ===
+              snapshot.latestTransactionId &&
+            resolvedProjection.currentProductId === snapshot.currentProductId &&
+            resolvedProjection.currentPeriodStart.getTime() ===
+              snapshot.currentPeriodStart.getTime() &&
+            resolvedProjection.currentPeriodEnd?.getTime() ===
+              snapshot.currentPeriodEnd.getTime();
           return {
             subscription: resolvedProjection!,
+            attribution: {
+              verifiedPurchaseEnvironment,
+              verifiedPurchaseEventId: matchesPurchase
+                ? createHash('sha256')
+                    .update(
+                      `astara:purchase:${snapshot.provider}:${snapshot.latestTransactionId}`,
+                    )
+                    .digest('hex')
+                : null,
+            },
             affectedOwnerIds: [priorOwnerId, latestOwnerId].filter(
               (ownerId): ownerId is string => Boolean(ownerId),
             ),
@@ -416,9 +457,26 @@ export class StoreClaimService {
       ),
     );
 
+    const paymentSnapshot = await this.paymentState.getSnapshot(
+      userId,
+      subscription.id,
+    );
+    const active = paymentSnapshot.subscription;
+    const matchesResponse =
+      paymentSnapshot.entitlement.plan === 'pro' &&
+      active?.provider === snapshot.provider &&
+      active.status === 'active' &&
+      active.currentProductId === snapshot.currentProductId &&
+      active.currentPeriodStart === snapshot.currentPeriodStart.toISOString() &&
+      active.currentPeriodEnd === snapshot.currentPeriodEnd.toISOString() &&
+      active.isTrial === snapshot.isTrial;
     return {
       ...this.toSubscriptionDto(subscription, userId),
-      snapshot: await this.paymentState.getSnapshot(userId, subscription.id),
+      snapshot: paymentSnapshot,
+      verifiedPurchaseEnvironment: attribution.verifiedPurchaseEnvironment,
+      verifiedPurchaseEventId: matchesResponse
+        ? attribution.verifiedPurchaseEventId
+        : null,
     };
   }
 

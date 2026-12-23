@@ -1,3 +1,4 @@
+import 'package:astara/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:astara/core/analytics/analytics_event.dart';
 import 'package:astara/core/analytics/analytics_screen.dart';
 import 'package:astara/core/analytics/analytics_param.dart';
@@ -21,10 +22,13 @@ class NoopAnalyticsService implements IAnalyticsService {
   Future<void> logEvent(
     AnalyticsEvent event, {
     Map<AnalyticsParam, AnalyticsValue>? parameters,
+    VerifiedPurchaseEnvironment? purchaseEnvironment,
   }) async {}
 
   @override
   Future<void> logPurchase({
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
     required String productId,
     required String plan,
     required double value,
@@ -32,7 +36,11 @@ class NoopAnalyticsService implements IAnalyticsService {
   }) async {}
 
   @override
-  Future<void> logAppStoreTransaction(String transactionId) async {}
+  Future<void> logAppStoreTransaction(
+    String transactionId, {
+    required VerifiedPurchaseEnvironment environment,
+    required String eventId,
+  }) async {}
 
   @override
   Future<void> setUserProperty(

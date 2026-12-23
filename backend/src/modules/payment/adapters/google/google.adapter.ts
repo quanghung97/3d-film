@@ -413,6 +413,12 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     return {
       ...snapshot,
       storeSnapshotHash: this.snapshotHash(snapshot),
+      verifiedPurchaseEnvironment:
+        data.testPurchase === undefined
+          ? 'production'
+          : data.testPurchase !== null && typeof data.testPurchase === 'object'
+            ? 'sandbox'
+            : undefined,
     };
   }
 
