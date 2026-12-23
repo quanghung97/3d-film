@@ -120,6 +120,12 @@ class FacebookAppEvents {
     return _channel.invokeMethod<void>('initializeSdk');
   }
 
+  /// Allows the Meta iOS SDK to manage SKAdNetwork conversion values.
+  /// Call after [initializeSdk] and before [activateApp]. Android has no SKAN.
+  Future<void> setSKAdNetworkReportEnabled(bool enabled) {
+    return _channel.invokeMethod<void>('setSKAdNetworkReportEnabled', enabled);
+  }
+
   /// Notifies the Facebook SDK that the app has launched ("activate app").
   ///
   /// In the default configuration, App Install/App Launch events are logged

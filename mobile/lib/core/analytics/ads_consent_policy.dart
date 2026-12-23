@@ -67,13 +67,16 @@ abstract final class AdsConsentPolicy {
     'UK',
   };
 
-  static bool requiresChoice(String? country) {
+  static bool hasKnownCountry(String? country) {
     final code = country?.trim().toUpperCase() ?? '';
-    return !RegExp(r'^[A-Z]{2,3}$').hasMatch(code) ||
-        const {'ZZ', 'ZZZ', 'XX', 'XXX'}.contains(code) ||
-        _regulated.contains(code);
+    return RegExp(r'^[A-Z]{2,3}$').hasMatch(code) &&
+        !const {'ZZ', 'ZZZ', 'XX', 'XXX'}.contains(code);
   }
 
+  /// Unknown storefronts remain closed by [allows] without prompting.
+  static bool requiresChoice(String? country) =>
+      _regulated.contains(country?.trim().toUpperCase());
+
   static bool allows(String? country, bool? decision) =>
-      decision ?? !requiresChoice(country);
+      decision ?? (hasKnownCountry(country) && !requiresChoice(country));
 }

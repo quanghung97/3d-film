@@ -30,7 +30,7 @@ sequenceDiagram
     Paywall->>SDK: Enqueue eligible trial or paid purchase once locally
 ```
 
-An explicit refusal takes precedence over the storefront. EEA, UK, Switzerland and unavailable storefronts require a choice. iOS permits ad data and third-party ad SDK measurement only with ATT. Firebase analytics remains subject to the stored/region choice. TikTok additionally requires an explicit app grant, an enabled build, and complete app-specific configuration; it does not initialize otherwise. The ATT prompt is separate from Facebook Login. The patched login plugin can be initialized for a user-requested login without enabling measurement.
+An explicit refusal takes precedence over the storefront. The automatic measurement consent sheet is shown only for a known EEA, UK or Switzerland storefront with no stored choice. Other known storefronts use the existing default permission without a prompt. An unavailable or unknown storefront stays closed silently and is retried on resume; Profile still allows a user to change their choice manually in any region. iOS requires ATT authorization for advertiser ID collection, Firebase ad-data consent and TikTok measurement. Firebase analytics and Meta SKAN measurement remain subject to the stored/region choice even if ATT is denied. TikTok additionally requires an explicit app grant, an enabled build, and complete app-specific configuration; it does not initialize otherwise. The ATT prompt is separate from Facebook Login. The patched login plugin can be initialized for a user-requested login without enabling measurement.
 
 **Google Ads:** Link Astara's Firebase/GA4 property to Google Ads. Import
 `first_open`, `sign_up` and `start_trial` as needed, plus the paid event
@@ -42,6 +42,28 @@ when Firebase records both automatic and app-reported events.
 while ad measurement is allowed. Disable automatic in-app purchase logging in
 Meta Events Manager before rollout to avoid counting the same purchase twice.
 Use Astara's own app IDs to verify events in Meta Events Manager.
+
+**iOS SKAN:** Meta owns SKAdNetwork conversion values, using the same three
+Meta/Google network identifiers as Otia and Astrology. `Runner/Info.plist`
+starts with `FacebookSKAdNetworkReportEnabled=false`, and `AppDelegate` clears
+any persisted grant before SDK initialization. `AdsConsentService` enables
+`Settings.shared.isSKAdNetworkReportEnabled` through the vendored Meta plugin
+before `activateApp`, only while regional measurement permission is allowed.
+`metaMeasurementAllowed` opens after the SDK settings have been applied, even
+if ATT is denied; verified registration, trial and purchase events feed Meta's
+conversion rules under this gate. Advertiser ID collection remains disabled
+without ATT authorization, Firebase ad-data consent and TikTok keep their
+existing ATT gate, and Facebook Login uses Limited Login without ATT. Withdrawing measurement
+permission disables the reporter and blocks new conversions; withdrawing ATT
+alone disables IDFA collection without closing consented SKAN measurement.
+Initializing Facebook for login alone does not open the reporter.
+`GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED=false` leaves Meta as the
+single native SKAN registration/conversion owner while Firebase still records
+its consented analytics and Google Ads conversion events. In the vendor
+consoles, remove any competing active GA4 SKAN conversion-value schema and
+configure Astara's Meta schema for install, Start Trial and Purchase (purchase
+higher priority), including SKAN 4 coarse values/windows. Console configuration
+and real Apple postback delivery require separate verification.
 
 **Apple Ads:** The client can attribute an install with ATT denied if regional
 measurement is allowed. The backend saves the first definitive paid or organic

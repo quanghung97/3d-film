@@ -16,6 +16,7 @@ import UserNotifications
     if FirebaseApp.app() == nil { FirebaseApp.configure() }
     UserDefaults.standard.set(false, forKey: "FacebookAdvertiserIDCollectionEnabled")
     UserDefaults.standard.set(false, forKey: "FacebookAutoLogAppEventsEnabled")
+    UserDefaults.standard.set(false, forKey: "FacebookSKAdNetworkReportEnabled")
 
     // Route incoming notifications through the notification centre so the
     // firebase_messaging plugin sees them. Without a delegate, iOS never

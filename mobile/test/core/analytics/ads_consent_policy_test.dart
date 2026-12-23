@@ -17,6 +17,19 @@ void main() {
     }
   });
 
+  test('only known EEA, UK and Switzerland storefronts require a prompt', () {
+    for (final country in ['DE', ' deU ', 'GBR', 'CHE', 'NOR']) {
+      expect(AdsConsentPolicy.requiresChoice(country), isTrue, reason: country);
+    }
+    for (final country in [null, '', 'ZZ', 'ZZZ', 'XXX', 'VN', 'USA', 'JP']) {
+      expect(
+        AdsConsentPolicy.requiresChoice(country),
+        isFalse,
+        reason: '$country',
+      );
+    }
+  });
+
   test('an explicit refusal overrides an automatic storefront grant', () {
     expect(AdsConsentPolicy.allows('VN', null), isTrue);
     expect(AdsConsentPolicy.allows('USA', false), isFalse);

@@ -170,6 +170,13 @@ public class FacebookAppEventsPlugin: NSObject, FlutterPlugin, FlutterSceneLifeC
             handleSetAdvertiserTracking(call, result: result)
         case "setAdvertiserIdCollectionEnabled":
             handleSetAdvertiserIdCollectionEnabled(call, result: result)
+        case "setSKAdNetworkReportEnabled":
+            guard let enabled = call.arguments as? Bool else {
+                result(FlutterError(code: "INVALID_ARGUMENT", message: "SKAN enabled flag is required", details: nil))
+                return
+            }
+            Settings.shared.isSKAdNetworkReportEnabled = enabled
+            result(nil)
         case "setLimitEventAndDataUsage":
             handleSetLimitEventAndDataUsage(call, result: result)
         case "setGraphApiVersion":

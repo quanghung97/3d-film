@@ -62,9 +62,14 @@
 		<false/>
 		<key>FacebookAutoLogMetaDataEnabled</key>
 		<false/>
+		<key>FacebookSKAdNetworkReportEnabled</key>
+		<false/>
 		<key>FacebookAdvertiserIDCollectionEnabled</key>
 		<false/>
 		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+		<false/>
+		<!-- Meta owns SKAN conversion values; Firebase keeps its analytics events. -->
+		<key>GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED</key>
 		<false/>
 		<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE</key>
 		<false/>

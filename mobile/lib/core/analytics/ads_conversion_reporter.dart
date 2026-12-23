@@ -19,11 +19,14 @@ final class AdsConversionReporter {
   final SecureStore _store;
   final _claimed = <String>{};
 
+  bool get _canReportConversion =>
+      _consent.metaMeasurementAllowed || _consent.advertisingAllowed;
+
   Future<void> registration(String method) => _report('Meta', () async {
     final meta = _consent.meta;
     await meta.logCompletedRegistration(registrationMethod: method);
-    if (_consent.advertisingAllowed) await meta.flush();
-  });
+    if (_consent.metaMeasurementAllowed) await meta.flush();
+  }, allowed: _consent.metaMeasurementAllowed);
 
   Future<void> trial({required String eventId, required String productId}) =>
       _send(eventId: eventId, productId: productId, isTrial: true);
@@ -60,10 +63,10 @@ final class AdsConversionReporter {
     double? amount,
     String? currency,
   }) async {
-    if (!_consent.advertisingAllowed || !_claimed.add(eventId)) return;
+    if (!_canReportConversion || !_claimed.add(eventId)) return;
     try {
       final key = 'ads.conversion.v1.$eventId';
-      if (await _store.read(key) != null || !_consent.advertisingAllowed) {
+      if (await _store.read(key) != null || !_canReportConversion) {
         return;
       }
       await _store.write(key, 'claimed');
@@ -71,7 +74,7 @@ final class AdsConversionReporter {
       appTalker.error('Could not claim ad conversion', error, stack);
       return;
     }
-    if (!_consent.advertisingAllowed) return;
+    if (!_canReportConversion) return;
     await Future.wait([
       _meta(eventId, productId, isTrial, amount, currency),
       _report(
@@ -81,6 +84,7 @@ final class AdsConversionReporter {
           'value': ?amount,
           'currency': ?currency,
         }),
+        allowed: _consent.advertisingAllowed,
       ),
     ]);
   }
@@ -108,11 +112,15 @@ final class AdsConversionReporter {
         },
       );
     }
-    if (_consent.advertisingAllowed) await meta.flush();
-  });
+    if (_consent.metaMeasurementAllowed) await meta.flush();
+  }, allowed: _consent.metaMeasurementAllowed);
 
-  Future<void> _report(String vendor, Future<void> Function() send) async {
-    if (!_consent.advertisingAllowed) return;
+  Future<void> _report(
+    String vendor,
+    Future<void> Function() send, {
+    required bool allowed,
+  }) async {
+    if (!allowed) return;
     try {
       await send();
     } catch (error, stack) {

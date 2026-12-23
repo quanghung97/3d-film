@@ -27,11 +27,19 @@ final class AdsConsentService extends ChangeNotifier {
   bool _metaActivated = false;
   bool _analyticsAllowed = false;
   bool _advertisingAllowed = false;
+  bool _metaMeasurementAllowed = false;
   int _revision = 0;
 
   bool? get decision => _decision;
   bool get analyticsAllowed => _analyticsAllowed;
   bool get advertisingAllowed => _advertisingAllowed;
+
+  /// Meta can measure SKAN conversions without IDFA on iOS after consent.
+  /// Only opens once the SDK's measurement settings have been applied.
+  bool get metaMeasurementAllowed => _metaMeasurementAllowed;
+  bool get _mayMeasureMeta => defaultTargetPlatform == TargetPlatform.iOS
+      ? _analyticsAllowed
+      : _advertisingAllowed;
   bool get mayRequestTracking =>
       _resolved && AdsConsentPolicy.allows(_country, _decision);
   bool get needsPrompt =>
@@ -54,6 +62,19 @@ final class AdsConsentService extends ChangeNotifier {
     } catch (error, stack) {
       appTalker.error('Measurement preference unavailable', error, stack);
     }
+    await _lookupCountry();
+    if (_revision == 0) {
+      _decision = switch (stored) {
+        'allow' => true,
+        'deny' => false,
+        _ => null,
+      };
+    }
+    _resolved = true;
+    await _enqueue(_apply);
+  }
+
+  Future<void> _lookupCountry() async {
     try {
       const debugRegion = String.fromEnvironment('CONSENT_REGION_OVERRIDE');
       _country = !kReleaseMode && debugRegion.isNotEmpty
@@ -68,15 +89,6 @@ final class AdsConsentService extends ChangeNotifier {
         stack,
       );
     }
-    if (_revision == 0) {
-      _decision = switch (stored) {
-        'allow' => true,
-        'deny' => false,
-        _ => null,
-      };
-    }
-    _resolved = true;
-    await refresh();
   }
 
   Future<void> setDecision(bool allowed) {
@@ -84,6 +96,7 @@ final class AdsConsentService extends ChangeNotifier {
     _decision = allowed;
     _analyticsAllowed = false;
     _advertisingAllowed = false;
+    _metaMeasurementAllowed = false;
     notifyListeners();
     return _enqueue(() async {
       try {
@@ -100,10 +113,21 @@ final class AdsConsentService extends ChangeNotifier {
     });
   }
 
-  Future<void> refresh() => _enqueue(_apply);
+  Future<void> refresh() => _enqueue(() async {
+    final revision = _revision;
+    if (_resolved && !AdsConsentPolicy.hasKnownCountry(_country)) {
+      await _lookupCountry();
+    }
+    if (revision == _revision) await _apply();
+  });
 
   /// Facebook sign-in still works without permission to measure ads.
-  Future<void> prepareFacebookLogin() => _enqueue(_initializeMeta);
+  Future<void> prepareFacebookLogin() => _enqueue(() async {
+    await _initializeMeta();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await meta.setSKAdNetworkReportEnabled(_metaMeasurementAllowed);
+    }
+  });
 
   Future<void> _initializeMeta() async {
     if (_metaInitialized) return;
@@ -130,6 +154,7 @@ final class AdsConsentService extends ChangeNotifier {
     final firebase = FirebaseAnalytics.instance;
     _analyticsAllowed = false;
     _advertisingAllowed = false;
+    _metaMeasurementAllowed = false;
     try {
       if (!allowsAnalytics) await firebase.setAnalyticsCollectionEnabled(false);
       if (!current()) return;
@@ -152,8 +177,13 @@ final class AdsConsentService extends ChangeNotifier {
       );
     }
     try {
-      if (_advertisingAllowed) await _initializeMeta();
+      if (_mayMeasureMeta) await _initializeMeta();
       if (_metaInitialized) {
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          // SKAN is privacy-preserving attribution and does not require IDFA.
+          // Enable the reporter before activation, only with measurement consent.
+          await meta.setSKAdNetworkReportEnabled(_mayMeasureMeta);
+        }
         await meta.setAdvertiserIdCollectionEnabled(_advertisingAllowed);
         if (defaultTargetPlatform == TargetPlatform.android) {
           // Meta Android drops session events when auto-logging is disabled.
@@ -166,12 +196,13 @@ final class AdsConsentService extends ChangeNotifier {
             await meta.setFlushBehavior(FlushBehavior.auto);
           }
         }
-        if (_advertisingAllowed && !_metaActivated) {
+        if (_mayMeasureMeta && !_metaActivated) {
           await meta.activateApp();
-          if (_advertisingAllowed) await meta.flush();
+          if (_mayMeasureMeta) await meta.flush();
           _metaActivated = true;
         }
-        if (!_advertisingAllowed) _metaActivated = false;
+        if (!_mayMeasureMeta) _metaActivated = false;
+        _metaMeasurementAllowed = _mayMeasureMeta && _metaActivated;
       }
     } catch (error, stack) {
       appTalker.error('Meta measurement consent update failed', error, stack);
