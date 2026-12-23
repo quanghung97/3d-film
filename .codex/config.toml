@@ -1,5 +1,4 @@
 [features]
-multi_agent = true
 hooks = true
 
 [mcp_servers.codegraph]

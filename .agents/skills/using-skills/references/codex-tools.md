@@ -15,12 +15,18 @@ Skills use Claude Code tool names. When you encounter these in a skill, use your
 
 ## Subagent dispatch requires multi-agent support
 
-Add to your Codex config (`~/.codex/config.toml`):
+Use the global Codex config (`~/.codex/config.toml`):
 
 ```toml
 [features]
-multi_agent = true
+multi_agent_v2 = true
+
+[agents]
+enabled = true
 ```
+
+Do not add the deprecated `features.multi_agent` key to project configuration.
+Keep project hooks and MCP servers in their existing project settings.
 
 This enables `spawn_agent`, `wait_agent`, and `close_agent` for skills like `dispatching-parallel-agents` and `subagent-driven-development`.
 
