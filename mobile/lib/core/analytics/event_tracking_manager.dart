@@ -139,6 +139,8 @@ class EventTrackingManager {
     },
   );
 
+  Future<void> markTutorialPending() => _analytics.markTutorialPending();
+
   Future<void> reportOnboardingComplete(
     OnboardingCheckpointSubmission submission,
     UserEntity user,
@@ -278,6 +280,9 @@ class EventTrackingManager {
       depth.analyticsValue,
     );
   }
+
+  Future<void> reportCheckoutInitiated(StoreProductId productId) =>
+      _analytics.logCheckoutInitiated(productId);
 
   Future<void> reportPaywallViewed(String reason) => logEvent(
     AnalyticsEvent.paywallView,

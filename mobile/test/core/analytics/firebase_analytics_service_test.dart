@@ -69,6 +69,146 @@ void main() {
         .setMockDecodedMessageHandler<Object?>(transactionChannel, null);
   });
 
+  test(
+    'Meta SKAN funnel is nonfinancial, consented and only completes a new tutorial on main entry',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const meta = MethodChannel(channelName);
+      const att = MethodChannel('app_tracking_transparency');
+      final metaCalls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(meta, (call) async {
+        metaCalls.add(call);
+        return null;
+      });
+      messenger.setMockMethodCallHandler(
+        att,
+        (_) async => TrackingStatus.denied.index,
+      );
+      addTearDown(() => messenger.setMockMethodCallHandler(meta, null));
+      addTearDown(() => messenger.setMockMethodCallHandler(att, null));
+      for (final name in ['setConsent', 'setAnalyticsCollectionEnabled']) {
+        final consentChannel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.firebase_analytics_platform_interface.FirebaseAnalyticsHostApi.$name',
+          FirebaseAnalyticsHostApi.pigeonChannelCodec,
+        );
+        messenger.setMockDecodedMessageHandler(
+          consentChannel,
+          (_) async => [null],
+        );
+        addTearDown(
+          () => messenger.setMockDecodedMessageHandler(consentChannel, null),
+        );
+      }
+      final consent = AdsConsentService(store);
+      addTearDown(consent.dispose);
+      await consent.setDecision(false);
+      await consent.initialize();
+      await consent.setDecision(true);
+      expect(consent.advertisingAllowed, isFalse);
+      expect(consent.metaMeasurementAllowed, isTrue);
+      final reporter = AdsConversionReporter(
+        consent,
+        TikTokAdsEvents(consent),
+        store,
+      );
+      final sdk = FirebaseAnalyticsService(
+        store,
+        consent: consent,
+        conversions: reporter,
+      );
+      metaCalls.clear();
+      await sdk.logScreenView(AnalyticsScreen.chart);
+      expect(
+        metaCalls,
+        isEmpty,
+        reason: 'existing user has no pending tutorial',
+      );
+      await sdk.markTutorialPending();
+      await sdk.logScreenView(AnalyticsScreen.onboarding);
+      expect(
+        metaCalls,
+        isEmpty,
+        reason: 'tutorial is not finished until main entry',
+      );
+      await sdk.logScreenView(AnalyticsScreen.chart);
+      await sdk.logScreenView(AnalyticsScreen.home);
+      final recreated = FirebaseAnalyticsService(
+        store,
+        consent: consent,
+        conversions: AdsConversionReporter(
+          consent,
+          TikTokAdsEvents(consent),
+          store,
+        ),
+      );
+      await recreated.markTutorialPending();
+      await recreated.logScreenView(AnalyticsScreen.chart);
+      await sdk.logEvent(
+        AnalyticsEvent.paywallView,
+        parameters: {
+          AnalyticsParam.reason: const AnalyticsValue.text('onboarding'),
+        },
+      );
+      await sdk.logCheckoutInitiated(StoreProductId.monthly);
+      expect(metaCalls.map((call) => call.method), [
+        'logEvent',
+        'flush',
+        'logEvent',
+        'flush',
+        'logEvent',
+        'flush',
+      ]);
+      expect(
+        metaCalls
+            .where((call) => call.method == 'logEvent')
+            .map((call) => call.arguments),
+        [
+          {'name': FacebookAppEvents.eventNameCompletedTutorial},
+          {'name': FacebookAppEvents.eventNameViewedContent},
+          {
+            'name': FacebookAppEvents.eventNameInitiatedCheckout,
+            'parameters': {
+              FacebookAppEvents.paramNameContentId:
+                  StoreProductId.monthly.wireValue,
+            },
+          },
+        ],
+      );
+      await consent.setDecision(false);
+      metaCalls.clear();
+      await sdk.logEvent(AnalyticsEvent.paywallView);
+      await sdk.logCheckoutInitiated(StoreProductId.annual);
+      expect(metaCalls, isEmpty);
+
+      final deniedStore = _MemoryStore();
+      final deniedConsent = AdsConsentService(deniedStore);
+      addTearDown(deniedConsent.dispose);
+      await deniedConsent.setDecision(false);
+      await deniedConsent.initialize();
+      final deniedSdk = FirebaseAnalyticsService(
+        deniedStore,
+        consent: deniedConsent,
+        conversions: AdsConversionReporter(
+          deniedConsent,
+          TikTokAdsEvents(deniedConsent),
+          deniedStore,
+        ),
+      );
+      await deniedSdk.markTutorialPending();
+      await deniedSdk.logScreenView(AnalyticsScreen.chart);
+      await deniedConsent.setDecision(true);
+      metaCalls.clear();
+      await deniedSdk.logScreenView(AnalyticsScreen.chart);
+      expect(
+        metaCalls,
+        isEmpty,
+        reason: 'a denied tutorial occurrence cannot replay after consent',
+      );
+    },
+  );
+
   test('only consented new registrations are mirrored to Meta', () async {
     const meta = MethodChannel(channelName);
     final messenger =

@@ -55,6 +55,19 @@ class FakeAnalyticsService implements IAnalyticsService {
   final appStoreTransactions = <String>[];
   final screens = <AnalyticsScreen>[];
 
+  int tutorialMarkers = 0;
+  final checkoutProducts = <StoreProductId>[];
+
+  @override
+  Future<void> markTutorialPending() async {
+    tutorialMarkers++;
+  }
+
+  @override
+  Future<void> logCheckoutInitiated(StoreProductId productId) async {
+    checkoutProducts.add(productId);
+  }
+
   @override
   Future<void> logScreenView(AnalyticsScreen screen) async {
     screens.add(screen);

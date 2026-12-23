@@ -31,7 +31,20 @@ class FirebaseAnalyticsService implements IAnalyticsService {
   FirebaseAnalytics get _analytics => FirebaseAnalytics.instance;
 
   @override
+  Future<void> markTutorialPending() async {
+    await conversions?.markTutorialPending();
+  }
+
+  @override
+  Future<void> logCheckoutInitiated(StoreProductId productId) async {
+    if (_allowed) await conversions?.initiateCheckout(productId);
+  }
+
+  @override
   Future<void> logScreenView(AnalyticsScreen screen) async {
+    if (screen == AnalyticsScreen.chart || screen == AnalyticsScreen.home) {
+      await conversions?.completeTutorialOnMainEntry();
+    }
     if (!_allowed) return;
     try {
       await _analytics.logScreenView(
@@ -109,6 +122,8 @@ class FirebaseAnalyticsService implements IAnalyticsService {
     if (event == AnalyticsEvent.signUp) {
       final method = parameters?[AnalyticsParam.method]?.wireValue;
       if (method is String) await conversions?.registration(method);
+    } else if (event == AnalyticsEvent.paywallView) {
+      await conversions?.viewPaywall();
     }
   }
 

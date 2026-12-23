@@ -22,7 +22,7 @@ Pod::Spec.new do |s|
 
 
   # s.dependency 'FBSDKCoreKit', '~> 15.1.0'
-  s.dependency 'FBSDKLoginKit', '18.1.1'
+  s.dependency 'FBSDKLoginKit', '19.0.0'
   s.platform = :ios, '13.0'
 
   # Flutter.framework does not contain a i386 slice.

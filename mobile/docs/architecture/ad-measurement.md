@@ -9,7 +9,7 @@ Astara uses Firebase for Google Ads conversions, Meta App Events for registratio
 | `lib/presentation/nav_profile/widgets/legals_section.dart` — `LegalsSection` | Opens the same choice from Profile so the user can grant or withdraw permission. |
 | `lib/core/analytics/firebase_analytics_service.dart` — `logEvent`, `logAppStoreTransaction` | Gates existing events before enqueuing. The verified trial start uses the existing persistent claim; StoreKit 2 uses Firebase's transaction API. |
 | `lib/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart` — `_onPurchaseUpdated` | Reports new, verified, non-restore conversions. Ads purchases additionally require an explicit paid/trial flag from the API and a valid Store transaction ID, price and currency. |
-| `lib/core/analytics/ads_conversion_reporter.dart:22` — `AdsConversionReporter` | Sends `CompleteRegistration` to Meta after successful account creation. Mirrors verified `StartTrial` and `Purchase` to Meta and eligible TikTok builds with an opaque event ID and a device-local claim. |
+| `lib/core/analytics/ads_conversion_reporter.dart` — `AdsConversionReporter` | Sends consented Meta registration and nonfinancial onboarding/paywall/checkout funnel events. Mirrors verified `StartTrial` and `Purchase` (or dedicated sandbox events) to Meta and eligible TikTok builds with an opaque event ID and a device-local claim. |
 | `lib/core/analytics/apple_ads_attribution.dart:33` — `AppleAdsAttribution.attach` | Waits for regional measurement permission and a signed-in account. Uploads an AdServices token only while that session remains current. |
 | `ios/Runner/AppDelegate.swift:48` — `AAAttribution.attributionToken` | Reads the Apple token off the main thread. |
 
@@ -38,8 +38,11 @@ for each platform (`in_app_purchase` for verified StoreKit 2, `purchase` for
 the app-reported purchase path). Use one primary paid conversion per platform
 when Firebase records both automatic and app-reported events.
 
-**Meta:** Automatic app/IAP event logging stays disabled on both platforms
-because the SDK cannot see verified purchase environment. Existing manual
+**Meta:** Both vendored Flutter bridges (App Events and Facebook Login) share
+native Meta SDK **19.0.0 on iOS** and **19.1.0 on Android**. The existing Dart
+plugin APIs, app-specific credentials and login flow are retained. Automatic
+app/IAP event logging stays disabled on both platforms because the SDK cannot
+see verified purchase environment. Existing manual
 activation and consented conversion events remain; Android automatic session
 logging is no longer enabled. Keep automatic in-app purchase logging disabled
 in Meta Events Manager. Use Astara's own app IDs to verify events.
@@ -62,9 +65,40 @@ Initializing Facebook for login alone does not open the reporter.
 single native SKAN registration/conversion owner while Firebase still records
 its consented analytics and Google Ads conversion events. In the vendor
 consoles, remove any competing active GA4 SKAN conversion-value schema and
-configure Astara's Meta schema for install, Start Trial and Purchase (purchase
-higher priority), including SKAN 4 coarse values/windows. Console configuration
-and real Apple postback delivery require separate verification.
+configure Astara's Meta schema with the priorities below, including SKAN 4
+coarse values/windows. Console configuration and real Apple postback delivery
+require separate verification.
+
+### Meta SKAN funnel (Astara)
+
+The GA4 event registry and purchase verification contract are unchanged. These
+additional **Meta-only** signals use the existing measurement consent gate on
+both platforms. They contain no monetary value or currency.
+
+| Meta standard event | Astara trigger | Parameters |
+| --- | --- | --- |
+| Complete Tutorial (`fb_mobile_tutorial_completion`) | `OnboardingBloc` records a local pending milestone only after the backend final session succeeds. `ScreenViewTracker` reports the first painted Chart/Home; `FirebaseAnalyticsService` consumes the milestone once (including if consent is denied) before sending. Existing installs without a pending milestone are not counted. | None |
+| View Content (`fb_mobile_content_view`) | Existing `paywall_view`, once per `PaywallBloc`/opened paywall; catalog loads do not count. | None |
+| Initiate Checkout (`fb_mobile_initiated_checkout`) | Valid selected product and accepted new purchase attempt, just before Store `buy()`; repeated taps in flight, restore and existing-subscription plan changes do not count. | `fb_content_id` = approved Store product ID |
+| Start Trial / Purchase | Existing exact, production-verified purchase path below. | Existing verified metadata; only Purchase carries valid value and currency. |
+
+On iOS, even if ATT is denied, these funnel events follow regional measurement
+consent; advertiser ID collection is independently capped by native ATT (also
+on iOS 14–16). On Android the same nonfinancial events use the existing ad
+measurement gate. Consent withdrawal blocks new calls, and the tutorial marker
+is consumed at actual entry rather than replayed after a later grant.
+
+**Dashboard/TestFlight handoff:** Upload a new Astara release IPA to App Store
+Connect/TestFlight, install it on a real iPhone, and check these events in
+Astara's Meta Events Manager → Test Events. Under Settings → Apple's
+SKAdNetwork → Configure Events → Customize, choose **Use Facebook SDK to Manage
+SKAdNetwork** when the SDK is recognized. Suggested priority: Purchase > Start
+Trial > Initiate Checkout > View Content > Complete Tutorial; coarse high =
+Purchase, medium = Start Trial, low = the three funnel milestones. Do not
+include sandbox custom events in production schema or revenue optimization.
+Android uses Meta App Events (no SKAN). This is an Astara-specific setup, not
+Coloria/Lumina credentials, trial duration or business events. The repo does
+not change dashboard mappings or upload a release.
 
 **Apple Ads:** The client can attribute an install with ATT denied if regional
 measurement is allowed. The backend saves the first definitive paid or organic

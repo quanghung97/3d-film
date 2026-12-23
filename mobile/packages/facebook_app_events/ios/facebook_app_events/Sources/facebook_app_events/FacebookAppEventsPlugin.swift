@@ -5,6 +5,7 @@
 
 import Flutter
 import UIKit
+import AppTrackingTransparency
 import FBSDKCoreKit
 import FBSDKCoreKit_Basics
 
@@ -387,16 +388,31 @@ public class FacebookAppEventsPlugin: NSObject, FlutterPlugin, FlutterSceneLifeC
         let enabled = arguments["enabled"] as? Bool ?? false
         let collectId = arguments["collectId"] as? Bool ?? true
 
-        Settings.shared.isAdvertiserTrackingEnabled = enabled
-        Settings.shared.isAdvertiserIDCollectionEnabled = enabled && collectId
-
+        applyAdvertiserSettings(enabled: enabled, collectId: collectId)
         result(nil)
     }
 
     private func handleSetAdvertiserIdCollectionEnabled(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let enabled = call.arguments as? Bool ?? false
-        Settings.shared.isAdvertiserIDCollectionEnabled = enabled
+        applyAdvertiserSettings(enabled: enabled, collectId: true)
         result(nil)
+    }
+
+    private func applyAdvertiserSettings(enabled: Bool, collectId: Bool) {
+        // SKAN measurement consent is separate from ATT authorization. On
+        // iOS 17+ Meta reads ATT directly; iOS 14–16 still needs the SDK flag.
+        if #available(iOS 14, *) {
+            let authorized = enabled && ATTrackingManager.trackingAuthorizationStatus == .authorized
+            if #available(iOS 17, *) {
+                // The SDK reads the OS authorization directly.
+            } else {
+                Settings.shared.isAdvertiserTrackingEnabled = authorized
+            }
+            Settings.shared.isAdvertiserIDCollectionEnabled = authorized && collectId
+        } else {
+            Settings.shared.isAdvertiserTrackingEnabled = enabled
+            Settings.shared.isAdvertiserIDCollectionEnabled = enabled && collectId
+        }
     }
 
     private func handleSetLimitEventAndDataUsage(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

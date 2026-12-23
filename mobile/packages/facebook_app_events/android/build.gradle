@@ -61,8 +61,8 @@ android {
     }
 
     dependencies {
-        // Keep major-only range per repo guidelines.
-        implementation("com.facebook.android:facebook-android-sdk:[18.0,19.0)")
+        // Match the local Facebook Login bridge on the same native SDK.
+        implementation("com.facebook.android:facebook-android-sdk:19.1.0")
     }
 }
 

@@ -18,6 +18,12 @@ import 'package:astara/core/analytics/analytics_value.dart';
 /// errors either mistake would ship as permanently missing data. The types
 /// make both unrepresentable rather than merely discouraged.
 abstract interface class IAnalyticsService {
+  /// Persists the verified onboarding milestone before navigating to main content.
+  Future<void> markTutorialPending();
+
+  /// Reports a nonfinancial Meta checkout intent for an approved product.
+  Future<void> logCheckoutInitiated(StoreProductId productId);
+
   /// Records Firebase's built-in screen_view with stable name/class dimensions.
   Future<void> logScreenView(AnalyticsScreen screen);
 

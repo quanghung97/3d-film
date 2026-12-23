@@ -109,6 +109,7 @@ void main() {
         bloc.add(const OnboardingEvent.continueRequested());
         await _settle();
 
+        expect(analytics.tutorialMarkers, 1);
         expect(analytics.parametersOf(AnalyticsEvent.consentAccepted), {
           'consent_version': AppConstants.consentVersion,
         });
@@ -149,6 +150,7 @@ void main() {
 
       expect(analytics.logged(AnalyticsEvent.onboardingComplete), isFalse);
       expect(analytics.logged(AnalyticsEvent.consentAccepted), isFalse);
+      expect(analytics.tutorialMarkers, 0);
     });
 
     test('a user without a birth time completes in journal mode', () async {

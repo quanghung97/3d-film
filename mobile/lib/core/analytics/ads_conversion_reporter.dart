@@ -16,6 +16,61 @@ final class AdsConversionReporter {
   final TikTokAdsEvents _tiktok;
   final SecureStore _store;
   final _claimed = <String>{};
+  static const _tutorialKey = 'ads.meta.complete_tutorial.v1';
+  Future<void>? _tutorialMarking;
+  bool _tutorialConsuming = false;
+  bool _tutorialConsumed = false;
+
+  /// Only the successful final onboarding checkpoint creates this marker.
+  Future<void> markTutorialPending() => _tutorialMarking ??= _markTutorial();
+
+  Future<void> _markTutorial() async {
+    try {
+      if (await _store.read(_tutorialKey) == null) {
+        await _store.write(_tutorialKey, 'pending');
+      }
+    } catch (error, stack) {
+      appTalker.error('Meta tutorial marker failed', error, stack);
+    }
+  }
+
+  /// The first painted main Chart/Home is the tutorial completion occurrence.
+  /// Consume even on refusal, so a later consent change cannot replay it.
+  Future<void> completeTutorialOnMainEntry() async {
+    if (_tutorialConsuming || _tutorialConsumed) return;
+    _tutorialConsuming = true;
+    final allowedAtEntry = _consent.metaMeasurementAllowed;
+    try {
+      await _tutorialMarking;
+      final marker = await _store.read(_tutorialKey);
+      if (marker == 'consumed') _tutorialConsumed = true;
+      if (marker != 'pending') return;
+      _tutorialConsumed = true;
+      await _store.write(_tutorialKey, 'consumed');
+      if (allowedAtEntry) {
+        await _funnel(FacebookAppEvents.eventNameCompletedTutorial);
+      }
+    } catch (error, stack) {
+      appTalker.error('Meta tutorial completion failed', error, stack);
+    } finally {
+      _tutorialConsuming = false;
+    }
+  }
+
+  Future<void> viewPaywall() =>
+      _funnel(FacebookAppEvents.eventNameViewedContent);
+
+  Future<void> initiateCheckout(StoreProductId productId) => _funnel(
+    FacebookAppEvents.eventNameInitiatedCheckout,
+    parameters: {FacebookAppEvents.paramNameContentId: productId.wireValue},
+  );
+
+  Future<void> _funnel(String name, {Map<String, dynamic>? parameters}) =>
+      _report('Meta', () async {
+        final meta = _consent.meta;
+        await meta.logEvent(name: name, parameters: parameters);
+        if (_consent.metaMeasurementAllowed) await meta.flush();
+      }, allowed: _consent.metaMeasurementAllowed);
 
   bool get _canReportConversion =>
       _consent.metaMeasurementAllowed || _consent.advertisingAllowed;

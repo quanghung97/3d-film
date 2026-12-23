@@ -72,6 +72,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// resolves (i.e. after [_restoreInFlight] has already been reset).
   final _awaitingRestorePurchases = <(StorePaymentProvider?, String)>{};
   final _verifiedRestores = <(StorePaymentProvider?, String)>{};
+  bool _reportedView = false;
 
   Future<void> _onProductsRequested(
     PaywallProductsRequested event,
@@ -122,6 +123,8 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   /// rows (#23/#24) are not instrumented. An ordinary open is a Pro-feature
   /// open, which is what every non-onboarding entry point currently is.
   void _onViewed(PaywallViewed event, Emitter<PaywallState> emit) {
+    if (_reportedView) return;
+    _reportedView = true;
     unawaited(
       _eventTracking.reportPaywallViewed(switch (event.trigger) {
         PaywallTrigger.onboarding => 'onboarding',
@@ -172,6 +175,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           state.copyWith(purchaseStatus: AppBlocStatus.initial, error: null),
         );
         return;
+      }
+      if (_awaitingProductIds[productId] == _PurchaseIntent.purchase) {
+        unawaited(_eventTracking.reportCheckoutInitiated(productId));
       }
       await _iap.buy(product);
     } catch (error) {

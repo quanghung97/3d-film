@@ -348,6 +348,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         },
         finalSession: (user, signatures) async {
           final normalizedUser = _normalizeUnknownBirthTimeUser(user);
+          unawaited(_eventTracking.markTutorialPending());
           _reportStepComplete(submission, normalizedUser);
           _reportOnboardingComplete(submission, normalizedUser);
 

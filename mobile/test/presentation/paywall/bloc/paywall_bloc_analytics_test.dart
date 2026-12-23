@@ -768,6 +768,37 @@ void main() {
     });
   });
 
+  test(
+    'checkout tracks one real purchase attempt and the selected product',
+    () async {
+      final analytics = FakeAnalyticsService();
+      final iap = _FakeIapService();
+      final bloc = PaywallBloc(
+        iap,
+        _ConfigurablePaymentRepository(snapshot: _proSnapshot),
+        analytics,
+      );
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(analytics.checkoutProducts, isEmpty);
+      bloc.add(const PaywallEvent.productsRequested());
+      await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.planSelected(StoreProductId.annual));
+      await Future<void>.delayed(Duration.zero);
+      expect(analytics.checkoutProducts, isEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(analytics.checkoutProducts, [StoreProductId.annual]);
+      expect(analytics.purchases, isEmpty);
+    },
+  );
+
   group('paywall_view (Sheet 1 #36)', () {
     test('an ordinary open reports pro_feature', () async {
       final analytics = FakeAnalyticsService();
@@ -781,8 +812,13 @@ void main() {
       addTearDown(iap.dispose);
 
       bloc.add(const PaywallEvent.viewed(PaywallTrigger.ordinary));
+      bloc.add(const PaywallEvent.viewed(PaywallTrigger.ordinary));
       await Future<void>.delayed(Duration.zero);
 
+      expect(
+        analytics.names.where((name) => name == 'paywall_view'),
+        hasLength(1),
+      );
       expect(analytics.parametersOf(AnalyticsEvent.paywallView), {
         'reason': 'pro_feature',
       });

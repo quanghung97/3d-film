@@ -16,6 +16,12 @@ class NoopAnalyticsService implements IAnalyticsService {
   const NoopAnalyticsService();
 
   @override
+  Future<void> markTutorialPending() async {}
+
+  @override
+  Future<void> logCheckoutInitiated(StoreProductId productId) async {}
+
+  @override
   Future<void> logScreenView(AnalyticsScreen screen) async {}
 
   @override
