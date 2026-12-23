@@ -1942,9 +1942,10 @@ final class FilmNarrationController {
         final position = _pendingClock!;
         _pendingClock = null;
         try {
-          final state = _player.processingState;
+          final event = _player.playbackEvent;
+          final state = event.processingState;
           final playlist = _playlist;
-          final index = _player.currentIndex ?? 0;
+          final index = event.currentIndex ?? 0;
           final completed = state == ProcessingState.completed;
           if (_filmPlayback case final film?) {
             if (index >= film.loaded) continue;
@@ -1981,9 +1982,22 @@ final class FilmNarrationController {
           }
           final playing = _appActive && _player.playing && !completed;
           if (playing && state != ProcessingState.ready) continue;
-          final seconds =
-              position.inMicroseconds / Duration.microsecondsPerSecond +
-              (playlist?.starts[index] ?? 0);
+          // A queued position can belong to the preceding WAV even though the
+          // current index has advanced. Sample the live player with this index.
+          if (playlist != null && index >= playlist.starts.length) continue;
+          final localPosition = completed
+              ? event.duration ?? event.updatePosition
+              : _player.position;
+          var local =
+              localPosition.inMicroseconds / Duration.microsecondsPerSecond;
+          final start = playlist?.starts[index] ?? 0;
+          if (playlist != null && index < playlist.sentences.length - 1) {
+            final end = index + 1 < playlist.starts.length
+                ? playlist.starts[index + 1]
+                : playlist.speech;
+            local = local.clamp(0, end - start).toDouble();
+          }
+          final seconds = start + local;
           final sentence = playlist != null
               ? index
               : _activeReading?.sentenceAt(seconds);

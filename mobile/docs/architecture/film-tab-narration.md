@@ -32,6 +32,9 @@ related:
   - ../../film_web/interactive/src/FilmOpening.tsx
   - ../../film_web/interactive/src/engine.ts
   - ../../film_web/interactive/src/narration-plan.ts
+  - ../../film_web/interactive/src/narration-clock.ts
+  - ../../film_web/interactive/src/upcoming-events.ts
+  - ../../film_web/interactive/src/upcoming-direction.ts
   - ../../film_web/interactive/src/UI.tsx
   - ../../film_web/interactive/src/ReadingPanel.tsx
   - ../../film_web/interactive/src/Scene.tsx
@@ -44,7 +47,7 @@ related:
   - ../../film_web/src/fullfilm/SelectionBoundaryVfx.tsx
   - ../../film_web/src/lib/astro.ts
   - ../../pubspec.yaml
-last-updated: 2026-12-22
+last-updated: 2026-12-23
 ---
 
 # Film narration
@@ -69,6 +72,7 @@ Film renders a chart-driven React/Three.js scene in a local WebView. A separate 
 | [film_narration_controller.dart](../../lib/presentation/film/film_narration_controller.dart) | `_prepareFilmStream`, `_generateRemainingFilm`, `_playFilm`, `_appendFilmParts`, `_sendClock` | Publishes the initial buffer, generates the rest of the Film, appends available audio to the player and forwards positions and completion. |
 | [film_narration_stream.dart](../../lib/presentation/film/film_narration_stream.dart) | `_FilmNarrationStream`, `_FilmStreamPlayback` | Records the exact timing of each prepared reading and maps playlist positions to Film time. |
 | [engine.ts](../../film_web/interactive/src/engine.ts), [narration-plan.ts](../../film_web/interactive/src/narration-plan.ts) | `installNarrationPlan`, `startAutoplay`, `setNarrationClock`, `extendsFilmNarration` | Accept growing narration plans with stable prior timings, run the opening, and freeze the scene when playback needs more audio. |
+| [narration-clock.ts](../../film_web/interactive/src/narration-clock.ts), [upcoming-events.ts](../../film_web/interactive/src/upcoming-events.ts) | `NarrationClock`, `UpcomingEvents.voiceClock` | Advance the visual clock continuously across streamed sentence handoffs, gradually correcting native timing drift and bounding the lead during sustained audio gaps. |
 | [FilmOpening.tsx:304](../../film_web/interactive/src/FilmOpening.tsx#L304) | `EarthDive` | Plays the Earth-dive video at the opening position and releases the source when the shot is removed. |
 | [ReadingPanel.tsx:11](../../film_web/interactive/src/ReadingPanel.tsx#L11), [engine.ts:80](../../film_web/interactive/src/engine.ts#L80) | `ReadingPanel`, `isFilmPlaying` | Disable manual scene changes during playback of the full Film or Overview. |
 | [content.ts:192](../../film_web/interactive/src/content.ts#L192) | `readingsForChart` | Builds overview, ASC, planet, major Life Chapter, house, aspect, and deeper readings. |
@@ -207,6 +211,8 @@ The English worker uses CMUdict with Film's Nakshatra and astrology pronunciatio
 For a Film with more than four readings, `_prepareFilmStream` writes the first four reading WAVs and publishes a timing plan with `streaming: true`. Preparation progress reaches 100% when those four readings are available, and Play is enabled at that point. `_generateRemainingFilm` then synthesizes readings in order, publishing each measured duration and appending its WAV to the active `just_audio` playlist. `installNarrationPlan` accepts an ordered prefix of the manifest and preserves the previous reading timings as the plan grows. A complete cached narration or a Film with up to four readings uses the joined WAV path immediately.
 
 If the player reaches the end of the buffered readings, `_drainClockQueue` sends a buffering clock and keeps the last reading visible. Once the next WAV is available, an active playback automatically resumes at its start. Explicit Pause holds the playback position while generation continues. The controller releases an idle ONNX worker after the last synthesis reply, joins the completed WAVs on disk, and persists the complete timing plan and audio for replay when eligible for caching. A different narrator or chart invalidates the incomplete timeline. Explore preparation and Upcoming Story synthesis get priority on the shared speech engine. Upcoming uses the selected narrator for the Story language, including each sentence generated during playback.
+
+During the first playback of a multi-sentence Explore reading or Upcoming Story, the native player advances through the individual sentence WAVs. `_drainClockQueue` reads the current playback event's index and the live position together and bounds each intermediate WAV to its measured speech interval. `NarrationClock` advances the scene continuously during ordinary sentence handoffs and absorbs clock corrections gradually. Its streaming mode eases to a maximum lead of 0.65 seconds when audio ticks stop. Upcoming also uses this clock and retains its selected camera cues when the final measured voice plan arrives. `UpcomingTimelineClock` preserves the current camera time and adjusts the remaining cadence to the measured speech duration.
 
 The opening waits for Flutter to acknowledge `narration.playOpening` after cancelling the unfinished ONNX reading and releasing its worker and native sessions. The first four buffered WAVs remain available, and the cancelled reading starts again after the cut. The opening then uses elapsed WebView time and continues from the last rendered position when Film returns to view. The Earth-dive overlay pauses and clears the video source when the shot ends. The renderer releases the Earth texture upload when leaving the space shot, limits planet model lookahead to two during normal playback and one during the opening, and caps the opening framebuffer at a device-pixel ratio of 1.5. At the cut, the controller starts the prepared playlist or reuses the complete track. The renderer holds the smaller framebuffer for two seconds of active frame time after the opening, then restores its preferred device-pixel ratio up to 2. The normal adaptive quality policy uses a high-DPI floor of 1.5 on higher-density displays during sustained slow frames. The Canvas's declared pixel ratio follows the applied ratio through React updates. On tab change or backgrounding, Flutter pauses narration and the WebView pauses rendering.
 

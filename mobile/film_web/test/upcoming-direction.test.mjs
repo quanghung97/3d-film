@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PerspectiveCamera } from "three";
 import { filmParagraphStarts } from "../interactive/src/film-manifest.ts";
-import { cameraForUpcoming, fitUpcomingTimeline, upcomingCameraAt, upcomingCombustOrb, upcomingIngressEdge, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline } from "../interactive/src/upcoming-direction.ts";
+import { cameraForUpcoming, fitUpcomingTimeline, upcomingCameraAt, upcomingCombustOrb, upcomingIngressEdge, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, UpcomingTimelineClock } from "../interactive/src/upcoming-direction.ts";
 import { upcomingFamily } from "../interactive/src/upcoming-events.ts";
 import { bodyPos, skyBodyPositions } from "../src/lib/astro.ts";
 
@@ -64,6 +64,68 @@ test("the same event family can have distinct shot compositions and rhythms on l
     assert.ok(openings.size >= 2, family);
     assert.ok(sequences.size >= 3, family);
     assert.ok(rhythms.size >= 3, family);
+  }
+});
+
+test("single-planet Stories always establish a close planet view before their event context", () => {
+  const events = [
+    stage("Ingress", ["Mercury"], { fromSign: "Pisces", toSign: "Aries" }),
+    stage("Station Retrograde", ["Mercury"]),
+    stage("Station Direct", ["Mercury"]),
+    stage("Other", ["Mercury"]),
+  ];
+  for (const event of events) {
+    assert.equal(upcomingStillShot(event), "planet", event.family);
+    for (const speech of [3, 6, 24, 42]) for (let seed = 0; seed < 12; seed++) {
+      const timeline = upcomingTimeline(event.family, speech, [0, .27, .57], seed);
+      const first = timeline[0];
+      assert.equal(first.shot, "planet", event.family);
+      assert.ok(["portrait", "planet-orbit"].includes(first.composition));
+      const pose = cameraForUpcoming(event, first.shot, .5, true, undefined, false, first.composition, first.seed).cam;
+      assert.ok(pose.look.distanceTo(event.primary.point) < event.primary.radius * 2);
+      assert.ok(pose.pos.distanceTo(event.primary.point) < Math.max(8, event.primary.radius * 12));
+    }
+  }
+});
+
+test("the measured speech length preserves the current camera and retimes the remaining Story", () => {
+  const event = stage("Station Direct", ["Mercury"]);
+  const timeline = fitUpcomingTimeline(upcomingTimeline(event.family, 42, [0, .23, .51, .7], 6), event, true);
+  const clock = new UpcomingTimelineClock(42);
+  const at = 8.5;
+  const before = upcomingCameraAt(event, timeline, clock.read(at), true).cam;
+  clock.retime(at, 30);
+  const after = upcomingCameraAt(event, timeline, clock.read(at), true).cam;
+  assert.ok(before.pos.distanceTo(after.pos) < 1e-9);
+  assert.ok(before.look.distanceTo(after.look) < 1e-9);
+  assert.ok(Math.abs(clock.read(at + 1 / 60) - at - 1 / 60) < 1e-4);
+  let previous = clock.read(at);
+  for (let seconds = at + 1 / 60; seconds < 30; seconds += 1 / 60) {
+    const current = clock.read(seconds);
+    assert.ok(current >= previous && current - previous < .05);
+    previous = current;
+  }
+  assert.equal(clock.read(30), 42);
+  const late = new UpcomingTimelineClock(42);
+  late.retime(20, 19.9);
+  assert.equal(late.read(20), 20);
+  assert.ok(late.read(20 + 1 / 60) - 20 < .03);
+});
+
+test("an event camera transition keeps its timing when a moving composition crosses a sector boundary", () => {
+  const chartAt = (offset) => ({ bodies: Object.entries({ Sun: 15, Moon: 15, Mercury: 30 + offset,
+    Rahu: 15, Mars: 135, Jupiter: 30, Venus: 20, Saturn: 315 }).map(([id, longitudeDeg]) => ({ id, planet: id, longitudeDeg })) });
+  const event = upcomingStage(chartAt(0), { id: "combust", eventType: "Combust_Entry", scene: {
+    bodyIds: ["Mercury", "Sun"], combustDirectOrbDeg: 14,
+  } }, "work", "exact");
+  const timeline = fitUpcomingTimeline(upcomingTimeline(event.family, 42, [0, .23, .51, .7], 6), event, true,
+    Array.from({ length: 9 }, (_, index) => chartAt(-2 + index * .5)));
+  let previous;
+  for (let frame = 29 * 60; frame <= 33 * 60; frame++) {
+    const seconds = frame / 60;
+    const pose = upcomingCameraAt(event, timeline, seconds, true, chartAt((seconds / 42 - .5) * 4)).cam;
+    if (previous) assert.ok(previous.pos.distanceTo(pose.pos) < 2, `camera jerk at ${seconds}`);
+    previous = pose;
   }
 });
 

@@ -890,6 +890,7 @@ void main() {
       final release = Completer<void>();
       final second = Completer<void>();
       final scripts = <String>[];
+      final nextSentenceClock = Completer<double>();
       const lines = ['First.', 'Second.', 'Third.', 'Fourth.', 'Fifth.'];
       final message = {
         'type': 'narration.prepare',
@@ -906,7 +907,15 @@ void main() {
       Future<FilmNarrationController> open() async {
         final controller = FilmNarrationController(
           voicePackFor: (_) => null,
-          runJavaScript: (script) async => scripts.add(script),
+          runJavaScript: (script) async {
+            scripts.add(script);
+            final tick = RegExp(
+              r'setNarrationClock\?\.\(([^,]+), true, [^,]+, false, 1\);',
+            ).firstMatch(script);
+            if (tick != null && !nextSentenceClock.isCompleted) {
+              nextSentenceClock.complete(double.parse(tick.group(1)!));
+            }
+          },
           playbackCache: cache,
           cacheScope: () =>
               (owner: 'account', slot: 'western.en', chart: 'natal'),
@@ -949,7 +958,13 @@ void main() {
       release.complete();
       await player.bufferedThree.future.timeout(const Duration(seconds: 3));
       expect(deviceSpeech, ['Intro.', ...lines.take(4)]);
-      await player.emitPosition(0, index: 1);
+      // The native index advances before a delayed position from the previous
+      // WAV has cleared. It must never move the chart past the new sentence.
+      await player.emitPosition(0.42, index: 1);
+      expect(
+        await nextSentenceClock.future.timeout(const Duration(seconds: 3)),
+        lessThan(0.01),
+      );
       await cache.readingWritten.future.timeout(const Duration(seconds: 3));
       expect(deviceSpeech, ['Intro.', ...lines]);
       final bytes = cache.entries.values.last;

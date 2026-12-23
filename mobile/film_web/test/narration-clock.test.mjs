@@ -46,3 +46,33 @@ test('a seek, pause or large correction is applied immediately', () => {
   clock.sync(42.5, false, 1, 100);
   assert.equal(clock.read(500), 42.5);
 });
+
+test('a streamed sentence handoff corrects the clock gradually instead of jumping', () => {
+  const clock = new NarrationClock();
+  clock.sync(0, true, 1, 0, true);
+  let previous = 0;
+  for (let frame = 1; frame <= 240; frame++) {
+    const now = frame * FRAME;
+    // The next sentence starts 300 ms later than the camera expected.
+    if (frame % 7 === 0 && (frame < 60 || frame > 78)) {
+      clock.sync(now / 1000 - (frame > 78 ? .3 : 0), true, 1, now, true);
+    }
+    const time = clock.read(now);
+    const advance = time - previous;
+    assert.ok(advance >= 0 && advance <= FRAME / 1000 * 1.13, `stream frame ${frame}: ${advance}`);
+    previous = time;
+  }
+  assert.ok(Math.abs(previous - 3.7) < .04);
+});
+
+test('a stalled streamed voice eases to a bounded visual lead', () => {
+  const clock = new NarrationClock();
+  clock.sync(1, true, 1, 0, true);
+  let previous = 1;
+  for (let frame = 1; frame <= 180; frame++) {
+    const time = clock.read(frame * FRAME);
+    assert.ok(time >= previous && time <= 1.65);
+    previous = time;
+  }
+  assert.ok(previous > 1.6);
+});

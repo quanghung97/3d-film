@@ -2865,6 +2865,15 @@ void main() {
         final requestCount = sky.requests.length;
         await click('[data-upcoming-card="$id"]');
         await click('[data-upcoming-play]');
+        if (id != 'annular-eclipse') {
+          await _until(tester, 'opened a close planet view for $id', () {
+            return has('''
+              document.querySelector('[data-upcoming-shot="planet"]') !== null &&
+              ['portrait', 'planet-orbit'].includes(
+                document.querySelector('[data-upcoming-shot="planet"]').dataset.upcomingComposition)
+            ''');
+          });
+        }
         await _until(tester, 'directed the $id Story to $shot', () {
           final fact = switch (shot) {
             'ingress-crossing' => 'Bạch Dương',

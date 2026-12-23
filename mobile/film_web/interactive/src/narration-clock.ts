@@ -4,6 +4,8 @@ const SNAP_SECONDS = 0.25;
 const CORRECTION_PER_SECOND = 2.5;
 /** The film clock may run at most this much faster or slower than the audio while catching up. */
 const MAX_SPEED_CHANGE = 0.12;
+/** Allow the audio player to hand off a sentence without stopping the camera. */
+const STREAM_LEAD_SECONDS = 0.65;
 
 /**
  * Film time derived from the native narration player's position ticks.
@@ -19,14 +21,16 @@ export class NarrationClock {
   private valueAt = 0;
   private rate = 1;
   private playing = false;
+  private streaming = false;
 
-  sync(seconds: number, playing: boolean, rate: number, now: number) {
+  sync(seconds: number, playing: boolean, rate: number, now: number, streaming = false) {
     const current = this.read(now);
     this.target = seconds;
     this.targetAt = now;
     this.rate = rate;
-    const snap = !playing || !this.playing || Math.abs(seconds - current) > SNAP_SECONDS;
+    const snap = !playing || !this.playing || !streaming && Math.abs(seconds - current) > SNAP_SECONDS;
     this.playing = playing;
+    this.streaming = streaming;
     if (snap) {
       this.value = seconds;
       this.valueAt = now;
@@ -41,7 +45,13 @@ export class NarrationClock {
     const drift = expected - (this.value + elapsed * this.rate);
     const correction = drift * Math.min(1, elapsed * CORRECTION_PER_SECOND);
     const limit = elapsed * this.rate * MAX_SPEED_CHANGE;
-    const step = elapsed * this.rate + Math.max(-limit, Math.min(limit, correction));
+    let step = elapsed * this.rate + Math.max(-limit, Math.min(limit, correction));
+    if (this.streaming) {
+      // A missing tick is normal between WAVs. If audio is really waiting for
+      // synthesis, ease to a bounded lead instead of letting the camera run away.
+      const remaining = Math.max(0, this.target + STREAM_LEAD_SECONDS * this.rate - this.value);
+      step = Math.min(step, remaining * Math.min(1, elapsed / 0.16));
+    }
     this.value += Math.max(0, step);
     this.valueAt = now;
     return this.value;

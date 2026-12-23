@@ -154,8 +154,33 @@ test("runs the scene from native time and keeps it paused across tabs", () => {
   assert.equal(events.playback.state, "preparing");
   events.voiceClock(id, 2, false);
   assert.equal(events.playback.state, "preparing");
-  events.voiceClock(id, 2.2, true);
+  const pausedAt = events.playback.elapsed;
+  events.voiceClock(id, 2.05, true);
   assert.equal(events.playback.state, "playing");
+  assert.equal(events.playback.elapsed, pausedAt);
+});
+
+test("the Upcoming clock moves smoothly through delayed native sentence ticks", () => {
+  const { events, requests } = setup();
+  events.receiveDeck(requests[0].requestId, value(anchor));
+  events.openCard(card.id);
+  events.play("A longer spoken story.", 30, () => sky(exact));
+  const id = events.playback.clipId;
+  events.receiveVoice(id, { duration: 31.25, speechDuration: 30 });
+  events.voiceClock(id, 0, true);
+  let previous = 0;
+  for (let frame = 1; frame <= 240; frame++) {
+    if (frame % 7 === 0 && (frame < 60 || frame > 75)) {
+      const jitter = frame % 14 === 0 ? .035 : -.025;
+      events.voiceClock(id, (frame - 1) / 60 + jitter, true);
+    }
+    events.advance(1 / 60);
+    const elapsed = events.playback.elapsed;
+    const step = elapsed - previous;
+    assert.ok(step >= .013 && step <= .020, `frame ${frame} moved by ${step}`);
+    previous = elapsed;
+  }
+  assert.ok(Math.abs(previous - 4) < .08);
 });
 
 test("reuses the measured Sky neighbors and keeps the exact ingress instant available", () => {

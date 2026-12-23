@@ -1,4 +1,5 @@
 import { skyMotionNeighbors, type SkySample } from "./sky-timeline.ts";
+import { NarrationClock } from "./narration-clock.ts";
 
 type TabOrigin = "sky" | "readings";
 export type EventAspect = {
@@ -109,7 +110,8 @@ export class UpcomingEvents {
   private motionRequest: { id: number; at: number; remaining: number[] } | null = null;
   private playAfterPreload = false;
   private fallbackDuration = 0;
-  private nativePosition = 0;
+  private readonly nativeClock = new NarrationClock();
+  private clockTime = 0;
 
   /** Supplies the spoken text so narration can be synthesized before Play. */
   speechFor?: (narrative: string, language: string) => { text: string; duration: number };
@@ -303,7 +305,7 @@ export class UpcomingEvents {
     }
     const clipId = ++this.id;
     this.fallbackDuration = duration;
-    this.nativePosition = 0;
+    this.nativeClock.sync(0, false, 1, this.clockTime, true);
     this.playback = { clipId, state: "preparing", elapsed: 0, duration, speechDuration: duration - 1.25, native: false };
     this.send({ type: "narration.playUpcoming", clipId, text, locale: this.storyLanguage });
   }
@@ -317,7 +319,7 @@ export class UpcomingEvents {
     this.stopPlayback();
     const clipId = ++this.id;
     this.fallbackDuration = speech.duration;
-    this.nativePosition = 0;
+    this.nativeClock.sync(0, false, 1, this.clockTime, true);
     this.playback = {
       clipId, state: "loading", elapsed: 0, duration: speech.duration,
       speechDuration: speech.duration - 1.25, native: false, text: speech.text,
@@ -358,12 +360,16 @@ export class UpcomingEvents {
   voiceClock(clipId: number, elapsed: number, playing: boolean) {
     const clip = this.playback;
     if (!this.active || !clip?.native || clip.clipId !== clipId || clip.state === "paused" || clip.state === "finished") return;
-    this.nativePosition = Math.max(0, Math.min(clip.duration, elapsed));
-    if (this.nativePosition >= clip.duration - 0.01) {
+    const nativePosition = Math.max(0, Math.min(clip.duration, elapsed));
+    if (nativePosition >= clip.duration - 0.01) {
       clip.elapsed = clip.duration;
       clip.state = "finished";
     } else if (playing) {
-      clip.elapsed = Math.max(clip.elapsed, this.nativePosition);
+      if (clip.state === "preparing" && clip.elapsed > 0) {
+        this.nativeClock.sync(clip.elapsed, true, 1, this.clockTime, true);
+      }
+      this.nativeClock.sync(nativePosition, true, 1, this.clockTime, true);
+      clip.elapsed = Math.min(clip.duration, this.nativeClock.read(this.clockTime));
       clip.state = "playing";
     }
     this.notify();
@@ -381,16 +387,17 @@ export class UpcomingEvents {
     const pause = clip.state === "playing";
     clip.state = pause ? "paused" : clip.native ? "preparing" : "playing";
     if (clip.native) {
+      if (pause) this.nativeClock.sync(clip.elapsed, false, 1, this.clockTime, true);
       this.send({ type: pause ? "narration.pauseUpcoming" : "narration.resumeUpcoming", clipId: clip.clipId });
     }
     this.notify();
   }
 
   advance(seconds: number) {
+    this.clockTime += seconds * 1000;
     const clip = this.playback;
     if (clip?.state !== "playing") return;
-    const limit = clip.native ? Math.min(clip.duration, this.nativePosition + 0.22) : clip.duration;
-    clip.elapsed = Math.min(limit, clip.elapsed + seconds);
+    clip.elapsed = Math.min(clip.duration, clip.native ? this.nativeClock.read(this.clockTime) : clip.elapsed + seconds);
     if (!clip.native && clip.elapsed === clip.duration) clip.state = "finished";
   }
 

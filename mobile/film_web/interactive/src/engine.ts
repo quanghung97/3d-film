@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import type { FilmChartPayload, FilmSceneTarget } from "./chart";
 import { chartAtSkySample, sky, skyChart } from "./film-sky";
 import { upcoming } from "./film-upcoming";
-import { cameraForUpcoming, fitUpcomingTimeline, upcomingCameraAt, upcomingCue, upcomingFlight, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, type UpcomingComposition, type UpcomingStage } from "./upcoming-direction";
+import { cameraForUpcoming, fitUpcomingTimeline, upcomingCameraAt, upcomingCue, upcomingFlight, upcomingMotionProgress, upcomingMotionSample, upcomingStage, upcomingStillShot, upcomingTimeline, UpcomingTimelineClock, type UpcomingComposition, type UpcomingStage } from "./upcoming-direction";
 import { sceneMilestones, type EventCard, type EventTopic } from "./upcoming-events";
 import type { SkySample } from "./sky-timeline";
 import { nextReadingId, previousReadingId, readingForChart, readingsForChart, type FilmReading } from "./content";
@@ -775,6 +775,7 @@ export const installSingleNarrationPlan = (
   narrationPosition = 0;
   const reading = readingForChart(chart, plan.readingId);
   if (reading && !C.reduced) cameraChoiceFor(reading, chart, true);
+  narrationClock.sync(0, false, C.readingRate, performance.now());
   setNarrationClock(0, true, C.readingRate);
 };
 
@@ -1282,7 +1283,7 @@ export const setNarrationClock = (seconds: number, playing: boolean, rate = 1, c
   C.readingRate = rate;
   narrationTimelineEnabled = true;
   const now = performance.now();
-  narrationClock.sync(seconds, playing, rate, now);
+  narrationClock.sync(seconds, playing, rate, now, Boolean(singleNarrationPlan?.streaming));
   applyNarrationTime(narrationClock.read(now), playing);
   if (buffering && playbackChart) {
     C.playing = true;
@@ -1298,6 +1299,7 @@ let fpsFrames = 0;
 let eventCamera: {
   chart: FilmChartPayload; card: EventCard; topic: EventTopic; sample: SkySample; stage: UpcomingStage;
   paragraphs: number[]; speech: number; timeline: ReturnType<typeof upcomingTimeline> | null;
+  clock?: UpcomingTimelineClock;
   clipId?: number; motion: typeof upcoming.motionSamples;
   seed: number; history: UpcomingComposition[][]; clipFrom?: FilmCam;
   arrival?: { from: FilmCam; elapsed: number; duration?: number; destination?: FilmCam };
@@ -1340,41 +1342,45 @@ function stepUpcomingCamera(chart: FilmChartPayload, dt: number) {
     scene.clipId = clip?.clipId;
     scene.motion = clip ? upcoming.motionSamples : null;
     scene.timeline = null;
+    scene.clock = undefined;
     scene.clipFrom = undefined;
     scene.seed = (stage.seed + Math.imul(clip?.clipId ?? 0, 2654435761)) >>> 0;
     scene.history = recentUpcomingSequences.slice();
   }
-  const motion = clip && !C.reduced ? scene.motion : null;
+  let motion = clip && !C.reduced ? scene.motion : null;
   let sample = exact, direction, motionProgress = 0.5, shotProgress = 0;
   if (still) {
     direction = cameraForUpcoming(stage, upcomingStillShot(stage), 0, PORTRAIT, undefined, true);
   } else {
     const speech = Math.max(2, clip.speechDuration);
-    if (!scene.timeline || speech !== scene.speech) {
-      const first = !scene.timeline;
-      if (first) scene.motion = upcoming.motionSamples ?? scene.motion;
+    if (!scene.timeline) {
+      scene.motion = upcoming.motionSamples ?? scene.motion;
+      motion = scene.motion;
       const timeline = upcomingTimeline(stage.family, speech, scene.paragraphs, scene.seed, scene.history);
       const motionCharts = scene.motion && timeline.some(cue => cue.composition === "foreground")
         ? Array.from({ length: 9 }, (_, index) => chartAtSkySample(chart, upcomingMotionSample(scene.motion!, index / 8))) : [];
       scene.timeline = fitUpcomingTimeline(timeline, stage, PORTRAIT, motionCharts);
+      scene.clock = new UpcomingTimelineClock(speech);
       scene.speech = speech;
-      if (first) {
-        recentUpcomingSequences.push(scene.timeline.map(cue => cue.composition));
-        if (recentUpcomingSequences.length > 5) recentUpcomingSequences.shift();
-        // Play can start during the scene's exterior approach. Continue that
-        // flight while the event clock runs, rather than restarting it faster.
-        scene.clipFrom = !scene.arrival && C.cam && !C.upcomingScene?.direction.eclipseMaximum ? cloneCam(C.cam) : undefined;
-      }
+      recentUpcomingSequences.push(scene.timeline.map(cue => cue.composition));
+      if (recentUpcomingSequences.length > 5) recentUpcomingSequences.shift();
+      // Play can start during the scene's exterior approach. Continue that
+      // flight while the event clock runs, rather than restarting it faster.
+      scene.clipFrom = !scene.arrival && C.cam && !C.upcomingScene?.direction.eclipseMaximum ? cloneCam(C.cam) : undefined;
+    } else if (speech !== scene.speech) {
+      scene.clock?.retime(clip.elapsed, speech);
+      scene.speech = speech;
     }
-    const cue = upcomingCue(scene.timeline, clip.elapsed);
+    const sceneTime = scene.clock?.read(clip.elapsed) ?? clip.elapsed;
+    const cue = upcomingCue(scene.timeline, sceneTime);
     shotProgress = cue.progress;
     let live: FilmChartPayload | undefined;
     if (motion) {
-      motionProgress = upcomingMotionProgress(scene.timeline, clip.elapsed);
+      motionProgress = upcomingMotionProgress(scene.timeline, sceneTime);
       sample = upcomingMotionSample(motion, motionProgress);
       live = chartAtSkySample(chart, sample);
     }
-    direction = upcomingCameraAt(stage, scene.timeline, clip.elapsed, PORTRAIT, live, scene.clipFrom);
+    direction = upcomingCameraAt(stage, scene.timeline, sceneTime, PORTRAIT, live, scene.clipFrom);
   }
   if (scene.arrival && !direction.eclipseMaximum && !C.reduced) {
     const arrival = scene.arrival;

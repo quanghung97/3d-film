@@ -64,7 +64,8 @@ const DIRECTIONS = {
 export type UpcomingShot = typeof DIRECTIONS[UpcomingFamily][number];
 export type UpcomingMilestone = "event" | "entry" | "exact" | "exit";
 export type UpcomingComposition = ShotKind | "event-axis" | "eclipse-maximum";
-type Cue = { shot: UpcomingShot; composition: UpcomingComposition; seed: number; at: number; until: number; peak: boolean };
+type Cue = { shot: UpcomingShot; composition: UpcomingComposition; seed: number; at: number; until: number; peak: boolean;
+  reference?: { start: FilmCam; end: FilmCam } };
 
 const VIEWS = {
   planet: ["planet-orbit", "portrait", "foreground"],
@@ -105,6 +106,8 @@ const OPENINGS: Record<UpcomingFamily, readonly UpcomingShot[]> = {
   aspect: ["aspect-receiver", "aspect-source"],
 };
 
+const singlePlanetEvent = (family: UpcomingFamily) => family === "body" || family === "ingress" || family.startsWith("station-");
+
 const mixSeed = (seed: number) => {
   const x = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
   const y = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
@@ -116,13 +119,15 @@ export function upcomingTimeline(
   history: readonly (readonly UpcomingComposition[])[] = [],
 ): Cue[] {
   const shots: readonly UpcomingShot[] = DIRECTIONS[family];
-  const peakShot = family === "aspect" ? "aspect-arc" : family.endsWith("eclipse") ? "eclipse-maximum" : shots[1];
+  const single = singlePlanetEvent(family);
+  const peakShot = single && speech < 4.5 ? "planet"
+    : family === "aspect" ? "aspect-arc" : family.endsWith("eclipse") ? "eclipse-maximum" : shots[1];
   const closing = shots[shots.length - 1];
   const short = speech < 9;
   const primary = OPENINGS[family];
   const candidates = Array.from({ length: 9 }, (_, i) => {
     const choice = mixSeed(seed + i * 101);
-    const first = short && family.endsWith("eclipse") ? "eclipse-axis" : primary[choice % primary.length];
+    const first = single ? "planet" : short && family.endsWith("eclipse") ? "eclipse-axis" : primary[choice % primary.length];
     // The complete arc is the bridge between distant aspect endpoints.
     const setup = family === "aspect" ? undefined : family.endsWith("eclipse") ? "eclipse-axis"
       : primary.find(shot => shot !== first && shot !== peakShot);
@@ -131,7 +136,7 @@ export function upcomingTimeline(
     const after: UpcomingShot[] = speech >= 13 && closing !== peakShot ? [closing] : [];
     const sequence = [...before, peakShot, ...after];
     const compositions = sequence.map((shot, index) => {
-      const views: readonly UpcomingComposition[] = VIEWS[shot];
+      const views: readonly UpcomingComposition[] = single && shot === "planet" ? ["planet-orbit", "portrait"] : VIEWS[shot];
       return views[mixSeed(choice + index * 97 + 1) % views.length];
     });
     const repetition = history.slice(-5).reverse().reduce((cost, previous, index) =>
@@ -172,6 +177,36 @@ export function upcomingMotionProgress(timeline: Cue[], elapsed: number) {
   const end = timeline[timeline.length - 1].until;
   return elapsed < center ? .5 * smooth(elapsed / Math.max(.001, center))
     : .5 + .5 * smooth((elapsed - center) / Math.max(.001, end - center));
+}
+
+/** Keep the established shot sequence while streamed speech gets its measured duration. */
+export class UpcomingTimelineClock {
+  private audioStart = 0;
+  private sceneStart = 0;
+  private startRate = 1;
+  private readonly duration: number;
+  private speech: number;
+  constructor(duration: number) { this.duration = this.speech = duration; }
+
+  read(elapsed: number) {
+    const span = this.speech - this.audioStart;
+    if (span <= 0) return this.duration;
+    const remaining = this.duration - this.sceneStart;
+    const t = clamp((elapsed - this.audioStart) / span);
+    const slope = Math.min(this.startRate * span, remaining * 3);
+    return this.sceneStart + remaining * t + (slope - remaining) * t * (1 - t) ** 2;
+  }
+
+  retime(elapsed: number, speech: number) {
+    if (speech === this.speech) return;
+    const sceneTime = this.read(elapsed);
+    this.startRate = Math.max(0, (this.read(elapsed + .001) - sceneTime) / .001);
+    this.audioStart = elapsed;
+    this.sceneStart = sceneTime;
+    // A late plan can arrive during the closing silence. Keep the current
+    // cadence when there is no spoken time left to redistribute.
+    this.speech = speech > elapsed ? speech : elapsed + (this.duration - sceneTime) / Math.max(1, this.startRate);
+  }
 }
 
 /** Align the recorded instant to the center of the transition, even off the UTC grid. */
@@ -257,6 +292,7 @@ const eventFrame = (subjects: CameraSubject[], composition: UpcomingComposition,
 };
 
 export function upcomingStillShot(stage: UpcomingStage): UpcomingShot {
+  if (singlePlanetEvent(stage.family)) return "planet";
   switch (stage.family) {
     case "aspect": return "aspect-arc";
     case "solar-eclipse":
@@ -420,6 +456,7 @@ export function cameraForUpcoming(
       break;
     }
     case "planet":
+      orbitPath = stage.family.startsWith("station-");
       cam = focused(body);
       break;
   }
@@ -429,7 +466,7 @@ export function cameraForUpcoming(
 /** Establish one feasible composition before the clip starts, including throughout
  * the recorded motion of a combustion or other moving event. */
 export function fitUpcomingTimeline(timeline: Cue[], stage: UpcomingStage, portrait: boolean, motionCharts: FilmChartPayload[] = []) {
-  return timeline.map(cue => {
+  const resolved = timeline.map(cue => {
     if (cue.composition !== "foreground") return cue;
     const combustion = cue.shot === "combust-approach" || cue.shot === "combust-backlight";
     const supported = (combustion || motionCharts.length === 0)
@@ -437,6 +474,10 @@ export function fitUpcomingTimeline(timeline: Cue[], stage: UpcomingStage, portr
         cameraForUpcoming(stage, cue.shot, .5, portrait, live, false, cue.composition, cue.seed).composition === "foreground");
     return supported ? cue : { ...cue, composition: (combustion ? "two-shot" : "planet-orbit") as UpcomingComposition };
   });
+  return resolved.map(cue => ({ ...cue, reference: {
+    start: cameraForUpcoming(stage, cue.shot, 0, portrait, undefined, false, cue.composition, cue.seed).cam,
+    end: cameraForUpcoming(stage, cue.shot, 1, portrait, undefined, false, cue.composition, cue.seed).cam,
+  } }));
 }
 
 export const upcomingFlight = (from: FilmCam, to: FilmCam, progress: number, destination = to) =>
@@ -459,8 +500,12 @@ export function upcomingCameraAt(
       : cameraForUpcoming(stage, upcomingStillShot(stage), 0, portrait, live, true);
     const from = prior ? previous.cam : start ?? previous.cam;
     if (!previous.eclipseMaximum) {
-      const destination = cameraForUpcoming(stage, cue.shot, 0, portrait, live, false, cue.composition, cue.seed).cam;
-      const blendSeconds = Math.min(budget, cameraReadingFlightSeconds(from, destination, 1.45));
+      // The timing and route belong to the recorded scene. Recomputing them
+      // from moving subjects can change the flight length at a zodiac cusp.
+      const referenceFrom = prior ? prior.reference?.end ?? cameraForUpcoming(stage, prior.shot, 1, portrait, undefined, false, prior.composition, prior.seed).cam
+        : start ?? cameraForUpcoming(stage, upcomingStillShot(stage), 0, portrait, undefined, true).cam;
+      const destination = cue.reference?.start ?? cameraForUpcoming(stage, cue.shot, 0, portrait, undefined, false, cue.composition, cue.seed).cam;
+      const blendSeconds = Math.min(budget, cameraReadingFlightSeconds(referenceFrom, destination, 1.45));
       // Entrance uses the real outgoing scene and a chart-wide route when needed.
       // Once the event is established, its shots orbit their actual geometry.
       if (sinceCut < blendSeconds) direction.cam = prior
