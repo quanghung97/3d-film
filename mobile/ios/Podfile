@@ -29,12 +29,13 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 # onnxruntime_v2's iOS podspec points at the retired ORT CocoaPods CDN.
 # Use our pinned packaging of Microsoft's identical native C runtime instead.
 # The Dart package remains the FFI client and its Android integration is intact.
-module FilmOnnxPodPackaging
+# Use the local flutter_tts 4.2.5 iOS source to fix its Int16 buffer crash (#632).
+module FilmNativePodPackaging
   def flutter_get_plugins_list(dependencies_hash, platform)
-    super.reject { |plugin| platform == 'ios' && plugin['name'] == 'onnxruntime_v2' }
+    super.reject { |plugin| platform == 'ios' && %w[onnxruntime_v2 flutter_tts].include?(plugin['name']) }
   end
 end
-singleton_class.prepend(FilmOnnxPodPackaging)
+singleton_class.prepend(FilmNativePodPackaging)
 
 flutter_ios_podfile_setup
 
@@ -42,6 +43,7 @@ target 'Runner' do
   use_frameworks!
 
   pod 'onnxruntime_v2', :podspec => 'FilmNativeONNX/onnxruntime_v2.podspec'
+  pod 'flutter_tts', :path => 'FilmNativeTTS'
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
