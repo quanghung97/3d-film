@@ -56,23 +56,23 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Max messages pulled per poll. Capped at 10 (the SQS ReceiveMessage ceiling) so
+ * Max messages pulled per poll (the SQS ReceiveMessage ceiling is 10), so
  * a single poll can hand the worker a whole batch to process concurrently. This
  * is the main lane's throughput lever — previously the lane pulled one message,
  * processed it to completion (a slow job could take its full timeout), then
  * polled again, so a single slow job stalled the entire lane.
  */
-const MAX_RECEIVE_BATCH = 10;
+const MAX_RECEIVE_BATCH = 5;
 
 /**
- * How many messages from one batch run concurrently. Mirrors OutboxRelayTask's
- * DISPATCH_CONCURRENCY: a slow job (e.g. a push near its timeout) no longer
- * head-of-line-blocks the rest of the batch. Kept equal to MAX_RECEIVE_BATCH so
+ * How many messages from one batch run concurrently. A slow job (e.g. a push
+ * near its timeout) no longer head-of-line-blocks the rest of the batch. Kept
+ * equal to MAX_RECEIVE_BATCH so
  * the whole poll runs concurrently, but decoupled so the two can be tuned
  * independently. Per-unique-job pg_try_advisory_xact_lock still prevents the
  * same logical job running twice (cross-worker and within a batch).
  */
-const WORKER_CONCURRENCY = 10;
+const WORKER_CONCURRENCY = 5;
 
 /**
  * Polls the configured SQS **priority lanes** in a single loop and processes

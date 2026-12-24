@@ -7,6 +7,9 @@ import { NotificationPreferenceService } from '@/modules/notifications/services/
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';
 import { getSqsJobMetadata } from '@common/sqs/decorators';
+import { Notification } from '@/modules/notifications/entities/notification.entity';
+import { User } from '@/modules/users/entities/user.entity';
+import { NotificationType } from '@common/enums';
 
 describe('SendNotificationJob (FCM-only, command-bus style)', () => {
   let job: SendNotificationJob;
@@ -22,7 +25,7 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
   let logger: any;
 
-  // The handler consumes the command directly — no Notification/User DB read.
+  // Legacy producers persisted the feed row before publishing the full command.
   const command = {
     notificationId: 'notif-1',
     userId: 'user-1',
@@ -50,9 +53,19 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
       logger,
       {
         fork: () => ({
-          findOne: jest
-            .fn()
-            .mockResolvedValue({ id: 'user-1', deletionState: 'active' }),
+          findOne: jest.fn(async (entity, where) =>
+            entity === Notification
+              ? {
+                  id: where.id,
+                  userId: 'user-1',
+                  status: 'sent',
+                  type: NotificationType.VEDIC_TIP,
+                }
+              : entity === User
+                ? { id: 'user-1', deletionState: 'active' }
+                : null,
+          ),
+          nativeUpdate: jest.fn().mockResolvedValue(1),
         }),
       },
       { getTier: jest.fn().mockResolvedValue('free') },

@@ -32,16 +32,30 @@ function harness(overrides = {}) {
   };
   const em = {
     fork: jest.fn(),
-    findOne: jest.fn(async (entity) =>
+    findOne: jest.fn(async (entity, where) =>
       entity === Notification
-        ? row
+        ? where.id === row.id
+          ? row
+          : null
         : entity === User
           ? user
           : entity === BirthData
             ? { chartId: 'chart1' }
             : null,
     ),
-    nativeUpdate: jest.fn().mockResolvedValue(1),
+    nativeUpdate: jest.fn(async (_entity, where, changes) => {
+      if (where.id !== row.id) return 0;
+      if (where.pushLeaseToken && where.pushLeaseToken !== row.pushLeaseToken)
+        return 0;
+      if (
+        changes.pushLeaseToken &&
+        row.pushLeaseUntil &&
+        row.pushLeaseUntil.getTime() > Date.now()
+      )
+        return 0;
+      Object.assign(row, changes);
+      return 1;
+    }),
     flush: jest.fn().mockResolvedValue(undefined),
   };
   em.fork.mockReturnValue(em);
@@ -77,6 +91,84 @@ function harness(overrides = {}) {
 }
 
 describe('notification-id delivery commands', () => {
+  it('uses a row lease without the worker advisory-lock transaction', () => {
+    expect(getSqsJobMetadata(SendNotificationJob).unique).toBe(false);
+  });
+
+  it('defers a delivery that has an active lease', async () => {
+    const { job, sendEach } = harness({
+      pushLeaseToken: 'another-worker',
+      pushLeaseUntil: new Date(Date.now() + 30_000),
+    });
+    await expect(job.handle({ notificationId: 'n1' })).rejects.toMatchObject({
+      name: 'JobLockBusyError',
+      retryAfterSeconds: expect.any(Number),
+    });
+    expect(sendEach).not.toHaveBeenCalled();
+  });
+
+  it('reclaims an expired lease and skips redelivery after completion', async () => {
+    const { job, row, sendEach } = harness({
+      pushLeaseToken: 'expired-worker',
+      pushLeaseUntil: new Date(Date.now() - 1000),
+    });
+    await job.handle({ notificationId: 'n1' });
+    await job.handle({ notificationId: 'n1' });
+    expect(sendEach).toHaveBeenCalledTimes(1);
+    expect(row).toMatchObject({
+      pushDispatchedAt: expect.any(Date),
+      pushLeaseToken: null,
+      pushLeaseUntil: null,
+    });
+  });
+
+  it('does not overwrite a newer lease when FCM completes late', async () => {
+    const { job, row, sendEach } = harness();
+    const newerLease = new Date(Date.now() + 90_000);
+    sendEach.mockImplementationOnce(async () => {
+      row.pushLeaseToken = 'newer-worker';
+      row.pushLeaseUntil = newerLease;
+      return { responses: [{ success: true }] };
+    });
+    await job.handle({ notificationId: 'n1' });
+    expect(row).toMatchObject({
+      pushLeaseToken: 'newer-worker',
+      pushLeaseUntil: newerLease,
+    });
+    expect(row.pushDispatchedAt).toBeUndefined();
+  });
+
+  it('does not release a newer lease when the old FCM attempt fails', async () => {
+    const { job, row, sendEach } = harness();
+    const newerLease = new Date(Date.now() + 90_000);
+    sendEach.mockImplementationOnce(async () => {
+      row.pushLeaseToken = 'newer-worker';
+      row.pushLeaseUntil = newerLease;
+      throw new Error('late failure');
+    });
+    await expect(job.handle({ notificationId: 'n1' })).rejects.toThrow(
+      'late failure',
+    );
+    expect(row).toMatchObject({
+      pushLeaseToken: 'newer-worker',
+      pushLeaseUntil: newerLease,
+    });
+  });
+
+  it('does not begin a push after the worker deadline', async () => {
+    const { job, row, sendEach, findByUser } = harness();
+    const controller = new AbortController();
+    findByUser.mockImplementationOnce(async () => {
+      controller.abort(new Error('worker deadline'));
+      return [{ token: 'tok' }];
+    });
+    await expect(
+      job.handle({ notificationId: 'n1' }, { signal: controller.signal }),
+    ).rejects.toThrow('worker deadline');
+    expect(sendEach).not.toHaveBeenCalled();
+    expect(row.pushLeaseToken).toBeNull();
+  });
+
   const activeTypes = Object.values(NotificationType).filter(
     (type) => type !== NotificationType.CAREER_UPDATE,
   );
@@ -152,8 +244,13 @@ describe('notification-id delivery commands', () => {
   it.each([null, { id: 'u1', deletionState: 'deletion_pending' }])(
     'suppresses active legacy event commands when the account is unavailable (%j)',
     async (user) => {
-      const ctx = harness();
-      ctx.em.findOne.mockResolvedValue(user);
+      const ctx = harness({
+        id: 'legacy-event',
+        type: NotificationType.UPCOMING_EVENT,
+      });
+      ctx.em.findOne.mockImplementation(async (entity) =>
+        entity === Notification ? ctx.row : entity === User ? user : null,
+      );
       await ctx.job.handle({
         notificationId: 'legacy-event',
         userId: 'u1',
@@ -175,7 +272,7 @@ describe('notification-id delivery commands', () => {
     expect(ctx.sendEach).not.toHaveBeenCalled();
     expect(ctx.em.nativeUpdate).toHaveBeenCalledWith(
       Notification,
-      { id: 'n1' },
+      expect.objectContaining({ id: 'n1', pushLeaseToken: expect.any(String) }),
       expect.objectContaining({ status: 'cancelled' }),
     );
   });
@@ -220,6 +317,23 @@ describe('notification-id delivery commands', () => {
     expect(ctx.em.nativeUpdate).not.toHaveBeenCalled();
   });
 
+  it.each(['missing-notification', 'n1'])(
+    'ignores an orphaned or mismatched-owner legacy delivery (%s)',
+    async (notificationId) => {
+      const { job, sendEach, em } = harness();
+      await job.handle({
+        notificationId,
+        userId: 'other-user',
+        lang: 'en',
+        titleKey: 'title',
+        bodyKey: 'body',
+        args: {},
+      });
+      expect(sendEach).not.toHaveBeenCalled();
+      expect(em.nativeUpdate).not.toHaveBeenCalled();
+    },
+  );
+
   it.each([{ code: 'messaging/server-unavailable' }, undefined])(
     'keeps stored upcoming delivery retryable for a failed FCM response (%j)',
     async (error) => {
@@ -230,7 +344,8 @@ describe('notification-id delivery commands', () => {
       await expect(ctx.job.handle({ notificationId: 'n1' })).rejects.toThrow(
         'FCM notification delivery failed',
       );
-      expect(ctx.em.nativeUpdate).not.toHaveBeenCalled();
+      expect(ctx.row.pushDispatchedAt).toBeUndefined();
+      expect(ctx.row.pushLeaseToken).toBeNull();
     },
   );
 
@@ -269,7 +384,7 @@ describe('notification-id delivery commands', () => {
     expect(JSON.stringify(sendEach.mock.calls)).not.toContain('private');
     expect(em.nativeUpdate).toHaveBeenCalledWith(
       Notification,
-      { id: 'n1' },
+      expect.objectContaining({ id: 'n1', pushLeaseToken: expect.any(String) }),
       expect.objectContaining({ pushDispatchedAt: expect.any(Date) }),
     );
   });
@@ -306,7 +421,10 @@ describe('notification-id delivery commands', () => {
       expect(sendEach).not.toHaveBeenCalled();
       expect(em.nativeUpdate).toHaveBeenCalledWith(
         Notification,
-        { id: 'n1' },
+        expect.objectContaining({
+          id: 'n1',
+          pushLeaseToken: expect.any(String),
+        }),
         expect.objectContaining({ status: 'cancelled' }),
       );
     },
@@ -335,7 +453,10 @@ describe('notification-id delivery commands', () => {
       expect(translate).not.toHaveBeenCalled();
       expect(em.nativeUpdate).toHaveBeenCalledWith(
         Notification,
-        { id: 'n1' },
+        expect.objectContaining({
+          id: 'n1',
+          pushLeaseToken: expect.any(String),
+        }),
         expect.objectContaining({ status: 'cancelled' }),
       );
     },
@@ -344,7 +465,10 @@ describe('notification-id delivery commands', () => {
   it.each([undefined, { type: NotificationType.CAREER_UPDATE }])(
     'suppresses a legacy career update command (%j)',
     async (data) => {
-      const { job, sendEach, findByUser, translate } = harness();
+      const { job, sendEach, findByUser, translate } = harness({
+        id: 'legacy-career',
+        type: NotificationType.CAREER_UPDATE,
+      });
 
       await job.handle({
         notificationId: 'legacy-career',
@@ -399,19 +523,23 @@ describe('notification-id delivery commands', () => {
       expect(sendEach).not.toHaveBeenCalled();
       expect(em.nativeUpdate).toHaveBeenCalledWith(
         Notification,
-        { id: 'n1' },
+        expect.objectContaining({
+          id: 'n1',
+          pushLeaseToken: expect.any(String),
+        }),
         expect.objectContaining({ status: 'cancelled' }),
       );
     },
   );
 
   it('leaves delivery retryable when FCM fails transiently', async () => {
-    const { job, sendEach, em } = harness();
+    const { job, sendEach, row } = harness();
     sendEach.mockRejectedValue(new Error('FCM timeout'));
     await expect(job.handle({ notificationId: 'n1' })).rejects.toThrow(
       'FCM timeout',
     );
-    expect(em.nativeUpdate).not.toHaveBeenCalled();
+    expect(row.pushDispatchedAt).toBeUndefined();
+    expect(row.pushLeaseToken).toBeNull();
   });
 
   it('does not deliver a completion notification to an account pending deletion', async () => {

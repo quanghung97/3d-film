@@ -155,8 +155,13 @@ describe('UsersService language with MikroORM identity map (no database)', () =>
       expect(sendEach).not.toHaveBeenCalled();
       expect(deliveryEm.nativeUpdate).toHaveBeenLastCalledWith(
         Notification,
-        { id: row.id },
-        { status: 'cancelled', nextDispatchAt: null },
+        { id: row.id, pushLeaseToken: expect.any(String) },
+        {
+          status: 'cancelled',
+          nextDispatchAt: null,
+          pushLeaseToken: null,
+          pushLeaseUntil: null,
+        },
       );
 
       await service.updateLanguage(userId, { language });

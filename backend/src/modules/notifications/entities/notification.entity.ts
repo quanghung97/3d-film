@@ -16,6 +16,8 @@ export class Notification extends BaseEntity {
   dueAt?: Date;
   nextDispatchAt?: Date | null;
   pushDispatchedAt?: Date;
+  pushLeaseToken?: string | null;
+  pushLeaseUntil?: Date | null;
 }
 
 export const notificationSchema = new EntitySchema<Notification, BaseEntity>({
@@ -60,6 +62,16 @@ export const notificationSchema = new EntitySchema<Notification, BaseEntity>({
     pushDispatchedAt: {
       type: 'timestamptz',
       fieldName: 'push_dispatched_at',
+      nullable: true,
+    },
+    pushLeaseToken: {
+      type: 'uuid',
+      fieldName: 'push_lease_token',
+      nullable: true,
+    },
+    pushLeaseUntil: {
+      type: 'timestamptz',
+      fieldName: 'push_lease_until',
       nullable: true,
     },
   },

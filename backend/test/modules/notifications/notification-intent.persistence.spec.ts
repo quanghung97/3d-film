@@ -40,6 +40,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
   const historicalId = randomUUID();
   const intentMigration = 'Migration20261013044800_NotificationIntents';
   const feedMigration = 'Migration20261013050224_NotificationFeedOrder';
+  const leaseMigration = 'Migration20261224022732_NotificationPushLease';
   const feedIndex = 'notifications_user_id_status_sent_at_created_at_id_index';
   const future = new Date('2099-01-01T16:00:00Z');
   const past = new Date('2020-01-01T16:00:00Z');
@@ -68,6 +69,11 @@ describeDatabase('Notification intents on PostgreSQL', () => {
         env: process.env,
       },
     );
+  const migrateLease = (script) =>
+    execFileAsync('npm', ['run', script, '--', '--only', leaseMigration], {
+      cwd: process.cwd(),
+      env: process.env,
+    });
 
   beforeAll(async () => {
     client = new Client({
@@ -94,6 +100,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
       ],
     );
     await migrate('db:migration:up');
+    await migrateLease('db:migration:up');
     orm = await MikroORM.init({
       host: process.env.DATABASE_HOST,
       port: Number(process.env.DATABASE_PORT),
@@ -124,6 +131,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
   beforeEach(() => dispatch?.mockClear());
 
   it('preserves historical rows through migration down/up and never replays them', async () => {
+    await migrateLease('db:migration:down');
     const latest = await client.query(
       'select name from mikro_orm_migrations order by id desc limit 1',
     );
@@ -151,6 +159,7 @@ describeDatabase('Notification intents on PostgreSQL', () => {
       { title: 'historical title', body: 'historical body', status: 'sent' },
     ]);
     await migrate('db:migration:up');
+    await migrateLease('db:migration:up');
     await service.dispatchPending();
     expect(dispatch).not.toHaveBeenCalled();
     const row = await orm.em.fork().findOne(Notification, { id: historicalId });

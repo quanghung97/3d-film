@@ -318,14 +318,14 @@ describe('SqsWorkerService', () => {
   });
 
   describe('receive — lane polling (URL resolved by name)', () => {
-    it('always polls MaxNumberOfMessages=10 on the resolved URL', async () => {
+    it('always polls MaxNumberOfMessages=5 on the resolved URL', async () => {
       const worker = await createWorker([LANE]);
       await worker.receive(LANE, 1);
 
       const receives = sendMock.mock.calls.filter(
         (c) => c[0] instanceof ReceiveMessageCommand,
       );
-      expect(receives[0][0].input.MaxNumberOfMessages).toBe(10);
+      expect(receives[0][0].input.MaxNumberOfMessages).toBe(5);
       expect(receives[0][0].input.QueueUrl).toBe(urlFor('jobs-normal'));
     });
 
@@ -358,9 +358,28 @@ describe('SqsWorkerService', () => {
   });
 
   describe('processBatch — bounded concurrency', () => {
-    // HIGH-24: MAX_RECEIVE_BATCH went 1 → 10 and messages within a poll now run
-    // under WORKER_CONCURRENCY instead of strictly one-at-a-time, so a slow
-    // message can no longer head-of-line-block the rest of the batch.
+    // Messages within a poll run under WORKER_CONCURRENCY so a slow message
+    // cannot head-of-line-block the rest of the batch.
+    it('keeps at most five handler executions in flight', async () => {
+      const worker = await createWorker([LANE]);
+      let active = 0;
+      let peak = 0;
+      const processOne = jest
+        .spyOn(worker, 'processOne')
+        .mockImplementation(async () => {
+          active++;
+          peak = Math.max(peak, active);
+          await Promise.resolve();
+          active--;
+          return { action: 'keep' };
+        });
+      await worker.processBatch(
+        LANE,
+        Array.from({ length: 10 }, () => makeMessage()),
+      );
+      expect(processOne).toHaveBeenCalledTimes(10);
+      expect(peak).toBe(5);
+    });
     it('processes every message in a batch (not just the first)', async () => {
       const worker = await createWorker([LANE]);
       const messages = [

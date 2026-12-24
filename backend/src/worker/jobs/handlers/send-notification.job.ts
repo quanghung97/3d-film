@@ -1,10 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
 import { SqsJob, SqsPayloadSchema } from '@common/sqs/decorators';
-import { SqsJobHandler } from '@common/sqs/interfaces';
+import { SqsJobHandler, SqsJobExecutionContext } from '@common/sqs/interfaces';
+import { JobLockBusyError } from '@common/sqs/helpers';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { NotificationType } from '@common/enums';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
@@ -22,6 +24,8 @@ const DEAD_TOKEN_CODES = new Set([
   'messaging/invalid-argument',
   'messaging/invalid-registration-token',
 ]);
+const PUSH_TIMEOUT_SECONDS = 60;
+const PUSH_LEASE_MS = (PUSH_TIMEOUT_SECONDS + 30) * 1000;
 
 /** Old messages remain consumable during a rolling worker deployment. */
 export type LegacySendNotificationCommand = {
@@ -85,7 +89,7 @@ const sendNotificationPayloadSchema: SqsPayloadSchema = {
   },
 };
 
-/** Durable retry state prevents ordinary redelivery after a completed send.
+/** The persisted lease serializes delivery without a transaction during FCM I/O.
  * A crash between FCM and the completion write can still deliver twice. */
 @Injectable()
 @SqsJob({
@@ -93,9 +97,8 @@ const sendNotificationPayloadSchema: SqsPayloadSchema = {
   queue: 'notification',
   tries: 3,
   backoff: [10, 30, 60],
-  timeout: 60,
-  unique: true,
-  uniqueBy: ['notificationId'],
+  timeout: PUSH_TIMEOUT_SECONDS,
+  unique: false,
   payloadSchema: sendNotificationPayloadSchema,
 })
 export class SendNotificationJob implements SqsJobHandler {
@@ -110,104 +113,164 @@ export class SendNotificationJob implements SqsJobHandler {
     private readonly canonicalEntitlement: CanonicalEntitlementService,
   ) {}
 
-  async handle(payload: SendNotificationCommand): Promise<void> {
-    let command: LegacySendNotificationCommand;
-    let stored: Notification | undefined;
+  async handle(
+    payload: SendNotificationCommand,
+    context?: SqsJobExecutionContext,
+  ): Promise<void> {
+    const signal = context?.signal;
+    signal?.throwIfAborted();
     const em = this.em.fork();
-    if (isLegacy(payload)) {
-      const user = await em.findOne(
-        User,
-        { id: payload.userId },
-        { fields: ['id', 'deletionState'] },
-      );
-      if (
-        !user ||
-        (user.deletionState &&
-          user.deletionState !== AccountDeletionState.ACTIVE)
-      )
-        return;
-      command = payload;
-    } else {
-      const row = await em.findOne(Notification, {
-        id: payload.notificationId,
-      });
-      if (
-        !row ||
-        row.status !== NotificationStatus.SENT ||
-        row.pushDispatchedAt ||
-        (row.dueAt && row.dueAt.getTime() > Date.now())
-      )
-        return;
-      const user = await em.findOne(User, { id: row.userId });
-      if (
-        !user ||
-        (user.deletionState &&
-          user.deletionState !== AccountDeletionState.ACTIVE) ||
-        (await this.isStale(em, row, user))
-      ) {
-        await em.nativeUpdate(
-          Notification,
-          { id: row.id },
-          {
-            status: NotificationStatus.CANCELLED,
-            nextDispatchAt: null,
-          },
-        );
-        return;
-      }
-      stored = row;
-      const data = row.data ?? {};
-      command = {
-        notificationId: row.id,
+    // Both legacy and identifier-only producers commit the feed row before SQS publication.
+    const row = await em.findOne(Notification, { id: payload.notificationId });
+    if (!this.isDeliverable(row, payload)) return;
+
+    signal?.throwIfAborted();
+    const now = new Date();
+    const leaseToken = randomUUID();
+    const leaseUntil = new Date(now.getTime() + PUSH_LEASE_MS);
+    const claimed = await em.nativeUpdate(
+      Notification,
+      {
+        id: row.id,
         userId: row.userId,
-        lang: user.language ?? 'en',
-        titleKey: typeof data.titleKey === 'string' ? data.titleKey : row.title,
-        bodyKey: typeof data.bodyKey === 'string' ? data.bodyKey : row.body,
-        args:
-          data.args &&
-          typeof data.args === 'object' &&
-          !Array.isArray(data.args)
-            ? (data.args as Record<string, unknown>)
-            : {},
-        data: this.pushData(row),
-      };
+        status: NotificationStatus.SENT,
+        pushDispatchedAt: null,
+        $and: [
+          { $or: [{ dueAt: null }, { dueAt: { $lte: now } }] },
+          {
+            $or: [{ pushLeaseUntil: null }, { pushLeaseUntil: { $lte: now } }],
+          },
+        ],
+      },
+      { pushLeaseToken: leaseToken, pushLeaseUntil: leaseUntil },
+    );
+    if (!claimed) {
+      const current = await em.findOne(
+        Notification,
+        { id: row.id },
+        { refresh: true },
+      );
+      if (this.isDeliverable(current, payload)) {
+        // Defer the recovery delivery until the current lease expires.
+        const remaining = Math.ceil(
+          ((current.pushLeaseUntil?.getTime() ?? Date.now()) - Date.now()) /
+            1000,
+        );
+        throw new JobLockBusyError(
+          `notification:${row.id}:lease`,
+          Math.max(1, remaining + 1),
+        );
+      }
+      return;
     }
 
-    const type = stored?.type ?? command.data?.type;
+    try {
+      signal?.throwIfAborted();
+      await this.deliver(em, row, payload, leaseToken, leaseUntil, signal);
+    } catch (error) {
+      try {
+        await em.nativeUpdate(
+          Notification,
+          { id: row.id, pushLeaseToken: leaseToken },
+          { pushLeaseToken: null, pushLeaseUntil: null },
+        );
+      } catch (releaseError) {
+        // A failed release remains recoverable when the lease expires.
+        this.logger.warn(
+          { err: releaseError, notificationId: row.id },
+          'Notification delivery lease release failed',
+        );
+      }
+      throw error;
+    }
+  }
+
+  private isDeliverable(
+    row: Notification | null,
+    payload: SendNotificationCommand,
+  ): row is Notification {
+    return (
+      !!row &&
+      row.status === NotificationStatus.SENT &&
+      !row.pushDispatchedAt &&
+      (!row.dueAt || row.dueAt.getTime() <= Date.now()) &&
+      (!isLegacy(payload) || row.userId === payload.userId)
+    );
+  }
+
+  private async deliver(
+    em: EntityManager,
+    row: Notification,
+    payload: SendNotificationCommand,
+    leaseToken: string,
+    leaseUntil: Date,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const finish = async (
+      updates: Partial<Notification> = { pushDispatchedAt: new Date() },
+    ) => {
+      await em.nativeUpdate(
+        Notification,
+        { id: row.id, pushLeaseToken: leaseToken },
+        {
+          ...updates,
+          nextDispatchAt: null,
+          pushLeaseToken: null,
+          pushLeaseUntil: null,
+        },
+      );
+    };
+    const user = await em.findOne(User, { id: row.userId });
+    if (
+      !user ||
+      (user.deletionState &&
+        user.deletionState !== AccountDeletionState.ACTIVE) ||
+      (await this.isStale(em, row, user))
+    ) {
+      await finish({ status: NotificationStatus.CANCELLED });
+      return;
+    }
+
+    const data = row.data ?? {};
+    const command: LegacySendNotificationCommand = isLegacy(payload)
+      ? payload
+      : {
+          notificationId: row.id,
+          userId: row.userId,
+          lang: user.language ?? 'en',
+          titleKey:
+            typeof data.titleKey === 'string' ? data.titleKey : row.title,
+          bodyKey: typeof data.bodyKey === 'string' ? data.bodyKey : row.body,
+          args:
+            data.args &&
+            typeof data.args === 'object' &&
+            !Array.isArray(data.args)
+              ? (data.args as Record<string, unknown>)
+              : {},
+          data: this.pushData(row),
+        };
+
+    const type = isLegacy(payload)
+      ? (command.data?.type ?? row.type)
+      : row.type;
     const completion =
       type === NotificationType.ASK_ANSWERED ||
       type === NotificationType.SYNASTRY_ANSWERED ||
       type === NotificationType.SYNASTRY_FAILED;
-    const finish = async () => {
-      if (stored)
-        await em.nativeUpdate(
-          Notification,
-          { id: stored.id },
-          {
-            pushDispatchedAt: new Date(),
-            nextDispatchAt: null,
-          },
-        );
-    };
     // Retired content is ineligible even when an old delivery remains queued.
     // The cached EntitlementService is intentionally bypassed at delivery.
     if (
       type === NotificationType.CAREER_UPDATE ||
-      (!type &&
+      (isLegacy(payload) &&
         command.titleKey ===
           `notifications.${NotificationType.CAREER_UPDATE}.title`) ||
       (type === NotificationType.PRO_UPSELL &&
         (await this.canonicalEntitlement.getTier(command.userId)) !== 'free')
     ) {
-      if (stored)
-        await em.nativeUpdate(
-          Notification,
-          { id: stored.id },
-          {
-            status: NotificationStatus.CANCELLED,
-          },
-        );
-      await finish();
+      await finish({
+        status: NotificationStatus.CANCELLED,
+        pushDispatchedAt: new Date(),
+      });
       return;
     }
     if (
@@ -232,15 +295,19 @@ export class SendNotificationJob implements SqsJobHandler {
       options,
     );
     const body = this.i18n.translate<string, string>(command.bodyKey, options);
-    const data = {
+    const pushData = {
       ...this.identifiers(command.data),
       recipientUserId: command.userId,
     };
+    signal?.throwIfAborted();
+    if (leaseUntil.getTime() <= Date.now()) {
+      throw new JobLockBusyError(`notification:${row.id}:lease`, 1);
+    }
     const result = await this.firebase.messaging().sendEach(
       tokens.map((token) => ({
         token,
         notification: { title, body },
-        data,
+        data: pushData,
       })),
     );
     const dead = result.responses.flatMap((response, index) =>
@@ -258,6 +325,8 @@ export class SendNotificationJob implements SqsJobHandler {
     ) {
       throw new Error('FCM notification delivery failed');
     }
+    // FCM may resolve after the worker deadline. Record a known success only
+    // if this attempt still owns the lease; a newer attempt stays untouched.
     await finish();
   }
 
