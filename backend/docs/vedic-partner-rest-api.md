@@ -513,20 +513,9 @@ Both modes contain the same twelve Vedic facts, stable IDs and order shared by
 VI/EN. Western wording translates Sanskrit terms into accessible meanings while
 preserving the sidereal zodiac, lunar mansions and life-period system; it does
 not use an independent Western knowledge set.
-Core's partner contract records the source references. LifeLight calls
-`VedicRestClient.getVedicTips(language, mode)` using the user's saved
-`conversationMode` (default `western`), shares a catalog fetch per mode/locale in
-the weekly batch, and rotates deterministically by local calendar week. A
-failed/invalid catalog does not consume the user's weekly marker; retry remains
-possible until that scheduled local day ends, and a failed Western catalog does
-not block Vedic recipients. The intent captures the mode in its delivery context;
-dispatch and the worker cancel a stale tip after the profile mode changes.
-The existing `vedic-tip` notification type and Home tap action remain compatible.
-
-Deploy the mode-aware Core route before this LifeLight scheduler change: older
-Core releases ignore the new query and only serve Sanskrit terminology. REST
-continues to use `REST_TARGET_BASE_URL` and `PARTNER_API_KEY`; the gRPC SDK does
-not provide this endpoint.
+Core's partner contract records the source references for this endpoint.
+LifeLight's weekly learning notifications use the backend's bundled
+[`learning-tips` catalog](../src/i18n/en/learning-tips.json).
 
 ### 4.9 Basic info — `/partner/basic-info/*`
 

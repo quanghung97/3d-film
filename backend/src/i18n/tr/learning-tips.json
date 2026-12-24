@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "yükselen burç"
+    },
+    "nakshatras": {
+      "vedic": "nakşatralar",
+      "western": "Ay konakları"
+    },
+    "grahas": {
+      "vedic": "grahalar",
+      "western": "harita öğeleri"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "gezegen"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Kuzey Ay Düğümü"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Güney Ay Düğümü"
+    },
+    "vimshottari": {
+      "vedic": "Vimshottari Daşa",
+      "western": "gezegen döngüsü"
+    },
+    "major-period": {
+      "vedic": "Mahadaşa",
+      "western": "ana dönem"
+    },
+    "sub-period": {
+      "vedic": "Antardaşa",
+      "western": "alt dönem"
+    },
+    "minor-period": {
+      "vedic": "Pratyantardaşa",
+      "western": "küçük dönem"
+    },
+    "almanac": {
+      "vedic": "Pançanga",
+      "western": "Vedik takvim"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Vara, Nakşatra, Yoga ve Karana",
+      "western": "Ay günü, hafta günü, Ay konağı, Güneş ve Ay boylamlarının toplamı ve yarım Ay günü"
+    },
+    "dasha": {
+      "vedic": "Daşanın",
+      "western": "Dönemin"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Yanlış burcu okuyor olabilirsin 😱",
+      "body": "Batı zodyağı gökyüzüne göre yaklaşık 24° kaymış durumda. Vedik astrolojide burcun bambaşka olabilir."
+    },
+    "curiosity": {
+      "title": "Gerçek burcun hangisi?",
+      "body": "Koç burcundaki biri Vedik astrolojiye göre neden Balık olabilir?"
+    },
+    "reflective": {
+      "title": "Kendini yıllardır yanlış mı tanıyorsun?",
+      "body": "Yaklaşık 24° farkı çok az kişi fark eder. Vedik astrolojiye göre burcun senin hakkında başka bir hikâye anlatabilir."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 burç, 360°, yalnızca 30° senin",
+      "body": "Her burç tam 30° yer kaplar. Senin 30 derecen senin hakkında ne söylüyor? Öğrenmek için dokun."
+    },
+    "curiosity": {
+      "title": "Neden tam 12 burç var?",
+      "body": "Her burç 30° yer kaplar. Bu 360° çemberin ardındaki eski fikri keşfet 🔭"
+    },
+    "reflective": {
+      "title": "Sen tek bir burçtan daha fazlasısın",
+      "body": "Her burç 30° yer kaplar ama haritanda 12 burcun hepsi var. Hangi parça gerçek seni anlatıyor?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "2 saat tüm haritanı değiştirebilir ⏰",
+      "body": "$t(learning-tips.terms.ascendant.{mode}) yaklaşık iki saatte bir değişir. Doğduğun saat tahmininden daha önemli. Seninkine bak."
+    },
+    "curiosity": {
+      "title": "Yükselen burcunu biliyor musun?",
+      "body": "Birçok insan sadece Güneş burcunu bilir. Vedik astrolojide haritanın çıkış noktası $t(learning-tips.terms.ascendant.{mode}). Seninki hangisi?"
+    },
+    "reflective": {
+      "title": "Seni sandığından farklı görüyorlar",
+      "body": "Doğarken doğuda yükselen burca $t(learning-tips.terms.ascendant.{mode}) denir. İnsanların sende ilk gördüğü şeyi keşfet."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Aşk ve para 12 evin içinde",
+      "body": "Vedik haritada 12 ev hayatın farklı alanlarını gösterir. En çok $t(learning-tips.terms.grahas.{mode}) hangi evinde toplanmış?"
+    },
+    "curiosity": {
+      "title": "Sırlarını hangi ev saklıyor?",
+      "body": "8. ev gizli konular ve ani değişimlerle ilişkilidir. Senin sekizinci evinde hangi $t(learning-tips.terms.grahas.{mode}) yer alıyor?"
+    },
+    "reflective": {
+      "title": "Hayatının hangi yönünü ihmal ettin?",
+      "body": "Haritandaki 12 ev, hayatın 12 alanı. Bazısı parlıyor, bazısının kapısını hiç açmadın. Hangisini unuttun?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Güneş burcunu unut, bir de buna bak!",
+      "body": "Vedik astrolojide Ay burcu çoğu zaman daha önemlidir. İçine sakladığın duygu dünyasını açığa çıkarabilir."
+    },
+    "curiosity": {
+      "title": "Ay burcu Hindistan’da niye önce sorulur?",
+      "body": "Raşi, Ay’ın doğumda bulunduğu burç anlamına gelir. Belki seni Güneş burcundan daha iyi tanıyordur 🌙"
+    },
+    "reflective": {
+      "title": "Neden bazen sebepsizce üzülürsün?",
+      "body": "Ay burcun nasıl hissettiğini anlatır. Adını koyamadığın duyguları anlamlandırmana yardım edebilir."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "12 burçla bitmiyor: 27 Ay konağı var ✨",
+      "body": "Vedik astrolojide 13°20′ genişliğinde 27 bölüm var. $t(learning-tips.terms.nakshatras.{mode}), Batı’da pek konuşulmayan bir katmandır."
+    },
+    "curiosity": {
+      "title": "27 Ay konağından hangisi seninki?",
+      "body": "$t(learning-tips.terms.nakshatras.{mode}) olarak anılan 27 bölümün her birinin bir tanrısı ve bir simgesi var. Senin Ay’ın nerede duruyordu? 🌟"
+    },
+    "reflective": {
+      "title": "Doğduğunda Ay neredeydi?",
+      "body": "Ay, 27 bölümün her birinde yaklaşık bir gün kalır. Seninkinin bir tanrısı ve sana anlatacağı bir ders var."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "9 ‘gezegenin’ ikisi görünmez!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) ve $t(learning-tips.terms.south-node.{mode}) gökcismi değil. Dokuz $t(learning-tips.terms.grahas.{mode}) arasında neden sayılıyorlar?"
+    },
+    "curiosity": {
+      "title": "Uranüs nereye gitti? 🪐",
+      "body": "Güneş, Ay, çıplak gözle görülen 5 gezegen ve iki Ay düğümü dokuz $t(learning-tips.terms.grahas.{mode}) grubunu oluşturur. Uranüs neden yok?"
+    },
+    "reflective": {
+      "title": "Seni şekillendiren şey görünmez olabilir",
+      "body": "$t(learning-tips.terms.north-node.{mode}) ve $t(learning-tips.terms.south-node.{mode}) fiziksel cisim değil, ama en çok çekinilenler arasında. Seni nasıl etkiliyorlar?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "Tutulmaların karanlık gölgeleri 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) ve $t(learning-tips.terms.south-node.{mode}) sadece Ay yörüngesindeki iki kesişim noktası, ama en gizemlileri arasında sayılıyor."
+    },
+    "curiosity": {
+      "title": "Ay düğümleri aslında nedir?",
+      "body": "$t(learning-tips.terms.north-node.{mode}) ile $t(learning-tips.terms.south-node.{mode}), Ay’ın yörüngesinin ekliptiği kestiği ve aralarında 180° olan iki noktadır."
+    },
+    "reflective": {
+      "title": "Alıştığın şey mi, arzuladığın şey mi?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) geçmişten taşıdıklarına, $t(learning-tips.terms.north-node.{mode}) ulaşmak istediklerine işaret eder. Haritanda yerini bul."
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "Hayatın 120 yıllık bir döngüde mi?",
+      "body": "Vedik astrolojide $t(learning-tips.terms.vimshottari.{mode}) 120 yıla yayılan dokuz dönem içerir. Sen hangisindesin?"
+    },
+    "curiosity": {
+      "title": "Hangi gökcismi hayatına hükmediyor? ⏳",
+      "body": "Venüs hükmünü 20 yıl sürdürür, Güneş yalnızca altı. Sen kimin dönemindesin? ⏳"
+    },
+    "reflective": {
+      "title": "Bu zorlu dönem ne zaman bitecek?",
+      "body": "Vedik sistemde $t(learning-tips.terms.vimshottari.{mode}) her dönemi bir yöneticiye verir, sonra sıradakine geçer. Senin dönemin ne kadar sürecek?"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Kader 3 katmanlı. Birini mi biliyorsun?",
+      "body": "$t(learning-tips.terms.major-period.{mode}) yıllarca sürer, içinde $t(learning-tips.terms.sub-period.{mode}) ve daha derinde $t(learning-tips.terms.minor-period.{mode}) yer alır. Şu an hangisi seni yönetiyor?"
+    },
+    "curiosity": {
+      "title": "$t(learning-tips.terms.dasha.{mode}) üç katmanı nasıl ayrılır? 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}) ve $t(learning-tips.terms.minor-period.{mode}) matruşka gibi iç içe. Bazı aylarda her şeyin yön değiştirmesi bundan."
+    },
+    "reflective": {
+      "title": "Yıl iyi ama bu ay neden sarsıcı?",
+      "body": "$t(learning-tips.terms.major-period.{mode}) içinde daha kısa ritimler var: $t(learning-tips.terms.sub-period.{mode}) ve $t(learning-tips.terms.minor-period.{mode}). Sen şu an hangisinin etkisindesin?"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Bir $t(learning-tips.terms.planet.{mode}) haritandan geçiyor 👀",
+      "body": "Gökyüzündeki geçişler haritanın evlerini harekete geçirebilir. Bu hafta hangi $t(learning-tips.terms.planet.{mode}) kapını çalıyor?"
+    },
+    "curiosity": {
+      "title": "Satürn haritanda nerede?",
+      "body": "Satürn bir burçtan yaklaşık 2,5 yılda geçer. Şu anda senin Ay burcundan geçiyor mu?"
+    },
+    "reflective": {
+      "title": "Son zamanlarda her şey durdu mu?",
+      "body": "Bir $t(learning-tips.terms.planet.{mode}) haritandaki önemli bir evden geçiyor olabilir. Gökyüzünün hayatından nasıl geçtiğine bak."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "İyi gün mü, kötü gün mü? Takvim bilir 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode}) günü beş öğe üzerinden değerlendirir. Plan yapmadan önce göz at!"
+    },
+    "curiosity": {
+      "title": "‘Pançanga’ aslında ne demek?",
+      "body": "Pancha beş, anga parça demek. Tithi, Vara, Nakşatra, Yoga ve Karana bugün için sana ne söylüyor? 🌓"
+    },
+    "reflective": {
+      "title": "Bazı günler bir şeye başlamamak en iyisi",
+      "body": "Vedik takvim bir gün seçerken beş öğeyi göz önünde bulundurur. Bugün senin günün mü?"
+    }
+  }
+}

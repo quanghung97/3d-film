@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "لاغنا",
+      "western": "البرج الطالع"
+    },
+    "nakshatras": {
+      "vedic": "الناكشاترا",
+      "western": "منازل القمر"
+    },
+    "grahas": {
+      "vedic": "عوامل الغراها",
+      "western": "عناصر الخريطة"
+    },
+    "planet": {
+      "vedic": "غراها",
+      "western": "كوكب"
+    },
+    "north-node": {
+      "vedic": "راهو",
+      "western": "العقدة الشمالية"
+    },
+    "south-node": {
+      "vedic": "كيتو",
+      "western": "العقدة الجنوبية"
+    },
+    "vimshottari": {
+      "vedic": "فيمشوتاري داشا",
+      "western": "دورة الكواكب"
+    },
+    "major-period": {
+      "vedic": "ماهاداشا",
+      "western": "الفترة الكبرى"
+    },
+    "sub-period": {
+      "vedic": "أنتارداشا",
+      "western": "الفترة الفرعية"
+    },
+    "minor-period": {
+      "vedic": "براتيانتراداشا",
+      "western": "الفترة الصغرى"
+    },
+    "almanac": {
+      "vedic": "بانتشانغا",
+      "western": "التقويم الفيدي"
+    },
+    "almanac-parts": {
+      "vedic": "تيثي وفارا وناكشاترا ويوغا وكارانا",
+      "western": "اليوم القمري ويوم الأسبوع والمنزل القمري ومجموع طولَي الشمس والقمر ونصف يوم قمري"
+    },
+    "dasha": {
+      "vedic": "الداشا",
+      "western": "الفترات"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "قد تكون تقرأ عن البرج الخطأ 😱",
+      "body": "ابتعدت دائرة البروج الغربية نحو 24° عن السماء الفعلية. في التنجيم الفيدي، قد يكون برجك مختلفًا تمامًا."
+    },
+    "curiosity": {
+      "title": "ما برجك الحقيقي؟",
+      "body": "لماذا قد يكون المولود في برج الحمل من برج الحوت وفق التنجيم الفيدي؟"
+    },
+    "reflective": {
+      "title": "ربما قرأت نفسك خطأ لسنوات",
+      "body": "هناك فرق يقارب 24° لا ينتبه له كثيرون. وقد يحكي برجك الفيدي قصة أخرى عنك."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 برجًا و360°، منها 30° فقط لك",
+      "body": "يمتد كل برج على 30° بالضبط. ماذا تقول درجاتك الثلاثون عنك؟ اضغط لتكتشف."
+    },
+    "curiosity": {
+      "title": "لماذا يوجد 12 برجًا بالضبط؟",
+      "body": "يمتد كل برج على 30°. اكتشف الفكرة القديمة وراء هذه الدائرة ذات الـ360° 🔭"
+    },
+    "reflective": {
+      "title": "أنت أكثر من برج واحد",
+      "body": "يشغل كل برج 30°، لكن خريطتك تشمل الأبراج الاثني عشر. أي جزء يعبّر عن حقيقتك أكثر؟"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "ساعتان قد تغيّران خريطتك كلها ⏰",
+      "body": "يتغير موقع $t(learning-tips.terms.ascendant.{mode}) كل ساعتين تقريبًا. موعد ولادتك أهم مما تتصور. ألقِ نظرة على موقعه في خريطتك."
+    },
+    "curiosity": {
+      "title": "هل تعرف برجك الطالع؟",
+      "body": "يعرف كثيرون برجهم الشمسي فقط. في التنجيم الفيدي، تبدأ الخريطة من $t(learning-tips.terms.ascendant.{mode}). في أي برج يقع عندك؟"
+    },
+    "reflective": {
+      "title": "قد يراك الآخرون على نحو لم تتوقّعه",
+      "body": "$t(learning-tips.terms.ascendant.{mode}) هو البرج الذي كان يصعد شرقًا عند ولادتك. اكتشف الانطباع الأول الذي تتركه."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "الحب والمال في اثني عشر بيتًا",
+      "body": "تمثل البيوت الاثنا عشر في الخريطة الفيدية نواحي الحياة. أي بيت يضم أكبر عدد من $t(learning-tips.terms.grahas.{mode})؟"
+    },
+    "curiosity": {
+      "title": "أي بيت يخفي أسرارك؟",
+      "body": "يرتبط البيت الثامن بالأسرار والتحوّلات المفاجئة. ما $t(learning-tips.terms.grahas.{mode}) الموجودة في بيتك الثامن؟"
+    },
+    "reflective": {
+      "title": "أي جانب من حياتك أهملته أطول فترة؟",
+      "body": "تمثل البيوت الاثنا عشر اثني عشر جانبًا من حياتك. بعضها مضيء وبعضها لم تفتحه قط. أي بيت نسيته؟"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "انس برجك الشمسي. ألقِ نظرة على هذا!",
+      "body": "غالبًا ما يفضّل التنجيم الفيدي البرج القمري. فهو يكشف عالم المشاعر الذي تحمله في داخلك."
+    },
+    "curiosity": {
+      "title": "لماذا يسأل الناس في الهند عن برج القمر؟",
+      "body": "في الهند، الراشي هو عادةً برج القمر لحظة الولادة. لعلّه يفهمك أكثر من برجك الشمسي 🌙"
+    },
+    "reflective": {
+      "title": "لماذا تحزن في بعض الأيام بلا سبب؟",
+      "body": "برج القمر يتحدث عن طريقة إحساسك. لعلّه يفسّر شعورًا عجزت إلى الآن عن التعبير عنه."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "ليست 12 برجًا فقط، بل 27 منزلًا قمريًا ✨",
+      "body": "يُقسّم الزودياك الفيدي إلى 27 قسمًا من $t(learning-tips.terms.nakshatras.{mode})، بعرض 13°20′ لكل قسم. هذه طبقة خفية يندر ذكرها في الغرب."
+    },
+    "curiosity": {
+      "title": "أي منزل من الـ27 كان فيه قمرك؟",
+      "body": "لكل واحد من $t(learning-tips.terms.nakshatras.{mode}) عرض 13°20′ وإله ورمز خاص. في أيٍّ منها استقر القمر عند ولادتك؟ 🌟"
+    },
+    "reflective": {
+      "title": "أين كان القمر حين وُلدت؟",
+      "body": "يقضي القمر يومًا تقريبًا في كل واحد من منازله الـ27. للمنزل الذي وُلدت فيه إله خاص ودرس يحمله لك."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "اثنان من «الكواكب» التسعة لا يُريان!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) و$t(learning-tips.terms.south-node.{mode}) نقطتان بلا جسم، ومع ذلك تدخلان ضمن $t(learning-tips.terms.grahas.{mode}) التسعة. لماذا؟"
+    },
+    "curiosity": {
+      "title": "أين ذهب أورانوس؟ 🪐",
+      "body": "الشمس والقمر وخمسة كواكب مرئية و$t(learning-tips.terms.north-node.{mode}) و$t(learning-tips.terms.south-node.{mode}) هي عناصر الخريطة التسعة. لماذا غاب أورانوس؟"
+    },
+    "reflective": {
+      "title": "قد يكون أكثر ما يشكّلك غير مرئي",
+      "body": "$t(learning-tips.terms.north-node.{mode}) و$t(learning-tips.terms.south-node.{mode}) ليسا جسمين ماديين، ومع ذلك يثيران الرهبة. كيف يؤثران في حياتك؟"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "ظلال الكسوف والخسوف الغامضة 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) و$t(learning-tips.terms.south-node.{mode}) نقطتان عند تقاطع مدار القمر، لكنهما من أكثر $t(learning-tips.terms.grahas.{mode}) غموضًا وتأثيرًا."
+    },
+    "curiosity": {
+      "title": "ما العقدتان القمريتان؟",
+      "body": "$t(learning-tips.terms.north-node.{mode}) و$t(learning-tips.terms.south-node.{mode}) نقطتان متقابلتان بفارق 180°، حيث يقطع مدار القمر مسار الشمس. أين تقعان في خريطتك؟"
+    },
+    "reflective": {
+      "title": "هل تتجه إلى المألوف أم إلى ما تتوق إليه؟",
+      "body": "ترمز $t(learning-tips.terms.south-node.{mode}) إلى ما تحمله من الماضي، وترمز $t(learning-tips.terms.north-node.{mode}) إلى ما تتوق لبلوغه. موقعهما في خريطتك يكشف اتجاهك."
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "هل تتبع حياتك دورة مدتها 120 عامًا؟",
+      "body": "في التنجيم الفيدي تمتد $t(learning-tips.terms.vimshottari.{mode}) على 120 عامًا وتشمل تسع فترات. في أي منها أنت؟"
+    },
+    "curiosity": {
+      "title": "أي جرم يحكم حياتك الآن؟ ⏳",
+      "body": "تحكم الزهرة عشرين عامًا، والشمس ستة فقط. في فترة أي جرم تعيش؟"
+    },
+    "reflective": {
+      "title": "متى ينتهي هذا الفصل الصعب؟",
+      "body": "في $t(learning-tips.terms.vimshottari.{mode})، يحكم كل فصل من الحياة جرم ثم يسلّم الدور إلى الذي يليه. كم بقي من فصلك؟"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "لقدرك 3 طبقات. هل تعرف واحدة فقط؟",
+      "body": "تستمر $t(learning-tips.terms.major-period.{mode}) سنوات، وفيها $t(learning-tips.terms.sub-period.{mode})، وتحتها $t(learning-tips.terms.minor-period.{mode}). أي طبقة تسيطر الآن؟"
+    },
+    "curiosity": {
+      "title": "كيف تختلف مستويات $t(learning-tips.terms.dasha.{mode}) الثلاثة؟ 🪆",
+      "body": "تتداخل $t(learning-tips.terms.major-period.{mode}) و$t(learning-tips.terms.sub-period.{mode}) و$t(learning-tips.terms.minor-period.{mode}) مثل الدمى الروسية. لذا قد ينقلب كل شيء في بعض الشهور."
+    },
+    "reflective": {
+      "title": "سنة طيبة، فلماذا هذا الشهر صعب؟",
+      "body": "داخل $t(learning-tips.terms.major-period.{mode}) إيقاعات أقصر، منها $t(learning-tips.terms.sub-period.{mode}) و$t(learning-tips.terms.minor-period.{mode}). أيّها يوجّهك الآن؟"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "هناك $t(learning-tips.terms.planet.{mode}) يعبر خريطتك الآن 👀",
+      "body": "قد ينشّط العبور بيوت خريطتك. أي $t(learning-tips.terms.planet.{mode}) يطرق بابك هذا الأسبوع؟"
+    },
+    "curiosity": {
+      "title": "أين زحل في خريطتك؟",
+      "body": "يستغرق زحل نحو عامين ونصف لعبور برج واحد. هل يمر في برجك القمري الآن؟"
+    },
+    "reflective": {
+      "title": "هل تشعر أن كل شيء متوقّف مؤخرًا؟",
+      "body": "قد يعبر $t(learning-tips.terms.planet.{mode}) بيتًا مهمًا من خريطتك. راقب كيف تمرّ السماء عبر حياتك."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "يوم جيد أم سيئ؟ التقويم الفيدي يعرف 📅",
+      "body": "يستند $t(learning-tips.terms.almanac.{mode}) إلى خمسة عوامل لقراءة اليوم. ألقِ نظرة قبل وضع خططك!"
+    },
+    "curiosity": {
+      "title": "ما معنى «بانتشانغا» فعلًا؟",
+      "body": "بانتشا تعني خمسة، وأنغا تعني جزءًا. ماذا يخبرك اليوم تيثي وفارا وناكشاترا ويوغا وكارانا؟ 🌓"
+    },
+    "reflective": {
+      "title": "في بعض الأيام، من الأفضل ألا تبدأ شيئًا",
+      "body": "يراعي التقويم الفيدي خمسة عوامل لاختيار اليوم. هل هذا يومك؟"
+    }
+  }
+}

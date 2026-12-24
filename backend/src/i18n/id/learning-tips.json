@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "ascendant"
+    },
+    "nakshatras": {
+      "vedic": "nakshatra",
+      "western": "rumah Bulan"
+    },
+    "grahas": {
+      "vedic": "graha",
+      "western": "unsur bagan"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "planet"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Simpul Utara"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Simpul Selatan"
+    },
+    "vimshottari": {
+      "vedic": "Vimshottari Dasha",
+      "western": "siklus planet"
+    },
+    "major-period": {
+      "vedic": "Mahadasha",
+      "western": "periode utama"
+    },
+    "sub-period": {
+      "vedic": "Antardasha",
+      "western": "subperiode"
+    },
+    "minor-period": {
+      "vedic": "Pratyantardasha",
+      "western": "periode kecil"
+    },
+    "almanac": {
+      "vedic": "Panchanga",
+      "western": "almanak Veda"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Vara, Nakshatra, Yoga dan Karana",
+      "western": "hari lunar, hari pekan, rumah Bulan, jumlah bujur Surya–Bulan dan setengah hari lunar"
+    },
+    "dasha": {
+      "vedic": "dasha",
+      "western": "periode"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Kamu mungkin membaca zodiak yang salah 😱",
+      "body": "Zodiak Barat bergeser hampir 24° dari langit. Dalam astrologi Veda, zodiakmu bisa benar-benar berbeda."
+    },
+    "curiosity": {
+      "title": "Apa zodiakmu yang sebenarnya?",
+      "body": "Kenapa Aries bisa menjadi Pisces dalam astrologi Veda?"
+    },
+    "reflective": {
+      "title": "Bertahun-tahun salah membaca dirimu?",
+      "body": "Zodiak dan langit berselisih hampir 24°, tapi sedikit yang sadar. Zodiak Veda bisa bercerita lain tentang dirimu."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 zodiak, 360°, hanya 30° milikmu",
+      "body": "Setiap zodiak membentang tepat 30°. Apa yang 30° milikmu ungkap tentang dirimu? Ketuk untuk mencari tahu."
+    },
+    "curiosity": {
+      "title": "Kenapa zodiak berjumlah tepat 12?",
+      "body": "Setiap zodiak mencakup 30°. Temukan gagasan kuno di balik lingkaran 360° ini 🔭"
+    },
+    "reflective": {
+      "title": "Dirimu lebih dari satu zodiak",
+      "body": "Setiap zodiak berukuran 30°, tapi baganmu memuat semua 12. Mana yang paling jujur menggambarkan siapa dirimu?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "Selisih 2 jam bisa mengubah baganmu ⏰",
+      "body": "Tanda $t(learning-tips.terms.ascendant.{mode}) berganti kira-kira dua jam sekali. Jam lahirmu lebih penting dari dugaanmu. Cek tandamu sekarang."
+    },
+    "curiosity": {
+      "title": "Sudah tahu tanda terbitmu?",
+      "body": "Banyak orang hanya tahu zodiak Matahari. Dalam astrologi Veda, baganmu bermula dari $t(learning-tips.terms.ascendant.{mode}). Mana punyamu?"
+    },
+    "reflective": {
+      "title": "Orang melihatmu berbeda dari dugaanmu",
+      "body": "$t(learning-tips.terms.ascendant.{mode}) adalah tanda yang terbit di timur saat kamu lahir. Lihat kesan pertama yang kamu tinggalkan pada orang lain."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Cinta dan uang dalam 12 rumah",
+      "body": "Bagan Veda memetakan bidang kehidupan lewat 12 rumah. Rumah mana yang berisi paling banyak $t(learning-tips.terms.grahas.{mode})?"
+    },
+    "curiosity": {
+      "title": "Rumah mana yang menyimpan rahasiamu?",
+      "body": "Rumah ke-8 terkait rahasia dan perubahan mendadak. $t(learning-tips.terms.grahas.{mode}) apa saja yang ada di rumah ke-8 milikmu?"
+    },
+    "reflective": {
+      "title": "Sisi hidup mana yang lama kamu abaikan?",
+      "body": "Dua belas rumah berarti dua belas sisi hidup. Ada yang bersinar, ada yang tak pernah kamu buka. Mana yang kamu lupa?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Lupakan zodiak Matahari. Lihat yang ini!",
+      "body": "Astrologi Veda sering lebih mengutamakan zodiak Bulan. Ia mengungkap dunia emosi yang jauh di dalam dirimu."
+    },
+    "curiosity": {
+      "title": "Di India, kenapa tanya zodiak Bulan?",
+      "body": "Di India, rashi biasanya zodiak tempat Bulan saat lahir. Bisa jadi ia lebih mengenalmu daripada zodiak Mataharimu 🌙"
+    },
+    "reflective": {
+      "title": "Kenapa kadang kamu sedih tanpa alasan?",
+      "body": "Zodiak Bulan bicara tentang caramu merasa. Mungkin ia menjelaskan hal yang tak bisa kamu ucapkan."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "Tak cuma 12 zodiak, ada 27 rumah Bulan ✨",
+      "body": "Zodiak Veda punya 27 $t(learning-tips.terms.nakshatras.{mode}), masing-masing 13°20′. Ini lapisan rahasia yang jarang dibahas astrologi Barat."
+    },
+    "curiosity": {
+      "title": "Di mana Bulanmu di antara 27 rumah?",
+      "body": "Setiap $t(learning-tips.terms.nakshatras.{mode}) membentang 13°20′ dan punya dewa serta simbolnya. Di mana Bulanmu berdiam? 🌟"
+    },
+    "reflective": {
+      "title": "Di mana Bulan saat kamu lahir?",
+      "body": "Bulan melewati 27 $t(learning-tips.terms.nakshatras.{mode}), sekitar sehari di masing-masing. Rumahmu membawa dewa dan pelajarannya sendiri."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "Dua dari sembilan ‘planet’ tak terlihat!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) dan $t(learning-tips.terms.south-node.{mode}) tidak punya wujud fisik, tapi masuk dalam sembilan $t(learning-tips.terms.grahas.{mode}) Veda. Kenapa?"
+    },
+    "curiosity": {
+      "title": "Ke mana Uranus pergi? 🪐",
+      "body": "Ada sembilan $t(learning-tips.terms.grahas.{mode}): Matahari, Bulan, 5 planet kasatmata, $t(learning-tips.terms.north-node.{mode}) dan $t(learning-tips.terms.south-node.{mode}). Kenapa tidak ada Uranus?"
+    },
+    "reflective": {
+      "title": "Yang membentukmu bisa tak terlihat",
+      "body": "Meski tak berwujud, $t(learning-tips.terms.north-node.{mode}) dan $t(learning-tips.terms.south-node.{mode}) termasuk $t(learning-tips.terms.grahas.{mode}) paling disegani. Apa pengaruhnya buatmu?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "Bayangan tersembunyi di balik gerhana 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) dan $t(learning-tips.terms.south-node.{mode}) cuma dua titik orbit Bulan, tapi dianggap misterius dan berpengaruh."
+    },
+    "curiosity": {
+      "title": "Apa itu $t(learning-tips.terms.north-node.{mode}) dan $t(learning-tips.terms.south-node.{mode})?",
+      "body": "Dua titik pertemuan orbit Bulan dan ekliptika yang terpisah 180°. Di mana letaknya di baganmu?"
+    },
+    "reflective": {
+      "title": "Ke $t(learning-tips.terms.north-node.{mode}) atau $t(learning-tips.terms.south-node.{mode})?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) adalah hal yang kamu bawa dari dulu, $t(learning-tips.terms.north-node.{mode}) hal yang ingin kamu raih. Baganmu menunjukkan posisimu."
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "Hidupmu mengikuti siklus 120 tahun?",
+      "body": "Dalam astrologi Veda, $t(learning-tips.terms.vimshottari.{mode}) mencakup 120 tahun dan sembilan periode. Kamu sedang di periode mana?"
+    },
+    "curiosity": {
+      "title": "$t(learning-tips.terms.planet.{mode}) mana yang mengatur hidupmu? ⏳",
+      "body": "Venus berkuasa 20 tahun, Matahari cuma enam tahun. Sekarang kamu sedang hidup di periode siapa?"
+    },
+    "reflective": {
+      "title": "Kapan masa sulit ini akan usai?",
+      "body": "Dalam $t(learning-tips.terms.vimshottari.{mode}), satu penguasa memimpin tiap babak lalu berganti. Sampai kapan babakmu berjalan?"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Takdir punya 3 lapis. Kenal satu saja?",
+      "body": "$t(learning-tips.terms.major-period.{mode}) berlangsung lama, memuat $t(learning-tips.terms.sub-period.{mode}) dan di dalamnya $t(learning-tips.terms.minor-period.{mode}). Mana yang sedang menguasaimu?"
+    },
+    "curiosity": {
+      "title": "Apa beda tiga tingkatan $t(learning-tips.terms.dasha.{mode})? 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}), dan $t(learning-tips.terms.minor-period.{mode}) bertumpuk seperti boneka Rusia. Itu kenapa ada bulan ketika semua berubah."
+    },
+    "reflective": {
+      "title": "Tahun baik, kenapa bulan ini goyah?",
+      "body": "$t(learning-tips.terms.major-period.{mode}) memuat ritme yang lebih singkat, $t(learning-tips.terms.sub-period.{mode}) dan $t(learning-tips.terms.minor-period.{mode}). Mana yang sedang mengarahkanmu?"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Ada $t(learning-tips.terms.planet.{mode}) melintas di baganmu 👀",
+      "body": "Transit bisa mengaktifkan rumah di baganmu. $t(learning-tips.terms.planet.{mode}) mana yang mampir minggu ini?"
+    },
+    "curiosity": {
+      "title": "Di mana Saturnus dalam baganmu?",
+      "body": "Saturnus butuh sekitar 2,5 tahun untuk melewati satu zodiak. Apakah kini melewati zodiak Bulanmu?"
+    },
+    "reflective": {
+      "title": "Akhir-akhir ini semua terasa buntu?",
+      "body": "Mungkin $t(learning-tips.terms.planet.{mode}) sedang melintas di rumah penting dalam baganmu. Lihat bagaimana langit bergerak melewati hidupmu."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "Hari baik atau buruk? Almanak tahu 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode}) memakai lima faktor untuk membaca hari. Coba lihat sebelum bikin rencana!"
+    },
+    "curiosity": {
+      "title": "Apa arti “Panchanga” sebenarnya?",
+      "body": "Pancha artinya lima, anga berarti bagian. Apa kata Tithi, Vara, Nakshatra, Yoga, dan Karana tentang hari ini? 🌓"
+    },
+    "reflective": {
+      "title": "Ada hari yang tak cocok untuk memulai",
+      "body": "Kalender Veda menimbang lima faktor untuk memilih hari. Apakah ini harimu?"
+    }
+  }
+}

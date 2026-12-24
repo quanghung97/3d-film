@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "拉格纳",
+      "western": "上升星座"
+    },
+    "nakshatras": {
+      "vedic": "纳克沙特拉",
+      "western": "月宿"
+    },
+    "grahas": {
+      "vedic": "格拉哈",
+      "western": "星盘要素"
+    },
+    "planet": {
+      "vedic": "格拉哈",
+      "western": "行星"
+    },
+    "north-node": {
+      "vedic": "罗睺",
+      "western": "北交点"
+    },
+    "south-node": {
+      "vedic": "计都",
+      "western": "南交点"
+    },
+    "vimshottari": {
+      "vedic": "维姆绍塔里大运",
+      "western": "行星周期"
+    },
+    "major-period": {
+      "vedic": "大运",
+      "western": "主周期"
+    },
+    "sub-period": {
+      "vedic": "分运",
+      "western": "子周期"
+    },
+    "minor-period": {
+      "vedic": "细分运",
+      "western": "次级周期"
+    },
+    "almanac": {
+      "vedic": "潘昌加历",
+      "western": "吠陀历"
+    },
+    "almanac-parts": {
+      "vedic": "太阴日、星期、月宿、瑜伽和半太阴日",
+      "western": "太阴日、星期、月宿、日月黄经之和与半太阴日"
+    },
+    "dasha": {
+      "vedic": "达莎",
+      "western": "运势周期"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "你可能一直在看错自己的星座 😱",
+      "body": "西方黄道与星空实际位置已相差近24°。按吠陀占星，你的星座可能完全不同。"
+    },
+    "curiosity": {
+      "title": "你真正的星座是什么？",
+      "body": "为什么白羊座在吠陀占星里可能是双鱼座？"
+    },
+    "reflective": {
+      "title": "你可能误解了自己好多年",
+      "body": "黄道偏差了近24°，却很少有人留意。换成吠陀星座，你听到的也许是关于自己的另一个故事。"
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12个星座，360°，只有30°属于你",
+      "body": "每个黄道星座正好占30°。你的这30°透露了什么？点开看看。"
+    },
+    "curiosity": {
+      "title": "黄道为什么刚好有12个星座？",
+      "body": "每个星座都占30°。来看看这个360°圆环背后的古老逻辑 🔭"
+    },
+    "reflective": {
+      "title": "你不只有一个星座",
+      "body": "每个星座只占30°，但你的星盘包含全部12个星座。哪一部分最能说明真实的你？"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "相差2小时，整张星盘都可能变 ⏰",
+      "body": "$t(learning-tips.terms.ascendant.{mode})大约每两小时换一个星座，所以出生时刻比你想的更重要。看看你的在哪儿。"
+    },
+    "curiosity": {
+      "title": "你知道自己的上升星座吗？",
+      "body": "很多人只知道太阳星座，吠陀星盘却从$t(learning-tips.terms.ascendant.{mode})开始。你的在哪一个星座？"
+    },
+    "reflective": {
+      "title": "别人眼中的你，和你想的不一样",
+      "body": "你出生时从东方地平线升起的$t(learning-tips.terms.ascendant.{mode})，代表你给人的第一印象。看看他们眼中的你是什么样。"
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "爱情和金钱都在十二宫里",
+      "body": "吠陀星盘用十二宫对应不同生活领域。你的哪一宫聚集了最多$t(learning-tips.terms.grahas.{mode})？"
+    },
+    "curiosity": {
+      "title": "哪一宫藏着你的秘密？",
+      "body": "第八宫与隐秘之事和突发转折有关。你的第八宫有哪些$t(learning-tips.terms.grahas.{mode})？"
+    },
+    "reflective": {
+      "title": "你把生活的哪一面搁置最久？",
+      "body": "星盘的十二宫对应十二个领域。有些宫灯火通明，有些门你至今没打开。你忘了哪一扇？"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "先别看太阳星座，看看这个！",
+      "body": "吠陀占星往往更看重月亮星座。它揭示你内心不轻易让人看见的情绪世界。"
+    },
+    "curiosity": {
+      "title": "为什么印度人先问月亮星座？",
+      "body": "在印度，拉希通常指你出生时月亮所在的星座。也许它比太阳星座更懂你 🌙"
+    },
+    "reflective": {
+      "title": "为什么有些日子会莫名难过？",
+      "body": "月亮星座是你出生时月亮所在的星座，讲的是你的感受方式。它也许能解释那些难以言说的情绪。"
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "不止十二星座，还有二十七月宿 ✨",
+      "body": "吠陀占星把黄道分为27个$t(learning-tips.terms.nakshatras.{mode})，每段13°20′。这一层秘密，西方占星很少提起。"
+    },
+    "curiosity": {
+      "title": "哪一个月宿属于你？",
+      "body": "每个$t(learning-tips.terms.nakshatras.{mode})跨度13°20′，有专属的守护神和象征。你出生时月亮落在哪一宿？🌟"
+    },
+    "reflective": {
+      "title": "你出生时，月亮在哪一宿？",
+      "body": "月亮大约每天经过一个$t(learning-tips.terms.nakshatras.{mode})。你的那一宿有自己的守护神，也有自己的功课。"
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "九个星盘要素中有两个隐形「行星」！",
+      "body": "$t(learning-tips.terms.north-node.{mode})与$t(learning-tips.terms.south-node.{mode})没有实体，却列入吠陀占星的九个$t(learning-tips.terms.grahas.{mode})。为什么？"
+    },
+    "curiosity": {
+      "title": "天王星去哪了？🪐",
+      "body": "九个$t(learning-tips.terms.grahas.{mode})包括太阳、月亮、五颗肉眼可见的行星，以及$t(learning-tips.terms.north-node.{mode})和$t(learning-tips.terms.south-node.{mode})。为什么没有天王星？"
+    },
+    "reflective": {
+      "title": "塑造你的事物有时看不见",
+      "body": "$t(learning-tips.terms.north-node.{mode})与$t(learning-tips.terms.south-node.{mode})不是天体，却是最让人留意的$t(learning-tips.terms.grahas.{mode})之一。它们正怎样影响你？"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "$t(learning-tips.terms.north-node.{mode})与$t(learning-tips.terms.south-node.{mode})，日月食的影子 🌑",
+      "body": "它们只是月球轨道上的两个交点，却被视为最神秘、影响最大的$t(learning-tips.terms.grahas.{mode})。"
+    },
+    "curiosity": {
+      "title": "$t(learning-tips.terms.north-node.{mode})和$t(learning-tips.terms.south-node.{mode})究竟是什么？",
+      "body": "它们是月球轨道与黄道的两个交点，相隔180°。它们在你星盘的哪里？"
+    },
+    "reflective": {
+      "title": "你在走向$t(learning-tips.terms.north-node.{mode})还是$t(learning-tips.terms.south-node.{mode})？",
+      "body": "$t(learning-tips.terms.south-node.{mode})指向你带来的旧模式，$t(learning-tips.terms.north-node.{mode})指向你热切想抵达的方向。看看你在星盘的哪里。"
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "你的人生有120年的周期吗？",
+      "body": "$t(learning-tips.terms.vimshottari.{mode})将120年分成九段，每段都有一颗主星。你走到哪一段了？"
+    },
+    "curiosity": {
+      "title": "哪个$t(learning-tips.terms.planet.{mode})正在主宰你的人生？⏳",
+      "body": "有的主星掌管20年，例如金星；有的只有6年，例如太阳。你正经历哪一颗星的阶段？"
+    },
+    "reflective": {
+      "title": "这段艰难时期何时过去？",
+      "body": "按$t(learning-tips.terms.vimshottari.{mode})，人生每一章由一颗星主导，之后交给下一颗。你的这一章还剩多久？"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "运势有三层，你只知道第一层？",
+      "body": "$t(learning-tips.terms.major-period.{mode})持续数年，里面还有$t(learning-tips.terms.sub-period.{mode})，再往里是$t(learning-tips.terms.minor-period.{mode})。哪个层级在影响你？"
+    },
+    "curiosity": {
+      "title": "三个$t(learning-tips.terms.dasha.{mode})层级有什么区别？🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode})、$t(learning-tips.terms.sub-period.{mode})和$t(learning-tips.terms.minor-period.{mode})像套娃一样相互嵌套。理解它们，就知道为什么有些月份突然变了。"
+    },
+    "reflective": {
+      "title": "这一年还不错，怎么这个月不顺？",
+      "body": "$t(learning-tips.terms.major-period.{mode})里还有较短的$t(learning-tips.terms.sub-period.{mode})和$t(learning-tips.terms.minor-period.{mode})。看看现在是哪一道节奏在影响你。"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "一个$t(learning-tips.terms.planet.{mode})正在经过你的星盘 👀",
+      "body": "行运会触及星盘中的不同宫位。本周是哪个$t(learning-tips.terms.planet.{mode})来敲门？"
+    },
+    "curiosity": {
+      "title": "土星正在经过你星盘的哪里？",
+      "body": "土星大约每两年半跨过一个星座。它现在是否正在经过你的月亮星座？"
+    },
+    "reflective": {
+      "title": "最近是不是事事停滞？",
+      "body": "一个$t(learning-tips.terms.planet.{mode})也许正经过星盘中的重要宫位。看看天空如何从你的人生里经过。"
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "今天好不好？吠陀历知道 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode})通过五个因素解读每一天。安排计划前先看看吧！"
+    },
+    "curiosity": {
+      "title": "「潘昌加」到底是什么意思？",
+      "body": "Pancha 指「五」，anga 指「部分」，对应太阴日、星期、月宿、瑜伽与半太阴日。今天它们会怎样解读你的日子？🌓"
+    },
+    "reflective": {
+      "title": "有些日子不适合开始新事",
+      "body": "吠陀历根据五个因素选日子。今天是属于你的那一天吗？"
+    }
+  }
+}

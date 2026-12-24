@@ -65,47 +65,6 @@ describe('VedicRestClient', () => {
     },
   );
 
-  it('loads the shared localized tips catalog with the partner key', async () => {
-    const catalog = { tips: [{ id: 'jyotish-01', text: 'Một góc nhìn.' }] };
-    (global.fetch as jest.Mock).mockResolvedValue({
-      ok: true,
-      json: async () => catalog,
-    });
-    await expect(service.getVedicTips('vi')).resolves.toEqual(catalog.tips);
-    expect(global.fetch).toHaveBeenCalledWith(
-      'http://localhost:3000/api/v1/partner/vedic-tips',
-      expect.objectContaining({
-        headers: {
-          Authorization: 'Bearer sk_test_key',
-          'Accept-Language': 'vi',
-        },
-        signal: expect.any(AbortSignal),
-      }),
-    );
-  });
-
-  it.each(['western', 'vedic'])(
-    'passes the requested %s tips mode without changing the locale or partner authentication',
-    async (mode) => {
-      const catalog = {
-        tips: [{ id: `${mode}-tip`, text: 'A learning tip.' }],
-      };
-      global.fetch.mockResolvedValue({ ok: true, json: async () => catalog });
-      await expect(service.getVedicTips('vi', mode)).resolves.toEqual(
-        catalog.tips,
-      );
-      expect(global.fetch).toHaveBeenCalledWith(
-        `http://localhost:3000/api/v1/partner/vedic-tips?mode=${mode}`,
-        expect.objectContaining({
-          headers: {
-            Authorization: 'Bearer sk_test_key',
-            'Accept-Language': 'vi',
-          },
-        }),
-      );
-    },
-  );
-
   it('findOrCreateCustomer() POSTs /partner/customers with Bearer <PARTNER_API_KEY>', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

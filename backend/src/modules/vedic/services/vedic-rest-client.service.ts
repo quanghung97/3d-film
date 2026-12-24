@@ -11,8 +11,6 @@ import type {
   FindOrCreateCustomerDto,
   GetDashaTimelineDto,
   DashaTimelineResult,
-  VedicTip,
-  BasicInfoMode,
   CalculateNumerologyInput,
   NumerologyResult,
   SkyEphemeris,
@@ -102,7 +100,6 @@ export class VedicRestClient {
   async getChart(chartId: string): Promise<CreateChartResult> {
     return this.get<CreateChartResult>(
       `/partner/charts/${encodeURIComponent(chartId)}`,
-      {},
     );
   }
 
@@ -122,19 +119,6 @@ export class VedicRestClient {
       '/partner/dasha/pratyantardasha',
       dto,
     );
-  }
-
-  /** Mode-specific partner catalog; omitted mode preserves the legacy Vedic call. */
-  async getVedicTips(
-    language: string,
-    mode?: BasicInfoMode,
-  ): Promise<VedicTip[]> {
-    const catalog = await this.get<{ tips: VedicTip[] }>(
-      '/partner/vedic-tips',
-      { mode },
-      language,
-    );
-    return catalog.tips;
   }
 
   /** POST /partner/compatibility → { id, result } — two persisted chart ids. */
@@ -189,27 +173,10 @@ export class VedicRestClient {
     return true;
   }
 
-  /** GET with query-string building + the shared 2xx/`VedicRestError` contract. */
-  private async get<T>(
-    path: string,
-    query: Record<string, string | number | undefined>,
-    language?: string,
-  ): Promise<T> {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== '') {
-        params.set(key, String(value));
-      }
-    }
-    const res = await this.doFetch(
-      `${this.baseUrl}${path}${params.size ? `?${params.toString()}` : ''}`,
-      {
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          ...(language ? { 'Accept-Language': language } : {}),
-        },
-      },
-    );
+  private async get<T>(path: string): Promise<T> {
+    const res = await this.doFetch(`${this.baseUrl}${path}`, {
+      headers: { Authorization: `Bearer ${this.apiKey}` },
+    });
     if (!res.ok) {
       throw await this.toError(res);
     }

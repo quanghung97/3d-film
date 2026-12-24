@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "Cung Mọc"
+    },
+    "nakshatras": {
+      "vedic": "nakshatra",
+      "western": "vùng sao Mặt Trăng"
+    },
+    "grahas": {
+      "vedic": "graha",
+      "western": "yếu tố lá số"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "hành tinh"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Nút Bắc"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Nút Nam"
+    },
+    "vimshottari": {
+      "vedic": "Vimshottari Dasha",
+      "western": "chu kỳ hành tinh"
+    },
+    "major-period": {
+      "vedic": "Mahadasha",
+      "western": "Giai đoạn chính"
+    },
+    "sub-period": {
+      "vedic": "Antardasha",
+      "western": "giai đoạn phụ"
+    },
+    "minor-period": {
+      "vedic": "Pratyantardasha",
+      "western": "giai đoạn nhỏ"
+    },
+    "almanac": {
+      "vedic": "Panchanga",
+      "western": "Lịch Vệ Đà"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Vara, Nakshatra, Yoga, Karana",
+      "western": "ngày trăng, thứ, vùng sao, tổng kinh độ Mặt Trời và Mặt Trăng, nửa ngày trăng"
+    },
+    "dasha": {
+      "vedic": "dasha",
+      "western": "giai đoạn"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Bạn có thể đang đọc nhầm cung của mình 😱",
+      "body": "Hoàng đạo phương Tây đã lệch gần 24° so với bầu trời thật. Theo chiêm tinh Vệ Đà, cung của bạn có thể khác hẳn."
+    },
+    "curiosity": {
+      "title": "Cung hoàng đạo thật của bạn là gì?",
+      "body": "Vì sao người Bạch Dương có thể là Song Ngư trong chiêm tinh Vệ Đà?"
+    },
+    "reflective": {
+      "title": "Có thể bạn đã hiểu sai về mình nhiều năm",
+      "body": "Bầu trời đã lệch gần 24° mà ít ai để ý. Chiêm tinh Vệ Đà đo lại từ đầu, và cung thật có thể kể khác về bạn."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 cung, 360°, chỉ 30° thuộc về bạn",
+      "body": "Mỗi cung hoàng đạo chiếm đúng 30 độ trên bầu trời. 30 độ của bạn đang nói gì về bạn? Mở ra để biết."
+    },
+    "curiosity": {
+      "title": "Vì sao hoàng đạo có đúng 12 cung?",
+      "body": "Không hơn, không kém, mỗi cung rộng đúng 30°. Khám phá logic cổ xưa đằng sau vòng tròn 360° này 🔭"
+    },
+    "reflective": {
+      "title": "Bạn không chỉ là một cung hoàng đạo",
+      "body": "Mỗi cung chỉ rộng 30°, nhưng lá số của bạn trải đủ cả 12. Mảnh nào đang nói đúng nhất về con người thật của bạn?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "Sinh lệch 2 tiếng, lá số khác hẳn! ⏰",
+      "body": "Cung Mọc (Lagna) đổi khoảng mỗi 2 giờ, nên giờ sinh quan trọng hơn bạn tưởng rất nhiều. Xem $t(learning-tips.terms.ascendant.{mode}) của bạn ngay."
+    },
+    "curiosity": {
+      "title": "Bạn đã biết Cung Mọc của mình chưa?",
+      "body": "Nhiều người chỉ biết cung Mặt Trời, nhưng trong chiêm tinh Vệ Đà, $t(learning-tips.terms.ascendant.{mode}) mới là điểm khởi đầu. $t(learning-tips.terms.ascendant.{mode}) của bạn là gì?"
+    },
+    "reflective": {
+      "title": "Người khác nhìn bạn khác bạn nghĩ đấy",
+      "body": "Cung Mọc, cung ở chân trời phía đông lúc bạn sinh, là ấn tượng đầu tiên bạn để lại. Xem họ đang thấy gì ở bạn."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Cả tình lẫn tiền đều nằm trong 12 nhà",
+      "body": "Lá số Vệ Đà dùng 12 nhà để soi chiếu mọi mặt cuộc đời. Nhà nào của bạn đang đông $t(learning-tips.terms.grahas.{mode}) nhất?"
+    },
+    "curiosity": {
+      "title": "Nhà nào trong lá số giữ bí mật của bạn?",
+      "body": "Trong 12 nhà, nhà thứ 8 gắn với những điều ẩn giấu và các biến cố bất ngờ. Nhà 8 của bạn có $t(learning-tips.terms.grahas.{mode}) nào đang ở?"
+    },
+    "reflective": {
+      "title": "Khía cạnh nào bạn bỏ quên lâu nhất?",
+      "body": "12 nhà trong lá số là 12 mảng đời, có nhà sáng rực, có nhà bạn chưa từng mở. Căn nhà bị bỏ quên của bạn là căn nào?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Quên cung Mặt Trời đi, xem cung này!",
+      "body": "Chiêm tinh Vệ Đà thường coi trọng cung Mặt Trăng hơn cả. Nó tiết lộ thế giới cảm xúc sâu kín trong bạn."
+    },
+    "curiosity": {
+      "title": "Vì sao người Ấn hỏi cung Trăng trước?",
+      "body": "Ở Ấn Độ, 'rashi' của một người thường là cung chứa Mặt Trăng lúc sinh. Có thể nó hiểu bạn hơn cung Mặt Trời đấy 🌙"
+    },
+    "reflective": {
+      "title": "Vì sao có những ngày bạn buồn vô cớ?",
+      "body": "Cung Mặt Trăng, nơi Mặt Trăng đứng lúc bạn sinh, nói về cách bạn cảm nhận. Nó có thể giải thích điều bạn chưa gọi tên."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "Không chỉ 12 cung, còn 27 chòm sao ✨",
+      "body": "Chiêm tinh Vệ Đà chia hoàng đạo thành 27 $t(learning-tips.terms.nakshatras.{mode}), mỗi chòm 13°20'. Lớp bí mật phương Tây hiếm khi nhắc tới."
+    },
+    "curiosity": {
+      "title": "Bạn thuộc chòm nào trong 27 chòm sao?",
+      "body": "Mỗi $t(learning-tips.terms.nakshatras.{mode}) rộng 13°20' và có một vị thần, một biểu tượng riêng. Mặt Trăng của bạn đang ngự ở chòm nào? 🌟"
+    },
+    "reflective": {
+      "title": "Đêm bạn sinh ra, Mặt Trăng ghé chòm nào?",
+      "body": "Mặt Trăng đi qua 27 $t(learning-tips.terms.nakshatras.{mode}), mỗi chòm chừng một ngày. Chòm của bạn có vị thần riêng và bài học riêng."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "9 $t(learning-tips.terms.grahas.{mode}), 2 'hành tinh' vô hình!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) và $t(learning-tips.terms.south-node.{mode}) không có hình hài thật, vậy mà vẫn nằm trong chín $t(learning-tips.terms.grahas.{mode}) của chiêm tinh Vệ Đà. Vì sao?"
+    },
+    "curiosity": {
+      "title": "Sao Thiên Vương đi đâu mất rồi? 🪐",
+      "body": "Chín $t(learning-tips.terms.grahas.{mode}) cổ điển gồm Mặt Trời, Mặt Trăng, 5 hành tinh thấy bằng mắt thường, $t(learning-tips.terms.north-node.{mode}) và $t(learning-tips.terms.south-node.{mode}). Vì sao vậy?"
+    },
+    "reflective": {
+      "title": "Thứ ảnh hưởng bạn nhất có khi vô hình",
+      "body": "$t(learning-tips.terms.north-node.{mode}) và $t(learning-tips.terms.south-node.{mode}) không phải thiên thể, vậy mà là hai $t(learning-tips.terms.grahas.{mode}) được dè chừng nhất. Chúng tác động đến bạn thế nào?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "$t(learning-tips.terms.north-node.{mode}) & $t(learning-tips.terms.south-node.{mode}): bóng tối nhật thực 🌑",
+      "body": "Chỉ là hai giao điểm trên quỹ đạo Mặt Trăng, nhưng lại được xem là những $t(learning-tips.terms.grahas.{mode}) bí ẩn và nhiều ảnh hưởng nhất."
+    },
+    "curiosity": {
+      "title": "$t(learning-tips.terms.north-node.{mode}) và $t(learning-tips.terms.south-node.{mode}) thực ra là gì?",
+      "body": "Hai điểm vô hình nơi quỹ đạo Mặt Trăng cắt hoàng đạo, luôn đối diện nhau 180°. Chúng nằm ở đâu trong lá số của bạn?"
+    },
+    "reflective": {
+      "title": "Bạn đang đi về phía $t(learning-tips.terms.north-node.{mode}) hay $t(learning-tips.terms.south-node.{mode})?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) gắn với điều bạn mang theo từ trước, $t(learning-tips.terms.north-node.{mode}) với điều bạn khao khát chạm tới. Lá số cho thấy bạn đang ở đâu."
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "Đời bạn chạy theo chu kỳ 120 năm?!",
+      "body": "Trong $t(learning-tips.terms.vimshottari.{mode}), 120 năm chia thành 9 giai đoạn, mỗi $t(learning-tips.terms.planet.{mode}) cai quản một chặng. Bạn đang ở chặng nào?"
+    },
+    "curiosity": {
+      "title": "Sao nào đang cai quản đời bạn? ⏳",
+      "body": "Có $t(learning-tips.terms.planet.{mode}) nắm quyền 20 năm (Sao Kim), có $t(learning-tips.terms.planet.{mode}) chỉ 6 năm (Mặt Trời). Bạn đang ở giai đoạn của $t(learning-tips.terms.planet.{mode}) nào?"
+    },
+    "reflective": {
+      "title": "Giai đoạn khó khăn này bao giờ kết thúc?",
+      "body": "Theo $t(learning-tips.terms.vimshottari.{mode}), mỗi chặng do một $t(learning-tips.terms.planet.{mode}) dẫn dắt rồi trao cho $t(learning-tips.terms.planet.{mode}) khác. Xem chặng của bạn còn bao lâu."
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Vận hạn có tới 3 tầng, bạn mới biết 1?",
+      "body": "$t(learning-tips.terms.major-period.{mode}) kéo dài nhiều năm, trong đó là $t(learning-tips.terms.sub-period.{mode}), sâu hơn là $t(learning-tips.terms.minor-period.{mode}). Tầng nào đang chi phối bạn?"
+    },
+    "curiosity": {
+      "title": "3 cấp $t(learning-tips.terms.dasha.{mode}) khác nhau thế nào? 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}), $t(learning-tips.terms.minor-period.{mode}) lồng nhau như búp bê Nga. Hiểu vì sao có tháng mọi thứ đổi chiều."
+    },
+    "reflective": {
+      "title": "Năm ổn, sao tháng này lại chênh vênh?",
+      "body": "Trong mỗi $t(learning-tips.terms.major-period.{mode}) còn $t(learning-tips.terms.sub-period.{mode}) và $t(learning-tips.terms.minor-period.{mode}), những nhịp ngắn hơn. Xem nhịp nào đang chi phối bạn."
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Một $t(learning-tips.terms.planet.{mode}) đang đi qua lá số bạn 👀",
+      "body": "Quá cảnh của các $t(learning-tips.terms.planet.{mode}) có thể khuấy động từng nhà trong lá số. Xem $t(learning-tips.terms.planet.{mode}) nào đang 'gõ cửa' bạn tuần này."
+    },
+    "curiosity": {
+      "title": "Sao Thổ đang ở đâu với lá số của bạn?",
+      "body": "Sao Thổ mất khoảng 2,5 năm để đi qua một cung. Quá cảnh của nó có đang chạm vào cung Mặt Trăng của bạn không?"
+    },
+    "reflective": {
+      "title": "Có phải dạo này mọi thứ cứ chững lại?",
+      "body": "Có thể một $t(learning-tips.terms.planet.{mode}) đang quá cảnh qua một nhà quan trọng. Xem bầu trời đang đi ngang đời bạn thế nào."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "Hôm nay tốt hay xấu? Lịch Vệ Đà biết 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode}) xét $t(learning-tips.terms.almanac-parts.{mode}). Xem trước khi lên lịch!"
+    },
+    "curiosity": {
+      "title": "Bạn có biết 'Panchanga' nghĩa là gì?",
+      "body": "'Pancha' là năm, 'anga' là phần: Tithi, Vara, Nakshatra, Yoga, Karana. Hôm nay chúng nói gì với bạn? 🌓"
+    },
+    "reflective": {
+      "title": "Có những ngày không nên bắt đầu gì cả",
+      "body": "Lịch Vệ Đà xét 5 yếu tố Tithi, Vara, Nakshatra, Yoga, Karana để chọn ngày. Hôm nay có phải ngày của bạn không?"
+    }
+  }
+}

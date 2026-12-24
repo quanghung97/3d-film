@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "ascendant"
+    },
+    "nakshatras": {
+      "vedic": "nakshatra’s",
+      "western": "maanhuizen"
+    },
+    "grahas": {
+      "vedic": "graha’s",
+      "western": "horoscoopfactoren"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "planeet"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Noordelijke maansknoop"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Zuidelijke maansknoop"
+    },
+    "vimshottari": {
+      "vedic": "Vimshottari Dasha",
+      "western": "planeetcyclus"
+    },
+    "major-period": {
+      "vedic": "Mahadasha",
+      "western": "hoofdperiode"
+    },
+    "sub-period": {
+      "vedic": "Antardasha",
+      "western": "subperiode"
+    },
+    "minor-period": {
+      "vedic": "Pratyantardasha",
+      "western": "kleine periode"
+    },
+    "almanac": {
+      "vedic": "Panchanga",
+      "western": "vedische almanak"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Vara, Nakshatra, Yoga en Karana",
+      "western": "lunaire dag, weekdag, maanhuis, som Zon-Maan en halve lunaire dag"
+    },
+    "dasha": {
+      "vedic": "dasha",
+      "western": "periode"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Lees je het verkeerde sterrenbeeld? 😱",
+      "body": "De westerse dierenriem wijkt bijna 24° af van de hemel. Je vedische sterrenbeeld kan heel anders zijn."
+    },
+    "curiosity": {
+      "title": "Wat is jouw echte sterrenbeeld?",
+      "body": "Waarom kan een Ram volgens de vedische astrologie een Vis zijn?"
+    },
+    "reflective": {
+      "title": "Heb je jezelf al jaren verkeerd gezien?",
+      "body": "Bijna 24° verschil en haast niemand merkt het. Volgens je vedische teken kan jouw verhaal heel anders zijn."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 tekens, 360°, maar 30° van jou",
+      "body": "Elk teken is precies 30°. Wat zeggen jouw 30 graden over jou? Tik en ontdek het."
+    },
+    "curiosity": {
+      "title": "Waarom zijn er precies twaalf tekens?",
+      "body": "Elk teken beslaat 30°. Ontdek de oude gedachte achter deze cirkel van 360° 🔭"
+    },
+    "reflective": {
+      "title": "Je bent meer dan één sterrenbeeld",
+      "body": "Elk teken telt 30°, maar je horoscoop bevat ze alle twaalf. Welk teken laat het beste zien wie jij bent?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "2 uur kan je hele horoscoop veranderen ⏰",
+      "body": "Je $t(learning-tips.terms.ascendant.{mode}) verandert ongeveer om de twee uur. Je geboortetijd telt meer mee dan je denkt. Kijk welk teken je hebt."
+    },
+    "curiosity": {
+      "title": "Ken je jouw ascendant?",
+      "body": "Veel mensen kennen alleen hun zonneteken. In de vedische astrologie begint het bij je $t(learning-tips.terms.ascendant.{mode}). Wat is die van jou?"
+    },
+    "reflective": {
+      "title": "Anderen zien je anders dan je denkt",
+      "body": "Je $t(learning-tips.terms.ascendant.{mode}) kwam bij je geboorte op in het oosten. Ontdek welke eerste indruk jij achterlaat."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Liefde en geld in twaalf huizen",
+      "body": "In een vedische horoscoop staan twaalf huizen voor levensgebieden. Welk huis heeft de meeste $t(learning-tips.terms.grahas.{mode})?"
+    },
+    "curiosity": {
+      "title": "Welk huis bewaart je geheimen?",
+      "body": "Het achtste huis gaat over geheimen en onverwachte wendingen. Welke $t(learning-tips.terms.grahas.{mode}) staan er bij jou?"
+    },
+    "reflective": {
+      "title": "Welk deel van je leven laat je liggen?",
+      "body": "Je horoscoop heeft twaalf huizen. Sommige stralen, andere heb je nooit geopend. Welk huis ben je vergeten?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Vergeet je zonneteken. Kijk eens hier!",
+      "body": "In de vedische astrologie krijgt het maanteken vaak voorrang. Het zegt iets over de gevoelens diep vanbinnen."
+    },
+    "curiosity": {
+      "title": "Waarom vraagt men in India naar de Maan?",
+      "body": "In India is je rashi meestal het teken waarin de Maan stond bij je geboorte. Kent het je beter dan je zonneteken? 🌙"
+    },
+    "reflective": {
+      "title": "Waarom ben je soms zomaar verdrietig?",
+      "body": "Je maanteken vertelt hoe je je voelt. Het kan woorden geven aan wat je zelf niet kunt benoemen."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "12 tekens én 27 verborgen maanhuizen ✨",
+      "body": "De vedische dierenriem telt 27 $t(learning-tips.terms.nakshatras.{mode}) van 13°20′. Over deze geheime laag hoor je in het Westen weinig."
+    },
+    "curiosity": {
+      "title": "Wat is jouw maanhuis?",
+      "body": "De 27 $t(learning-tips.terms.nakshatras.{mode}) zijn elk 13°20′ en hebben een godheid en symbool. Waar was jouw Maan? 🌟"
+    },
+    "reflective": {
+      "title": "Waar stond de Maan bij je geboorte?",
+      "body": "De Maan blijft ongeveer een dag in elk van de 27 $t(learning-tips.terms.nakshatras.{mode}). Jouw deel heeft een eigen godheid en levensles."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "Twee van de negen zijn onzichtbaar!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) en $t(learning-tips.terms.south-node.{mode}) hebben geen lichaam. Waarom horen ze dan bij de negen $t(learning-tips.terms.grahas.{mode})?"
+    },
+    "curiosity": {
+      "title": "Waar is Uranus gebleven? 🪐",
+      "body": "De negen $t(learning-tips.terms.grahas.{mode}) zijn de Zon, de Maan, vijf zichtbare planeten en twee maansknopen. Waarom ontbreekt Uranus?"
+    },
+    "reflective": {
+      "title": "Wat je vormt, kan onzichtbaar zijn",
+      "body": "$t(learning-tips.terms.north-node.{mode}) en $t(learning-tips.terms.south-node.{mode}) zijn onzichtbaar en toch gevreesd. Hoe werken ze door in je leven?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "De schaduwen van een eclips 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) en $t(learning-tips.terms.south-node.{mode}) zijn twee knooppunten. Waarom gelden ze als de geheimzinnigste?"
+    },
+    "curiosity": {
+      "title": "Wat zijn de twee maansknopen?",
+      "body": "Ze liggen 180° uit elkaar waar de maanbaan de ecliptica kruist. Waar zie je ze in jouw horoscoop?"
+    },
+    "reflective": {
+      "title": "Ga je voor het vertrouwde of het nieuwe?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) toont wat je meedraagt, $t(learning-tips.terms.north-node.{mode}) waar je naar verlangt. Wat zegt jouw horoscoop?"
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "Volgt je leven een cyclus van 120 jaar?",
+      "body": "De vedische $t(learning-tips.terms.vimshottari.{mode}) omvat 120 jaar en negen periodes. In welke periode zit je?"
+    },
+    "curiosity": {
+      "title": "Welk hemellichaam regeert je leven? ⏳",
+      "body": "Venus regeert twintig jaar en de Zon maar zes. In wiens periode leef jij?"
+    },
+    "reflective": {
+      "title": "Hoelang duurt deze moeilijke tijd nog?",
+      "body": "Bij de $t(learning-tips.terms.vimshottari.{mode}) draagt de ene heerser zijn hoofdstuk over aan de volgende. Hoelang duurt het jouwe nog?"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Je lot heeft 3 lagen. Ken jij er maar 1?",
+      "body": "De $t(learning-tips.terms.major-period.{mode}) duurt jaren. Binnen die laag zitten $t(learning-tips.terms.sub-period.{mode}) en $t(learning-tips.terms.minor-period.{mode}). Welke stuurt jou?"
+    },
+    "curiosity": {
+      "title": "Wat zijn de 3 lagen van de $t(learning-tips.terms.dasha.{mode})? 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}) en $t(learning-tips.terms.minor-period.{mode}) passen als matroesjka’s in elkaar. Daarom kan een maand zomaar omslaan."
+    },
+    "reflective": {
+      "title": "Het jaar gaat goed, maar deze maand?",
+      "body": "In de $t(learning-tips.terms.major-period.{mode}) zitten kortere ritmes, $t(learning-tips.terms.sub-period.{mode}) en $t(learning-tips.terms.minor-period.{mode}). Wat voel je nu het meest?"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Een $t(learning-tips.terms.planet.{mode}) trekt door je horoscoop 👀",
+      "body": "Transits kunnen elk huis opschudden. Welke $t(learning-tips.terms.planet.{mode}) klopt deze week aan jouw deur?"
+    },
+    "curiosity": {
+      "title": "Waar staat Saturnus in je horoscoop?",
+      "body": "Saturnus doet zo’n 2,5 jaar over één teken. Trekt Saturnus nu door jouw maanteken?"
+    },
+    "reflective": {
+      "title": "Staat alles een beetje stil?",
+      "body": "Een $t(learning-tips.terms.planet.{mode}) trekt misschien door een belangrijk huis. Kijk hoe de hemel door jouw leven trekt."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "Goed of slecht? De almanak weet het 📅",
+      "body": "De $t(learning-tips.terms.almanac.{mode}) weegt vijf factoren om de dag te duiden. Kijk vóór je je plannen maakt! 📅"
+    },
+    "curiosity": {
+      "title": "Wat betekent ‘Panchanga’ eigenlijk?",
+      "body": "Pancha betekent vijf, anga deel. Wat vertellen Tithi, Vara, Nakshatra, Yoga en Karana je over vandaag? 🌓"
+    },
+    "reflective": {
+      "title": "Soms kun je beter niets beginnen",
+      "body": "De vedische kalender weegt vijf factoren om een dag te kiezen. Is vandaag jouw dag?"
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "ascendente"
+    },
+    "nakshatras": {
+      "vedic": "nakshatras",
+      "western": "mansiones lunares"
+    },
+    "grahas": {
+      "vedic": "grahas",
+      "western": "factores de la carta"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "planeta"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Nodo Norte"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Nodo Sur"
+    },
+    "vimshottari": {
+      "vedic": "Vimshottari Dasha",
+      "western": "ciclo planetario"
+    },
+    "major-period": {
+      "vedic": "Mahadasha",
+      "western": "período mayor"
+    },
+    "sub-period": {
+      "vedic": "Antardasha",
+      "western": "subperíodo"
+    },
+    "minor-period": {
+      "vedic": "Pratyantardasha",
+      "western": "período menor"
+    },
+    "almanac": {
+      "vedic": "Panchanga",
+      "western": "almanaque védico"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Vara, Nakshatra, Yoga y Karana",
+      "western": "día lunar, día semanal, mansión lunar, suma Sol-Luna y medio día lunar"
+    },
+    "dasha": {
+      "vedic": "dasha",
+      "western": "período"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Quizá lees el signo equivocado 😱",
+      "body": "El zodiaco occidental se ha desfasado del cielo unos 24°. En astrología védica, tu signo podría ser otro por completo."
+    },
+    "curiosity": {
+      "title": "¿Cuál es tu verdadero signo zodiacal?",
+      "body": "¿Por qué un Aries puede ser Piscis en la astrología védica?"
+    },
+    "reflective": {
+      "title": "¿Llevas años interpretándote mal?",
+      "body": "Poca gente nota el desfase de casi 24°. Tu signo védico podría contar otra historia sobre ti."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 signos, 360°, solo 30° son tuyos",
+      "body": "Cada signo abarca exactamente 30°. ¿Qué dicen de ti tus 30°? Entra y descúbrelo."
+    },
+    "curiosity": {
+      "title": "¿Por qué hay exactamente 12 signos?",
+      "body": "Ni más ni menos, 30° por signo. Descubre la lógica antigua detrás de este círculo de 360° 🔭"
+    },
+    "reflective": {
+      "title": "Eres más que un signo del zodiaco",
+      "body": "Cada signo abarca 30°, pero tu carta reúne los 12. ¿Qué parte habla con más verdad de quién eres?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "2 horas pueden cambiar toda tu carta ⏰",
+      "body": "Tu $t(learning-tips.terms.ascendant.{mode}) cambia cada dos horas, más o menos. Tu hora de nacimiento importa más de lo que crees. Mira el tuyo."
+    },
+    "curiosity": {
+      "title": "¿Conoces tu ascendente?",
+      "body": "Muchos solo conocen su signo solar. En astrología védica, tu $t(learning-tips.terms.ascendant.{mode}) es el punto de partida. ¿Cuál es el tuyo?"
+    },
+    "reflective": {
+      "title": "No te ven como tú te ves",
+      "body": "Tu $t(learning-tips.terms.ascendant.{mode}) salía por el este cuando naciste. Descubre qué primera impresión dejas en los demás."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Amor y dinero en 12 casas",
+      "body": "La carta védica usa 12 casas para representar ámbitos de vida. ¿Cuál reúne más $t(learning-tips.terms.grahas.{mode})?"
+    },
+    "curiosity": {
+      "title": "¿Qué casa guarda tus secretos?",
+      "body": "La casa 8 se asocia a secretos y giros repentinos. ¿Qué $t(learning-tips.terms.grahas.{mode}) hay en la tuya?"
+    },
+    "reflective": {
+      "title": "¿Qué parte de tu vida has descuidado?",
+      "body": "Tu carta tiene 12 casas. Unas brillan, otras siguen cerradas. ¿Cuál has dejado en el olvido?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Olvida tu signo solar. Mira este 🌙",
+      "body": "En astrología védica suele pesar más el signo lunar. Puede revelar el mundo emocional que llevas por dentro."
+    },
+    "curiosity": {
+      "title": "¿Por qué en India piden tu signo lunar?",
+      "body": "En India, rashi suele ser el signo que ocupaba la Luna al nacer. ¿Y si te conoce mejor que tu signo solar? 🌙"
+    },
+    "reflective": {
+      "title": "¿Por qué hay días de tristeza sin razón?",
+      "body": "Tu signo lunar habla de cómo sientes. Puede iluminar eso que aún no sabes poner en palabras."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "12 signos y 27 mansiones que no conocías",
+      "body": "El zodiaco védico se divide en 27 $t(learning-tips.terms.nakshatras.{mode}) de 13°20′. Una capa secreta que Occidente apenas menciona. ✨"
+    },
+    "curiosity": {
+      "title": "¿Cuál de las 27 mansiones es la tuya?",
+      "body": "Cada una de las 27 $t(learning-tips.terms.nakshatras.{mode}) ocupa 13°20′ y tiene una deidad y un símbolo. ¿Dónde descansaba tu Luna? 🌟"
+    },
+    "reflective": {
+      "title": "¿Dónde estaba la Luna cuando naciste?",
+      "body": "La Luna tarda cerca de un día en cada una de las 27 $t(learning-tips.terms.nakshatras.{mode}). La tuya tiene su deidad y su propia lección."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "¡Dos de los nueve son invisibles!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) y $t(learning-tips.terms.south-node.{mode}) no tienen cuerpo físico. ¿Por qué se cuentan entre los nueve $t(learning-tips.terms.grahas.{mode}) védicos?"
+    },
+    "curiosity": {
+      "title": "¿Dónde quedó Urano? 🪐",
+      "body": "Los nueve $t(learning-tips.terms.grahas.{mode}) incluyen el Sol, la Luna, 5 planetas visibles, $t(learning-tips.terms.north-node.{mode}) y $t(learning-tips.terms.south-node.{mode}). ¿Y Urano?"
+    },
+    "reflective": {
+      "title": "Lo que te marca puede ser invisible",
+      "body": "$t(learning-tips.terms.north-node.{mode}) y $t(learning-tips.terms.south-node.{mode}) no son cuerpos, pero están entre los $t(learning-tips.terms.grahas.{mode}) más temidos. ¿Cómo influyen en ti?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "Las sombras de los eclipses 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) y $t(learning-tips.terms.south-node.{mode}) son dos cruces de la órbita lunar y, aun así, los llaman los $t(learning-tips.terms.grahas.{mode}) más misteriosos."
+    },
+    "curiosity": {
+      "title": "¿Qué son $t(learning-tips.terms.north-node.{mode}) y $t(learning-tips.terms.south-node.{mode})?",
+      "body": "Son dos cruces de la órbita lunar con la eclíptica y están a 180° entre sí. ¿Dónde están en tu carta?"
+    },
+    "reflective": {
+      "title": "¿Qué te llevas y hacia dónde vas?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) alude a lo que traes contigo y $t(learning-tips.terms.north-node.{mode}) a lo que ansías alcanzar. Tu carta muestra dónde estás."
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "¿Tu vida sigue un ciclo de 120 años?",
+      "body": "En la astrología védica, el $t(learning-tips.terms.vimshottari.{mode}) dura 120 años y tiene nueve períodos. ¿En cuál estás?"
+    },
+    "curiosity": {
+      "title": "¿Qué $t(learning-tips.terms.planet.{mode}) rige tu vida ahora? ⏳",
+      "body": "Algunos, como Venus, rigen 20 años. Otros, como el Sol, solo seis. ¿En el período de quién vives?"
+    },
+    "reflective": {
+      "title": "¿Cuándo acabará esta etapa difícil?",
+      "body": "En el $t(learning-tips.terms.vimshottari.{mode}), cada capítulo tiene su regente, que cede el paso al siguiente. ¿Cuánto le queda al tuyo?"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Tu destino tiene 3 capas. ¿Conoces una?",
+      "body": "El $t(learning-tips.terms.major-period.{mode}) dura años. Dentro van el $t(learning-tips.terms.sub-period.{mode}) y el $t(learning-tips.terms.minor-period.{mode}). ¿Cuál te rige ahora?"
+    },
+    "curiosity": {
+      "title": "¿Cómo cambian los 3 niveles del $t(learning-tips.terms.dasha.{mode})?",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}) y $t(learning-tips.terms.minor-period.{mode}) encajan como muñecas rusas. Por eso hay meses en que todo cambia de golpe."
+    },
+    "reflective": {
+      "title": "¿Buen año y justo este mes se tambalea?",
+      "body": "Dentro del $t(learning-tips.terms.major-period.{mode}) están el $t(learning-tips.terms.sub-period.{mode}) y el $t(learning-tips.terms.minor-period.{mode}), ritmos más breves. ¿Cuál te guía ahora?"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Un $t(learning-tips.terms.planet.{mode}) cruza tu carta ahora 👀",
+      "body": "Los tránsitos pueden agitar las casas de tu carta. ¿Qué $t(learning-tips.terms.planet.{mode}) llama a tu puerta esta semana?"
+    },
+    "curiosity": {
+      "title": "¿Dónde está Saturno en tu carta?",
+      "body": "Saturno tarda unos 2,5 años en cruzar un signo. ¿Está transitando por tu signo lunar?"
+    },
+    "reflective": {
+      "title": "¿Últimamente todo parece estancado?",
+      "body": "Quizá un $t(learning-tips.terms.planet.{mode}) transite por una casa importante. Mira cómo el cielo se mueve por tu vida."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "¿Buen día o malo? El almanaque sabe 📅",
+      "body": "El $t(learning-tips.terms.almanac.{mode}) lee el día a partir de cinco factores. ¡Míralo antes de hacer planes!"
+    },
+    "curiosity": {
+      "title": "¿Qué significa «Panchanga»?",
+      "body": "Pancha significa cinco y anga, parte. ¿Qué dicen hoy Tithi, Vara, Nakshatra, Yoga y Karana? 🌓"
+    },
+    "reflective": {
+      "title": "Hay días en que es mejor no empezar",
+      "body": "El calendario védico sopesa cinco factores para elegir cuándo empezar. ¿Será hoy tu día?"
+    }
+  }
+}

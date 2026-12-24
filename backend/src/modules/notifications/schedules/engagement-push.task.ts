@@ -10,19 +10,40 @@ import {
 } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
 import { ConversationMode } from '@/modules/conversation/enums/conversation-mode.enum';
-import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
-import type { VedicTip } from '@/modules/vedic/interfaces';
 import type { EngagementCandidate } from '../interfaces/engagement-candidate.interface';
 import { NotificationService } from '../services/notification.service';
 import { localDateString, localDayOfWeek, localHHmm } from '../helpers';
 import { localCalendarInstant } from '../helpers/scheduled-time.helper';
 
+const LEARNING_TIP_DAYS = [3, 0]; // Wednesday and Sunday in the local week
+const LEARNING_TIP_CUTOFF = '20:30';
+
 const SCHEDULES = [
   { type: NotificationType.PRO_UPSELL, dayOfWeek: 2, time: '14:00' },
-  { type: NotificationType.VEDIC_TIP, dayOfWeek: 4, time: '09:00' },
+  ...LEARNING_TIP_DAYS.map((dayOfWeek) => ({
+    type: NotificationType.VEDIC_TIP,
+    dayOfWeek,
+    time: '19:30',
+  })),
 ];
 
-/** Weekly dedup and delivery intent commit together; SQS is published afterwards. */
+const LEARNING_TIP_IDS = [
+  'sidereal-zodiac',
+  'twelve-signs',
+  'ascendant',
+  'twelve-houses',
+  'moon-sign',
+  'nakshatras',
+  'nine-grahas',
+  'lunar-nodes',
+  'vimshottari-cycle',
+  'dasha-levels',
+  'transits',
+  'panchanga',
+];
+const LEARNING_TIP_STYLES = ['shock', 'curiosity', 'reflective'];
+
+/** The scheduled-day marker and delivery intent commit together before publication. */
 @Injectable()
 export class EngagementPushTask {
   constructor(
@@ -33,7 +54,6 @@ export class EngagementPushTask {
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement?: EntitlementReader,
-    @Optional() private readonly vedic?: VedicRestClient,
   ) {}
 
   @Cron('*/5 * * * *')
@@ -43,8 +63,6 @@ export class EngagementPushTask {
   }
 
   private async sweep(em: EntityManager, now: Date): Promise<void> {
-    // One successful/failing fetch per mode/locale per batch; no per-user catalog calls.
-    const catalogs = new Map<string, Promise<VedicTip[]>>();
     let cursor: string | undefined;
     while (true) {
       const where: FilterQuery<User> = cursor ? { id: { $gt: cursor } } : {};
@@ -56,10 +74,16 @@ export class EngagementPushTask {
       if (!users.length) break;
       for (const user of users) {
         const timezone = user.timezone ?? 'UTC';
+        const dayOfWeek = localDayOfWeek(now, timezone);
         for (const schedule of SCHEDULES) {
-          if (schedule.dayOfWeek !== localDayOfWeek(now, timezone)) continue;
-          // Weekly content can recover within its scheduled day after an outage.
-          if (localHHmm(now, timezone) < schedule.time) continue;
+          if (schedule.dayOfWeek !== dayOfWeek) continue;
+          const localTime = localHHmm(now, timezone);
+          const isLearningTip = schedule.type === NotificationType.VEDIC_TIP;
+          if (
+            localTime < schedule.time ||
+            (isLearningTip && localTime >= LEARNING_TIP_CUTOFF)
+          )
+            continue;
           const candidate: EngagementCandidate = {
             userId: user.id,
             type: schedule.type,
@@ -71,18 +95,19 @@ export class EngagementPushTask {
           };
           try {
             if (!(await this.isInAudience(candidate))) continue;
-            const tip =
-              candidate.type === NotificationType.VEDIC_TIP
-                ? await this.tip(candidate, catalogs)
-                : undefined;
+            const tip = isLearningTip
+              ? this.tip(candidate.scheduledLocalDate, dayOfWeek)
+              : undefined;
+            const copyKey = tip
+              ? `learning-tips.${tip.id}.${tip.style}`
+              : `notifications.${candidate.type}`;
             const [hour, minute] = candidate.time.split(':').map(Number);
             const nextDate = new Date(
               `${candidate.scheduledLocalDate}T00:00:00Z`,
             );
             nextDate.setUTCDate(nextDate.getUTCDate() + 1);
             await em.transactional(async (tx) => {
-              // ON CONFLICT + RETURNING claims a legacy weekly marker atomically;
-              // a pre-existing marker must not be updated or dispatched again.
+              // Claim the local date atomically before writing its intent.
               const claimed = await tx.execute(
                 'INSERT INTO reminder_sends (user_id, notification_type, scheduled_local_date) VALUES (?, ?, ?) ON CONFLICT (user_id, notification_type, scheduled_local_date) DO NOTHING RETURNING user_id',
                 [
@@ -93,6 +118,11 @@ export class EngagementPushTask {
                 'all',
               );
               if (!claimed.length) return;
+              const [expiryHour, expiryMinute] = (
+                tip ? LEARNING_TIP_CUTOFF : '00:00'
+              )
+                .split(':')
+                .map(Number);
               await this.notificationService.recordIntent(
                 tx,
                 candidate.userId,
@@ -105,17 +135,20 @@ export class EngagementPushTask {
                     minute,
                   ),
                   expiresAt: localCalendarInstant(
-                    nextDate.toISOString().slice(0, 10),
+                    tip
+                      ? candidate.scheduledLocalDate
+                      : nextDate.toISOString().slice(0, 10),
                     timezone,
-                    0,
+                    expiryHour,
+                    expiryMinute,
                   ),
                   payload: {
                     userId: candidate.userId,
                     type: candidate.type,
-                    titleKey: `notifications.${candidate.type}.title`,
-                    bodyKey: `notifications.${candidate.type}.body`,
+                    titleKey: `${copyKey}.title`,
+                    bodyKey: `${copyKey}.body`,
                     lang: candidate.lang,
-                    ...(tip ? { args: { tip: tip.text } } : {}),
+                    ...(tip ? { args: { mode: candidate.mode } } : {}),
                     data: {
                       action: {
                         version: 1,
@@ -151,27 +184,25 @@ export class EngagementPushTask {
     }
   }
 
-  private async tip(
-    candidate: EngagementCandidate,
-    catalogs: Map<string, Promise<VedicTip[]>>,
-  ): Promise<VedicTip> {
-    const key = `${candidate.mode}:${candidate.lang}`;
-    let catalog = catalogs.get(key);
-    if (!catalog) {
-      catalog = this.vedic!.getVedicTips(candidate.lang, candidate.mode);
-      catalogs.set(key, catalog);
-    }
-    const tips = await catalog;
-    if (
-      !tips.length ||
-      tips.some((tip) => !tip.id || !tip.text) ||
-      new Set(tips.map((tip) => tip.id)).size !== tips.length
-    )
-      throw new Error('Invalid astrology tips catalog');
+  private tip(
+    scheduledLocalDate: string,
+    dayOfWeek: number,
+  ): { id: string; style: string } {
+    const firstMonday = Date.UTC(1970, 0, 5);
     const week = Math.floor(
-      Date.parse(candidate.scheduledLocalDate) / (7 * 86_400_000),
+      (Date.parse(scheduledLocalDate) - firstMonday) / (7 * 86_400_000),
     );
-    return tips[((week % tips.length) + tips.length) % tips.length];
+    const slot =
+      week * LEARNING_TIP_DAYS.length + LEARNING_TIP_DAYS.indexOf(dayOfWeek);
+    const topics = LEARNING_TIP_IDS.length;
+    const styles = LEARNING_TIP_STYLES.length;
+    const rotationLength = topics * styles;
+    const index = ((slot % rotationLength) + rotationLength) % rotationLength;
+    // Vary the style across slots and shift it on each pass through the topics.
+    return {
+      id: LEARNING_TIP_IDS[index % topics],
+      style: LEARNING_TIP_STYLES[(index + Math.floor(index / topics)) % styles],
+    };
   }
 
   private async isInAudience(candidate: EngagementCandidate): Promise<boolean> {
@@ -180,6 +211,6 @@ export class EngagementPushTask {
         !!this.entitlement &&
         (await this.entitlement.getTier(candidate.userId)) === 'free'
       );
-    return !!this.vedic;
+    return true;
   }
 }

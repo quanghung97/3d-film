@@ -1,12 +1,18 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { RequestContext } from '@mikro-orm/core';
+import { Test } from '@nestjs/testing';
+import { I18nService } from 'nestjs-i18n';
+import { Language } from '@common/enums';
+import { I18nModule } from '@/i18n/i18n.module';
 import { EngagementPushTask } from '@/modules/notifications/schedules/engagement-push.task';
 import { notificationDeliveryIsStale } from '@/modules/notifications/helpers/notification-delivery.helper';
 
 const TUESDAY = new Date('2026-06-30T07:00:00Z');
-const THURSDAY = new Date('2026-07-02T02:00:00Z');
+const WEDNESDAY = new Date('2026-08-05T12:30:00Z');
+const SUNDAY = new Date('2026-08-09T12:30:00Z');
 const MONDAY = new Date('2026-06-29T02:00:00Z');
+const WEEK_MS = 7 * 86_400_000;
 const user = { id: 'u1', timezone: 'Asia/Ho_Chi_Minh', language: 'vi' };
 function setup(users = [user]) {
   const tx = {
@@ -24,27 +30,14 @@ function setup(users = [user]) {
     sendBatchToUsers: jest.fn(),
   };
   const entitlement = { getTier: jest.fn().mockResolvedValue('free') };
-  const catalog = {
-    getVedicTips: jest.fn().mockResolvedValue([
-      { id: 'tip-1', text: 'First' },
-      { id: 'tip-2', text: 'Second' },
-    ]),
-  };
   const logger = { warn: jest.fn(), error: jest.fn() };
   return {
     em,
     tx,
     notifications,
     entitlement,
-    catalog,
     logger,
-    task: new EngagementPushTask(
-      logger,
-      em,
-      notifications,
-      entitlement,
-      catalog,
-    ),
+    task: new EngagementPushTask(logger, em, notifications, entitlement),
   };
 }
 describe('EngagementPushTask durable weekly schedule', () => {
@@ -91,121 +84,214 @@ describe('EngagementPushTask durable weekly schedule', () => {
       expect(ctx.tx.execute).not.toHaveBeenCalled();
     },
   );
-  it('respects existing dedup records', async () => {
-    const ctx = setup();
-    ctx.tx.execute.mockResolvedValue([]);
-    await ctx.task.tick(TUESDAY);
-    expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
-  });
-  it('shares one localized catalog and rotates deterministically each week', async () => {
+  it.each([TUESDAY, WEDNESDAY, SUNDAY])(
+    'respects existing dedup records for %s',
+    async (instant) => {
+      const ctx = setup();
+      ctx.tx.execute.mockResolvedValue([]);
+      await ctx.task.tick(instant);
+      expect(ctx.tx.execute).toHaveBeenCalledTimes(1);
+      expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+    },
+  );
+  it('schedules consecutive topics on Wednesday and Sunday in the same local week', async () => {
     const ctx = setup([user, { ...user, id: 'u2' }]);
-    await ctx.task.tick(THURSDAY);
-    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(1);
+    await ctx.task.tick(WEDNESDAY);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(2);
     const first = ctx.notifications.recordIntent.mock.calls[0][2];
     expect(first.payload.data.action).toEqual({ version: 1, type: 'home' });
-    expect(
-      ctx.notifications.recordIntent.mock.calls[1][2].payload.args.tip,
-    ).toBe(first.payload.args.tip);
-    expect(first.expiresAt.toISOString()).toBe('2026-07-02T17:00:00.000Z');
+    expect(first.payload.titleKey).toBe(
+      'learning-tips.sidereal-zodiac.shock.title',
+    );
+    expect(first.payload.bodyKey).toBe(
+      'learning-tips.sidereal-zodiac.shock.body',
+    );
+    const second = ctx.notifications.recordIntent.mock.calls[1][2];
+    expect(second.payload.titleKey).toBe(first.payload.titleKey);
+    expect(second.payload.bodyKey).toBe(first.payload.bodyKey);
+    expect(first.dueAt).toEqual(WEDNESDAY);
+    expect(first.expiresAt.toISOString()).toBe('2026-08-05T13:30:00.000Z');
+    expect(first.dedupKey).toBe('weekly:vedic-tip:2026-08-05');
     ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
-    await ctx.task.tick(new Date('2026-07-09T02:00:00Z'));
-    expect(
-      ctx.notifications.recordIntent.mock.calls[2][2].payload.args.tip,
-    ).not.toBe(first.payload.args.tip);
+    await ctx.task.tick(SUNDAY);
+    const sunday = ctx.notifications.recordIntent.mock.calls[2][2];
+    expect(sunday.payload.titleKey).toBe(
+      'learning-tips.twelve-signs.curiosity.title',
+    );
+    expect(sunday.dueAt).toEqual(SUNDAY);
+    expect(sunday.expiresAt.toISOString()).toBe('2026-08-09T13:30:00.000Z');
+    expect(sunday.dedupKey).toBe('weekly:vedic-tip:2026-08-09');
   });
-  it('selects the profile mode and caches catalogs by both mode and language', async () => {
+  it('retries the same copy and expiration within the local send window', async () => {
+    const ctx = setup();
+    ctx.notifications.recordIntent.mockRejectedValueOnce(
+      new Error('insert failed'),
+    );
+    await ctx.task.tick(WEDNESDAY);
+    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
+    await ctx.task.tick(new Date('2026-08-05T13:25:00Z'));
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(2);
+    expect(ctx.notifications.recordIntent.mock.calls[1][2]).toEqual(
+      ctx.notifications.recordIntent.mock.calls[0][2],
+    );
+    expect(ctx.notifications.dispatchPending).toHaveBeenCalledTimes(1);
+  });
+  it('uses the local date and send window when UTC is already on the next day', async () => {
+    const ctx = setup([{ ...user, timezone: 'America/Los_Angeles' }]);
+    const localWednesday = new Date('2026-08-06T02:30:00Z');
+    await ctx.task.tick(localWednesday);
+    expect(ctx.notifications.recordIntent.mock.calls[0][2]).toMatchObject({
+      dedupKey: 'weekly:vedic-tip:2026-08-05',
+      dueAt: localWednesday,
+      expiresAt: new Date('2026-08-06T03:30:00Z'),
+      payload: { titleKey: 'learning-tips.sidereal-zodiac.shock.title' },
+    });
+  });
+  it('uses the account mode for localized terms and preserves the weekly delivery context', async () => {
     const users = [
       { ...user, id: 'w1', conversationMode: 'western' },
       { ...user, id: 'v1', conversationMode: 'vedic' },
-      { ...user, id: 'w2', conversationMode: 'western' },
-      { ...user, id: 'v2', conversationMode: 'vedic', language: 'en' },
-      { ...user, id: 'w3', conversationMode: 'western', language: 'en' },
-      { ...user, id: 'v3', conversationMode: 'vedic' },
+      { ...user, id: 'w2', conversationMode: 'western', language: 'fr' },
     ];
     const ctx = setup(users);
-    ctx.catalog.getVedicTips.mockImplementation(
-      async (language: string, mode: string) => [
-        { id: 'sidereal-zodiac', text: `${mode} wording in ${language}` },
-      ],
-    );
-    await ctx.task.tick(THURSDAY);
+    await ctx.task.tick(WEDNESDAY);
     expect(ctx.em.find.mock.calls[0][2].fields).toContain('conversationMode');
-    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(4);
+    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(users.length);
+    const first = ctx.notifications.recordIntent.mock.calls[0][2].payload;
     for (const recipient of users) {
-      expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith(
-        recipient.language,
-        recipient.conversationMode,
-      );
       const intent = ctx.notifications.recordIntent.mock.calls.find(
         (call) => call[1] === recipient.id,
       )[2];
-      expect(intent.payload.args.tip).toBe(
-        `${recipient.conversationMode} wording in ${recipient.language}`,
-      );
-      expect(intent.payload.data.tipId).toBe('sidereal-zodiac');
-      expect(intent.payload.data.delivery.context.mode).toBe(
-        recipient.conversationMode,
-      );
-      expect(intent.dedupKey).toBe('weekly:vedic-tip:2026-07-02');
+      expect(intent.payload).toMatchObject({
+        titleKey: first.titleKey,
+        bodyKey: first.bodyKey,
+        lang: recipient.language,
+        args: { mode: recipient.conversationMode },
+        data: {
+          tipId: first.data.tipId,
+          delivery: {
+            context: {
+              language: recipient.language,
+              mode: recipient.conversationMode,
+            },
+          },
+        },
+      });
+      expect(intent.payload.args).toEqual({ mode: recipient.conversationMode });
+      expect(intent.dedupKey).toBe('weekly:vedic-tip:2026-08-05');
       expect(intent.payload.data.action).toEqual({ version: 1, type: 'home' });
     }
   });
   it('defaults an unset profile mode to Western and invalidates the tip after a mode change', async () => {
     const ctx = setup();
-    await ctx.task.tick(THURSDAY);
-    expect(ctx.catalog.getVedicTips).toHaveBeenCalledWith('vi', 'western');
-    const data = ctx.notifications.recordIntent.mock.calls[0][2].payload.data;
-    expect(notificationDeliveryIsStale(data, user)).toBe(false);
+    await ctx.task.tick(WEDNESDAY);
+    const payload = ctx.notifications.recordIntent.mock.calls[0][2].payload;
+    expect(payload.args).toEqual({ mode: 'western' });
+    expect(notificationDeliveryIsStale(payload.data, user)).toBe(false);
     expect(
-      notificationDeliveryIsStale(data, { ...user, conversationMode: 'vedic' }),
+      notificationDeliveryIsStale(payload.data, {
+        ...user,
+        conversationMode: 'vedic',
+      }),
     ).toBe(true);
   });
-  it('isolates a failed mode catalog and leaves its audience retryable', async () => {
-    const users = [
-      { ...user, id: 'w1', conversationMode: 'western' },
-      { ...user, id: 'v1', conversationMode: 'vedic' },
-      { ...user, id: 'w2', conversationMode: 'western' },
-    ];
-    const ctx = setup(users);
-    ctx.catalog.getVedicTips.mockImplementation(async (_language, mode) => {
-      if (mode === 'western') throw new Error('Western catalog unavailable');
-      return [{ id: 'vedic-tip', text: 'Vedic fact' }];
-    });
-    await ctx.task.tick(THURSDAY);
-    expect(ctx.catalog.getVedicTips).toHaveBeenCalledTimes(2);
-    expect(ctx.tx.execute).toHaveBeenCalledTimes(1);
-    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
-    expect(ctx.notifications.recordIntent.mock.calls[0][1]).toBe('v1');
-    ctx.em.find
-      .mockReset()
-      .mockResolvedValueOnce([users[0]])
-      .mockResolvedValue([]);
-    ctx.catalog.getVedicTips.mockResolvedValue([
-      { id: 'western-tip', text: 'Western fact' },
-    ]);
-    await ctx.task.tick(new Date('2026-07-02T03:00:00Z'));
-    expect(ctx.notifications.recordIntent.mock.calls[1][1]).toBe('w1');
-  });
-  it('catalog failure leaves the slot available later that Thursday', async () => {
-    const ctx = setup();
-    ctx.catalog.getVedicTips.mockRejectedValueOnce(new Error('Core down'));
-    await ctx.task.tick(THURSDAY);
-    expect(ctx.tx.execute).not.toHaveBeenCalled();
-    ctx.em.find.mockReset().mockResolvedValueOnce([user]).mockResolvedValue([]);
-    await ctx.task.tick(new Date('2026-07-02T03:00:00Z'));
-    expect(ctx.notifications.recordIntent).toHaveBeenCalledTimes(1);
-  });
-  it('never sends before local time or after the scheduled day', async () => {
-    for (const instant of [
-      '2026-07-02T01:59:00Z',
-      '2026-07-03T02:00:00Z',
-      '2026-06-29T07:00:00Z',
-    ]) {
-      const ctx = setup();
-      await ctx.task.tick(new Date(instant));
-      expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+  it('cycles through all 36 tip variants and resolves both modes in every account language', async () => {
+    const payloads = [];
+    for (let week = 0; week < 18; week++) {
+      for (const day of [WEDNESDAY, SUNDAY]) {
+        const ctx = setup();
+        await ctx.task.tick(new Date(day.getTime() + week * WEEK_MS));
+        payloads.push(ctx.notifications.recordIntent.mock.calls[0][2].payload);
+      }
+      const weeklyTips = payloads.slice(-2);
+      expect(
+        weeklyTips.filter((p) => p.titleKey.endsWith('.shock.title')).length,
+      ).toBeLessThanOrEqual(1);
+    }
+    const topics = payloads.map((p) => p.data.tipId);
+    expect(new Set(topics.slice(0, 12)).size).toBe(12);
+    expect(topics.slice(12, 24)).toEqual(topics.slice(0, 12));
+    expect(topics.slice(24, 36)).toEqual(topics.slice(0, 12));
+    expect(new Set(payloads.map((p) => p.titleKey)).size).toBe(36);
+    const nextCycle = setup();
+    await nextCycle.task.tick(new Date(WEDNESDAY.getTime() + 18 * WEEK_MS));
+    expect(
+      nextCycle.notifications.recordIntent.mock.calls[0][2].payload.titleKey,
+    ).toBe(payloads[0].titleKey);
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [I18nModule],
+    }).compile();
+    try {
+      await moduleRef.init();
+      const i18n = moduleRef.get(I18nService);
+      const translations = i18n.getTranslations();
+      for (const lang of Object.values(Language)) {
+        const graphemes = new Intl.Segmenter(lang);
+        for (const { titleKey, bodyKey } of payloads) {
+          for (const [key, maxLength] of [
+            [titleKey, 40],
+            [bodyKey, 120],
+          ]) {
+            const [namespace, tipId, style, field] = key.split('.');
+            const catalog = translations[lang]?.[namespace];
+            const template = catalog?.[tipId]?.[style]?.[field];
+            expect(template).toEqual(expect.any(String));
+
+            for (const mode of ['vedic', 'western']) {
+              const copy = i18n.translate(key, { lang, args: { mode } });
+              expect(copy).toBe(
+                template.replace(
+                  /\$t\(learning-tips\.terms\.([a-z-]+)\.\{mode\}\)/g,
+                  (_, term) => catalog.terms[term][mode],
+                ),
+              );
+              expect(copy.trim()).not.toBe('');
+              expect(copy).not.toMatch(/\$t\(|\{mode\}|^learning-tips\./);
+              expect([...graphemes.segment(copy)].length).toBeLessThanOrEqual(
+                maxLength,
+              );
+            }
+          }
+        }
+      }
+
+      const nodes = 'learning-tips.lunar-nodes.curiosity.title';
+      expect(
+        i18n.translate(nodes, { lang: 'vi', args: { mode: 'vedic' } }),
+      ).toBe('Rahu và Ketu thực ra là gì?');
+      expect(
+        i18n.translate(nodes, { lang: 'vi', args: { mode: 'western' } }),
+      ).toBe('Nút Bắc và Nút Nam thực ra là gì?');
+      expect(
+        i18n.translate(nodes, { lang: 'unknown', args: { mode: 'western' } }),
+      ).toBe('What are North Node and South Node?');
+      expect(
+        i18n.translate('notifications.vedic-tip.body', {
+          lang: 'vi',
+          args: { tip: 'Nội dung đã lưu' },
+        }),
+      ).toBe('Nội dung đã lưu');
+    } finally {
+      await moduleRef.close();
     }
   });
+  it.each([
+    '2026-08-05T12:29:00Z',
+    '2026-08-05T13:30:00Z',
+    '2026-08-06T02:00:00Z',
+    '2026-08-09T12:29:00Z',
+    '2026-08-09T13:30:00Z',
+    '2026-08-10T12:30:00Z',
+  ])(
+    'does not claim a tip slot outside its local send window at %s',
+    async (instant) => {
+      const ctx = setup();
+      await ctx.task.tick(new Date(instant));
+      expect(ctx.tx.execute).not.toHaveBeenCalled();
+      expect(ctx.notifications.recordIntent).not.toHaveBeenCalled();
+    },
+  );
   it('does not reserve or dispatch the retired Monday career update', async () => {
     const ctx = setup();
     await ctx.task.tick(MONDAY);

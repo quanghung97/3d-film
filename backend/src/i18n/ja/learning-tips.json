@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "ラグナ",
+      "western": "アセンダント"
+    },
+    "nakshatras": {
+      "vedic": "ナクシャトラ",
+      "western": "月宿"
+    },
+    "grahas": {
+      "vedic": "グラハ",
+      "western": "チャートを構成する要素"
+    },
+    "planet": {
+      "vedic": "グラハ",
+      "western": "惑星"
+    },
+    "north-node": {
+      "vedic": "ラーフ",
+      "western": "ノースノード"
+    },
+    "south-node": {
+      "vedic": "ケートゥ",
+      "western": "サウスノード"
+    },
+    "vimshottari": {
+      "vedic": "ヴィムショッタリ・ダシャー",
+      "western": "惑星周期"
+    },
+    "major-period": {
+      "vedic": "マハーダシャー",
+      "western": "主要期間"
+    },
+    "sub-period": {
+      "vedic": "アンタルダシャー",
+      "western": "副期間"
+    },
+    "minor-period": {
+      "vedic": "プラティアンタルダシャー",
+      "western": "小期間"
+    },
+    "almanac": {
+      "vedic": "パンチャンガ",
+      "western": "インド占星術の暦"
+    },
+    "almanac-parts": {
+      "vedic": "ティティ、ヴァーラ、ナクシャトラ、ヨーガ、カラナ",
+      "western": "太陰日、曜日、月宿、太陽と月の黄経の和、太陰日の半分"
+    },
+    "dasha": {
+      "vedic": "ダシャー",
+      "western": "運気の期間"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "自分の星座、読み違えているかも 😱",
+      "body": "西洋の黄道帯は実際の星空と約24°ずれています。インド占星術では、あなたはまったく違う星座かもしれません。"
+    },
+    "curiosity": {
+      "title": "あなたの本当の星座は何座？",
+      "body": "牡羊座の人がインド占星術では魚座になることがあるのは、なぜでしょう？"
+    },
+    "reflective": {
+      "title": "何年も自分を読み違えてきたかも",
+      "body": "空とのずれは約24°。意外と知られていません。インド占星術で見ると、自分の語られ方が変わるかもしれません。"
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12星座、360°。あなたの分は30°",
+      "body": "黄道帯の各星座はきっかり30°。その30°はあなたについて何を語る？ タップして見てみよう。"
+    },
+    "curiosity": {
+      "title": "黄道帯が12星座に分かれるのはなぜ？",
+      "body": "どの星座も30°ずつ。360°の円に込められた昔の考え方を探ってみましょう 🔭"
+    },
+    "reflective": {
+      "title": "あなたを語る星座はひとつだけじゃない",
+      "body": "各星座はたった30°ですが、出生図には12星座すべてが含まれます。どの部分が本当の自分に近い？"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "2時間のずれで出生図が一変する ⏰",
+      "body": "$t(learning-tips.terms.ascendant.{mode})は約2時間で変わります。生まれた時刻は思うより大切。自分のサインを見てみよう。"
+    },
+    "curiosity": {
+      "title": "自分のアセンダントを知っていますか？",
+      "body": "太陽星座だけを知っている人は多いはず。インド占星術の出発点は$t(learning-tips.terms.ascendant.{mode})。あなたの場合は何座？"
+    },
+    "reflective": {
+      "title": "人はあなたを、思うより違う目で見ている",
+      "body": "$t(learning-tips.terms.ascendant.{mode})は、生まれたときに東で昇っていた星座。人があなたに抱く第一印象を見てみよう。"
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "恋もお金も、12のハウスの中に",
+      "body": "インド占星術の出生図では、12のハウスが暮らしの各分野に対応します。あなたのどのハウスに$t(learning-tips.terms.grahas.{mode})が集中していますか？"
+    },
+    "curiosity": {
+      "title": "秘密を抱えるハウスはどれ？",
+      "body": "第8ハウスは隠し事や思わぬ転機と結びついています。あなたの第8ハウスにはどんな$t(learning-tips.terms.grahas.{mode})があるでしょう？"
+    },
+    "reflective": {
+      "title": "人生のどの分野を長く見落としてきた？",
+      "body": "出生図の12のハウスは人生の12分野。明るく輝く部屋もあれば、まだ開けていない部屋も。どの部屋を忘れていますか？"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "太陽星座はひとまず置いて、こっちを見て！",
+      "body": "インド占星術では月星座を大切にします。自分でも気づいていない心の奥を、のぞいてみませんか？"
+    },
+    "curiosity": {
+      "title": "なぜ月星座から尋ねるの？",
+      "body": "インドでラシと尋ねると、月が出生時にいた星座を指すことが多いそう。太陽星座よりあなたに詳しいかも 🌙"
+    },
+    "reflective": {
+      "title": "理由もなく悲しくなる日があるのはなぜ？",
+      "body": "生まれたときの月の位置、月星座。まだ言葉にならない感情の理由が見えてくるかもしれません。"
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "12星座だけじゃない。27の月宿も ✨",
+      "body": "インド占星術では黄道帯を27の$t(learning-tips.terms.nakshatras.{mode})に分け、一つは13°20′。西洋ではあまり語られない秘密の層です。"
+    },
+    "curiosity": {
+      "title": "27ある月宿のうち、あなたはどれ？",
+      "body": "27の$t(learning-tips.terms.nakshatras.{mode})はそれぞれ13°20′で、固有の神とシンボルがあります。あなたの月はどこに滞在していた？🌟"
+    },
+    "reflective": {
+      "title": "生まれたとき、月はどこにいた？",
+      "body": "月は27の$t(learning-tips.terms.nakshatras.{mode})を、一つにつき一日ほどで巡ります。あなたの区分には固有の神と、ひとつの学びがあります。"
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "目に見えない「惑星」が2つもある！",
+      "body": "$t(learning-tips.terms.north-node.{mode})と$t(learning-tips.terms.south-node.{mode})には実体がないのに、インド占星術の9つの$t(learning-tips.terms.grahas.{mode})に数えられます。どうして？"
+    },
+    "curiosity": {
+      "title": "天王星はどこに行った？ 🪐",
+      "body": "9つの$t(learning-tips.terms.grahas.{mode})は太陽、月、肉眼で見える5惑星、$t(learning-tips.terms.north-node.{mode})と$t(learning-tips.terms.south-node.{mode})。天王星が入らないのはなぜ？"
+    },
+    "reflective": {
+      "title": "自分を形づくるものは目に見えないことも",
+      "body": "$t(learning-tips.terms.north-node.{mode})と$t(learning-tips.terms.south-node.{mode})は天体ではないのに、特に恐れられます。あなたにはどう影響している？"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "$t(learning-tips.terms.north-node.{mode})と$t(learning-tips.terms.south-node.{mode})、食の影 🌑",
+      "body": "月の軌道上の交点にすぎないのに、最も謎めいて影響力の強い$t(learning-tips.terms.grahas.{mode})とされています。"
+    },
+    "curiosity": {
+      "title": "$t(learning-tips.terms.north-node.{mode})と$t(learning-tips.terms.south-node.{mode})って何？",
+      "body": "月の軌道と黄道が交わる、180°離れた2点です。あなたの出生図ではどこにあるでしょう？"
+    },
+    "reflective": {
+      "title": "向かう先は$t(learning-tips.terms.north-node.{mode})？ それとも$t(learning-tips.terms.south-node.{mode})？",
+      "body": "$t(learning-tips.terms.south-node.{mode})はすでに抱えてきたもの、$t(learning-tips.terms.north-node.{mode})は手を伸ばしたい方向。あなたの現在地は出生図にあります。"
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "人生に120年の周期があるって本当？",
+      "body": "インド占星術の$t(learning-tips.terms.vimshottari.{mode})は、120年を9つの期間に分けます。あなたはいまどの期間に？"
+    },
+    "curiosity": {
+      "title": "今、あなたの人生を司る$t(learning-tips.terms.planet.{mode})は？ ⏳",
+      "body": "金星は20年を司り、太陽は6年だけ。いまは、どの天体が司る時期を生きている？"
+    },
+    "reflective": {
+      "title": "このつらい時期はいつ終わる？",
+      "body": "$t(learning-tips.terms.vimshottari.{mode})では、一つの天体から次へと役割が渡されます。いまの章はあとどれくらい？"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "運命には3つの層。知っているのは1つだけ？",
+      "body": "$t(learning-tips.terms.major-period.{mode})は数年に及び、$t(learning-tips.terms.sub-period.{mode})、さらに$t(learning-tips.terms.minor-period.{mode})を含みます。いまあなたを動かしているのは？"
+    },
+    "curiosity": {
+      "title": "3段階の$t(learning-tips.terms.dasha.{mode})は何が違う？ 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode})、$t(learning-tips.terms.sub-period.{mode})、$t(learning-tips.terms.minor-period.{mode})はマトリョーシカのよう。急に流れが変わる月があるのもそのためです。"
+    },
+    "reflective": {
+      "title": "良い年なのに、今月はなぜ大変？",
+      "body": "$t(learning-tips.terms.major-period.{mode})の中に、より短い$t(learning-tips.terms.sub-period.{mode})と$t(learning-tips.terms.minor-period.{mode})があります。今のリズムはどれ？"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "$t(learning-tips.terms.planet.{mode})があなたの出生図を通過中 👀",
+      "body": "トランジットは出生図のハウスを刺激します。今週あなたのところにやってくる$t(learning-tips.terms.planet.{mode})は？"
+    },
+    "curiosity": {
+      "title": "あなたの出生図で土星はどこに？",
+      "body": "土星がひとつの星座を通り抜けるには約2年半。いま、あなたの月星座を通過していますか？"
+    },
+    "reflective": {
+      "title": "最近、何も進まない気がする？",
+      "body": "大事なハウスを$t(learning-tips.terms.planet.{mode})が通過しているのかもしれません。空があなたの人生をどう横切るか見てみよう。"
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "良い日？ 悪い日？ 暦は知っている 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode})は5つの要素から1日を読み解きます。予定を立てる前に、ちょっとのぞいてみよう！"
+    },
+    "curiosity": {
+      "title": "「パンチャンガ」ってどんな意味？",
+      "body": "パンチャは「五」、アンガは「部分」。ティティ、ヴァーラ、ナクシャトラ、ヨーガ、カラナは今日をどう語る？🌓"
+    },
+    "reflective": {
+      "title": "何も始めないほうがいい日もある",
+      "body": "インド占星術の暦は5つの要素から日を選びます。今日はあなたの日でしょうか？"
+    }
+  }
+}

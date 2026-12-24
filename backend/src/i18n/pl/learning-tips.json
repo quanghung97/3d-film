@@ -1,0 +1,224 @@
+{
+  "terms": {
+    "ascendant": {
+      "vedic": "Lagna",
+      "western": "ascendent"
+    },
+    "nakshatras": {
+      "vedic": "nakszatry",
+      "western": "stacje księżycowe"
+    },
+    "grahas": {
+      "vedic": "grahy",
+      "western": "elementy horoskopu"
+    },
+    "planet": {
+      "vedic": "graha",
+      "western": "planeta"
+    },
+    "north-node": {
+      "vedic": "Rahu",
+      "western": "Węzeł Północny"
+    },
+    "south-node": {
+      "vedic": "Ketu",
+      "western": "Węzeł Południowy"
+    },
+    "vimshottari": {
+      "vedic": "Wimszottari Dasza",
+      "western": "cykl planetarny"
+    },
+    "major-period": {
+      "vedic": "Mahadasza",
+      "western": "okres główny"
+    },
+    "sub-period": {
+      "vedic": "Antardasza",
+      "western": "podokres"
+    },
+    "minor-period": {
+      "vedic": "Pratjantardasza",
+      "western": "mniejszy podokres"
+    },
+    "almanac": {
+      "vedic": "Pańćanga",
+      "western": "almanach wedyjski"
+    },
+    "almanac-parts": {
+      "vedic": "Tithi, Wara, Nakszatra, Joga i Karana",
+      "western": "dzień lunarny, dzień tygodnia, stacja, suma Słońce–Księżyc i pół dnia lunarnego"
+    },
+    "dasha": {
+      "vedic": "daszy",
+      "western": "okresu"
+    }
+  },
+  "sidereal-zodiac": {
+    "shock": {
+      "title": "Może czytasz nie ten horoskop? 😱",
+      "body": "Zachodni zodiak różni się od położenia gwiazd o blisko 24°. W astrologii wedyjskiej twój znak może być zupełnie inny."
+    },
+    "curiosity": {
+      "title": "Jaki jest twój prawdziwy znak zodiaku?",
+      "body": "Dlaczego Baran może być Rybami w astrologii wedyjskiej?"
+    },
+    "reflective": {
+      "title": "Może od lat źle siebie odczytujesz?",
+      "body": "Niewiele osób dostrzega różnicę prawie 24°. Twój wedyjski znak może powiedzieć o tobie coś zupełnie innego."
+    }
+  },
+  "twelve-signs": {
+    "shock": {
+      "title": "12 znaków, 360°, tylko 30° dla ciebie",
+      "body": "Każdy znak zajmuje dokładnie 30°. Co twoje 30° mówi o tobie? Otwórz i sprawdź."
+    },
+    "curiosity": {
+      "title": "Dlaczego jest dokładnie 12 znaków?",
+      "body": "Każdy znak obejmuje 30°. Odkryj dawną zasadę stojącą za tym okręgiem o 360° 🔭"
+    },
+    "reflective": {
+      "title": "Jesteś kimś więcej niż jednym znakiem",
+      "body": "Każdy znak ma 30°, ale twój horoskop obejmuje wszystkie dwanaście. Który aspekt mówi o tobie najwięcej?"
+    }
+  },
+  "ascendant": {
+    "shock": {
+      "title": "2 godziny mogą zmienić cały horoskop ⏰",
+      "body": "$t(learning-tips.terms.ascendant.{mode}) zmienia znak co około dwie godziny. Godzina urodzenia jest ważniejsza, niż myślisz. Sprawdź swój znak."
+    },
+    "curiosity": {
+      "title": "Czy znasz swój ascendent?",
+      "body": "Wiele osób zna tylko znak Słońca. W astrologii wedyjskiej początek horoskopu to $t(learning-tips.terms.ascendant.{mode}). Jaki jest twój?"
+    },
+    "reflective": {
+      "title": "Inni widzą cię inaczej, niż myślisz",
+      "body": "O pierwszym wrażeniu mówi $t(learning-tips.terms.ascendant.{mode}), znak wschodzący podczas twoich narodzin. Sprawdź, co inni w tobie widzą."
+    }
+  },
+  "twelve-houses": {
+    "shock": {
+      "title": "Miłość i pieniądze w dwunastu domach",
+      "body": "Dwanaście domów opisuje sfery życia. W którym najliczniej występują $t(learning-tips.terms.grahas.{mode})?"
+    },
+    "curiosity": {
+      "title": "Który dom strzeże twoich sekretów?",
+      "body": "Ósmy dom wiąże się z sekretami i zwrotami akcji. Jakie $t(learning-tips.terms.grahas.{mode}) są w twoim?"
+    },
+    "reflective": {
+      "title": "Którą sferę życia zaniedbujesz?",
+      "body": "Dwanaście domów to dwanaście sfer życia. Niektóre lśnią, innych nie zdarzyło ci się otworzyć. O której zapominasz?"
+    }
+  },
+  "moon-sign": {
+    "shock": {
+      "title": "Zapomnij o znaku Słońca. Sprawdź ten!",
+      "body": "W astrologii wedyjskiej znak Księżyca często liczy się bardziej. Odsłania emocje, które trzymasz głęboko w sobie."
+    },
+    "curiosity": {
+      "title": "Czemu w Indiach pytają o znak Księżyca?",
+      "body": "W Indiach rashi to zwykle znak Księżyca w chwili urodzenia. Może zna cię lepiej niż twój znak Słońca? 🌙"
+    },
+    "reflective": {
+      "title": "Dlaczego czasem smucisz się bez powodu?",
+      "body": "Twój znak Księżyca mówi o tym, jak czujesz. Może pomóc nazwać to, czego nie umiesz jeszcze wyrazić."
+    }
+  },
+  "nakshatras": {
+    "shock": {
+      "title": "12 znaków i aż 27 stacji Księżyca ✨",
+      "body": "Wedyjski zodiak ma 27 części po 13°20′, znanych jako $t(learning-tips.terms.nakshatras.{mode}). Na Zachodzie rzadko się o nich mówi."
+    },
+    "curiosity": {
+      "title": "Która z 27 stacji jest twoja?",
+      "body": "Każda z 27 stacji ma 13°20′, własne bóstwo i symbol. W której odpoczywał twój Księżyc? 🌟"
+    },
+    "reflective": {
+      "title": "Gdzie był Księżyc przy twoim urodzeniu?",
+      "body": "Księżyc spędza około dnia w każdej z 27 stacji. Twoja ma własne bóstwo i lekcję dla ciebie."
+    }
+  },
+  "nine-grahas": {
+    "shock": {
+      "title": "2 z 9 „planet” są niewidoczne!",
+      "body": "$t(learning-tips.terms.north-node.{mode}) i $t(learning-tips.terms.south-node.{mode}) nie mają ciała, a jednak należą do dziewiątki. Dlaczego?"
+    },
+    "curiosity": {
+      "title": "Gdzie się podział Uran? 🪐",
+      "body": "Słońce, Księżyc, 5 widocznych planet i dwa węzły tworzą dziewiątkę znaną jako $t(learning-tips.terms.grahas.{mode}). Dlaczego bez Urana?"
+    },
+    "reflective": {
+      "title": "To, co cię kształtuje, bywa niewidoczne",
+      "body": "$t(learning-tips.terms.north-node.{mode}) i $t(learning-tips.terms.south-node.{mode}) nie mają ciał fizycznych, a jednak budzą największe obawy. Jak wpływają na ciebie?"
+    }
+  },
+  "lunar-nodes": {
+    "shock": {
+      "title": "Tajemnicze cienie zaćmień 🌑",
+      "body": "$t(learning-tips.terms.north-node.{mode}) i $t(learning-tips.terms.south-node.{mode}) to dwa przecięcia orbity Księżyca, które uchodzą za tajemnicze i wpływowe."
+    },
+    "curiosity": {
+      "title": "Czym są węzły księżycowe?",
+      "body": "$t(learning-tips.terms.north-node.{mode}) i $t(learning-tips.terms.south-node.{mode}) dzieli 180°. Tam orbita Księżyca przecina ekliptykę. Gdzie są w twojej mapie?"
+    },
+    "reflective": {
+      "title": "Co niesiesz z sobą, dokąd cię ciągnie?",
+      "body": "$t(learning-tips.terms.south-node.{mode}) mówi o tym, co niesiesz z przeszłości, $t(learning-tips.terms.north-node.{mode}) o pragnieniach. Gdzie jesteś według horoskopu?"
+    }
+  },
+  "vimshottari-cycle": {
+    "shock": {
+      "title": "Czy twoje życie ma cykl 120 lat?",
+      "body": "W tradycji wedyjskiej $t(learning-tips.terms.vimshottari.{mode}) obejmuje 120 lat i dziewięć okresów. W którym z nich jesteś?"
+    },
+    "curiosity": {
+      "title": "Która $t(learning-tips.terms.planet.{mode}) teraz rządzi twoim życiem?",
+      "body": "Wenus rządzi 20 lat, Słońce tylko sześć. Czyj okres przeżywasz teraz? ⏳"
+    },
+    "reflective": {
+      "title": "Kiedy skończy się ten trudny okres?",
+      "body": "W ramach cyklu $t(learning-tips.terms.vimshottari.{mode}) każda faza ma władcę, który ustępuje kolejnemu. Ile zostało do końca twojej?"
+    }
+  },
+  "dasha-levels": {
+    "shock": {
+      "title": "Trzy warstwy losu. Znasz tylko jedną?",
+      "body": "Najdłużej trwa $t(learning-tips.terms.major-period.{mode}). W nim mieści się $t(learning-tips.terms.sub-period.{mode}), a głębiej $t(learning-tips.terms.minor-period.{mode}). Co teraz tobą kieruje?"
+    },
+    "curiosity": {
+      "title": "Czym różnią się trzy poziomy $t(learning-tips.terms.dasha.{mode})? 🪆",
+      "body": "$t(learning-tips.terms.major-period.{mode}), $t(learning-tips.terms.sub-period.{mode}) i $t(learning-tips.terms.minor-period.{mode}) mieszczą się w sobie jak matrioszki. Stąd miesiące, gdy wszystko się zmienia."
+    },
+    "reflective": {
+      "title": "Dobry rok, więc skąd ten trudny miesiąc?",
+      "body": "Twój $t(learning-tips.terms.major-period.{mode}) ma krótsze rytmy: $t(learning-tips.terms.sub-period.{mode}) i $t(learning-tips.terms.minor-period.{mode}). Który wpływa na ciebie teraz?"
+    }
+  },
+  "transits": {
+    "shock": {
+      "title": "Przez twój horoskop wędruje $t(learning-tips.terms.planet.{mode}) 👀",
+      "body": "Tranzyty mogą poruszyć każdy dom horoskopu. Która $t(learning-tips.terms.planet.{mode}) puka do twoich drzwi w tym tygodniu?"
+    },
+    "curiosity": {
+      "title": "Gdzie jest Saturn w twoim horoskopie?",
+      "body": "Saturn przechodzi przez znak przez około 2,5 roku. Czy jest teraz w twoim znaku Księżyca?"
+    },
+    "reflective": {
+      "title": "Czy wszystko ostatnio stoi w miejscu?",
+      "body": "Być może $t(learning-tips.terms.planet.{mode}) przechodzi przez ważny dom w twojej mapie. Zobacz, jak niebo wędruje przez twoje życie."
+    }
+  },
+  "panchanga": {
+    "shock": {
+      "title": "Dobry dzień czy zły? Sprawdź almanach 📅",
+      "body": "$t(learning-tips.terms.almanac.{mode}) ocenia dzień według pięciu czynników. Zajrzyj, zanim zaczniesz planować!"
+    },
+    "curiosity": {
+      "title": "Co tak naprawdę znaczy „Pańćanga”?",
+      "body": "Pańća to pięć, anga to część. Co dziś mówią tithi, wara, nakszatra, joga i karana? 🌓"
+    },
+    "reflective": {
+      "title": "Są dni, kiedy lepiej nic nie zaczynać",
+      "body": "Wedyjski kalendarz bierze pod uwagę pięć czynników, gdy wybiera datę. Czy dziś jest twój dzień?"
+    }
+  }
+}
