@@ -4,7 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { MikroORM } from '@mikro-orm/postgresql';
-import { ChangeMessageVisibilityCommand } from '@aws-sdk/client-sqs';
+import {
+  ChangeMessageVisibilityCommand,
+  DeleteMessageCommand,
+} from '@aws-sdk/client-sqs';
 import { SqsWorkerService } from '@common/sqs/services';
 import { NotificationType } from '@common/enums';
 import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.job';
@@ -107,7 +110,7 @@ describeDatabase('Notification delivery lease on PostgreSQL', () => {
     expect(await readHistorical()).toEqual(before);
   }, 60_000);
 
-  it('lets ten real worker deliveries await FCM with one DB connection and defers a duplicate until completion', async () => {
+  it('lets ten real worker deliveries await FCM with one DB connection and recovers a busy duplicate on its last receive', async () => {
     const em = orm.em.fork();
     const rows = Array.from({ length: 10 }, () =>
       em.create(Notification, {
@@ -137,11 +140,21 @@ describeDatabase('Notification delivery lease on PostgreSQL', () => {
       if (++entered === rows.length) allEntered();
       return fcmResult;
     });
+    let waitingForLease;
+    const leaseWaitStarted = new Promise<void>((resolve) => {
+      waitingForLease = resolve;
+    });
     const logger = {
       warn: jest.fn(),
       info: jest.fn(),
       error: jest.fn(),
-      debug: jest.fn(),
+      debug: jest.fn((_details, message) => {
+        if (
+          message === 'SQS job lock busy — waiting under the current receipt'
+        ) {
+          waitingForLease();
+        }
+      }),
     };
     const job = new SendNotificationJob(
       { messaging: () => ({ sendEach }) },
@@ -157,6 +170,7 @@ describeDatabase('Notification delivery lease on PostgreSQL', () => {
     );
     const lane = { lane: 'normal', queueName: 'jobs-normal' };
     const sqsSend = jest.fn().mockResolvedValue({});
+    const recordFailed = jest.fn().mockResolvedValue(undefined);
     const worker = new SqsWorkerService(
       logger,
       { send: sqsSend },
@@ -164,19 +178,22 @@ describeDatabase('Notification delivery lease on PostgreSQL', () => {
       [lane],
       orm.em,
       { resolve: async () => 'https://sqs.test/jobs-normal' },
+      { record: recordFailed },
     );
-    const message = (id) => ({
+    const message = (id, receiveCount = '1') => ({
       MessageId: randomUUID(),
       ReceiptHandle: randomUUID(),
       Body: JSON.stringify({
         type: 'notification',
         payload: { notificationId: id },
       }),
-      Attributes: { ApproximateReceiveCount: '1' },
+      Attributes: { ApproximateReceiveCount: receiveCount },
     });
     const deliveries = rows.map((row) =>
       worker.processOne(lane, message(row.id)),
     );
+    const duplicateMessage = message(rows[0].id, '3');
+    let duplicate;
     let timer;
     try {
       await Promise.race([
@@ -191,19 +208,47 @@ describeDatabase('Notification delivery lease on PostgreSQL', () => {
           );
         }),
       ]);
-      const duplicate = await worker.processOne(lane, message(rows[0].id));
-      expect(duplicate).toEqual({ action: 'keep' });
-      const deferred = sqsSend.mock.calls.find(
-        ([command]) => command instanceof ChangeMessageVisibilityCommand,
+      clearTimeout(timer);
+      // Shorten the persisted lease in the disposable database so this test can
+      // observe a real in-receipt retry without waiting the production 90s.
+      await sql(
+        "update notifications set push_lease_until = now() + interval '5 seconds' where id = ?",
+        [rows[0].id],
       );
-      expect(deferred[0].input.VisibilityTimeout).toBeGreaterThan(0);
+      duplicate = worker.processOne(lane, duplicateMessage);
+      await Promise.race([
+        leaseWaitStarted,
+        duplicate.then(() => {
+          throw new Error('Duplicate exited instead of waiting for its lease');
+        }),
+        new Promise((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error('Duplicate did not enter lease wait')),
+            5000,
+          );
+        }),
+      ]);
+      expect(
+        sqsSend.mock.calls.some(
+          ([command]) =>
+            (command instanceof ChangeMessageVisibilityCommand ||
+              command instanceof DeleteMessageCommand) &&
+            command.input.ReceiptHandle === duplicateMessage.ReceiptHandle,
+        ),
+      ).toBe(false);
       expect(sendEach).toHaveBeenCalledTimes(10);
     } finally {
       clearTimeout(timer);
       releaseFcm({ responses: [{ success: true }] });
       await Promise.allSettled(deliveries);
+      if (duplicate) await Promise.allSettled([duplicate]);
     }
 
+    expect(await duplicate).toEqual({
+      action: 'delete',
+      receiptHandle: duplicateMessage.ReceiptHandle,
+    });
+    expect(recordFailed).not.toHaveBeenCalled();
     expect(await Promise.all(deliveries)).toEqual(
       rows.map(() => expect.objectContaining({ action: 'delete' })),
     );

@@ -36,8 +36,8 @@ import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
 
 /**
  * Internal signal used by processOne only. processOne acks ('delete') directly
- * via DeleteMessage; 'keep' covers retry / terminal-record / lock-busy, where
- * visibility was already adjusted in place and SQS owns the message's fate.
+ * via DeleteMessage; 'keep' covers retries and terminal records, where SQS
+ * owns the message's fate.
  * Kept as a return type so tests can assert the decision.
  */
 type MessageOutcome =
@@ -55,21 +55,27 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/**
- * Shared per-instance limit for the small Dev and PRD tasks. Scale throughput
- * with worker replicas; receive only messages that can start immediately.
- */
-const WORKER_CONCURRENCY = 2;
+/** Fixed per-instance limit shared by Dev and PRD. Receive only free slots. */
+const WORKER_CONCURRENCY = 5;
 const MAX_RECEIVE_BATCH = WORKER_CONCURRENCY;
 const LOW_LANE_CONCURRENCY = 1;
 const PRIORITY_BURST = 4;
 const EMPTY_POLL_BACKOFF_MS = 200;
+// Covers the current push and generation leases (90s and 150s) with slack.
+const LOCK_BUSY_MAX_WAIT_MS = 180_000;
+
+function lockBusyRetrySeconds(error: JobLockBusyError): number {
+  return Math.min(
+    SQS_VISIBILITY_MAX,
+    Math.max(1, Math.ceil(error.retryAfterSeconds ?? 10)),
+  );
+}
 
 /**
  * Polls the configured SQS lanes in one loop and receives only enough messages
  * to fill free handler slots. Normal work has priority, with periodic low
  * polls for progress under sustained higher-priority load. Low can occupy one of
- * the two slots per instance. An optional legacy high queue is drained first.
+ * the five slots per instance. An optional legacy high queue is drained first.
  * Idle long polls keep the worker parked on SQS between deliveries.
  *
  * - On success: acks the message with a single DeleteMessage.
@@ -79,10 +85,12 @@ const EMPTY_POLL_BACKOFF_MS = 200;
  *   in worker_failed_jobs; does NOT delete → SQS routes to DLQ. Dedup across
  *   worker pods is enforced by the (queueUrl, messageId) unique constraint in
  *   SqsFailedJobService, so no in-memory dedup set is needed.
+ * - On a busy job lock: waits under the current receipt and heartbeat, up to
+ *   the lock-wait budget, before falling back to the ordinary failure path.
  * - On unparseable body / unknown type: deletes (poison pill guard).
  *
- * RequestContext is forked once per message here, so individual handlers do NOT
- * need to wrap themselves in RequestContext.create.
+ * A fresh RequestContext is forked for each handler attempt, including a local
+ * lock retry, so individual handlers do NOT need to wrap themselves in one.
  *
  * Resilience: the poll loop self-heals on unexpected errors, shutdown drains
  * the in-flight message, and a per-message heartbeat re-extends visibility so a
@@ -91,6 +99,7 @@ const EMPTY_POLL_BACKOFF_MS = 200;
 @Injectable()
 export class SqsWorkerService implements OnModuleDestroy {
   private stopSignal = false;
+  private readonly lockWaitAbort = new AbortController();
   /** Active handlers and their source lanes, including their acknowledgement. */
   private readonly inFlight = new Map<Promise<void>, SqsLane>();
   /** Outstanding poll, including returning any deliveries received on shutdown. */
@@ -119,6 +128,7 @@ export class SqsWorkerService implements OnModuleDestroy {
    */
   async onModuleDestroy(): Promise<void> {
     this.stopSignal = true;
+    this.lockWaitAbort.abort();
     this.drainPromise ??= this.drain();
     await this.drainPromise;
   }
@@ -382,35 +392,21 @@ export class SqsWorkerService implements OnModuleDestroy {
     }
 
     try {
-      // One RequestContext fork per message so handlers don't create their own;
-      // the unique lock + timeout share that fork's connection. The heartbeat
-      // keeps the message invisible while a slow handler runs.
+      // Keep the same receipt and heartbeat through lock contention, and use
+      // a fresh ORM context for each attempt so no transaction stays open while waiting.
       await this.withHeartbeat(queueUrl, msg.ReceiptHandle!, () =>
-        RequestContext.create(this.em, () =>
-          this.runHandler(handler, payload, meta),
+        this.runWithLockWait(
+          () =>
+            RequestContext.create(this.em, () =>
+              this.runHandler(handler, payload, meta),
+            ),
+          type,
+          msg.MessageId,
         ),
       );
       await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
       return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
     } catch (err) {
-      // Lock busy = another worker has this unique job. Not a failure: retry
-      // shortly without burning an attempt or recording it.
-      if (err instanceof JobLockBusyError) {
-        this.logger.debug(
-          { err, job_type: type, message_id: msg.MessageId },
-          'SQS job lock busy — retrying shortly',
-        );
-        await this.tryChangeVisibility(
-          queueUrl,
-          msg.ReceiptHandle!,
-          Math.min(
-            SQS_VISIBILITY_MAX,
-            Math.max(1, err.retryAfterSeconds ?? 10),
-          ),
-        );
-        return { action: 'keep' };
-      }
-
       const errorMessage = err instanceof Error ? err.message : String(err);
 
       const receiveCount = parseInt(
@@ -422,7 +418,10 @@ export class SqsWorkerService implements OnModuleDestroy {
       if (receiveCount < tries) {
         // Not terminal: set the visibility timeout to the backoff delay and let
         // SQS redeliver. Don't record, don't delete.
-        const delay = resolveBackoffSeconds(meta?.backoff ?? 30, receiveCount);
+        const delay =
+          err instanceof JobLockBusyError
+            ? lockBusyRetrySeconds(err)
+            : resolveBackoffSeconds(meta?.backoff ?? 30, receiveCount);
         await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, delay);
         this.logger.warn(
           {
@@ -456,6 +455,40 @@ export class SqsWorkerService implements OnModuleDestroy {
         );
       }
       return { action: 'keep' };
+    }
+  }
+
+  /** Wait for ordinary lock contention without consuming another SQS receive. */
+  private async runWithLockWait(
+    work: () => Promise<void>,
+    type: string,
+    messageId?: string,
+  ): Promise<void> {
+    let deadline: number | undefined;
+    for (;;) {
+      try {
+        await work();
+        return;
+      } catch (err) {
+        if (!(err instanceof JobLockBusyError)) throw err;
+
+        const delay = lockBusyRetrySeconds(err);
+        const now = Date.now();
+        deadline ??= now + LOCK_BUSY_MAX_WAIT_MS;
+        if (this.stopSignal || now + delay * 1000 > deadline) throw err;
+
+        this.logger.debug(
+          {
+            err,
+            job_type: type,
+            message_id: messageId,
+            retry_in_seconds: delay,
+          },
+          'SQS job lock busy — waiting under the current receipt',
+        );
+        await sleep(delay * 1000, this.lockWaitAbort.signal);
+        if (this.stopSignal) throw err;
+      }
     }
   }
 
